@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { translateIn } from '../i18n/translations.ts';
 import { discoverFigures, SIGNIFICANCE_BANDS } from '../discovery';
-import { EventList, humanise } from '../components/EventList';
+import { disasterLives, featuredDisaster, type DisasterLives } from '../disasterLives';
+import { EventList, humanise, NarratedEvent } from '../components/EventList';
 import {
   Badge,
   type Column,
@@ -397,10 +398,33 @@ export function PlagueList({ world }: { world: World }) {
   );
 }
 
+function LivesInDisaster({ world, row, sample = false }: { world: World; row: DisasterLives; sample?: boolean }) {
+  const tr = useListsTranslations();
+  return (
+    <dl className="space-y-1">
+      {(['namedDead', 'wounded', 'remembered'] as const).map(key => {
+        const ids = row[key];
+        if (!ids.length) return null;
+        return (
+          <div key={key}>
+            <dt className="inline text-[var(--ink-faint)]">{tr(key)}: </dt>
+            <dd className="inline">
+              {(sample ? ids.slice(0, 1) : ids).map((id, i) => (
+                <span key={id}>{i > 0 && ', '}<EntityLink world={world} id={id} /></span>
+              ))}
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
+  );
+}
+
 export function DisasterList({ world }: { world: World }) {
   const tr = useListsTranslations();
   const { language } = useLanguage();
   const events = world.export.events.filter((event) => event.kind === 'DisasterStruck');
+  const lives = disasterLives(world);
   const dead = events.reduce((sum, event) => sum + eventNumber(event, 'lost'), 0);
   const struck = new Set(events.flatMap((event) => (event.subject ? [event.subject] : [])));
   const worst = events.reduce<HistoryEvent | undefined>(
@@ -451,6 +475,20 @@ export function DisasterList({ world }: { world: World }) {
   ];
 
   const kinds = distinct(events.map((event) => event.data?.kind ?? 'calamity'));
+  if (featuredDisaster(lives)) columns.push({
+    key: 'lives',
+    header: tr('recordedLives'),
+    cell: event => {
+      const row = lives.get(event.id)!;
+      const count = new Set([...row.namedDead, ...row.wounded, ...row.remembered]).size;
+      return count ? (
+        <details>
+          <summary className="cursor-pointer text-[var(--accent)]">{tr('namesRecorded', { count })}</summary>
+          <LivesInDisaster world={world} row={row} />
+        </details>
+      ) : '—';
+    },
+  });
   const realmIds = distinct(
     events.map((event) => event.object).filter((id): id is EntityId => id !== undefined),
   );
@@ -501,6 +539,8 @@ export function DisasterList({ world }: { world: World }) {
               event.subject ? world.nameOf(event.subject) : '',
               event.object ? world.nameOf(event.object) : '',
               event.location ? world.nameOf(event.location) : '',
+              ...(['namedDead', 'wounded', 'remembered'] as const).flatMap(key =>
+                lives.get(event.id)![key].map(world.nameOf)),
             ].join(' ')
           }
           placeholder={tr('searchDisasters')}
@@ -1412,6 +1452,7 @@ export function Overview({ world }: { world: World }) {
   const tr = useListsTranslations();
   const { language } = useLanguage();
   const discovery = discoverFigures(world);
+  const lead = featuredDisaster(disasterLives(world));
   const centralFigures = discovery.ranked.filter((figure) =>
     ['Consequential', 'Influential'].includes(discovery.byId.get(figure.id)!.band),
   ).slice(0, 5);
@@ -1501,6 +1542,14 @@ export function Overview({ world }: { world: World }) {
           hint={tr('calamitiesRecorded')}
         />
       </div>
+
+      {lead && (
+        <Panel title={tr('behindTheToll')}>
+          <p className="mb-2"><span className="tabular-nums">{lead.event.year}</span> · <NarratedEvent world={world} event={lead.event} /></p>
+          <LivesInDisaster world={world} row={lead} sample />
+          <a href="#/disaster" className="mt-3 inline-block text-sm text-[var(--accent)]">{tr('exploreDisasters')} →</a>
+        </Panel>
+      )}
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Panel title={tr('greatHouses')}>
