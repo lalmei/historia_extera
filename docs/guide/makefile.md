@@ -20,6 +20,7 @@ packaging, and version updates. Run `make` or `make help` for the current target
 | `preview` | Serve the previously built static viewer. |
 | `macos-app` | Build and ad-hoc sign the checkout-dependent SwiftUI app. |
 | `macos-run` | Build and open that developer app. |
+| `macos-install` | Rebuild and install the self-contained app into `/Applications` by default. Set `MACOS_INSTALL_DIR` to use another existing writable directory. |
 | `macos-release` | Build a self-contained zip and disk image with SHA-256 files. |
 | `macos-release-upload` | Build and upload those files to the matching GitHub draft release. |
 | `docs-build` | Build the ProperDocs site strictly into `site/`. |
