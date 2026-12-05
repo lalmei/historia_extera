@@ -625,6 +625,14 @@ public sealed record FigureInjury(
     bool Permanent,
     string Detail)
 {
+    public List<int>? TravelRestrictedYears { get; private set; }
+
+    internal void RecordTravelRestriction(int year)
+    {
+        TravelRestrictedYears ??= new List<int>();
+        if (!TravelRestrictedYears.Contains(year)) TravelRestrictedYears.Add(year);
+    }
+
     public bool IsRecovering(int year) => year < RecoveryYear;
 }
 
