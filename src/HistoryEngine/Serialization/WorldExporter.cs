@@ -1170,7 +1170,8 @@ public static class WorldExporter
                 injury.RecoveryYear,
                 injury.Permanent,
                 injury.Detail,
-                injury.TravelRestrictedYears?.ToArray()));
+                injury.TravelRestrictedYears?.ToArray(),
+                injury.DelayedDepartures?.ToArray()));
         }
 
         return list;

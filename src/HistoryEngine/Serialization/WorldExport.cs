@@ -200,7 +200,8 @@ public sealed record WorldExport(
     // Version 63 adds the recorded cause of each claim acquisition or loss.
     // Version 64 adds a figure's Epithet, the byname given at death (see World.Epithets).
     // Version 65 records years when a wound excluded its bearer from starting a journey.
-    public const int CurrentSchemaVersion = 65;
+    // Version 66 identifies an undertaking whose departure was due during recovery.
+    public const int CurrentSchemaVersion = 66;
 }
 
 public sealed record ExportMeta(
@@ -1157,7 +1158,8 @@ public sealed record ExportInjury(
     int RecoveryYear,
     bool Permanent,
     string Detail,
-    IReadOnlyList<int>? TravelRestrictedYears = null);
+    IReadOnlyList<int>? TravelRestrictedYears = null,
+    IReadOnlyList<DelayedDeparture>? DelayedDepartures = null);
 
 public sealed record ExportUndertaking(
     int Id,

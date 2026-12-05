@@ -627,14 +627,22 @@ public sealed record FigureInjury(
 {
     public List<int>? TravelRestrictedYears { get; private set; }
 
-    internal void RecordTravelRestriction(int year)
+    public List<DelayedDeparture>? DelayedDepartures { get; private set; }
+
+    internal void RecordTravelRestriction(int year, FigureUndertaking? plan)
     {
         TravelRestrictedYears ??= new List<int>();
-        if (!TravelRestrictedYears.Contains(year)) TravelRestrictedYears.Add(year);
+        if (TravelRestrictedYears.Contains(year)) return;
+        TravelRestrictedYears.Add(year);
+        if (plan is null) return;
+        DelayedDepartures ??= new List<DelayedDeparture>();
+        DelayedDepartures.Add(new DelayedDeparture(year, plan.Id, plan.DestinationId, plan.ViaId.IsNone ? null : plan.ViaId));
     }
 
     public bool IsRecovering(int year) => year < RecoveryYear;
 }
+
+public sealed record DelayedDeparture(int Year, int UndertakingId, EntityId DestinationId, EntityId? ViaId);
 
 /// <summary>A goal large enough to give several otherwise isolated events a shared arc.</summary>
 public enum UndertakingKind
