@@ -60,6 +60,7 @@ export interface SchemaVerdict {
  * which of the two an old world has.
  */
 export const ADDED_IN: readonly { since: number; feature: string }[] = [
+  { since: 66, feature: 'planned departures delayed by an injury' },
   { since: 65, feature: 'years when an injury ruled out starting a journey' },
   { since: 64, feature: 'the bynames posterity gave rulers and captains' },
   { since: 63, feature: 'why a realm acquired or lost a reading' },

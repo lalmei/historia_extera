@@ -995,7 +995,7 @@ export function FigurePage({ world, figure, disaster }: { world: World; figure: 
           {injuries.filter(injury => injury.sourceKind === 'DisasterStruck' && injury.year === disaster.event.year && injury.causeId === disaster.event.subject).map((injury, index) => (
             <p key={index}>{injury.detail} · {injury.permanent ? tr('permanent') : injury.recoveryYear <= selectedYear
               ? translateIn(language, 'inline', 'recovered by {v0}', { v0: injury.recoveryYear })
-              : tr('still recovering')}<TravelRestrictions injury={injury} year={selectedYear} /></p>
+              : tr('still recovering')}<TravelRestrictions world={world} figure={figure} injury={injury} year={selectedYear} /></p>
           ))}
         </Panel>
       )}
@@ -1709,7 +1709,7 @@ export function FigurePage({ world, figure, disaster }: { world: World; figure: 
                               ? (translateIn(language, 'inline', "recovered by {v0}", { v0: injury.recoveryYear }))
                               : tr('still recovering')}
                         </span>
-                        <TravelRestrictions injury={injury} year={selectedYear} />
+                        <TravelRestrictions world={world} figure={figure} injury={injury} year={selectedYear} />
                       </li>
                     ))}
                   </ul>
@@ -2338,13 +2338,38 @@ function FeelingBadges({ feelings }: { feelings: Figure['feelings'] }) {
   );
 }
 
-function TravelRestrictions({ injury, year }: { injury: FigureInjury; year: number }) {
+function TravelRestrictions({ world, figure, injury, year }: {
+  world: World; figure: Figure; injury: FigureInjury; year: number;
+}) {
   const { language } = useLanguage();
-  return injury.travelRestrictedYears?.filter(recorded => recorded <= year).map(recorded => (
-    <span key={recorded} className="block text-sm">
-      {translateIn(language, 'inline', 'In {year}, this injury ruled out starting a journey.', { year: recorded })}
-    </span>
-  )) ?? null;
+  return injury.travelRestrictedYears?.filter(recorded => recorded <= year).map(recorded => {
+    const delay = injury.delayedDepartures?.find(item => item.year === recorded);
+    const goal = delay && figure.undertakings.find(item => item.id === delay.undertakingId);
+    if (!delay || !goal) return (
+      <span key={recorded} className="block text-sm">
+        {translateIn(language, 'inline', 'In {year}, this injury ruled out starting a journey.', { year: recorded })}
+      </span>
+    );
+
+    // A later visit to the same town can belong to an entirely different undertaking.
+    const leg = goal.steps.find(step => step.year > recorded && step.year <= year &&
+      step.placeId === delay.destinationId && step.subjectId === delay.viaId &&
+      (step.sourceKind === 'JourneyMade' || step.sourceKind === 'JourneyWaylaid'));
+    const trip = leg && figure.journeys.find(item => item.year === leg.year &&
+      item.toSettlementId === leg.placeId && item.viaId === leg.subjectId && item.outcome === leg.outcome);
+    return (
+      <span key={recorded} className="block text-sm">
+        {translateIn(language, 'inline', 'In {year}, this injury delayed a planned trip to {place}.',
+          { year: recorded, place: world.nameOf(delay.destinationId) })}{' '}
+        {trip && translateIn(language, 'inline', 'Set out for {place} in {year}.',
+          { place: world.nameOf(delay.destinationId), year: trip.year })}{' '}
+        {(trip?.outcome === 'Returned' || trip?.outcome === 'Waylaid') && trip.returnYear !== undefined && trip.returnYear <= year &&
+          translateIn(language, 'inline', 'Returned home in {year}.', { year: trip.returnYear })}
+        {!trip && goal.endYear !== undefined && goal.endYear <= year &&
+          translateIn(language, 'inline', 'The undertaking ended in {year} without another recorded departure for this leg.', { year: goal.endYear })}
+      </span>
+    );
+  }) ?? null;
 }
 
 function DisasterLink({ world, event }: { world: World; event: HistoryEvent }) {
