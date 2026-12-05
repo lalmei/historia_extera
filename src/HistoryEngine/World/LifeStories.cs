@@ -1,6 +1,7 @@
 using HistoryEngine.Core;
 using HistoryEngine.Entities;
 using HistoryEngine.Events;
+using HistoryEngine.Systems;
 
 namespace HistoryEngine.World;
 
@@ -978,7 +979,8 @@ public static class LifeStories
         IRng fate,
         IReadOnlyList<EntityId>? extra = null,
         bool record = true,
-        InjuryCause cause = InjuryCause.Violence)
+        InjuryCause cause = InjuryCause.Violence,
+        DisasterKind? disaster = null)
     {
         double gravity = fate.NextDouble();
         InjurySeverity severity = gravity < 0.62
@@ -993,7 +995,10 @@ public static class LifeStories
             InjurySeverity.Serious => 2,
             _ => 3,
         });
-        string detail = InjuryDetail(severity, permanent, fate, cause);
+        string detail = disaster.HasValue
+            ? DisasterInjuryDetail(disaster.Value, severity, fate)
+            : InjuryDetail(severity, fate, cause);
+        if (permanent) detail += " that never fully healed";
 
         var injury = new FigureInjury(
             causeId, sourceKind, year, severity, recovery, permanent, detail);
@@ -1049,7 +1054,7 @@ public static class LifeStories
     /// number of dice and cannot shift the stream.
     /// </remarks>
     private static string InjuryDetail(
-        InjurySeverity severity, bool permanent, IRng rng, InjuryCause cause)
+        InjurySeverity severity, IRng rng, InjuryCause cause)
     {
         string[] minor = cause == InjuryCause.Calamity
             ? new[] { "a gash from falling stone", "a scalded arm", "a badly turned ankle" }
@@ -1071,14 +1076,58 @@ public static class LifeStories
                 "a wound through the chest",
             };
 
-        string detail = severity switch
+        return severity switch
         {
             InjurySeverity.Minor => rng.Pick(minor),
             InjurySeverity.Serious => rng.Pick(serious),
             _ => rng.Pick(grievous),
         };
+    }
 
-        return permanent ? detail + " that never fully healed" : detail;
+    // Each severity has three alternatives, as in combat, preserving the wound dice stream.
+    internal static string DisasterInjuryDetail(DisasterKind kind, InjurySeverity severity, IRng rng)
+    {
+        string[] details = (kind, severity) switch
+        {
+            (DisasterKind.Flood, InjurySeverity.Minor) =>
+                new[] { "scrapes from river gravel", "a bruised hip from drifting timber", "a twisted ankle on the flooded bank" },
+            (DisasterKind.Flood, InjurySeverity.Serious) =>
+                new[] { "a forearm broken by floating timber", "ribs cracked against a submerged trunk", "a deep cut from debris in the current" },
+            (DisasterKind.Flood, InjurySeverity.Grievous) =>
+                new[] { "a pelvis crushed between floating logs", "a leg shattered against a river rock", "a hand crushed under waterlogged timber" },
+            (DisasterKind.Earthquake, InjurySeverity.Minor) =>
+                new[] { "cuts from falling plaster", "a bruised shoulder from falling stone", "a sprained wrist from a fall" },
+            (DisasterKind.Earthquake, InjurySeverity.Serious) =>
+                new[] { "a foot broken beneath rubble", "ribs cracked by falling masonry", "a deep cut from a split beam" },
+            (DisasterKind.Earthquake, InjurySeverity.Grievous) =>
+                new[] { "a hip shattered under rubble", "a leg crushed beneath a fallen wall", "a shoulder crushed by a roof beam" },
+            (DisasterKind.Storm, InjurySeverity.Minor) =>
+                new[] { "cuts from windblown splinters", "a bruised arm from a falling branch", "a sprained ankle on wet ground" },
+            (DisasterKind.Storm, InjurySeverity.Serious) =>
+                new[] { "a collarbone broken by a falling limb", "a deep cut from flying timber", "a wrist broken in a fall on slick ground" },
+            (DisasterKind.Storm, InjurySeverity.Grievous) =>
+                new[] { "a leg crushed by a windthrown tree", "a skull fracture from flying debris", "a shattered shoulder beneath a fallen roof" },
+            (DisasterKind.Eruption, InjurySeverity.Minor) =>
+                new[] { "small burns from hot cinders", "scrapes from falling pumice", "sore eyes from blowing ash" },
+            (DisasterKind.Eruption, InjurySeverity.Serious) =>
+                new[] { "burns to the forearm from hot ash", "a hand broken by falling rock", "a scalp wound from volcanic debris" },
+            (DisasterKind.Eruption, InjurySeverity.Grievous) =>
+                new[] { "deep burns across the back from hot ash", "a leg crushed by volcanic rock", "severe airway injury from hot ash" },
+            (DisasterKind.Wildfire, InjurySeverity.Minor) =>
+                new[] { "blistered fingertips", "a small burn on the forearm", "sore eyes from thick smoke" },
+            (DisasterKind.Wildfire, InjurySeverity.Serious) =>
+                new[] { "deep burns to the forearm", "burns across one shoulder", "a serious breathing injury from smoke" },
+            (DisasterKind.Wildfire, InjurySeverity.Grievous) =>
+                new[] { "deep burns across the back", "extensive burns to both legs", "severe lung injury from smoke" },
+            (DisasterKind.Blizzard, InjurySeverity.Minor) =>
+                new[] { "frostnip on the cheeks", "bruises from a fall on ice", "a twisted wrist from a fall in the snow" },
+            (DisasterKind.Blizzard, InjurySeverity.Serious) =>
+                new[] { "frostbite of the fingers", "a broken ankle from a fall on ice", "a collarbone broken on frozen ground" },
+            (DisasterKind.Blizzard, InjurySeverity.Grievous) =>
+                new[] { "deep frostbite of both feet", "a shattered hip from a fall on ice", "deep frostbite across one hand" },
+            _ => throw new ArgumentOutOfRangeException(),
+        };
+        return rng.Pick(details);
     }
 
     private static string SeverityAdverb(InjurySeverity severity) => severity switch

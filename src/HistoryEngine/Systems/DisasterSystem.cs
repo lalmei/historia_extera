@@ -241,7 +241,8 @@ public sealed class DisasterSystem : ISystem
             HardshipKind.Disaster,
             severity,
             year,
-            EventKind.DisasterStruck);
+            EventKind.DisasterStruck,
+            disaster: kind);
     }
 
     /// <summary>
