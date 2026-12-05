@@ -1,11 +1,20 @@
 import { figureOf, type World } from './store.ts';
-import type { EntityId, HistoryEvent } from './types.ts';
+import type { EntityId, HistoryEvent, SalientMemory } from './types.ts';
 
 export interface DisasterLives {
   event: HistoryEvent;
   namedDead: EntityId[];
   wounded: EntityId[];
   remembered: EntityId[];
+}
+
+const episodesByWorld = new WeakMap<World, Map<string, DisasterLives>>();
+
+export function disasterForMemory(world: World, memory: SalientMemory) {
+  if (memory.kind !== 'Hardship' || memory.sourceKind !== 'DisasterStruck' ||
+      !memory.aboutId || memory.aboutId !== memory.locationId) return undefined;
+  disasterLives(world);
+  return episodesByWorld.get(world)?.get(`${memory.lastReinforcedYear}/${memory.aboutId}`)?.event;
 }
 
 const cache = new WeakMap<World, Map<number, DisasterLives>>();
@@ -39,10 +48,13 @@ export function disasterLives(world: World): ReadonlyMap<number, DisasterLives> 
         if (memory.kind !== 'Hardship' || memory.sourceKind !== 'DisasterStruck') continue;
         // Reinforcement updates the source and place, not the memory's original year.
         const row = episodes.get(`${memory.lastReinforcedYear}/${memory.aboutId}`);
-        if (row && memory.locationId === row.event.subject) row.remembered.push(figure.id);
+        if (row && memory.locationId === row.event.subject) {
+          row.remembered.push(figure.id);
+        }
       }
     }
   }
+  episodesByWorld.set(world, episodes);
   cache.set(world, rows);
   return rows;
 }

@@ -410,7 +410,7 @@ function LivesInDisaster({ world, row, sample = false }: { world: World; row: Di
             <dt className="inline text-[var(--ink-faint)]">{tr(key)}: </dt>
             <dd className="inline">
               {(sample ? ids.slice(0, 1) : ids).map((id, i) => (
-                <span key={id}>{i > 0 && ', '}<EntityLink world={world} id={id} /></span>
+                <span key={id}>{i > 0 && ', '}<a className="text-[var(--accent)] underline" href={`#/${id}/disaster/${row.event.id}`}>{world.nameOf(id)}</a></span>
               ))}
             </dd>
           </div>
@@ -420,7 +420,7 @@ function LivesInDisaster({ world, row, sample = false }: { world: World; row: Di
   );
 }
 
-export function DisasterList({ world }: { world: World }) {
+export function DisasterList({ world, record }: { world: World; record?: DisasterLives }) {
   const tr = useListsTranslations();
   const { language } = useLanguage();
   const events = world.export.events.filter((event) => event.kind === 'DisasterStruck');
@@ -486,7 +486,7 @@ export function DisasterList({ world }: { world: World }) {
           <summary className="cursor-pointer text-[var(--accent)]">{tr('namesRecorded', { count })}</summary>
           <LivesInDisaster world={world} row={row} />
         </details>
-      ) : '—';
+      ) : tr('noNamesRecorded');
     },
   });
   const realmIds = distinct(
@@ -517,6 +517,12 @@ export function DisasterList({ world }: { world: World }) {
     <div className="space-y-5">
       <PageTitle eyebrow={tr('calamities')} title={tr('disasters')} />
 
+      {record && (
+        <Panel title={tr('disasterRecord')}>
+          <p>{record.event.year} · <NarratedEvent world={world} event={record.event} /></p>
+          <LivesInDisaster world={world} row={record} />
+        </Panel>
+      )}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <Stat label={tr('disasters')} value={events.length} />
         <Stat label={tr('dead')} value={dead.toLocaleString()} />
@@ -1547,7 +1553,7 @@ export function Overview({ world }: { world: World }) {
         <Panel title={tr('behindTheToll')}>
           <p className="mb-2"><span className="tabular-nums">{lead.event.year}</span> · <NarratedEvent world={world} event={lead.event} /></p>
           <LivesInDisaster world={world} row={lead} sample />
-          <a href="#/disaster" className="mt-3 inline-block text-sm text-[var(--accent)]">{tr('exploreDisasters')} →</a>
+          <a href={`#/disaster/${lead.event.id}`} className="mt-3 inline-block text-sm text-[var(--accent)]">{tr('exploreDisasters')} →</a>
         </Panel>
       )}
 

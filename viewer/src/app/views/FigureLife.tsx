@@ -799,11 +799,23 @@ export function KnownForPanel({
     [figure, events, throughYear, ctx, artifactCount],
   );
 
+  const fatalDisaster = lines.length === 0 && figure.deathCause === 'Disaster'
+    ? events.find(event => event.kind === 'DisasterStruck' && event.year === figure.deathYear &&
+        event.year <= throughYear && event.extra?.includes(figure.id))
+    : undefined;
+
   return (
     <div>
       {lines.length === 0 ? (
         <p className="text-sm text-[var(--ink-faint)]">
-          {translateIn(language, 'inline', "Nothing beyond a birth is recorded of them by {v0}.", { v0: throughYear })}
+          {fatalDisaster ? (
+            <a className="text-[var(--accent)] underline" href={`#/disaster/${fatalDisaster.id}`}>
+              {translateIn(language, 'lists', 'diedInDisaster', {
+                kind: translateIn(language, 'lore', fatalDisaster.data?.kind ?? 'calamity'),
+                place: world.nameOf(fatalDisaster.subject!), year: fatalDisaster.year,
+              })}
+            </a>
+          ) : translateIn(language, 'inline', "No distinctions recorded by {v0}.", { v0: throughYear })}
         </p>
       ) : (
         <ul className="space-y-1 text-sm">

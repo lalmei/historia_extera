@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { disasterLives } from './disasterLives';
 import { CAN_GENERATE } from './generate';
 import { hashParams, href, useRoute } from './router';
 import { CosmologyPage } from './components/CosmologyPanel';
@@ -247,6 +248,19 @@ function renderRoute(world: World, path: string) {
   // a tome use to name it.
   if (target.startsWith('knowledge/')) {
     return <ClaimPage world={world} claimKey={target.slice('knowledge/'.length)} />;
+  }
+
+  const episodeRoute = /^(?:(fig:\d+)\/)?disaster\/(\d+)$/.exec(target);
+  if (episodeRoute) {
+    const record = disasterLives(world).get(Number(episodeRoute[2]));
+    if (!record) return <NotFound id={target} />;
+    const figureId = episodeRoute[1];
+    if (!figureId) return <DisasterList world={world} record={record} />;
+    const figure = world.byId.get(figureId) as Figure | undefined;
+    if (figure && [record.namedDead, record.wounded, record.remembered].some(ids => ids.includes(figure.id))) {
+      return <FigurePage key={target} world={world} figure={figure} disaster={record} />;
+    }
+    return <NotFound id={target} />;
   }
 
   // Anything else is an entity id, which is also its route — the readable id format

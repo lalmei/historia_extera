@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { MIN_SCHEMA_VERSION } from './compat.ts';
-import { disasterLives, featuredDisaster } from './disasterLives.ts';
+import { disasterForMemory, disasterLives, featuredDisaster } from './disasterLives.ts';
 import { buildWorld } from './store.ts';
 import type { WorldExport } from './types.ts';
 
@@ -28,6 +28,9 @@ test('links people by sourced outcome, not by residence, matching name or origin
     { id: 'fig:4', memories: [{ ...memory, sourceKind: 'FamineStruck' }], injuries: [{ ...injury, year: 1 }], residenceSettlementId: 'set:1' },
   ]);
   const rows = disasterLives(world);
+  const remembered = world.export.figures[2].memories[0];
+  assert.equal(disasterForMemory(world, remembered)?.id, 2);
+  assert.equal(disasterForMemory(world, { ...remembered, locationId: 'set:2' }), undefined);
   assert.equal(disasterLives(world), rows);
   assert.deepEqual(rows.get(2), { event: world.export.events[1], namedDead: ['fig:1'], wounded: ['fig:2'], remembered: ['fig:3'] });
   assert.deepEqual(rows.get(1)?.remembered, []);
