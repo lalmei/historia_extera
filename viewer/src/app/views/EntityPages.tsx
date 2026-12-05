@@ -2,6 +2,7 @@ import { useLanguage } from '../i18n/LanguageProvider';
 import { loreLabel } from '../i18n/lore.ts';
 import { translateIn } from '../i18n/translations.ts';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { disasterForMemory, type DisasterLives } from '../disasterLives';
 import { EventList, NarratedEvent } from '../components/EventList';
 import {
   FigureHero,
@@ -745,7 +746,7 @@ export function TradeRouteTable({ world, routes }: { world: World; routes: Trade
   );
 }
 
-export function FigurePage({ world, figure }: { world: World; figure: Figure }) {
+export function FigurePage({ world, figure, disaster }: { world: World; figure: Figure; disaster?: DisasterLives }) {
   const { language } = useLanguage();
   const tr = (value: string) => figureDetailLabel(language, value);
   const lastYear = world.export.meta.endYear;
@@ -985,6 +986,18 @@ export function FigurePage({ world, figure }: { world: World; figure: Figure }) 
         place={positionPlaceName}
       />
 
+      {disaster && selectedYear >= disaster.event.year && (
+        <Panel title={translateIn(language, 'lists', 'disasterRecord')}>
+          <DisasterLink world={world} event={disaster.event} />
+          {disaster.remembered.includes(figure.id) && <p>{translateIn(language, 'lists', 'remembered')}</p>}
+          {disaster.namedDead.includes(figure.id) && <p>{translateIn(language, 'lists', 'namedDead')}</p>}
+          {injuries.filter(injury => injury.sourceKind === 'DisasterStruck' && injury.year === disaster.event.year && injury.causeId === disaster.event.subject).map((injury, index) => (
+            <p key={index}>{injury.detail} · {injury.permanent ? tr('permanent') : injury.recoveryYear <= selectedYear
+              ? translateIn(language, 'inline', 'recovered by {v0}', { v0: injury.recoveryYear })
+              : tr('still recovering')}</p>
+          ))}
+        </Panel>
+      )}
       <LifeArcPanel
         arc={arc}
         birthYear={figure.birthYear}
@@ -2323,14 +2336,23 @@ function FeelingBadges({ feelings }: { feelings: Figure['feelings'] }) {
   );
 }
 
+function DisasterLink({ world, event }: { world: World; event: HistoryEvent }) {
+  const { language } = useLanguage();
+  return <a className="text-[var(--accent)] underline" href={`#/disaster/${event.id}`}>
+    {event.year} · {translateIn(language, 'lore', event.data?.kind ?? 'calamity')} · {world.nameOf(event.subject!)}
+  </a>;
+}
+
 function MemoryLine({ world, memory }: { world: World; memory: SalientMemory }) {
   const { language } = useLanguage();
   const tr = (value: string) => figureDetailLabel(language, value);
+  const disaster = disasterForMemory(world, memory);
   return (
     <li>
       <span className="text-[var(--ink-faint)]">{memory.year} · </span>
       {tr(MEMORY_LABELS[memory.kind]) ?? memory.kind}
-      {memory.aboutId && (
+      {disaster && <> · <DisasterLink world={world} event={disaster} /></>}
+      {!disaster && memory.aboutId && (
         <>
           {' · '}
           <EntityLink world={world} id={memory.aboutId} />
