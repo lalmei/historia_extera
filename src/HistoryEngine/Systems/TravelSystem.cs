@@ -212,9 +212,10 @@ public sealed class TravelSystem : ISystem
 
             if (LifeStories.Fitness(figure, year) <= 0.0)
             {
+                var plan = Undertakings.DelayedJourney(world, figure, home, year);
                 foreach (FigureInjury injury in figure.Injuries)
                 {
-                    if (injury.Year <= year && injury.IsRecovering(year)) injury.RecordTravelRestriction(year);
+                    if (injury.Year <= year && injury.IsRecovering(year)) injury.RecordTravelRestriction(year, plan);
                 }
                 continue;
             }

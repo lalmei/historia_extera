@@ -32,6 +32,26 @@ public sealed class TravelTests
             injury.SourceKind == EventKind.DisasterStruck && injury.Year == 72);
         Assert.Equal(74, wound.RecoveryYear);
         Assert.Equal(new[] { 73 }, wound.TravelRestrictedYears);
+        Assert.Null(wound.DelayedDepartures);
+    }
+
+    [Fact]
+    public void DelayedDepartureBelongsToTheVentureThatEventuallyMadeTheTrip()
+    {
+        var config = new WorldConfig
+        {
+            Seed = 99, Years = 538, WorldSize = 4096, InitialCivilizations = 10, MapRasterResolution = 32,
+        };
+        var export = HistoryRun.Execute(config).ToExport();
+        var survivor = Assert.Single(export.Figures, item => item.Id == EntityId.Parse("fig:4559"));
+        var wound = Assert.Single(survivor.Injuries, item => item.SourceKind == EventKind.DisasterStruck && item.Year == 535);
+        Assert.Equal(new[] { 536, 537 }, wound.TravelRestrictedYears);
+        var delay = Assert.Single(wound.DelayedDepartures!);
+        Assert.Equal(536, delay.Year);
+        var venture = Assert.Single(survivor.Undertakings, item => item.Id == delay.UndertakingId);
+        Assert.True(venture.StartYear < wound.Year);
+        Assert.Contains(venture.Steps, step => step.Year == wound.RecoveryYear &&
+            step.PlaceId == delay.DestinationId && step.SubjectId == delay.ViaId && step.Outcome == "Returned");
     }
 
     [Fact]
