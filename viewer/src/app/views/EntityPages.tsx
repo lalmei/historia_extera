@@ -134,6 +134,7 @@ import {
   type FaithCharacter,
   type HolySite,
   type HolySiteDedicationKind,
+  type FigureInjury,
   type HistoryEvent,
   type Journey,
   type Plot,
@@ -994,7 +995,7 @@ export function FigurePage({ world, figure, disaster }: { world: World; figure: 
           {injuries.filter(injury => injury.sourceKind === 'DisasterStruck' && injury.year === disaster.event.year && injury.causeId === disaster.event.subject).map((injury, index) => (
             <p key={index}>{injury.detail} · {injury.permanent ? tr('permanent') : injury.recoveryYear <= selectedYear
               ? translateIn(language, 'inline', 'recovered by {v0}', { v0: injury.recoveryYear })
-              : tr('still recovering')}</p>
+              : tr('still recovering')}<TravelRestrictions injury={injury} year={selectedYear} /></p>
           ))}
         </Panel>
       )}
@@ -1708,6 +1709,7 @@ export function FigurePage({ world, figure, disaster }: { world: World; figure: 
                               ? (translateIn(language, 'inline', "recovered by {v0}", { v0: injury.recoveryYear }))
                               : tr('still recovering')}
                         </span>
+                        <TravelRestrictions injury={injury} year={selectedYear} />
                       </li>
                     ))}
                   </ul>
@@ -2334,6 +2336,15 @@ function FeelingBadges({ feelings }: { feelings: Figure['feelings'] }) {
       ))}
     </div>
   );
+}
+
+function TravelRestrictions({ injury, year }: { injury: FigureInjury; year: number }) {
+  const { language } = useLanguage();
+  return injury.travelRestrictedYears?.filter(recorded => recorded <= year).map(recorded => (
+    <span key={recorded} className="block text-sm">
+      {translateIn(language, 'inline', 'In {year}, this injury ruled out starting a journey.', { year: recorded })}
+    </span>
+  )) ?? null;
 }
 
 function DisasterLink({ world, event }: { world: World; event: HistoryEvent }) {
