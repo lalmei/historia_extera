@@ -86,8 +86,10 @@ click away when you want the facts behind the prose.
 
 ### The macOS app
 
-The release app is self-contained: it carries its own engine and runtime. Building that
-package requires a checkout and its build dependencies:
+From a checkout with the build dependencies, rebuild and install the self-contained app
+in `/Applications` with `make macos-install`. Quit the app before reinstalling it.
+
+To build a distributable copy with its own engine and runtime, run:
 
 ```bash
 make macos-release
