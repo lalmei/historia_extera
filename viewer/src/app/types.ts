@@ -11,7 +11,7 @@
  */
 
 /** The schema the current engine writes. `compat.ts` has the oldest one the viewer reads. */
-export const SCHEMA_VERSION = 64;
+export const SCHEMA_VERSION = 65;
 
 /**
  * Whether an event carries the history or merely records a life.
@@ -1765,6 +1765,7 @@ export interface FigureInjury {
   year: number;
   severity: InjurySeverity;
   recoveryYear: number;
+  travelRestrictedYears?: number[];
   permanent: boolean;
   detail: string;
 }
