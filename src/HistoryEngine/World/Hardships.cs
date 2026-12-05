@@ -1,6 +1,7 @@
 using HistoryEngine.Core;
 using HistoryEngine.Entities;
 using HistoryEngine.Events;
+using HistoryEngine.Systems;
 
 namespace HistoryEngine.World;
 
@@ -29,7 +30,8 @@ public readonly record struct PendingHardship(
     int Year,
     EventKind Source,
     EntityId About,
-    IReadOnlyList<EntityId>? Extra);
+    IReadOnlyList<EntityId>? Extra,
+    DisasterKind? Disaster = null);
 
 /// <summary>
 /// The join between a town's bad year and the recorded people standing in it.
@@ -89,14 +91,15 @@ public static class Hardships
         int year,
         EventKind source,
         EntityId about = default,
-        IReadOnlyList<EntityId>? extra = null)
+        IReadOnlyList<EntityId>? extra = null,
+        DisasterKind? disaster = null)
     {
         severity = DetMath.Clamp01(severity);
         if (severity < Floor) return;
         if (!settlement.IsActive) return;
 
         world.PendingHardships.Add(new PendingHardship(
-            settlement.Id, kind, severity, year, source, about, extra));
+            settlement.Id, kind, severity, year, source, about, extra, disaster));
     }
 
     /// <summary>
@@ -182,7 +185,8 @@ public static class Hardships
                         // wound should not be described the same way in both.
                         cause: kind == HardshipKind.Sack
                             ? InjuryCause.Violence
-                            : InjuryCause.Calamity);
+                            : InjuryCause.Calamity,
+                        disaster: pending.Disaster);
                     continue;
                 }
             }

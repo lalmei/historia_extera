@@ -1,4 +1,6 @@
+using HistoryEngine.Core;
 using HistoryEngine.Entities;
+using HistoryEngine.Systems;
 using HistoryEngine.Events;
 using HistoryEngine.World;
 using Xunit;
@@ -28,6 +30,30 @@ public sealed class HardshipTests
     private readonly ITestOutputHelper _output;
 
     public HardshipTests(ITestOutputHelper output) => _output = output;
+
+    [Fact]
+    public void EveryHazardHasItsOwnWoundsAtEachSeverity()
+    {
+        foreach (InjurySeverity severity in Enum.GetValues<InjurySeverity>())
+        {
+            var seen = new HashSet<string>();
+            foreach (DisasterKind kind in Enum.GetValues<DisasterKind>())
+            {
+                var choices = new HashSet<string>();
+                for (ulong seed = 0; seed < 40; seed++)
+                {
+                    var rng = new Pcg32(seed);
+                    choices.Add(LifeStories.DisasterInjuryDetail(kind, severity, rng));
+                    var expectedStream = new Pcg32(seed);
+                    expectedStream.NextInt(3);
+                    Assert.Equal(expectedStream.NextUInt(), rng.NextUInt());
+                }
+                Assert.Equal(3, choices.Count);
+                Assert.False(seen.Overlaps(choices), $"Repeated {severity} wound for {kind}");
+                seen.UnionWith(choices);
+            }
+        }
+    }
 
     /// <summary>
     /// A worse episode never costs an otherwise identical resident less.
