@@ -7,7 +7,7 @@ it; the viewer never calls back into the simulation for missing state.
 mutable `WorldState` or resume the simulation. The export also does not contain a complete
 generation recipe: retain the original configuration and external terrain for reproduction.
 
-The current engine writes schema 59. The current viewer reads schemas 28 through 59. There is
+The current engine writes schema 65. The current viewer reads schemas 28 through 65. There is
 no checked-in JSON Schema file: the authoritative writer shape is
 `src/HistoryEngine/Serialization/WorldExport.cs`, and the matching consumer shape is
 `viewer/src/app/types.ts` plus `viewer/src/app/compat.ts`.
@@ -136,7 +136,7 @@ byte-identical canonical output.
 
 ## Compatibility rules
 
-The viewer refuses exports below schema 28, above schema 59, or without a numeric schema
+The viewer refuses exports below schema 28, above schema 65, or without a numeric schema
 version. For readable versions, compatibility code fills missing containers with empty
 containers but never invents missing facts. A banner lists the later additions the export
 predates.
@@ -238,3 +238,9 @@ Data keys added to existing events in the same change, all optional:
 | `OfficeGranted` | `voice: seated` | The office is over the town it sits in, so the line names the town once. |
 | `JourneyMade` | `voice`, `years` | The leg opened or closed an undertaking (`pilgrimage`, `tradeopen`, `embassyclose`, …), and the undertaking writes no line of its own for that leg. |
 
+## Travel during injury recovery (schema 65)
+
+An injury can carry `travelRestrictedYears`. Each entry is a year when the annual travel
+system reached an adult at home and the injury excluded them from starting a journey.
+Travel is considered before closing-season disaster wounds. A wound suffered late in one
+year can therefore first restrict travel the following year. Older exports omit this field.

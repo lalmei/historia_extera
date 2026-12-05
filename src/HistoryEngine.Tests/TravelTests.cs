@@ -20,6 +20,21 @@ public sealed class TravelTests
     public TravelTests(ITestOutputHelper output) => _output = output;
 
     [Fact]
+    public void ClosingSeasonWoundFirstRestrictsTravelTheFollowingYear()
+    {
+        var config = new WorldConfig
+        {
+            Seed = 73, Years = 75, WorldSize = 4096, InitialCivilizations = 5, MapRasterResolution = 64,
+        };
+        var export = HistoryRun.Execute(config).ToExport();
+        var survivor = Assert.Single(export.Figures, figure => figure.Name == "Ertashka");
+        var wound = Assert.Single(survivor.Injuries, injury =>
+            injury.SourceKind == EventKind.DisasterStruck && injury.Year == 72);
+        Assert.Equal(74, wound.RecoveryYear);
+        Assert.Equal(new[] { 73 }, wound.TravelRestrictedYears);
+    }
+
+    [Fact]
     public void JourneysAreTripsNotMoves()
     {
         WorldState world = HistoryRun.Execute(TestWorlds.Standard(42)).World;

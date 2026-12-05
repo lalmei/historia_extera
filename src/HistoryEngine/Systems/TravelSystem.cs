@@ -205,11 +205,19 @@ public sealed class TravelSystem : ISystem
         {
             if (!figure.IsAlive) continue;
             if (figure.AgeIn(year) < Succession.MajorityAge) continue;
-            if (LifeStories.Fitness(figure, year) <= 0.0) continue;
             if (figure.IsAwayAt(now)) continue;
 
             EntityId home = world.ResidenceOf(figure);
             if (home.IsNone) continue;
+
+            if (LifeStories.Fitness(figure, year) <= 0.0)
+            {
+                foreach (FigureInjury injury in figure.Injuries)
+                {
+                    if (injury.Year <= year && injury.IsRecovering(year)) injury.RecordTravelRestriction(year);
+                }
+                continue;
+            }
 
             IRng person = rng.Fork("figure", figure.Id.ToDiscriminator());
             Consider(world, figure, home, year, person);

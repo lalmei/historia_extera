@@ -199,7 +199,8 @@ public sealed record WorldExport(
     // Version 62 records rerun eligibility and the original civilization count in Meta.Generation.
     // Version 63 adds the recorded cause of each claim acquisition or loss.
     // Version 64 adds a figure's Epithet, the byname given at death (see World.Epithets).
-    public const int CurrentSchemaVersion = 64;
+    // Version 65 records years when a wound excluded its bearer from starting a journey.
+    public const int CurrentSchemaVersion = 65;
 }
 
 public sealed record ExportMeta(
@@ -1155,7 +1156,8 @@ public sealed record ExportInjury(
     InjurySeverity Severity,
     int RecoveryYear,
     bool Permanent,
-    string Detail);
+    string Detail,
+    IReadOnlyList<int>? TravelRestrictedYears = null);
 
 public sealed record ExportUndertaking(
     int Id,
