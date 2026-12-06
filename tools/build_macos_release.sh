@@ -109,6 +109,7 @@ mkdir -p \
 
 cp "$swift_scratch/release/HistoriaExtera" "$contents/MacOS/HistoriaExtera"
 cp "$repo_root/macos/HistoriaExteraApp/Info.plist" "$contents/Info.plist"
+cp "$repo_root/macos/HistoriaExteraApp/AppIcon.icns" "$contents/Resources/AppIcon.icns"
 plutil -replace CFBundleShortVersionString -string "$version" "$contents/Info.plist"
 
 cp "$node_dist/bin/node" "$runtime/bin/node"

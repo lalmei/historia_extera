@@ -6,6 +6,8 @@
 	<string>en</string>
 	<key>CFBundleExecutable</key>
 	<string>HistoriaExtera</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon.icns</string>
 	<key>CFBundleIdentifier</key>
 	<string>com.leandrog-almeida.historia-extera</string>
 	<key>CFBundleInfoDictionaryVersion</key>
