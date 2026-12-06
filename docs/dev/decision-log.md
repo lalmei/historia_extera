@@ -5806,3 +5806,42 @@ already the object.
 
 Seed 42 now produces `d307608e3686046faf32ceb30b93dbe52741378835754e0204d46c5a0f4028c9`. The
 committed pin is still left alone, for the reason given in the entry above.
+
+## Drowned worlds: lower the sea, or refuse the world — issue #350 (6 December 2026)
+
+Seed 2710258877 came out all ocean at every size the generator form offers. The run then
+simulated every year of an empty planet, exited 0, and the viewer presented it as ready. This
+was not a rare seed. The continent field's wavelength (`ContinentScale`, 6000) is wider than a
+standard 4096-unit world, so a whole world can sit inside one trough. Over seeds 1–300 at 4096
+units, 5% of worlds were entirely water and 7% had no habitable region (15% and 17% with the
+east–west seam).
+
+**Lower the sea, only for a drowned world.** `ProceduralTerrainSampler` measures its own
+continent noise on a 64×64 grid when it is built. This reads noise, not terrain samples, so no
+budget moves. When under 1% of the world stands above water, the sea level becomes the value
+that leaves 25% above it. Otherwise it is exactly `0.0`, so every other world keeps its terrain
+bit for bit and the golden is unchanged. The choice is a pure function of seed, bounds and
+settings, so it needs no place in the config hash.
+
+Retuning the field would have fixed the terrain properly, but it would have changed every
+seed's world. A floor on land fraction only changes worlds that were already broken. Over
+8,000 worlds (seeds 1–2000, 1024 and 4096 units, with and without the seam), 2,124 fell under
+it. Of those, 2,106 had no habitable region at all, and 2,090 have one once the sea is lowered.
+Two (seed 1808 bounded and seed 1946 periodic, both at 4096) had two habitable regions and trade
+them for a continent. The lowest world above the floor that could seat anybody stood at 1.03%.
+Small worlds are where this matters most: at 1024 units, 41% of seeds were drowned. Seeds 2, 11,
+13, 17, 21 and 123 at 1024 units or below are among them, and so is seed 11 at the 256- and
+512-unit sizes the raster round-trip tests use. Those tests had been round-tripping an all-ocean
+map without noticing.
+
+**Refuse what still cannot hold anybody.** `WorldBuilder` now throws
+`UninhabitableWorldException` in two cases: when no region is land, which a raster set drawn all
+ocean can still produce, and when civilizations were asked for but no region is habitable enough
+to seat one. A partial shortfall is still reported by the CLI as before. Only "none at all" is
+refused. The message names the seed or the terrain source and what to change. The CLI prints it
+as `error: …` and exits 1, and the viewer's generator now shows that sentence rather than the
+exit code. In the panel, 0.7% of bounded and 2% of periodic 4096-unit worlds reach this error;
+before, they reached an empty history.
+
+The CLI's terrain summary says `sea level  lowered — …` for a recovered world, so a reader
+comparing it with its neighbours knows why it has land that its seed did not raise.
