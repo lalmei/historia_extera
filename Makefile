@@ -184,9 +184,10 @@ preview:
 # developer's absolute path into the executable.
 macos-app:
 	swift build --package-path $(MAC_PACKAGE) --scratch-path $(MAC_BUILD) -c release
-	mkdir -p "$(MAC_APP)/Contents/MacOS"
+	mkdir -p "$(MAC_APP)/Contents/MacOS" "$(MAC_APP)/Contents/Resources"
 	cp "$(MAC_BUILD)/release/HistoriaExtera" "$(MAC_APP)/Contents/MacOS/HistoriaExtera"
 	cp "$(MAC_PACKAGE)/Info.plist" "$(MAC_APP)/Contents/Info.plist"
+	cp "$(MAC_PACKAGE)/AppIcon.icns" "$(MAC_APP)/Contents/Resources/AppIcon.icns"
 	codesign --force --deep --sign - "$(MAC_APP)"
 	@echo "built $(MAC_APP)"
 
