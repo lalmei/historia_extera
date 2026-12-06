@@ -394,11 +394,22 @@ public sealed class FlavourTests
     /// A holy place is described in the tongue and climate that raised it, and the wording is
     /// a fact of founding rather than of later export.
     /// </summary>
+    /// <remarks>
+    /// <para><b>Seed 7, not 42.</b> A tradition follows the founders' tongue first and the
+    /// climate second, so variety is a property of a world whose faiths arise among more than one
+    /// family of tongues, not of every world. Seed 42 stopped being one when hardship moved to the
+    /// closing season (406fa39b): it now founds five holy places in three hundred years, all by
+    /// latin- and hellenic-named peoples, so all five are Classical. That is the model answering
+    /// correctly. Across eight standard seeds the same change moved the count of holy places from
+    /// 152 to 154, so nothing was lost but seed 42's sample. Seed 7 founds a few dozen in all four
+    /// traditions, which is enough for the variety half to be about the model rather than one
+    /// world's draw.</para>
+    /// </remarks>
     [Fact]
     public void HolySiteDescriptionsAreComposedAtFoundingAndStable()
     {
-        HistoryRun first = HistoryRun.Execute(TestWorlds.Standard());
-        HistoryRun second = HistoryRun.Execute(TestWorlds.Standard());
+        HistoryRun first = HistoryRun.Execute(TestWorlds.Standard(7));
+        HistoryRun second = HistoryRun.Execute(TestWorlds.Standard(7));
 
         Assert.Equal(first.World.HolySites.Count, second.World.HolySites.Count);
 
