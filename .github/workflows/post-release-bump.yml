@@ -47,6 +47,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: main
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Set up uv
@@ -70,6 +71,11 @@ jobs:
           gh release view "$RELEASED_TAG" --repo "$GITHUB_REPOSITORY" \
             --json isDraft,isPrerelease,publishedAt |
             jq -e '.isDraft == false and .isPrerelease == false and .publishedAt != null' >/dev/null
+          if ! release_commit="$(git rev-parse --verify "refs/tags/$RELEASED_TAG^{commit}")" ||
+             ! git merge-base --is-ancestor "$release_commit" HEAD; then
+            echo "::error::The released tag is not in main's history."
+            exit 1
+          fi
           current="$(bump-my-version show current_version)"
           released="${RELEASED_TAG#v}"
           if [[ "$current" != "$released" ]]; then
