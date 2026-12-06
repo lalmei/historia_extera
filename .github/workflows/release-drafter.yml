@@ -17,6 +17,9 @@ jobs:
     name: Add merged pull requests to the draft
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    concurrency:
+      group: release-drafter-update
+      cancel-in-progress: false
 
     steps:
       - name: Check out repository
@@ -36,7 +39,19 @@ jobs:
       # release-drafter/release-drafter regenerates the entire body on every
       # run, which throws away any hand-editing of the draft. This appends the
       # pull requests the draft does not mention yet and touches nothing else.
+      - name: Check whether this version is already published
+        id: published
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROJECT_VERSION: ${{ steps.project_version.outputs.version }}
+        run: |
+          set -euo pipefail
+          releases="$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100")"
+          published="$(jq -r --arg tag "v$PROJECT_VERSION" 'any(.[][]; .tag_name == $tag and (.draft | not))' <<< "$releases")"
+          echo "published=$published" >> "$GITHUB_OUTPUT"
+
       - name: Add newly merged pull requests to the draft
+        if: steps.published.outputs.published == 'false'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
