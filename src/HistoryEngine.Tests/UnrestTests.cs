@@ -114,10 +114,15 @@ public sealed class UnrestTests
     /// time; 15 against 23 is not a separable difference at these counts, but it is the reading to
     /// compare the next wide scan with. The tail was 69, 149, 225 and 547 and is now 91, 145, 189
     /// and 215.
+    ///
+    /// <b>Seed 31 left the panel when a world with nowhere to settle stopped being one (#350).</b>
+    /// It raises nine land regions at this size and none habitable, so it always ran with no realm
+    /// in it and could never contribute a rising. World creation now refuses it rather than
+    /// simulating an empty planet. No other seed here changed, so this is not a resample.
     /// </remarks>
     private static readonly ulong[] RareSeeds =
     {
-        2, 7, 11, 42, 99, 123, 777, 2024, 3, 5, 13, 17, 19, 23, 29, 31, 37, 41, 47, 53, 61, 71,
+        2, 7, 11, 42, 99, 123, 777, 2024, 3, 5, 13, 17, 19, 23, 29, 37, 41, 47, 53, 61, 71,
         91, 145, 189, 215,
     };
 
