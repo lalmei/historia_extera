@@ -23,10 +23,17 @@ public sealed class ArmourerTests
         int named = 0;
         int changedHands = 0;
 
-        // One millennium on one seed, as the other long-horizon tests run: three centuries make a
-        // handful of blades across the whole five-seed panel, too few to split. The five-seed
-        // volumes were measured once and are recorded in the commit that added this test.
-        const ulong seed = 42;
+        // One millennium, as the other long-horizon tests run: three centuries make a handful of
+        // blades across the whole five-seed panel, too few to split. The five-seed volumes were
+        // measured once and are recorded in the commit that added this test.
+        //
+        // Two seeds, because one was too thin to carry the claim. Seed 42 makes about ten blades in
+        // a millennium, so its harness count is a handful of draws: 6 when this test was written,
+        // 3 once hardship moved to the closing season (406fa39b), 0 once a trade stood on its crafts
+        // (b90c1a0c). Neither change touched the armour path, and the five-seed panel made 37
+        // harnesses before #253 and 35 after; seed 42 had simply drawn none. Seed 7 is the panel's
+        // largest world and keeps both comparisons clear of a single draw.
+        foreach (ulong seed in new ulong[] { 42, 7 })
         {
             WorldState world = HistoryRun.Execute(TestWorlds.Long(seed)).World;
 
