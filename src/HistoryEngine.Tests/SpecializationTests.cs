@@ -270,6 +270,18 @@ public sealed class SpecializationTests
     /// run. Seed 7 records no Pastoral settlement at all, before that change or after, so what
     /// moved was whether this test looks — not whether the world supports herding.</para>
     ///
+    /// <para><b>What a world chose, not what was still standing.</b> The question is which trade
+    /// the scorer gave dry and coastal ground, and a herding village abandoned in its sixth century
+    /// answered it as plainly as one still standing at the horizon. Whether a place survives is the
+    /// population system's business, and #253 moved it on purpose (garrison survival 60% to 42%
+    /// across the panel). The panel figures this criterion was written against count settlements
+    /// founded, with survival in a column of its own: "23 and 48 of 859" herding and fishing
+    /// settlements, in five worlds that hold under five hundred at a thousand years. Reading only the
+    /// survivors made seed 42 fail once #253 landed: it founded a herding village in 350 that
+    /// was abandoned in 567, and none of the dry settlements standing in 1000 herds. Across the panel,
+    /// herding settlements still standing at the horizon stayed at seven before and after that
+    /// change. So every settlement is read, standing or abandoned, by the trade it last held.</para>
+    ///
     /// <para>Runs at <see cref="TestWorlds.Long"/> only — a thousand years, matching the horizon
     /// where the issue's founding-time bias was measured at its worst (74.5% Farming before this
     /// change) and where a fishing-starved seed had the most time to prove it stays that way. This
@@ -289,10 +301,9 @@ public sealed class SpecializationTests
             bool fishingFound = false;
             bool pastoralFound = false;
 
+            // Every settlement the world founded, standing or not — see the remarks on survival.
             foreach (Settlement settlement in world.Settlements)
             {
-                if (!settlement.IsActive) continue;
-
                 Region region = world.Regions[settlement.RegionId];
                 bool onCoast = world.Terrain.Hydrology.IsCoast(settlement.X, settlement.Z)
                                 || region.IsCoastal;
