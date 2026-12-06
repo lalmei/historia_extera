@@ -85,9 +85,101 @@ public sealed class ProceduralTerrainSampler : ITerrainSampler
         _geologySeed = Hash.Combine(seed, Hash.OfString("terrain.geology"));
         _aridSeed = Hash.Combine(seed, Hash.OfString("terrain.aridity"));
         _lakeSeed = Hash.Combine(seed, Hash.OfString("terrain.lake"));
+
+        (SeaLevel, NaturalLandFraction) = ChooseSeaLevel();
     }
 
     public TerrainBounds Bounds { get; }
+
+    /// <summary>
+    /// Share of the world the continent field puts above water before any adjustment, measured on
+    /// a coarse grid. Read it as "how much land this seed raised on its own".
+    /// </summary>
+    public double NaturalLandFraction { get; }
+
+    /// <summary>
+    /// The continent-field value the sea stands at. Zero for every world that raised enough land
+    /// on its own, which is nearly all of them; above zero only for a drowned world (#350).
+    /// </summary>
+    public double SeaLevel { get; }
+
+    /// <summary>Whether this world's sea was lowered to expose land it did not raise itself.</summary>
+    public bool SeaLevelLowered => SeaLevel != 0.0;
+
+    /// <summary>
+    /// Below this share of land the world is drowned, and the sea is lowered rather than the world
+    /// handed over as ready with nothing on it (#350).
+    /// </summary>
+    /// <remarks>
+    /// <para>The continent wavelength is wider than a standard world, so a whole world can sit inside
+    /// one trough of the field. Over 300 seeds at the default 4096 units that left 5% of worlds
+    /// entirely under water (15% with an east–west seam) and they ran three centuries of nothing.</para>
+    ///
+    /// <para>A floor rather than a retuned field, so every world above it keeps exactly the
+    /// terrain, and the history, it always had. Measured over seeds 1–2000 at 1024 and 4096 units,
+    /// with and without the seam (8,000 worlds): 2,124 fell under it, of which 2,106 had no
+    /// habitable region at all and 2,090 have one once the sea is lowered. Two had a sliver of
+    /// two habitable regions, and trade it for a continent. The lowest world above the floor that
+    /// could seat anybody stood at 1.03%.</para>
+    /// </remarks>
+    public const double MinimumLandFraction = 0.01;
+
+    /// <summary>The share of land a drowned world is given once its sea is lowered.</summary>
+    /// <remarks>
+    /// Roughly the median of the worlds that raise land on their own, so a recovered world looks
+    /// like an ordinary one rather than an archipelago that barely cleared the floor.
+    /// </remarks>
+    public const double RecoveredLandFraction = 0.25;
+
+    /// <summary>Grid points per axis the land fraction is measured on. Noise, not samples: free.</summary>
+    private const int SeaLevelGrid = 64;
+
+    /// <summary>
+    /// Measures the continent field and lowers the sea only when the world would otherwise drown.
+    /// </summary>
+    /// <remarks>
+    /// Reads the continent noise directly rather than going through <see cref="Sample"/>, so it
+    /// costs no terrain samples and stays out of every sample budget. The result is a pure function
+    /// of seed, bounds and settings, so it is as deterministic as the field it measures and needs no
+    /// place in the config hash.
+    /// </remarks>
+    private (double SeaLevel, double NaturalLand) ChooseSeaLevel()
+    {
+        int count = SeaLevelGrid * SeaLevelGrid;
+        var field = new double[count];
+        int land = 0;
+
+        for (int row = 0; row < SeaLevelGrid; row++)
+        {
+            int z = Bounds.MinZ + (int)(((2L * row) + 1) * Bounds.Height / (2L * SeaLevelGrid));
+
+            for (int column = 0; column < SeaLevelGrid; column++)
+            {
+                int x = Bounds.MinX + (int)(((2L * column) + 1) * Bounds.Width / (2L * SeaLevelGrid));
+
+                double value = ContinentAt(x, z);
+                field[(row * SeaLevelGrid) + column] = value;
+                if (value >= 0.0) land++;
+            }
+        }
+
+        double natural = land / (double)count;
+        if (natural >= MinimumLandFraction) return (0.0, natural);
+
+        // The value that leaves RecoveredLandFraction of the grid at or above it. Array.Sort over
+        // doubles is a total order on finite values, so the pick is deterministic.
+        Array.Sort(field);
+        int raised = Math.Max(1, (int)Math.Ceiling(RecoveredLandFraction * count));
+        return (field[count - raised], natural);
+    }
+
+    private double ContinentAt(int x, int z) =>
+        Fbm(
+            _continentSeed,
+            NoiseX(x, _settings.ContinentScale),
+            z / _settings.ContinentScale,
+            _settings.ContinentScale,
+            octaves: 6);
 
     /// <summary>
     /// Everything except rivers. Rivers come from <see cref="Hydrology"/> in every phase,
@@ -130,12 +222,9 @@ public sealed class ProceduralTerrainSampler : ITerrainSampler
 
     private double HeightAt(int x, int z)
     {
-        double nx = NoiseX(x, _settings.ContinentScale);
-        double nz = z / _settings.ContinentScale;
-
-        // Positive is land, negative is sea.
-        double continent = Fbm(
-            _continentSeed, nx, nz, _settings.ContinentScale, octaves: 6);
+        // Positive is land, negative is sea. SeaLevel is exactly zero unless the world drowned, so
+        // for every other world this subtraction leaves the field bit-for-bit as it was.
+        double continent = ContinentAt(x, z) - SeaLevel;
 
         if (continent < 0.0)
         {

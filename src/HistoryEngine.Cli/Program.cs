@@ -208,6 +208,9 @@ internal static class Program
             $"  boundary       {(world.Config.EastWestPeriodic ? "east/west periodic" : "bounded")}");
         Console.WriteLine($"  measured       {Fields(world.Terrain.Capabilities)}");
 
+        string? sea = LoweredSea(world.Config);
+        if (sea is not null) Console.WriteLine($"  sea level      {sea}");
+
         // The fields no backend measured are modelled from elevation and latitude. Printing
         // them is the point of the capability flags: a world built on a bare heightmap should
         // say so rather than present six fields as if they were all observed. It has to be the
@@ -267,6 +270,29 @@ internal static class Program
         return founded < requested
             ? $" — {requested} requested, {founded} seated on habitable land"
             : string.Empty;
+    }
+
+    /// <summary>
+    /// Says so when the noise world drowned and its sea was lowered (#350), so a reader comparing
+    /// a seed's map with its neighbours knows why this one has a continent the field did not raise.
+    /// </summary>
+    /// <remarks>
+    /// Re-derived rather than threaded out of the run: the choice is a pure function of seed, bounds
+    /// and settings, and measuring it again reads noise, not terrain samples.
+    /// </remarks>
+    private static string? LoweredSea(WorldConfig config)
+    {
+        if (config.TerrainSource.Length > 0) return null;
+
+        var sampler = new ProceduralTerrainSampler(
+            config.Seed, config.Bounds, config.Terrain, config.EastWestPeriodic);
+
+        return sampler.SeaLevelLowered
+            ? string.Create(
+                CultureInfo.InvariantCulture,
+                $"lowered — the seed raised {sampler.NaturalLandFraction * 100:F1}% land of its own, " +
+                $"so the sea was dropped until {ProceduralTerrainSampler.RecoveredLandFraction * 100:F0}% stood above it")
+            : null;
     }
 
     private static string Backend(WorldConfig config) =>

@@ -330,7 +330,10 @@ function generatorEndpoint() {
           if (run.status !== 'running') return; // Already cancelled.
 
           if (code !== 0) {
-            return finish(run, 'failed', `the generator exited with code ${code}`);
+            // The CLI writes what went wrong as `error: …` on stderr — a drowned seed (#350), a
+            // world too small. That sentence is what the form should show, not the exit code.
+            const reason = generatorError(run.log) ?? `the generator exited with code ${code}`;
+            return finish(run, 'failed', reason);
           }
 
           try {
@@ -854,6 +857,20 @@ function readNumber(name, value) {
   }
 
   return parsed;
+}
+
+/**
+ * The last `error: …` line the CLI wrote, without its prefix, if it wrote one.
+ *
+ * @param {string[]} log
+ * @returns {string | null}
+ */
+export function generatorError(log) {
+  for (let i = log.length - 1; i >= 0; i--) {
+    const match = /^error: (.+)$/.exec(log[i]);
+    if (match) return match[1];
+  }
+  return null;
 }
 
 /**
