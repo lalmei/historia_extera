@@ -38,20 +38,21 @@ public sealed class TravelTests
     [Fact]
     public void DelayedDepartureBelongsToTheVentureThatEventuallyMadeTheTrip()
     {
-        // One figure, found by scanning seeds; the case is rare (three worlds in the 160 scanned
+        // One figure, found by scanning seeds; the case is rare (two worlds in the 160 scanned
         // carry it now). Re-grounded from seed 99 when the goldsmith's spread (#256) moved that
         // history, from seed 65 when carted fuel and the glasshouse (#265, #266) moved it, from
-        // seed 53 when the shipwright (#259) did, and from seed 11 when the sailor (#260) did.
+        // seed 53 when the shipwright (#259) did, from seed 11 when the sailor (#260) did, and
+        // from seed 50 when the weaver's garments (#261) did.
         var config = new WorldConfig
         {
-            Seed = 50, Years = 390, WorldSize = 4096, InitialCivilizations = 10, MapRasterResolution = 32,
+            Seed = 113, Years = 390, WorldSize = 4096, InitialCivilizations = 10, MapRasterResolution = 32,
         };
         var export = HistoryRun.Execute(config).ToExport();
-        var survivor = Assert.Single(export.Figures, item => item.Id == EntityId.Parse("fig:2394"));
-        var wound = Assert.Single(survivor.Injuries, item => item.SourceKind == EventKind.DisasterStruck && item.Year == 315);
-        Assert.Equal(new[] { 316 }, wound.TravelRestrictedYears);
+        var survivor = Assert.Single(export.Figures, item => item.Id == EntityId.Parse("fig:2503"));
+        var wound = Assert.Single(survivor.Injuries, item => item.SourceKind == EventKind.DisasterStruck && item.Year == 354);
+        Assert.Equal(new[] { 355 }, wound.TravelRestrictedYears);
         var delay = Assert.Single(wound.DelayedDepartures!);
-        Assert.Equal(316, delay.Year);
+        Assert.Equal(355, delay.Year);
         var venture = Assert.Single(survivor.Undertakings, item => item.Id == delay.UndertakingId);
         Assert.True(venture.StartYear < wound.Year);
         Assert.Contains(venture.Steps, step => step.Year == wound.RecoveryYear &&
