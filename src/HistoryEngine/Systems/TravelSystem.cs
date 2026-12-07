@@ -328,7 +328,9 @@ public sealed class TravelSystem : ISystem
 
             Settlement other = world.Settlements[otherId];
             if (!other.IsActive) continue;
-            if (!Crafts.Supports(world, other, figure.Craft)) continue;
+            // The ground, not the knowing (#251): a goldsmith may walk to a town that has never
+            // worked gold, and that is how it comes to.
+            if (!Crafts.GroundAllows(world, other, figure.Craft)) continue;
 
             towns.Add(other);
         }

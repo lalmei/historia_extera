@@ -281,6 +281,38 @@ public static class Crafts
     public static bool Supports(WorldState world, Settlement settlement, Craft craft) =>
         Weight(craft, SupplyAt(world, settlement)) > 0.0;
 
+    /// <summary>
+    /// Whether the ground and the market would carry this craft, leaving aside whether anybody in
+    /// the town knows it.
+    /// </summary>
+    /// <remarks>
+    /// <para>The material half of a learned craft's two gates (#251). <see cref="Supports"/> asks
+    /// both and is what assignment and the levy read; this asks only the first, and is what a
+    /// carrier reads — a journeyman goldsmith looking for a town to work in, or a town deciding
+    /// whether the goldsmith who just moved there could set up shop. A craft that could only ever
+    /// travel to towns already practising it could never travel at all.</para>
+    ///
+    /// <para>Identical to <see cref="Supports"/> for every craft that is not learned.</para>
+    /// </remarks>
+    public static bool GroundAllows(WorldState world, Settlement settlement, Craft craft) =>
+        Weight(craft, SupplyAt(world, settlement) with { Goldwork = true }) > 0.0;
+
+    /// <summary>
+    /// Whether a craft has to be learned from somebody who knows it, rather than worked out by
+    /// anyone with the materials (#251).
+    /// </summary>
+    /// <remarks>
+    /// The goldsmith (#256): refining, alloying, drawing and setting are taught, and a town can sit
+    /// on gold for a century without anyone in it able to do them. The other crafts #251 names
+    /// join by being added here, given their own field in <see cref="Supply"/>, and given a
+    /// founding share and a spread chance in <see cref="Practices"/>.
+    /// </remarks>
+    public static bool IsLearned(Craft craft) => craft == Craft.Goldsmith;
+
+    /// <summary>Whether a town has the custom a learned workshop lives on: the wealth gate alone.</summary>
+    internal static bool HasMarket(WorldState world, Settlement settlement) =>
+        SupplyAt(world, settlement).Wealth;
+
     /// <summary>The complete, inspectable pull on a first craft before its one random draw.</summary>
     internal static double[] Weights(WorldState world, Figure figure, Supply supply)
     {
@@ -317,7 +349,8 @@ public static class Crafts
         bool Seagoing,
         bool SaltGround,
         bool Wealth,
-        bool Connected);
+        bool Connected,
+        bool Goldwork);
 
     internal static Supply SupplyAt(WorldState world, Settlement settlement, RouteNeighbours? routes = null)
     {
@@ -381,7 +414,11 @@ public static class Crafts
             Wealth: settlement.IsCapital
                     || settlement.Tier == SettlementTier.City
                     || (settlement.Tier >= SettlementTier.Town && degree >= 2),
-            Connected: degree > 0);
+            Connected: degree > 0,
+
+            // Knowing, not ground (#251): whether the town holds the learned craft. Every other
+            // field here is what the place could work; this is whether anybody in it knows how.
+            Goldwork: settlement.Holds(Craft.Goldsmith));
     }
 
     /// <summary>
@@ -433,7 +470,7 @@ public static class Crafts
     {
         Craft.Smith => s.Metal ? 1.00 : 0.0,
         Craft.Armourer => s.Metal && s.Tier >= SettlementTier.Town ? 0.16 : 0.0,
-        Craft.Goldsmith => s.Wealth && s.Tier >= SettlementTier.Town ? 0.14 : 0.0,
+        Craft.Goldsmith => s.Goldwork && s.Wealth && s.Tier >= SettlementTier.Town ? 0.14 : 0.0,
         Craft.Mason => s.Stone ? 0.62 : 0.0,
         Craft.Carpenter => s.Timber ? 0.95 : 0.0,
         Craft.Shipwright => s.Shelter && s.Timber && s.Tier >= SettlementTier.Town ? 0.55 : 0.0,

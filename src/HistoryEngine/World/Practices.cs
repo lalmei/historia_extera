@@ -1,0 +1,290 @@
+using HistoryEngine.Core;
+using HistoryEngine.Entities;
+using HistoryEngine.Events;
+
+namespace HistoryEngine.World;
+
+/// <summary>
+/// Where a learned craft is held, how it travels, and how it is lost (#251, #256).
+/// </summary>
+/// <remarks>
+/// <para><b>A learned craft has two gates.</b> The ground and the market are
+/// <see cref="Crafts.GroundAllows"/>, the same question every craft asks. The knowing is held here,
+/// by settlements. <see cref="Crafts.Supports"/> asks both, so a town that could keep a goldsmith but
+/// holds no goldsmithing raises none, levies none and names none on its work.</para>
+///
+/// <para><b>It starts at a few founding seats.</b> Some of the first realms' capitals hold it from
+/// the founding. Two capitals that both hold it are two roots with nothing between them, which is
+/// what independent origin means (#210) and needs no rule to detect.</para>
+///
+/// <para><b>It travels with a person.</b> A goldsmith free of their indenture — a journeyman or a
+/// master — who comes to live in a town the craft could work in brings it with them. That rides on
+/// every path a recorded person already moves by: a wandering journeyman (#250), a marriage, a
+/// posting, a household following its head. The arrival names the carrier.</para>
+///
+/// <para><b>And along the roads its trade runs.</b> Most of a town's goldsmiths are in its
+/// population, not the record, and their journeymen went looking for shops of their own where the
+/// town already traded. That arrival names the town it came from and no person, because nobody in
+/// the record made the journey. Either way it is dated and written to the chronicle.</para>
+///
+/// <para><b>It is lost the way a town's other contents are</b>: when the town is abandoned, when a
+/// sack takes enough of it that the workshops do not reopen, or when it spends a generation without
+/// the wealth to keep a workshop or bind an apprentice. Each loss is dated and recorded with its
+/// cause, and the holding stays on the settlement, so a town that lost the craft is never mistaken
+/// for one that did not have it.</para>
+///
+/// <para><b>A recorded goldsmith is evidence, not the company.</b> The figures in a world are a
+/// thin sample of its people (see <see cref="Levies"/>), so a town is not said to lose the craft
+/// because its last <em>recorded</em> master died: the workshops are in the population number.
+/// The same holds on the way in: a company's journeyman who followed a route is not raised into the
+/// record to be named, which would make the craft's spread a second birth rate (see
+/// <see cref="Levies"/>, whose ceiling it would break).</para>
+/// </remarks>
+public static class Practices
+{
+    /// <summary>Share of founding capitals that hold goldsmithing from the start.</summary>
+    /// <remarks>
+    /// Half, so most worlds begin with the craft in some realms and not others, and its spread is a
+    /// history rather than a given. Measured on the five-seed panel; see the decision log for #256.
+    /// </remarks>
+    public const double FoundingShare = 0.5;
+
+    /// <summary>A sack taking at least this share of a town ends its learned crafts.</summary>
+    /// <remarks>
+    /// A sack takes a fifth to nearly half of a town (see <c>Warfare</c>). The worse half of that
+    /// range is where the masters are among the dead and the shops among the ashes; a lighter sack
+    /// is a town that lost its goods and kept its hands.
+    /// </remarks>
+    public const double SackShare = 1.0 / 3.0;
+
+    /// <summary>Years without the wealth to keep a workshop before the craft is gone.</summary>
+    /// <remarks>
+    /// A generation: long enough that no master bound an apprentice in it, and short enough that a
+    /// town which lost its routes for good loses the craft within a lifetime.
+    /// </remarks>
+    public const int DeclineYears = 30;
+
+    /// <summary>
+    /// Whether a founding capital holds goldsmithing from the start, and if so records it.
+    /// </summary>
+    /// <remarks>
+    /// Its own fork, keyed on the town, so the roll shifts no other stream in worldgen.
+    /// </remarks>
+    public static void Root(WorldState world, Settlement capital, int year)
+    {
+        IRng rng = world.Root.Fork("practice.root", capital.Id.ToDiscriminator());
+        if (!rng.Chance(FoundingShare)) return;
+
+        Arrive(world, capital, Craft.Goldsmith, year, PracticeOrigin.Founding, null, EntityId.None);
+    }
+
+    /// <summary>
+    /// Chance a year, for each trade route out of a town that keeps a company of a learned craft,
+    /// that one of them goes to set up in the town at the other end.
+    /// </summary>
+    /// <remarks>
+    /// The recorded goldsmiths of a world are a handful, and a craft that could only travel with
+    /// one of them did not travel: on the five-seed panel it reached eleven towns in a thousand
+    /// years and died out entirely in one seed. The company a town keeps is in its population
+    /// (<see cref="Crafts.Practitioners"/>). Measured on the panel; see the decision log for #256.
+    /// </remarks>
+    public const double SpreadChance = 0.02;
+
+    /// <summary>The year's losses, the company's journeymen setting out, and the arrivals they make.</summary>
+    public static void Update(WorldState world, int year)
+    {
+        Decline(world, year);
+        Spread(world, year);
+        Carry(world, year);
+    }
+
+    /// <summary>Ends a sacked town's learned crafts, when the sack was heavy enough.</summary>
+    public static void Sacked(WorldState world, Settlement town, double share, int year)
+    {
+        if (share < SackShare) return;
+
+        foreach (PracticeHolding holding in town.Practices)
+        {
+            if (holding.IsHeld) Lose(world, town, holding, PracticeLoss.Sacked, year);
+        }
+    }
+
+    /// <summary>Whether any of the realm's living towns can make this learned craft's work now.</summary>
+    public static bool RealmCanMake(WorldState world, Civilization civilization, Craft craft)
+    {
+        foreach (Settlement settlement in world.ActiveSettlementsOf(civilization))
+        {
+            if (Crafts.Supports(world, settlement, craft)) return true;
+        }
+
+        return false;
+    }
+
+    private static void Decline(WorldState world, int year)
+    {
+        foreach (Settlement settlement in world.Settlements)
+        {
+            if (settlement.Practices.Count == 0) continue;
+
+            bool? market = null;
+
+            foreach (PracticeHolding holding in settlement.Practices)
+            {
+                if (!holding.IsHeld) continue;
+
+                if (!settlement.IsActive)
+                {
+                    Lose(world, settlement, holding, PracticeLoss.Abandoned, year);
+                    continue;
+                }
+
+                market ??= Crafts.HasMarket(world, settlement);
+                if (market.Value)
+                {
+                    holding.YearsWithoutMarket = 0;
+                    continue;
+                }
+
+                holding.YearsWithoutMarket++;
+                if (holding.YearsWithoutMarket >= DeclineYears)
+                {
+                    Lose(world, settlement, holding, PracticeLoss.Decline, year);
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// A town that keeps a company of a learned craft sends one of them along a trade route to a
+    /// town that could keep a workshop and has nobody who knows how.
+    /// </summary>
+    /// <remarks>
+    /// <para>Nobody is raised: the journeyman is one of the company the town's population already
+    /// holds, so the arrival names where the craft came from and no carrier. A holding that arrived
+    /// this year does not send anyone on in the same year, so the craft moves one road a year and
+    /// not as far as the iteration order happens to reach.</para>
+    ///
+    /// <para>Forked on the sending town and the year, so whether one town's goldsmiths travel does
+    /// not depend on how many other towns were asked first. At most one a year from each town.</para>
+    /// </remarks>
+    private static void Spread(WorldState world, int year)
+    {
+        foreach (Settlement home in world.Settlements)
+        {
+            if (!home.IsActive || home.Practices.Count == 0) continue;
+
+            foreach (PracticeHolding holding in home.Practices)
+            {
+                if (!holding.IsHeld || holding.Since >= year) continue;
+                if (!Crafts.Supports(world, home, holding.Craft)) continue;
+
+                IRng rng = world.Root
+                    .Fork("practice.spread", home.Id.ToDiscriminator())
+                    .Fork("year", year)
+                    .Fork("craft", (long)holding.Craft);
+
+                foreach (TradeRoute route in TradeRoutes.From(world, home.Id))
+                {
+                    EntityId otherId = route.Other(home.Id);
+                    if (otherId.IsNone || otherId == home.Id || !world.Settlements.Contains(otherId)) continue;
+
+                    Settlement other = world.Settlements[otherId];
+                    if (!other.IsActive || other.Holds(holding.Craft)) continue;
+                    if (!Crafts.GroundAllows(world, other, holding.Craft)) continue;
+                    if (!rng.Chance(SpreadChance)) continue;
+
+                    Arrive(world, other, holding.Craft, year, PracticeOrigin.Followed, null, home.Id);
+                    break;
+                }
+            }
+        }
+    }
+
+    /// <summary>A craftsman who knows a learned craft, living where it is not yet held, brings it.</summary>
+    /// <remarks>
+    /// Figures in id order, so when two carriers reach the same town in one year the earlier-born
+    /// is named, with nothing rolled.
+    /// </remarks>
+    private static void Carry(WorldState world, int year)
+    {
+        foreach (Figure figure in world.Figures)
+        {
+            if (!figure.IsAlive) continue;
+            if (!Crafts.IsLearned(figure.Craft)) continue;
+
+            // An apprentice is still learning it, and cannot teach what they do not yet have.
+            if (figure.Grade < CraftGrade.Journeyman) continue;
+
+            EntityId home = figure.ResidenceSettlementId;
+            if (home.IsNone || !world.Settlements.Contains(home)) continue;
+
+            Settlement town = world.Settlements[home];
+            if (!town.IsActive || town.Holds(figure.Craft)) continue;
+            if (!Crafts.GroundAllows(world, town, figure.Craft)) continue;
+
+            Arrive(world, town, figure.Craft, year, PracticeOrigin.Carried, figure, CameFrom(figure, home));
+        }
+    }
+
+    /// <summary>The last place the carrier lived before this one, where the record knows.</summary>
+    private static EntityId CameFrom(Figure figure, EntityId home)
+    {
+        for (int i = figure.Residences.Count - 1; i >= 0; i--)
+        {
+            EntityId was = figure.Residences[i].SettlementId;
+            if (!was.IsNone && was != home) return was;
+        }
+
+        return EntityId.None;
+    }
+
+    private static void Arrive(
+        WorldState world,
+        Settlement town,
+        Craft craft,
+        int year,
+        PracticeOrigin origin,
+        Figure? carrier,
+        EntityId from)
+    {
+        town.Practices.Add(new PracticeHolding(craft, year, origin, carrier?.Id ?? EntityId.None, from));
+
+        var data = new DetMap<string, string> { ["craft"] = Crafts.Label(craft) };
+        if (origin == PracticeOrigin.Founding) data["since"] = "at its founding";
+        if (!from.IsNone && world.Settlements.Contains(from)) data["from"] = world.Settlements[from].Name;
+
+        world.Chronicle.Record(
+            year,
+            EventKind.PracticeArrived,
+            town.Id,
+            obj: carrier?.Id ?? EntityId.None,
+            location: town.RegionId,
+            data: data);
+    }
+
+    private static void Lose(
+        WorldState world, Settlement town, PracticeHolding holding, PracticeLoss loss, int year)
+    {
+        holding.LostYear = year;
+        holding.Loss = loss;
+
+        world.Chronicle.Record(
+            year,
+            EventKind.PracticeLost,
+            town.Id,
+            location: town.RegionId,
+            data: Chronicle.Data(
+                ("craft", Crafts.Label(holding.Craft)),
+                ("cause", Cause(loss)),
+                ("since", holding.Since.ToString(System.Globalization.CultureInfo.InvariantCulture))));
+    }
+
+    /// <summary>A bare noun phrase: the template says "lost to {cause}".</summary>
+    private static string Cause(PracticeLoss loss) => loss switch
+    {
+        PracticeLoss.Abandoned => "the town's abandonment",
+        PracticeLoss.Sacked => "the sack",
+        PracticeLoss.Decline => "a generation without the custom to keep a workshop",
+        _ => "time",
+    };
+}

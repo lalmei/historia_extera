@@ -35,6 +35,18 @@ public enum EventKind
     SettlementSpecialized = 205,
     SettlementFamine = 206,
 
+    /// <summary>
+    /// A town came to hold a learned craft (#251): from its founding, or brought by the craftsman
+    /// in <c>object</c>, who had lived at <c>data:from</c>.
+    /// </summary>
+    PracticeArrived = 207,
+
+    /// <summary>
+    /// A town stopped holding a learned craft, and <c>data:cause</c> says why. The holding it ends
+    /// stays on the settlement, so this is never confused with a town that had nothing to lose.
+    /// </summary>
+    PracticeLost = 208,
+
     // ---- Figures (300) ----
     FigureBorn = 300,
     FigureDied = 301,

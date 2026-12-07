@@ -998,6 +998,9 @@ public static class Warfare
         // and the night take is simply gone — which is the only way a reading somebody wrote
         // down can be lost while its town goes on standing.
         Tomes.LoseCopies(world, target, year, "in the sack", LibrarySurvivesSack, rng);
+
+        // Nor are workshops. A heavy enough sack ends the learned crafts the town held (#251).
+        Practices.Sacked(world, target, lost / (double)before, year);
     }
 
     /// <summary>

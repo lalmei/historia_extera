@@ -38,16 +38,18 @@ public sealed class TravelTests
     [Fact]
     public void DelayedDepartureBelongsToTheVentureThatEventuallyMadeTheTrip()
     {
+        // One figure, found by scanning seeds; the case is about one in forty worlds. Re-grounded
+        // from seed 99 when the goldsmith's spread (#256) moved that history.
         var config = new WorldConfig
         {
-            Seed = 99, Years = 538, WorldSize = 4096, InitialCivilizations = 10, MapRasterResolution = 32,
+            Seed = 65, Years = 390, WorldSize = 4096, InitialCivilizations = 10, MapRasterResolution = 32,
         };
         var export = HistoryRun.Execute(config).ToExport();
-        var survivor = Assert.Single(export.Figures, item => item.Id == EntityId.Parse("fig:4559"));
-        var wound = Assert.Single(survivor.Injuries, item => item.SourceKind == EventKind.DisasterStruck && item.Year == 535);
-        Assert.Equal(new[] { 536, 537 }, wound.TravelRestrictedYears);
+        var survivor = Assert.Single(export.Figures, item => item.Id == EntityId.Parse("fig:2802"));
+        var wound = Assert.Single(survivor.Injuries, item => item.SourceKind == EventKind.DisasterStruck && item.Year == 385);
+        Assert.Equal(new[] { 386, 387 }, wound.TravelRestrictedYears);
         var delay = Assert.Single(wound.DelayedDepartures!);
-        Assert.Equal(536, delay.Year);
+        Assert.Equal(386, delay.Year);
         var venture = Assert.Single(survivor.Undertakings, item => item.Id == delay.UndertakingId);
         Assert.True(venture.StartYear < wound.Year);
         Assert.Contains(venture.Steps, step => step.Year == wound.RecoveryYear &&

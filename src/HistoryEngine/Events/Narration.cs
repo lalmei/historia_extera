@@ -141,6 +141,12 @@ public static class Narration
             "{data:severity} struck {subject}[, which lost {data:lost} people].");
         SetAlt(EventKind.SettlementFamine, 2,
             "{subject} went hungry — {data:severity}[, losing {data:lost} people].");
+        // A learned craft arriving and leaving (#251). The carrier is the object, so the same line
+        // reads on the town's page and, through its .self form, on theirs.
+        Set(EventKind.PracticeArrived,
+            "The {data:craft}'s trade came to {subject}[ with {object}][ from {data:from}][ {data:since}].");
+        Set(EventKind.PracticeLost,
+            "{subject} lost the {data:craft}'s trade to {data:cause}[, having held it since {data:since}].");
 
         Set(EventKind.FigureBorn,
             "{subject} was born[ to {extra:fig} and {object}][ in {location}].");
@@ -812,6 +818,8 @@ public static class Narration
             "[{self:extra}{the}{subject} began against {location}.]");
         SetSelf(EventKind.SiegeLifted,
             "[{self:extra}{the}{subject} was lifted[, {data:cause}].]");
+        SetSelf(EventKind.PracticeArrived,
+            "[{self:object}{cap}brought the {data:craft}'s trade to {subject}[ from {data:from}].]");
         SetSelf(EventKind.SettlementSacked,
             "[{as:captain}{cap}sacked {subject}[, losing {data:lost} people].]"
             + "[{not:captain}{self:extra}{cap}was in {subject} when it was sacked by {object}"

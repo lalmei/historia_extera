@@ -36,6 +36,13 @@ public sealed class CraftSystem : ISystem
 
     public Cadence Cadence => Cadence.Annual;
 
-    public void Tick(WorldState world, Stamp now) =>
+    public void Tick(WorldState world, Stamp now)
+    {
+        // Who knows a learned craft is settled before anyone is bound to one this year (#251), so a
+        // goldsmith who arrived last year can take an apprentice in the town they brought it to.
+        // Inside this system rather than one of its own, because the system order is part of a
+        // run's identity and this pass draws only on forks of its own.
+        Practices.Update(world, now.Year);
         Grades.Advance(world, now.Year, world.Root.Fork(Name, now.Year));
+    }
 }

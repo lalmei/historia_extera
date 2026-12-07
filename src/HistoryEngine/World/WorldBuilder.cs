@@ -243,6 +243,9 @@ public static class WorldBuilder
         capital.IsCapital = true;
         civilization.CapitalId = capital.Id;
 
+        // Some of the first seats already know how to work gold (#256), and are where it spreads from.
+        Practices.Root(world, capital, year);
+
         homeland.Owner = civId;
         civilization.TerritoryRegionIds.Add(homeland.Id);
 

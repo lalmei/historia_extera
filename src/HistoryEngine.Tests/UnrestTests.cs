@@ -119,11 +119,19 @@ public sealed class UnrestTests
     /// It raises nine land regions at this size and none habitable, so it always ran with no realm
     /// in it and could never contribute a rising. World creation now refuses it rather than
     /// simulating an empty planet. No other seed here changed, so this is not a resample.
+    ///
+    /// <b>Resampled a tenth time when the goldsmith became a learned craft (#256)</b>, which decides
+    /// which towns keep goldsmiths and so who is bound to which trade, and when a late sack's
+    /// hardship began resolving in its own year. Over the same wide net: 20 of 960 seeds,
+    /// <b>2.08%</b>, with seven refused as uninhabitable. That is between the last two wide readings
+    /// (1.56% and 2.40%) and the path is carried, so this is a resample. 91, 145 and 189 still
+    /// secede; 215 stopped with the hardship fix alone. The tail was 91, 145, 189 and 215 and is
+    /// now 91, 145, 158 and 175.
     /// </remarks>
     private static readonly ulong[] RareSeeds =
     {
         2, 7, 11, 42, 99, 123, 777, 2024, 3, 5, 13, 17, 19, 23, 29, 37, 41, 47, 53, 61, 71,
-        91, 145, 189, 215,
+        91, 145, 158, 175,
     };
 
     /// <summary>
