@@ -9,10 +9,9 @@ The library lists saved JSON exports newest first. Each row shows the world name
 simulated years, size, engine, and schema. Expand a row for a low-resolution biome map and
 a summary of the final year.
 
-A row is disabled when its export is outside the schema range the viewer can read. The
-current viewer accepts schema 28 through 57. Older readable schemas can lack panels added in
-later versions; the viewer leaves those facts absent and labels the export rather than
-inventing defaults.
+A row is disabled when the viewer cannot read its schema version; the supported range is
+listed in the [export reference](../reference/export.md). Older readable exports may lack
+panels added later. The viewer marks what is missing rather than inventing defaults.
 
 The development server and packaged app can generate and manage worlds. A static viewer
 build only reads files already available to it.

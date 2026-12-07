@@ -289,7 +289,7 @@ for flavor.
 ### Politics and people
 
 Cultures provide a people's founding values, and each realm carries its own baseline that
-drifts from them over the centuries: contact and trade pull a people toward its neighbours,
+drifts from them over the centuries: contact and trade pull a people toward its neighbors,
 war leaves it warlike, its faith pulls its piety, and an anchor back to the founding culture
 keeps convergence from becoming one culture. A ruler's disposition then bends that drifted
 baseline within bounded latitude, while realm fortunes carry the recent consequences of war,
@@ -424,7 +424,7 @@ invalid destination, exposure, success, failure, or loss of office closes the ar
   the two people the appointment itself already identified, the candidate the court's own measure
   ranked next and the heir of the family that held the seat, because mere eligibility is not a
   claim; and most people take it, because posts are filled every year. Who it went to is part of
-  the injury, so being passed over in favour of somebody you trusted lands harder than losing to a
+  the injury, so being passed over in favor of somebody you trusted lands harder than losing to a
   stranger. A quarrel climbs a ladder of public visibility one rung at a time, from a grudge held to
   an insult given, a charge laid, and satisfaction demanded, and it may end at any rung in
   reconciliation, a judgement imposed by someone with standing, a meeting that draws blood, a

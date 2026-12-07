@@ -86,7 +86,7 @@ drown` lets them read as sea:
 | Land cells that are D8 sinks | 35 | 20 |
 
 Neither is right. Drowning invents inland seas and doubles the coastline; filling creates
-flat plateaus at exactly 0 m, which are sinks with no downhill neighbour and which feed
+flat plateaus at exactly 0 m, which are sinks with no downhill neighbor and which feed
 directly into leak 3.
 
 **For Phase 3:** an explicit water/ocean plane in the manifest — `WaterKind` already
@@ -131,7 +131,7 @@ undrained pits, and the cells with the most accumulated drainage — which is ex
 | at the 64-unit hydrology stride | procedural bake | WorldEngine |
 |---|---|---|
 | Land cells | 1,536 (37.5%) | 806 (19.7%) |
-| Land cells with no downhill neighbour | 25 (1.6%) | 35 (4.3%) |
+| Land cells with no downhill neighbor | 25 (1.6%) | 35 (4.3%) |
 | River cells | 69 | 41 |
 | …of those, sinks | 15 (22%) | **26 (63%)** |
 | Segments exported | 54 | 15 |
@@ -143,7 +143,7 @@ as well as fragmented: 15 segments where the reference gets 54.
 
 The mechanism was confirmed by reimplementing `ComputeFlowDirections` /
 `ComputeAccumulation` / `ClassifyRivers` outside the engine; it reproduces 54, 15 and 26
-segments exactly for the three raster sets, so this is the code's behaviour and not an
+segments exactly for the three raster sets, so this is the code's behavior and not an
 artefact of the comparison.
 
 Phase 1's noise never produced enough sinks to notice, because it is smooth by
@@ -196,7 +196,7 @@ argument stops holding the moment something wants sub-stride detail for its own 
 
 **For Phase 3:** the point-query contract is still the constraint — there is no way to ask
 `ITerrainSampler` for the mean over a cell, and Vintage Story's sampler will be a point
-query over terrain with metre-scale structure. If that turns out to matter there, it will
+query over terrain with meter-scale structure. If that turns out to matter there, it will
 want measuring again rather than assuming this result carries.
 
 ### 5. The format cannot carry rivers, so a generator that has them gets them thrown away

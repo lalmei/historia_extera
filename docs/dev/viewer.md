@@ -24,8 +24,9 @@ Remote export URLs are ordinary browser fetches and need appropriate CORS header
 
 ## Compatibility
 
-`viewer/src/app/types.ts` mirrors the current C# export by hand. `SCHEMA_VERSION` is 58.
-`compat.ts` accepts schema 28 through 58 and normalizes additive missing containers for older
+`viewer/src/app/types.ts` mirrors the current C# export by hand, and its `SCHEMA_VERSION`
+must match `WorldExport.CurrentSchemaVersion`. `compat.ts` accepts schemas from
+`MIN_SCHEMA_VERSION` (28) up to the current version, and fills in missing containers for older
 files. It never fabricates missing scalar facts.
 
 `compat.test.ts` loads checksum-pinned historical exports from `viewer/test-fixtures/compat/`
