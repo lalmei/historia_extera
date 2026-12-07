@@ -687,12 +687,20 @@ public static class Crafts
         // A wheel is a carpenter's felloes and spokes inside a smith's tyre (#268): the one craft
         // that visibly needs two others.
         Craft.Wheelwright => CartWork,
+
+        // Flour (#270). A baker bakes what a mill grinds, and buys it rather than grinding it: the
+        // two were separate trades and separate companies wherever bread was sold by weight. Every
+        // town with grain keeps a mill of some kind (see HorseMill), so in a world this falls with
+        // the grain, or with the timber the mill's gearing is cut from (the miller's own row); it
+        // is stated because it is the chain, not because it is the binding gate.
+        Craft.Baker => Flour,
         _ => Array.Empty<Craft>(),
     };
 
     private static readonly Craft[] DyerNeeds = { Craft.Weaver };
     private static readonly Craft[] Carpentry = { Craft.Carpenter };
     private static readonly Craft[] CartWork = { Craft.Carpenter, Craft.Smith };
+    private static readonly Craft[] Flour = { Craft.Miller };
 
     /// <summary>A craft's own weight, before anything it requires is asked about.</summary>
     private static double Own(Craft craft, Supply s) => craft switch
@@ -717,7 +725,9 @@ public static class Crafts
         // are made and mended — a crossroads, or a market.
         Craft.Wheelwright => s.Connected && (s.Junction || s.Market) ? 0.34 : 0.0,
         Craft.Miller => s.Grain ? Milled(0.80, s) : 0.0,
-        Craft.Baker => s.Grain && s.Tier >= SettlementTier.Town ? 0.66 : 0.0,
+        // A town rather than a village, because a village bakes at home; and an oven wants fuel,
+        // brushwood and faggots by the cartload, which a town with no woods on any road lacks (#270).
+        Craft.Baker => s.Grain && s.Fuel != Fuel.None && s.Tier >= SettlementTier.Town ? 0.66 : 0.0,
         Craft.Brewer => s.Grain && s.WaterPower && s.Timber && s.Tier >= SettlementTier.Town ? 0.40 : 0.0,
         Craft.Salter => s.SaltGround ? 0.30 : 0.0,
         Craft.Bookbinder => s.Hides && s.Tier >= SettlementTier.Town && s.Wealth ? 0.12 : 0.0,
