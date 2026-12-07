@@ -6132,3 +6132,43 @@ moves to it. Four seed-bound tests moved with the history:
   `Strategic` site. That ground was chosen by the realm, as a mine camp's is, so the opportunity
   count now leaves it out alongside mine camps. Seed 7 records no Pastoral settlement anywhere, on
   main or here.
+
+## A harbour city may raise a yard of its own — issue #259, follow-up (7 December 2026)
+
+The shipwright entry above records seeds 2 and 7 never building a hull, because a learned craft
+started only at founding capitals. That was too narrow for this craft. A great harbour's
+boatwrights are where seagoing hulls were worked out, and a world whose first seats stood inland
+still grows harbour cities.
+
+**The rule.** Each year, an active `City` with the shipwright's ground (sheltered water, timber
+within reach, a market) that holds no shipwrights comes to the craft on its own with chance
+`Practices.ShipArisingChance`, 0.2%. The holding's origin is the new `PracticeOrigin.Arose`. It
+names no carrier and no town it came from, and the chronicle reads "came to … among its own
+boatwrights". It is asked after spread and carry, so a city reached by road or by a person in the
+same year is not also said to have found it. It runs on its own fork keyed on the city and the
+year, so no other stream moves.
+
+This is the first origin after the founding, and #210's independent invention as that issue
+describes it: a second root of the same craft, with nothing linking it to the first. It applies
+only to the shipwright. Gold and glass keep founding roots only, because their scarcity is the
+point of those crafts.
+
+The rate is low on purpose. A harbour city on a route to an existing yard should usually get the
+craft from that yard's journeymen first, at 1% a year per route, well before it works the craft out
+alone.
+
+**Measured** on the five-seed panel at 1,000 years, before → after:
+
+| Seed | Arose (year) | Realms with a yard | Peak towns holding |
+| ---: | --- | --- | ---: |
+| 2 | — | 0/2 → 0/2 | 0 → 0 |
+| 7 | 171, 421 | 0/7 → 1/7 | 0 → 4 |
+| 11 | — | 0/4 → 0/4 | 1 → 1 |
+| 42 | — | 1/7 → 1/7 | 5 → 5 |
+| 99 | 897 | 2/8 → 2/8 | 5 → 5 |
+
+Seed 7's first yard, Inchcleran in 171, passed the craft down two routes. Three of its yards were
+later abandoned, and one still holds at the end. Seed 2 has no living town with the shipwright's
+ground at the end of either run, so no rule about who may start a yard reaches it. Seeds 11 and 42 do
+not move, and the seed-42 fingerprint is unchanged. Panel population at 1,000 years is 923,148 →
+927,814.
