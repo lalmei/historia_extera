@@ -5845,3 +5845,97 @@ before, they reached an empty history.
 
 The CLI's terrain summary says `sea level  lowered — …` for a recovered world, so a reader
 comparing it with its neighbours knows why it has land that its seed did not raise.
+
+## The goldsmith: gold is worked where somebody brought the craft — issue #256 (6 December 2026)
+
+The goldsmith was a wealth gate and nothing else. Any capital, city, or town on two trade
+routes kept goldsmiths from its first year, whatever realm it was in and however far from any
+other workshop. On the five-seed panel at 1000 years that gave 162 jewels, four of them
+unattributed, and 37 regalia. Gold was worked everywhere at once, which is the opposite of the
+history #251 asks for. This is the first slice of #251, with the goldsmith as its only learned
+craft.
+
+**Two gates.** `Crafts.GroundAllows` is the old question: the ground and the market. The new
+gate is the knowing, held by settlements as `PracticeHolding`s. `Crafts.Supports` asks both. So
+a wealthy town that has never worked gold raises no goldsmith, levies none, and names none on
+its work. `Crafts.Weight` stays the single gate, and every caller that asked `Supports` inherits
+the new rule without a change. The one exception is a wanderer choosing where to go
+(`TravelSystem`). It asks `GroundAllows`, since a journeyman carrying the craft is exactly who
+should walk into a town without it.
+
+**Roots.** Half of the founding capitals hold it from the start (`FoundingShare`). Each draws on
+its own fork keyed by the town, so no worldgen stream moves. Two roots with nothing between
+them are what independent origin means (#210), and they need no rule to detect.
+
+**Transmission.** The craft arrives in two ways, each dated and written to the chronicle as
+`PracticeArrived`.
+
+- *Carried.* A journeyman or master goldsmith in the record comes to live in a town that could
+  keep a workshop but doesn't know the craft. The arrival names them and the town they came
+  from. This rides on every path a recorded person already moves by: a wanderer (#250), a
+  marriage, a posting, a household.
+- *Followed a route.* For each trade route out of a town that keeps a company of goldsmiths,
+  there is a 2% chance a year (`SpreadChance`) that one of them sets up at the other end. It
+  takes at most one per town a year, and never from a holding that arrived that same year. The
+  arrival names the town it came from and no person.
+
+Carrying alone barely moved the craft: 22 roots and 11 arrivals in a thousand years across the
+panel, and seed 99 lost it everywhere by year 500. The recorded goldsmiths are a handful, and a
+craft that could only travel with one of them did not travel.
+
+**Why the route arrival names nobody.** The first version raised the company's journeyman
+through `Levies.Raise` and moved them, so that every arrival had a named carrier. That broke the
+levy's two stated rules. A levy answers an object being made, and the levy costs under 1% of a
+world's recorded people. Seed 7 reached 2.53% at 300 years, and the panel's recorded goldsmiths
+rose from 314 to 839 — a second birth rate wearing a trade. The company is in the population,
+not in the record, which is the same reason a town does not lose the craft when its last
+*recorded* goldsmith dies. So nobody in the record made the journey, and nobody is named.
+
+**Loss.** A holding is lost in three ways, each dated and recorded as `PracticeLost` with its
+cause:
+
+- when the town is abandoned;
+- when a sack takes at least a third of it (`SackShare`);
+- when it spends a generation without the market to keep a workshop (`DeclineYears`, 30).
+
+The holding stays on the settlement with its loss, so a town that lost the craft is never read
+as one that never had it.
+
+**Regalia.** A crown commissions regalia only when some town of the realm can make it
+(`Practices.RealmCanMake`). If the seat has no master, the crown sends for one from another of
+its towns, or raises one there through the levy, since that is an object being made. The patron
+and the maker stay apart. Jewels are made only where gold is worked. Elsewhere the mining,
+crafts and trade arms fall back to weapons or tomes.
+
+**Measured** on seeds 2, 7, 11, 42 and 99 at 1000 years:
+
+| Seed | Roots | Carried | Followed a route | Held at year 1000 |
+| ---: | ---: | ---: | ---: | ---: |
+| 2 | 6 | 2 | 6 | 5 |
+| 7 | 2 | 5 | 257 | 152 |
+| 11 | 5 | 0 | 22 | 13 |
+| 42 | 3 | 0 | 61 | 29 |
+| 99 | 6 | 2 | 248 | 114 |
+
+Holdings were lost 312 times: 187 to abandonment, 70 to decline and 55 to a sack. Every one of
+the 143 jewels and 36 regalia was made by a named master goldsmith, and one of the regalia by a
+master sent for from elsewhere in the realm. Recorded goldsmiths number 299, against 314 before
+the gate. Seed 2 is the quiet case: six roots, little trade between them, and the craft stays
+where it started. Seed 7 is the loud one: two roots and most of the continent by the end.
+
+**A hardship found while testing this.** The goldsmith panel turned up events out of order in
+the chronicle, on seeds 11 and 99 before this change. A sack late in the year is resolved off
+the docket at the next year's first step, stamped at its own day. Its hardship episode, though,
+waited for the next closing pass, so the wound landed after events from the year that followed.
+`Hardships.Record` now resolves an episode at once when its year has already closed
+(`WorldState.HardshipsClosedThrough`). That fix is committed on its own and moves seed 42 to
+`3ca3ee42c811b7b096d2964869bce18f314c6ac16f9b5a132129be1111c05f3b`.
+
+With the goldsmith on top, seed 42 produces
+`d05107def55103d12e5179412ecce7fe30d189341d4bf61a63f7d5169e942551`, and the pin moves to it.
+Two seed-bound tests moved with the history:
+
+- The rare-event panel was resampled a tenth time. Secession occurs in 20 of 960 seeds (2.08%),
+  and its tail in `UnrestTests` moves from 91, 145, 189 and 215 to 91, 145, 158 and 175.
+- The delayed-departure fixture in `TravelTests` left seed 99, where the case no longer occurs.
+  It is about one world in forty, and it is now seed 65's Derball, wounded in 385.
