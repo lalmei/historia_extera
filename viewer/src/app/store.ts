@@ -25,6 +25,7 @@ import {
   type War,
   type WorldExport,
 } from './types.ts';
+import { JsonSectionError } from './jsonSections.ts';
 import { readWorldJson } from './worldBody.ts';
 
 /**
@@ -86,17 +87,104 @@ export class SchemaMismatchError extends Error {
   }
 }
 
-export async function loadWorld(url: string): Promise<World> {
+/**
+ * Thrown when a world cannot be opened for a reason the reader can name: the file is not there,
+ * is not a world export, or is larger than this browser can hold.
+ *
+ * The last is the one this exists for. A world past the heap's limit used to take the tab down
+ * with it; the loader now counts the bytes as they arrive and stops while there is still a page
+ * left to say why.
+ */
+export class WorldLoadError extends Error {
+  readonly reason: 'missing' | 'malformed' | 'too-large';
+
+  constructor(reason: WorldLoadError['reason'], message: string) {
+    super(message);
+    this.name = 'WorldLoadError';
+    this.reason = reason;
+  }
+}
+
+/**
+ * V8 heap a world occupies per byte of its JSON, rounded up.
+ *
+ * Measured with `dev/measure-load.mjs` once the World is built: 1.3 for a 260 MB schema-55
+ * file, 1.56 for a 53 MB schema-66 one (newer files write shorter numbers, so the same history
+ * is fewer bytes for the same objects). Rounded to 2 for headroom, since the heap also has to
+ * hold the page and whatever a view derives.
+ */
+const HEAP_PER_JSON_BYTE = 2;
+
+/**
+ * JSON bytes to attempt when the browser does not say how large its heap may grow.
+ *
+ * Only Chromium reports `performance.memory`. Elsewhere — Safari, the macOS app's WebKit view —
+ * this is a guess, kept well above the largest world in the library (283 MB) and well below
+ * where a 64-bit WebKit content process starts being killed for its memory.
+ */
+const FALLBACK_BYTE_BUDGET = 1024 * 1024 * 1024;
+
+/** Top-level sections an export may carry that nothing in the viewer reads. */
+const UNREAD_SECTIONS = [
+  // Written up to schema 56 and rebuilt on load ever since (`buildIndices`). Skipped rather
+  // than parsed and dropped: in a 260 MB world it is 9 MB of text and a quarter-million arrays.
+  'indices',
+];
+
+/** How many bytes of JSON this browser can be expected to turn into a World. */
+export function worldByteBudget(): number {
+  const memory = (performance as Performance & { memory?: { jsHeapSizeLimit?: number } }).memory;
+  const limit = memory?.jsHeapSizeLimit;
+  if (typeof limit === 'number' && Number.isFinite(limit) && limit > 0) {
+    return Math.floor(limit / HEAP_PER_JSON_BYTE);
+  }
+  return FALLBACK_BYTE_BUDGET;
+}
+
+export async function loadWorld(url: string, byteBudget = worldByteBudget()): Promise<World> {
   const response = await fetch(url);
 
   if (!response.ok) {
-    throw new Error(
+    throw new WorldLoadError(
+      'missing',
       `Could not load ${url} (${response.status}). Generate a world first:\n` +
         `dotnet run --project src/HistoryEngine.Cli -- --seed 42`,
     );
   }
 
-  const data = (await readWorldJson(response)) as WorldExport;
+  // The declared length is a lower bound on the JSON (a gzipped body inflates to more), so a
+  // file already past the budget can be refused before a byte of it is read.
+  const declared = Number(response.headers.get('content-length'));
+  if (Number.isFinite(declared) && declared > byteBudget) {
+    await response.body?.cancel().catch(() => {});
+    throw tooLarge(url, declared, byteBudget);
+  }
+
+  let data: WorldExport;
+  try {
+    data = (await readWorldJson(response, {
+      skip: UNREAD_SECTIONS,
+      maxBytes: byteBudget,
+      onTooLarge: (bytes) => tooLarge(url, bytes, byteBudget, true),
+      // `schemaVersion` is the first key the engine writes, so a file from outside the
+      // readable range is refused on its first few bytes rather than after its last.
+      onSection: (key, value) => {
+        if (key !== 'schemaVersion') return;
+        const verdict = schemaVerdict(value as number);
+        if (!verdict.readable) throw new SchemaMismatchError(verdict);
+      },
+    })) as unknown as WorldExport;
+  } catch (error) {
+    if (error instanceof JsonSectionError) {
+      throw new WorldLoadError('malformed', `${url} is not a world export that can be read: ${error.message}.`);
+    }
+    // What a heap that has run out looks like, when it is caught at all.
+    if (error instanceof RangeError && /string length|allocat|memory/i.test(error.message)) {
+      throw tooLarge(url, null, byteBudget);
+    }
+    throw error;
+  }
+  performance.mark('world:parsed');
 
   // Refuse a file whose shape we cannot vouch for — a wrong chronicle is still worse than a
   // refused one. An older export inside the supported range is a different case: it is a
@@ -104,7 +192,21 @@ export async function loadWorld(url: string): Promise<World> {
   const verdict = schemaVerdict(data.schemaVersion);
   if (!verdict.readable) throw new SchemaMismatchError(verdict);
 
-  return buildWorld(data);
+  const world = buildWorld(data);
+  performance.mark('world:built');
+  return world;
+}
+
+function tooLarge(url: string, bytes: number | null, budget: number, atLeast = false): WorldLoadError {
+  const mb = (n: number) => `${Math.round(n / (1024 * 1024)).toLocaleString('en')} MB`;
+  const size = bytes === null ? 'too large' : `${atLeast ? 'at least ' : ''}${mb(bytes)}`;
+  return new WorldLoadError(
+    'too-large',
+    `${url} is ${size} of history, and this browser can hold about ${mb(budget)} of it. ` +
+      `The load was stopped before it could take the tab down with it.\n\n` +
+      `A shorter history of the same seed opens (fewer --years), and so does this one in a ` +
+      `browser that allows the page more memory.`,
+  );
 }
 
 export function buildWorld(input: WorldExport): World {

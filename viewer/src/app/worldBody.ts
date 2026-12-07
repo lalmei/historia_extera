@@ -8,6 +8,8 @@
  * never open a JSON document.
  */
 
+import { readJsonSections, type JsonReadOptions } from './jsonSections.ts';
+
 const GZIP_MAGIC = [0x1f, 0x8b] as const;
 
 /** World filenames the viewer will open: the plain export and its gzipped form. */
@@ -29,9 +31,17 @@ export async function worldBodyStream(response: Response): Promise<ReadableStrea
     : replayed;
 }
 
-/** The whole document, parsed. */
-export async function readWorldJson(response: Response): Promise<unknown> {
-  return new Response(await worldBodyStream(response)).json();
+/**
+ * The whole document, parsed section by section as the bytes arrive.
+ *
+ * Never `response.json()`: that holds the raw body, its decoded text and the parsed graph at
+ * once, which for a 260 MB world is 1.2 GB resident. See `jsonSections.ts`.
+ */
+export async function readWorldJson(
+  response: Response,
+  options: JsonReadOptions = {},
+): Promise<Record<string, unknown>> {
+  return readJsonSections(await worldBodyStream(response), options);
 }
 
 /** Reads until at least `count` bytes are in hand or the stream ends; never drops a byte. */
