@@ -6237,3 +6237,85 @@ moves to it. Three existing tests moved:
 
 Schema 67 adds `JourneyKind.Voyage` and `DeathCause.LostAtSea`. The viewer labels both, adds the
 missing `Duel` death label beside them, and names a sailor's grades.
+
+## The weaver: a cloth town makes the garments its looms are known for — issue #261 (7 December 2026)
+
+`ArtifactKind.Clothing` had a maker and no producer. `Makers.CraftsFor` named the weaver,
+`Specializations.RequiredCrafts` already called a craft town a cloth town, and nothing in
+`ArtifactSystem.Choose` ever asked for a garment. On the five-seed panel at 1000 years that was
+0 garments out of 1,087 objects.
+
+**The gate was already there.** `Crafts.Supply.Wool` is the hinterland the issue asks for: a
+herding neighbour one route away, farming country wet enough for sheep, grassland, or flax on wet
+river ground. `WeaverTests.WoolIsTheLoomsGate` pins it, and pins the craft town's requirement on
+the weaver.
+
+**Only the craft town makes garments.** A craft town that can keep a loom splits what used to be
+its book's share between a garment and a book, on the same `jewelOverTome` dial the jewel uses.
+So a learned realm still leans to writing. The jewel's draw comes first and is untouched, so a
+craft town makes the same gold work it did. No other kind of town draws anything new, and the
+seed-42 golden at 300 years is unchanged (`aadd0b7f…`): nothing in that world that commissions
+an object is a craft town with a loom.
+
+**The herding town does not, and that was measured rather than chosen.** The first version also
+gave pastoral towns a 45% share of cloth. The baseline census found no living pastoral
+settlement of a town's size on any panel seed at 1000 years, and nothing below a town
+commissions anything. The branch could never fire, so it came out. A herding town's wool reaches
+the record through the craft town's supply, by road.
+
+**Losing the hinterland takes effect the same year.** The issue asks for a stated number of
+years, and it is none. Nothing stores the gate. It is read when someone is apprenticed, when the
+levy raises a craftsman, and when a town chooses what to make, and `TradeRouteSystem` closes a
+road the year either end is abandoned or a war closes the way. So a town whose wool came down
+one road loses its weavers, its levy for them and its garments the year that road closes. For a
+craft town, `Crafts.Shortfall` goes to 1 that same year. Recorded weavers keep their trade for
+life, as every craft does, so the last of them is gone within a working lifetime.
+`WeaverTests.LosingTheWoolHinterlandEndsTheLoomAtOnce` closes every road to a herding town and
+reads the gate again. At 300 years the panel has one town that stood on such a road and five
+with wool of their own.
+
+**Names.** The nouns were the kind's own words ("the Clothing of …"). They are now Mantle, Robe,
+Cloak and Vestment, and the chronicle's label is "a garment". The viewer gains `Clothing` in
+`ArtifactKind` with the label "Garment". The export schema is unchanged, because the enum value
+has existed since the kind was declared.
+
+**Measured** on seeds 2, 7, 11, 42 and 99 at 1000 years, before → after:
+
+| Seed | Garments | Craft towns with a loom | Books | Objects other than books |
+| ---: | ---: | ---: | ---: | ---: |
+| 2 | 0 → 0 | 0 → 0 | 43 → 43 | 13 → 13 |
+| 7 | 0 → 25 | 21 → 21 | 202 → 204 | 196 → 211 |
+| 11 | 0 → 0 | 0 → 0 | 73 → 73 | 26 → 26 |
+| 42 | 0 → 7 | 6 → 7 | 136 → 132 | 103 → 102 |
+| 99 | 0 → 10 | 8 → 10 | 179 → 222 | 116 → 132 |
+
+All 42 garments name a weaver. Seeds 2 and 11 have no craft town that can keep a loom, and every
+column the census reads is unchanged. In the other three, history diverges after the first garment, so book counts
+move both ways and are not a like-for-like comparison. Recorded weavers go from 891 to 962.
+
+**One interaction with the levy, kept.** Unattributed jewels go from 0 to 3. Two are in a
+seed-7 mining town that never made cloth; they belong to the diverged history. The third is the
+case this change makes possible. Radogostron (seed 99) is a craft town of 1,584 people, which
+the levy allows one raised craftsman (`Levies.PeoplePerLevy`, 900). It had already made a
+garment, whose weaver the levy raised, so the jewel it made in 847 most likely found that one
+place taken, and went out without a goldsmith's name. That is the levy's ceiling working as
+written, so it stands. A town that keeps a recorded goldsmith still uses him first.
+
+**Two seed-bound tests moved.** The delayed-departure fixture in `TravelTests` left seed 50,
+where the case no longer occurs. A 160-world scan finds it in two worlds, against three before,
+and the fixture is now seed 113's fig:2503, wounded in 354 and kept home in 355.
+
+`ColonisationTests.AMercantileCrownWorksMoreOre` fails and is left failing. It compares the
+median mercantile value of grown realms (8+ settlements) holding two or more mines against those
+holding fewer, over seeds 1–24, and asserts only that the order holds:
+
+| Engine | Seeds 1–24 | Seeds 1–48 |
+| --- | --- | --- |
+| before | 0.518 (n=59) vs 0.510 (n=46) | 0.556 (n=115) vs 0.512 (n=96) |
+| after | 0.498 (n=59) vs 0.535 (n=47) | 0.529 (n=120) vs 0.522 (n=92) |
+
+The test's remarks quote 0.601 against 0.471, but before this change the gap was already under
+a hundredth. Garments only perturb who lives in a few worlds, and that was enough to tip the
+order. Widening the panel to 48 seeds would pass by 0.007, so it would not show that the crown's
+appetite still reaches the decision. Whether it does is left as an open question rather than
+answered by a wider panel.
