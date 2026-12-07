@@ -66,11 +66,41 @@ public sealed class TradeRouteSystem : ISystem
     {
         int year = now.Year;
 
-        Maintain(world, year);
-        if ((year - world.StartYear) % FormationInterval == 0) Establish(world, year);
+        bool[] yards = Yards(world);
+        Maintain(world, year, yards);
+        if ((year - world.StartYear) % FormationInterval == 0) Establish(world, year, yards);
     }
 
-    private static void Maintain(WorldState world, int year)
+    /// <summary>
+    /// Which realms have a working shipyard this year, indexed by civilization (#259).
+    /// </summary>
+    /// <remarks>
+    /// <para><b>Hulls are the realm's, not the town's.</b> A ship built in one harbour sailed out of
+    /// every harbour of the crown that paid for it, so the question a quay asks is whether any town
+    /// of its realm keeps shipwrights today — <see cref="Crafts.Supports"/>, the knowing and the
+    /// ground and the market together — and not whether its own does.</para>
+    ///
+    /// <para>Read once a year, before any route is measured, so every route sees the same answer
+    /// whatever order it is reached in. A yard lost this year is gone from next year's traffic.</para>
+    /// </remarks>
+    private static bool[] Yards(WorldState world)
+    {
+        var yards = new bool[world.Civilizations.Count];
+
+        foreach (Settlement settlement in world.Settlements)
+        {
+            if (!settlement.IsActive || settlement.CivilizationId.IsNone) continue;
+
+            int realm = settlement.CivilizationId.Index;
+            if (yards[realm] || !settlement.Holds(Craft.Shipwright)) continue;
+
+            yards[realm] = Crafts.Supports(world, settlement, Craft.Shipwright);
+        }
+
+        return yards;
+    }
+
+    private static void Maintain(WorldState world, int year, bool[] yards)
     {
         foreach (TradeRoute route in world.ActiveTradeRoutes())
         {
@@ -89,7 +119,7 @@ public sealed class TradeRouteSystem : ISystem
                 continue;
             }
 
-            double strength = Strength(world, a, b);
+            double strength = Strength(world, a, b, yards);
             route.Traffic = strength;
             if (strength > route.PeakTraffic) route.PeakTraffic = strength;
 
@@ -135,7 +165,7 @@ public sealed class TradeRouteSystem : ISystem
         }
     }
 
-    private static void Establish(WorldState world, int year)
+    private static void Establish(WorldState world, int year, bool[] yards)
     {
         var candidates = new List<Candidate>();
         var degree = new int[world.Settlements.Count];
@@ -161,7 +191,7 @@ public sealed class TradeRouteSystem : ISystem
                 Settlement b = world.Settlements[j];
                 if (Capacity(b) == 0 || connected[i, j]) continue;
 
-                double strength = Strength(world, a, b);
+                double strength = Strength(world, a, b, yards);
                 if (strength >= FormationThreshold) candidates.Add(new Candidate(a, b, strength));
             }
         }
@@ -299,7 +329,7 @@ public sealed class TradeRouteSystem : ISystem
     }
 
     /// <summary>Economic strength of one direct connection, in [0, 1].</summary>
-    private static double Strength(WorldState world, Settlement a, Settlement b)
+    private static double Strength(WorldState world, Settlement a, Settlement b, bool[] yards)
     {
         if (!a.IsActive || !b.IsActive || Capacity(a) == 0 || Capacity(b) == 0) return 0.0;
 
@@ -329,10 +359,16 @@ public sealed class TradeRouteSystem : ISystem
         // counted exactly as coastal as one on it, because the region it stood in touched the sea
         // somewhere. Both ends have to have the water for it to be a water route, so the pair
         // takes the weaker end.
+        //
+        // The sea half needs hulls (#259). Either end's realm will do, since a ship that calls at a
+        // quay need not have been built by the quay's crown; with neither, a coast carries what a
+        // river or a road would, and the harbour is a beach.
+        bool hulls = yards[a.CivilizationId.Index] || yards[b.CivilizationId.Index];
+        double accessA = WaterAccess(world, a, hulls);
+        double accessB = WaterAccess(world, b, hulls);
         double access = Math.Max(
-            Math.Min(WaterAccess(world, a), WaterAccess(world, b)),
-            PartialWaterAccess
-                * Math.Max(WaterAccess(world, a), WaterAccess(world, b)));
+            Math.Min(accessA, accessB),
+            PartialWaterAccess * Math.Max(accessA, accessB));
 
         double complement = a.Specialization != b.Specialization ? 1.0 : 0.0;
         double tradeHub = a.Specialization == SettlementSpecialization.Trade
@@ -405,13 +441,17 @@ public sealed class TradeRouteSystem : ISystem
     /// more than one that works a reach. Shelter weights the sea term for the same reason it
     /// weights a harbour when the site was chosen: an exposed shore is somewhere ships pass, not
     /// somewhere they call.
+    ///
+    /// <para>The sea counts only where there are hulls to work it (#259): a realm, at either end
+    /// of the route, that keeps a yard. A river's boats are anybody's and are not asked about.</para>
     /// </remarks>
-    private static double WaterAccess(WorldState world, Settlement settlement)
+    private static double WaterAccess(WorldState world, Settlement settlement, bool hulls)
     {
         Hydrology hydrology = world.Terrain.Hydrology;
 
-        double sea = hydrology.SeaAccess(settlement.X, settlement.Z)
-                     * hydrology.ShelterAt(settlement.X, settlement.Z);
+        double sea = hulls
+            ? hydrology.SeaAccess(settlement.X, settlement.Z) * hydrology.ShelterAt(settlement.X, settlement.Z)
+            : 0.0;
         double river = hydrology.RiverAccess(settlement.X, settlement.Z) * RiverAgainstSea;
 
         return DetMath.Clamp01(Math.Max(sea, river));

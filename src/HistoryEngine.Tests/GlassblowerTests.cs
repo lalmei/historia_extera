@@ -246,5 +246,6 @@ public sealed class GlassblowerTests
         Connected: true,
         Goldwork: true,
         Sand: true,
-        Glasswork: true);
+        Glasswork: true,
+        Shipwork: true);
 }

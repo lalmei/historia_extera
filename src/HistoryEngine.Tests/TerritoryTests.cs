@@ -100,7 +100,9 @@ public sealed class TerritoryTests
     {
         int realmsChecked = 0;
 
-        foreach (ulong seed in new ulong[] { 2, 7, 11, 42, 99 })
+        // Seed 18 joined when the shipwright (#259) left the panel with no fallen realm; see
+        // WarTests.ARealmCanBeConqueredOutOfExistence for the rate.
+        foreach (ulong seed in new ulong[] { 2, 7, 11, 42, 99, 18 })
         {
             WorldExport export = HistoryRun.Execute(
                 TestWorlds.Standard(seed)).ToExport();

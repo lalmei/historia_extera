@@ -622,13 +622,18 @@ public sealed class WarTests
     /// The gap this milestone existed to close. Climate alone cannot end a realm — its capital
     /// sits on the best land it could find and carries a capacity bonus, so it sheds its marginal
     /// holdings and keeps its seat — and through Milestone 5 a three-century world lost nobody.
+    ///
+    /// <para>The panel plus seed 18. Conquest happens in about two standard worlds in five (25 of
+    /// 59 scanned, before and after the shipwright, #259), and within the panel only seed 42 carried
+    /// one, until #259 moved its history. Seed 18 sees three realms conquered both before and after
+    /// that change.</para>
     /// </remarks>
     [Fact]
     public void ARealmCanBeConqueredOutOfExistence()
     {
         int conquered = 0;
 
-        foreach (ulong seed in Seeds)
+        foreach (ulong seed in Seeds.Append(18UL))
         {
             WorldState world = HistoryRun.Execute(TestWorlds.Standard(seed)).World;
 

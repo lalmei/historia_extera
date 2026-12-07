@@ -143,5 +143,6 @@ public sealed class CharcoalBurnerTests
         Connected: true,
         Goldwork: true,
         Sand: true,
-        Glasswork: true);
+        Glasswork: true,
+        Shipwork: true);
 }
