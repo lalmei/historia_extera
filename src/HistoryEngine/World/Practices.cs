@@ -85,8 +85,28 @@ public static class Practices
     /// </remarks>
     public const double GlassSpreadChance = 0.002;
 
+    /// <summary>Share of founding capitals that hold shipbuilding from the start (#259).</summary>
+    /// <remarks>
+    /// Asked only of a capital on sheltered water with its own woods, which is already a narrow
+    /// ground: most realms are founded inland, and the yard is where a seafaring realm starts.
+    /// Measured on the five-seed panel; see the decision log for #259.
+    /// </remarks>
+    public const double ShipFoundingShare = 0.5;
+
+    /// <summary>
+    /// Chance a year, per trade route, that a town's shipwrights send one of their own down it.
+    /// </summary>
+    /// <remarks>
+    /// Between the goldsmith's and the glassblower's. A yard's knowledge was held close, but it
+    /// travelled on the very hulls it built: every port a ship called at had seen how it was made,
+    /// and a shipwright's journeyman went where the ships already went. The other end must itself
+    /// be a harbour with timber in reach, so in practice this is a port-to-port spread. See the
+    /// decision log for #259.
+    /// </remarks>
+    public const double ShipSpreadChance = 0.01;
+
     /// <summary>The learned crafts, in a fixed order so a capital's rolls are reproducible.</summary>
-    private static readonly Craft[] Learned = { Craft.Goldsmith, Craft.Glassblower };
+    private static readonly Craft[] Learned = { Craft.Goldsmith, Craft.Glassblower, Craft.Shipwright };
 
     /// <summary>
     /// Whether a founding capital holds each learned craft from the start, and if so records it.
@@ -110,11 +130,19 @@ public static class Practices
         }
     }
 
-    private static double FoundingShareOf(Craft craft) =>
-        craft == Craft.Glassblower ? GlassFoundingShare : FoundingShare;
+    private static double FoundingShareOf(Craft craft) => craft switch
+    {
+        Craft.Glassblower => GlassFoundingShare,
+        Craft.Shipwright => ShipFoundingShare,
+        _ => FoundingShare,
+    };
 
-    private static double SpreadChanceOf(Craft craft) =>
-        craft == Craft.Glassblower ? GlassSpreadChance : SpreadChance;
+    private static double SpreadChanceOf(Craft craft) => craft switch
+    {
+        Craft.Glassblower => GlassSpreadChance,
+        Craft.Shipwright => ShipSpreadChance,
+        _ => SpreadChance,
+    };
 
     /// <summary>
     /// Chance a year, for each trade route out of a town that keeps a company of a learned craft,

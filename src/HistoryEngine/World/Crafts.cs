@@ -295,7 +295,7 @@ public static class Crafts
     /// <para>Identical to <see cref="Supports"/> for every craft that is not learned.</para>
     /// </remarks>
     public static bool GroundAllows(WorldState world, Settlement settlement, Craft craft) =>
-        Weight(craft, SupplyAt(world, settlement) with { Goldwork = true, Glasswork = true }) > 0.0;
+        Weight(craft, SupplyAt(world, settlement) with { Goldwork = true, Glasswork = true, Shipwork = true }) > 0.0;
 
     /// <summary>
     /// Whether a craft has to be learned from somebody who knows it, rather than worked out by
@@ -309,11 +309,16 @@ public static class Crafts
     /// fuel are nearly everywhere, so a material gate alone puts a glasshouse in every wealthy
     /// town, and glass of any quality was held by a handful of places at a time.</para>
     ///
-    /// <para>Ambitious shipbuilding and fine dyeing are the other candidates #251 names; each joins
-    /// by being added here, given its own field in <see cref="Supply"/>, and given a founding share
-    /// and a spread chance in <see cref="Practices"/>.</para>
+    /// <para>The shipwright (#259): sheltered water and timber are common and a boat is anybody's,
+    /// but a hull that would carry a cargo along a coast was built to a yard's knowledge, and a
+    /// harbour town could wait a century for anyone who had it.</para>
+    ///
+    /// <para>Fine dyeing is the other candidate #251 names; it joins by being added here, given its
+    /// own field in <see cref="Supply"/>, and given a founding share and a spread chance in
+    /// <see cref="Practices"/>.</para>
     /// </remarks>
-    public static bool IsLearned(Craft craft) => craft is Craft.Goldsmith or Craft.Glassblower;
+    public static bool IsLearned(Craft craft) =>
+        craft is Craft.Goldsmith or Craft.Glassblower or Craft.Shipwright;
 
     /// <summary>
     /// Whether the town's own ground has what a learned craft is made from, before any road or
@@ -327,10 +332,17 @@ public static class Crafts
     /// </remarks>
     internal static bool MaterialAt(WorldState world, Settlement settlement, Craft craft)
     {
-        if (craft != Craft.Glassblower) return true;
+        if (craft == Craft.Goldsmith) return true;
 
         Supply supply = SupplyAt(world, settlement);
-        return supply.Sand && supply.Fuel != Fuel.None;
+        return craft switch
+        {
+            Craft.Glassblower => supply.Sand && supply.Fuel != Fuel.None,
+
+            // A founding seat has no roads yet, so its timber is its own woods (#259).
+            Craft.Shipwright => supply.Shelter && supply.TimberInReach,
+            _ => true,
+        };
     }
 
     /// <summary>Whether a town has the custom a learned workshop lives on: the wealth gate alone.</summary>
@@ -377,10 +389,20 @@ public static class Crafts
         bool Connected,
         bool Goldwork,
         bool Sand,
-        bool Glasswork)
+        bool Glasswork,
+        bool Shipwork)
     {
         /// <summary>Iron and fuel both reach the place: the gate every forge trade stands on.</summary>
         public bool Metal => Ore && Fuel != Fuel.None;
+
+        /// <summary>
+        /// Wooded country under the town or one route away: timber within reach of a yard (#259).
+        /// </summary>
+        /// <remarks>
+        /// The same reading as <see cref="Fuel"/>, which is charcoal from those same woods. A hull's
+        /// frames were cut where the oaks stood and floated or carted to the slip.
+        /// </remarks>
+        public bool TimberInReach => Fuel != Fuel.None;
     }
 
     /// <summary>Where a fire-using workshop's charcoal comes from (#265).</summary>
@@ -480,7 +502,10 @@ public static class Crafts
             // fluxes it — where most towns stand, which is the point: the material is not what
             // made glass rare (#266).
             Sand: region.IsCoastal || region.RiverAccess > 0.25 || region.Biome == Biome.Desert,
-            Glasswork: settlement.Holds(Craft.Glassblower));
+            Glasswork: settlement.Holds(Craft.Glassblower),
+
+            // Knowing again (#259): building anything bigger than a boat was taught in a yard.
+            Shipwork: settlement.Holds(Craft.Shipwright));
     }
 
     /// <summary>
@@ -535,7 +560,7 @@ public static class Crafts
         Craft.Goldsmith => s.Goldwork && s.Wealth && s.Tier >= SettlementTier.Town ? 0.14 : 0.0,
         Craft.Mason => s.Stone ? 0.62 : 0.0,
         Craft.Carpenter => s.Timber ? 0.95 : 0.0,
-        Craft.Shipwright => s.Shelter && s.Timber && s.Tier >= SettlementTier.Town ? 0.55 : 0.0,
+        Craft.Shipwright => s.Shipwork && s.Shelter && s.TimberInReach && s.Tier >= SettlementTier.Town ? 0.55 : 0.0,
         Craft.Sailor => s.Seagoing ? 0.70 : 0.0,
         Craft.Weaver => s.Wool ? 0.90 : 0.0,
         Craft.Dyer => s.Wool && s.WaterPower && s.Tier >= SettlementTier.Town ? 0.24 : 0.0,

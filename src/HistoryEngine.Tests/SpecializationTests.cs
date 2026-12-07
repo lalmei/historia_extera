@@ -254,6 +254,13 @@ public sealed class SpecializationTests
     /// paragraph above refuses, that a settlement already working ore ought to have herded
     /// instead, so the exclusion now reads the trade as well as the character.</para>
     ///
+    /// <para><b>And a third: ground the realm garrisoned.</b> A <see cref="SiteCharacter.Strategic"/>
+    /// site is chosen by the realm for a frontier or a pass before anybody lives there, exactly as
+    /// a mine camp is chosen for its ore, so it is not ground herding was free to win either. Seed 7
+    /// reached it when the shipwright (#259) moved its late history: Vladishrinik, a garrison village
+    /// founded in 946 on fertility 0.537 and rainfall 0.393, the only settlement of that world on dry
+    /// ground. Seed 7 still records no Pastoral settlement anywhere, as before.</para>
+    ///
     /// <para><b>Ground no trade has been asked about yet.</b> A hamlet below
     /// <see cref="SettlementTier.Village"/> is never offered a specialization, and a village whose
     /// field argues for nothing is asked again the following year, so
@@ -312,6 +319,7 @@ public sealed class SpecializationTests
                 bool onDry = region.Fertility <= DryFertility
                              && region.Rainfall <= DryRainfall
                              && settlement.Site != SiteCharacter.Mine
+                             && settlement.Site != SiteCharacter.Strategic
                              && settlement.Specialization != SettlementSpecialization.Mining
                              && settlement.Specialization != SettlementSpecialization.None;
 
