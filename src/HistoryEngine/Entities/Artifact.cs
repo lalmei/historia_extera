@@ -217,7 +217,7 @@ public static class ArtifactKinds
         new[] { "Book", "Codex", "Chronicle", "Testament" },    // Tome
         new[] { "Idol", "Effigy", "Statue", "Icon" },           // Idol
         new[] { "Jewel", "Circlet", "Torc", "Ring" },           // Jewel
-        new[] { "Clothing", "Garment", "Garb", "Apparel" },     // Clothing
+        new[] { "Mantle", "Robe", "Cloak", "Vestment" },        // Clothing
         new[] { "Armor", "Plate", "Hauberk", "Cuirass" },       // Armor
     };
 
@@ -242,7 +242,7 @@ public static class ArtifactKinds
         ArtifactKind.Tome => "a book",
         ArtifactKind.Idol => "an idol",
         ArtifactKind.Jewel => "a jewel",
-        ArtifactKind.Clothing => "clothing",
+        ArtifactKind.Clothing => "a garment",
         ArtifactKind.Armor => "armor",
         _ => "a treasure",
     };

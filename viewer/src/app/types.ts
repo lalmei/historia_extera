@@ -1037,8 +1037,19 @@ export interface HolySite {
   description?: HolySiteDescription;
 }
 
-/** `Armor` is produced from #255 on; older exports simply never contain it. */
-export type ArtifactKind = 'Regalia' | 'Weapon' | 'Relic' | 'Tome' | 'Idol' | 'Jewel' | 'Armor';
+/**
+ * `Armor` is produced from #255 on, `Clothing` from #261 on; older exports simply never contain
+ * them.
+ */
+export type ArtifactKind =
+  | 'Regalia'
+  | 'Weapon'
+  | 'Relic'
+  | 'Tome'
+  | 'Idol'
+  | 'Jewel'
+  | 'Armor'
+  | 'Clothing';
 
 export const ARTIFACT_LABELS: Record<ArtifactKind, string> = {
   Regalia: 'Regalia',
@@ -1048,6 +1059,7 @@ export const ARTIFACT_LABELS: Record<ArtifactKind, string> = {
   Idol: 'Idol',
   Jewel: 'Jewel',
   Armor: 'Armour',
+  Clothing: 'Garment',
 };
 
 export type TomeContentKind =

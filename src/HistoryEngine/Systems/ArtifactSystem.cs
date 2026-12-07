@@ -313,13 +313,27 @@ public sealed class ArtifactSystem : ISystem
             ? ArmourShare(world, civilization, values, year)
             : 0.0;
 
+        // A garment is the weaver's work, and the weaver stands on wool or flax the town can reach
+        // (#261). Asked only of the craft town, which is a cloth town before it is anything else
+        // (see Specializations.RequiredCrafts). Not of the herding town that grows the fleece: no
+        // pastoral settlement on the five-seed panel reaches a town's size in a thousand years, and
+        // nothing below a town commissions anything, so its wool reaches the record by road, in the
+        // craft town's supply. Not of an ordinary town either, where a loom is somebody's second
+        // job and makes nothing a treasury would list.
+        bool loom = Crafts.Supports(world, settlement, Craft.Weaver);
+
         ArtifactKind kind = settlement.Specialization switch
         {
             SettlementSpecialization.Mining => forge && rng.Chance(0.55) ? ArtifactKind.Weapon
                 : goldwork ? ArtifactKind.Jewel
                 : forge ? ArtifactKind.Weapon
                 : ArtifactKind.Tome,
-            SettlementSpecialization.Crafts => rng.Chance(jewelOverTome) && goldwork ? ArtifactKind.Jewel : ArtifactKind.Tome,
+            // The jewel's draw is unchanged, so a craft town makes exactly the gold work it did;
+            // the garment comes out of what was the book's share, on the same dial — a fine object
+            // or a written one, and a learned realm leans to the second.
+            SettlementSpecialization.Crafts => rng.Chance(jewelOverTome) && goldwork ? ArtifactKind.Jewel
+                : loom && rng.Chance(jewelOverTome) ? ArtifactKind.Clothing
+                : ArtifactKind.Tome,
             SettlementSpecialization.Trade => rng.Chance(jewelOverTome) && goldwork ? ArtifactKind.Jewel : ArtifactKind.Tome,
             _ when devout && rng.Chance(0.35) => ArtifactKind.Relic,
 
