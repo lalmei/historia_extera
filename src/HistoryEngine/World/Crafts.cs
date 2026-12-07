@@ -557,7 +557,43 @@ public static class Crafts
     /// into, and admitting them below a town would fill villages with occupations that in life were
     /// somebody's second job.</para>
     /// </remarks>
-    internal static double Weight(Craft craft, Supply s) => craft switch
+    internal static double Weight(Craft craft, Supply s)
+    {
+        double own = Own(craft, s);
+        if (own <= 0.0) return 0.0;
+
+        foreach (Craft needed in Requires(craft))
+        {
+            if (Weight(needed, s) <= 0.0) return 0.0;
+        }
+
+        return own;
+    }
+
+    /// <summary>
+    /// The crafts this craft cannot run without, in the same town (#253).
+    /// </summary>
+    /// <remarks>
+    /// <para><b>Requirements compose.</b> A craft whose requirement cannot be held cannot be held
+    /// either, and the rule is applied through <see cref="Weight"/>, so every reader of the gate —
+    /// assignment, the levy, <see cref="Supports"/>, <see cref="Practitioners"/>,
+    /// <see cref="Shortfall"/> — inherits it without a change. A chain reads as one: a craft that
+    /// needs a craft that needs a third falls when the third does.</para>
+    ///
+    /// <para><b>The same town's supply, not the same town's men.</b> A requirement asks whether the
+    /// place could hold the other trade, as <see cref="Specializations.RequiredCrafts"/> does, not
+    /// whether a recorded figure practises it. A material that arrives by route instead belongs in
+    /// <see cref="Supply"/>, as fuel and ore already do.</para>
+    ///
+    /// <para>Must stay acyclic: <c>CraftTests.RequirementsFormNoCycle</c> walks it.</para>
+    /// </remarks>
+    internal static Craft[] Requires(Craft craft) => craft switch
+    {
+        _ => Array.Empty<Craft>(),
+    };
+
+    /// <summary>A craft's own weight, before anything it requires is asked about.</summary>
+    private static double Own(Craft craft, Supply s) => craft switch
     {
         Craft.Smith => s.Ore ? Fired(1.00, s) : 0.0,
         Craft.Armourer => s.Ore && s.Tier >= SettlementTier.Town ? Fired(0.16, s) : 0.0,
