@@ -98,8 +98,22 @@ public static class Hardships
         if (severity < Floor) return;
         if (!settlement.IsActive) return;
 
-        world.PendingHardships.Add(new PendingHardship(
-            settlement.Id, kind, severity, year, source, about, extra, disaster));
+        var episode = new PendingHardship(
+            settlement.Id, kind, severity, year, source, about, extra, disaster);
+
+        // Too late for its year's pass. A sack due in the year's last days is resolved off the
+        // docket at the next year's opening, stamped at its own day, and the pass it would have
+        // waited for has already run — so waiting for the next one wrote its wounds and deaths a
+        // whole year after the sack, dated to a year the chronicle had already closed. The marches
+        // the pass waits for are known by now, so it is resolved here, beside the event it came
+        // from, at the stamp that event carries.
+        if (world.HardshipsClosedThrough is int closed && year <= closed)
+        {
+            Endure(world, settlement, episode);
+            return;
+        }
+
+        world.PendingHardships.Add(episode);
     }
 
     /// <summary>
@@ -112,9 +126,9 @@ public static class Hardships
     /// the sack did.</para>
     ///
     /// <para><b>Each episode keeps the year it was recorded in.</b> Something written after the
-    /// closing pass — a sack resolved off the docket in the last days of the year — is drained by
-    /// the next year's pass, and belongs to the year it happened in rather than the one that
-    /// happened to find it.</para>
+    /// closing pass — a sack resolved off the docket in the last days of the year — no longer
+    /// waits for the next year's pass: <see cref="Record"/> resolves it on the spot, in the year it
+    /// happened, so its casualties are written beside it rather than a year later.</para>
     /// </remarks>
     public static void ResolveYear(WorldState world)
     {
@@ -125,6 +139,7 @@ public static class Hardships
         }
 
         world.PendingHardships.Clear();
+        world.HardshipsClosedThrough = world.Now.Year;
     }
 
     private static void Endure(WorldState world, Settlement settlement, PendingHardship pending)
