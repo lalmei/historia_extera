@@ -251,4 +251,73 @@ public sealed class CraftTests
 
         Assert.Empty(supported);
     }
+
+    /// <summary>The requirement table (#253) is a chain, never a loop.</summary>
+    [Fact]
+    public void RequirementsFormNoCycle()
+    {
+        foreach (Craft craft in Crafts.All) Walk(craft, new List<Craft>());
+
+        static void Walk(Craft craft, List<Craft> path)
+        {
+            Assert.False(path.Contains(craft), $"requirement cycle: {string.Join(" -> ", path)} -> {craft}");
+            path.Add(craft);
+            foreach (Craft needed in Crafts.Requires(craft)) Walk(needed, path);
+            path.RemoveAt(path.Count - 1);
+        }
+    }
+
+    /// <summary>
+    /// A craft whose requirement a town cannot hold cannot be held there either, whichever single
+    /// input the town lacks.
+    /// </summary>
+    /// <remarks>
+    /// Every boolean in the supply is taken away in turn from a town that has everything, and every
+    /// craft is asked again. The table is what gives this teeth: each row added to
+    /// <see cref="Crafts.Requires"/> is checked against every way its requirement can fail.
+    /// </remarks>
+    [Fact]
+    public void ACraftFallsWithWhatItRequires()
+    {
+        int checkedPairs = 0;
+
+        foreach (Crafts.Supply supply in Variants())
+        {
+            foreach (Craft craft in Crafts.All)
+            {
+                foreach (Craft needed in Crafts.Requires(craft))
+                {
+                    if (Crafts.Weight(needed, supply) > 0.0) continue;
+
+                    checkedPairs++;
+                    Assert.Equal(0.0, Crafts.Weight(craft, supply));
+                }
+            }
+        }
+
+        _out.WriteLine($"craft-requirement failures checked: {checkedPairs}");
+    }
+
+    /// <summary>A town with everything, then the same town without each single input.</summary>
+    private static IEnumerable<Crafts.Supply> Variants()
+    {
+        Crafts.Supply open = new(
+            Tier: SettlementTier.City, IsCapital: true, Ore: true, Fuel: Crafts.Fuel.Local, Stone: true,
+            Timber: true, Wool: true, Hides: true, Grain: true, Clay: true, WaterPower: true, Shelter: true,
+            Seagoing: true, SaltGround: true, Wealth: true, Connected: true, Goldwork: true, Sand: true,
+            Glasswork: true, Shipwork: true);
+
+        yield return open;
+        yield return open with { Fuel = Crafts.Fuel.None };
+        yield return open with { Tier = SettlementTier.Village };
+
+        foreach (var property in typeof(Crafts.Supply).GetProperties())
+        {
+            if (property.PropertyType != typeof(bool) || !property.CanWrite) continue;
+
+            object boxed = open;
+            property.SetValue(boxed, false);
+            yield return (Crafts.Supply)boxed;
+        }
+    }
 }
