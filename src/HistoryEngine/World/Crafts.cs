@@ -716,7 +716,7 @@ public static class Crafts
         // Timber and iron come through the chain (#268): see Requires. What is left is where carts
         // are made and mended — a crossroads, or a market.
         Craft.Wheelwright => s.Connected && (s.Junction || s.Market) ? 0.34 : 0.0,
-        Craft.Miller => s.Grain && s.WaterPower ? 0.80 : 0.0,
+        Craft.Miller => s.Grain ? Milled(0.80, s) : 0.0,
         Craft.Baker => s.Grain && s.Tier >= SettlementTier.Town ? 0.66 : 0.0,
         Craft.Brewer => s.Grain && s.WaterPower && s.Timber && s.Tier >= SettlementTier.Town ? 0.40 : 0.0,
         Craft.Salter => s.SaltGround ? 0.30 : 0.0,
@@ -786,6 +786,38 @@ public static class Crafts
         Fuel.Carried => weight * CarriedFuel,
         _ => 0.0,
     };
+
+    /// <summary>
+    /// What a mill is worth where it is turned by a horse rather than by falling water (#269).
+    /// </summary>
+    /// <remarks>
+    /// <para><b>Grain is not food until it is ground, and every town that ate bread ground it.</b>
+    /// The mill the record remembers is the water mill — the one piece of plant an ordinary village
+    /// had, and the one its lord owned — and where the ground falls that is the mill there is. A
+    /// town on a slow or a dry river still ground its corn, by a horse or an ass walking a gin: the
+    /// Roman <em>pistor</em> kept one behind his ovens, and a town that could feed the animal could
+    /// keep the mill. A village could not, and ground at home on a quern, which is a chore and not a
+    /// trade.</para>
+    ///
+    /// <para><b>Measured, because water alone left cities breadless.</b> The baker needs flour from
+    /// a mill in the same town (#270, through <see cref="Requires"/>). On water alone, 27 of the 129
+    /// grain towns on the five-seed panel at three hundred years had no mill — among them a city of
+    /// nearly thirteen thousand, and every town in seed 2, whose world has no falling water at all.
+    /// Letting the flour come one route away saved only half of them. A horse mill is the honest
+    /// answer and it is the historical one.</para>
+    ///
+    /// <para>About a third, as carted fuel is: a horse gin ground a fraction of what a wheel on a
+    /// good fall did, so a town that has to keep one keeps fewer millers for its size. Wind is the
+    /// power the issue names for later; a windmill wants open, flat, windy country, and nothing on
+    /// <see cref="Region"/> says that yet.</para>
+    /// </remarks>
+    internal const double HorseMill = 0.35;
+
+    /// <summary>A mill's weight, given what turns it.</summary>
+    private static double Milled(double weight, Supply s) =>
+        s.WaterPower ? weight
+        : s.Tier >= SettlementTier.Town ? weight * HorseMill
+        : 0.0;
 
     /// <summary>Whether a settlement of the given trade is one route away.</summary>
     private static bool Reaches(
