@@ -6032,3 +6032,103 @@ changes, and the pin moves to it. Two seed-bound tests moved with the history:
   seed 53's fig:1299, wounded in 206 and kept home in 207.
 
 The rare-event panel in `UnrestTests` still holds and was not resampled.
+
+## The smith is not the commonest craft, and that is recorded rather than tuned — issue #254 (6 December 2026)
+
+The smith shipped in 8e4fff0f with every acceptance line met but one: "the smith should be the
+most common craft in the world." A census on main at 8c44dfea (`TestWorlds.Long`, 1000 years,
+seeds 2, 7, 11, 42, 99, 508 living settlements) says it is not, on any reading:
+
+| Measure | Smith | Rank | Leader |
+| --- | ---: | ---: | --- |
+| Settlements where `Crafts.Supports` holds | 391 | 5th | weaver 482 |
+| Villages | 87 of 122 | 6th | weaver 122 |
+| Company (`Crafts.Practitioners`) | 5,234 | 3rd | weaver 6,242 |
+
+The ore gate binds. Iron on the town's own ground or one route away leaves the smith out of a
+third of seed 99's towns and out of all of seed 2's. The smith has the top weight, so it is
+large where it stands; it just stands in fewer places than cloth, stone and timber. Meeting the
+line would mean widening the ore gate or re-weighting the weaver and the mason. That is a
+calibration of the whole craft table, not a fix to the smith, and it is left to its own issue.
+#254 is closed with this departure.
+
+## The shipwright: the third learned craft, and the hulls a coast trades on — issue #259 (6 December 2026)
+
+Every sea route in every world was sailed in hulls nobody built. The shipwright was a ground
+gate (sheltered water, local timber, a town) and nothing read it.
+
+**Three gates.** `Crafts.Weight` now asks for sheltered water (`Shelter`), timber within reach
+(`Supply.TimberInReach`), a town, and the knowing (`Supply.Shipwork`). Timber within reach is
+the reading `Fuel` already makes: wooded country under the town or one route away. Frames were
+cut where the oaks stood and floated to the slip, and asking for local timber as well as a
+harbour made the gate narrower than the history. `Crafts.MaterialAt` asks a founding seat for
+shelter and its own woods, since there are no roads at worldgen.
+
+**Roots and spread.** Half of the founding capitals with that ground hold it from the start
+(`ShipFoundingShare`), on the per-craft fork the glassblower introduced, so the gold and glass
+roots do not move. Spread is `ShipSpreadChance`, 1% a year per route, between the goldsmith's 2%
+and glass's 0.2%. A yard's knowledge was held close, but it travelled on the hulls it built. The
+receiving town must itself have the ground, so in practice the spread runs port to port. Carry by a
+recorded shipwright and loss by abandonment, sack or decline are the goldsmith's rules unchanged.
+
+**Hulls are the realm's.** `TradeRouteSystem` reads, once a year before measuring any route, which
+realms have a town where `Crafts.Supports(…, Shipwright)` holds. A route's sea access counts only
+if a realm at either end has a yard; otherwise a coast carries what its river would. A ship that
+calls at a quay need not have been built by the quay's crown, which is why either end will do. River
+boats are anybody's and are not asked about. This is a drag in the sense of #253, not a veto. The
+water term is 0.09 of a route's worth, so a route loses at most that. Because the yards are read
+every year, a yard lost in one year is gone from the next year's traffic.
+`ShipwrightTests.LosingTheYardsCostsTheCoastsTheirTrafficTheNextYear` closes every yard on the
+panel and watches 18 routes fall while 152 stay as they were: inland, river, or between realms
+that had no yard to lose.
+
+This is a coupling on traffic rather than an entry in `Specializations.RequiredCrafts`. The #253
+entry above keeps tier-floored crafts out of that list, since a port's shipwright asked of a trade
+chosen at village tier would drag every port until it had grown without one. Traffic already
+feeds `ImportReliance`, so a port without hulls is poorer by the same road.
+
+**Measured** on the five-seed panel. On main, without the practice gate, `Supports` is the
+ground gate:
+
+| Seed, 1000y | Roots | Followed | Carried | Held at end | Peak | Lost | Realms with a yard (main → this) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0/3 → 0/2 |
+| 7 | 0 | 0 | 0 | 0 | 0 | 0 | 2/7 → 0/7 |
+| 11 | 1 | 0 | 0 | 0 | 1 | 1 | 2/5 → 0/4 |
+| 42 | 2 | 6 | 0 | 2 | 5 | 6 | 3/6 → 1/7 |
+| 99 | 1 | 7 | 1 | 4 | 5 | 5 | 2/8 → 2/8 |
+
+The 12 losses were 10 abandonments, 1 sack and 1 decline. Panel totals, main → this:
+
+| | 300 years | 1000 years |
+| --- | --- | --- |
+| World population | 495,106 → 513,355 | 936,013 → 923,148 (−1.4%) |
+| Coastal routes | 36 → 40 | 53 → 49 |
+| Mean coastal traffic | 0.623 → 0.595 | 0.658 → 0.645 |
+
+The 300-year population rise is run-to-run divergence, not the mechanism: seed 42's history
+moved enough to leave 44 towns standing where main had 28. The coastal traffic falls at both
+lengths, which is the mechanism.
+
+**Seeds 2 and 7 never build a hull.** Neither world founds a capital on sheltered water with its own woods,
+and a learned craft starts only at founding capitals, so a seed-7 world of 206 towns trades by sea at river
+rates for a thousand years. That is the model the goldsmith set (#210 keeps independent
+invention after the founding out of scope), and it is the shipwright's strongest effect. It is
+recorded here because it is the first learned craft whose absence a whole world feels.
+
+Seed 42 produces `f8162a33f8fb1ddaa437bdd4a8b7ef04add18d396cee2f474efb8c6f8060bf32`, and the pin
+moves to it. Four seed-bound tests moved with the history:
+
+- Conquest left the panel. Seed 42 was the only panel world with a realm conquered out of
+  existence, and it has none now. A 59-seed sweep of standard worlds (seed 31 is refused as
+  uninhabitable) finds the rate unmoved: 25 worlds with a conquest before and after, 41 conquests
+  before and 38 after. `WarTests.ARealmCanBeConqueredOutOfExistence` and
+  `TerritoryTests.NoLandIsHeldByARealmThatHasEnded` add seed 18, which has three realms conquered
+  both before and after.
+- The delayed-departure fixture left seed 53. Three worlds in 160 scanned carry the case now. The
+  fixture is seed 11's fig:714, wounded in 151 and kept home in 152.
+- `SpecializationTests.EveryCoastGetsAFisherAndEveryDryCountryGetsAHerder` armed its dry-ground
+  branch on seed 7 again. The one dry settlement is a garrison village founded in 946 on a
+  `Strategic` site. That ground was chosen by the realm, as a mine camp's is, so the opportunity
+  count now leaves it out alongside mine camps. Seed 7 records no Pastoral settlement anywhere, on
+  main or here.
