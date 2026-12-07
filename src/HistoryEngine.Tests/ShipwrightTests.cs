@@ -1,5 +1,6 @@
 using HistoryEngine.Core;
 using HistoryEngine.Entities;
+using HistoryEngine.Events;
 using HistoryEngine.Systems;
 using HistoryEngine.World;
 using Xunit;
@@ -73,6 +74,50 @@ public sealed class ShipwrightTests
 
         Assert.True(unlearned > 0, "no town on the panel had the ground for a yard and lacked the craft");
         Assert.True(learned > 0, "no town on the panel built hulls");
+    }
+
+    /// <summary>
+    /// A harbour city can come to the craft on its own, so the yards are not only where the first
+    /// capitals stood; and such a root names nobody who brought it.
+    /// </summary>
+    /// <remarks>
+    /// Seed 7 founds no capital on sheltered water with its own woods. Before cities could raise
+    /// a yard it built no hull in a thousand years; its first yard now arises in 171.
+    /// </remarks>
+    [Fact]
+    public void AHarbourCityMayComeToTheCraftOnItsOwn()
+    {
+        int arose = 0;
+
+        foreach (ulong seed in Panel)
+        {
+            WorldState world = HistoryRun.Execute(TestWorlds.Standard(seed)).World;
+
+            foreach (Settlement town in world.Settlements)
+            {
+                foreach (PracticeHolding holding in town.Practices)
+                {
+                    if (holding.Origin != PracticeOrigin.Arose) continue;
+                    arose++;
+
+                    Assert.Equal(Craft.Shipwright, holding.Craft);
+                    Assert.True(holding.CarrierId.IsNone);
+                    Assert.True(holding.FromSettlementId.IsNone);
+                    Assert.True(
+                        world.Regions[town.RegionId].HarbourQuality > 0.35,
+                        $"seed {seed}: {town.Name} raised a yard on no sheltered water");
+
+                    HistoryEvent entry = Assert.Single(
+                        world.Chronicle.Events,
+                        e => e.Kind == EventKind.PracticeArrived && e.Subject == town.Id && e.Year == holding.Since);
+                    string prose = Narration.Render(entry, world.NameOf);
+                    _out.WriteLine($"seed {seed}, {holding.Since}: {prose}");
+                    Assert.Contains("among its own boatwrights", prose);
+                }
+            }
+        }
+
+        Assert.True(arose > 0, "no harbour city on the panel came to the craft on its own");
     }
 
     /// <summary>

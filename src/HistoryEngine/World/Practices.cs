@@ -15,7 +15,10 @@ namespace HistoryEngine.World;
 ///
 /// <para><b>It starts at a few founding seats.</b> Some of the first realms' capitals hold it from
 /// the founding. Two capitals that both hold it are two roots with nothing between them, which is
-/// what independent origin means (#210) and needs no rule to detect.</para>
+/// what independent origin means (#210) and needs no rule to detect. The shipwright alone has a
+/// second kind of root: a city on sheltered water with timber in reach may come to it on its own,
+/// at any time, because a great harbour's boatwrights are where seagoing hulls were worked out
+/// (see <see cref="ShipArisingChance"/>).</para>
 ///
 /// <para><b>It travels with a person.</b> A goldsmith free of their indenture — a journeyman or a
 /// master — who comes to live in a town the craft could work in brings it with them. That rides on
@@ -105,6 +108,23 @@ public static class Practices
     /// </remarks>
     public const double ShipSpreadChance = 0.01;
 
+    /// <summary>
+    /// Chance a year that a city on sheltered water with timber in reach, holding no shipwrights,
+    /// comes to the craft on its own.
+    /// </summary>
+    /// <remarks>
+    /// <para>Founding capitals are a narrow door: a world whose first seats all stood inland or on
+    /// an open shore never built a hull, however many harbour cities it grew later (seeds 2 and 7
+    /// of the panel, over a thousand years). A city is the size at which a waterfront keeps enough
+    /// boatwrights, timber merchants and owners of cargo that somebody pays for a keel, so the
+    /// craft may begin there too.</para>
+    ///
+    /// <para>Rare on purpose, so the knowing still mostly travels: a city with a trade route to a
+    /// yard is far likelier to be reached by its journeymen first. Measured on the five-seed
+    /// panel; see the decision log for #259.</para>
+    /// </remarks>
+    public const double ShipArisingChance = 0.002;
+
     /// <summary>The learned crafts, in a fixed order so a capital's rolls are reproducible.</summary>
     private static readonly Craft[] Learned = { Craft.Goldsmith, Craft.Glassblower, Craft.Shipwright };
 
@@ -162,6 +182,7 @@ public static class Practices
         Decline(world, year);
         Spread(world, year);
         Carry(world, year);
+        Arise(world, year);
     }
 
     /// <summary>Ends a sacked town's learned crafts, when the sack was heavy enough.</summary>
@@ -292,6 +313,29 @@ public static class Practices
         }
     }
 
+    /// <summary>A harbour city that holds no shipwrights comes to the craft on its own, rarely.</summary>
+    /// <remarks>
+    /// After the arrivals by road and by person, so a city reached by the craft this year is not
+    /// also said to have found it. Forked on the city and the year, so whether one city's
+    /// boatwrights get there does not depend on how many others were asked first.
+    /// </remarks>
+    private static void Arise(WorldState world, int year)
+    {
+        foreach (Settlement city in world.Settlements)
+        {
+            if (!city.IsActive || city.Tier < SettlementTier.City) continue;
+            if (city.Holds(Craft.Shipwright)) continue;
+            if (!Crafts.GroundAllows(world, city, Craft.Shipwright)) continue;
+
+            IRng rng = world.Root
+                .Fork("practice.arise", city.Id.ToDiscriminator())
+                .Fork("year", year);
+            if (!rng.Chance(ShipArisingChance)) continue;
+
+            Arrive(world, city, Craft.Shipwright, year, PracticeOrigin.Arose, null, EntityId.None);
+        }
+    }
+
     /// <summary>The last place the carrier lived before this one, where the record knows.</summary>
     private static EntityId CameFrom(Figure figure, EntityId home)
     {
@@ -320,6 +364,7 @@ public static class Practices
 
         var data = new DetMap<string, string> { ["craft"] = Crafts.Label(craft) };
         if (origin == PracticeOrigin.Founding) data["since"] = "at its founding";
+        if (origin == PracticeOrigin.Arose) data["since"] = "among its own boatwrights";
         if (!from.IsNone && world.Settlements.Contains(from)) data["from"] = world.Settlements[from].Name;
 
         world.Chronicle.Record(
