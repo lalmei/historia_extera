@@ -121,6 +121,7 @@ public sealed class TradeRouteSystem : ISystem
 
             double strength = Strength(world, a, b, yards);
             route.Traffic = strength;
+            route.Hulled = Hulled(a, b, yards);
             if (strength > route.PeakTraffic) route.PeakTraffic = strength;
 
             if (strength < DeclineThreshold)
@@ -229,6 +230,7 @@ public sealed class TradeRouteSystem : ISystem
                 Status = candidate.Strength >= ProsperityThreshold
                     ? TradeRouteStatus.Prosperous
                     : TradeRouteStatus.Active,
+                Hulled = Hulled(candidate.A, candidate.B, yards),
             };
 
             world.TradeRoutes.Add(route);
@@ -363,7 +365,7 @@ public sealed class TradeRouteSystem : ISystem
         // The sea half needs hulls (#259). Either end's realm will do, since a ship that calls at a
         // quay need not have been built by the quay's crown; with neither, a coast carries what a
         // river or a road would, and the harbour is a beach.
-        bool hulls = yards[a.CivilizationId.Index] || yards[b.CivilizationId.Index];
+        bool hulls = Hulled(a, b, yards);
         double accessA = WaterAccess(world, a, hulls);
         double accessB = WaterAccess(world, b, hulls);
         double access = Math.Max(
@@ -462,6 +464,10 @@ public sealed class TradeRouteSystem : ISystem
 
     /// <summary>What water at one end of a route is worth when the other end has none.</summary>
     private const double PartialWaterAccess = 0.35;
+
+    /// <summary>Whether a realm at either end of a route has a working yard this year.</summary>
+    private static bool Hulled(Settlement a, Settlement b, bool[] yards) =>
+        yards[a.CivilizationId.Index] || yards[b.CivilizationId.Index];
 
     private static TradeRouteMode Mode(WorldState world, Settlement a, Settlement b)
     {

@@ -165,11 +165,18 @@ public static class Grades
     /// The two halves in the order the record put them, and the whole reason the grade is worth
     /// carrying: "a mason" is what the engine could say before, and "the master mason of Aldenmoor"
     /// is what a chronicler wrote.
+    ///
+    /// <para>The sea kept its own ladder (#260): a boy bound to a ship was a ship's boy, a man free
+    /// of it a mariner, and one a company would trust with a hull a master mariner.</para>
     /// </remarks>
-    public static string Phrase(CraftGrade grade, Craft craft) =>
-        grade == CraftGrade.None
-            ? Crafts.Label(craft)
-            : Label(grade) + " " + Crafts.Label(craft);
+    public static string Phrase(CraftGrade grade, Craft craft) => (grade, craft) switch
+    {
+        (CraftGrade.None, _) => Crafts.Label(craft),
+        (CraftGrade.Apprentice, Craft.Sailor) => "ship's boy",
+        (CraftGrade.Journeyman, Craft.Sailor) => "mariner",
+        (CraftGrade.Master, Craft.Sailor) => "master mariner",
+        _ => Label(grade) + " " + Crafts.Label(craft),
+    };
 
     /// <summary>How the record words a company's admission of one of its own.</summary>
     public static string AdmissionClaim(Craft craft, string town) =>

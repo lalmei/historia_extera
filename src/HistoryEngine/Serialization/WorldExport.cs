@@ -201,7 +201,8 @@ public sealed record WorldExport(
     // Version 64 adds a figure's Epithet, the byname given at death (see World.Epithets).
     // Version 65 records years when a wound excluded its bearer from starting a journey.
     // Version 66 identifies an undertaking whose departure was due during recovery.
-    public const int CurrentSchemaVersion = 66;
+    // Version 67 adds JourneyKind.Voyage, a sailor's season at sea, and DeathCause.LostAtSea (#260).
+    public const int CurrentSchemaVersion = 67;
 }
 
 public sealed record ExportMeta(

@@ -11,7 +11,7 @@
  */
 
 /** The schema the current engine writes. `compat.ts` has the oldest one the viewer reads. */
-export const SCHEMA_VERSION = 66;
+export const SCHEMA_VERSION = 67;
 
 /**
  * Whether an event carries the history or merely records a life.
@@ -1348,7 +1348,10 @@ export type DeathCause =
   | 'Childbirth'
   | 'Plague'
   | 'Disaster'
-  | 'Poisoning';
+  | 'Poisoning'
+  | 'Duel'
+  /** Drowned or wrecked on a passage by sea (schema 67). */
+  | 'LostAtSea';
 
 export const DEATH_LABELS: Record<DeathCause, string> = {
   Unknown: 'unknown causes',
@@ -1362,6 +1365,8 @@ export const DEATH_LABELS: Record<DeathCause, string> = {
   Plague: 'plague',
   Disaster: 'a disaster',
   Poisoning: 'poisoning',
+  Duel: 'a quarrel settled with steel',
+  LostAtSea: 'the sea',
 };
 
 export type Sex = 'Female' | 'Male';
@@ -1428,6 +1433,14 @@ export const CRAFT_GRADE_LABELS: Record<CraftGrade, string> = {
   Apprentice: 'Apprentice',
   Journeyman: 'Journeyman',
   Master: 'Master',
+};
+
+/** The sea kept its own ladder, and the engine words it the same way (#260). */
+export const SAILOR_GRADE_LABELS: Record<CraftGrade, string> = {
+  None: 'Not of a trade',
+  Apprentice: "Ship's boy",
+  Journeyman: 'Mariner',
+  Master: 'Master mariner',
 };
 
 /**
@@ -1516,7 +1529,15 @@ export interface Campaign {
   promotionYear?: number;
 }
 
-export type JourneyKind = 'Visit' | 'Trade' | 'Pilgrimage' | 'Mission' | 'Wandering' | 'Campaign';
+export type JourneyKind =
+  | 'Visit'
+  | 'Trade'
+  | 'Pilgrimage'
+  | 'Mission'
+  | 'Wandering'
+  | 'Campaign'
+  /** A sailor's season along a coastal passage (schema 67). */
+  | 'Voyage';
 
 export const JOURNEY_KIND_LABELS: Record<JourneyKind, string> = {
   Visit: 'Visit',
@@ -1525,6 +1546,7 @@ export const JOURNEY_KIND_LABELS: Record<JourneyKind, string> = {
   Mission: 'Mission',
   Wandering: 'Wander-years',
   Campaign: 'March to war',
+  Voyage: 'At sea',
 };
 
 /** How a journey ended. Most end the dull way; the other two are why the road is worth drawing. */

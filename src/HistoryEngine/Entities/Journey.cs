@@ -42,6 +42,16 @@ public enum JourneyKind
     /// a distance it already knows.
     /// </remarks>
     Campaign = 5,
+
+    /// <summary>
+    /// A sailor's season at sea, along a coastal route somebody's hulls sail (#260).
+    /// </summary>
+    /// <remarks>
+    /// Not an errand of the sailor's own: the ship goes where its cargo goes, and the sailor is
+    /// hired onto it. So it opens no undertaking, and it is at sea for its whole length, which is
+    /// where its hazard and the way it ends badly are read.
+    /// </remarks>
+    Voyage = 6,
 }
 
 /// <summary>

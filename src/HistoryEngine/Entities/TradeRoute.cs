@@ -91,6 +91,17 @@ public sealed class TradeRoute
     public int YearsDeclining { get; set; }
 
     /// <summary>
+    /// Whether a realm at either end had a working yard when the route was last measured (#259).
+    /// </summary>
+    /// <remarks>
+    /// Set by the trade system each year, alongside <see cref="Traffic"/>. On a coastal route this
+    /// is whether anybody's hulls sail it: the sea term of its worth counts only when it holds, and
+    /// a port keeps sailors only on a coastal route where it holds (#260). Not exported; it is a
+    /// reading of the yards, which the export already carries as the towns' practices.
+    /// </remarks>
+    public bool Hulled { get; set; }
+
+    /// <summary>
     /// The way over the ground, once traffic has earned one. Null for most routes.
     /// </summary>
     /// <remarks>

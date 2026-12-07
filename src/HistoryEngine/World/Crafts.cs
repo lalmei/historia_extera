@@ -483,7 +483,11 @@ public static class Crafts
             Clay: region.RiverAccess > 0.25 || region.Biome == Biome.Wetland,
             WaterPower: region.RiverAccess > 0.35 || region.HasRiver,
             Shelter: region.HarbourQuality > 0.35,
-            Seagoing: (region.IsCoastal || region.HarbourQuality > 0.0) && degree > 0,
+            // A coast with a sea passage that somebody's hulls sail (#260). Any route at all used
+            // to do, so a fishing village on a cart road raised sailors for ships that never came;
+            // the sea passage is what a sailor is hired onto, and the hulls are what sail it.
+            Seagoing: (region.IsCoastal || region.HarbourQuality > 0.0)
+                      && (routes?.Sails(settlement.Id) ?? TradeRoutes.Sails(world, settlement.Id)),
 
             // Pans need a coast the sun works on; springs need the geology that carries brine.
             // Most places have neither, which is the whole history of salt.
