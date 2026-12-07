@@ -5939,3 +5939,96 @@ Two seed-bound tests moved with the history:
   and its tail in `UnrestTests` moves from 91, 145, 189 and 215 to 91, 145, 158 and 175.
 - The delayed-departure fixture in `TravelTests` left seed 99, where the case no longer occurs.
   It is about one world in forty, and it is now seed 65's Derball, wounded in 385.
+
+## The charcoal burner: fire trades stand on fuel — issue #265 (6 December 2026)
+
+Metal was one flag: ore under the town or on a road, and timber under it or on a road. A town
+whose charcoal came by cart paid nothing for it. Worse, it came out ahead. A wooded ore town also
+supports carpenters, colliers, coopers and potters, and a craft's share of a town is its weight
+over the weights of every craft the town supports, so the forest town's smiths were diluted and
+the carting town's were not. On the five-seed panel at 1000 years, ore towns whose only wood was
+on a road kept 11–12.5 smiths per thousand people against 6–7 in ore towns with their own woods.
+The issue's acceptance asks for the opposite.
+
+**Fuel is its own input.** `Crafts.Supply` now carries `Ore` and `Fuel` (`None`, `Carried`,
+`Local`) in place of the one flag, and `Metal` is read off both. Local means woods under the
+town; carried means woods in a town a trade route reaches. The colliers stay the woods' own
+trade, as before.
+
+**Carted fuel is a smaller furnace.** Every trade that burns charcoal — the smith, the armourer,
+the potter and the glassblower — takes its full weight on local fuel, `CarriedFuel` (0.35) of it
+on carted fuel, and none without. 0.35 is the value that puts carted-fuel ore towns clearly
+below wooded ones on every panel seed, without taking the forge out of them. Fuel was decided
+where furnaces stood: a smelter moved to the woods sooner than the woods moved to it.
+
+**Measured.** At 300 years, pooled over the panel and grouped by `Fuel` as the engine computes
+it, ore towns on local fuel keep 6.34 smiths per thousand (158 towns), on carted fuel 5.00 (22
+towns), and with no fuel none (22 towns). 61 charcoal burners were bound, every one in wooded
+country. At 1000 years, grouped by the probe's cruder test (an ore town with woods on a road and
+none of its own):
+
+| Seed | Own woods, before | Carted, before | Own woods, after | Carted, after |
+| ---: | ---: | ---: | ---: | ---: |
+| 7 | 6.72 | 11.57 | 6.69 | 4.26 |
+| 11 | 6.11 | 12.55 | 6.47 | 4.65 |
+| 42 | 7.03 | 11.89 | 7.00 | 4.61 |
+| 99 | 6.49 | 11.09 | 6.20 | 4.24 |
+
+Seed 2 has no ore town. World population moves from 902,520 to 894,166 (−0.9%).
+
+Not done here: the issue's model has colliers living apart from the towns they supply. That is
+not in its acceptance and is left to a later slice.
+
+## The glassblower: the second learned craft — issue #266 (6 December 2026)
+
+The glassblower was a timber-and-wealth gate, and like the goldsmith before #256 it was worked
+everywhere the ground allowed from the first year. It is now the second learned craft, on the
+practice machinery #256 built.
+
+**Material and knowing.** The glasshouse needs sand (a coast, a river, or desert), fuel
+(`Fuel` is not `None`), and a town of wealth, and those are `Crafts.GroundAllows`. It also needs
+the knowing, as a `PracticeHolding`, and `Crafts.Supports` asks both. `Crafts.MaterialAt` asks
+whether a founding capital could hold it at all.
+
+**Roots and spread.** A quarter of founding capitals with sand and fuel hold it from the start
+(`GlassFoundingShare`), each on its own fork keyed by the town and the craft, so the goldsmith's
+roots do not move. Spread along a route is `GlassSpreadChance`, 0.2% a year per route, a tenth of
+the goldsmith's. Glasshouses kept their recipes closer than any trade. Carry by a recorded
+glassblower who moves is the goldsmith's rule unchanged.
+
+**The realm's first and last.** A practice arrival or loss now carries the town's realm in
+`extra` when the town is the first of its realm to hold the craft, or the last to lose it. The
+event then stands on the realm's page as well as the town's, and the narration adds "the first
+town of {realm} to know it" or "the last town of {realm} to hold it". This holds for gold as
+well as glass. A town that changes realm takes its holding along without an arrival, so a
+realm that gains the craft by conquest has no first-holder event; the conquest is the record.
+
+**Calibration.** At a quarter of the goldsmith's spread chance (0.5%), glass at year 1000 was
+held in 68 of 201 towns on seed 7, 41 on seed 99, and was still climbing at the end on most
+seeds. Nearly every holding came by route, not by a glassblower moving (4 carried across the
+panel), so the route chance is the lever. At 0.2%, at 1000 years:
+
+| Seed | Glass roots | Glass held at end | Glass peak | Gold held at end | Living towns |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 2 | 2 | 3 | 5 | 16 |
+| 7 | 1 | 13 | 13 | 152 | 225 |
+| 11 | 2 | 5 | 8 | 9 | 54 |
+| 42 | 3 | 9 | 12 | 27 | 62 |
+| 99 | 2 | 6 | 7 | 108 | 151 |
+
+At 300 years the panel's widest decades sum to 21 glass holdings against 262 living towns
+(8.0%), and gold's to 106. `GlassblowerTests` holds glass below 15% of the panel's towns and
+below gold on every seed; a single small world can swing higher (seed 42 at 300 years holds
+glass in 7 of 28 towns, three of them from its founding), which is why the share is read on the
+panel.
+
+Seed 42 produces `11ef21094eadefe97f7e0f5be513987f8304258c09a97f753d83b2bed4540281` with both
+changes, and the pin moves to it. Two seed-bound tests moved with the history:
+
+- The mortality panel lost its Poisoning witnesses (6, 11 and 27). A 60-seed sweep found the
+  rate unmoved: 21 Poisonings in 15 seeds before, 19 in 16 after, exceptional deaths 12.4% both
+  times. The panel is now 5, 12, 13, 14 and 33.
+- The delayed-departure fixture left seed 65. One world in 120 scanned carries the case now:
+  seed 53's fig:1299, wounded in 206 and kept home in 207.
+
+The rare-event panel in `UnrestTests` still holds and was not resampled.
