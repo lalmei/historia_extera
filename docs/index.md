@@ -1,14 +1,12 @@
 # Historia Extera
 
-Historia Extera generates a completed medieval-style world history from a seed and a
-configuration. It records settlements, peoples, rulers, families, faiths, wars, trade,
-travel, plagues, disasters, artifacts, and the lives caught among them. The viewer lets
-you read the result by place, person, event, and year.
+Historia Extera generates a finished world history from a seed and a configuration:
+settlements, peoples, rulers, families, faiths, wars, trade, plagues, disasters, artifacts,
+and the lives caught among them. The viewer lets you read it by place, person, event, and
+year.
 
-It is not a strategy game and does not keep simulating after generation. Vintage Story
-integration is a future terrain-source boundary, not a feature in the current build.
-Historia Extera does not install a mod, replace the Vintage Story sky, add handbook pages,
-or provide telescopes, constellations, and player observations.
+It is not a strategy game, and nothing keeps running after generation. Integration with
+Vintage Story is planned as a terrain source but is not part of the current build.
 
 ![Historia Extera](https://raw.githubusercontent.com/lalmei/historia_extera/main/docs/historia_extera.png)
 
@@ -33,35 +31,31 @@ or provide telescopes, constellations, and player observations.
 
 ## Quick start
 
-The packaged macOS app contains its own engine and runtime. From a source checkout, install
-the .NET 10 SDK and Node.js 22.12 or newer, then run:
+The packaged macOS app includes its own engine and runtime. To run from a source checkout,
+install the .NET 10 SDK and Node.js 22.12 or newer, then:
 
 ```bash
 make install
 make viewer
 ```
 
-Open the URL printed by Astro and choose **Generate new world**. The
-[getting-started guide](guide/getting-started.md) covers saved-world locations, generation
-settings, and the difference between the app, development server, and static build.
+Open the URL Astro prints and choose **Generate new world**. The
+[getting-started guide](guide/getting-started.md) covers where worlds are saved, the
+generation settings, and how the app, development server, and static build differ.
 
 ## Reading a history
 
-Start with the map or timeline. Both have a year control, so borders, settlements, wars,
-faiths, routes, and other dated facts are shown as they stood in that year. Open any linked
-name for its record. A figure page hides events, relationships, memories, and revealed plots
-that the selected year had not reached yet.
+Start with the map or the timeline. Both have a year control, so borders, settlements,
+wars, faiths, and routes appear as they stood that year. Every name links to its record.
+A figure page hides anything its selected year has not reached yet.
 
-The **Cosmology** page describes the generated galaxy, local system, world, moons, and
-comets. Its night-sky panel is a seeded, all-sky view from the world's galactic location. It
-does not use a town's latitude, the selected civic year, a local horizon, or player
-observations. See [Cosmology and scientific scope](dev/cosmology.md) for the model's
-approximations.
+The **Cosmology** page describes the generated galaxy, star system, world, moons, and comets.
+Its night sky is an all-sky view from the world's place in the galaxy, not from any town's
+horizon; see [Cosmology and scientific scope](dev/cosmology.md).
 
-If something appears absent, first check the selected year and active filters. A realm may
-not have been founded yet, a settlement may have been abandoned, a route may have closed,
-or a plot may still be secret. The [viewer guide](guide/viewer.md) lists the other common
-cases.
+If something seems to be missing, check the selected year and the active filters first. A
+realm may not exist yet, a town may have been abandoned, or a plot may still be secret. The
+[viewer guide](guide/viewer.md) lists the other common cases.
 
 ## Documentation map
 
@@ -87,9 +81,8 @@ cases.
 - [Testing](dev/testing.md): suite, viewer checks, and golden fingerprints
 - [Decision log](dev/decision-log.md): historical rationale and milestone records
 
-The current design lives in the repository root as `DESIGN.md`. The decision log contains
-historical statements that are preserved as evidence and may no longer describe the current
-checkout.
+The current design lives in `DESIGN.md` at the repository root. The decision log is a
+historical record: some of its statements no longer describe the current code.
 
 ## License and packaged app
 

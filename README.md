@@ -1,172 +1,153 @@
 # Historia Extera
 
-A deterministic world-history generator. Simialr to Dwarf Fortress Legends, but with a bit of Rim World.
-The goal is generate a habitable planet, and add history to it. 
+A world-history generator in the spirit of Dwarf Fortress's Legends mode, with a little
+RimWorld. It builds a habitable world, seats a handful of peoples on it, and simulates
+centuries of settlements, rulers, faiths, wars, trade, plagues, disasters and artifacts.
+The result is a finished history to read, not a world that keeps running.
 
-Simulation is procedural such that given a seed and conifig will you always get the same result.
-I might change to a stochastic engine later, and not entirely sure if I will keep the 1:1 mapping.
-
-
-It builds centuries of settlements, peoples, rulers, faiths, wars, trade, plagues,
-disasters and artifacts. The result is a finished history to read rather than a world
-that continues running in the background.
-
-The same seed, simulation settings, engine version, and system order reproduce the same
-history byte for byte.
+Generation is deterministic: the same seed, settings and engine version produce the same
+history, byte for byte.
 
 ![Historia Extera](docs/historia_extera.png)
 
-## What it makes
+## How a world is made
 
-Generates a galaxy along with a star system with a earth-like habitable planet.
-Plante is currently generated with a world engine that simulations plate tectonics, biomes.
+1. **Sky.** A galaxy, a star system and a habitable planet or moon, with its moons,
+   giants and comets.
+2. **Land.** Terrain, rivers, biomes and coasts. The built-in generator uses procedural
+   noise; you can also import terrain from [WorldEngine](docs/dev/terrain-trial.md), which
+   models plate tectonics, erosion and climate.
+3. **History.** At year 1, each civilization holds a single town. The simulation then runs
+   year by year for as long as you ask.
 
-Then assumes at year 1  and n number of civiliations have one town each. 
+## What a history contains
 
-A finished world contains:
+- **Realms and settlements:** founding, growth, decline and abandonment; what each town is
+  known for; harbours, walls, mines and passes; what feeds it and what the roads bring.
+- **People:** figures who belong to houses, hold office, follow faiths, marry, inherit and
+  die. Their bonds, memories, wounds, quarrels, plots and undertakings make each life read
+  as cause and consequence rather than a list of dates.
+- **Faiths:** gods, churches, clergy, schisms, holy sites and pilgrimages.
+- **Wars:** campaigns, battles and sieges, with the commanders who fought them.
+- **Trade:** routes that open and close, and roads built where traffic was heaviest.
+- **Plagues and disasters:** named outbreaks that spread along trade routes, and the
+  calamities that killed named people.
 
-- **A world.** Terrain, rivers, biomes and coasts — and the local system it sits in: the
-  planet or moon it is, its moons, its giants and comets, and the galaxy around it.
-- **Realms and settlements.** Founding, promotion, decline and abandonment; what each
-  town is known for; harbours, walls, mines and passes; what feeds it and what the roads
-  bring.
-- **People.** Figures who belong to houses, hold offices, follow faiths, marry, inherit
-  and die — of plague, disaster, poison or old age. They carry bonds, formative memories,
-  wounds, quarrels, plots and undertakings, so a life reads as cause and consequence
-  rather than a list of dates.
-- **Faiths.** Gods, church forms, clergy and observance; schisms, holy sites and
-  pilgrimages.
-- **Wars.** Campaigns, battles and sieges — carried by storm, relieved, lifted, or still
-  invested — with the commanders who stood in them.
-- **Trade.** Routes that open and close, and the roads that the busiest of them earned.
-- **Plagues and disasters.** Named outbreaks that travel the routes, and the calamities
-  that took named people with them.
+## Reading a history
 
-## Reading a world
+Worlds open in the macOS app or in the browser viewer.
 
-Histories open in the native macOS app or in the browser viewer used during development.
-
-**The library** lists every world you have generated: seed, years, civilizations, size,
-a biome map, and how it all ended. Open one, run the same seed again for more years, or
-delete it.
+**Library.** Every world you have generated, with its seed, length, civilizations, size,
+biome map and final year. Open, rerun, extend or delete a world from here.
 
 ![The Worlds Library](docs/screenshots/library.png)
 
-**The overview** is the world at a glance: how many settlements, figures, houses, wars,
-faiths, plagues and disasters it produced, its great houses by reigns held, its largest
-cities, and a tally of everything that happened.
+**Overview.** The world at a glance: counts of settlements, figures, houses, wars and
+faiths; the great houses; the largest cities; and a tally of events.
 
 ![World overview](docs/screenshots/overview.png)
 
-**The map** is drawn for a selected year. Pull the year slider and borders
-move, towns appear and grow, battles mark the year they were fought. Colour the dots by
-realm or by faith to compare political control with religious affiliation. Overlays for
-trade routes, roads, harbours, houses, walls, holy sites and
-landmarks sit on the same year, and the year's chronicle sits beside it.
+**Map.** Drag the year slider to watch borders move, towns rise and battles happen. Color
+settlements by realm or by faith, and overlay trade routes, roads, harbours, walls and holy
+sites. The year's chronicle sits alongside.
 
-![The map, drawn for year 300](docs/screenshots/map.png)
+![The map in year 300](docs/screenshots/map.png)
 
-**Everything is a link.** Realm → house → ruler → war → battle → city → trade route →
-region → faith → holy site → artifact. Lists filter by what you would actually ask for:
-cities known for mining, faiths that were forgotten, figures who died of plague.
+**Links everywhere.** Realm → house → ruler → war → battle → city → trade route → faith →
+artifact. Lists filter the way you would ask: cities known for mining, forgotten faiths,
+figures who died of plague.
 
-**The timeline** is the whole chronicle, filterable by kind and by year: every death,
-marriage, crowning, siege, schism and waylaid journey the world recorded.
+**Timeline.** The full chronicle — every death, marriage, coronation, siege and schism —
+filterable by kind and year.
 
 ![The timeline](docs/screenshots/timeline.png)
 
-**A person's page** is a biography, not a data dump: their position, upbringing,
-relationships, formative memories, wounds and open concerns. A year control can turn it
-into a contemporary account; later revelations disappear. The raw event ledger is one
-click away when you want the facts behind the prose.
+**Biographies.** A figure's page reads as a life: position, upbringing, relationships,
+memories, wounds and open concerns. Set its year control to read the life as a
+contemporary would, with later events hidden. The raw event ledger is one click away.
 
 ![A figure page](docs/screenshots/figure.png)
 
 ## Running it
 
-### The macOS app
+### macOS app
 
-From a checkout with the build dependencies, rebuild and install the self-contained app
-in `/Applications` with `make macos-install`. Quit the app before reinstalling it.
-
-To build a distributable copy with its own engine and runtime, run:
+Build a self-contained app with its own engine and runtime:
 
 ```bash
 make macos-release
 ```
 
-That writes a `.dmg` and a `.zip` (with checksums) to `build/release/`. Mount the disk
-image, drag **Historia Extera** to Applications, and open it. Worlds you generate are kept
-outside the app, in `~/Library/Application Support/Historia Extera/Worlds`, so they survive
-reinstalling it.
+This writes a `.dmg` and a `.zip`, each with a checksum, to `build/release/`. Open the disk
+image and drag **Historia Extera** to Applications. Local builds are ad-hoc signed, not
+notarized, so the first launch may need Control-click → **Open**.
 
-Local release builds are ad-hoc signed rather than notarized. On first launch, macOS may
-require Control-clicking the app and choosing **Open**.
+To rebuild and install straight into `/Applications`, quit the app and run
+`make macos-install`.
 
-### In a browser
+Worlds are saved in `~/Library/Application Support/Historia Extera/Worlds`, so they survive
+reinstalls.
 
-The same viewer runs on the desktop, from a checkout with the .NET 10 SDK and Node 22.12+
-installed:
+### Browser
+
+Requires the .NET 10 SDK and Node.js 22.12 or newer.
 
 ```bash
-make install     # once
+make install   # once
 make viewer
 ```
 
-Open the URL Astro prints, usually `http://localhost:4321`. The first page is the Worlds
-Library. To generate a world without the interface:
+Open the URL Astro prints (usually `http://localhost:4321`) to reach the library.
+
+To generate from the terminal instead:
 
 ```bash
 make generate SEED=7 YEARS=500 CIVS=12
 ```
 
-The export lands in `viewer/public/worlds/` and shows up in the library. Full build, test
-and packaging instructions are in [CONTRIBUTING.md](CONTRIBUTING.md).
+The export is written to `viewer/public/worlds/` and appears in the library. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for building, testing and packaging.
 
-## Making a world
+## Generating a world
 
-**Generate new world** asks for the few knobs that matter:
+**Generate new world** asks for four settings:
 
-| Knob | What it changes |
+| Setting | Effect |
 |---|---|
-| Seed | The random identity used to derive names, terrain, cosmology, and simulation choices. |
+| Seed | Drives every random choice: names, terrain, cosmology and history. |
 | Years | How much history to simulate. |
 | Civilizations | How many peoples start out. |
-| World size | Small, medium, large, or an exact size, plus whether east and west meet. |
+| World size | Small, medium, large or an exact size, and whether east and west wrap. |
 
-The run shows progress and the engine's summary as it arrives. You can abort a run in
-flight. Each finished run is saved under its own name, so an earlier, shorter history of
-the same seed stays on disk.
+Progress streams in while the engine runs, and you can abort at any time. Each run is saved
+under its own name, so a shorter history of the same seed is kept.
 
 ![Generating a world](docs/screenshots/new-world.png)
 
-The seed is only one input. To reproduce a world, keep its years, starting-civilization
-count, size, east/west topology, terrain source, and engine version with it. The export
-records the seed, configuration hash, engine version, and system order. Extending a run
-with the same simulation inputs reproduces the shorter run as a prefix before continuing.
+A seed alone does not reproduce a world. You also need the same years, civilizations, size,
+wrapping, terrain source and engine version. Every export records its seed, configuration
+hash, engine version and system order. Extending a run with the same settings replays the
+shorter history exactly, then continues it.
 
-## Docs
+## Documentation
 
 - [Getting started](docs/guide/getting-started.md)
-- [Viewer](docs/guide/viewer.md)
+- [Reading a world](docs/guide/viewer.md)
+- [Command-line generator](docs/guide/cli.md)
 - [Configuration reference](docs/reference/configuration.md)
-- [CLI](docs/guide/cli.md)
 - [Developer overview](docs/dev/index.md)
-- [DESIGN.md](DESIGN.md) — how the world is built, and why
+- [DESIGN.md](DESIGN.md): how the world is built, and why
 
-## License and packaged app
+## License
 
-Historia Extera is licensed under the **GNU Affero General Public License, version 3
-only** (`AGPL-3.0-only`). See [LICENSE](LICENSE) for the full terms.
+Historia Extera is licensed under the **GNU Affero General Public License, version 3 only**
+(`AGPL-3.0-only`); see [LICENSE](LICENSE). You may use the source for any purpose,
+including commercially. If you distribute a modified version, or let others use one over a
+network, you must offer its source under the same license.
 
-The source may be used for any purpose, including commercial use, under the AGPL. If
-you distribute a modified version, or let users interact with one over a network, the
-AGPL requires you to offer its corresponding source under the same license.
+Buying the packaged macOS app covers the app and the updates released during the update
+period stated at purchase. You keep every version you received; renewing is only needed
+for later updates. A purchase does not change or restrict your rights under the AGPL.
 
-An individual purchase covers the packaged macOS app and updates released during the
-update period stated at purchase. When that period ends, you may keep using every
-version you received; renewing is needed only for later updates. Buying the packaged
-app does not change or restrict the rights granted by the AGPL.
-
-Third-party dependencies retain their own licenses. The name corpora retain their
-[CC0 1.0 dedication](src/HistoryEngine/Naming/Corpora/LICENSES.md).
+Third-party dependencies keep their own licenses. The name corpora are dedicated to the
+public domain under [CC0 1.0](src/HistoryEngine/Naming/Corpora/LICENSES.md).

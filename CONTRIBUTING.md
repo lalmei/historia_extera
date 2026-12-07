@@ -71,10 +71,10 @@ with the `world` query parameter:
 http://localhost:4321/?world=worlds/custom.json
 ```
 
-Generating from the page (`/new`) requires `astro dev`, including in the packaged app. An Astro integration injects
-that page and its Vite middleware for `astro dev` alone, so `astro build` produces a
-static bundle with no server behind it. `make build` then `make preview` serves the
-production build, which reads existing exports only.
+Generating from the page (`/new`) needs `astro dev`, even in the packaged app: an Astro
+integration adds that page and its Vite middleware to the dev server only. `astro build`
+produces a static bundle with no server, so `make build` followed by `make preview` serves
+a viewer that can read existing exports but not generate new ones.
 
 After editing the integration module itself, restart the dev server; Astro's config
 reload can retain the already-imported module.
