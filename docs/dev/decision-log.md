@@ -6172,3 +6172,68 @@ later abandoned, and one still holds at the end. Seed 2 has no living town with 
 ground at the end of either run, so no rule about who may start a yard reaches it. Seeds 11 and 42 do
 not move, and the seed-42 fingerprint is unchanged. Panel population at 1,000 years is 923,148 →
 927,814.
+
+## The sailor: voyages along the passages hulls sail, and a death only the sea gives — issue #260 (7 December 2026)
+
+Sailors were a craft with a gate: a coast and any route at all. Nobody in the record ever went to
+sea. Across the five-seed panel at 1,000 years, 298 figures took the trade, and none of their 744
+journeys was a voyage.
+
+**Bound only where a passage is sailed.** `Seagoing` now asks for a live coastal route out of the
+town on which somebody's hulls sail (`TradeRoutes.Sailed`). The trade system sets
+`TradeRoute.Hulled` every year it measures a route, from the same reading of the yards that
+decides the route's sea term (#259). A port whose passages close, or whose realm and partners lose
+their yards, binds no new sailors. Sailors already bound keep the trade, since a craft is not
+unlearned, but have nowhere to sail. This ties sailors to the yards on purpose: a coast without
+hulls is a beach.
+
+**Voyages.** A sailor of any grade with a sailed passage goes to sea in 65% of years
+(`SailChance`), as `JourneyKind.Voyage`, along one passage from his home port and back. The
+voyage carries a one-leg itinerary on that route, not the cheapest path over the network, so the
+ship sails the passage it was loaded for and any mishap falls on the water. It opens no
+undertaking: the ship goes where its cargo goes. A sailor paid off abroad stays at a small
+rate. The chronicle reads "shipped out for … along the … route".
+
+**Loss at sea.** `DeathCause.LostAtSea` is any journey whose mishap fell on water and killed,
+whether the traveller was a merchant or a sailor. Before this such a death was `Accident` with the
+wreck in its detail. `VoyageHazard` is 0.012, below the merchant's base, because the distance toll
+and the passage's ground sit on top of it and a sailor sails most years. At the merchant's 0.016
+the first measurement lost 3.9% of voyages and two sailors in five.
+
+**Grades.** The sea keeps its own ladder in the chronicle and the viewer: ship's boy, mariner,
+master mariner.
+
+**Measured** on the five-seed panel at 1,000 years, before → after:
+
+| Seed | Sailors | Voyages | Lost at sea |
+| ---: | ---: | ---: | ---: |
+| 2 | 83 → 0 | 0 → 0 | — |
+| 7 | 14 → 4 | 0 → 24 | 1 |
+| 11 | 93 → 25 | 0 → 382 | 6 |
+| 42 | 82 → 15 | 0 → 183 | 3 |
+| 99 | 26 → 10 | 0 → 52 | 0 |
+
+The stated rate: 10 voyages in 641 lost, 1.6%. About one sailor in five dies at sea. Their mean
+age at death is 41, against 51 when nobody sailed. Lost voyages are 10 of 46,800 deaths (0.02%),
+and the mean age at death of every figure moves 42.78 → 42.91, which is within the run-to-run
+divergence. Mortality is not distorted. `LostAtSea` as a whole is larger, 136 of 7,102 deaths at
+300 years (1.9%), because it also names the merchants drowned on coastal legs. Those deaths are
+not new: they were filed as `Accident` before.
+
+**The strongest effect is the gate, not the voyage.** Sailors fall from 298 to 54. Seed 2 never
+builds a yard and keeps no sailors at all, where it kept 83 when any route would do. Seed 7 binds
+its first sailors only after Inchcleran's yard arises. That is the coupling to #259 working as
+chosen, and it is recorded here because it removes a trade from a whole world.
+
+Seed 42 produces `aadd0b7f07152f568015efc76f04a588c29f87a68675ac9939becc37fe80ae3e`, and the pin
+moves to it. Three existing tests moved:
+
+- `LifeStoryTests.EveryJourneyIsAStepInAnUndertakingWithACausalEnding` leaves voyages out of the
+  journeys that must open an undertaking, as it already left out wanderings and marches.
+- `TravelTests.SomeJourneysEndBadly` accepts `LostAtSea` beside `Accident` for a journey lost.
+- The delayed-departure fixture left seed 11. A 160-world scan finds three worlds with the case,
+  the same rate as before, and the fixture is seed 50's fig:2394, wounded in 315 and kept home in
+  316.
+
+Schema 67 adds `JourneyKind.Voyage` and `DeathCause.LostAtSea`. The viewer labels both, adds the
+missing `Duel` death label beside them, and names a sailor's grades.
