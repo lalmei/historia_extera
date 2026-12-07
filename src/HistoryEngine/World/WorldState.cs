@@ -223,6 +223,15 @@ public sealed class WorldState
     /// </remarks>
     public List<PendingHardship> PendingHardships { get; }
 
+    /// <summary>The last year whose closing hardship pass has run, if any has.</summary>
+    /// <remarks>
+    /// An episode recorded for a year at or before this one has missed its pass — a sack that fell
+    /// due in the year's last days and was resolved off the docket at the next year's opening — and
+    /// is resolved on the spot instead, in its own year and at its own day. See
+    /// <c>Hardships.Record</c>.
+    /// </remarks>
+    public int? HardshipsClosedThrough { get; set; }
+
     /// <summary>
     /// Work scheduled for a date, waiting for it.
     /// </summary>
