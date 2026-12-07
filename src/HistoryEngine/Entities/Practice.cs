@@ -17,6 +17,14 @@ public enum PracticeOrigin
     /// no carrier is named; the town it came from is.
     /// </summary>
     Followed = 2,
+
+    /// <summary>
+    /// Grew up in the town itself, with nobody to bring it: a great harbour city's boatwrights
+    /// worked their way to seagoing hulls (#259). A root like <see cref="Founding"/>, and a
+    /// second origin of a craft already held elsewhere is a separate root with nothing between
+    /// them (#210).
+    /// </summary>
+    Arose = 3,
 }
 
 /// <summary>Why a settlement stopped holding a learned craft.</summary>
