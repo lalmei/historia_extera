@@ -236,5 +236,25 @@ public sealed class Settlement
     /// </remarks>
     public SiteCharacter Site { get; init; } = SiteCharacter.Plain;
 
+    /// <summary>
+    /// Every learned craft this town has held, in the order it came to hold them (#251).
+    /// </summary>
+    /// <remarks>
+    /// Held by the town, never by the realm: a crown does not know how to work gold, a workshop
+    /// does. A town that changes hands keeps what its workshops know.
+    /// </remarks>
+    public List<PracticeHolding> Practices { get; } = new();
+
+    /// <summary>Whether the town holds this learned craft now.</summary>
+    public bool Holds(Craft craft)
+    {
+        foreach (PracticeHolding holding in Practices)
+        {
+            if (holding.Craft == craft && holding.IsHeld) return true;
+        }
+
+        return false;
+    }
+
     public override string ToString() => $"{Id} {Name} ({Tier}, pop {Population})";
 }

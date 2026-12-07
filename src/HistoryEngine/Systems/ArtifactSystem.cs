@@ -136,6 +136,14 @@ public sealed class ArtifactSystem : ISystem
                 // and Levies on why anonymity stays the honest answer for those.
                 EntityId maker = Levies.ForMaking(world, settlement, kind, year, guildsmen);
 
+                // Regalia is a master's work, always (#256). A crown whose own seat keeps no
+                // goldsmith sends for one from wherever in the realm the craft is held; Choose has
+                // already refused regalia to a realm where it is held nowhere.
+                if (maker.IsNone && kind == ArtifactKind.Regalia)
+                {
+                    maker = SendFor(world, civilization, settlement, kind, year, guildsmen);
+                }
+
                 EntityId faith = kind is ArtifactKind.Relic or ArtifactKind.Idol
                     ? settlement.ReligionId
                     : EntityId.None;
@@ -165,6 +173,42 @@ public sealed class ArtifactSystem : ISystem
         // And then what each realm makes of what it now has, which is a different question and
         // is allowed a different answer: a realm can hold a reading it argues with for centuries.
         ClaimStandings.Weigh(world, year);
+    }
+
+    /// <summary>
+    /// A master of the craft from elsewhere in the realm, for a commission the seat could not fill.
+    /// </summary>
+    /// <remarks>
+    /// A master the record already holds first, in any town of the realm, then one raised out of the
+    /// first town that could have kept them — the same find-then-levy order
+    /// <see cref="Levies.ForMaking"/> uses at home, so a realm with a named goldsmith never raises a
+    /// rival to make its crown. Towns in id order, so nothing rolls.
+    /// </remarks>
+    private static EntityId SendFor(
+        WorldState world,
+        Civilization civilization,
+        Settlement seat,
+        ArtifactKind kind,
+        int year,
+        Dictionary<(EntityId Town, Craft Trade), Figure> guildsmen) // det:ok — read by key, as above
+    {
+        foreach (Settlement town in world.ActiveSettlementsOf(civilization))
+        {
+            if (town.Id == seat.Id) continue;
+
+            EntityId found = Makers.Find(town.Id, kind, guildsmen);
+            if (!found.IsNone) return found;
+        }
+
+        foreach (Settlement town in world.ActiveSettlementsOf(civilization))
+        {
+            if (town.Id == seat.Id) continue;
+
+            EntityId raised = Levies.ForMaking(world, town, kind, year, guildsmen);
+            if (!raised.IsNone) return raised;
+        }
+
+        return EntityId.None;
     }
 
     private static EntityId LivingPatron(Civilization civilization, WorldState world)
@@ -231,11 +275,14 @@ public sealed class ArtifactSystem : ISystem
             return rng.Chance(0.6) ? ArtifactKind.Relic : ArtifactKind.Idol;
         }
 
-        // Regalia needs a crown to belong to, and a living head to put it on.
+        // Regalia needs a crown to belong to, a living head to put it on, and a goldsmith somewhere
+        // in the realm who knows how to make it (#256). A crown whose towns have never worked gold
+        // does not commission a crown; it commissions something its people can make.
         if (settlement.IsCapital
             && !civilization.CurrentRulerId.IsNone
             && world.Figures.Contains(civilization.CurrentRulerId)
             && world.Figures[civilization.CurrentRulerId].IsAlive
+            && Practices.RealmCanMake(world, civilization, Craft.Goldsmith)
             && rng.Chance(0.45))
         {
             return ArtifactKind.Regalia;
@@ -252,6 +299,12 @@ public sealed class ArtifactSystem : ISystem
         // is the whole question.
         bool forge = Crafts.Supports(world, settlement, Craft.Smith);
 
+        // And a jewel is gold work, which needs a goldsmith the place could hold — the wealth to keep
+        // one and the knowing to be one (#256). Where either is missing the share goes to what the
+        // town can make, rather than to a jewel with nobody to have set it.
+        bool goldwork = Crafts.Supports(world, settlement, Craft.Goldsmith);
+        ArtifactKind[] ordinary = Ordinary(forge, goldwork);
+
         // Harness is the armourer's alone (#255), and the armourer's gate is the smith's metal in a
         // town big enough to keep a second guild. Where that holds, part of what would have been a
         // blade is a harness instead — split out of the iron work rather than added beside it, so
@@ -262,9 +315,12 @@ public sealed class ArtifactSystem : ISystem
 
         ArtifactKind kind = settlement.Specialization switch
         {
-            SettlementSpecialization.Mining => forge && rng.Chance(0.55) ? ArtifactKind.Weapon : ArtifactKind.Jewel,
-            SettlementSpecialization.Crafts => rng.Chance(jewelOverTome) ? ArtifactKind.Jewel : ArtifactKind.Tome,
-            SettlementSpecialization.Trade => rng.Chance(jewelOverTome) ? ArtifactKind.Jewel : ArtifactKind.Tome,
+            SettlementSpecialization.Mining => forge && rng.Chance(0.55) ? ArtifactKind.Weapon
+                : goldwork ? ArtifactKind.Jewel
+                : forge ? ArtifactKind.Weapon
+                : ArtifactKind.Tome,
+            SettlementSpecialization.Crafts => rng.Chance(jewelOverTome) && goldwork ? ArtifactKind.Jewel : ArtifactKind.Tome,
+            SettlementSpecialization.Trade => rng.Chance(jewelOverTome) && goldwork ? ArtifactKind.Jewel : ArtifactKind.Tome,
             _ when devout && rng.Chance(0.35) => ArtifactKind.Relic,
 
             // A learned realm writes things down even where there is no craft to speak of.
@@ -273,8 +329,7 @@ public sealed class ArtifactSystem : ISystem
             // Everywhere else spreads across the three things any town can produce. Falling
             // through to a single kind made half the objects in the world books, because most
             // settlements farm and farming has no craft of its own.
-            _ when forge => Ordinary[rng.NextInt(Ordinary.Length)],
-            _ => Unforged[rng.NextInt(Unforged.Length)],
+            _ => ordinary[rng.NextInt(ordinary.Length)],
         };
 
         // Drawn only for iron work in an armourer's town, so every other place keeps the stream it
@@ -324,18 +379,20 @@ public sealed class ArtifactSystem : ISystem
         return false;
     }
 
-    /// <summary>What a town with no particular character makes. Fixed order, for reproducibility.</summary>
-    private static readonly ArtifactKind[] Ordinary =
+    /// <summary>
+    /// What a town with no particular character makes, out of the workshops it could keep. Fixed
+    /// order, for reproducibility; anyone can write, so a book is always among them.
+    /// </summary>
+    private static ArtifactKind[] Ordinary(bool forge, bool goldwork) => (forge, goldwork) switch
     {
-        ArtifactKind.Tome,
-        ArtifactKind.Jewel,
-        ArtifactKind.Weapon,
+        (true, true) => Everything,
+        (true, false) => Forged,
+        (false, true) => Gilded,
+        _ => Written,
     };
 
-    /// <summary>The same, in a town with no forge.</summary>
-    private static readonly ArtifactKind[] Unforged =
-    {
-        ArtifactKind.Tome,
-        ArtifactKind.Jewel,
-    };
+    private static readonly ArtifactKind[] Everything = { ArtifactKind.Tome, ArtifactKind.Jewel, ArtifactKind.Weapon };
+    private static readonly ArtifactKind[] Forged = { ArtifactKind.Tome, ArtifactKind.Weapon };
+    private static readonly ArtifactKind[] Gilded = { ArtifactKind.Tome, ArtifactKind.Jewel };
+    private static readonly ArtifactKind[] Written = { ArtifactKind.Tome };
 }
