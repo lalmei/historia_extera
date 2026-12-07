@@ -10,6 +10,25 @@ hash-routed pages. The engine and viewer share no executable code.
 the `World` consumed by views. The store creates maps by typed id, event lookups, the
 historical `Timeline`, and other derived structures once per load.
 
+The body is never read with `response.json()`. `jsonSections.ts` reads the export as it
+arrives: it tracks only the top-level object, finds where each top-level value and each
+element of a top-level array ends, and passes those complete stretches to `JSON.parse`. The
+raw body and its decoded text are never held whole, so peak memory is the parsed export plus
+one network chunk. On a 260 MB world, peak RSS drops from about 1.3 GB to about 540 MB. The
+parsed export is still fully resident: steady heap stays about 1.3 times the file size,
+because every view can reach every figure and event. The reader skips the `indices` section
+of exports up to schema 56 without decoding it. It checks `schemaVersion`, the first key, as
+soon as it arrives, so a file outside the readable range is refused before the rest
+downloads. `node dev/measure-load.mjs <world.json>…` measures parse time, peak and steady
+memory through the real loader.
+
+The loader also counts bytes as they arrive and stops once a world exceeds what the heap can
+hold: half of `performance.memory.jsHeapSizeLimit` where the browser reports it, otherwise
+1 GiB. If `Content-Length` already exceeds that limit, the file is refused before it is read.
+A file that is not a JSON object, ends early, or breaks inside a record fails with a
+`WorldLoadError` naming the section and byte offset. The page then explains what went wrong
+instead of crashing the tab.
+
 The world URL comes from the `world` query parameter or falls back to the default export.
 Keep it before the hash:
 

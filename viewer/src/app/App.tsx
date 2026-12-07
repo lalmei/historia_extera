@@ -5,7 +5,7 @@ import { hashParams, href, useRoute } from './router';
 import { CosmologyPage } from './components/CosmologyPanel';
 import { SiteFooter, SiteNav, generateHref, readingHref } from './components/SiteChrome';
 import { WorldNav } from './components/WorldNav';
-import { loadWorld, type World } from './store';
+import { loadWorld, WorldLoadError, type World } from './store';
 import { LanguageProvider } from './i18n/LanguageProvider';
 import {
   kindOf,
@@ -89,7 +89,7 @@ function currentWorldQuery(): string {
 
 function AppContent() {
   const [world, setWorld] = useState<World | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<LoadError | null>(null);
   const route = useRoute();
   const browseLibrary = CAN_GENERATE && requestedWorldUrl() === null;
   const mainRef = useRef<HTMLElement>(null);
@@ -102,7 +102,12 @@ function AppContent() {
     // can run to tens of megabytes.
     loadWorld(selectedWorldUrl())
       .then(setWorld)
-      .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : String(cause)));
+      .catch((cause: unknown) =>
+        setError({
+          message: cause instanceof Error ? cause.message : String(cause),
+          reason: cause instanceof WorldLoadError ? cause.reason : 'unreadable',
+        }),
+      );
   }, [browseLibrary]);
 
   useEffect(() => {
@@ -124,7 +129,7 @@ function AppContent() {
   }, [route.path]);
 
   if (browseLibrary) return <WorldsLibrary />;
-  if (error) return <LoadFailure message={error} />;
+  if (error) return <LoadFailure {...error} />;
   if (!world) return <Loading />;
 
   const isMap = route.path === '/map';
@@ -309,12 +314,25 @@ function Loading() {
   );
 }
 
-function LoadFailure({ message }: { message: string }) {
+interface LoadError {
+  message: string;
+  /** `missing` gets the "generate one" help; the others are about the file that was found. */
+  reason: WorldLoadError['reason'] | 'unreadable';
+}
+
+const FAILURE_TITLES: Record<LoadError['reason'], string> = {
+  missing: 'No world to show',
+  'too-large': 'This world is too large to open here',
+  malformed: 'This file is not a world the viewer can read',
+  unreadable: 'This world could not be opened',
+};
+
+function LoadFailure({ message, reason }: LoadError) {
   return (
     <div className="flex min-h-screen flex-col">
       <SiteNav active="reading" readingHref={readingHref(currentWorldQuery())} />
       <div className="mx-auto w-full max-w-2xl flex-1 px-4 py-16">
-        <h1 className="he-headline-md">No world to show</h1>
+        <h1 className="he-headline-md">{FAILURE_TITLES[reason]}</h1>
         <pre className="he-data mt-4 overflow-x-auto rounded-lg border border-[var(--rule)] bg-[var(--panel)] p-4 whitespace-pre-wrap">
           {message}
         </pre>
@@ -331,12 +349,16 @@ function LoadFailure({ message }: { message: string }) {
           </p>
         )}
 
-        <p className="mt-4 text-sm text-[var(--ink-soft)]">
-          Or generate one from the repository root, then reload:
-        </p>
-        <pre className="mt-2 overflow-x-auto rounded border border-[var(--rule)] bg-[var(--panel)] p-3 text-sm">
-          dotnet run --project src/HistoryEngine.Cli -- --seed 42
-        </pre>
+        {reason === 'missing' && (
+          <>
+            <p className="mt-4 text-sm text-[var(--ink-soft)]">
+              Or generate one from the repository root, then reload:
+            </p>
+            <pre className="mt-2 overflow-x-auto rounded border border-[var(--rule)] bg-[var(--panel)] p-3 text-sm">
+              dotnet run --project src/HistoryEngine.Cli -- --seed 42
+            </pre>
+          </>
+        )}
       </div>
       <SiteFooter />
     </div>
