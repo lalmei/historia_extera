@@ -24,7 +24,13 @@ public sealed class RouteNeighbours
 
     private readonly List<EntityId>?[] _others;
 
-    private RouteNeighbours(int settlements) => _others = new List<EntityId>?[settlements];
+    private readonly bool[] _sails;
+
+    private RouteNeighbours(int settlements)
+    {
+        _others = new List<EntityId>?[settlements];
+        _sails = new bool[settlements];
+    }
 
     public static RouteNeighbours Survey(WorldState world)
     {
@@ -33,6 +39,12 @@ public sealed class RouteNeighbours
         {
             survey.Add(route.SettlementAId, route.SettlementBId);
             survey.Add(route.SettlementBId, route.SettlementAId);
+
+            if (TradeRoutes.Sailed(route))
+            {
+                survey.Mark(route.SettlementAId);
+                survey.Mark(route.SettlementBId);
+            }
         }
 
         return survey;
@@ -43,6 +55,19 @@ public sealed class RouteNeighbours
     {
         int index = settlementId.Index;
         return index >= 0 && index < _others.Length ? _others[index] ?? None : None;
+    }
+
+    /// <summary>Whether a live coastal route that hulls sail touches this settlement (#260).</summary>
+    public bool Sails(EntityId settlementId)
+    {
+        int index = settlementId.Index;
+        return index >= 0 && index < _sails.Length && _sails[index];
+    }
+
+    private void Mark(EntityId settlement)
+    {
+        int index = settlement.Index;
+        if (index >= 0 && index < _sails.Length) _sails[index] = true;
     }
 
     private void Add(EntityId from, EntityId to)

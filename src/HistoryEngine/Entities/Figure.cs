@@ -112,6 +112,14 @@ public enum DeathCause
     /// quarrel model is that this death has two people, a cause and a record of the climb to it.
     /// </remarks>
     Duel = 11,
+
+    /// <summary>Drowned, wrecked or never heard of again, on a passage by sea (#260).</summary>
+    /// <remarks>
+    /// Any journey whose mishap fell on water and killed, a merchant's as well as a sailor's.
+    /// Before this a death at sea was filed as <see cref="Accident"/> with the wreck in its
+    /// detail, which a reader asking how a port's people died could not count.
+    /// </remarks>
+    LostAtSea = 12,
 }
 
 /// <summary>

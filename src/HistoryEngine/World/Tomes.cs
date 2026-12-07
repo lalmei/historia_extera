@@ -1511,6 +1511,7 @@ public static class Tomes
                 JourneyKind.Trade => "on trade",
                 JourneyKind.Pilgrimage => "on pilgrimage",
                 JourneyKind.Mission => "on a clerical errand",
+                JourneyKind.Voyage => "at sea",
                 _ => "as a guest",
             };
 

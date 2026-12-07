@@ -99,6 +99,7 @@ import {
   MEMORY_LABELS,
   OCCUPATION_LABELS,
   CRAFT_GRADE_LABELS,
+  SAILOR_GRADE_LABELS,
   CRAFT_LABELS,
   ORIGIN_LABELS,
   OUTCOME_LABELS,
@@ -815,7 +816,9 @@ export function FigurePage({ world, figure, disaster }: { world: World; figure: 
   const craftLabel =
     figure.craft && figure.craft !== 'None'
       ? grade && grade.grade !== 'None'
-        ? `${tr(CRAFT_GRADE_LABELS[grade.grade])} ${(tr(CRAFT_LABELS[figure.craft]) ?? figure.craft).toLowerCase()}`
+        ? figure.craft === 'Sailor'
+          ? tr(SAILOR_GRADE_LABELS[grade.grade])
+          : `${tr(CRAFT_GRADE_LABELS[grade.grade])} ${(tr(CRAFT_LABELS[figure.craft]) ?? figure.craft).toLowerCase()}`
         : (tr(CRAFT_LABELS[figure.craft]) ?? figure.craft)
       : undefined;
   const trade = atLatest
@@ -1303,7 +1306,8 @@ export function FigurePage({ world, figure, disaster }: { world: World; figure: 
                 <ul className="space-y-0.5">
                   {visibleGrades.map((step, index) => (
                     <li key={index}>
-                      {tr(CRAFT_GRADE_LABELS[step.grade]) ?? step.grade}
+                      {tr((figure.craft === 'Sailor' ? SAILOR_GRADE_LABELS : CRAFT_GRADE_LABELS)[step.grade]) ??
+                        step.grade}
                       {step.settlementId !== undefined && (
                         <>
                           {tr(' of ')}

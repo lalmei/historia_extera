@@ -921,6 +921,7 @@ public static class Houses
         DeathCause.Disaster => "a disaster",
         DeathCause.Poisoning => "poisoning",
         DeathCause.Duel => "a quarrel settled with steel",
+        DeathCause.LostAtSea => "the sea",
         _ => "unknown causes",
     };
 }

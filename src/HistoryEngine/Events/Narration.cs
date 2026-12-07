@@ -252,6 +252,11 @@ public static class Narration
             + "[ along {the}{extra:rte}].");
         SetKeyed(EventKind.JourneyMade, "campaign",
             "{subject} marched to {location} with the host.");
+        // A sailor's season (#260). He is hired onto a passage, not travelling on an errand.
+        SetKeyed(EventKind.JourneyMade, "voyage",
+            "{subject} shipped out for {location}[ along {the}{extra:rte}].");
+        SetKeyed(EventKind.JourneyMade, "voyage.1",
+            "{subject} sailed to {location} and back[ along {the}{extra:rte}].");
 
         // The legs that open or close an undertaking say so themselves, and the undertaking
         // writes no line of its own for them — see Undertakings.JourneyVoice. One family per
@@ -624,6 +629,8 @@ public static class Narration
         // called up. Keyed on the same voice a coronation already uses to pick its own wording —
         // see Houses.cs for the elective case this mechanism was built for.
         SetKeyedSelf(EventKind.JourneyMade, "campaign", "Marched to {location} with the host.");
+        SetKeyedSelf(EventKind.JourneyMade, "voyage", "Shipped out for {location}[ along {the}{extra:rte}].");
+        SetKeyedSelf(EventKind.JourneyMade, "voyage.1", "Sailed to {location} and back[ along {the}{extra:rte}].");
         SetKeyedSelf(EventKind.JourneyMade, "pilgrimage",
             "Made the pilgrimage to {location}[ and prayed at {the}{extra:hol}].");
         SetKeyedSelf(EventKind.JourneyMade, "pilgrimage.1",

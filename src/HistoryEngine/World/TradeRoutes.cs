@@ -30,6 +30,21 @@ public static class TradeRoutes
         }
     }
 
+    /// <summary>Whether a route is a sea passage somebody's hulls sail this year (#259, #260).</summary>
+    public static bool Sailed(TradeRoute route) =>
+        route.IsActive && route.Mode == TradeRouteMode.Coastal && route.Hulled;
+
+    /// <summary>Whether a live coastal route that hulls sail touches a settlement.</summary>
+    public static bool Sails(WorldState world, EntityId settlementId)
+    {
+        foreach (TradeRoute route in From(world, settlementId))
+        {
+            if (Sailed(route)) return true;
+        }
+
+        return false;
+    }
+
     /// <summary>Number of active routes touching a settlement.</summary>
     public static int Degree(WorldState world, EntityId settlementId)
     {
