@@ -63,8 +63,15 @@ public sealed class MortalityTests
     /// and 14 in 12 after, 12 and 12 Assassinations, exceptional deaths 12.7% and 12.6%. Seeds 6,
     /// 11 and 27 each carry a Poisoning on their own, so the cause still has three independent
     /// witnesses; 12 and 33 are kept from the previous panel for continuity.</para>
+    ///
+    /// <para><b>Resampled again for #265 and #266</b>, the same way and for the same reason. Fuel
+    /// carted from the woods and the glasshouse moved every history, and none of 6, 11 or 27
+    /// rolled a Poisoning any more. A 60-seed sweep found the rate unmoved: 21 Poisoning deaths in
+    /// 15 seeds before the change and 19 in 16 after, 17 and 19 Assassinations, exceptional deaths
+    /// 12.4% of about 90,700 both times. Seeds 5, 13 and 14 each carry a Poisoning on their own;
+    /// 12 and 33 are kept for continuity.</para>
     /// </remarks>
-    private static readonly ulong[] Seeds = { 6, 11, 12, 27, 33 };
+    private static readonly ulong[] Seeds = { 5, 12, 13, 14, 33 };
 
     /// <summary>
     /// Variety is a model outcome, not an excuse to turn a court chronicle into a casualty list.

@@ -295,19 +295,43 @@ public static class Crafts
     /// <para>Identical to <see cref="Supports"/> for every craft that is not learned.</para>
     /// </remarks>
     public static bool GroundAllows(WorldState world, Settlement settlement, Craft craft) =>
-        Weight(craft, SupplyAt(world, settlement) with { Goldwork = true }) > 0.0;
+        Weight(craft, SupplyAt(world, settlement) with { Goldwork = true, Glasswork = true }) > 0.0;
 
     /// <summary>
     /// Whether a craft has to be learned from somebody who knows it, rather than worked out by
     /// anyone with the materials (#251).
     /// </summary>
     /// <remarks>
-    /// The goldsmith (#256): refining, alloying, drawing and setting are taught, and a town can sit
-    /// on gold for a century without anyone in it able to do them. The other crafts #251 names
-    /// join by being added here, given their own field in <see cref="Supply"/>, and given a
-    /// founding share and a spread chance in <see cref="Practices"/>.
+    /// <para>The goldsmith (#256): refining, alloying, drawing and setting are taught, and a town
+    /// can sit on gold for a century without anyone in it able to do them.</para>
+    ///
+    /// <para>The glassblower (#266), which is the craft #251 says to test the gate against: sand and
+    /// fuel are nearly everywhere, so a material gate alone puts a glasshouse in every wealthy
+    /// town, and glass of any quality was held by a handful of places at a time.</para>
+    ///
+    /// <para>Ambitious shipbuilding and fine dyeing are the other candidates #251 names; each joins
+    /// by being added here, given its own field in <see cref="Supply"/>, and given a founding share
+    /// and a spread chance in <see cref="Practices"/>.</para>
     /// </remarks>
-    public static bool IsLearned(Craft craft) => craft == Craft.Goldsmith;
+    public static bool IsLearned(Craft craft) => craft is Craft.Goldsmith or Craft.Glassblower;
+
+    /// <summary>
+    /// Whether the town's own ground has what a learned craft is made from, before any road or
+    /// market is asked about.
+    /// </summary>
+    /// <remarks>
+    /// What a founding seat is asked before it is given a craft to hold (#266). At worldgen there
+    /// are no roads and a new capital is not yet a town, so the market half of
+    /// <see cref="GroundAllows"/> would refuse every root; the material half is the part that is
+    /// already true. The goldsmith works carried metal and asks nothing of the ground.
+    /// </remarks>
+    internal static bool MaterialAt(WorldState world, Settlement settlement, Craft craft)
+    {
+        if (craft != Craft.Glassblower) return true;
+
+        Supply supply = SupplyAt(world, settlement);
+        return supply.Sand && supply.Fuel != Fuel.None;
+    }
 
     /// <summary>Whether a town has the custom a learned workshop lives on: the wealth gate alone.</summary>
     internal static bool HasMarket(WorldState world, Settlement settlement) =>
@@ -337,7 +361,8 @@ public static class Crafts
     internal readonly record struct Supply(
         SettlementTier Tier,
         bool IsCapital,
-        bool Metal,
+        bool Ore,
+        Fuel Fuel,
         bool Stone,
         bool Timber,
         bool Wool,
@@ -350,7 +375,26 @@ public static class Crafts
         bool SaltGround,
         bool Wealth,
         bool Connected,
-        bool Goldwork);
+        bool Goldwork,
+        bool Sand,
+        bool Glasswork)
+    {
+        /// <summary>Iron and fuel both reach the place: the gate every forge trade stands on.</summary>
+        public bool Metal => Ore && Fuel != Fuel.None;
+    }
+
+    /// <summary>Where a fire-using workshop's charcoal comes from (#265).</summary>
+    internal enum Fuel
+    {
+        /// <summary>No wooded country here or one route away: nothing to burn.</summary>
+        None = 0,
+
+        /// <summary>Burnt in a wooded town one route away and carted in.</summary>
+        Carried = 1,
+
+        /// <summary>Burnt in the woods the town stands among.</summary>
+        Local = 2,
+    }
 
     internal static Supply SupplyAt(WorldState world, Settlement settlement, RouteNeighbours? routes = null)
     {
@@ -361,6 +405,15 @@ public static class Crafts
                    || Reaches(world, settlement, other => IsOreGround(world, other), routes);
 
         bool timber = HasTimber(region);
+
+        // The colliers' country: the town's own woods, or a wooded town one route away whose pits
+        // can send sacks down the road (#254, #265). Charcoal is made where the trees are, and the
+        // road decides who else gets it.
+        Fuel fuel = timber
+            ? Fuel.Local
+            : Reaches(world, settlement, other => HasTimber(world.Regions[other.RegionId]), routes)
+                ? Fuel.Carried
+                : Fuel.None;
 
         bool pastoral = trade == SettlementSpecialization.Pastoral
                         || Reaches(world, settlement, SettlementSpecialization.Pastoral, routes);
@@ -380,8 +433,11 @@ public static class Crafts
             // region. Either half may arrive by route (#254): iron travelled as bar and charcoal as
             // sacks, and asking for both under the same town left the smith in 145 settlements of
             // 247 across the panel — behind the weaver, the carpenter and the mason in a world
-            // where the village forge was the one trade nearly every place had.
-            Metal: ore && (timber || Reaches(world, settlement, other => HasTimber(world.Regions[other.RegionId]), routes)),
+            // where the village forge was the one trade nearly every place had. Whether the fuel
+            // is the town's own or carted in is kept, because it is what a forge's size turns on
+            // (see Fired).
+            Ore: ore,
+            Fuel: fuel,
             Stone: region.Ruggedness >= StoneRuggedness
                    || region.GeologicActivity >= 0.35
                    || region.MeanHeight > 500.0,
@@ -418,7 +474,13 @@ public static class Crafts
 
             // Knowing, not ground (#251): whether the town holds the learned craft. Every other
             // field here is what the place could work; this is whether anybody in it knows how.
-            Goldwork: settlement.Holds(Craft.Goldsmith));
+            Goldwork: settlement.Holds(Craft.Goldsmith),
+
+            // Glass sand is a shore's, a river's or a desert's, and so is the plant ash that
+            // fluxes it — where most towns stand, which is the point: the material is not what
+            // made glass rare (#266).
+            Sand: region.IsCoastal || region.RiverAccess > 0.25 || region.Biome == Biome.Desert,
+            Glasswork: settlement.Holds(Craft.Glassblower));
     }
 
     /// <summary>
@@ -466,10 +528,10 @@ public static class Crafts
     /// into, and admitting them below a town would fill villages with occupations that in life were
     /// somebody's second job.</para>
     /// </remarks>
-    private static double Weight(Craft craft, Supply s) => craft switch
+    internal static double Weight(Craft craft, Supply s) => craft switch
     {
-        Craft.Smith => s.Metal ? 1.00 : 0.0,
-        Craft.Armourer => s.Metal && s.Tier >= SettlementTier.Town ? 0.16 : 0.0,
+        Craft.Smith => s.Ore ? Fired(1.00, s) : 0.0,
+        Craft.Armourer => s.Ore && s.Tier >= SettlementTier.Town ? Fired(0.16, s) : 0.0,
         Craft.Goldsmith => s.Goldwork && s.Wealth && s.Tier >= SettlementTier.Town ? 0.14 : 0.0,
         Craft.Mason => s.Stone ? 0.62 : 0.0,
         Craft.Carpenter => s.Timber ? 0.95 : 0.0,
@@ -478,9 +540,9 @@ public static class Crafts
         Craft.Weaver => s.Wool ? 0.90 : 0.0,
         Craft.Dyer => s.Wool && s.WaterPower && s.Tier >= SettlementTier.Town ? 0.24 : 0.0,
         Craft.Tanner => s.Hides && s.WaterPower ? 0.55 : 0.0,
-        Craft.Potter => s.Clay && s.Timber ? 0.75 : 0.0,
+        Craft.Potter => s.Clay ? Fired(0.75, s) : 0.0,
         Craft.CharcoalBurner => s.Timber ? 0.58 : 0.0,
-        Craft.Glassblower => s.Timber && s.Wealth && s.Tier >= SettlementTier.Town ? 0.10 : 0.0,
+        Craft.Glassblower => s.Glasswork && s.Sand && s.Wealth && s.Tier >= SettlementTier.Town ? Fired(0.10, s) : 0.0,
         Craft.Cooper => s.Timber && (s.Connected || s.Tier >= SettlementTier.Town) ? 0.50 : 0.0,
         Craft.Wheelwright => s.Timber && s.Metal && s.Tier >= SettlementTier.Town ? 0.34 : 0.0,
         Craft.Miller => s.Grain && s.WaterPower ? 0.80 : 0.0,
@@ -489,6 +551,38 @@ public static class Crafts
         Craft.Salter => s.SaltGround ? 0.30 : 0.0,
         Craft.Bookbinder => s.Hides && s.Tier >= SettlementTier.Town && s.Wealth ? 0.12 : 0.0,
         Craft.Apothecary => s.Connected && s.Tier >= SettlementTier.Town ? 0.18 : 0.0,
+        _ => 0.0,
+    };
+
+    /// <summary>
+    /// What a fire-using trade is worth where its fuel is carted in, against where it is burnt on
+    /// the spot (#265).
+    /// </summary>
+    /// <remarks>
+    /// <para><b>Fuel, not ore, decided where the furnaces stood.</b> Charcoal is bulky, crumbles in
+    /// the cart, and was burnt where the wood grew for that reason: ore went to the forest more
+    /// often than charcoal went to the ore. A forge on carted fuel was a forge, but a small one.
+    /// </para>
+    ///
+    /// <para><b>Measured, because the gate alone had it backwards.</b> Before this, a weight was the
+    /// same whichever way the fuel came, and an ore town with no woods of its own held nearly twice
+    /// the smiths per head of an ore town in forest — about 12 to 6.5 per thousand across the
+    /// five-seed panel at a thousand years — because the forest town also kept carpenters, colliers,
+    /// potters and coopers, and the treeless one kept almost nothing else. Paying for the cart is
+    /// what turns that round. A third and a bit puts the carted forge under the forest one without
+    /// taking it out of the world; the decision log for #265 has the table.</para>
+    ///
+    /// <para>A requirement (#253) asks only whether the craft can be held, so a mining town on
+    /// carted fuel is not dragged for it — what it lacks is its own colliers, and that is already
+    /// on its list.</para>
+    /// </remarks>
+    internal const double CarriedFuel = 0.35;
+
+    /// <summary>A fire-using trade's weight, given where its fuel comes from.</summary>
+    private static double Fired(double weight, Supply s) => s.Fuel switch
+    {
+        Fuel.Local => weight,
+        Fuel.Carried => weight * CarriedFuel,
         _ => 0.0,
     };
 
@@ -564,7 +658,7 @@ public static class Crafts
         || world.Regions[settlement.RegionId].GeologicActivity >= Specializations.OreThreshold;
 
     /// <summary>Whether this settlement's own region grows wood worth working or burning.</summary>
-    private static bool HasTimber(Region region) =>
+    internal static bool HasTimber(Region region) =>
         region.Rainfall >= TimberRainfall
         && region.Temperature > 0.20
         && region.Biome is Biome.TemperateForest

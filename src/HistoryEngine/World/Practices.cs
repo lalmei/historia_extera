@@ -64,19 +64,57 @@ public static class Practices
     /// </remarks>
     public const int DeclineYears = 30;
 
+    /// <summary>Share of founding capitals that hold glassmaking from the start (#266).</summary>
+    /// <remarks>
+    /// Half the goldsmith's, and asked only of a capital whose own ground has sand and fuel. Glass
+    /// is the craft that should be held by few towns at any one time, and the roots are where that
+    /// starts; measured on the five-seed panel, see the decision log for #266.
+    /// </remarks>
+    public const double GlassFoundingShare = 0.25;
+
     /// <summary>
-    /// Whether a founding capital holds goldsmithing from the start, and if so records it.
+    /// Chance a year, per trade route, that a town's glassblowers send one of their own down it.
     /// </summary>
     /// <remarks>
-    /// Its own fork, keyed on the town, so the roll shifts no other stream in worldgen.
+    /// A tenth of the goldsmith's <see cref="SpreadChance"/>. Glasshouses kept their recipes
+    /// closer than any other trade — the best known of them forbade its masters to leave on pain
+    /// of the law — and a glassblower who went abroad was the exception the craft's whole history
+    /// turns on, not one journeyman in fifty a year. At a quarter of the goldsmith's the craft was
+    /// still climbing at the end of a thousand years and held a quarter of the towns of two seeds;
+    /// see the decision log for #266.
+    /// </remarks>
+    public const double GlassSpreadChance = 0.002;
+
+    /// <summary>The learned crafts, in a fixed order so a capital's rolls are reproducible.</summary>
+    private static readonly Craft[] Learned = { Craft.Goldsmith, Craft.Glassblower };
+
+    /// <summary>
+    /// Whether a founding capital holds each learned craft from the start, and if so records it.
+    /// </summary>
+    /// <remarks>
+    /// Each craft on its own fork, keyed on the town, so a roll shifts no other stream in
+    /// worldgen and adding a craft shifts none of the others' roots. The goldsmith's fork is the
+    /// one it had when it was the only learned craft.
     /// </remarks>
     public static void Root(WorldState world, Settlement capital, int year)
     {
-        IRng rng = world.Root.Fork("practice.root", capital.Id.ToDiscriminator());
-        if (!rng.Chance(FoundingShare)) return;
+        foreach (Craft craft in Learned)
+        {
+            IRng rng = world.Root.Fork("practice.root", capital.Id.ToDiscriminator());
+            if (craft != Craft.Goldsmith) rng = rng.Fork("craft", (long)craft);
 
-        Arrive(world, capital, Craft.Goldsmith, year, PracticeOrigin.Founding, null, EntityId.None);
+            if (!Crafts.MaterialAt(world, capital, craft)) continue;
+            if (!rng.Chance(FoundingShareOf(craft))) continue;
+
+            Arrive(world, capital, craft, year, PracticeOrigin.Founding, null, EntityId.None);
+        }
     }
+
+    private static double FoundingShareOf(Craft craft) =>
+        craft == Craft.Glassblower ? GlassFoundingShare : FoundingShare;
+
+    private static double SpreadChanceOf(Craft craft) =>
+        craft == Craft.Glassblower ? GlassSpreadChance : SpreadChance;
 
     /// <summary>
     /// Chance a year, for each trade route out of a town that keeps a company of a learned craft,
@@ -191,7 +229,7 @@ public static class Practices
                     Settlement other = world.Settlements[otherId];
                     if (!other.IsActive || other.Holds(holding.Craft)) continue;
                     if (!Crafts.GroundAllows(world, other, holding.Craft)) continue;
-                    if (!rng.Chance(SpreadChance)) continue;
+                    if (!rng.Chance(SpreadChanceOf(holding.Craft))) continue;
 
                     Arrive(world, other, holding.Craft, year, PracticeOrigin.Followed, null, home.Id);
                     break;
@@ -247,6 +285,9 @@ public static class Practices
         Figure? carrier,
         EntityId from)
     {
+        // Asked before the holding is added, so the town is not counted as its own predecessor.
+        bool firstInRealm = !HeldElsewhereInRealm(world, town, craft);
+
         town.Practices.Add(new PracticeHolding(craft, year, origin, carrier?.Id ?? EntityId.None, from));
 
         var data = new DetMap<string, string> { ["craft"] = Crafts.Label(craft) };
@@ -259,8 +300,42 @@ public static class Practices
             town.Id,
             obj: carrier?.Id ?? EntityId.None,
             location: town.RegionId,
+            extra: RealmMark(world, town, firstInRealm),
             data: data);
     }
+
+    /// <summary>
+    /// Whether another living town of the same realm holds this craft now.
+    /// </summary>
+    /// <remarks>
+    /// <para>What makes a town's arrival or loss the realm's (#266). The craft is held by towns and
+    /// never by the realm, so the realm's history of it is read off its towns: the first of them to
+    /// hold it is when the craft came to the realm, with that town's cause, and the last to lose it
+    /// is when the realm lost it, with that town's. Both events carry the realm in <c>extra</c>, so
+    /// they stand on the realm's page as well as the town's.</para>
+    ///
+    /// <para>A town that changes hands takes its holding into its new realm without an arrival,
+    /// because nothing arrived in the town. The realm's first holder is then a conquest the
+    /// chronicle already records, not this one.</para>
+    /// </remarks>
+    private static bool HeldElsewhereInRealm(WorldState world, Settlement town, Craft craft)
+    {
+        if (town.CivilizationId.IsNone) return false;
+
+        foreach (Settlement other in world.Settlements)
+        {
+            if (other.Id == town.Id || !other.IsActive) continue;
+            if (other.CivilizationId != town.CivilizationId) continue;
+            if (other.Holds(craft)) return true;
+        }
+
+        return false;
+    }
+
+    private static IReadOnlyList<EntityId>? RealmMark(WorldState world, Settlement town, bool marks) =>
+        marks && !town.CivilizationId.IsNone && world.Civilizations.Contains(town.CivilizationId)
+            ? new[] { town.CivilizationId }
+            : null;
 
     private static void Lose(
         WorldState world, Settlement town, PracticeHolding holding, PracticeLoss loss, int year)
@@ -268,11 +343,14 @@ public static class Practices
         holding.LostYear = year;
         holding.Loss = loss;
 
+        bool lastInRealm = !HeldElsewhereInRealm(world, town, holding.Craft);
+
         world.Chronicle.Record(
             year,
             EventKind.PracticeLost,
             town.Id,
             location: town.RegionId,
+            extra: RealmMark(world, town, lastInRealm),
             data: Chronicle.Data(
                 ("craft", Crafts.Label(holding.Craft)),
                 ("cause", Cause(loss)),

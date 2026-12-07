@@ -144,9 +144,11 @@ public static class Narration
         // A learned craft arriving and leaving (#251). The carrier is the object, so the same line
         // reads on the town's page and, through its .self form, on theirs.
         Set(EventKind.PracticeArrived,
-            "The {data:craft}'s trade came to {subject}[ with {object}][ from {data:from}][ {data:since}].");
+            "The {data:craft}'s trade came to {subject}[ with {object}][ from {data:from}][ {data:since}]"
+            + "[, the first town of {extra:civ} to know it].");
         Set(EventKind.PracticeLost,
-            "{subject} lost the {data:craft}'s trade to {data:cause}[, having held it since {data:since}].");
+            "{subject} lost the {data:craft}'s trade to {data:cause}[, having held it since {data:since}]"
+            + "[, the last town of {extra:civ} to hold it].");
 
         Set(EventKind.FigureBorn,
             "{subject} was born[ to {extra:fig} and {object}][ in {location}].");
@@ -819,7 +821,8 @@ public static class Narration
         SetSelf(EventKind.SiegeLifted,
             "[{self:extra}{the}{subject} was lifted[, {data:cause}].]");
         SetSelf(EventKind.PracticeArrived,
-            "[{self:object}{cap}brought the {data:craft}'s trade to {subject}[ from {data:from}].]");
+            "[{self:object}{cap}brought the {data:craft}'s trade to {subject}[ from {data:from}]"
+            + "[, the first town of {extra:civ} to know it].]");
         SetSelf(EventKind.SettlementSacked,
             "[{as:captain}{cap}sacked {subject}[, losing {data:lost} people].]"
             + "[{not:captain}{self:extra}{cap}was in {subject} when it was sacked by {object}"
