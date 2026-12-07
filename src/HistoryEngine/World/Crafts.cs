@@ -694,6 +694,12 @@ public static class Crafts
         // the grain, or with the timber the mill's gearing is cut from (the miller's own row); it
         // is stated because it is the chain, not because it is the binding gate.
         Craft.Baker => Flour,
+
+        // Malt and casks (#271). Malt was ground before it was mashed, at the same mill as the
+        // corn and under the same lord's right to grind it; and ale that could not be put in a
+        // barrel could not be sold beyond the brewhouse door. With the brewer's own grain, water
+        // and fuel this is the conjunction the issue asks for: all four or no brewhouse.
+        Craft.Brewer => MaltAndCasks,
         _ => Array.Empty<Craft>(),
     };
 
@@ -701,6 +707,7 @@ public static class Crafts
     private static readonly Craft[] Carpentry = { Craft.Carpenter };
     private static readonly Craft[] CartWork = { Craft.Carpenter, Craft.Smith };
     private static readonly Craft[] Flour = { Craft.Miller };
+    private static readonly Craft[] MaltAndCasks = { Craft.Miller, Craft.Cooper };
 
     /// <summary>A craft's own weight, before anything it requires is asked about.</summary>
     private static double Own(Craft craft, Supply s) => craft switch
@@ -728,7 +735,16 @@ public static class Crafts
         // A town rather than a village, because a village bakes at home; and an oven wants fuel,
         // brushwood and faggots by the cartload, which a town with no woods on any road lacks (#270).
         Craft.Baker => s.Grain && s.Fuel != Fuel.None && s.Tier >= SettlementTier.Town ? 0.66 : 0.0,
-        Craft.Brewer => s.Grain && s.WaterPower && s.Timber && s.Tier >= SettlementTier.Town ? 0.40 : 0.0,
+        // Grain, good water — a river, not a well — and fuel for the copper, in a town; the casks
+        // are the cooper's, through Requires (#271). Fuel is any that reaches the town, and the
+        // cooper's own timber is what keeps the trade to wooded country in practice.
+        //
+        // Who brews is not weighted by sex, and neither is any trade: Occupations.Weights and
+        // Weights read none, and a levied craftsman is drawn evenly. That is stated here because
+        // brewing is where it would most matter — before it was a guild's, ale was the alewife's,
+        // brewed for sale from her own hearth — and an even draw is closer to that record than
+        // the default assumption of a man at the mash tun.
+        Craft.Brewer => s.Grain && s.WaterPower && s.Fuel != Fuel.None && s.Tier >= SettlementTier.Town ? 0.40 : 0.0,
         Craft.Salter => s.SaltGround ? 0.30 : 0.0,
         Craft.Bookbinder => s.Hides && s.Tier >= SettlementTier.Town && s.Wealth ? 0.12 : 0.0,
         // A learned craft (#274), and on the wealth gate the others stand on: spices were dear, a
