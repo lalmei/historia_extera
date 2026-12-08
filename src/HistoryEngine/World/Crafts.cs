@@ -700,6 +700,11 @@ public static class Crafts
         // barrel could not be sold beyond the brewhouse door. With the brewer's own grain, water
         // and fuel this is the conjunction the issue asks for: all four or no brewhouse.
         Craft.Brewer => MaltAndCasks,
+
+        // Leather (#263) is the bookbinder's (#273) and would be the saddler's and the
+        // cordwainer's, neither of which is a trade here. The armourer is left off on purpose:
+        // the leathers that hold a harness together were a small, light, bought-in part, and a
+        // requirement on them would take the forge's trade out of half the towns it stands in.
         _ => Array.Empty<Craft>(),
     };
 
@@ -723,7 +728,15 @@ public static class Crafts
         // The knowing, the dyestuff by road, and running water to rinse in and carry the waste
         // downstream (#262); the wool is the weaver's, asked through Requires.
         Craft.Dyer => s.Dyework && s.DyeReaches && s.WaterPower && s.Tier >= SettlementTier.Town ? 0.24 : 0.0,
-        Craft.Tanner => s.Hides && s.WaterPower ? 0.55 : 0.0,
+        // Hides, running water and oak bark for the liquor (#263): the second craft after the
+        // shipwright that needs the forest, read as woods in reach because bark was stripped where
+        // the oaks were felled and carted in by the load. A village's trade where hides are.
+        //
+        // Sited outside the walls and downstream of everyone, which the engine cannot yet say: a
+        // settlement has no inside and no downstream. The water gate is the half of that it can
+        // say — the pits drained into a river that carried the stink away — and the rest is in
+        // the decision log for #263, for when a town has a plan.
+        Craft.Tanner => s.Hides && s.WaterPower && s.TimberInReach ? 0.55 : 0.0,
         Craft.Potter => s.Clay ? Fired(0.75, s) : 0.0,
         Craft.CharcoalBurner => s.Timber ? 0.58 : 0.0,
         Craft.Glassblower => s.Glasswork && s.Sand && s.Wealth && s.Tier >= SettlementTier.Town ? Fired(0.10, s) : 0.0,
