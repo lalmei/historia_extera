@@ -70,8 +70,17 @@ public sealed class MortalityTests
     /// 15 seeds before the change and 19 in 16 after, 17 and 19 Assassinations, exceptional deaths
     /// 12.4% of about 90,700 both times. Seeds 5, 13 and 14 each carry a Poisoning on their own;
     /// 12 and 33 are kept for continuity.</para>
+    ///
+    /// <para><b>Resampled again when disasters began reading temperature in degrees</b>, the same
+    /// way and for the same reason. The remaining crafts (#257–#274) had already thinned the
+    /// panel to one witness — 5 and 13 stopped rolling a Poisoning and only 14 still did — and
+    /// moving killing winters and fire seasons onto the biome lines took that one too. A 60-seed
+    /// sweep found the rate unmoved: 16 Poisoning deaths in 14 seeds before the change and 18 in
+    /// 14 after, 27 and 29 Assassinations, exceptional deaths 12.4% and 12.7% of about 90,100.
+    /// Seeds 6, 15 and 16 each carry a Poisoning on their own; 12 and 33 are kept for
+    /// continuity.</para>
     /// </remarks>
-    private static readonly ulong[] Seeds = { 5, 12, 13, 14, 33 };
+    private static readonly ulong[] Seeds = { 6, 12, 15, 16, 33 };
 
     /// <summary>
     /// Variety is a model outcome, not an excuse to turn a court chronicle into a casualty list.

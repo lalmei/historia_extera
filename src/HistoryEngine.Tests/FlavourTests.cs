@@ -140,8 +140,9 @@ public sealed class FlavourTests
                 "a storm off the sea" => region.IsCoastal,
                 "an eruption" => region.GeologicActivity >= 0.72 && region.MeanHeight >= 700.0,
                 "an earthquake" => region.GeologicActivity >= 0.4,
-                "wildfire" => region.Rainfall < 0.55 && region.Temperature > 0.35,
-                "a killing winter" => region.Temperature <= 0.3,
+                "wildfire" => region.Rainfall < 0.55
+                              && region.Temperature > DisasterSystem.FireSeasonNone,
+                "a killing winter" => region.Temperature < DisasterSystem.WinterMildest,
                 _ => false,
             };
 
