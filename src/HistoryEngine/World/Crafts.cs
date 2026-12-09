@@ -57,8 +57,39 @@ public static class Crafts
     /// </remarks>
     private const double StoneRuggedness = 0.18;
 
-    /// <summary>Rainfall at which a region grows timber worth working, given the warmth for it.</summary>
+    /// <summary>
+    /// Rainfall at which a region that is not forest still grows timber worth working (#258).
+    /// </summary>
+    /// <remarks>
+    /// The line <see cref="BiomeClassifier"/> draws between steppe and grassland in temperate
+    /// country, so a wooded margin is exactly the country the classifier already calls wetter than
+    /// steppe: parkland, hedgerow and copse, the wetter savanna, the carr of a marsh.
+    /// </remarks>
     private const double TimberRainfall = 0.38;
+
+    /// <summary>Mean annual temperature, in °C, above which a wooded margin grows timber (#258).</summary>
+    /// <remarks>
+    /// <para><see cref="Region.Temperature"/> is the region's mean in degrees Celsius, not a share
+    /// of a range: worldgen averages the terrain samples, and the classifier draws its bands on the
+    /// same scale (tundra below −2, taiga below 6). So this is "above freezing", and it is meant to
+    /// be.</para>
+    ///
+    /// <para>Read only for the margins. Forest is timber however cold it is — the boreal towns
+    /// built in nothing else — and the old rule, which asked this of forest too, is where the
+    /// value did harm: it refused taiga at a mean of 0.2°C and below. Among the margins grassland
+    /// (6–20°C) and savanna (20°C and over) are warm by definition, so the line falls only on a
+    /// marsh between −2 and 0.2°C — a frozen bog grows nothing a carpenter can square — and no
+    /// settlement in the five-seed panel stands in one. Moving it between 0 and 6 changes nothing
+    /// measured.</para>
+    /// </remarks>
+    private const double TimberWarmth = 0.20;
+
+    /// <summary>Live routes at which a settlement is a junction rather than a place on a road (#268).</summary>
+    /// <remarks>
+    /// Three, because two is a road passing through: a junction is where a way branches, which is
+    /// where a cart that broke on any of them was brought to be mended.
+    /// </remarks>
+    private const int JunctionRoutes = 3;
 
     /// <summary>Fertility at which a region grows grain in quantity worth milling.</summary>
     private const double GrainFertility = 0.35;
@@ -407,7 +438,8 @@ public static class Crafts
         bool SaltReaches = false,
         bool Physick = false,
         bool Dyework = false,
-        bool DyeReaches = false)
+        bool DyeReaches = false,
+        bool Junction = false)
     {
         /// <summary>Iron and fuel both reach the place: the gate every forge trade stands on.</summary>
         public bool Metal => Ore && Fuel != Fuel.None;
@@ -543,7 +575,10 @@ public static class Crafts
             // bales; what a town's own garden gave was the local plant colours of homespun, which
             // nobody kept a treasury for. So the town's own fields do not count, and a road to
             // growing country does: close it, and the vats have nothing to put in them.
-            DyeReaches: Reaches(world, settlement, other => IsFarmGround(world, other), routes));
+            DyeReaches: Reaches(world, settlement, other => IsFarmGround(world, other), routes),
+
+            // Where roads meet (#268): three live routes or more, the same count Wealth reads.
+            Junction: degree >= JunctionRoutes);
     }
 
     /// <summary>Whether a settlement grows field crops in quantity: its trade, or its soil.</summary>
@@ -635,10 +670,19 @@ public static class Crafts
         // A dyer works cloth, and the cloth is the town's own weavers' (#262). Dyeing in the
         // fleece was done too, but by the same towns, for the same looms.
         Craft.Dyer => DyerNeeds,
+
+        // Worked timber (#258). The cask's staves, the slip's frames, the mill's wheel and gearing
+        // are carpentry before they are anything else. The decision log for #258 has what each
+        // row moved.
+        Craft.Cooper => Carpentry,
+        Craft.Shipwright => Carpentry,
+        Craft.Miller => Carpentry,
         _ => Array.Empty<Craft>(),
     };
 
     private static readonly Craft[] DyerNeeds = { Craft.Weaver };
+    private static readonly Craft[] Carpentry = { Craft.Carpenter };
+    private static readonly Craft[] CartWork = { Craft.Carpenter, Craft.Smith };
 
     /// <summary>A craft's own weight, before anything it requires is asked about.</summary>
     private static double Own(Craft craft, Supply s) => craft switch
@@ -647,7 +691,7 @@ public static class Crafts
         Craft.Armourer => s.Ore && s.Tier >= SettlementTier.Town ? Fired(0.16, s) : 0.0,
         Craft.Goldsmith => s.Goldwork && s.Wealth && s.Tier >= SettlementTier.Town ? 0.14 : 0.0,
         Craft.Mason => s.Stone ? 0.62 : 0.0,
-        Craft.Carpenter => s.Timber ? 0.95 : 0.0,
+        Craft.Carpenter => s.Tier >= SettlementTier.Village ? Wooded(0.95, s) : 0.0,
         Craft.Shipwright => s.Shipwork && s.Shelter && s.TimberInReach && s.Tier >= SettlementTier.Town ? 0.55 : 0.0,
         Craft.Sailor => s.Seagoing ? 0.70 : 0.0,
         Craft.Weaver => s.Wool ? 0.90 : 0.0,
@@ -696,6 +740,32 @@ public static class Crafts
     /// on its list.</para>
     /// </remarks>
     internal const double CarriedFuel = 0.35;
+
+    /// <summary>
+    /// What a timber trade is worth where its wood is carted in, against where it is felled on the
+    /// spot (#258).
+    /// </summary>
+    /// <remarks>
+    /// <para><b>The same cart as the colliers', for the same reason.</b> A carpenter one route from
+    /// the woods works what the road brings him — sawn boards, squared beams, a raft of trunks down
+    /// the river — and a town on open ground had carpenters, but fewer. Without a price for the
+    /// cart the treeless town comes out ahead, which is the trap #265 found for the forge: it keeps
+    /// almost no other trade, so a craft's share of its workshops is larger than in the forest town
+    /// that also keeps colliers, coopers and potters.</para>
+    ///
+    /// <para>Set equal to <see cref="CarriedFuel"/> rather than measured separately: the reach is
+    /// the same route to the same woods, and the decision log for #258 has the carpenters per
+    /// thousand it gives on either side.</para>
+    /// </remarks>
+    internal const double CarriedTimber = CarriedFuel;
+
+    /// <summary>A timber trade's weight, given where its wood comes from (#258).</summary>
+    private static double Wooded(double weight, Supply s) => s.Fuel switch
+    {
+        Fuel.Local => weight,
+        Fuel.Carried => weight * CarriedTimber,
+        _ => 0.0,
+    };
 
     /// <summary>A fire-using trade's weight, given where its fuel comes from.</summary>
     private static double Fired(double weight, Supply s) => s.Fuel switch
@@ -816,14 +886,35 @@ public static class Crafts
         || (region.GeologicActivity > 0.55 && region.Rainfall < 0.35);
 
     /// <summary>Whether this settlement's own region grows wood worth working or burning.</summary>
-    internal static bool HasTimber(Region region) =>
-        region.Rainfall >= TimberRainfall
-        && region.Temperature > 0.20
-        && region.Biome is Biome.TemperateForest
-            or Biome.Taiga
-            or Biome.TropicalForest
-            or Biome.Grassland
-            or Biome.Wetland;
+    /// <remarks>
+    /// <para><b>The timber rule (#258), and a decision that reads <see cref="Biome"/>.</b> Biome was
+    /// written as presentation, and the land scores read fertility and the raw fields instead (see
+    /// <see cref="BiomeClassifier"/>). Timber is the case that argues the other way: forest is a
+    /// cover, not a number, and whether a region grows it is what the biome says. So this reads it,
+    /// in three plain clauses, and everything that works or burns wood — the carpenter, the
+    /// colliers and every fire trade through <see cref="Fuel"/> — stands on the answer.</para>
+    ///
+    /// <list type="number">
+    /// <item><description><b>Forest is timber.</b> <see cref="Biome.TemperateForest"/>,
+    /// <see cref="Biome.Taiga"/> and <see cref="Biome.TropicalForest"/>, whatever the rain and
+    /// the cold. The rule this replaced asked forest for rain and warmth too, and so refused the
+    /// drier, colder edge of the taiga — 6 of the 34 settlements standing in it across the five-seed
+    /// panel at three centuries, in the country whose towns were built of nothing else.</description></item>
+    /// <item><description><b>Above the tree line or on frozen ground there is none.</b>
+    /// <see cref="Biome.Alpine"/>, <see cref="Biome.Glacier"/>, <see cref="Biome.Tundra"/>, and
+    /// open water.</description></item>
+    /// <item><description><b>Anywhere else, the rain and the warmth decide.</b>
+    /// <see cref="TimberRainfall"/> and <see cref="TimberWarmth"/>: grassland always meets them,
+    /// the wetter savanna and a warm marsh do, and steppe and desert never do by how the classifier
+    /// draws them.</description></item>
+    /// </list>
+    /// </remarks>
+    internal static bool HasTimber(Region region) => region.Biome switch
+    {
+        Biome.TemperateForest or Biome.Taiga or Biome.TropicalForest => true,
+        Biome.Alpine or Biome.Glacier or Biome.Tundra or Biome.Ocean or Biome.Lake => false,
+        _ => region.Rainfall >= TimberRainfall && region.Temperature > TimberWarmth,
+    };
 
     private static void PullToward(
         WorldState world, EntityId parentId, double independence, double[] weights)

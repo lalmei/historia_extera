@@ -33,6 +33,11 @@ public enum Biome
 /// viewer colours it. The simulation scores land on <see cref="TerrainSample.Fertility"/>
 /// and the raw fields instead, so that reclassifying biomes cannot silently change where
 /// civilizations choose to settle.</para>
+///
+/// <para>The exception is what a place can put in a craftsman's hands. Forest is a cover rather
+/// than a number, so the timber rule in <see cref="Crafts.HasTimber"/> reads the biome for a
+/// decision (#258), as the wool, clay and sand gates beside it do. Reclassifying biomes moves
+/// crafts; it still cannot move where anybody settles.</para>
 /// </remarks>
 public static class BiomeClassifier
 {
