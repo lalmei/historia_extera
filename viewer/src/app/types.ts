@@ -11,7 +11,7 @@
  */
 
 /** The schema the current engine writes. `compat.ts` has the oldest one the viewer reads. */
-export const SCHEMA_VERSION = 67;
+export const SCHEMA_VERSION = 68;
 
 /**
  * Whether an event carries the history or merely records a life.
@@ -1110,7 +1110,7 @@ export interface TomeCopy {
   lostCause?: string;
   /**
    * True for a gilded and painted copy, a treasure rather than a working text (#273). Absent for
-   * a plain one, and always absent in exports written before the bookbinder.
+   * a plain one, and always absent in exports before schema 68.
    */
   illuminated?: boolean;
 }
@@ -1174,7 +1174,7 @@ export interface Artifact {
   ownerId?: EntityId;
   lostYear?: number;
   provenance: Provenance[];
-  /** True for a garment whose cloth was dyed (#262); absent otherwise and in older exports. */
+  /** True for a garment whose cloth was dyed (#262; schema 68); absent otherwise and in older exports. */
   dyed?: boolean;
 }
 
@@ -1557,7 +1557,7 @@ export type JourneyKind =
   | 'Campaign'
   /** A sailor's season along a coastal passage (schema 67). */
   | 'Voyage'
-  /** A master mason called to a built work away from home (#257; schema bump pending). */
+  /** A master mason called to a built work away from home (#257; schema 68). */
   | 'Works';
 
 export const JOURNEY_KIND_LABELS: Record<JourneyKind, string> = {

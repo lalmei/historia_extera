@@ -202,7 +202,11 @@ public sealed record WorldExport(
     // Version 65 records years when a wound excluded its bearer from starting a journey.
     // Version 66 identifies an undertaking whose departure was due during recovery.
     // Version 67 adds JourneyKind.Voyage, a sailor's season at sea, and DeathCause.LostAtSea (#260).
-    public const int CurrentSchemaVersion = 67;
+    // Version 68 carries the remaining crafts: ArtifactKind.Clothing (#261); Artifact.Dyed, a
+    // garment made in a dyeing town (#262); TomeCopy.Illuminated (#273); JourneyKind.Works, a
+    // master mason called to a built work (#257); and EventKind WorkRaised (#257),
+    // DeathbedAttended and PlagueAttended (#274).
+    public const int CurrentSchemaVersion = 68;
 }
 
 public sealed record ExportMeta(
