@@ -390,7 +390,8 @@ public static class Crafts
         bool Goldwork,
         bool Sand,
         bool Glasswork,
-        bool Shipwork)
+        bool Shipwork,
+        bool SaltReaches = false)
     {
         /// <summary>Iron and fuel both reach the place: the gate every forge trade stands on.</summary>
         public bool Metal => Ore && Fuel != Fuel.None;
@@ -427,6 +428,12 @@ public static class Crafts
                    || Reaches(world, settlement, other => IsOreGround(world, other), routes);
 
         bool timber = HasTimber(region);
+
+        // Salt is made where the ground allows and carried from there (#272): the town's own pans
+        // or springs, or a salt town one route away. The pans stay put; the salt travels.
+        bool saltGround = HasSaltGround(region);
+        bool saltReaches = saltGround
+                           || Reaches(world, settlement, other => HasSaltGround(world.Regions[other.RegionId]), routes);
 
         // The colliers' country: the town's own woods, or a wooded town one route away whose pits
         // can send sacks down the road (#254, #265). Charcoal is made where the trees are, and the
@@ -489,10 +496,7 @@ public static class Crafts
             Seagoing: (region.IsCoastal || region.HarbourQuality > 0.0)
                       && (routes?.Sails(settlement.Id) ?? TradeRoutes.Sails(world, settlement.Id)),
 
-            // Pans need a coast the sun works on; springs need the geology that carries brine.
-            // Most places have neither, which is the whole history of salt.
-            SaltGround: (region.IsCoastal && region.Temperature > 0.60 && region.Rainfall < 0.40)
-                        || (region.GeologicActivity > 0.55 && region.Rainfall < 0.35),
+            SaltGround: saltGround,
             Wealth: settlement.IsCapital
                     || settlement.Tier == SettlementTier.City
                     || (settlement.Tier >= SettlementTier.Town && degree >= 2),
@@ -509,7 +513,8 @@ public static class Crafts
             Glasswork: settlement.Holds(Craft.Glassblower),
 
             // Knowing again (#259): building anything bigger than a boat was taught in a yard.
-            Shipwork: settlement.Holds(Craft.Shipwright));
+            Shipwork: settlement.Holds(Craft.Shipwright),
+            SaltReaches: saltReaches);
     }
 
     /// <summary>
@@ -705,11 +710,29 @@ public static class Crafts
         int missing = 0;
         foreach (Craft craft in required)
         {
-            if (Weight(craft, supply) <= 0.0) missing++;
+            if (!Serves(craft, supply)) missing++;
         }
 
         return (double)missing / required.Length;
     }
+
+    /// <summary>
+    /// Whether a trade in this town can count on this craft's work: held here, or for the one craft
+    /// whose product a trade waits on from elsewhere, carried in (#272).
+    /// </summary>
+    /// <remarks>
+    /// <para><b>Salt travels; the salter does not.</b> A fishing town's catch needs salt, not a
+    /// salter, and salt was the one product nearly every place bought from somewhere else — pans and
+    /// springs are rare, and the roads that carried salt are among the oldest anyone knows. So the
+    /// salter on a trade's list is served where salt reaches the town (<see cref="Supply.SaltReaches"/>,
+    /// its own ground or a salt town one route away), and every other craft only where the town
+    /// could keep it, as #253 states.</para>
+    ///
+    /// <para>The salter's own gate is untouched: a salter is bound only on salt ground. This asks
+    /// what a trade can count on, not who can be bound.</para>
+    /// </remarks>
+    internal static bool Serves(Craft craft, Supply s) =>
+        craft == Craft.Salter ? s.SaltReaches : Weight(craft, s) > 0.0;
 
     /// <summary>Whether iron comes out of the ground this settlement stands on.</summary>
     /// <remarks>
@@ -721,6 +744,27 @@ public static class Crafts
     private static bool IsOreGround(WorldState world, Settlement settlement) =>
         settlement.Specialization == SettlementSpecialization.Mining
         || world.Regions[settlement.RegionId].GeologicActivity >= Specializations.OreThreshold;
+
+    /// <summary>Mean temperature, in °C, at which a coast's sun works a salt pan (#272).</summary>
+    /// <remarks>
+    /// <see cref="Region.Temperature"/> is in degrees, and the pan gate used to read it as if it
+    /// were a share: "above 0.6" admitted every dry coast that did not freeze, which put pans on
+    /// coasts a degree above zero. Twelve is about the coolest coast whose summers evaporated a
+    /// pan — the Atlantic salt marshes worked at it, the Mediterranean's at fifteen and more. It
+    /// took the panel's pan towns at three hundred years from 23 to 13.
+    /// </remarks>
+    private const double PanWarmth = 12.0;
+
+    /// <summary>Whether salt can be made on this region's ground: the salter's gate (#272).</summary>
+    /// <remarks>
+    /// Pans need a coast the sun works on, warm and dry; springs need the geology that carries
+    /// brine, in country dry enough that it is not washed out. Most places have neither, which is
+    /// the whole history of salt. Internal because the trade-route system reads it too: a salt town
+    /// is a reason for a route to exist.
+    /// </remarks>
+    internal static bool HasSaltGround(Region region) =>
+        (region.IsCoastal && region.Temperature > PanWarmth && region.Rainfall < 0.40)
+        || (region.GeologicActivity > 0.55 && region.Rainfall < 0.35);
 
     /// <summary>Whether this settlement's own region grows wood worth working or burning.</summary>
     internal static bool HasTimber(Region region) =>

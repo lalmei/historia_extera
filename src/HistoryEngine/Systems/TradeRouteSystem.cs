@@ -35,7 +35,7 @@ public sealed class TradeRouteSystem : ISystem
     public const double MaximumDistance = 1600.0;
 
     /// <summary>Strength at which a new route is worth establishing.</summary>
-    private const double FormationThreshold = 0.50;
+    internal const double FormationThreshold = 0.50;
 
     /// <summary>Traffic below this begins a sustained decline.</summary>
     private const double DeclineThreshold = 0.36;
@@ -83,7 +83,7 @@ public sealed class TradeRouteSystem : ISystem
     /// <para>Read once a year, before any route is measured, so every route sees the same answer
     /// whatever order it is reached in. A yard lost this year is gone from next year's traffic.</para>
     /// </remarks>
-    private static bool[] Yards(WorldState world)
+    internal static bool[] Yards(WorldState world)
     {
         var yards = new bool[world.Civilizations.Count];
 
@@ -331,7 +331,12 @@ public sealed class TradeRouteSystem : ISystem
     }
 
     /// <summary>Economic strength of one direct connection, in [0, 1].</summary>
-    private static double Strength(WorldState world, Settlement a, Settlement b, bool[] yards)
+    /// <remarks>
+    /// <paramref name="saltWeight"/> is there so a test can ask what the same pair would score
+    /// without the salt term (#272); the system always passes the default.
+    /// </remarks>
+    internal static double Strength(
+        WorldState world, Settlement a, Settlement b, bool[] yards, double saltWeight = SaltWeight)
     {
         if (!a.IsActive || !b.IsActive || Capacity(a) == 0 || Capacity(b) == 0) return 0.0;
 
@@ -386,7 +391,8 @@ public sealed class TradeRouteSystem : ISystem
             + (politics * 0.10)
             + (access * 0.09)
             + (complement * 0.06)
-            + (tradeHub * 0.04));
+            + (tradeHub * 0.04)
+            + (Salt(world, a, b) * saltWeight));
 
         // A route is only as safe as its unsafest end. Brigandage on the roads around either town
         // takes a bite out of everything the route would otherwise carry, which is the cost the
@@ -397,11 +403,44 @@ public sealed class TradeRouteSystem : ISystem
         return worth * security;
     }
 
+    /// <summary>What a salt source adds to a route's worth, at full pull (#272).</summary>
+    /// <remarks>
+    /// On top of the eight terms that already sum to one, so a salt route stands where it would
+    /// otherwise fall short of <see cref="FormationThreshold"/> and an ordinary pair is not rescored.
+    /// </remarks>
+    internal const double SaltWeight = 0.08;
+
+    /// <summary>How hard a saltless town that is not a fishing town pulls toward a salt town.</summary>
+    private const double TableSalt = 0.5;
+
+    /// <summary>
+    /// Whether one end makes salt and the other must buy it, in [0, 1] (#272).
+    /// </summary>
+    /// <remarks>
+    /// <para><b>A salt source is a reason for a route to exist at all.</b> Every household needed
+    /// salt and most places could not make it, so a pan or a spring drew roads the way no ordinary
+    /// town did. Read off the ground (<see cref="Crafts.HasSaltGround"/>), not off the salters in
+    /// the record, because the ground is what the road was for.</para>
+    ///
+    /// <para><b>A fishing town pulls hardest</b>, because its trade stands on salt reaching it — see
+    /// <see cref="Crafts.Serves"/> — and a table only seasons with it. Two salt towns have nothing
+    /// to sell each other, and two saltless ones nothing to buy.</para>
+    /// </remarks>
+    internal static double Salt(WorldState world, Settlement a, Settlement b)
+    {
+        bool saltA = Crafts.HasSaltGround(world.Regions[a.RegionId]);
+        bool saltB = Crafts.HasSaltGround(world.Regions[b.RegionId]);
+        if (saltA == saltB) return 0.0;
+
+        Settlement buyer = saltA ? b : a;
+        return buyer.Specialization == SettlementSpecialization.Fishing ? 1.0 : TableSalt;
+    }
+
     /// <summary>How much of a town's trade survives the lawlessness around it, in [0, 1].</summary>
     private static double Security(Settlement settlement) =>
         DetMath.Clamp01(1.0 - (BanditryTradePenalty * settlement.Banditry));
 
-    private static int Capacity(Settlement settlement)
+    internal static int Capacity(Settlement settlement)
     {
         if (!settlement.IsActive) return 0;
 
