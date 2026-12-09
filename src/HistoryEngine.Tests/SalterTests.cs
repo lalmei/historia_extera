@@ -140,6 +140,13 @@ public sealed class SalterTests
                     continue;
                 }
 
+                // A cold coast keeps its catch in the wind, road or none: see the test below.
+                if (Crafts.DriesInTheWind(world.Regions[settlement.RegionId]))
+                {
+                    Assert.Equal(0.0, cut);
+                    continue;
+                }
+
                 // Cut off, a saltless town has no salt whatever it had before.
                 Assert.Equal(1.0, cut);
                 if (connected > 0.0) continue;
@@ -158,6 +165,74 @@ public sealed class SalterTests
         _out.WriteLine($"fishing on own salt {own}, on salt carried one route {carried}");
         Assert.True(own > 0, "no living town in seed 11 stands on salt ground");
         Assert.True(carried > 0, "no saltless town in seed 11 had a salt town one route away");
+    }
+
+    /// <summary>
+    /// A fishing town on a cold coast with no salt in reach carries no shortfall, because its catch
+    /// dries in the wind; one on a warm coast with no salt carries the whole of it.
+    /// </summary>
+    /// <remarks>
+    /// The stockfish rule, the follow-up #272 named. Every living coastal town in seed 11 that does
+    /// not stand on salt ground is made a fishing town for the question and cut off from its
+    /// routes, so no salt reaches any of them and only the climate is left to decide. Seed 11 is
+    /// the panel world with settled coasts on both sides of the line.
+    /// </remarks>
+    [Fact]
+    public void AColdCoastKeepsItsCatchWithoutSalt()
+    {
+        Assert.True(Crafts.DriesInTheWind(Ground(coastal: true, temperature: 2.0, rainfall: 0.50, geology: 0.1)));
+        Assert.True(Crafts.DriesInTheWind(Ground(coastal: true, temperature: -8.0, rainfall: 0.70, geology: 0.1)));
+        Assert.False(Crafts.DriesInTheWind(Ground(coastal: true, temperature: 15.0, rainfall: 0.50, geology: 0.1)));
+        Assert.False(Crafts.DriesInTheWind(Ground(coastal: false, temperature: 2.0, rainfall: 0.50, geology: 0.1)));
+
+        Crafts.Supply saltless = Open() with { SaltGround = false, SaltReaches = false };
+        Assert.True(Crafts.Serves(Craft.Salter, saltless with { WindDries = true }));
+        Assert.False(Crafts.Serves(Craft.Salter, saltless with { WindDries = false }));
+
+        WorldState world = HistoryRun.Execute(TestWorlds.Standard(11)).World;
+
+        int cold = 0, warm = 0;
+        foreach (Settlement settlement in world.Settlements)
+        {
+            if (!settlement.IsActive) continue;
+
+            Region region = world.Regions[settlement.RegionId];
+            if (!region.IsCoastal || Crafts.HasSaltGround(region)) continue;
+
+            List<TradeRoute> routes = TradeRoutes.From(world, settlement.Id).Where(r => r.EndedYear is null).ToList();
+            SettlementSpecialization trade = settlement.Specialization;
+            settlement.Specialization = SettlementSpecialization.Fishing;
+            try
+            {
+                foreach (TradeRoute route in routes) route.EndedYear = world.EndYear;
+                Assert.False(Crafts.SupplyAt(world, settlement).SaltReaches);
+
+                double shortfall = Crafts.Shortfall(world, settlement);
+                if (Crafts.DriesInTheWind(region))
+                {
+                    Assert.True(
+                        shortfall == 0.0,
+                        $"{settlement.Name} at {region.Temperature:F1} °C: a cold coast's catch fell short without salt");
+                    cold++;
+                }
+                else
+                {
+                    Assert.True(
+                        shortfall == 1.0,
+                        $"{settlement.Name} at {region.Temperature:F1} °C: a warm coast's catch kept without salt");
+                    warm++;
+                }
+            }
+            finally
+            {
+                foreach (TradeRoute route in routes) route.EndedYear = null;
+                settlement.Specialization = trade;
+            }
+        }
+
+        _out.WriteLine($"saltless coasts: {cold} cold, {warm} warm");
+        Assert.True(cold > 0, "no living saltless town in seed 11 stands on a cold coast");
+        Assert.True(warm > 0, "no living saltless town in seed 11 stands on a warm coast");
     }
 
     /// <summary>
