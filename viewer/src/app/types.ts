@@ -1169,6 +1169,8 @@ export interface Artifact {
   ownerId?: EntityId;
   lostYear?: number;
   provenance: Provenance[];
+  /** True for a garment whose cloth was dyed (#262); absent otherwise and in older exports. */
+  dyed?: boolean;
 }
 
 /**

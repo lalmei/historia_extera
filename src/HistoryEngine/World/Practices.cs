@@ -151,9 +151,31 @@ public static class Practices
     /// </remarks>
     public const double PhysickSpreadChance = 0.01;
 
+    /// <summary>Share of founding capitals that hold fine dyeing from the start (#262).</summary>
+    /// <remarks>
+    /// Asked only of a capital with running water and a fleece of its own; the dyestuff comes later,
+    /// by the first road to growing country. Measured on the five-seed panel; see the decision log
+    /// for #262.
+    /// </remarks>
+    public const double DyeFoundingShare = 0.35;
+
+    /// <summary>
+    /// Chance a year, per trade route, that a town's dyers send one of their own down it.
+    /// </summary>
+    /// <remarks>
+    /// A fifth of the goldsmith's and twice the glassblower's. A dyers' company kept its recipes
+    /// as closely as any — the books of them that survive were printed to be sold precisely
+    /// because they were not otherwise to be had — but its journeymen followed the cloth, and the
+    /// cloth went everywhere. The other end must itself have the water, the looms and a road to the
+    /// dyestuff. At half the goldsmith's the craft held 30 of the 39 towns that could keep it, and
+    /// 28 of 48, by the three-hundredth year of the two denser seeds, which is a commonplace and
+    /// not a famous colour; see the decision log for #262.
+    /// </remarks>
+    public const double DyeSpreadChance = 0.004;
+
     /// <summary>The learned crafts, in a fixed order so a capital's rolls are reproducible.</summary>
     private static readonly Craft[] Learned =
-        { Craft.Goldsmith, Craft.Glassblower, Craft.Shipwright, Craft.Apothecary };
+        { Craft.Goldsmith, Craft.Glassblower, Craft.Shipwright, Craft.Dyer, Craft.Apothecary };
 
     /// <summary>
     /// Whether a founding capital holds each learned craft from the start, and if so records it.
@@ -181,6 +203,7 @@ public static class Practices
     {
         Craft.Glassblower => GlassFoundingShare,
         Craft.Shipwright => ShipFoundingShare,
+        Craft.Dyer => DyeFoundingShare,
         Craft.Apothecary => PhysickFoundingShare,
         _ => FoundingShare,
     };
@@ -189,6 +212,7 @@ public static class Practices
     {
         Craft.Glassblower => GlassSpreadChance,
         Craft.Shipwright => ShipSpreadChance,
+        Craft.Dyer => DyeSpreadChance,
         Craft.Apothecary => PhysickSpreadChance,
         _ => SpreadChance,
     };

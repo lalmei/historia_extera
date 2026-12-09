@@ -828,7 +828,8 @@ public static class WorldExporter
                 HolderId: OrNull(artifact.HolderId),
                 OwnerId: OrNull(artifact.OwnerId),
                 LostYear: artifact.LostYear,
-                Provenance: provenance));
+                Provenance: provenance,
+                Dyed: artifact.Dyed ? true : null));
         }
 
         return list;
