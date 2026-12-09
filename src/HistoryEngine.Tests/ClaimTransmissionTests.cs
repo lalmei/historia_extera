@@ -319,6 +319,16 @@ public sealed class ClaimTransmissionTests
 
                 if (copy is null) continue;
 
+                // A town can hold a work twice over, in turn: the original until it was carried
+                // off, and a copy made later from another exemplar (#273 made that history
+                // reachable on the panel). A change seated on the original is not about the copy
+                // that came after it, so it is matched to neither.
+                if (copy.Year > change.Year
+                    && work.Provenance.Any(held => held.SettlementId == change.SettlementId && held.Year <= change.Year))
+                {
+                    continue;
+                }
+
                 if (change.Kind == ClaimTransitionKind.Acquired)
                 {
                     Assert.True(

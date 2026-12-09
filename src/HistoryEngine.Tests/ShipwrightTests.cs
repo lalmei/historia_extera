@@ -97,10 +97,9 @@ public sealed class ShipwrightTests
             {
                 foreach (PracticeHolding holding in town.Practices)
                 {
-                    if (holding.Origin != PracticeOrigin.Arose) continue;
+                    // The bookbinder arises too, in a scriptorium (#273); BookbinderTests reads those.
+                    if (holding.Origin != PracticeOrigin.Arose || holding.Craft != Craft.Shipwright) continue;
                     arose++;
-
-                    Assert.Equal(Craft.Shipwright, holding.Craft);
                     Assert.True(holding.CarrierId.IsNone);
                     Assert.True(holding.FromSettlementId.IsNone);
                     Assert.True(

@@ -501,7 +501,7 @@ public static class Narration
             "{subject} was carried off[ to {location}][ by {object}].");
         Set(EventKind.ArtifactLost, "{subject} was lost[ at {location}][, {data:cause}].");
         Set(EventKind.ArtifactCopied,
-            "A copy of {subject} was made[ at {location}][ from the exemplar at {object}].");
+            "A copy of {subject} was made[ at {location}][ from the exemplar at {object}][, {data:manner}].");
         Set(EventKind.ArtifactClaimed,
             "{subject} was yielded to {object}[ at {location}] as a term of peace.");
         Set(EventKind.ArtifactGiven,

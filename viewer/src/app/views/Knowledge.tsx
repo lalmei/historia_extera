@@ -684,6 +684,7 @@ export function ClaimPage({ world, claimKey }: { world: World; claimKey: string 
                             {copy.year} · {tr('copiedTo')}{' '}
                             <EntityLink world={world} id={copy.settlementId} /> from{' '}
                             <EntityLink world={world} id={copy.sourceSettlementId} />
+                            {copy.illuminated && ` · ${tr('illuminatedCopy')}`}
                             {copy.lostYear !== undefined &&
                               ` · ${tr('lostIn', { year: copy.lostYear })}${copy.lostCause ? `, ${copy.lostCause}` : ''}`}
                           </li>

@@ -515,7 +515,7 @@
     "ArtifactCreated": "Création de {subject}, de type {data:kind}[, à {location}][ par {data:maker}][ pour {object}].",
     "ArtifactTaken": "{subject} est emporté[ vers {location}][ par {object}].",
     "ArtifactLost": "Perte de {subject}[ à {location}][ ; cause : {frdata:cause}].",
-    "ArtifactCopied": "Une copie de {subject} est réalisée[ à {location}][ à partir de l’exemplaire de {object}].",
+    "ArtifactCopied": "Une copie de {subject} est réalisée[ à {location}][ à partir de l’exemplaire de {object}][ ({data:manner})].",
     "ArtifactClaimed": "{subject} est remis à {object}[ à {location}] dans les conditions de paix.",
     "ArtifactGiven": "Don de {subject}[ à {object}][ à {location}][ ; circonstances : {data:manner}].",
     "ArtifactFound": "Découverte de {subject}[ à {location}][ par {object}].",
@@ -1125,6 +1125,7 @@
       "other": "copiée {count} fois"
     },
     "copiedTo": "copie transmise à",
+    "illuminatedCopy": "enluminée",
     "skyMadeOfIt": "Ce que le ciel en a fait",
     "noVerdict": "Un verdict décrit ce qui s’est produit dans le ciel, pas ce que les gens croyaient. Celui-ci n’en a pas.",
     "claimantDidNotHear": "{name} n’a pas vécu assez longtemps pour l’apprendre.",

@@ -326,7 +326,7 @@ public static class Crafts
     /// <para>Identical to <see cref="Supports"/> for every craft that is not learned.</para>
     /// </remarks>
     public static bool GroundAllows(WorldState world, Settlement settlement, Craft craft) =>
-        Weight(craft, SupplyAt(world, settlement) with { Goldwork = true, Glasswork = true, Shipwork = true, Dyework = true, Physick = true }) > 0.0;
+        Weight(craft, SupplyAt(world, settlement) with { Goldwork = true, Glasswork = true, Shipwork = true, Dyework = true, Physick = true, Bookwork = true }) > 0.0;
 
     /// <summary>
     /// Whether a craft has to be learned from somebody who knows it, rather than worked out by
@@ -352,9 +352,14 @@ public static class Crafts
     /// <para>The apothecary (#274): simples and spices reach any town on a road, but compounding
     /// them to a written receipt was taught from a book and a master, and the shop trade began in
     /// a few great towns and went out along the routes their spices came by.</para>
+    ///
+    /// <para>The bookbinder (#273): parchment is any tanner's, but sewing gatherings on cords and
+    /// lacing them into boards was a house's practice, kept in the scriptoria and the temple
+    /// workshops and taught there. A town could keep books for centuries and send away for every
+    /// copy it ever made.</para>
     /// </remarks>
     public static bool IsLearned(Craft craft) =>
-        craft is Craft.Goldsmith or Craft.Glassblower or Craft.Shipwright or Craft.Dyer or Craft.Apothecary;
+        craft is Craft.Goldsmith or Craft.Glassblower or Craft.Shipwright or Craft.Dyer or Craft.Apothecary or Craft.Bookbinder;
 
     /// <summary>
     /// Whether the town's own ground has what a learned craft is made from, before any road or
@@ -382,6 +387,11 @@ public static class Crafts
             // Running water and its own fleece (#262). The dyestuff is the half that arrives by
             // road, and a founding seat has none yet: it holds the knowing and waits for the cart.
             Craft.Dyer => supply.WaterPower && supply.Wool,
+
+            // Parchment is the tanner's, on the town's own hides and water (#273). The house the
+            // binder works for is not asked here: a founding seat has no temple yet, and the
+            // holding waits for one before anyone in it binds a book.
+            Craft.Bookbinder => Weight(Craft.Tanner, supply) > 0.0,
             _ => true,
         };
     }
@@ -440,7 +450,9 @@ public static class Crafts
         bool Dyework = false,
         bool DyeReaches = false,
         bool Junction = false,
-        bool Market = false)
+        bool Market = false,
+        bool Bookwork = false,
+        bool Library = false)
     {
         /// <summary>Iron and fuel both reach the place: the gate every forge trade stands on.</summary>
         public bool Metal => Ore && Fuel != Fuel.None;
@@ -584,7 +596,62 @@ public static class Crafts
             // A market (#268): a town, or a place whose trade is trade at any size. A trading
             // village is where a district's carts come to, which is why its wheelwright is not a
             // question of how many people live there.
-            Market: settlement.Tier >= SettlementTier.Town || trade == SettlementSpecialization.Trade);
+            Market: settlement.Tier >= SettlementTier.Town || trade == SettlementSpecialization.Trade,
+
+            // Knowing (#273): sewing and boarding a codex was taught, like the yard's work.
+            Bookwork: settlement.Holds(Craft.Bookbinder),
+
+            // The house a binder works for (#273): a temple, church or monastery, or a town that
+            // keeps books. Below a town there is no library to keep and no binder's gate to open,
+            // and the walk of the world's books is skipped.
+            Library: settlement.Tier >= SettlementTier.Town && KeepsBooksOrWorship(world, settlement));
+    }
+
+    /// <summary>
+    /// Whether a temple, church or monastery stands at this town, or the town keeps books (#273).
+    /// </summary>
+    /// <remarks>
+    /// <para>A binder was attached to an institution that needed books made and mended: a
+    /// temple's or a monastery's workshop, or a library's. Either is custom enough for a bindery,
+    /// so either opens the gate.</para>
+    ///
+    /// <para>A monastery out in the town's region counts, as it does for
+    /// <see cref="Tomes.HasScriptorium"/>: the scriptorium is the binder's house before it is
+    /// anyone else's. A shrine or a sanctuary does not: neither keeps a book room. A library is a
+    /// tome held here or a surviving copy kept here, the same books
+    /// <see cref="Treasures.HoldingsOf"/> counts.</para>
+    /// </remarks>
+    internal static bool KeepsBooksOrWorship(WorldState world, Settlement settlement)
+    {
+        int now = world.Now.Year;
+        foreach (HolySite site in world.HolySites)
+        {
+            if (site.FoundedYear > now) continue;
+
+            bool here = site.SettlementId == settlement.Id;
+            if (here && site.Kind is (HolySiteKind.Temple or HolySiteKind.Church or HolySiteKind.Monastery))
+            {
+                return true;
+            }
+
+            if (site.Kind == HolySiteKind.Monastery && site.SettlementId.IsNone && site.RegionId == settlement.RegionId)
+            {
+                return true;
+            }
+        }
+
+        foreach (Artifact artifact in world.Artifacts)
+        {
+            if (artifact.TomeContents is not TomeContents contents) continue;
+            if (artifact.IsExtant && artifact.HolderId == settlement.Id) return true;
+
+            foreach (TomeCopy copy in contents.Copies)
+            {
+                if (copy.IsExtant && copy.SettlementId == settlement.Id) return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Whether a settlement grows field crops in quantity: its trade, or its soil.</summary>
@@ -705,6 +772,9 @@ public static class Crafts
         // cordwainer's, neither of which is a trade here. The armourer is left off on purpose:
         // the leathers that hold a harness together were a small, light, bought-in part, and a
         // requirement on them would take the forge's trade out of half the towns it stands in.
+        // Parchment is leather by another finish: a binder's skins come off a tanner's frames
+        // (#273). Whatever gate the tanner stands on, the binder stands on it too.
+        Craft.Bookbinder => BinderNeeds,
         _ => Array.Empty<Craft>(),
     };
 
@@ -713,6 +783,7 @@ public static class Crafts
     private static readonly Craft[] CartWork = { Craft.Carpenter, Craft.Smith };
     private static readonly Craft[] Flour = { Craft.Miller };
     private static readonly Craft[] MaltAndCasks = { Craft.Miller, Craft.Cooper };
+    private static readonly Craft[] BinderNeeds = { Craft.Tanner };
 
     /// <summary>A craft's own weight, before anything it requires is asked about.</summary>
     private static double Own(Craft craft, Supply s) => craft switch
@@ -759,7 +830,7 @@ public static class Crafts
         // the default assumption of a man at the mash tun.
         Craft.Brewer => s.Grain && s.WaterPower && s.Fuel != Fuel.None && s.Tier >= SettlementTier.Town ? 0.40 : 0.0,
         Craft.Salter => s.SaltGround ? 0.30 : 0.0,
-        Craft.Bookbinder => s.Hides && s.Tier >= SettlementTier.Town && s.Wealth ? 0.12 : 0.0,
+        Craft.Bookbinder => s.Bookwork && s.Library && s.Tier >= SettlementTier.Town && s.Wealth ? 0.12 : 0.0,
         // A learned craft (#274), and on the wealth gate the others stand on: spices were dear, a
         // shop lived on the custom of the few who could pay, and Practices takes a learned craft
         // away from a town a generation without that custom — a looser gate would raise apothecaries

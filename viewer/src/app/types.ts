@@ -1108,6 +1108,11 @@ export interface TomeCopy {
   lostYear?: number;
   /** What ended it — a sack, an abandonment, a fire. Absent while it survives. */
   lostCause?: string;
+  /**
+   * True for a gilded and painted copy, a treasure rather than a working text (#273). Absent for
+   * a plain one, and always absent in exports written before the bookbinder.
+   */
+  illuminated?: boolean;
 }
 
 /** Contents fixed when the tome was made; later history never rewrites them. */
