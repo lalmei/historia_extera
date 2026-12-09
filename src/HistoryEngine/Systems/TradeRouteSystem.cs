@@ -425,6 +425,10 @@ public sealed class TradeRouteSystem : ISystem
     /// <para><b>A fishing town pulls hardest</b>, because its trade stands on salt reaching it — see
     /// <see cref="Crafts.Serves"/> — and a table only seasons with it. Two salt towns have nothing
     /// to sell each other, and two saltless ones nothing to buy.</para>
+    ///
+    /// <para><b>Unless its catch dries in the wind.</b> A fishing town on a cold coast keeps its
+    /// catch without salt (<see cref="Crafts.DriesInTheWind"/>), so its trade does not stand on
+    /// the road and it pulls as a table does.</para>
     /// </remarks>
     internal static double Salt(WorldState world, Settlement a, Settlement b)
     {
@@ -433,7 +437,9 @@ public sealed class TradeRouteSystem : ISystem
         if (saltA == saltB) return 0.0;
 
         Settlement buyer = saltA ? b : a;
-        return buyer.Specialization == SettlementSpecialization.Fishing ? 1.0 : TableSalt;
+        bool catchNeedsSalt = buyer.Specialization == SettlementSpecialization.Fishing
+                              && !Crafts.DriesInTheWind(world.Regions[buyer.RegionId]);
+        return catchNeedsSalt ? 1.0 : TableSalt;
     }
 
     /// <summary>How much of a town's trade survives the lawlessness around it, in [0, 1].</summary>

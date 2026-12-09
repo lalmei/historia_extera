@@ -452,7 +452,8 @@ public static class Crafts
         bool Junction = false,
         bool Market = false,
         bool Bookwork = false,
-        bool Library = false)
+        bool Library = false,
+        bool WindDries = false)
     {
         /// <summary>Iron and fuel both reach the place: the gate every forge trade stands on.</summary>
         public bool Metal => Ore && Fuel != Fuel.None;
@@ -604,7 +605,11 @@ public static class Crafts
             // The house a binder works for (#273): a temple, church or monastery, or a town that
             // keeps books. Below a town there is no library to keep and no binder's gate to open,
             // and the walk of the world's books is skipped.
-            Library: settlement.Tier >= SettlementTier.Town && KeepsBooksOrWorship(world, settlement));
+            Library: settlement.Tier >= SettlementTier.Town && KeepsBooksOrWorship(world, settlement),
+
+            // A cold coast's own way to keep a catch: hung on racks in the sea wind, no salt
+            // (the #272 follow-up). The ground's question, like salt's — see DriesInTheWind.
+            WindDries: DriesInTheWind(region));
     }
 
     /// <summary>
@@ -1001,11 +1006,17 @@ public static class Crafts
     /// its own ground or a salt town one route away), and every other craft only where the town
     /// could keep it, as #253 states.</para>
     ///
+    /// <para><b>Or where the catch keeps without it.</b> What the trade waits on is a catch that
+    /// keeps, and salt is one way to that. On a cold coast the wind is the other: stockfish hung on
+    /// racks needed no salt at all (<see cref="Supply.WindDries"/>, read by
+    /// <see cref="DriesInTheWind"/>). Fishing is the only trade with the salter on its list, so
+    /// this asks nothing of anyone else.</para>
+    ///
     /// <para>The salter's own gate is untouched: a salter is bound only on salt ground. This asks
     /// what a trade can count on, not who can be bound.</para>
     /// </remarks>
     internal static bool Serves(Craft craft, Supply s) =>
-        craft == Craft.Salter ? s.SaltReaches : Weight(craft, s) > 0.0;
+        craft == Craft.Salter ? s.SaltReaches || s.WindDries : Weight(craft, s) > 0.0;
 
     /// <summary>Whether iron comes out of the ground this settlement stands on.</summary>
     /// <remarks>
@@ -1027,6 +1038,44 @@ public static class Crafts
     /// took the panel's pan towns at three hundred years from 23 to 13.
     /// </remarks>
     private const double PanWarmth = 12.0;
+
+    /// <summary>
+    /// Mean temperature, in °C, below which a coast dries its catch in the wind (the #272
+    /// follow-up).
+    /// </summary>
+    /// <remarks>
+    /// <para>The classifier's own boreal line: below six degrees a region is taiga, tundra or cold
+    /// steppe, at six and above it is temperate (see <see cref="BiomeClassifier"/>). Stockfish was
+    /// a boreal coast's — Lofoten and Finnmark, Iceland, the White Sea — at mean annual
+    /// temperatures of about zero to five, where the spring drying season holds just above
+    /// freezing: cold enough that flies and rot do not take the fish, windy enough that it dries
+    /// before it would. At Bergen's seven or eight the same fish spoils on the rack, which is why
+    /// Bergen sold stockfish and did not make it.</para>
+    ///
+    /// <para>On the five-seed panel the settled coasts leave a gap at this line: the nearest
+    /// fishing towns on either side, at three hundred years or at a thousand, stand at 3.5 and
+    /// 6.1 °C. So the line is not a knife-edge any town is balanced on; any value in that gap gives
+    /// the same panel, and six is the one the classifier and the history both name.</para>
+    ///
+    /// <para>There is no floor. Below freezing the rack freeze-dries what the wind does not,
+    /// which is how the Arctic kept fish too.</para>
+    /// </remarks>
+    private const double DryingCold = 6.0;
+
+    /// <summary>
+    /// Whether a catch landed on this region's coast keeps without salt: a cold, windy shore where
+    /// fish dries on racks (the #272 follow-up).
+    /// </summary>
+    /// <remarks>
+    /// A coast below <see cref="DryingCold"/>. The coast is the wind: <see cref="Region"/> carries
+    /// none of its own, and the racks stood on open shore in the sea wind wherever stockfish was
+    /// made, so asking for the coast is asking for the wind. Read by <see cref="Serves"/>, where it
+    /// serves a fishing town's salter requirement as salt reaching the town would, and by
+    /// <see cref="Systems.TradeRouteSystem.Salt"/>, where a fishing town that dries its catch
+    /// pulls toward salt no harder than any other table.
+    /// </remarks>
+    internal static bool DriesInTheWind(Region region) =>
+        region.IsCoastal && region.Temperature < DryingCold;
 
     /// <summary>Whether salt can be made on this region's ground: the salter's gate (#272).</summary>
     /// <remarks>

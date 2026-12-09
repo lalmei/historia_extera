@@ -214,7 +214,8 @@ public static class Specializations
     /// the town by its own pans or one route away (<see cref="World.Crafts.Serves"/>), not where a
     /// salter could be bound. It is a drag on what the catch earns, not a bar on fishing: the trade
     /// is chosen as before, and on the five-seed panel at three hundred years there were 26
-    /// fishing towns with the requirement against 24 without it.</para>
+    /// fishing towns with the requirement against 24 without it. A cold coast is served without
+    /// salt, because its catch dries in the wind (<see cref="World.Crafts.DriesInTheWind"/>).</para>
     /// </remarks>
     public static Craft[] RequiredCrafts(SettlementSpecialization specialization) => specialization switch
     {
@@ -236,8 +237,9 @@ public static class Specializations
         // so it is asked of the town's own supply like every other requirement here.
         SettlementSpecialization.Military => MilitaryCrafts,
 
-        // A catch is a trade only once it keeps, and it keeps in salt (#272). Served where salt
-        // reaches the town rather than where a salter could be bound — see Crafts.Serves.
+        // A catch is a trade only once it keeps, and it keeps in salt (#272), or on a cold coast
+        // in the wind. Served where salt reaches the town or the catch dries without it, rather
+        // than where a salter could be bound — see Crafts.Serves.
         SettlementSpecialization.Fishing => FishingCrafts,
 
         _ => Array.Empty<Craft>(),

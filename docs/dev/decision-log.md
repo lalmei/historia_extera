@@ -7256,3 +7256,97 @@ run. Re-grounded or made seed-independent:
 **Export.** Schema 68, one bump for the batch: `ArtifactKind.Clothing`, `Artifact.Dyed`,
 `TomeCopy.Illuminated`, `JourneyKind.Works`, and `EventKind` `WorkRaised` (360), `DeathbedAttended`
 (380) and `PlagueAttended` (381).
+
+## A cold coast keeps its catch without salt — the #272 follow-up (9 December 2026)
+
+The salter (#272) made a fishing town's catch depend on salt reaching it, and named the cold coast
+as the follow-up: stockfish was dried in the wind on racks and never saw salt. Seed 2, a cold
+island world with no salt ground anywhere, carried the full drag in every fishing town. This
+settles that.
+
+**The rule is one predicate.** `Crafts.DriesInTheWind(Region)` holds on a coast below
+`DryingCold`, 6 °C. `Supply.WindDries` carries it. `Crafts.Serves(Salter, …)` is now
+`SaltReaches || WindDries`, so a cold coast meets fishing's salter requirement as salt reaching the
+town would. The salter's own gate is untouched: no salter is bound off salt ground, and
+`HasSaltGround` does not move.
+
+- *The coast is the wind.* `Region` has no wind field, and the racks stood on open shore in the sea
+  wind wherever stockfish was made. A harbour-exposure proxy would fail the data anyway: Eretrick,
+  a tundra fishing town on seed 2, has harbour 0.75.
+- *No floor.* Below freezing the rack freeze-dries what the wind does not, which is how the Arctic
+  kept fish too. The coldest fishing town on the panel stands at −8.1 °C.
+- *The route term follows.* `TradeRouteSystem.Salt` pulled a fishing town toward salt at 1.0
+  "because its trade stands on salt". A town whose catch dries in the wind now pulls at the table's
+  0.5. Without this the term would contradict `Serves`. Only seed 11 has a cold fishing town and a
+  salt town on the same map, so only seed 11 feels it.
+
+**Why six degrees.** `Region.Temperature` on settled coasts, five-seed panel:
+
+| Seed | Settled coastal regions at 300 y (<−2 / −2–2 / 2–4 / 4–6 / 6–12 / ≥12 °C) | Fishing towns at 300 y, °C |
+| ---: | --- | --- |
+| 2 | 4 / 2 / 2 / 0 / 1 / 0 | −8.1, −5.3, −2.4, 0.2, 0.4, 6.1 |
+| 7 | 0 / 2 / 1 / 0 / 1 / 5 | 3.5, 12.2 |
+| 11 | 2 / 1 / 1 / 1 / 3 / 16 | −3.5, −2.6, −0.6, 3.1; then 10.8 and up |
+| 42 | 0 / 0 / 2 / 0 / 7 / 12 | 9.1, 15.3, 17.7, 20.7 |
+| 99 | 0 / 0 / 0 / 1 / 3 / 9 | 18.7 |
+
+- The settled coasts split in two. The nearest fishing towns on either side, at 300 or 1,000
+  years, stand at 3.5 °C and 6.1 °C, so any line in that gap gives the same panel. The line is not
+  a knife-edge a town balances on. Six is chosen within the gap for the next two reasons.
+- Six is the classifier's own boreal line: taiga, tundra and cold steppe below, temperate at and
+  above.
+- It is also the history. Lofoten, Finnmark and Iceland dried stockfish at means of about 0–5 °C.
+  Bergen, at 7–8 °C, sold it and did not make it.
+- It leaves seed 2's largest fishing town out. Placentiae sits at 6.1 °C on grassland and still
+  needs salt. A 6.5 °C line would rescue it, but that would fit the rule to the outcome.
+
+**Measured: population and fishing population, before → after.** *Before* is
+`leo/remaining-crafts`. It was reproduced exactly by running this change with the predicate forced
+false: all ten census lines matched.
+
+| Seed | 300 y population | 300 y fishing (towns) | 1,000 y population | 1,000 y fishing (towns) |
+| ---: | --- | --- | --- | --- |
+| 2 | 15,460 → **20,432** | 10,515 (6) → 14,165 (6) | 16,908 → 15,901 | 9,295 (4) → 14,560 (7) |
+| 7 | 133,896 → 136,682 | 8,585 (2) → 10,138 (2) | 431,005 → 421,183 | 4,156 (2) → 5,006 (3) |
+| 11 | 53,699 → 54,469 | 28,305 (13) → 25,839 (11) | 43,853 → 47,722 | 23,027 (11) → 25,987 (13) |
+| 42 | 81,572 → 81,572 | 10,161 (4) → 10,161 (4) | 119,515 → 119,515 | 23,879 (14) → 23,879 (14) |
+| 99 | 188,534 → 188,534 | 635 (1) → 635 (1) | 370,240 → 370,240 | 2,522 (1) → 2,522 (1) |
+
+Seeds 42 and 99 have no fishing town below 6 °C, so their histories do not move. The seed-42 golden
+stays `bfc5c794…`, and `make golden` is stable.
+
+**Seed 2, century by century.** The 1,000-year cell alone reads as a loss, so the trajectory was
+measured too (`Long(2) with { Years = n }`):
+
+| Years | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 1,000 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Before | 6,841 | 15,223 | 15,460 | 17,885 | 18,498 | 14,833 | 13,596 | 11,656 | 14,095 | 16,908 |
+| After | 10,398 | 17,728 | 20,432 | 20,706 | 19,216 | 15,583 | 16,618 | 15,986 | 14,925 | 15,901 |
+
+- Seed 2 is ahead at every century up to 900 years. Averaged over the ten checkpoints it holds
+  16,749 people against 14,500 (+15%).
+- Its fishing population is ahead at every checkpoint, the thousandth included.
+- The 1,000-year total falls in a downswing of a world that swings by a quarter between centuries on
+  its own: before the change it moved by a fifth from 500 to 600 years, and again from 800 to 900.
+- The 45% the salter recorded at 300 years was measured on the salter's own branch, before the
+  other crafts joined it. This engine has no pre-requirement figure to set beside it, so the gain
+  here (+32% at 300 years) is not stated as a share of that loss.
+- The world leans on its fishery. At 1,000 years 92% of seed 2's people live in fishing towns,
+  against 55% before, and it keeps seven fishing towns rather than four.
+
+**Seeds 7 and 11.** Seed 7 has one cold fishing town, Inchcleran at 3.5 °C (4,826 → 6,225 at 300
+years). The total stays within 6% of before at every century except 800 years (+19%), and ends 2%
+down. Seed 11 moves through both the
+shortfall and the route term. The trajectory runs either way by century, from −26% at 800 years to
++25% at 500. The census cannot separate this change's share from the divergence any change brings.
+
+**Tests.** `SalterTests.AColdCoastKeepsItsCatchWithoutSalt` checks the predicate and `Serves` on
+stated ground. It then takes every living saltless coastal town in seed 11, makes it a fishing town,
+and cuts its routes. Each cold coast (6) carries no shortfall and each warm one (10) carries all of
+it. `AFishingTownsCatchNeedsSaltToReachIt` no longer expects a cut-off cold coast to fall short.
+SalterTests, CraftTests, CraftRequirementTests, SpecializationTests and GoldenExportTests pass:
+24 of 24.
+
+**Left out.** Boiling sea water over fuel, the other northern way to salt, stays out. It would make
+salt, which is a salter's gate question rather than a fishing one, and it would put salt towns on
+cold coasts that the route term would then read.
