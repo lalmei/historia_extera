@@ -272,6 +272,27 @@ public enum EventKind
     /// see <c>Epithets</c>.</remarks>
     EpithetEarned = 352,
 
+    /// <summary>A town's apothecaries were at the bedside of a notable death in it (#274).</summary>
+    /// <remarks>
+    /// <para>Written after the death and never before it, and nothing reads it: the apothecary
+    /// changes who was present and what was written down, not who lived. Subject is the dead,
+    /// object the recorded apothecary of the town who attended, where the record has one, and
+    /// location the town.</para>
+    ///
+    /// <para>Routine, beside a death that is itself Notable: the line belongs on the pages of the
+    /// dead, the town and the apothecary, not on the spine a second time.</para>
+    /// </remarks>
+    DeathbedAttended = 380,
+
+    /// <summary>A plague reached a town that keeps apothecaries, and they were named (#274).</summary>
+    /// <remarks>
+    /// Written beside the plague's arrival (or its outbreak, in the town where it began), after
+    /// the toll is already taken. Subject is the town, object the recorded apothecary who tended
+    /// the sick there, where the record has one. Routine, for the reason
+    /// <see cref="DeathbedAttended"/> is.
+    /// </remarks>
+    PlagueAttended = 381,
+
     // ---- Territory (400) ----
     // Claims are written so ownership can be replayed year by year; they are marked Routine
     // so the timeline is not a run of "extended its reach". Cessions and releases stay on

@@ -149,6 +149,12 @@ public static class Narration
         Set(EventKind.PracticeLost,
             "{subject} lost the {data:craft}'s trade to {data:cause}[, having held it since {data:since}]"
             + "[, the last town of {extra:civ} to hold it].");
+        // The apothecary at the bedside and in the plague year (#274). The company is always
+        // named and a person only when the record holds one, so the person is the optional clause.
+        Set(EventKind.DeathbedAttended,
+            "The apothecaries of {location} attended {subject} at the last[, {object} among them].");
+        Set(EventKind.PlagueAttended,
+            "The apothecaries of {subject} tended the sick when {the}{data:name} came[, {object} among them].");
 
         Set(EventKind.FigureBorn,
             "{subject} was born[ to {extra:fig} and {object}][ in {location}].");
@@ -830,6 +836,11 @@ public static class Narration
         SetSelf(EventKind.PracticeArrived,
             "[{self:object}{cap}brought the {data:craft}'s trade to {subject}[ from {data:from}]"
             + "[, the first town of {extra:civ} to know it].]");
+        SetSelf(EventKind.DeathbedAttended,
+            "[{self:subject}{cap}was attended at the last by the apothecaries of {location}[, {object} among them].]"
+            + "[{self:object}{cap}attended {subject} at the last, in {location}.]");
+        SetSelf(EventKind.PlagueAttended,
+            "[{self:object}{cap}tended the sick of {subject} when {the}{data:name} came.]");
         SetSelf(EventKind.SettlementSacked,
             "[{as:captain}{cap}sacked {subject}[, losing {data:lost} people].]"
             + "[{not:captain}{self:extra}{cap}was in {subject} when it was sacked by {object}"

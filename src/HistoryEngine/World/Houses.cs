@@ -728,6 +728,8 @@ public static class Houses
             }
         }
 
+        bool notable = inPower || IsExceptional(cause);
+
         world.Chronicle.Record(
             year,
             EventKind.FigureDied,
@@ -735,9 +737,10 @@ public static class Houses
             obj: realm,
             extra: IndexedOn(figure, survivingSpouse, bereaved, extra),
             data: obituary,
-            significance: inPower || IsExceptional(cause)
-                ? Significance.Notable
-                : Significance.Routine);
+            significance: notable ? Significance.Notable : Significance.Routine);
+
+        // Who was at the bedside, written after the death and read by nothing (#274).
+        Apothecaries.AtDeathbed(world, figure, year, cause, notable);
 
         Epithets.Consider(world, figure, year);
 

@@ -295,7 +295,7 @@ public static class Crafts
     /// <para>Identical to <see cref="Supports"/> for every craft that is not learned.</para>
     /// </remarks>
     public static bool GroundAllows(WorldState world, Settlement settlement, Craft craft) =>
-        Weight(craft, SupplyAt(world, settlement) with { Goldwork = true, Glasswork = true, Shipwork = true }) > 0.0;
+        Weight(craft, SupplyAt(world, settlement) with { Goldwork = true, Glasswork = true, Shipwork = true, Physick = true }) > 0.0;
 
     /// <summary>
     /// Whether a craft has to be learned from somebody who knows it, rather than worked out by
@@ -313,12 +313,16 @@ public static class Crafts
     /// but a hull that would carry a cargo along a coast was built to a yard's knowledge, and a
     /// harbour town could wait a century for anyone who had it.</para>
     ///
+    /// <para>The apothecary (#274): simples and spices reach any town on a road, but compounding
+    /// them to a written receipt was taught from a book and a master, and the shop trade began in
+    /// a few great towns and went out along the routes their spices came by.</para>
+    ///
     /// <para>Fine dyeing is the other candidate #251 names; it joins by being added here, given its
     /// own field in <see cref="Supply"/>, and given a founding share and a spread chance in
     /// <see cref="Practices"/>.</para>
     /// </remarks>
     public static bool IsLearned(Craft craft) =>
-        craft is Craft.Goldsmith or Craft.Glassblower or Craft.Shipwright;
+        craft is Craft.Goldsmith or Craft.Glassblower or Craft.Shipwright or Craft.Apothecary;
 
     /// <summary>
     /// Whether the town's own ground has what a learned craft is made from, before any road or
@@ -328,7 +332,8 @@ public static class Crafts
     /// What a founding seat is asked before it is given a craft to hold (#266). At worldgen there
     /// are no roads and a new capital is not yet a town, so the market half of
     /// <see cref="GroundAllows"/> would refuse every root; the material half is the part that is
-    /// already true. The goldsmith works carried metal and asks nothing of the ground.
+    /// already true. The goldsmith works carried metal and asks nothing of the ground, and nor does
+    /// the apothecary, whose simples and spices are carried too (#274).
     /// </remarks>
     internal static bool MaterialAt(WorldState world, Settlement settlement, Craft craft)
     {
@@ -391,7 +396,8 @@ public static class Crafts
         bool Sand,
         bool Glasswork,
         bool Shipwork,
-        bool SaltReaches = false)
+        bool SaltReaches = false,
+        bool Physick = false)
     {
         /// <summary>Iron and fuel both reach the place: the gate every forge trade stands on.</summary>
         public bool Metal => Ore && Fuel != Fuel.None;
@@ -514,7 +520,10 @@ public static class Crafts
 
             // Knowing again (#259): building anything bigger than a boat was taught in a yard.
             Shipwork: settlement.Holds(Craft.Shipwright),
-            SaltReaches: saltReaches);
+            SaltReaches: saltReaches,
+
+            // Knowing (#274): compounding to a receipt was taught, not found in the market.
+            Physick: settlement.Holds(Craft.Apothecary));
     }
 
     /// <summary>
@@ -620,7 +629,11 @@ public static class Crafts
         Craft.Brewer => s.Grain && s.WaterPower && s.Timber && s.Tier >= SettlementTier.Town ? 0.40 : 0.0,
         Craft.Salter => s.SaltGround ? 0.30 : 0.0,
         Craft.Bookbinder => s.Hides && s.Tier >= SettlementTier.Town && s.Wealth ? 0.12 : 0.0,
-        Craft.Apothecary => s.Connected && s.Tier >= SettlementTier.Town ? 0.18 : 0.0,
+        // A learned craft (#274), and on the wealth gate the others stand on: spices were dear, a
+        // shop lived on the custom of the few who could pay, and Practices takes a learned craft
+        // away from a town a generation without that custom — a looser gate would raise apothecaries
+        // where the rule then says nobody could keep a shop.
+        Craft.Apothecary => s.Physick && s.Connected && s.Wealth && s.Tier >= SettlementTier.Town ? 0.18 : 0.0,
         _ => 0.0,
     };
 
