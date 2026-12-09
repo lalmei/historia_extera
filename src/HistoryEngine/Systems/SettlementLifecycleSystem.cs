@@ -235,6 +235,13 @@ public sealed class SettlementLifecycleSystem : ISystem
             settlement.Id,
             obj: settlement.CivilizationId,
             location: settlement.RegionId);
+
+        // Who raised them (#257). The walls do not wait on a mason — that is out of scope until
+        // fortification has a cost — but where one can be had, he is named; a city's walls send
+        // for a master from outside as well.
+        Masons.Raise(
+            world, settlement, Masons.Work.Walls, settlement.Id,
+            major: settlement.Tier >= SettlementTier.City, year);
     }
 
     /// <summary>

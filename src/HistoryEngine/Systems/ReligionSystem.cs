@@ -426,6 +426,15 @@ public sealed class ReligionSystem : ISystem
             site.Id,
             obj: faith.Id,
             location: site.IsWithinSettlement ? settlement.Id : settlement.RegionId);
+
+        // A house worth a master names the masons who raised it (#257); a great one sends for a
+        // master from outside as well, as the lodges of the great churches did.
+        if (Masons.IsBuiltWork(site))
+        {
+            Masons.Raise(
+                world, settlement, Masons.Work.House, site.Id,
+                major: site.Description.Scale >= HolySiteScale.Large, year);
+        }
     }
 
     /// <summary>

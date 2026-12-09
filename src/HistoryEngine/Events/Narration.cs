@@ -236,6 +236,14 @@ public static class Narration
         // admission are the same sentence with a different word in it, which is how the rolls read.
         Set(EventKind.CraftAdvanced,
             "{subject} was made a {data:grade}[ in {location}][, {data:claim}].");
+        // A mason's product is a place (#257): the line is the master's, dated the year the work
+        // went up, and names where he was called from when the work sent for him.
+        Set(EventKind.WorkRaised,
+            "{subject} was a master of the works at {location}[, called from {extra:set}].");
+        SetKeyed(EventKind.WorkRaised, "walls",
+            "{subject} was master of the works on the walls of {object}[, called from {extra:set}].");
+        SetKeyed(EventKind.WorkRaised, "house",
+            "{subject} was master of the works on {the}{object}[ at {location}][, called from {extra:set}].");
         Set(EventKind.RankGranted,
             "{subject} was raised to {data:rank}[ in the army of {object}][, {data:claim}].");
         SetAlt(EventKind.RankGranted, 1,
@@ -263,6 +271,9 @@ public static class Narration
             "{subject} shipped out for {location}[ along {the}{extra:rte}].");
         SetKeyed(EventKind.JourneyMade, "voyage.1",
             "{subject} sailed to {location} and back[ along {the}{extra:rte}].");
+        // A master called to a built work (#257): the work sent for him.
+        SetKeyed(EventKind.JourneyMade, "works",
+            "{subject} was called to the works at {location}[ on {the}{extra:hol}].");
 
         // The legs that open or close an undertaking say so themselves, and the undertaking
         // writes no line of its own for them — see Undertakings.JourneyVoice. One family per
@@ -619,6 +630,12 @@ public static class Narration
             "Entered the trade of {data:craft}[ in {location}].");
         SetSelf(EventKind.CraftAdvanced,
             "Was made a {data:grade}[ in {location}][, {data:claim}].");
+        SetSelf(EventKind.WorkRaised,
+            "Was a master of the works at {location}[, called from {extra:set}].");
+        SetKeyedSelf(EventKind.WorkRaised, "walls",
+            "Raised the walls of {object} as master of the works[, called from {extra:set}].");
+        SetKeyedSelf(EventKind.WorkRaised, "house",
+            "Raised {the}{object}[ at {location}] as master of the works[, called from {extra:set}].");
         SetSelf(EventKind.RankGranted,
             "Was raised to {data:rank}[ in the army of {object}][, {data:claim}].");
         SetAltSelf(EventKind.RankGranted, 1,
@@ -637,6 +654,7 @@ public static class Narration
         SetKeyedSelf(EventKind.JourneyMade, "campaign", "Marched to {location} with the host.");
         SetKeyedSelf(EventKind.JourneyMade, "voyage", "Shipped out for {location}[ along {the}{extra:rte}].");
         SetKeyedSelf(EventKind.JourneyMade, "voyage.1", "Sailed to {location} and back[ along {the}{extra:rte}].");
+        SetKeyedSelf(EventKind.JourneyMade, "works", "Was called to the works at {location}[ on {the}{extra:hol}].");
         SetKeyedSelf(EventKind.JourneyMade, "pilgrimage",
             "Made the pilgrimage to {location}[ and prayed at {the}{extra:hol}].");
         SetKeyedSelf(EventKind.JourneyMade, "pilgrimage.1",

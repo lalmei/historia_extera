@@ -230,7 +230,10 @@ public static class Specializations
         // guild in every world, and the one the dyer and fuller wait on.
         SettlementSpecialization.Crafts => CraftCrafts,
 
-        // A garrison is fed by the road, but it is armed by the forge.
+        // A garrison is fed by the road, but it is armed by the forge — and it is kept by its
+        // masons (#257). A fortress's works are never finished: a breach, a settled tower, a
+        // gate rebuilt. That is a standing lodge, not the one master a single work can send for,
+        // so it is asked of the town's own supply like every other requirement here.
         SettlementSpecialization.Military => MilitaryCrafts,
 
         // A catch is a trade only once it keeps, and it keeps in salt (#272). Served where salt
@@ -243,7 +246,7 @@ public static class Specializations
     private static readonly Craft[] MiningCrafts = { Craft.Smith, Craft.CharcoalBurner };
     private static readonly Craft[] TradeCrafts = { Craft.Cooper, Craft.Wheelwright };
     private static readonly Craft[] CraftCrafts = { Craft.Weaver };
-    private static readonly Craft[] MilitaryCrafts = { Craft.Smith };
+    private static readonly Craft[] MilitaryCrafts = { Craft.Smith, Craft.Mason };
     private static readonly Craft[] FishingCrafts = { Craft.Salter };
 
     /// <summary>

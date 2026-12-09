@@ -395,6 +395,10 @@ public sealed class TravelTests
             // place or a person the chronicle names separately from the battle it marches to.
             if (kind is JourneyKind.Trade or JourneyKind.Wandering or JourneyKind.Campaign) continue;
 
+            // A master called to a town's walls (#257) is in the same case: the work is the town
+            // the line already names. Called to a great house, the house is named and is asserted.
+            if (kind == JourneyKind.Works && ViaOf(world, entry).IsNone) continue;
+
             string named = world.NameOf(ViaOf(world, entry));
             Assert.Contains(named, prose);
             rendered++;
