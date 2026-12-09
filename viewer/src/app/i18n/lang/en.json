@@ -334,7 +334,7 @@
     "ArtifactCreated": "{subject}, {data:kind}, was made[ at {location}][ by {data:maker}][ for {object}].",
     "ArtifactTaken": "{subject} was carried off[ to {location}][ by {object}].",
     "ArtifactLost": "{subject} was lost[ at {location}][, {data:cause}].",
-    "ArtifactCopied": "A copy of {subject} was made[ at {location}][ from the exemplar at {object}].",
+    "ArtifactCopied": "A copy of {subject} was made[ at {location}][ from the exemplar at {object}][, {data:manner}].",
     "ArtifactClaimed": "{subject} was yielded to {object}[ at {location}] as a term of peace.",
     "ArtifactGiven": "{subject} was given[ to {object}][ at {location}][, {data:manner}].",
     "ArtifactFound": "{subject} was found[ at {location}][ by {object}].",
@@ -792,6 +792,7 @@
       "other": "copied {count} times"
     },
     "copiedTo": "copied to",
+    "illuminatedCopy": "illuminated",
     "skyMadeOfIt": "What the sky made of it",
     "noVerdict": "A verdict is what happened in the sky, not what anybody believed. This one has none.",
     "claimantDidNotHear": "{name} did not live to hear it.",

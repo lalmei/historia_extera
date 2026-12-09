@@ -847,7 +847,8 @@ public static class WorldExporter
                 SettlementId: copy.SettlementId,
                 SourceSettlementId: copy.SourceSettlementId,
                 LostYear: copy.LostYear,
-                LostCause: copy.LostHow));
+                LostCause: copy.LostHow,
+                Illuminated: copy.Illuminated ? true : null));
         }
 
         var sections = new List<ExportTomeSection>(contents.Sections.Count);

@@ -902,12 +902,16 @@ public sealed record ExportCarriedClaim(EntityId ClaimantId, int ClaimId);
 /// When the town holding it stopped having it, or null while it survives. A lost copy is kept in
 /// the list rather than removed from it, so a reader at an earlier year still finds it there.
 /// </param>
+/// <param name="Illuminated">
+/// True for a gilded and painted copy (#273), and absent for a plain one, which is most of them.
+/// </param>
 public sealed record ExportTomeCopy(
     int Year,
     EntityId SettlementId,
     EntityId SourceSettlementId,
     int? LostYear = null,
-    string? LostCause = null);
+    string? LostCause = null,
+    bool? Illuminated = null);
 
 /// <summary>One passage and the entity links it makes available to a reader.</summary>
 public sealed record ExportTomeSection(

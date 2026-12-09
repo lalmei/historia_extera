@@ -57,6 +57,20 @@ public static class Tomes
 
     private sealed record CopyRoute(Settlement Source, Settlement Destination, double Score);
 
+    /// <summary>
+    /// Chance that a copy bound where gold is beaten is illuminated, for a work of no faith.
+    /// </summary>
+    /// <remarks>
+    /// Illumination was paid for, not a property of the workshop: the same house turned out
+    /// working texts for its own readers and gilded presentation copies for a patron. A religious
+    /// work adds <see cref="ReligiousIllumination"/>, because the altar book is the one a house
+    /// gilded first. See the decision log for #273.
+    /// </remarks>
+    private const double IlluminationChance = 0.20;
+
+    /// <summary>What a religious work adds to <see cref="IlluminationChance"/>.</summary>
+    private const double ReligiousIllumination = 0.20;
+
     /// <summary>Composes one tome from facts known in <paramref name="year"/>.</summary>
     public static TomeContents Compose(
         WorldState world,
@@ -405,9 +419,18 @@ public static class Tomes
     /// <para>Copies are records attached to the work, not new artifacts. The original can be
     /// looted or lost without multiplying the world's inventory of famous objects, while a copy in
     /// an active settlement can still serve as the exemplar for the next one.</para>
+    ///
+    /// <para><b>Only where a binder can be reached (#273).</b> An exemplar is copied from a town
+    /// that keeps binders or is one live route from one; anywhere else the book is kept and not
+    /// reproduced (see <see cref="Copying"/>). Where the binder's town also beats gold, a copy may
+    /// be illuminated, and the copy and its event say so.</para>
     /// </remarks>
     public static void Distribute(WorldState world, int year)
     {
+        // Who binds for whom, asked once a year per town and only for towns holding an exemplar.
+        // Looked up, never enumerated.
+        var binders = new Dictionary<EntityId, Settlement?>();
+
         foreach (Artifact artifact in world.Artifacts)
         {
             TomeContents? contents = artifact.TomeContents;
@@ -422,22 +445,105 @@ public static class Tomes
                 .Fork("tome.distribution", artifact.Id.ToDiscriminator())
                 .Fork("year", year);
 
-            List<Settlement> sources = Sources(world, artifact, contents);
-            if (sources.Count == 0 || !rng.Chance(AnnualCopyChance(world, contents, sources))) continue;
+            List<Settlement> exemplars = Sources(world, artifact, contents);
+            List<Settlement> copying = Copying(world, exemplars, binders);
+            if (copying.Count == 0 || !rng.Chance(AnnualCopyChance(world, contents, copying))) continue;
 
-            List<CopyRoute> routes = Routes(world, contents, sources, rng);
+            List<CopyRoute> routes = Routes(world, contents, exemplars, copying, rng);
             if (routes.Count == 0) continue;
 
             CopyRoute route = routes[0];
-            contents.CopyTo(year, route.Destination.Id, route.Source.Id);
+            Settlement binder = binders[route.Source.Id]!;
+            bool illuminated = Illuminates(world, artifact, contents, binder, year);
+            contents.CopyTo(year, route.Destination.Id, route.Source.Id, illuminated);
 
             world.Chronicle.Record(
                 year,
                 EventKind.ArtifactCopied,
                 artifact.Id,
                 obj: route.Source.Id,
-                location: route.Destination.Id);
+                location: route.Destination.Id,
+                data: illuminated ? Chronicle.Data(("manner", IlluminatedManner)) : null);
         }
+    }
+
+    /// <summary>How the chronicle names an illuminated copy: "…, illuminated in gold and colour".</summary>
+    internal const string IlluminatedManner = "illuminated in gold and colour";
+
+    /// <summary>
+    /// The towns holding an exemplar that a binder can be fetched to, in the order they were found.
+    /// </summary>
+    /// <remarks>
+    /// <para><b>A scribe copies; a binder makes the book (#273).</b> Quires of parchment have to be
+    /// ruled, written, sewn and boarded, and the last two are a learned trade
+    /// (<see cref="Crafts.IsLearned"/>). A town whose exemplar has no binder within reach keeps its
+    /// book and reproduces none of it: the work can still be copied from elsewhere, and from here
+    /// once a binder arrives.</para>
+    ///
+    /// <para><b>Within reach is the same one route a craft's material travels</b>
+    /// (<see cref="Crafts"/>'s supply hops): the town's own binders, or a town one live road away
+    /// that keeps them. Two would make every connected town a bindery's customer.</para>
+    /// </remarks>
+    private static List<Settlement> Copying(
+        WorldState world, IReadOnlyList<Settlement> exemplars, Dictionary<EntityId, Settlement?> binders)
+    {
+        var copying = new List<Settlement>(exemplars.Count);
+        foreach (Settlement exemplar in exemplars)
+        {
+            if (!binders.TryGetValue(exemplar.Id, out Settlement? binder))
+            {
+                binder = BinderFor(world, exemplar);
+                binders[exemplar.Id] = binder;
+            }
+
+            if (binder is not null) copying.Add(exemplar);
+        }
+
+        return copying;
+    }
+
+    /// <summary>
+    /// The town whose binders would make a copy for a scribe working here, or null if none is in
+    /// reach: this town first, then its live routes in route id order.
+    /// </summary>
+    internal static Settlement? BinderFor(WorldState world, Settlement town)
+    {
+        if (Crafts.Supports(world, town, Craft.Bookbinder)) return town;
+
+        foreach (TradeRoute route in TradeRoutes.From(world, town.Id))
+        {
+            EntityId otherId = route.Other(town.Id);
+            if (otherId.IsNone || otherId == town.Id || !world.Settlements.Contains(otherId)) continue;
+
+            Settlement other = world.Settlements[otherId];
+            if (other.IsActive && Crafts.Supports(world, other, Craft.Bookbinder)) return other;
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Whether this copy is illuminated: bound where gold is beaten, and paid for.
+    /// </summary>
+    /// <remarks>
+    /// <para><b>A sister craft, asked rather than invented.</b> Gold leaf is a goldsmith's work,
+    /// so a binder's town that keeps goldsmiths (<see cref="Crafts.Supports"/>, the knowing
+    /// included) is the only place a copy can be gilded. Everywhere else every copy is a working
+    /// text, which is most copies, and the reason some are treasures.</para>
+    ///
+    /// <para>On its own fork keyed on the work and the year, so whether a copy is gilded moves no
+    /// other stream and cannot change where or whether it was made.</para>
+    /// </remarks>
+    private static bool Illuminates(
+        WorldState world, Artifact artifact, TomeContents contents, Settlement binder, int year)
+    {
+        if (!Crafts.Supports(world, binder, Craft.Goldsmith)) return false;
+
+        double chance = IlluminationChance + (IsReligious(contents.Kind) ? ReligiousIllumination : 0.0);
+        return world.Root
+            .Fork("tome.illumination", artifact.Id.ToDiscriminator())
+            .Fork("year", year)
+            .Chance(chance);
     }
 
     /// <summary>
@@ -572,9 +678,15 @@ public static class Tomes
     }
 
     /// <summary>Reachable destinations, strongest historical route first.</summary>
+    /// <remarks>
+    /// Every town already holding the work is passed as <paramref name="exemplars"/> so none of
+    /// them is offered a second copy; only the ones a binder can reach are
+    /// <paramref name="sources"/> a copy can come from.
+    /// </remarks>
     private static List<CopyRoute> Routes(
         WorldState world,
         TomeContents contents,
+        IReadOnlyList<Settlement> exemplars,
         IReadOnlyList<Settlement> sources,
         IRng rng)
     {
@@ -584,7 +696,7 @@ public static class Tomes
         {
             if (!destination.IsActive
                 || destination.Tier < SettlementTier.Town
-                || ContainsSettlement(sources, destination.Id)
+                || ContainsSettlement(exemplars, destination.Id)
                 || HasCopyAt(contents, destination.Id))
             {
                 continue;

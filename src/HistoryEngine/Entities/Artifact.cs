@@ -56,10 +56,15 @@ public sealed record TomeSection(
 /// standing, because the two are not the same fact: a sacked town survives its own sack, and a
 /// library that burned in it does not. Inferring it also left nothing to name the cause with.</para>
 /// </remarks>
+/// <param name="Illuminated">
+/// Whether the copy was gilded and painted rather than written plain (#273): a treasure rather
+/// than a working text. Fixed when it was bound, by a binder whose town beats gold.
+/// </param>
 public sealed record TomeCopy(
     int Year,
     EntityId SettlementId,
-    EntityId SourceSettlementId)
+    EntityId SourceSettlementId,
+    bool Illuminated = false)
 {
     /// <summary>When this copy stopped surviving, or null while it is still somewhere.</summary>
     public int? LostYear { get; internal set; }
@@ -155,7 +160,7 @@ public sealed class TomeContents
     /// <summary>Copies made from this work, in chronological order.</summary>
     public List<TomeCopy> Copies { get; } = new();
 
-    internal void CopyTo(int year, EntityId settlementId, EntityId sourceSettlementId)
+    internal void CopyTo(int year, EntityId settlementId, EntityId sourceSettlementId, bool illuminated = false)
     {
         if (Copies.Count >= CopyLimit)
         {
@@ -170,7 +175,7 @@ public sealed class TomeContents
             }
         }
 
-        Copies.Add(new TomeCopy(year, settlementId, sourceSettlementId));
+        Copies.Add(new TomeCopy(year, settlementId, sourceSettlementId, illuminated));
     }
 
     /// <summary>

@@ -15,10 +15,11 @@ namespace HistoryEngine.World;
 ///
 /// <para><b>It starts at a few founding seats.</b> Some of the first realms' capitals hold it from
 /// the founding. Two capitals that both hold it are two roots with nothing between them, which is
-/// what independent origin means (#210) and needs no rule to detect. The shipwright alone has a
-/// second kind of root: a city on sheltered water with timber in reach may come to it on its own,
-/// at any time, because a great harbour's boatwrights are where seagoing hulls were worked out
-/// (see <see cref="ShipArisingChance"/>).</para>
+/// what independent origin means (#210) and needs no rule to detect. The shipwright and the
+/// bookbinder have a second kind of root: a city on sheltered water with timber in reach may come
+/// to the yard's craft on its own, at any time, because a great harbour's boatwrights are where
+/// seagoing hulls were worked out (see <see cref="ShipArisingChance"/>); and a town beside a
+/// monastery may come to binding in its scriptorium (see <see cref="BookArisingChance"/>).</para>
 ///
 /// <para><b>It travels with a person.</b> A goldsmith free of their indenture — a journeyman or a
 /// master — who comes to live in a town the craft could work in brings it with them. That rides on
@@ -173,9 +174,53 @@ public static class Practices
     /// </remarks>
     public const double DyeSpreadChance = 0.004;
 
+    /// <summary>Share of founding capitals that hold bookbinding from the start (#273).</summary>
+    /// <remarks>
+    /// <para>All of them that could: a capital whose own hides and water would keep a tanner, since
+    /// parchment is a tanner's. A realm's seat is where its first books are written, and its
+    /// scribes came with somebody to sew them; what is learned is every town after the seat. A
+    /// seat that holds it binds nothing until a temple, a monastery or a book of its own gives the
+    /// binder a house to work for.</para>
+    ///
+    /// <para>At the goldsmith's half, seed 42 of the panel drew no root on any of its three seats
+    /// with a tanner's ground and copied no book in three hundred years, where it had copied
+    /// sixty-seven. Measured on the five-seed panel; see the decision log for #273.</para>
+    /// </remarks>
+    public const double BookFoundingShare = 1.0;
+
+    /// <summary>
+    /// Chance a year, per trade route, that a town's binders send one of their own down it (#273).
+    /// </summary>
+    /// <remarks>
+    /// The goldsmith's rate. A binder's practice was a house's rather than a guild's secret, and
+    /// it travelled with the houses: a new foundation sent for somebody who could bind before it
+    /// sent for books. The other end must have hides, a tanner, and a temple or a library, so in
+    /// practice this is a spread between the realm's religious and learned towns.
+    /// </remarks>
+    public const double BookSpreadChance = 0.02;
+
+    /// <summary>
+    /// Chance a year that a town with a scriptorium and the binder's ground, holding no binders,
+    /// comes to the craft in its own monastery (#273).
+    /// </summary>
+    /// <remarks>
+    /// <para>The codex was bound first by the houses that wrote in it: sewing on cords and lacing
+    /// into boards was worked out in monasteries, by monks, for their own books. A founding seat
+    /// is a narrow door for a craft that began in a cloister, and a realm whose seat stands on dry
+    /// ground would otherwise wait for a road to bring it.</para>
+    ///
+    /// <para>Asked only of a town with a monastery at or beside it
+    /// (<see cref="Tomes.HasScriptorium"/>), after spread and carry, so a house reached by a road
+    /// that year is not also said to have found it. Measured on the panel; see the decision log for
+    /// #273.</para>
+    /// </remarks>
+    public const double BookArisingChance = 0.01;
+
     /// <summary>The learned crafts, in a fixed order so a capital's rolls are reproducible.</summary>
     private static readonly Craft[] Learned =
-        { Craft.Goldsmith, Craft.Glassblower, Craft.Shipwright, Craft.Dyer, Craft.Apothecary };
+    {
+        Craft.Goldsmith, Craft.Glassblower, Craft.Shipwright, Craft.Dyer, Craft.Apothecary, Craft.Bookbinder,
+    };
 
     /// <summary>
     /// Whether a founding capital holds each learned craft from the start, and if so records it.
@@ -205,6 +250,7 @@ public static class Practices
         Craft.Shipwright => ShipFoundingShare,
         Craft.Dyer => DyeFoundingShare,
         Craft.Apothecary => PhysickFoundingShare,
+        Craft.Bookbinder => BookFoundingShare,
         _ => FoundingShare,
     };
 
@@ -214,6 +260,7 @@ public static class Practices
         Craft.Shipwright => ShipSpreadChance,
         Craft.Dyer => DyeSpreadChance,
         Craft.Apothecary => PhysickSpreadChance,
+        Craft.Bookbinder => BookSpreadChance,
         _ => SpreadChance,
     };
 
@@ -387,6 +434,32 @@ public static class Practices
 
             Arrive(world, city, Craft.Shipwright, year, PracticeOrigin.Arose, null, EntityId.None);
         }
+
+        AriseInScriptoria(world, year);
+    }
+
+    /// <summary>A town with a scriptorium that holds no binders comes to the craft on its own, rarely.</summary>
+    /// <remarks>
+    /// The shipwright's rule with a monastery where the harbour city was. Forked on the town, the
+    /// year and the craft, so the shipwright's rolls do not move.
+    /// </remarks>
+    private static void AriseInScriptoria(WorldState world, int year)
+    {
+        foreach (Settlement town in world.Settlements)
+        {
+            if (!town.IsActive || town.Tier < SettlementTier.Town) continue;
+            if (town.Holds(Craft.Bookbinder)) continue;
+            if (!Tomes.HasScriptorium(world, town)) continue;
+            if (!Crafts.GroundAllows(world, town, Craft.Bookbinder)) continue;
+
+            IRng rng = world.Root
+                .Fork("practice.arise", town.Id.ToDiscriminator())
+                .Fork("year", year)
+                .Fork("craft", (long)Craft.Bookbinder);
+            if (!rng.Chance(BookArisingChance)) continue;
+
+            Arrive(world, town, Craft.Bookbinder, year, PracticeOrigin.Arose, null, EntityId.None);
+        }
     }
 
     /// <summary>The last place the carrier lived before this one, where the record knows.</summary>
@@ -417,7 +490,10 @@ public static class Practices
 
         var data = new DetMap<string, string> { ["craft"] = Crafts.Label(craft) };
         if (origin == PracticeOrigin.Founding) data["since"] = "at its founding";
-        if (origin == PracticeOrigin.Arose) data["since"] = "among its own boatwrights";
+        if (origin == PracticeOrigin.Arose)
+        {
+            data["since"] = craft == Craft.Bookbinder ? "in its own scriptorium" : "among its own boatwrights";
+        }
         if (!from.IsNone && world.Settlements.Contains(from)) data["from"] = world.Settlements[from].Name;
 
         world.Chronicle.Record(

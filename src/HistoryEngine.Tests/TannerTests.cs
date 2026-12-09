@@ -57,6 +57,7 @@ public sealed class TannerTests
 
         var leather = Crafts.All.Where(craft => Needs(craft, Craft.Tanner)).ToList();
         _out.WriteLine("crafts that require leather: " + (leather.Count == 0 ? "none" : string.Join(", ", leather.Select(Crafts.Label))));
+        Assert.Contains(Craft.Bookbinder, leather);
 
         foreach (Crafts.Supply without in withoutLeather)
         {
