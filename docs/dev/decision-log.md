@@ -6319,3 +6319,940 @@ a hundredth. Garments only perturb who lives in a few worlds, and that was enoug
 order. Widening the panel to 48 seeds would pass by 0.007, so it would not show that the crown's
 appetite still reaches the decision. Whether it does is left as an open question rather than
 answered by a wider panel.
+
+## The salter: salt where the ground allows, a catch that needs it, and a reason for a route — issue #272 (7 December 2026)
+
+The salter already existed as a craft with a `SaltGround` gate. Nothing in the world needed salt,
+and the `Fishing` town's catch kept forever. This pass makes three changes.
+
+**The gate, corrected.** The pan half of the gate read `Region.Temperature` as if it were a share
+("above 0.6"). That field is in degrees, so the gate put salt pans on any dry coast a degree above
+freezing. Seed 2, a cold island world whose median town sits at 0.2 °C, had a pan. The gate now
+asks for a coast above `PanWarmth`, 12 °C, with rainfall under 0.40. Twelve degrees is about the
+coolest coast whose summers worked a pan: the Atlantic salt marshes ran at about that, the
+Mediterranean's at fifteen and more. The brine-spring half (geology above 0.55, rainfall under
+0.35) is unchanged. The gate moved into `Crafts.HasSaltGround(Region)` so the route system can
+read it too. At 300 years, pan towns across the panel went from 23 to 13. Seeds 2, 7 and 99 have
+no settled salt ground at all. Seeds 7 and 99 hold about a hundred dry brine regions each, but
+nobody lives on them.
+
+**A catch needs salt reaching it, per #253.** `Specializations.RequiredCrafts(Fishing)` is now
+`{ Salter }`. A salter can be bound only on salt ground. The fishing trade, though, does not need a
+salter in the town. It needs salt. So `Crafts.Shortfall` asks `Crafts.Serves(craft, supply)`,
+which for the salter is the new `Supply.SaltReaches`: the town's own pans or springs, or a salt
+town one route away. Every other craft is served, as before, only where the town could keep it.
+The field is the last one in `Supply` and defaults to false. The result is the #253 drag (40% of
+what the catch earns, the land untouched), not a veto. Fishing is chosen exactly as before. The
+`RequiredCrafts` remark that kept fishing's list empty, to protect its rarity, now records the
+exception and the count: 26 fishing towns at 300 years with the requirement, against 24 without.
+
+**Salt is a reason for a route.** `TradeRouteSystem.Strength` gains a ninth term, on top of the
+eight that already sum to one: `Salt(a, b) × 0.08`. `Salt` is zero unless exactly one end stands
+on salt ground. It is 1.0 when the end without salt is a fishing town, because its trade stands on
+salt, and 0.5 for any other buyer. The term reads the ground rather than the recorded salters,
+because the ground is what the road was for. No other pair is rescored: the test checks that every
+pair without salt scores identically with and without the term.
+
+**Measured: the term on its own, on the same worlds.** On each panel world at 300 years, every pair
+of living towns with trade capacity was scored with the term and without it (`saltWeight: 0`).
+The worlds were the same, so the history cannot diverge:
+
+| Seed | Salt pairs | Worth a route, without → with | To a fishing town, without → with |
+| ---: | ---: | ---: | ---: |
+| 2 | 0 | — | — |
+| 7 | 0 | — | — |
+| 11 | 119 | 41 → 67 | 20 → 41 |
+| 42 | 124 | 20 → 26 | 3 → 3 |
+| 99 | 0 | — | — |
+| panel | | **61 → 93** | **23 → 44** |
+
+Weights of 0.04 and 0.12 gave 55 and 70 on seed 11, and 23 and 28 on seed 42. The response to
+0.08 is about two thirds of the way to saturation, which is why 0.08 was chosen.
+
+**Measured: through the history.** Five-seed panel at 300 years. *Before* is main. *Gate* is the
+corrected gate alone. *After* is the whole change. "Fish salt" is the fishing towns with salt of
+their own / by one route / with none.
+
+| Seed | Population before → gate → after | Salt towns | Fishing towns (pop) before → after | Fish salt after | Routes ever touching salt, before → after | Live routes touching salt |
+| ---: | --- | ---: | --- | --- | --- | --- |
+| 2 | 24,679 → 24,679 → 13,500 | 1 → 0 | 6 (15,350) → 6 (10,402) | 0/0/6 | 2/22 → 0/13 | 1/13 → 0/10 |
+| 7 | 151,323 → 151,323 → 148,679 | 0 → 0 | 3 (11,443) → 3 (8,868) | 0/0/3 | 0 → 0 | 0 → 0 |
+| 11 | 56,723 → 59,916 → 53,024 | 19 → 11 | 10 (33,318) → 12 (27,071) | 3/5/4 | 26/53 → 16/48 | 15/27 → 10/25 |
+| 42 | 81,773 → 81,773 → 97,707 | 7 → 5 | 4 (9,255) → 4 (10,423) | 2/1/1 | 18/91 → 8/91 | 11/41 → 7/42 |
+| 99 | 188,027 → 188,027 → 187,984 | 0 → 0 | 1 (776) → 1 (714) | 0/0/1 | 0 → 0 | 0 → 0 |
+
+Counted across runs, routes touching salt fall from before to after. That is the gate: there are
+fewer salt towns. With the gate held fixed, the route term moves seed 11's and 42's counts by a
+few routes either way. Those differences are within history divergence, which is why the same-world
+table above is the measurement of record. Salters bound in a run (all on salt ground, as the test
+asserts): 6 → 2 at 300 years.
+
+**The drag, in the worlds that have no salt.** In seeds 2, 7 and 99 no fishing town has salt in
+reach, so every one carries the full drag. Gate → after, fishing population falls 32% on seed 2,
+22% on seed 7 and 8% on seed 99. Seed 7's total moves 1.7% and seed 99's not at all. **Seed 2
+loses 45% of its people.** It is a 16-town cold island world built on fishing. As its fishing towns
+shrink, they drop tiers and route capacity (22 routes ever → 13), and the loss cascades through
+trade traffic to every town. This is the requirement doing what it says in a world with no salt
+anywhere. It is recorded here because it reshapes a whole panel world.
+
+**Census at 1,000 years, after.** One run per seed, `Years = 1000`:
+
+| Seed | Towns | Population | Salt towns | Salters bound | Fishing (own/route/none) | Routes ever touching salt | Live touching salt | Salt–fishing routes ever |
+| ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: |
+| 2 | 17 | 11,341 | 0 | 0 | 7 (0/0/7) | 0/29 | 0/7 | 0 |
+| 7 | 210 | 386,022 | 0 | 0 | 2 (0/0/2) | 0/691 | 0/263 | 0 |
+| 11 | 48 | 48,991 | 14 | 6 | 12 (4/5/3) | 75/141 | 18/27 | 46 |
+| 42 | 74 | 116,176 | 27 | 7 | 8 (4/1/3) | 62/287 | 25/73 | 5 |
+| 99 | 152 | 360,371 | 0 | 0 | 2 (0/0/2) | 0/738 | 0/204 | 0 |
+
+On seed 11, salt towns are 29% of the living towns and touch 67% of the live routes. On seed 42 the
+figures are 36% and 34%.
+
+**Follow-ups named, not done.**
+- *A cold coast's catch.* Stockfish was dried in the wind without salt, and northern coasts boiled
+  sea water over fuel. Either would give a cold world like seed 2 a way to preserve its catch other
+  than pans. This is the honest fix for seed 2's 45%. It was left out because the issue makes the
+  catch depend on salt.
+- *A salt specialization.* The numbers do not justify one yet. There are 16 salt towns of 265
+  living at 300 years and 41 of 501 at 1,000, concentrated in two of five worlds, with 13 salters
+  bound across the panel in a millennium. Revisit if a cold-coast preservation rule lands and salt
+  stops being the only way to keep a catch.
+- *Same unit slip elsewhere (not salt's).* `Crafts.HasTimber` asks `Temperature > 0.20` and
+  `DisasterSystem` asks `region.Temperature > 0.3`. Both read degrees as a share, as the pan gate
+  did.
+
+The seed-42 fingerprint moves, since fishing capacity and route scoring both changed. The golden is
+the lead's to re-pin.
+
+## The apothecary: present at the deathbed, changing nothing, recorded anyway — issue #274 (7 December 2026)
+
+**Decision.** The apothecary becomes the fourth learned craft (#251). Its gate is now the
+knowing, a road, the wealth gate and a town: `Physick && Connected && Wealth && Tier >= Town`, at
+the weight it already had (0.18). `Supply.Physick` (defaulting to false) is whether the town holds
+the trade. Half of the founding capitals hold it from the start, and it spreads at 1% a year per
+trade route. Where a town keeps apothecaries, the chronicle writes them down in two places. One is
+`DeathbedAttended` (380), at the death in bed — of age or illness — of someone in power in the
+town. The other is `PlagueAttended`
+(381), when a plague breaks out in or reaches the town. Each record names the town's company, and
+names a person only when the record already holds an apothecary living there. Nothing reads
+either record. Both are written after the death or toll they stand beside, and both draw no
+random numbers.
+
+**Why no mechanical effect.** The issue states the reason, and it binds: making apothecaries lower
+plague mortality would recalibrate the engine's largest killer on no historical evidence. An
+apothecary changes who was present and what was written down, not who lived. The claim is tested
+rather than argued. `ApothecaryTests.RecordingTheApothecariesChangesNoDeath` re-runs each panel
+world with `WorldState.RecordsAttendance` off. It finds the same figures, the same death year and
+cause for each, the same toll for each plague and the same final town populations. That covers
+7,066 deaths, compared against 427 attendance records.
+
+**Why learned, and why the wealth gate.** Remedies were everywhere, but the craft is a shop that
+compounds carried simples and spices to a written receipt. That shop belonged to the great towns
+and was taught. The wealth gate is not a new idea here. `Practices` takes a learned craft away from
+a town that goes a generation without wealth. A looser gate would have raised apothecaries in
+towns where that rule then says nobody could keep a shop.
+
+**The numbers.**
+- *Founding 0.5, the goldsmith's share.* The trade is as old in the first seats as gold is. I
+  measured a quarter first. At a quarter, seeds 2 and 11 held no apothecary at the end of 300
+  years: seed 11 rooted nowhere, and seed 2's one root was lost to decline.
+- *Spread 0.01 a year per route*: half the goldsmith's, five times the glassblower's. Nobody
+  guarded a receipt the way a glasshouse guarded its furnace. Receipts were copied and travelled
+  the spice roads. A shop's custom is what held them back, and the gate already asks for that at
+  the far end. The result is a trade that follows gold and stays a step behind it.
+
+**Measured, five-seed panel, 300 years** (`TestWorlds.Standard`):
+
+| seed | towns holding at end | recorded apothecaries | notable deaths in bed attended | plague arrivals attended |
+|---:|---:|---:|---:|---:|
+| 2 | 5 | 21 | 93 / 197 | 11 / 23 |
+| 7 | 26 | 2 | 227 / 436 | 44 / 107 |
+| 11 | 8 | 1 | 97 / 288 | 4 / 11 |
+| 42 | 9 | 4 | 195 / 315 | 17 / 28 |
+| 99 | 28 | 2 | 173 / 352 | 24 / 43 |
+
+**Narrowed at integration.** The table above counted every plague death as a deathbed, which put
+10,657 deathbed lines into the 1000-year panel — a plague year wrote the same company beside each
+victim, hundreds of times, on top of the one `PlagueAttended` line already saying they were there.
+A deathbed is now a death in power from age or illness; plague is the plague record's alone. With the salter
+beside it, at 300 years, that is 555 of 1,320 deaths in power attended, and 89 of 194
+plague arrivals, with the no-death test unchanged and passing.
+
+Towns holding the trade at year 300 against goldsmithing: 76 against 101 across the panel.
+
+**1000 years** (`TestWorlds.Long`, one census):
+
+| seed | towns holding at end (gold) | arrivals: founding / followed / carried | losses: abandoned / decline / sacked | recorded apothecaries / craftsmen | deathbeds attended (named) | plague arrivals attended (named) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 4 (4) | 4 / 7 / 1 | 2 / 4 / 2 | 41 / 369 | 402 / 679 (72) | 61 / 109 (8) |
+| 7 | 92 (106) | 2 / 190 / 0 | 66 / 23 / 11 | 24 / 2063 | 4069 / 6456 (42) | 873 / 1681 (5) |
+| 11 | 7 (10) | 1 / 23 / 0 | 5 / 4 / 8 | 18 / 721 | 663 / 1233 (40) | 70 / 167 (1) |
+| 42 | 39 (41) | 6 / 62 / 1 | 19 / 6 / 5 | 29 / 1293 | 1873 / 2473 (59) | 326 / 566 (5) |
+| 99 | 97 (103) | 5 / 228 / 1 | 97 / 27 / 13 | 33 / 2086 | 3650 / 5244 (44) | 744 / 1254 (13) |
+
+The trade does not always trail gold. In seed 42, six founding capitals hold it against gold's
+three at year 1. From the second sixth of the millennium on, every seed holds it in no more towns
+than gold.
+Notable deaths come mostly in capitals, which is where the founding roots sit. So the
+apothecaries are on the record at a half to three quarters of them. Plague arrivals reach small
+towns as well, so they are attended about half the time.
+
+**Mortality before and after**, 300 years: the base commit against this change, with attendance
+recording on.
+
+| seed | deaths per 1000 figure-years, before → after | plague deaths | plague toll (people) |
+|---:|---:|---:|---:|
+| 2 | 22.33 → 22.33 | 16 → 16 | 6,103 → 6,103 |
+| 7 | 21.31 → 21.31 | 94 → 94 | 76,681 → 76,681 |
+| 11 | 21.62 → 21.38 | 19 → 18 | 7,084 → 9,215 |
+| 42 | 21.39 → 21.39 | 38 → 38 | 32,052 → 32,052 |
+| 99 | 21.43 → 21.11 | 40 → 41 | 69,052 → 70,763 |
+
+Seeds 2, 7 and 42 are identical. In seeds 11 and 99 the history drifts, because which guildsmen
+become apothecaries changes once the trade must be learned. That changes ladders and journeys,
+which changes who is born, and those runs have 24 and 25 more figures. Plague's own model is
+untouched: ignition, spread and lethality read nothing new. The recording itself is shown above
+to move no death.
+
+**What moved.** Craft assignment moved: a town with no apothecaries in it no longer raises them.
+The goldens and seed-pinned fixtures move with it, and the lead re-grounds those. Plague code,
+mortality code and every existing random stream are unchanged. The two new records sort after
+`FigureDied`, and after the plague's own events and hardship, inside the same step.
+
+**What was left.**
+- *A named apothecary is rare.* Recorded apothecaries are a thin sample: 0 to 21 per seed at 300
+  years, 18 to 41 at 1000. So most records name the town's company and no one in it. Raising a
+  figure to name would add people who can die, which breaks the claim the craft rests on, and
+  would act as a second birth rate under `Levies`. That was not done.
+- *A plague treatise as a `TomeContentKind`* is a follow-up for #240. Tomes are out of this
+  branch's hands. The natural shape: a town's apothecaries who attended a plague write its
+  treatise. The trade could also travel with the book, so a town holding such a tome is easier to
+  reach.
+- *Arising on its own.* Unlike the shipwright, the trade has no independent arising in a city.
+  The founding share does that work. Remedy shops did arise separately in several urban
+  traditions, so a rare arising chance could be argued later.
+- *Physicians* remain a separate learned career under the scholar's ladder (#242), as the issue
+  says.
+
+## The dyer: running water, a road to the dyestuff, and a garment that says it was dyed — issue #262 (7 December 2026)
+
+The dyer was already in the craft table. Its gate was wool, running water and a town's size, at
+weight 0.24. So every town that could keep a loom beside a river kept dyers, whether anybody had
+taught them or not. Nothing arrived by road, and nothing the dyers did reached an object. This
+change does four things:
+
+- makes fine dyeing a learned craft, the fourth after gold, glass and ships;
+- puts the weaver under it;
+- adds the dyestuff as a road;
+- writes whether a garment was dyed on the garment.
+
+**The gates.** `Crafts.Own` for the dyer now reads `Dyework && DyeReaches && WaterPower &&
+Tier >= Town`. `Crafts.Requires(Dyer)` is `{ Weaver }`, the first row in the #253 table. That
+makes the wool a requirement instead of a repeated input: the dyer works the town's own weavers'
+cloth, and falls when the loom does. `WaterPower` is the running water the vats rinse in and
+drain to. It is the same reading the miller and the tanner use, so no new field was needed.
+`DyerTests.EveryGateIsAsked` takes each gate away in turn from a town that has everything.
+
+**The dyestuff comes by road, and only by road.** `Supply.DyeReaches` is true when a settlement
+one route away is farming ground: its trade is farming, or its soil is fertile enough for grain
+(`Crafts.IsFarmGround`, the same two readings `SupplyAt` gives a town's own grain). Woad, madder
+and weld were field crops grown for sale and sent to the vats as balls and bales. What a town's
+own garden gave was the local plant colours of homespun, and no treasury kept those. So the town's
+own fields do not count. This is the issue's "reaches by route", and it is what makes a closed road
+visible. The route carries the dyestuff because one end grows it, the same thing ore and fuel
+already say (#254). Alum, the mordant, is not modelled separately. Out of scope, with the
+individual dyestuffs.
+
+**Fine dyeing is learned (#251).** `Supply.Dyework` is `settlement.Holds(Craft.Dyer)`.
+`Crafts.IsLearned` names the dyer, and `GroundAllows` sets `Dyework = true`, as for the other
+three. In `Practices`:
+
+- **Founding share** (`DyeFoundingShare`): 0.35, asked only of a capital whose own ground has
+  running water and a fleece (`Crafts.MaterialAt`). A founding seat has no roads, so it holds
+  the knowing and waits for the cart.
+- **Spread chance** (`DyeSpreadChance`): 0.004 a year per route. That is a fifth of the
+  goldsmith's and twice the glassblower's.
+
+The spread chance was measured. At 0.01, half the goldsmith's, the craft held 30 of the 39 towns
+that could keep it in seed 7 at 300 years, and 28 of 48 in seed 99. That is a commonplace, not a
+famous colour. At 0.004 it holds 14 of 39 and 15 of 48, while the goldsmith holds about four in
+five of its towns and the glassblower two to four towns a seed. A closed road does not take the
+knowing: a dyer does not forget his recipes. The craft is lost the way every learned craft is,
+by abandonment, a heavy sack, or a generation without the market.
+
+**Where the record says it: a flag on the garment.** `Artifact.Dyed` is set once, in
+`Treasures.Create`, as `kind == Clothing && Crafts.Supports(world, town, Craft.Dyer)` in the year
+the garment is made. It is exported as `dyed: true` on `ExportArtifact` and absent otherwise, and
+the viewer's `Artifact` type gains `dyed?: boolean`. The artifact page's eyebrow reads
+"Garment · dyed · made 412".
+
+Four alternatives were weighed and rejected:
+
+- **The maker.** `Makers.CraftsFor(Clothing) = { Dyer, Weaver }` would copy the armourer-before-
+  smith pattern and need no new field. But it is the wrong fact: the dyer worked another man's
+  cloth by the piece and signed nothing. It also fails the route test. A town that loses its
+  dyestuff still has recorded master dyers for the rest of their lives, and `Makers.Find` would
+  go on naming them on undyed cloth. The garment stays the weaver's, and #261's
+  `EveryGarmentNamesTheWeaverWhoMadeIt` still holds.
+- **A name noun.** Out of scope as colour, and it would be the only thing a reader could check.
+- **The creation event's data.** A string the viewer would have to parse back out of the
+  chronicle to say what an object is.
+- **A flag on the object.** This is the option taken: it is what #252 calls "a quality on the
+  artifact rather than on the person", and this is the smallest true instance of it. It is one
+  bit, fixed at making, and survives the town and the maker.
+
+The flag has no consumer yet. Survival, gifts and inheritance reading it is #252's question,
+and #252 is still open.
+
+**Losing the road ends dyed cloth that year.** As with the weaver's wool, the stated number of
+years is none. `DyerTests.LosingTheRoadToTheDyestuffEndsDyedCloth` takes every dyeing town on
+the 300-year panel and closes only its roads to farming country. It then checks four things:
+
+- `DyeReaches` is false;
+- `Supports` is false and `Practitioners` is 0;
+- a garment made now is not dyed, where one made a moment before was;
+- the town still holds the craft.
+
+Reopening the roads restores the vats. All 33 dyeing towns on the panel lost only the dyestuff,
+and kept their wool and wealth.
+
+**Distinguishable in the record.** `DyerTests.DyedClothIsDistinguishableInTheRecord` asks every
+weaving town on the 300-year panel to make one garment through `Treasures.Create`. That gives 33
+dyed and 98 undyed, and the export carries `dyed: true` exactly on the first. The panel's own
+history has 3 garments at 300 years and none of them dyed, too few to test on, so the
+thousand-year counts are below. The same test checks that every dyed garment in the panel's own
+history came out of a town that held the craft in that year.
+
+**Measured** on seeds 2, 7, 11, 42 and 99 at 1000 years (with #261 underneath):
+
+| Seed | Garments | Dyed | Craft towns with a loom | of them dyeing | Towns holding dyeing / could keep it | Ever held | Arrivals | Losses | Recorded dyers | Recorded weavers |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 0 | 0 | 0 | 0 | 0 / 0 | 0 | 0 | 0 | 0 | 129 |
+| 7 | 24 | 8 | 18 | 10 | 60 / 112 | 93 | 93 | 33 | 13 | 263 |
+| 11 | 0 | 0 | 0 | 0 | 3 / 7 | 6 | 7 | 4 | 2 | 122 |
+| 42 | 4 | 0 | 4 | 0 | 7 / 20 | 8 | 8 | 1 | 5 | 229 |
+| 99 | 10 | 1 | 7 | 3 | 38 / 92 | 91 | 94 | 56 | 13 | 242 |
+
+Nine dyed garments in 38, every one naming its weaver. Seed 7 is the cloth world: 10 of its 18
+loom towns dye at the end, and a third of its garments are dyed. In seed 42 the craft never
+reached a craft town, which is the learned gate doing what it says. Seeds 2 and 11 have no craft
+town with a loom, as under #261. Garments go from 42 (#261's census) to 38: 25 → 24, 7 → 4 and
+10 → 10. History diverges once the dyer draws move, so this is not a like-for-like comparison.
+Arrivals can exceed "ever held" because a town that lost the craft can be reached again.
+
+At 300 years, before → after, recorded dyers fall from 1/8/0/3/4 to 0/4/0/0/2. Dyers are no
+longer in every wool-and-river town, only in the ones the craft has reached by founding or by
+road.
+
+**What moved.** The seed-42 golden moves, as expected, because dyers leave towns that never knew
+the craft. `CraftTests.EveryCraftTheGroundSupportsIsPractisedSomewhere` now fails at 300 years:
+glassblowers are supported in 15 settlements across the panel and practised by nobody on it.
+Glass is the rarest learned craft. Its recorded practitioners are a handful of draws a world,
+and the panel's history diverges once dyers stop being drawn in most towns. Taking the dyer's
+0.24 weight out of most towns makes no glass town's draw less likely to land on glass, so this
+reads as the panel's luck rather than a structural loss. Over the long run glass is still practised: the thousand-year census has 5 recorded glassblowers across the panel (1, 0, 2, 0, 2). It is left failing and
+reported, not re-grounded. No other test in the craft, learned-craft, maker, export or
+requirement classes moved.
+
+**Not done.** A within-town placement rule ("downstream of the town") is not modelled: the engine
+has no within-town geography, and the issue says "if the engine ever wants one". Fulling and
+individual dyestuffs are out of scope. Schema: `ExportArtifact.Dyed` (`dyed?: boolean`) is a new
+optional field in schema 68, the one bump for the batch. No new `EventKind`s were needed: a dyeing town's
+arrivals and losses are written by the existing `PracticeArrived` and `PracticeLost` with
+`craft: "dyer"`.
+
+## The carpenter: timber is a stated rule over the biome — issue #258 (7 December 2026)
+
+**Timber reads the biome, in three clauses.** `Crafts.HasTimber` already looked at `Biome`, but as a
+filter under a rainfall and temperature test, and that test refused part of the forest. It is now the
+explicit rule the issue asks for:
+
+1. Forest is timber: `TemperateForest`, `Taiga`, `TropicalForest`, whatever the rain and the cold.
+2. Above the tree line or on frozen ground there is none: `Alpine`, `Glacier`, `Tundra`, open water.
+3. Anywhere else the rain and the warmth decide: rainfall ≥ 0.38 (the classifier's own line between
+   steppe and grassland) and a mean temperature above 0.2 °C. Grassland always meets it, the wetter
+   savanna and a warm marsh do, and steppe and desert never do, by how the classifier draws them.
+
+`BiomeClassifier`'s remark that biome is "presentation and flavour" now names the exception: what a
+place can put in a craftsman's hands. The issue calls this the first decision to read `Biome`; by
+the time it landed the wool, clay and sand gates and the wildfire table already did. Timber is the
+one that is now written down as a rule.
+
+**Units.** `Region.Temperature` is the region's mean in °C (worldgen averages the terrain samples,
+and the classifier's bands are in °C: tundra below −2, taiga below 6). So `TimberWarmth = 0.20`
+means "above freezing", and it is kept: under the new rule it is read only for the margins, where
+grassland (6–20 °C) and savanna (20 °C and over) are warm by definition, so the line falls only on a
+marsh between −2 and 0.2 °C. No settlement in the panel stands in a marsh, and any value from 0 to
+6 measures the same. The old rule is where the unit did harm: it asked forest for 0.2 °C too, and so
+refused the colder edge of the taiga.
+
+**What moved in the rule.** On the five-seed panel at 300 years, 6 of 34 taiga settlements (seeds 2
+and 11) were refused timber by the old rule and now have it, and 11 wet-savanna settlements (seeds 7,
+11, 42, 99) gain it under clause 3. Through `Fuel`, that is more local fuel for every fire trade in
+those towns.
+
+**Carpenters where timber reaches a village.** The carpenter now stands wherever timber is in reach
+— the town's own woods, or a wooded town one route away (`Supply.TimberInReach`, the shipwright's
+reading since #259) — at village tier and above, as the issue says. On carted wood the weight is
+`CarriedTimber` (= `CarriedFuel`, 0.35) of the 0.95: without a price for the cart the treeless town
+comes out ahead per head, which is the trap #265 found for the forge. A hamlet keeps no recorded
+carpenter; that is the tier floor the issue names, and it is the same reasoning that floors the baker
+and the dyer at a town.
+
+**Requirement rows (#253).** Cooper, shipwright and miller now require the carpenter:
+
+| Row | Settlements supporting, old gate → with row | Why it moved |
+|---|---|---|
+| Cooper → Carpenter | 186 → 186 | Its own gate already asks for local timber and a road or a town; no connected hamlet with woods existed. |
+| Shipwright → Carpenter | 5 → 5 | Its gate already asks for timber in reach and a town. Not narrowed further, as asked. |
+| Miller → Carpenter | 185 → 164 (300 y, carpenter-only run); 180 → 150 on the final world | Mills leave hamlets and treeless ground. A mill is a carpenter's machine, and a hamlet's grain went to the village mill. |
+
+The cooper keeps its own local-timber gate rather than reading timber in reach. Staves did travel,
+but widening it would lift the #253 drag off most treeless markets (trade requires the cooper), and
+that is a calibration for the cooper's own issue.
+
+**Measured** (five seeds, 300 years; "before" is the base commit, "after" the carpenter alone):
+
+| | before | after |
+|---|---:|---:|
+| Active settlements | 274 | 262 |
+| Timber in own region | 207 | 220 |
+| Timber one route away only | 35 | 21 |
+| No timber in reach | 32 (11.7%) | 21 (8.0%) |
+| Village or larger with no timber in reach | 10 | 4 |
+| Settlements supporting a carpenter | 207 | 215 |
+| Carpenters per thousand, own woods / carted (pooled) | — | 6.64 / 7.77 |
+| World population | 502,525 | 498,044 |
+
+Per seed, carted-wood towns keep fewer carpenters per head than wooded ones on seeds 7 (3.49 vs
+6.12), 11 (4.96 vs 6.47) and 42 (5.96 vs 7.19); seed 99 has no carted-wood town. Seed 2 is the
+exception (20.95 vs 12.94): a tundra and taiga world whose carted-wood towns keep almost no other
+trade, so the carpenter's share of their workshops is large at any weight. On the final world
+(after all three issues) the pooled figures are 6.71 and 6.56. The fraction of settlements lacking
+timber is 25 of 257 (9.7%) in `CarpenterTests` on the final engine. Seed 2 lacks it in 6 of 17
+settlements, seed 11 in 15 of 35, seed 42 in 4 of 38, and seeds 7 and 99 in none.
+
+Out of scope and untouched: deforestation, timber as a stock, a timber specialization.
+
+## The wheelwright: carts are made where roads meet or a market is held — issue #268 (7 December 2026)
+
+**A chained gate.** `Crafts.Requires(Wheelwright)` is `{Carpenter, Smith}`: timber and iron come
+through the chain (#253), and the wheelwright's own gate keeps only where it stands, which is a live
+route plus a junction (three or more live routes, `Supply.Junction`) or a market (`Supply.Market`:
+a town, or a place whose trade is trade at any size). `WheelwrightTests` asserts the chain, failing
+it each way: no iron (smith falls), a hamlet (carpenter falls), no wood in reach (both fall).
+
+**Overland trade depends on it, through the requirement and not the route system.** `Trade` now
+requires the wheelwright beside the cooper, so a market that cannot keep one carries the #253 drag
+(0.40 × its share of missing crafts on the trade's site and import terms). TradeRouteSystem is not
+touched. The requirement cannot see a route's mode, so a sea-only market is asked for a wheelwright
+too. Six of 32 trade towns at baseline had no land or river route; a port still had carts on its
+quay. The other half of the issue's model, inland towns whose `ImportReliance` assumes goods come by
+road, is a follow-up: adding the wheelwright to the mining, craft and garrison lists would drag most
+of the world and needs its own calibration.
+
+**Why a market and not a town.** The first cut floored the wheelwright at a junction or a town.
+`CraftRequirementTests.NoRequiredCraftHasATierFloor` then failed, rightly: trade villages at the
+end of one road were short a craft for being small, which is the thing #253 rules out. Counting a
+trading place as a market at any size fixes it. A market is now short of a wheelwright only for
+want of iron, timber or a road. The test samples seed 42 for a village holding each required craft,
+and seed 42 has no village that is a junction or a market with iron. So it now asks the gate: a
+village of each trade, with every input, must hold every craft its trade requires. **This rewrites
+an existing test; the lead should review it.**
+
+**Measured** (five seeds, 300 years):
+
+| | base commit | first cut (junction or town) | final (junction or market) |
+|---|---:|---:|---:|
+| Settlements supporting a wheelwright | 95 | 103 | 113 |
+| of which at a junction (3+ routes) | 88 | 92 | 93 |
+| of which town or city | 95 | 99 | 102 |
+| below town tier | 0 | 4 | 11 |
+| Trade towns keeping one / all trade towns | 17 / 32 | 17 / 28 | 25 / 30 |
+| Trade towns' mean shortfall | 0.219 | 0.268 | 0.133 |
+| Trade towns' mean population | 3,059 | 3,330 | 3,520 |
+
+Under the old gate (`Timber && Metal && Town`), the final world would hold 94 wheelwright
+settlements. The new gate adds carted-timber towns and junction and trading villages. In the final
+panel, trade towns that keep a wheelwright have a mean shortfall of 0.02, and the 5 that cannot keep
+one have 0.70. History diverges from run to run, so the trade towns' populations and survival are
+reported here, not tuned.
+
+## The mason: a built work names its masters, and masters travel to it — issue #257 (7 December 2026)
+
+**What a built work is.** The engine already records two things a mason raised: a town's walls
+(`SettlementFortified`) and a house of worship (`HolySiteFounded`). A house counts as a built work
+when it is not a shrine and is of middle size or larger. The engine keeps no building material (the
+style strings are prose), so tradition is not asked. `Undertakings` are personal arcs (pilgrimage,
+trade, embassy, revenge) and have nothing built in them, so they are not what a mason attaches to.
+
+**Masters are found or called.** `Masons.Raise` runs when the work is recorded. It names the
+town's senior recorded master mason if the record has one. (As first written it otherwise raised the
+master the population implies through `Levies`; that was taken out at integration — see *Changed at
+integration* below.) A work whose town gives it no master, or a major work (a city's
+walls, or a house of the largest scale), calls the master of the nearest other town on stone within
+`MaxWorksDays` (45 one-way travel days). Nearness comes from the route search a host's march uses,
+with the lower id breaking ties, and nothing rolls. The called master makes a `JourneyKind.Works`
+journey there and home, recorded the way a march is: one journey, one `JourneyMade` line with voice
+`works`. Each master gets a `WorkRaised` line (EventKind 360): subject the master, object the work
+(the town, or the holy site), location the town, the year the work went up. If he was called, his
+home town is in the extras ("…was master of the works on the walls of X, called from Y").
+
+**Walls do not wait on masons.** Fortification depending on masons is out of scope, and a wall with
+no master in reach still rises. It is recorded without one.
+
+**A garrison without masons is worse off, per #253.** The quarry specialization was removed (#249),
+so the "major undertaking" this asks of is the fortress. `Military` now requires the mason beside the
+smith. The requirement reads the town's own supply, not the travelling master. A fortress's works are
+never finished and need a standing lodge, while a single work can send for one master. A garrison off
+stone loses 0.40 × ½ of its trade's site and import capacity. `MasonTests` checks that for every
+off-stone settlement made a garrison.
+
+**Measured** (five seeds, 300 years, final engine):
+
+| | seed 2 | 7 | 11 | 42 | 99 | total |
+|---|---:|---:|---:|---:|---:|---:|
+| Walls raised | 7 | 45 | 20 | 29 | 42 | 143 |
+| naming a master | 0 | 45 | 19 | 29 | 23 | 116 |
+| with a called master | 0 | 7 | 1 | 2 | 6 | 16 |
+| Built houses raised | 3 | 24 | 4 | 2 | 24 | 57 |
+| naming a master | 0 | 19 | 4 | 1 | 14 | 38 |
+| with a called master | 0 | 18 | 4 | 1 | 12 | 35 |
+| Works journeys | 0 | 25 | 5 | 3 | 18 | 51 |
+| one-way days, median / max | — | 15 / 45 | 23 / 26 | 17 / 35 | 20 / 45 | 16 / 45 |
+
+- 154 of 200 works name a master. The 46 that do not are in towns off stone with no stone town
+  within 45 days: all ten of seed 2's (16 of its 17 settlements are off stone), and 19 walls of seed
+  99 (50 of its 87 settlements are off stone).
+- Settlements supporting masons: 203 of 274 before, 193 of 267 after; the gate is unchanged.
+- Recorded masons ever, panel: 99 → 229. Almost all of the rise is the levy naming the masters of
+  works.
+- Garrisons: 9 at 300 years, of which 2 cannot keep masons.
+- World population: 502,525 → 508,533 (+1.2%), inside the run-to-run divergence.
+
+**Left undone.** Masons do not live apart from their lodges. A called master goes home. He does not
+settle at the work, and nobody works a whole building season there. A quarry has no settlement trade
+to carry it (#249). Fortification still does not depend on masons, as scoped. A work names only the
+masters the record already holds.
+
+**Changed at integration: a work does not levy its master.** With every craft of the batch in, the
+full suite failed `LevyTests.TheLevyCostsLessThanOnePercentOfARecordedWorld` (seed 7: the levy
+added 72 of 1,782 recorded people, 4.04%, against a stated ceiling of 1%),
+`EveryLeviedCraftsmanAnsweredANeedInTheYearHeAppeared` (a levied mason made no object), and
+`GoldsmithTests` (a seed-42 ring named no maker). All three are one cause. The levy's ceiling holds
+because it fires only on an object, and objects are capped per town by the treasury; walls and
+great houses have no such cap, so a master raised for each one is the second birth rate the levy's
+budget exists to refuse — and it spent the town's one levied place (`Levies.PeoplePerLevy`) before
+the goldsmith could. A work now names a recorded master only, its town's or the nearest one called
+from within 45 days, and otherwise names none; the three tests pass unchanged. The measured counts
+above were taken before this change and overstate the named masters; the integrated census is in
+*The remaining crafts together* below.
+
+**Export.** New: `EventKind.WorkRaised = 360` and `JourneyKind.Works = 7` (viewer `JourneyKind`
+union and label added; schema 68, the one bump for the batch). New `Crafts.Supply` fields, at the end
+and defaulted: `Junction`, `Market` (internal, not exported).
+
+## The timber and stone crafts at a thousand years — issues #257, #258, #268 (7 December 2026)
+
+One 1000-year census on the final engine, five-seed panel (after only; the before/after tables above
+are at 300 years):
+
+| | value |
+|---|---:|
+| Active settlements | 519 (457 village or larger) |
+| Timber own / carted only / none in reach | 439 / 28 / 52 (10.0% lacking; 16 villages or larger, 3.5%) |
+| Carpenters per thousand, own woods / carted | 6.90 / 4.93 (seed 2 the exception, 22.96 vs 12.76) |
+| Supporting, old gate → new, on this world | miller 351 → 319, cooper 400 → 400, shipwright 16 → 16, wheelwright 259 → 297 |
+| Wheelwright settlements | 297: 277 at junctions, 276 town or city, 42 trade towns |
+| Trade towns | 74, 73.0% surviving, mean shortfall 0.148, mean population 3,421 |
+| Garrisons | 39, 59.0% surviving, mean shortfall 0.283, mean population 1,309 |
+| Walls raised / naming a master / with a called master | 704 / 552 / 42 |
+| Built houses raised / naming a master / with a called master | 262 / 183 / 129 |
+| `WorkRaised` lines; `Works` journeys | 849; 171 (median one-way 9–16 days by seed, max 45) |
+| Recorded masons ever | 1,214 |
+| World population | 959,374 |
+
+#253 recorded garrisons at 31 settlements and 41.9% survival at 1000 years, but that was on an
+earlier engine, so the comparison is indicative only. At 300 years the mason row drags 2 garrisons
+in 9. At 1000 years the census records only the mean shortfall (0.283) and does not split the mason
+from the smith.
+
+## The miller: grain is ground where it meets power, falling water or a horse in a town — issue #269 (7 December 2026)
+
+The miller was already in the table, on grain and falling water (`WaterPower`). The issue asks
+for millers wherever grain and power meet, for a test of the power gate, and for the miller to be
+what the grain-victualling crafts stand on (#253). That last requirement is what showed the gate
+was too narrow.
+
+**Water alone left cities without bread.** Once the baker requires the miller (#270), any grain
+town without falling water has no bakers. On the five-seed panel at 300 years that was 27 of the
+129 grain towns. One was a city of 12,844 (seed 42). Four were the whole of seed 2's grain towns, a world
+with no falling water anywhere. Letting flour come from a mill one route away, as fuel and ore
+do, saved 14 of the 27. That still left 13 towns, the city among them, eating grain nobody
+ground.
+
+**Decision: a town can grind with a horse.** `Crafts.Own` now gives the miller its full weight
+(0.80) on falling water at any tier. A town with grain and no fall gets `HorseMill` (0.35) of
+that weight, from a horse or ass walking a gin. A village with no fall gets nothing: it grinds on
+a quern at home, which is a chore and not a trade. History backs both halves. The Roman *pistor*
+kept an animal mill behind his ovens, and a town that could feed the animal could keep the mill.
+A horse mill ground roughly a third of what a wheel on a good fall did, so a town that relies on
+one keeps fewer millers for its size; 0.35 matches `CarriedFuel` for the same reason. Wind is the
+power the issue names for later. It needs open, flat, windy country, and nothing on `Region` says
+that yet.
+
+**Follow-up, not built: the lord's monopoly.** The water mill was the one piece of industrial
+plant a village had, and the lord usually owned it. Suit of mill (tenants made to grind at the
+lord's mill and pay multure for it) is why milling appears in the record mostly as a grievance.
+The engine has the machinery: `Disputes` for a town against its lord, `Unrest` for the grievance
+building over the years. A possible slice: a mill owned by the house holding the settlement adds
+a small standing grievance, and a hard year (#270's follow-up below) brings it to a dispute. Mills as buildings or property, and milling as a food
+throughput, stay out of scope as the issue says. `HarvestModel` is unchanged.
+
+Tests: `MillerTests` (the power gate on a hand-built supply; every living settlement on the panel
+supports a miller exactly when it has grain and either falling water or town tier).
+
+## The baker: a town's trade on flour from the mill and fuel for the oven — issue #270 (7 December 2026)
+
+**Decision.** The baker requires the miller (`Crafts.Requires`, flour) and adds fuel
+(`Fuel != None`) to its own gate, at town tier: a village bakes at home. Weight stays 0.66. Fuel
+is any that reaches the town, without the carted-fuel discount the charcoal trades pay. An oven
+burnt brushwood and faggots, which towns bought by the cartload anyway, and a bakehouse was sized
+by the bread a town ate, not by how far the wood came. With the horse mill (#269) every grain town
+has flour, so in a real world the requirement only falls together with the grain. It is there
+because it is the chain. The gate that binds is the fuel, which keeps bakers out of a grain town
+with no woods on any road (one town on the panel, Paalpekkasalmi in seed 11).
+
+**Phrasing.** Every place the record names a trade goes through `Crafts.Label`/`Company`, so the
+baker reads "was set to the trade of baker", "was made a master baker", "by the admission of the
+Bakers of …", and a guild master is "… of the Bakers". `BakerTests` checks these strings directly.
+It also renders every `CraftTaken` and `CraftAdvanced` line about a baker on the panel (119 lines)
+and checks every mastery title (10). The viewer already labels the craft ("Baker", fr
+"Boulanger").
+
+**No mechanical effect. Follow-up: hardship to bread to unrest.** `HardshipSystem` already marks
+bad years, and `UnrestSystem` already accumulates grievance. Bread price is the classic link: a
+failed harvest raises the price of the loaf before it raises deaths, the town assize fixes the
+loaf's weight against the price of grain, and a town whose bakers are suspected of short weight
+riots. A possible slice: in a hardship year, a town that keeps bakers (`Crafts.Practitioners`
+> 0) gains extra unrest in proportion to the hardship's severity and the town's size. That would
+make towns, not villages, where bad harvests turn political, which is the historical pattern. Bread
+price, assizes and food as a quantity stay out of scope as the issue says.
+
+## The brewer: grain, water, fuel and casks, all four or no brewhouse — issue #271 (7 December 2026)
+
+**Decision.** The brewer's own gate is grain, good water (`WaterPower`: a river, not a well),
+fuel (`Fuel != None`) and town tier. Its requirements (#253) are the cooper, for casks, and the
+miller, for malt. Malt was ground before it was mashed, at the same mill as the corn and under
+the same lord's right to grind it. Fuel used to read the town's own woods (`Timber`); it now reads
+any fuel that reaches the town, the same as the baker. In practice nothing moves, because the
+cooper needs the town's own timber, so the brewer stays in wooded country exactly as before. The
+gate was always this four-way conjunction under the surface. What changed is that it is now
+stated as one and proven by a test.
+
+**The conjunction test.** `BrewerTests.RemovingAnyOneOfTheFourRemovesTheBrewer` takes a town
+with everything, removes grain, water, fuel or cooperage one at a time, and asserts two things:
+the brewer falls, and the other three inputs still stand. So it is that input, and nothing it
+dragged with it, that closes the brewhouse. Removing water leaves the miller standing on its horse
+mill, which is what isolates the brewer's own water. Cooperage is removed by taking the town's
+timber while fuel still comes by cart.
+
+**Who brews.** The issue asks this to be stated. Nothing in craft assignment reads sex.
+`Occupations.Weights` (whether someone enters a guild) and `Crafts.Weights` (which trade) read
+none, and `Levies.Raise` draws a levied craftsman's sex evenly. Guild-master elections read
+none either: `Guilds.Title` uses sex only for the word. So every trade, the brewer included, is
+practised by men and women in the proportion they come of age. On the panel, 50.8% of guildsmen
+are women. Among brewers it is 4 of 16, a sample too small to read as anything but the draw. For
+brewing in particular the record argues against the default assumption: before it was a guild's,
+ale was the alewife's, brewed for sale from her own hearth. An even draw is closer to that than a
+man at the mash tun would be. The statement sits on the brewer's arm of `Crafts.Own`.
+Sex-specific weighting for any trade would be its own issue.
+
+## The tanner: hides, running water and oak bark, at village tier — issue #263 (7 December 2026)
+
+**Decision: bark is implemented, not dropped.** The tanner's gate was hides and falling water.
+It now also needs woods in reach (`Supply.TimberInReach`, the same reading the shipwright uses
+for frames). Tanning liquor is oak bark steeped in pits. Bark was stripped where the oaks were
+felled and carted in by the load, so woods under the town or one route away is the right test.
+This makes the tanner the second craft, after the shipwright, that needs the forest. The cost is
+small: on the panel at 300 years, 2 places with hides and water have no woods in reach, both in
+seed 11.
+
+Water stays `WaterPower`, running water. The pits drained into a river that carried the stink
+and the lime away. Still water (`Clay`) would put tanneries beside ponds, which is what towns
+legislated against.
+
+**Leather requirements.** "Crafts requiring leather cannot run without one" is met by the table,
+and `TannerTests.EveryLeatherCraftFallsWithTheTanner` walks `Requires` for every craft that
+needs the tanner, directly or through a chain, and checks it falls with each of the tanner's
+three inputs. On this branch that list is empty. The bookbinder's row (#273) is another branch's
+and joins the test when it merges. Of the existing crafts, only the bookbinder truly needs
+leather. Harness, boots and scabbards are the saddler's, the cordwainer's and the sheather's,
+and none of them is a trade here. The armourer was considered and left off. The leathers that
+articulate a harness were a small, light, bought-in part. Measured before any of this batch, a
+tanner requirement would have taken the armourer out of 5 of 44 towns in seed 7, 7 of 12 in
+seed 11 and 11 of 21 in seed 42, gating a costed craft on a strap.
+
+**Siting note.** The tanner was the trade every town wanted and no town wanted nearby. Tanneries
+were put outside the walls and downstream of everyone, often by ordinance, because of the smell,
+the lime and dung of the pits, and the fouled water. The engine cannot say this yet: a settlement
+has no inside, no wall line and no downstream. The water gate is the part of it the engine can
+express. The rest is recorded here, and on the tanner's arm of `Crafts.Own`, for when a town has
+a plan. If it ever does, the tannery is the first trade to place, at the downstream edge, and
+the first to name in a complaint.
+
+## Measured: the grain and leather crafts across the panel (7 December 2026)
+
+Recorded guildsmen of each trade as a share of all guildsmen, on the five-seed panel. "Before"
+is 5bc114cd (#253, empty requirement table) at 300 years; "after" is this branch with all four
+issues. The 1000-year column is after only (one long census was allowed). The base has no weaver
+commit (#261), so no garments are in these worlds.
+
+| Seed | Guildsmen 300y before / after / 1000y | Miller | Baker | Brewer | Tanner |
+| ---: | --- | --- | --- | --- | --- |
+| 2 | 138 / 135 / 412 | 0 → 2 → 11 | 11 → 9 → 28 | 0 → 0 → 0 | 0 → 0 → 0 |
+| 7 | 247 / 247 / 2113 | 21 → 21 → 192 | 10 → 10 → 138 | 6 → 6 → 61 | 15 → 15 → 115 |
+| 11 | 212 / 212 / 695 | 18 → 18 → 51 | 18 → 13 → 45 | 2 → 0 → 7 | 6 → 7 → 21 |
+| 42 | 252 / 260 / 1372 | 11 → 14 → 90 | 22 → 20 → 144 | 1 → 1 → 22 | 15 → 14 → 48 |
+| 99 | 173 / 173 / 1912 | 11 → 11 → 170 | 4 → 4 → 131 | 7 → 7 → 61 | 11 → 11 → 124 |
+| **Panel share** | 1022 / 1027 / 6504 | 6.0% → 6.4% → 7.9% | 6.4% → 5.5% → 7.5% | 1.6% → 1.4% → 2.3% | 4.6% → 4.6% → 4.7% |
+
+Where the gates stand (living settlements at the end of the run, `Crafts.Supports`):
+
+| | 300y before | 300y after | 1000y after |
+| --- | ---: | ---: | ---: |
+| Miller sites (of them horse mills) | 190 (0) | 217 (27) | 433 (81) |
+| Baker towns | 129 | 128 | 326 |
+| Towns meeting all four brewing conditions | 95 | 94 of 133 (70.7%) | 233 of 332 (70.2%) |
+| Tanneries (hides and water but no bark) | 193 (3, not yet gated) | 189 (2) | 336 (23) |
+
+The brewing fraction by seed, after, at 300 / 1000 years: seed 2 0 of 7 / 0 of 4 (no falling
+water at all), seed 7 38 of 44 / 109 of 147, seed 11 2 of 15 / 3 of 16, seed 42 6 of 19 / 15 of
+46, seed 99 48 of 48 / 106 of 119. Taking the conditions in order, water binds
+most. Of the 99 towns at 1000 years that miss at least one: 6 have no grain, 81 have grain but no falling water, none fails on fuel alone, and 12
+have the other three but no cooperage.
+
+Women at 1000 years: 81 of 151 brewers (53.6%) and about 50.6% of all guildsmen. At 300 years
+the panel has only 16 brewers (4 women), and that difference is the draw, not a weighting.
+
+What moved, and why:
+- **Miller.** Up by the horse mills: 27 towns at 300 years and 81 at 1000. Seed 2, which had no
+  miller anywhere before, keeps one in every grain town (11 recorded by 1000 years).
+- **Baker.** Practically unchanged where it stands. One grain town lost its bakers to the fuel
+  gate (seed 11). The recorded share fell 0.9 points at 300 years (65 to 56),
+  which is within a re-drawn history (−5 in seed 11, the seed whose town weights changed most:
+  8 of its 14 grain towns gained a horse mill). At 1000 years bakers are 7.5% of
+  guildsmen, second to the miller among these four.
+- **Brewer.** The same towns as before, by construction; see #271.
+- **Tanner.** Bark bites little at 300 years (2 places, seed 11) and more at 1000 (23 places, 19
+  of them in seed 42). The share holds at
+  4.6–4.7%.
+
+**One existing test fails on a thin sample:** `CraftTests.EveryCraftTheGroundSupportsIsPractisedSomewhere`
+now finds the glassblower supported (15 places) and never practised at 300 years. At 5bc114cd the
+whole panel bound only 2 glassblowers, both in seed 42. Nine of the panel's 16 glass towns are
+grain towns with no falling water, so the horse mill adds a miller's weight to exactly those
+towns, and the miller commit alone is enough to redraw those two figures. The test was not
+widened and the horse mill was not tuned to it. A learned craft bound twice in five worlds needs
+a longer horizon or a larger weight, which is the glassblower's question, not the mill's.
+
+Expected failures not re-grounded here: the seed-42 golden (`GoldenExportTests`) moves, since
+assignment draws over different weights; see the report. No existing statistical test was
+widened.
+
+## The bookbinder: books are copied only where a binder can be reached — issue #273 (7 December 2026)
+
+`Tomes` was the most developed system in the engine, and nothing in it was made of anything. A scribe
+looked at an exemplar and a copy appeared in another town. The bookbinder was a craft with a gate
+(hides, a town, wealth), and no binding ever depended on it.
+
+**The gate.** The bookbinder is now the fourth learned craft, on the practice machinery of #251. It
+needs four things:
+
+- the knowing, as a `PracticeHolding` (new `Supply.Bookwork`);
+- a house to work for (new `Supply.Library`): a temple, church or monastery at the town, a
+  monastery out in its region (the same reading `Tomes.HasScriptorium` makes), or books the town
+  keeps (an extant tome held there, or a surviving copy). Shrines and sanctuaries do not count,
+  because neither keeps a book room;
+- a town of wealth;
+- the tanner, through `Crafts.Requires` (#253). Parchment is leather with a different finish. The
+  binder does not restate the tanner's gate; it follows whatever the tanner stands on. Paper (rag
+  and water) is not modelled, so parchment is the only material.
+
+Both new `Supply` fields are at the end with defaults of `false`, so every existing `new Supply(...)`
+still compiles. `Library` is read only at town tier and above, because it walks the world's holy
+sites and books.
+
+**Roots.** Every founding capital whose own ground would keep a tanner holds the craft from the
+founding (`BookFoundingShare` = 1.0). A seat holding it binds nothing until it has a temple, a
+monastery or a book. At the goldsmith's half share, seed 42 drew no root on any of its three seats
+with a tanner's ground and copied no book in 300 years, against 67 copies before. The seat is where
+a realm's first books are written. What has to be learned is every town after the seat.
+
+**Spread.** The goldsmith's 2% a year per route (`BookSpreadChance`), plus carry by a recorded binder
+who moves, unchanged. There is also a second kind of root beside the shipwright's (#259): a town with
+a scriptorium, holding no binders but with the binder's ground, comes to the craft on its own at 1% a
+year (`BookArisingChance`). This runs on its own fork keyed on the town, the year and the craft, so
+the shipwright's rolls do not move. The chronicle says it came "in its own scriptorium".
+
+**Copying has a geography.** `Tomes.Distribute` now copies a work only from an exemplar town that
+reaches a binder: its own binders, or a town one live route away that keeps them. That is the same
+single hop a craft's materials travel. Any other town keeps its books but cannot reproduce them, and
+other towns can still copy the work from elsewhere. Every exemplar town is still kept out of the
+destinations, so a town that has lost its original can receive a copy later, but no town receives a
+second one. Who binds for whom is read once per town per year. The annual copy chance and the route
+scoring are unchanged, but they are read over the copying towns only.
+
+**Illumination.** `TomeCopy.Illuminated` (exported as `illuminated: true` and absent when plain).
+A copy can be illuminated only if the binder's town also keeps goldsmiths (`Crafts.Supports`, the
+knowing included), because gold leaf is a goldsmith's work. Where it does, the copy is gilded with
+chance 0.20, or 0.40 for a religious work. This runs on its own fork (`tome.illumination`, keyed on
+the work and the year), so it changes nothing about where or whether a copy is made. The
+`ArtifactCopied` event carries `manner = "illuminated in gold and colour"`, which the narration
+appends. A plain copy's event is unchanged. This is the smallest representation that lets the
+record tell a treasure from a working text. Who did the gilding (a named illuminator, a sister
+craft) is not modelled.
+
+**Measured** on the five-seed panel at 300 years, before → after (the "before" is the base commit
+5bc114c):
+
+| Seed | Tomes | Works copied | Copies | Illuminated | Towns keeping binders (end) | Towns holding the craft (ever) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 19 → 17 | 18 → 0 | 31 → 0 | — → 0 | 4 → 0 | — → 0 |
+| 7 | 34 → 29 | 30 → 23 | 54 → 41 | — → 8 | 42 → 19 | — → 21 |
+| 11 | 30 → 21 | 25 → 11 | 59 → 24 | — → 4 | 13 → 3 | — → 4 |
+| 42 | 35 → 34 | 31 → 14 | 67 → 30 | — → 4 | 20 → 4 | — → 6 |
+| 99 | 24 → 24 | 19 → 18 | 40 → 38 | — → 8 | 46 → 15 | — → 18 |
+| **All** | 142 → 125 | 123 → 66 | **251 → 133** | 24 | | |
+
+**This is a calibration change, and it is large.** Panel copy volume falls 47% (1.77 → 1.06 copies
+per tome), and the share of works ever copied falls from 87% to 53%. Before this change, "towns
+keeping binders" was the bare hides-town-wealth gate, and no copy depended on it. "Before" holdings
+are dashes because the craft was not learned.
+
+- **Seed 2 copies nothing.** No town in the world supports a tanner (hides and water power), so no
+  binder can stand there. This is the requirement chain working: a dry world with no tannery has no
+  parchment. It depends on the tanner's gate, which is being refined separately. If that gate widens,
+  this row follows it with no change here.
+- Seeds 7 and 99 barely move, because their realms' seats have the tanner's ground and the craft
+  spreads along their roads. Seeds 11 and 42 lose half their copies: fewer roots, and towns that
+  hold books far from any binder.
+
+`FlavourTests.TomeCirculationIsCommonButBounded` (seeds 1–8; bands 0.45–0.90 of works distributed,
+0.70–2.60 copies per tome) still passes unchanged, as does `MostSystemsLeaveATrace` (copies > 0
+across its seeds).
+
+**At 1,000 years** (after only; one census was allowed and the base was not re-run at this length):
+
+| Seed | Tomes | Works copied | Copies | Lost with their towns | Illuminated | Towns keeping binders / holding / ever held | Towns / living settlements |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 43 | 0 | 0 | 0 | 0 | 0 / 0 / 0 | 3 / 18 |
+| 7 | 233 | 197 | 399 | 160 | 93 | 49 / 51 / 103 | 146 / 211 |
+| 11 | 60 | 30 | 62 | 28 | 11 | 4 / 5 / 8 | 16 / 58 |
+| 42 | 161 | 80 | 170 | 55 | 40 | 14 / 15 / 25 | 47 / 93 |
+| 99 | 192 | 155 | 338 | 139 | 86 | 48 / 51 / 120 | 125 / 159 |
+
+Over a millennium the craft is a history rather than a given: seeds 7 and 99 hold it in about a third
+of their towns, after it reached a hundred-odd towns and lost about half of them again. Seed 11 never
+holds it in more than five. 230 of 969 copies are illuminated (24%), and the rest are working texts.
+
+**Tests moved.**
+
+- `ShipwrightTests.AHarbourCityMayComeToTheCraftOnItsOwn` asserted that every `Arose` holding is a
+  shipwright. The binder now arises too, so the test reads shipwright arisings only. Every assertion
+  about them is unchanged. `BookbinderTests.BindingArisesOnlyInAScriptorium` covers the binder's.
+- `ClaimTransmissionTests.ADestroyedCopyStopsCarryingAndStaysInTheRecord` failed with "a reading was
+  lost in 178 on a copy made in 183" (seed 11). The engine is right. The Testament of Asculenses was
+  held as the original at set:6 until it was plundered to set:3 in 177. The realm lost the reading in
+  178 ("the original work left the realm"). In 183 a copy from another exemplar reached set:6. The
+  test matched the loss to a copy by settlement alone, so it took the later copy as the loss's seat.
+  It now skips a change whose only copy in that town is later than the change when the original was
+  held there by then. A town holding a work twice, original then copy, was always possible; this
+  change made it happen on the panel. Every other assertion is unchanged.
+- `GoldenExportTests.StandardWorldMatchesItsCommittedFingerprint` fails as expected; the pin is the
+  lead's to move.
+
+**Left out, and why.** Commissioning a new book does not ask for a binder. The issue's acceptance
+asks only that copying depend on one, and gating authorship would move the realm-chronicle and
+claim-registering works that #148's transmission rests on. That is a follow-up if a book's first
+binding should be costed too. Paper, literacy (#237) and printing are out of scope.
+
+## The remaining crafts together: what only showed when they met — issues #257, #258, #262, #263, #268–#274 (8 December 2026)
+
+The eleven crafts above were built in six groups at once, each on its own branch over the #253 seam
+and the weaver (#261), and picked onto one branch in the order salter, apothecary, dyer, carpenter,
+wheelwright, mason, miller, baker, brewer, tanner, bookbinder. Every textual conflict was two groups
+appending to the same list — a `Supply` field, a learned craft, a `Requires` row, an `EventKind` —
+and was resolved by keeping both. What follows is what the groups could not see from their own
+branches.
+
+**The requirement table composes.** `Requires` now holds rows from four groups: dyer → weaver;
+cooper, shipwright, miller → carpenter; wheelwright → carpenter, smith; baker → miller; brewer →
+miller, cooper; bookbinder → tanner. Because `Weight` walks the rows, chains nobody wrote by hand
+hold: a baker falls when no timber reaches the town (miller → carpenter), a brewer's casks go with
+its fuel (cooper → carpenter, and fuel is wood), and a binder stands only where a tanner's hides,
+water and bark do. `CraftTests.RequirementsFormNoCycle` holds over the combined table.
+
+**A work does not levy its master.** The mason as first written raised a master through `Levies`
+for every wall and great house. Combined with the other crafts the full suite caught it three ways —
+the levy's 1% ceiling (seed 7 at 4.04%), a levied mason who made no object, and a seed-42 ring that
+named no maker because the mason had spent the town's one levied place. A work now names a recorded
+master only; see *Changed at integration* under #257.
+
+**Narrowed: the apothecary's deathbed.** Every plague death counted as a deathbed, which wrote the
+same company beside each victim, 10,657 times in the 1000-year panel, beside the one
+`PlagueAttended` line already saying so. A deathbed is now a death in power from age or illness.
+
+**Units.** `Region.Temperature` is in degrees Celsius. The salt-pan gate read it as a share (`> 0.60`)
+and now asks for a coast above 12 °C; the timber gate's `> 0.20` turned out to mean "above freezing"
+and is kept and documented. `DisasterSystem` has a similar `Temperature > 0.3` comparison, left
+untouched here and named as its own question.
+
+**Salt and seed 2.** At 300 years the salt requirement on fishing cost seed 2, a cold, saltless
+island world, 45% of its people. On the integrated engine at 1,000 years seed 2 holds 16,908 people
+against 16,225 before the batch: the loss is a passage, not the world's fate. The cold-coast
+alternative — stockfish dried in the wind, as the salt section names — stays a follow-up; the issue
+makes the catch depend on salt, and the long run does not ask for the exception.
+
+**Measured: 1,000 years, five-seed panel, before (seam and weaver) → after (all of it).**
+
+| Seed | Population | Chronicle events | Deaths (mean age) | Tome copies (illuminated) | Masters named / works journeys | Deathbeds / plague attended | Dyed garments |
+|---:|---|---|---|---|---|---|---:|
+| 2 | 16,225 → 16,908 | 38,314 → 32,199 | 3,321 (42.6) → 3,000 (43.2) | 74 → 0 | 0 / 0 | 303 / 36 | 0 |
+| 7 | 428,060 → 431,005 | 157,252 → 160,262 | 15,806 (42.5) → 14,803 (42.4) | 385 → 297 (62) | 14 / 10 | 1,691 / 694 | 4 |
+| 11 | 55,439 → 43,853 | 60,184 → 50,542 | 5,077 (43.9) → 4,594 (43.5) | 142 → 92 (22) | 4 / 3 | 335 / 77 | 0 |
+| 42 | 130,137 → 119,515 | 85,990 → 71,770 | 7,990 (43.5) → 6,931 (43.7) | 250 → 129 (22) | 11 / 9 | 1,041 / 227 | 0 |
+| 99 | 337,657 → 370,240 | 177,116 → 171,707 | 15,832 (42.5) → 14,575 (43.5) | 384 → 325 (89) | 6 / 5 | 1,890 / 663 | 0 |
+
+- The chronicle does not grow: four of five worlds write fewer events, and the apothecary's lines
+  are about one in a hundred of seed 7's.
+- Copying falls by a third (1,235 → 843), all of seed 2's for want of a tanner; a fifth of what is
+  copied is illuminated.
+- Living guildsmen by trade: the weaver is still the commonest at 12.3% (15.3% before), under the
+  25% ceiling. The wheelwright rises from 1.0% to 5.0% (junctions and markets, not towns), the miller
+  from 7.0% to 11.1% (horse mills). The dyer (2.1% → 0.8%), the bookbinder (1.7% → 0.4%) and the
+  salter (1.7% → 0.0% living, 18 ever) become the rarities their gates say they are.
+- Masters named on works fall from the mason section's 300-year count once the levy no longer raises
+  them: 35 named across the panel in 1,000 years, 27 of them called from another town.
+- Population moves both ways, from −21% (seed 11) to +10% (seed 99), with mean age at death within
+  a year everywhere. The census cannot separate the crafts' share of seed 11's fall from the
+  divergence every change brings; seed 11 is the world where the warmth gate takes the most salt
+  towns (19 → 11 at 300 years), which makes it the first place to look.
+
+**Tests the combination moved.** Seed-42 golden: `bfc5c794…`, regenerated and stable on a second
+run. Re-grounded or made seed-independent:
+- `TravelTests.DelayedDepartureBelongsToTheVentureThatEventuallyMadeTheTrip`: none of seeds 1–160
+  carries the case any longer; three of 161–480 do, and seed 288's (a wound in year 24) is pinned.
+- `WeaverTests.LosingTheWoolHinterlandEndsTheLoomAtOnce` and
+  `CraftTests.EveryCraftTheGroundSupportsIsPractisedSomewhere` keep the panel and, only while the
+  thing they look for has not turned up, go on to further seeds — the glassblower, recorded twice on
+  the panel before the batch, is the craft the second one waits for.
+- `CraftRequirementTests.NoRequiredCraftHasATierFloor` asks the gate of a village of each trade
+  instead of sampling seed 42.
+- `MillerTests`, `BrewerTests`, `CarpenterTests`, `TravelTests.AJourneyNamesWhatItWasFor` and
+  `LifeStoryTests.EveryJourneyIsAStepInAnUndertakingWithACausalEnding` state the chains and the
+  `Works` journey the groups wrote without seeing each other's.
+
+**Export.** Schema 68, one bump for the batch: `ArtifactKind.Clothing`, `Artifact.Dyed`,
+`TomeCopy.Illuminated`, `JourneyKind.Works`, and `EventKind` `WorkRaised` (360), `DeathbedAttended`
+(380) and `PlagueAttended` (381).
