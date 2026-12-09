@@ -201,10 +201,17 @@ public static class Specializations
     /// village tier would drag every port until it had already grown without them.</para>
     ///
     /// <para><b>Empty where adding one would make the wrong thing rarer.</b> Farming feeds itself,
-    /// and what it needs from a smith is mending rather than making. Herding and fishing are still
-    /// the rarest trades after the #275 rebalance — 23 and 48 of 859 settlements across the panel
-    /// at a thousand years — and a craft requirement on them would push them back toward the
-    /// absence that issue was about. A shrine stands on its pilgrims.</para>
+    /// and what it needs from a smith is mending rather than making. Herding is still among the
+    /// rarest trades after the #275 rebalance — 23 of 859 settlements across the panel at a
+    /// thousand years — and a craft requirement on it would push it back toward the absence that
+    /// issue was about. A shrine stands on its pilgrims.</para>
+    ///
+    /// <para><b>Fishing is the exception, and the reason is salt (#272).</b> A catch is a trade
+    /// only once it keeps, so the fishing town's list is the salter — served where salt reaches
+    /// the town by its own pans or one route away (<see cref="World.Crafts.Serves"/>), not where a
+    /// salter could be bound. It is a drag on what the catch earns, not a bar on fishing: the trade
+    /// is chosen as before, and on the five-seed panel at three hundred years there were 26
+    /// fishing towns with the requirement against 24 without it.</para>
     /// </remarks>
     public static Craft[] RequiredCrafts(SettlementSpecialization specialization) => specialization switch
     {
@@ -222,6 +229,10 @@ public static class Specializations
         // A garrison is fed by the road, but it is armed by the forge.
         SettlementSpecialization.Military => MilitaryCrafts,
 
+        // A catch is a trade only once it keeps, and it keeps in salt (#272). Served where salt
+        // reaches the town rather than where a salter could be bound — see Crafts.Serves.
+        SettlementSpecialization.Fishing => FishingCrafts,
+
         _ => Array.Empty<Craft>(),
     };
 
@@ -229,6 +240,7 @@ public static class Specializations
     private static readonly Craft[] TradeCrafts = { Craft.Cooper };
     private static readonly Craft[] CraftCrafts = { Craft.Weaver };
     private static readonly Craft[] MilitaryCrafts = { Craft.Smith };
+    private static readonly Craft[] FishingCrafts = { Craft.Salter };
 
     /// <summary>
     /// The share of a trade's own yield lost when none of its required crafts can be held.
