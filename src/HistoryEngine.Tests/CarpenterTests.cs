@@ -67,7 +67,7 @@ public sealed class CarpenterTests
     [Fact]
     public void TimberCraftsCannotRunWithoutACarpenter()
     {
-        foreach (Craft craft in new[] { Craft.Cooper, Craft.Shipwright, Craft.Miller })
+        foreach (Craft craft in new[] { Craft.Cooper, Craft.Shipwright, Craft.Miller, Craft.Wheelwright })
         {
             Assert.Contains(Craft.Carpenter, Crafts.Requires(craft));
             Assert.True(Crafts.Weight(craft, Open(Crafts.Fuel.Local)) > 0.0, $"{craft} is not offered in an open town");
@@ -163,5 +163,7 @@ public sealed class CarpenterTests
         Goldwork: true,
         Sand: true,
         Glasswork: true,
-        Shipwork: true);
+        Shipwork: true,
+        Junction: true,
+        Market: true);
 }

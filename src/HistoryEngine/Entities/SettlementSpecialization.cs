@@ -195,10 +195,13 @@ public static class Specializations
     /// So a trade loses its craftsmen the way a place actually lost them, when the road that fed
     /// the forge closed or the woods were out of reach, and regains them when the road reopens.</para>
     ///
-    /// <para><b>Only crafts with no tier floor.</b> Every craft here is one a village may hold, so a
-    /// shortfall is never just a village being a village. A shipwright and a wheelwright would
-    /// belong on the port's list, and both want a town; asking them of a trade that is chosen at
-    /// village tier would drag every port until it had already grown without them.</para>
+    /// <para><b>Only crafts a village may hold.</b> Every craft here is one a village may hold, so a
+    /// shortfall is never just a village being a village. A shipwright would belong on the port's
+    /// list and wants a town; asking it of a trade that is chosen at village tier would drag every
+    /// port until it had already grown without one. The wheelwright is on the market's list since
+    /// #268 because its floor is not a tier: it stands where three roads meet or a market is held,
+    /// and a trading village is a market at any size — so a market lacks one only for want of
+    /// iron, timber or a road, never for being small.</para>
     ///
     /// <para><b>Empty where adding one would make the wrong thing rarer.</b> Farming feeds itself,
     /// and what it needs from a smith is mending rather than making. Herding is still among the
@@ -219,7 +222,8 @@ public static class Specializations
         // as bar, and bar needs a forge and the charcoal that feeds one.
         SettlementSpecialization.Mining => MiningCrafts,
 
-        // A market moves goods in casks. The port's shipwright wants a town, see above.
+        // A market moves goods in casks, and overland it moves them in carts somebody has to make
+        // and mend (#268). The port's shipwright wants a town, see above.
         SettlementSpecialization.Trade => TradeCrafts,
 
         // A craft town is a cloth town before it is anything else: the weaver is the commonest
@@ -237,7 +241,7 @@ public static class Specializations
     };
 
     private static readonly Craft[] MiningCrafts = { Craft.Smith, Craft.CharcoalBurner };
-    private static readonly Craft[] TradeCrafts = { Craft.Cooper };
+    private static readonly Craft[] TradeCrafts = { Craft.Cooper, Craft.Wheelwright };
     private static readonly Craft[] CraftCrafts = { Craft.Weaver };
     private static readonly Craft[] MilitaryCrafts = { Craft.Smith };
     private static readonly Craft[] FishingCrafts = { Craft.Salter };

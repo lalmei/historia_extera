@@ -439,7 +439,8 @@ public static class Crafts
         bool Physick = false,
         bool Dyework = false,
         bool DyeReaches = false,
-        bool Junction = false)
+        bool Junction = false,
+        bool Market = false)
     {
         /// <summary>Iron and fuel both reach the place: the gate every forge trade stands on.</summary>
         public bool Metal => Ore && Fuel != Fuel.None;
@@ -578,7 +579,12 @@ public static class Crafts
             DyeReaches: Reaches(world, settlement, other => IsFarmGround(world, other), routes),
 
             // Where roads meet (#268): three live routes or more, the same count Wealth reads.
-            Junction: degree >= JunctionRoutes);
+            Junction: degree >= JunctionRoutes,
+
+            // A market (#268): a town, or a place whose trade is trade at any size. A trading
+            // village is where a district's carts come to, which is why its wheelwright is not a
+            // question of how many people live there.
+            Market: settlement.Tier >= SettlementTier.Town || trade == SettlementSpecialization.Trade);
     }
 
     /// <summary>Whether a settlement grows field crops in quantity: its trade, or its soil.</summary>
@@ -677,6 +683,10 @@ public static class Crafts
         Craft.Cooper => Carpentry,
         Craft.Shipwright => Carpentry,
         Craft.Miller => Carpentry,
+
+        // A wheel is a carpenter's felloes and spokes inside a smith's tyre (#268): the one craft
+        // that visibly needs two others.
+        Craft.Wheelwright => CartWork,
         _ => Array.Empty<Craft>(),
     };
 
@@ -703,7 +713,9 @@ public static class Crafts
         Craft.CharcoalBurner => s.Timber ? 0.58 : 0.0,
         Craft.Glassblower => s.Glasswork && s.Sand && s.Wealth && s.Tier >= SettlementTier.Town ? Fired(0.10, s) : 0.0,
         Craft.Cooper => s.Timber && (s.Connected || s.Tier >= SettlementTier.Town) ? 0.50 : 0.0,
-        Craft.Wheelwright => s.Timber && s.Metal && s.Tier >= SettlementTier.Town ? 0.34 : 0.0,
+        // Timber and iron come through the chain (#268): see Requires. What is left is where carts
+        // are made and mended — a crossroads, or a market.
+        Craft.Wheelwright => s.Connected && (s.Junction || s.Market) ? 0.34 : 0.0,
         Craft.Miller => s.Grain && s.WaterPower ? 0.80 : 0.0,
         Craft.Baker => s.Grain && s.Tier >= SettlementTier.Town ? 0.66 : 0.0,
         Craft.Brewer => s.Grain && s.WaterPower && s.Timber && s.Tier >= SettlementTier.Town ? 0.40 : 0.0,

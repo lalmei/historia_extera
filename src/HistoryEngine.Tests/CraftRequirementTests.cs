@@ -103,18 +103,30 @@ public sealed class CraftRequirementTests
     }
 
     /// <summary>Every required craft is one a village may hold, so a shortfall is never just size.</summary>
+    /// <remarks>
+    /// Asked of the gate rather than of one world since #268: a village of each trade, with every
+    /// material and a road, must be able to hold every craft its trade requires. The wheelwright
+    /// made the sampled form of this wrong in both directions — it stands at a junction or a market
+    /// rather than above a tier, and seed 42 happens to hold no village that is either, though any
+    /// trading village with iron and timber keeps one.
+    /// </remarks>
     [Fact]
     public void NoRequiredCraftHasATierFloor()
     {
-        WorldState world = HistoryRun.Execute(TestWorlds.Standard()).World;
-
         foreach (SettlementSpecialization trade in Enum.GetValues<SettlementSpecialization>())
         {
+            Crafts.Supply village = new(
+                Tier: SettlementTier.Village, IsCapital: false, Ore: true, Fuel: Crafts.Fuel.Local, Stone: true,
+                Timber: true, Wool: true, Hides: true, Grain: true, Clay: true, WaterPower: true, Shelter: true,
+                Seagoing: true, SaltGround: true, Wealth: false, Connected: true, Goldwork: false, Sand: true,
+                Glasswork: false, Shipwork: false, Junction: false,
+                Market: trade == SettlementSpecialization.Trade);
+
             foreach (Craft craft in Specializations.RequiredCrafts(trade))
             {
-                Assert.Contains(
-                    world.Settlements,
-                    s => s.IsActive && s.Tier < SettlementTier.Town && Crafts.Supports(world, s, craft));
+                Assert.True(
+                    Crafts.Weight(craft, village) > 0.0,
+                    $"a {Specializations.Label(trade)} village with every input cannot hold a {Crafts.Label(craft)}");
             }
         }
     }
