@@ -245,6 +245,27 @@ public sealed class CraftTests
         }
 
         supported.ExceptWith(practised);
+
+        // A craft the panel supports but never records is asked of further worlds before it is
+        // called paper. A recorded figure is a thin sample of a town's company — a levy, an
+        // indenture, a master — and a learned trade held in a dozen towns can draw none in three
+        // hundred years on five seeds by the luck of the history: the glassblower drew two, both
+        // in seed 42, before the crafts of #257–#274 moved every history. A gate that is really
+        // too narrow draws none in the twenty worlds after the panel either.
+        foreach (ulong seed in Enumerable.Range(100, 20).Select(i => (ulong)i))
+        {
+            if (supported.Count == 0) break;
+
+            WorldState world = HistoryRun.Execute(TestWorlds.Standard(seed)).World;
+            foreach (Figure figure in world.Figures)
+            {
+                if (supported.Remove(figure.Craft))
+                {
+                    _out.WriteLine($"{Crafts.Label(figure.Craft)} recorded first beyond the panel, in seed {seed}");
+                }
+            }
+        }
+
         _out.WriteLine(supported.Count == 0
             ? "every supported craft is practised"
             : "supported but never practised: " + string.Join(", ", supported.Select(Crafts.Label)));

@@ -246,38 +246,56 @@ public sealed class BookbinderTests : IClassFixture<BinderWorlds>
     /// A binding that arose on its own did so beside a monastery, on the binder's ground, and the
     /// chronicle says it was found in the town's own scriptorium.
     /// </summary>
+    /// <remarks>
+    /// Arising is rare — a one-in-a-hundred yearly chance in a town that has a scriptorium and no
+    /// binder yet, and most such towns are reached by a carried binder first — so the panel can
+    /// hold none by the luck of the history. Once the crafts of #257–#274 met, it held none: seeds
+    /// 37, 53 and 123 arise, and the five panel seeds do not. Further worlds are asked before the
+    /// rule is called paper, as the craft census does; a rule that never fires finds none there
+    /// either.
+    /// </remarks>
     [Fact]
     public void BindingArisesOnlyInAScriptorium()
     {
         int arose = 0;
 
-        foreach ((ulong seed, HistoryRun run) in _worlds.Runs)
+        foreach ((ulong seed, HistoryRun run) in _worlds.Runs) arose += CheckArisings(seed, run.World);
+
+        foreach (ulong seed in Enumerable.Range(100, 40).Select(i => (ulong)i))
         {
-            WorldState world = run.World;
+            if (arose > 0) break;
+            arose += CheckArisings(seed, HistoryRun.Execute(TestWorlds.Standard(seed)).World);
+        }
 
-            foreach (Settlement town in world.Settlements)
+        Assert.True(arose > 0, "no town on the panel or the forty worlds after it came to binding in its own scriptorium");
+    }
+
+    private int CheckArisings(ulong seed, WorldState world)
+    {
+        int arose = 0;
+
+        foreach (Settlement town in world.Settlements)
+        {
+            foreach (PracticeHolding holding in town.Practices)
             {
-                foreach (PracticeHolding holding in town.Practices)
-                {
-                    if (holding.Origin != PracticeOrigin.Arose || holding.Craft != Craft.Bookbinder) continue;
-                    arose++;
+                if (holding.Origin != PracticeOrigin.Arose || holding.Craft != Craft.Bookbinder) continue;
+                arose++;
 
-                    Assert.True(holding.CarrierId.IsNone);
-                    Assert.True(holding.FromSettlementId.IsNone);
-                    Assert.True(Tomes.HasScriptorium(world, town), $"seed {seed}: {town.Name} found binding with no monastery");
+                Assert.True(holding.CarrierId.IsNone);
+                Assert.True(holding.FromSettlementId.IsNone);
+                Assert.True(Tomes.HasScriptorium(world, town), $"seed {seed}: {town.Name} found binding with no monastery");
 
-                    HistoryEvent entry = Assert.Single(
-                        world.Chronicle.Events,
-                        e => e.Kind == EventKind.PracticeArrived && e.Subject == town.Id && e.Year == holding.Since
-                             && e.Data is not null && e.Data.TryGetValue("craft", out string? craft) && craft == "bookbinder");
-                    string prose = Narration.Render(entry, world.NameOf);
-                    _out.WriteLine($"seed {seed}, {holding.Since}: {prose}");
-                    Assert.Contains("in its own scriptorium", prose, StringComparison.Ordinal);
-                }
+                HistoryEvent entry = Assert.Single(
+                    world.Chronicle.Events,
+                    e => e.Kind == EventKind.PracticeArrived && e.Subject == town.Id && e.Year == holding.Since
+                         && e.Data is not null && e.Data.TryGetValue("craft", out string? craft) && craft == "bookbinder");
+                string prose = Narration.Render(entry, world.NameOf);
+                _out.WriteLine($"seed {seed}, {holding.Since}: {prose}");
+                Assert.Contains("in its own scriptorium", prose, StringComparison.Ordinal);
             }
         }
 
-        Assert.True(arose > 0, "no town on the panel came to binding in its own scriptorium");
+        return arose;
     }
 
     private const int ExtraYears = 40;

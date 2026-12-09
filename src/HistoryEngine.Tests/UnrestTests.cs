@@ -127,11 +127,21 @@ public sealed class UnrestTests
     /// (1.56% and 2.40%) and the path is carried, so this is a resample. 91, 145 and 189 still
     /// secede; 215 stopped with the hardship fix alone. The tail was 91, 145, 189 and 215 and is
     /// now 91, 145, 158 and 175.
+    ///
+    /// <b>Resampled an eleventh time when the remaining crafts met (#257–#274)</b>, which decide
+    /// which towns can mill, bake, brew, tan, dye, build and bind, and so move every history from
+    /// the first generation. The tail had already thinned before them: on main, after the
+    /// shipwright and the sailor (#259, #260), only 175 still seceded — twice — and the two tests
+    /// below rested on that one seed. With the crafts it stopped as well, and the panel carried
+    /// none. Over the same wide net: 17 of 960 seeds, <b>1.77%</b>, with the same seven refused as
+    /// uninhabitable, and 4 of the first 320. That is between the last two wide readings (1.56%
+    /// and 2.08%) and the path is carried, so this is a resample. The tail was 91, 145, 158 and
+    /// 175 and is now 64, 113, 266 and 309, the four lowest seeds that secede — 113 twice.
     /// </remarks>
     private static readonly ulong[] RareSeeds =
     {
         2, 7, 11, 42, 99, 123, 777, 2024, 3, 5, 13, 17, 19, 23, 29, 37, 41, 47, 53, 61, 71,
-        91, 145, 158, 175,
+        64, 113, 266, 309,
     };
 
     /// <summary>
