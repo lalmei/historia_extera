@@ -125,8 +125,35 @@ public static class Practices
     /// </remarks>
     public const double ShipArisingChance = 0.002;
 
+    /// <summary>Share of founding capitals that hold the apothecary's trade from the start (#274).</summary>
+    /// <remarks>
+    /// <para>Half, the goldsmith's. Remedies were everywhere — every household and every village had
+    /// somebody who knew a herb — but a shop that compounded simples and carried spices to a
+    /// written receipt was a thing of the great towns, and that shop is the craft. It is as old in
+    /// them as the goldsmith's: the first realms' seats are where a world's first ones stand.</para>
+    ///
+    /// <para>Measured: at a quarter, two seeds of the five-seed panel held no apothecary at the end
+    /// of three hundred years — seed 11 rooted nowhere, and seed 2's single root was lost to a
+    /// generation without the custom — and a world with no apothecary anywhere is not the claim
+    /// the craft makes. See the decision log for #274.</para>
+    /// </remarks>
+    public const double PhysickFoundingShare = 0.5;
+
+    /// <summary>
+    /// Chance a year, per trade route, that a town's apothecaries send one of their own down it.
+    /// </summary>
+    /// <remarks>
+    /// <para>Half the goldsmith's, and five times the glassblower's. Nobody guarded a receipt the
+    /// way a glasshouse guarded its furnace: the knowing was written down and copied, and it went
+    /// along the same roads as the spices it was made from. What held it back was the custom a shop
+    /// needed, which the gate already asks of the town at the other end. Measured on the panel; see
+    /// the decision log for #274.</para>
+    /// </remarks>
+    public const double PhysickSpreadChance = 0.01;
+
     /// <summary>The learned crafts, in a fixed order so a capital's rolls are reproducible.</summary>
-    private static readonly Craft[] Learned = { Craft.Goldsmith, Craft.Glassblower, Craft.Shipwright };
+    private static readonly Craft[] Learned =
+        { Craft.Goldsmith, Craft.Glassblower, Craft.Shipwright, Craft.Apothecary };
 
     /// <summary>
     /// Whether a founding capital holds each learned craft from the start, and if so records it.
@@ -154,6 +181,7 @@ public static class Practices
     {
         Craft.Glassblower => GlassFoundingShare,
         Craft.Shipwright => ShipFoundingShare,
+        Craft.Apothecary => PhysickFoundingShare,
         _ => FoundingShare,
     };
 
@@ -161,6 +189,7 @@ public static class Practices
     {
         Craft.Glassblower => GlassSpreadChance,
         Craft.Shipwright => ShipSpreadChance,
+        Craft.Apothecary => PhysickSpreadChance,
         _ => SpreadChance,
     };
 

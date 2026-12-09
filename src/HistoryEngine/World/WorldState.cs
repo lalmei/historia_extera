@@ -233,6 +233,18 @@ public sealed class WorldState
     public int? HardshipsClosedThrough { get; set; }
 
     /// <summary>
+    /// Whether the apothecaries' attendances are written down (#274). Always true in a real run.
+    /// </summary>
+    /// <remarks>
+    /// The seam that lets a test hold the claim the craft is built on: the attendance records
+    /// change what the chronicle says and nothing about who dies. A run with this off must bury
+    /// the same people in the same years of the same causes as a run with it on, which is checked
+    /// rather than argued. Not in <see cref="WorldConfig"/>, because it is not an input to the
+    /// history and a world file has no business carrying it.
+    /// </remarks>
+    internal bool RecordsAttendance { get; set; } = true;
+
+    /// <summary>
     /// Work scheduled for a date, waiting for it.
     /// </summary>
     /// <remarks>

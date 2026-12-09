@@ -489,6 +489,9 @@ public sealed class PlagueSystem : ISystem, IEpisodic
             Exposure(settlement, lost, outbreak),
             year,
             EventKind.PlagueSpread);
+
+        // The town's apothecaries, named after the toll is taken and changing none of it (#274).
+        Apothecaries.AtPlague(world, settlement, outbreak.Name, year);
     }
 
     private static void Recover(WorldState world, Outbreak outbreak, double share, IRng rng)
@@ -643,6 +646,8 @@ public sealed class PlagueSystem : ISystem, IEpisodic
             Exposure(origin, lost, outbreak),
             year,
             EventKind.PlagueBegan);
+
+        Apothecaries.AtPlague(world, origin, outbreak.Name, year);
     }
 
     /// <summary>
