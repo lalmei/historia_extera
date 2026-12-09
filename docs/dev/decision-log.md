@@ -7350,3 +7350,80 @@ SalterTests, CraftTests, CraftRequirementTests, SpecializationTests and GoldenEx
 **Left out.** Boiling sea water over fuel, the other northern way to salt, stays out. It would make
 salt, which is a salter's gate question rather than a fishing one, and it would put salt towns on
 cold coasts that the route term would then read.
+
+## Killing winters and fire seasons read temperature in degrees (9 December 2026)
+
+`Region.Temperature` is a mean in degrees Celsius, and has been since the scaffold:
+`ProceduralTerrainSampler.TemperatureAt` blends 29 °C at the equator to −17 °C at the poles, adds
+variance and subtracts a lapse rate. `DisasterSystem` was written against it as if it were a share
+in [0, 1]. A killing winter needed `Temperature <= 0.3` and was at full strength at 0 °C. A fire
+season ramped from 0.35 to 0.85, so it was full for any place above 0.85 °C. The salt-pan gate had
+the same mistake and is fixed on the crafts branch (`PanWarmth = 12.0`). A grep of
+`src/HistoryEngine` finds no other comparison of a region or terrain-sample temperature against a
+fraction on main. `Biome.cs` and `Seasons.cs` already work in degrees. The timber gate
+(`> 0.20`) is left to the crafts branch, which kept it as above freezing.
+
+**What the panel's temperatures look like.** Across the five seeds at 300 years, 279 regions were
+ever settled. Their mean temperature runs from −8.6 °C to 28.2 °C, with p5 0.4, p10 3.5, p25 7.9,
+median 13.2, p75 17.9 and p90 21.6. 48 of them (17%) lie below 6 °C: 35 taiga, 10 tundra and 3 cold
+steppe. The old winter gate reached only the 14 below 0.3 °C, so 34 boreal settlements had no
+winter hazard at all. The old fire ramp gave about 95% of settled places full warmth, so wildfire
+was a test of dryness alone.
+
+**The new bounds sit on lines `BiomeClassifier` already draws**, so the disaster reads the same
+climate the map is coloured by:
+
+- `WinterMildest = 6.0`: the taiga line. Above it, no killing winter.
+- `WinterKilling = -2.0`: the tundra line. The taiga band is the ramp, so a settlement at the
+  boreal edge carries a small risk and one on the tundra carries the full 0.55.
+- `FireSeasonNone = -2.0`: also the tundra line. Every burnable biome lies above it, so warmth
+  scales the fire season and never gates it. Whether there is anything to burn stays the biome's
+  question.
+- `FireSeasonFull = 20.0`: the tropical line, where dry land becomes savanna.
+
+The hazard weights (0.55 and 0.75) and the rainfall ramp are unchanged.
+
+**Measured** on the five-seed panel at 300 years (`TestWorlds.Standard`), recorded disasters by
+kind, before → after:
+
+| Seed | Earthquake | Flood | Storm | Wildfire | Killing winter | Total | Court deaths |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 0 → 0 | 0 → 0 | 3 → 2 | 1 → 0 | 5 → 8 | 9 → 10 | 0 → 0 |
+| 7 | 3 → 3 | 15 → 15 | 2 → 2 | 4 → 3 | 0 → 0 | 24 → 23 | 1 → 1 |
+| 11 | 1 → 2 | 0 → 0 | 6 → 6 | 10 → 5 | 4 → 4 | 21 → 17 | 5 → 6 |
+| 42 | 2 → 3 | 1 → 1 | 8 → 6 | 2 → 0 | 0 → 0 | 13 → 10 | 3 → 4 |
+| 99 | 1 → 2 | 26 → 26 | 3 → 3 | 1 → 0 | 0 → 0 | 31 → 31 | 7 → 7 |
+| **All** | 7 → 10 | 42 → 42 | 22 → 19 | 18 → 8 | 9 → 12 | 98 → 91 | 16 → 18 |
+
+No eruption occurs in either run. The counts are chronicle entries, so a small strike on a hamlet
+that took fewer than eight people is not in them.
+
+The characteristic hazard of each settled region (the one `Worst` picks) moves the same way.
+Wildfire falls from 83 regions to 65, and killing winter rises from 13 to 21. Earthquake goes 52 → 56,
+flood 74 → 76 and storm 52 → 56, as temperate places whose fire season shortened pass to the next
+danger on their ground. Five regions have no hazard in either run. The settled sets differ by a few
+regions between runs because the histories diverge.
+
+**Wildfire halves, and that is the point.** It had been the characteristic danger of 30% of
+settled regions only because the warmth term was always 1. It now concentrates where the land is
+both dry and warm: seed 11, the warmest panel world (settled median 20 °C), keeps five.
+Temperate seeds 42 and 99 lose theirs to storms, earthquakes and floods. Seed 2, a cold world with
+every settlement below 6.1 °C, turns its two boreal fire regions into winter regions, and its
+killing winters rise from 5 to 8.
+
+`FlavourTests.DisastersMatchTheGroundTheyStruck` now reads the four constants instead of
+repeating the old fractions.
+
+**Measured on main, landed on the crafts.** The change was made and measured on main, where seed
+42 produced `12aebff9…` and the delayed-departure case in `TravelTests` left seed 50 for seed 8
+(a 160-world scan found it in seeds 8 and 38). It lands stacked on the remaining crafts
+(#257–#274) and the cold-coast catch, which re-grounded that fixture on seed 288 first. On the
+combined history seed 288's case still stands — fig:25, wounded in 24 and kept home in 25 — so
+the fixture stays there, and the seed-42 pin is
+`40dbf41672c9e71f4227176c7ff26cd4ae012f81ec8f5d11ba296041b2de91a9`, stable across two runs. The
+full suite on the combined history passed 804 of 805. The one failure was
+`MortalityTests.ExceptionalDeathsAreReachableButRemainExceptional`: the crafts had left one
+Poisoning on its panel (seed 14), and this change took it. A 60-seed sweep before and after
+found the rate unmoved — 16 Poisoning deaths in 14 seeds against 18 in 14, 27 and 29
+Assassinations, exceptional deaths 12.4% and 12.7% of about 90,100 — so the panel is resampled
+to 6, 12, 15, 16 and 33, three of which carry a Poisoning on their own.

@@ -59,6 +59,38 @@ public sealed class DisasterSystem : ISystem
     /// </remarks>
     private const double CourtExposure = 0.22;
 
+    // Temperatures below are a region's mean in degrees Celsius, the unit Region.Temperature has
+    // always carried. They used to be written as shares of [0, 1], which made a killing winter
+    // mean "below 0.3 °C" and gave every settled place above 0.85 °C a full fire season. Each
+    // bound now sits on a line BiomeClassifier already draws.
+
+    /// <summary>Mean temperature at and above which a winter does not kill: the taiga line.</summary>
+    /// <remarks>
+    /// Below 6 °C the classifier stops calling land temperate and starts calling it taiga or cold
+    /// steppe, the boreal belt whose winters are the ones remembered. Above it, no blizzard.
+    /// </remarks>
+    internal const double WinterMildest = 6.0;
+
+    /// <summary>Mean temperature at which a killing winter is at its worst: the tundra line.</summary>
+    /// <remarks>
+    /// The whole taiga band is the ramp, so a settlement at the boreal edge carries a small
+    /// risk and one on the tundra the full one. Tundra is the coldest ground anyone settles.
+    /// </remarks>
+    internal const double WinterKilling = -2.0;
+
+    /// <summary>Mean temperature with no fire season at all: the tundra line.</summary>
+    /// <remarks>
+    /// Whether there is anything to burn is the biome's question, and every burnable biome lies
+    /// above this line, so warmth only ever scales a fire season and never gates it.
+    /// </remarks>
+    internal const double FireSeasonNone = -2.0;
+
+    /// <summary>Mean temperature from which the fire season is as long as it gets: the tropical line.</summary>
+    /// <remarks>
+    /// At 20 °C the classifier turns dry land into savanna, the biome that burns most often.
+    /// </remarks>
+    internal const double FireSeasonFull = 20.0;
+
     public string Name => "disaster";
 
     public Cadence Cadence => Cadence.Annual;
@@ -150,13 +182,13 @@ public sealed class DisasterSystem : ISystem
             !Burnable(region.Biome)
                 ? 0.0
                 : DetMath.InverseLerp(0.55, 0.12, region.Rainfall)
-                  * DetMath.InverseLerp(0.35, 0.85, region.Temperature)
+                  * DetMath.InverseLerp(FireSeasonNone, FireSeasonFull, region.Temperature)
                   * 0.75,
 
         DisasterKind.Blizzard =>
-            region.Temperature > 0.3
+            region.Temperature >= WinterMildest
                 ? 0.0
-                : DetMath.InverseLerp(0.3, 0.0, region.Temperature) * 0.55,
+                : DetMath.InverseLerp(WinterMildest, WinterKilling, region.Temperature) * 0.55,
 
         _ => 0.0,
     };
