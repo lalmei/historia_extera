@@ -272,6 +272,15 @@ public enum EventKind
     /// see <c>Epithets</c>.</remarks>
     EpithetEarned = 352,
 
+    /// <summary>A master mason named on a built work raised this year: walls, or a great house (#257).</summary>
+    /// <remarks>
+    /// Subject is the master, object the work (the walled town, or the holy site), location the
+    /// town it stands in; a master called from elsewhere carries his home town in the extras.
+    /// One line per master, in the year the work went up — see <c>Masons</c>. Block 360–364 is
+    /// the timber and stone crafts' (#257, #258, #268).
+    /// </remarks>
+    WorkRaised = 360,
+
     /// <summary>A town's apothecaries were at the bedside of a notable death in it (#274).</summary>
     /// <remarks>
     /// <para>Written after the death and never before it, and nothing reads it: the apothecary

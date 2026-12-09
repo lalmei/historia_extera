@@ -347,6 +347,10 @@ public sealed class LifeStoryTests
     ///
     /// <para>A sailor's season (<see cref="JourneyKind.Voyage"/>, #260) has no end of his own
     /// either: the ship goes where its cargo goes, and he is hired onto it.</para>
+    ///
+    /// <para>Nor does a master mason called to a built work (<see cref="JourneyKind.Works"/>, #257):
+    /// the work sent for him, and its end is recorded as the work, a <c>WorkRaised</c> line in the
+    /// year it went up.</para>
     /// </remarks>
     [Fact]
     public void EveryJourneyIsAStepInAnUndertakingWithACausalEnding()
@@ -359,6 +363,8 @@ public sealed class LifeStoryTests
             figure.Journeys.Count(journey => journey.Kind == JourneyKind.Campaign));
         int voyages = world.Figures.Sum(figure =>
             figure.Journeys.Count(journey => journey.Kind == JourneyKind.Voyage));
+        int works = world.Figures.Sum(figure =>
+            figure.Journeys.Count(journey => journey.Kind == JourneyKind.Works));
         int journeySteps = world.Figures.Sum(figure =>
             figure.Undertakings.Sum(undertaking =>
                 undertaking.Steps.Count(step =>
@@ -367,7 +373,7 @@ public sealed class LifeStoryTests
         Assert.True(journeys > 40);
         Assert.True(wanderings > 0, "no journeyman in this world ever went looking for work");
         Assert.True(marches > 0, "nobody in this world was ever levied away from home");
-        Assert.Equal(journeys - wanderings - marches - voyages, journeySteps);
+        Assert.Equal(journeys - wanderings - marches - voyages - works, journeySteps);
         Assert.Contains(world.Figures, figure =>
             figure.Undertakings.Exists(undertaking => undertaking.Steps.Count >= 2));
         Assert.Contains(world.Figures, figure =>

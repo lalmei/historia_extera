@@ -1551,7 +1551,9 @@ export type JourneyKind =
   | 'Wandering'
   | 'Campaign'
   /** A sailor's season along a coastal passage (schema 67). */
-  | 'Voyage';
+  | 'Voyage'
+  /** A master mason called to a built work away from home (#257; schema bump pending). */
+  | 'Works';
 
 export const JOURNEY_KIND_LABELS: Record<JourneyKind, string> = {
   Visit: 'Visit',
@@ -1561,6 +1563,7 @@ export const JOURNEY_KIND_LABELS: Record<JourneyKind, string> = {
   Wandering: 'Wander-years',
   Campaign: 'March to war',
   Voyage: 'At sea',
+  Works: 'Called to the works',
 };
 
 /** How a journey ended. Most end the dull way; the other two are why the road is worth drawing. */

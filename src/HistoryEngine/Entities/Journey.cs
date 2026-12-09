@@ -52,6 +52,16 @@ public enum JourneyKind
     /// where its hazard and the way it ends badly are read.
     /// </remarks>
     Voyage = 6,
+
+    /// <summary>
+    /// A master mason called to a built work away from home, and back (#257).
+    /// </summary>
+    /// <remarks>
+    /// Not an errand of his own: the work sent for him. So it opens no undertaking, and like a
+    /// march it is recorded where the summons is decided rather than rolled on the road — see
+    /// <c>Masons</c>.
+    /// </remarks>
+    Works = 7,
 }
 
 /// <summary>
