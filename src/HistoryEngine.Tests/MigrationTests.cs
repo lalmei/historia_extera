@@ -190,13 +190,21 @@ public sealed class MigrationTests
                 + "without homes in it rather than a world people occasionally leave.");
         }
 
-        // Trade, mission, pilgrimage and the wander-years all reach it; a visit never does. The
-        // wander is the one whose whole purpose is to end somewhere else — a journeyman who found
-        // a shop stayed in the town that gave it to him — so it stays the likeliest of the four
-        // per trip while the world-level share above stays under a point and a half.
-        Assert.Equal(4, kinds.Count);
-        Assert.DoesNotContain(JourneyKind.Visit, kinds);
-        Assert.Contains(JourneyKind.Wandering, kinds);
+        // Trade, mission, pilgrimage, the wander-years and the voyage all reach it; a visit never
+        // does, and nor does a master's journey to a works (#257), which has no stay chance at
+        // all. The wander is the one whose whole purpose is to end somewhere else — a journeyman
+        // who found a shop stayed in the town that gave it to him — so it stays the likeliest per
+        // trip while the world-level share above stays under a point and a half. The voyage
+        // (#260) is the rarest: the count was four while no sailor on this panel had yet signed
+        // on in a foreign port, and five once the remaining crafts (#257–#274) moved one there.
+        _output.WriteLine($"kinds: {string.Join(", ", kinds)}");
+        Assert.Equal(
+            new SortedSet<JourneyKind>
+            {
+                JourneyKind.Trade, JourneyKind.Pilgrimage, JourneyKind.Mission,
+                JourneyKind.Wandering, JourneyKind.Voyage,
+            },
+            kinds);
     }
 
     /// <summary>
