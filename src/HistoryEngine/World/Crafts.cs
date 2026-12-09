@@ -295,7 +295,7 @@ public static class Crafts
     /// <para>Identical to <see cref="Supports"/> for every craft that is not learned.</para>
     /// </remarks>
     public static bool GroundAllows(WorldState world, Settlement settlement, Craft craft) =>
-        Weight(craft, SupplyAt(world, settlement) with { Goldwork = true, Glasswork = true, Shipwork = true, Physick = true }) > 0.0;
+        Weight(craft, SupplyAt(world, settlement) with { Goldwork = true, Glasswork = true, Shipwork = true, Dyework = true, Physick = true }) > 0.0;
 
     /// <summary>
     /// Whether a craft has to be learned from somebody who knows it, rather than worked out by
@@ -313,16 +313,17 @@ public static class Crafts
     /// but a hull that would carry a cargo along a coast was built to a yard's knowledge, and a
     /// harbour town could wait a century for anyone who had it.</para>
     ///
+    /// <para>The dyer (#262), the other candidate #251 names. Anyone with a pot and a plant could
+    /// colour homespun; a colour that held, came out even across a bolt and was worth a court's
+    /// money was a recipe — mordant, bath, heat and time — kept by a company and taught in its
+    /// shops, which is why particular cities were rich for particular colours.</para>
+    ///
     /// <para>The apothecary (#274): simples and spices reach any town on a road, but compounding
     /// them to a written receipt was taught from a book and a master, and the shop trade began in
     /// a few great towns and went out along the routes their spices came by.</para>
-    ///
-    /// <para>Fine dyeing is the other candidate #251 names; it joins by being added here, given its
-    /// own field in <see cref="Supply"/>, and given a founding share and a spread chance in
-    /// <see cref="Practices"/>.</para>
     /// </remarks>
     public static bool IsLearned(Craft craft) =>
-        craft is Craft.Goldsmith or Craft.Glassblower or Craft.Shipwright or Craft.Apothecary;
+        craft is Craft.Goldsmith or Craft.Glassblower or Craft.Shipwright or Craft.Dyer or Craft.Apothecary;
 
     /// <summary>
     /// Whether the town's own ground has what a learned craft is made from, before any road or
@@ -346,6 +347,10 @@ public static class Crafts
 
             // A founding seat has no roads yet, so its timber is its own woods (#259).
             Craft.Shipwright => supply.Shelter && supply.TimberInReach,
+
+            // Running water and its own fleece (#262). The dyestuff is the half that arrives by
+            // road, and a founding seat has none yet: it holds the knowing and waits for the cart.
+            Craft.Dyer => supply.WaterPower && supply.Wool,
             _ => true,
         };
     }
@@ -374,6 +379,9 @@ public static class Crafts
     /// Read off the region grid, the settlement's own trade and the routes that reach it — no
     /// terrain sampling, because every field here already exists on <see cref="Region"/> or on the
     /// settlement itself.
+    ///
+    /// <para>Fields added after the first are given defaults, so a supply built by hand for a test
+    /// names only what it is about; <see cref="SupplyAt"/> sets every one.</para>
     /// </remarks>
     internal readonly record struct Supply(
         SettlementTier Tier,
@@ -397,7 +405,9 @@ public static class Crafts
         bool Glasswork,
         bool Shipwork,
         bool SaltReaches = false,
-        bool Physick = false)
+        bool Physick = false,
+        bool Dyework = false,
+        bool DyeReaches = false)
     {
         /// <summary>Iron and fuel both reach the place: the gate every forge trade stands on.</summary>
         public bool Metal => Ore && Fuel != Fuel.None;
@@ -523,8 +533,27 @@ public static class Crafts
             SaltReaches: saltReaches,
 
             // Knowing (#274): compounding to a receipt was taught, not found in the market.
-            Physick: settlement.Holds(Craft.Apothecary));
+            Physick: settlement.Holds(Craft.Apothecary),
+
+            // And again (#262): a colour that held was a dyers' company's recipe.
+            Dyework: settlement.Holds(Craft.Dyer),
+
+            // The dyestuff, which comes by road and only by road (#262). Woad, madder and weld were
+            // field crops grown for sale in farming country and sent to the vats as balls and
+            // bales; what a town's own garden gave was the local plant colours of homespun, which
+            // nobody kept a treasury for. So the town's own fields do not count, and a road to
+            // growing country does: close it, and the vats have nothing to put in them.
+            DyeReaches: Reaches(world, settlement, other => IsFarmGround(world, other), routes));
     }
+
+    /// <summary>Whether a settlement grows field crops in quantity: its trade, or its soil.</summary>
+    /// <remarks>
+    /// The same two readings <see cref="SupplyAt"/> gives a town's own grain, asked of a neighbour
+    /// as the dyestuff's source (#262).
+    /// </remarks>
+    internal static bool IsFarmGround(WorldState world, Settlement settlement) =>
+        settlement.Specialization == SettlementSpecialization.Farming
+        || world.Regions[settlement.RegionId].Fertility >= GrainFertility;
 
     /// <summary>
     /// What a craft is worth in a place that can support it, and zero in one that cannot.
@@ -603,8 +632,13 @@ public static class Crafts
     /// </remarks>
     internal static Craft[] Requires(Craft craft) => craft switch
     {
+        // A dyer works cloth, and the cloth is the town's own weavers' (#262). Dyeing in the
+        // fleece was done too, but by the same towns, for the same looms.
+        Craft.Dyer => DyerNeeds,
         _ => Array.Empty<Craft>(),
     };
+
+    private static readonly Craft[] DyerNeeds = { Craft.Weaver };
 
     /// <summary>A craft's own weight, before anything it requires is asked about.</summary>
     private static double Own(Craft craft, Supply s) => craft switch
@@ -617,7 +651,9 @@ public static class Crafts
         Craft.Shipwright => s.Shipwork && s.Shelter && s.TimberInReach && s.Tier >= SettlementTier.Town ? 0.55 : 0.0,
         Craft.Sailor => s.Seagoing ? 0.70 : 0.0,
         Craft.Weaver => s.Wool ? 0.90 : 0.0,
-        Craft.Dyer => s.Wool && s.WaterPower && s.Tier >= SettlementTier.Town ? 0.24 : 0.0,
+        // The knowing, the dyestuff by road, and running water to rinse in and carry the waste
+        // downstream (#262); the wool is the weaver's, asked through Requires.
+        Craft.Dyer => s.Dyework && s.DyeReaches && s.WaterPower && s.Tier >= SettlementTier.Town ? 0.24 : 0.0,
         Craft.Tanner => s.Hides && s.WaterPower ? 0.55 : 0.0,
         Craft.Potter => s.Clay ? Fired(0.75, s) : 0.0,
         Craft.CharcoalBurner => s.Timber ? 0.58 : 0.0,

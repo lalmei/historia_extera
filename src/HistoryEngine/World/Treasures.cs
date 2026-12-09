@@ -79,6 +79,10 @@ public static class Treasures
             PatronId = patronId,
             ReligionId = religionId,
             TomeContents = written,
+
+            // Asked of the town in the year it was made, as the loom is (#262): a town whose road
+            // to the dyestuff closed last year makes undyed cloth this year, whatever it knows.
+            Dyed = kind == ArtifactKind.Clothing && Crafts.Supports(world, settlement, Craft.Dyer),
         };
 
         world.Artifacts.Add(artifact);

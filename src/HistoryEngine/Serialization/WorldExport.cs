@@ -861,6 +861,9 @@ public sealed record ExportHolySiteDescription(
 /// looted into a second and lost when a third burned the place down carries all three facts, and
 /// a viewer can draw the whole journey without replaying anything.
 /// </remarks>
+/// <param name="Dyed">
+/// True for a garment whose cloth was dyed (#262), absent otherwise.
+/// </param>
 public sealed record ExportArtifact(
     EntityId Id,
     string Name,
@@ -874,7 +877,8 @@ public sealed record ExportArtifact(
     EntityId? HolderId,
     EntityId? OwnerId,
     int? LostYear,
-    IReadOnlyList<ExportProvenance> Provenance);
+    IReadOnlyList<ExportProvenance> Provenance,
+    bool? Dyed = null);
 
 /// <summary>The subject and passages fixed inside a written artifact when it was made.</summary>
 /// <param name="Carries">

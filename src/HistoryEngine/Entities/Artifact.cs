@@ -328,6 +328,20 @@ public sealed class Artifact
     /// <summary>The written account, for books, codices, chronicles and testaments.</summary>
     public TomeContents? TomeContents { get; set; }
 
+    /// <summary>
+    /// Whether a garment's cloth went through a dyers' vat, fixed when it was made (#262).
+    /// </summary>
+    /// <remarks>
+    /// <para><b>On the object, because it is a fact about the cloth.</b> The garment is still the
+    /// weaver's — the dyer worked another man's cloth by the piece and signed nothing, so
+    /// <see cref="CreatorId"/> stays the loom's master — and the town it came from may lose its
+    /// dyers the next year. What the garment was does not change with either, so it is written on
+    /// the garment, once.</para>
+    ///
+    /// <para>Never true of anything but <see cref="ArtifactKind.Clothing"/>.</para>
+    /// </remarks>
+    public bool Dyed { get; init; }
+
     public int CreatedYear { get; }
 
     /// <summary>The settlement keeping it now. <see cref="EntityId.None"/> once it is lost.</summary>

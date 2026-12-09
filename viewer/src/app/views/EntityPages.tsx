@@ -3224,7 +3224,7 @@ export function ArtifactPage({ world, artifact }: { world: World; artifact: Arti
   return (
     <div className="space-y-5">
       <PageTitle
-        eyebrow={`${ARTIFACT_LABELS[artifact.kind] ?? artifact.kind} · made ${artifact.createdYear}`}
+        eyebrow={`${ARTIFACT_LABELS[artifact.kind] ?? artifact.kind}${artifact.dyed ? ' · dyed' : ''} · made ${artifact.createdYear}`}
         title={artifact.name}
         meta={
           artifact.lostYear === undefined ? (
