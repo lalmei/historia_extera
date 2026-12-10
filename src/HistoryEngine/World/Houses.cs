@@ -797,10 +797,15 @@ public static class Houses
         return ids.Count == 0 ? null : ids.ToArray();
     }
 
+    /// <summary>The verb a relative's page puts before <c>", of {cause}"</c>.</summary>
+    /// <remarks>
+    /// "Slain" only where the cause names the hand or the weapon ("was slain, of a knife in the
+    /// dark"). A soldier's or a duellist's cause already says how — "wounds taken at the Siege of
+    /// Przeg" — and "was slain, of wounds taken…" says it twice and badly.
+    /// </remarks>
     private static string FamilyDeathVerb(DeathCause cause) => cause switch
     {
-        DeathCause.Battle or DeathCause.Assassination or DeathCause.Execution
-            or DeathCause.Poisoning or DeathCause.Duel => "was slain",
+        DeathCause.Assassination or DeathCause.Execution or DeathCause.Poisoning => "was slain",
         _ => "died",
     };
 

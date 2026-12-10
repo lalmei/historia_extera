@@ -311,16 +311,29 @@ public static class Occupations
         figure.Occupation = occupation;
         if (occupation == Occupation.None || !figure.IsAlive) return false;
 
+        var data = Chronicle.Data(("occupation", Phrase(occupation)));
+        if (figure.AgeIn(year) <= YoungCareerAge) data[Narration.VoiceDataKey] = "young";
+
         world.Chronicle.Record(
             year,
             EventKind.OccupationTaken,
             figure.Id,
             location: world.ResidenceOf(figure),
-            data: Chronicle.Data(("occupation", Phrase(occupation))),
+            data: data,
             significance: Significance.Routine);
 
         return true;
     }
+
+    /// <summary>
+    /// The oldest age at which a career reads as one chosen for them ("was bred to letters").
+    /// </summary>
+    /// <remarks>
+    /// A few years past <see cref="Succession.MajorityAge"/>, so the trade a youth is set to on
+    /// coming of age, or soon after, keeps the idiom; the clerk recalled to letters at seventy-two
+    /// does not.
+    /// </remarks>
+    private const int YoungCareerAge = Succession.MajorityAge + 4;
 
     private static void RememberPrior(Figure figure)
     {

@@ -1649,6 +1649,35 @@ export const BOND_LABELS: Record<BondKind, string> = {
   Betrayer: 'Turned on them',
 };
 
+const OTHER_SIDE: Partial<Record<BondKind, BondKind>> = {
+  Parent: 'Child',
+  Child: 'Parent',
+  Patron: 'Client',
+  Client: 'Patron',
+  Mentor: 'Apprentice',
+  Apprentice: 'Mentor',
+  Guardian: 'Ward',
+  Ward: 'Guardian',
+};
+
+/**
+ * What the other person is to the one holding the bond.
+ *
+ * The engine records each directional kind as the holder's own role: a mother's bond to her son
+ * carries `Parent`, an apprentice's bond to their master carries `Apprentice`. A page that lists
+ * people beside a figure means the reverse — "Volos, parent" — so every label shown next to the
+ * other person goes through here. `Betrayer` is the exception the engine already writes from the
+ * other side ("this person turned on the holder"), and symmetric kinds read the same either way.
+ */
+export function otherRole(kind: BondKind): BondKind {
+  return OTHER_SIDE[kind] ?? kind;
+}
+
+/** The label for a bond kind, read as what the other person is to the holder. */
+export function bondRoleLabel(kind: BondKind): string {
+  return BOND_LABELS[otherRole(kind)];
+}
+
 export type BondCause =
   | 'Unknown'
   | 'Kinship'
