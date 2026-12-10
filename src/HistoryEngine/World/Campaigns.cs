@@ -175,7 +175,8 @@ public static class Campaigns
                     figure,
                     year,
                     DeathCause.Battle,
-                    "at " + battle.Name,
+                    // A bare noun phrase: every reader supplies the "of" (see Hardships.Detail).
+                    "wounds taken at the " + battle.Name,
                     new[] { battle.Id, battle.WarId });
                 continue;
             }

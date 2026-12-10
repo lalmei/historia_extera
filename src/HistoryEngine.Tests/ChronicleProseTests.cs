@@ -90,6 +90,69 @@ public sealed class ChronicleProseTests
     }
 
     /// <summary>
+    /// "Bred to" a trade is said of the young, never of a governor recalled to letters at seventy.
+    /// </summary>
+    [Fact]
+    public void OnlyACareerEnteredYoungIsSaidToBeBredTo()
+    {
+        int young = 0, grown = 0;
+        foreach ((WorldState world, _) in Panel)
+        {
+            foreach (HistoryEvent entry in world.Chronicle.Events)
+            {
+                if (entry.Kind != EventKind.OccupationTaken) continue;
+
+                int age = world.Figures[entry.Subject].AgeIn(entry.Year);
+                string prose = world.Narrate(entry) + " " + world.Narrate(entry, entry.Subject);
+                bool bred = prose.Contains("bred to", StringComparison.Ordinal)
+                    || prose.Contains("put to", StringComparison.Ordinal);
+
+                if (age <= Succession.MajorityAge + 4) young++;
+                else
+                {
+                    grown++;
+                    Assert.False(bred, $"{entry.Subject} at {age}: {prose}");
+                }
+            }
+        }
+
+        Assert.True(young > 0 && grown > 0, $"Panel had {young} young and {grown} grown careers.");
+    }
+
+    /// <summary>
+    /// A cause of death is a bare noun phrase, because every reader supplies the "of".
+    /// </summary>
+    /// <remarks>
+    /// Battle and duel deaths once carried "at the Siege of…" and "over an accusation…", which
+    /// read "died, of at…" and "was slain, of over…". An execution's detail is the exception: it
+    /// says why, and its own voice reads it without an "of".
+    /// </remarks>
+    [Fact]
+    public void ACauseOfDeathReadsAfterOf()
+    {
+        string[] prepositions = { "at ", "over ", "in ", "of ", "on ", "by ", "from ", "with " };
+        int checkedCount = 0;
+        foreach ((WorldState world, _) in Panel)
+        {
+            foreach (Figure figure in world.Figures)
+            {
+                if (figure.DeathDetail is not { } detail) continue;
+                if (figure.DeathCause == DeathCause.Execution) continue;
+
+                checkedCount++;
+                foreach (string preposition in prepositions)
+                {
+                    Assert.False(
+                        detail.StartsWith(preposition, StringComparison.Ordinal),
+                        $"{figure.Id} died of \"{detail}\", which cannot follow \"of\".");
+                }
+            }
+        }
+
+        Assert.True(checkedCount > 0, "No death across the panel carried a detail.");
+    }
+
+    /// <summary>
     /// A journey that begins or finishes an errand says so in its own line, and the errand writes
     /// none for the same leg: a one-leg pilgrimage is one line, not three.
     /// </summary>

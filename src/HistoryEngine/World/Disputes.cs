@@ -422,7 +422,8 @@ public static class Disputes
                 beaten,
                 year,
                 DeathCause.Duel,
-                "over " + CauseDetail(dispute.Cause),
+                // A bare noun phrase: every reader supplies the "of" (see Hardships.Detail).
+                "wounds taken in a duel over " + CauseDetail(dispute.Cause),
                 new[] { victor.Id });
             return;
         }

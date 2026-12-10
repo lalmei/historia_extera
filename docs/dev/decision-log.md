@@ -7427,3 +7427,39 @@ Poisoning on its panel (seed 14), and this change took it. A 60-seed sweep befor
 found the rate unmoved — 16 Poisoning deaths in 14 seeds against 18 in 14, 27 and 29
 Assassinations, exceptional deaths 12.4% and 12.7% of about 90,100 — so the panel is resampled
 to 6, 12, 15, 16 and 33, three of which carry a Poisoning on their own.
+
+## Four misreadings on a figure's page (9 December 2026)
+
+A read of seed 42's figure pages found four ways a correct history was told wrongly.
+
+**Relationship roles were read from the wrong side.** The engine records each directional bond
+kind as the holder's own role: a mother's bond to her son carries `Parent`. The viewer labelled
+the other person with it, so Amoshtaret's parents read "Child" and his mentor "Apprentice".
+`otherRole` in `types.ts` flips the four pairs (parent/child, patron/client, mentor/apprentice,
+guardian/ward) wherever a label sits beside the other person. `Betrayer` is already written from
+the other side and passes through. The engine's meaning of the flags is unchanged.
+
+**A cause of death has to read after "of".** `Hardships.Detail` already set this rule, but battle
+deaths still carried "at Third Siege of…" and duel deaths "over an accusation…". They read "died,
+of at…" and "was slain, of over being passed over for a post". They now read "wounds taken at
+the Third Siege of…" and "wounds taken in a duel over…". `ChronicleProseTests` checks the rule
+across the panel, with executions exempt because their detail says why. Because those causes now
+say how, a relative's page says "died" for battle and duel deaths. "Was slain" is kept for
+assassination, poisoning and execution, where the cause names the hand.
+
+**"Bred to" is said only of the young.** It was the third member of the numbered
+`OccupationTaken` family, chosen by hashing the event id, so an eparch of 39 "was bred to office".
+It is now the `young` voice, alongside "was put to", and goes only to careers entered by
+`MajorityAge + 4`. Adults keep "took to" and "turned to". Because the numbered family shrank
+from three wordings to two, some adult lines change wording. On seed 42, two annals that quote
+the chronicle changed wording, and nothing else in the export moved.
+
+**The standing sentence lower-cased its pronoun** after an interpretation line, which always ends
+with its own full stop: "…long and faithfully. he was still carrying…".
+
+The simulation did not change. Seed 42's export was compared against the previous engine with
+the reworded strings and the new `voice` key normalized away: figures, events, wars, series and
+every other section matched, and only the two annals' quoted lines differed. The seed-42 pin
+moves from `40dbf416…` to
+`3bbed2bfde746163812b3723a9c1b59419fa0f5bbc6867524d94a3b5602057d2`. The full engine
+suite passed 807 of 807, and the viewer's 150 tests passed with one skipped.

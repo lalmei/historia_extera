@@ -221,8 +221,13 @@ public static class Narration
             "{subject} took to {data:occupation}[ at {location}].");
         SetAlt(EventKind.OccupationTaken, 1,
             "{subject} turned to {data:occupation}[ at {location}].");
-        SetAlt(EventKind.OccupationTaken, 2,
+        // "Bred to" and "put to" say a trade was chosen for a child, so they are their own voice,
+        // given only to a career entered young (see Occupations.EnterCareer). In the numbered
+        // family above, a hash handed them to a governor of thirty-nine.
+        SetKeyed(EventKind.OccupationTaken, "young",
             "{subject} was bred to {data:occupation}[ at {location}].");
+        SetKeyed(EventKind.OccupationTaken, "young.1",
+            "{subject} was put to {data:occupation}[ at {location}].");
         // Beside the line above it, not instead of it: OccupationTaken fires the same year and
         // says they took to a craft, so this one has to say which without saying "craft" again.
         // The label rather than Crafts.Phrase, because the phrases were written for a person's own
@@ -622,8 +627,10 @@ public static class Narration
             "Took to {data:occupation}[ at {location}].");
         SetAltSelf(EventKind.OccupationTaken, 1,
             "Turned to {data:occupation}[ at {location}].");
-        SetAltSelf(EventKind.OccupationTaken, 2,
+        SetKeyedSelf(EventKind.OccupationTaken, "young",
             "Was bred to {data:occupation}[ at {location}].");
+        SetKeyedSelf(EventKind.OccupationTaken, "young.1",
+            "Was put to {data:occupation}[ at {location}].");
         SetSelf(EventKind.CraftTaken,
             "Was set to the trade of {data:craft}[ in {location}].");
         SetAltSelf(EventKind.CraftTaken, 1,

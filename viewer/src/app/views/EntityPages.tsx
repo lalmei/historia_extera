@@ -74,7 +74,7 @@ import {
   ARTIFACT_LABELS,
   BETRAYAL_CAUSE_LABELS,
   BETRAYAL_TIE_LABELS,
-  BOND_LABELS,
+  bondRoleLabel,
   CAMPAIGN_ROLE_LABELS,
   CAREER_FAMILY_LABELS,
   JOURNEY_KIND_LABELS,
@@ -1166,7 +1166,7 @@ export function FigurePage({ world, figure, disaster }: { world: World; figure: 
                     <li key={bond.otherId}>
                       <EntityLink world={world} id={bond.otherId} />
                       <span className="ml-2 text-xs text-[var(--ink-faint)]">
-                        {bond.kinds.map((kind) => tr(BOND_LABELS[kind]) ?? kind).join(', ')} ·{' '}
+                        {bond.kinds.map((kind) => tr(bondRoleLabel(kind)) ?? kind).join(', ')} ·{' '}
                         {relationshipReading(bond, language)}
                       </span>
                     </li>
@@ -1505,7 +1505,7 @@ export function FigurePage({ world, figure, disaster }: { world: World; figure: 
                               key={kind}
                               tone={kind === 'Rival' || kind === 'Enemy' ? 'muted' : 'neutral'}
                             >
-                              {tr(BOND_LABELS[kind]) ?? kind}
+                              {tr(bondRoleLabel(kind)) ?? kind}
                             </Badge>
                           ))}
                         </span>

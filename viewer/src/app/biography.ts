@@ -1,6 +1,6 @@
 import { translateIn, type Language } from './i18n/translations.ts';
 import { loreLabel, frCount, standingSentenceFr } from './i18n/lore.ts';
-import { CAMPAIGN_ROLE_LABELS, CRAFT_LABELS, OCCUPATION_LABELS } from './types.ts';
+import { CAMPAIGN_ROLE_LABELS, CRAFT_LABELS, OCCUPATION_LABELS, otherRole } from './types.ts';
 import {
   interpretationSentenceParts,
   primaryInterpretationTheme,
@@ -893,18 +893,14 @@ export function standingSentence(
   if (interpretationParts.length > 0) {
     parts.push(...interpretationParts);
     parts.push({ type: 'text', text: ' ' });
-  } else if (standing.activeMemories > 0) {
-    text(`${pronoun.subject} `);
   }
 
   if (standing.activeMemories > 0) {
     const carried = `${standing.activeMemories === 1 ? 'one' : count(standing.activeMemories)} formative ${
       standing.activeMemories === 1 ? 'memory' : 'memories'
     }`;
-    const verb = interpretationParts.length > 0
-      ? `${pronoun.subject.toLowerCase()} ${plural ? 'were' : 'was'} still carrying`
-      : `${plural ? 'were' : 'was'} still carrying`;
-    text(`${verb} ${carried}. `);
+    // Always a new sentence: every interpretation line ends in a full stop of its own.
+    text(`${pronoun.subject} ${plural ? 'were' : 'was'} still carrying ${carried}. `);
   }
 
   if (!standing.alive && figure.deathYear !== undefined) {
@@ -994,7 +990,7 @@ export function buildConstellation(
     id: bond.otherId,
     tie: tieOf(bond),
     strength: Math.min(1, relationshipImportance(bond) / peak),
-    roles: bond.kinds,
+    roles: bond.kinds.map(otherRole),
     reading: relationshipReading(bond, ctx.language),
   }));
 }
