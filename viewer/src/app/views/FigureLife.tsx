@@ -16,7 +16,7 @@ import {
   type LifeVantage,
 } from '../biography';
 import { THEME_LABELS } from '../biographyInterpret';
-import { Badge, EntityLink, Panel } from '../components/common';
+import { Badge, bynameSuffix, EntityLink, Panel } from '../components/common';
 import {
   IconCrown,
   IconPeople,
@@ -206,6 +206,7 @@ export function FigureHero({
 }) {
   const { language } = useLanguage();
   const tone = toneFor(cultureId ?? figure.cultureId);
+  const byname = bynameSuffix(world, figure.id, language);
   const chips: { key: string; icon: ReactNode; fact: ReactNode; note: string; tone: string }[] = [
     {
       key: 'position',
@@ -268,6 +269,11 @@ export function FigureHero({
                 they still lived, the byname is a verdict nobody had reached yet. */}
             {figure.epithet && !standing.alive && (
               <span className="text-[var(--ink-faint)]"> {localizedEpithet(language, figure.epithet, figure.sex)}</span>
+            )}
+            {/* The epithet already does this job once it is shown; any other byname is a matter
+                of record from birth, so it is shown at every reading year. */}
+            {byname && world.bynameOf(figure.id)?.kind !== 'epithet' && (
+              <span className="text-[var(--ink-faint)]">{byname}</span>
             )}
           </h1>
           <div className="mt-2.5 flex flex-wrap items-center gap-2 text-sm">

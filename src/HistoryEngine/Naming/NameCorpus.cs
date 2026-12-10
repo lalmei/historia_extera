@@ -35,13 +35,16 @@ public sealed class NameCorpus
 
     private NameCorpus(
         string family,
-        IReadOnlyList<string> given,
+        IReadOnlyList<string> givenMale,
+        IReadOnlyList<string> givenFemale,
         IReadOnlyList<string> places,
         IReadOnlyList<string> placeSuffixes,
         IReadOnlyList<string> peopleSuffixes)
     {
         Family = family;
-        Given = given;
+        GivenMale = givenMale;
+        GivenFemale = givenFemale;
+        Given = givenMale.Concat(givenFemale).ToList();
         Places = places;
         PlaceSuffixes = placeSuffixes;
         PeopleSuffixes = peopleSuffixes;
@@ -49,7 +52,28 @@ public sealed class NameCorpus
 
     public string Family { get; }
 
+    /// <summary>Every given name, men's and women's together.</summary>
+    /// <remarks>
+    /// What a house, a faith's dedicatee and the lexicon's samples are drawn from: a family name
+    /// comes down from mothers as well as fathers, and a sample of how a tongue sounds should not
+    /// be one sex's half of it.
+    /// </remarks>
     public IReadOnlyList<string> Given { get; }
+
+    /// <summary>Men's given names: the file's <c>[given]</c> section.</summary>
+    public IReadOnlyList<string> GivenMale { get; }
+
+    /// <summary>Women's given names: the file's <c>[given.female]</c> section.</summary>
+    /// <remarks>
+    /// A section of its own rather than a feminine ending applied to the men's list. Some of these
+    /// traditions do form women's names that way (Aemilius, Aemilia), and some do not at all (Sigurd,
+    /// Gudrun), and a rule that suits the first turns the second into a list of men with an -a.
+    /// </remarks>
+    public IReadOnlyList<string> GivenFemale { get; }
+
+    /// <summary>The given names a person of this sex is named from.</summary>
+    public IReadOnlyList<string> GivenFor(Entities.Sex sex) =>
+        sex == Entities.Sex.Female ? GivenFemale : GivenMale;
 
     public IReadOnlyList<string> Places { get; }
 
@@ -109,6 +133,7 @@ public sealed class NameCorpus
     public static NameCorpus Parse(string family, string text)
     {
         var given = new List<string>();
+        var givenFemale = new List<string>();
         var places = new List<string>();
         var placeSuffixes = new List<string>();
         var peopleSuffixes = new List<string>();
@@ -126,6 +151,7 @@ public sealed class NameCorpus
                 section = line switch
                 {
                     "[given]" => given,
+                    "[given.female]" => givenFemale,
                     "[place]" => places,
                     "[placesuffix]" => placeSuffixes,
                     "[peoplesuffix]" => peopleSuffixes,
@@ -139,12 +165,12 @@ public sealed class NameCorpus
             section?.Add(line[0] == '-' ? line.Substring(1) : line);
         }
 
-        if (given.Count == 0 || places.Count == 0)
+        if (given.Count == 0 || givenFemale.Count == 0 || places.Count == 0)
         {
             throw new InvalidOperationException(
-                $"Corpus '{family}' must supply both [given] and [place] names.");
+                $"Corpus '{family}' must supply [given], [given.female] and [place] names.");
         }
 
-        return new NameCorpus(family, given, places, placeSuffixes, peopleSuffixes);
+        return new NameCorpus(family, given, givenFemale, places, placeSuffixes, peopleSuffixes);
     }
 }

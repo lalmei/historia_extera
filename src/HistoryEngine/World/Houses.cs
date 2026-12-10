@@ -49,7 +49,7 @@ public static class Houses
             id,
             civilization.Id,
             culture.Id,
-            world.Names.ForFigure(id, culture),
+            world.Names.ForFigure(id, culture, sex),
             sex,
             birthYear)
         {

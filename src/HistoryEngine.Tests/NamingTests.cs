@@ -17,7 +17,8 @@ public sealed class CorpusTests
             Assert.Equal(family, corpus.Family);
 
             // Order-3 Markov needs a reasonable amount of text or it degenerates into recall.
-            Assert.True(corpus.Given.Count >= 40, $"{family} has only {corpus.Given.Count} given names");
+            Assert.True(corpus.GivenMale.Count >= 40, $"{family} has only {corpus.GivenMale.Count} men's names");
+            Assert.True(corpus.GivenFemale.Count >= 40, $"{family} has only {corpus.GivenFemale.Count} women's names");
             Assert.True(corpus.Places.Count >= 30, $"{family} has only {corpus.Places.Count} places");
             Assert.NotEmpty(corpus.PlaceSuffixes);
             Assert.NotEmpty(corpus.PeopleSuffixes);
@@ -61,6 +62,100 @@ public sealed class CorpusTests
     public void MissingSectionsAreRejected() =>
         Assert.Throws<InvalidOperationException>(
             () => NameCorpus.Parse("bogus", "[given]\nFoo\n"));
+
+    [Fact]
+    public void AWomensSectionIsRequired() =>
+        Assert.Throws<InvalidOperationException>(
+            () => NameCorpus.Parse("bogus", "[given]\nFoo\n[place]\nBar\n"));
+
+    /// <summary>A name written into both of a family's lists would be taught to both models.</summary>
+    [Fact]
+    public void NoGivenNameIsListedForBothSexes()
+    {
+        foreach (NameCorpus corpus in NameCorpus.LoadAll())
+        {
+            IEnumerable<string> both = corpus.GivenMale.Intersect(corpus.GivenFemale, StringComparer.OrdinalIgnoreCase);
+            Assert.Empty(both);
+        }
+    }
+}
+
+public sealed class NameStockTests
+{
+    /// <summary>
+    /// Every language keeps a full stock of names for each sex, and no name sits in both.
+    /// </summary>
+    /// <remarks>
+    /// Over a spread of seeds, so single-family blends are reached too: they have the least text
+    /// to walk, and are the ones that would settle short if the stock were set beyond what an
+    /// order-3 model can say.
+    /// </remarks>
+    [Fact]
+    public void EveryLanguageKeepsAFullStockForEachSex()
+    {
+        int shortest = int.MaxValue;
+        for (ulong seed = 1; seed <= 40; seed++)
+        {
+            NamingLanguage language = NamingLanguage.Derive(seed * 7919);
+            IReadOnlyList<string> men = language.Stock(Sex.Male);
+            IReadOnlyList<string> women = language.Stock(Sex.Female);
+
+            shortest = Math.Min(shortest, Math.Min(men.Count, women.Count));
+            Assert.Equal(men.Count, men.Distinct(StringComparer.Ordinal).Count());
+            Assert.Equal(women.Count, women.Distinct(StringComparer.Ordinal).Count());
+            Assert.Empty(men.Intersect(women, StringComparer.Ordinal));
+        }
+
+        Assert.True(shortest >= NamingLanguage.StockSize * 3 / 4, $"a stock settled at {shortest} names");
+    }
+
+    /// <summary>
+    /// A man is named from the men's stock and a woman from the women's, which is the point of
+    /// keeping two.
+    /// </summary>
+    [Fact]
+    public void AFigureIsNamedFromTheStockOfTheirSex()
+    {
+        var generator = new MarkovNameGenerator(4242);
+        Culture culture = MarkovNameGeneratorTests.MakeCulture(generator);
+        NamingLanguage language = generator.LanguageOf(culture);
+        var men = new HashSet<string>(language.Stock(Sex.Male));
+        var women = new HashSet<string>(language.Stock(Sex.Female));
+
+        for (int i = 0; i < 200; i++)
+        {
+            Sex sex = i % 2 == 0 ? Sex.Male : Sex.Female;
+            string name = generator.ForFigure(EntityId.Figure(i), culture, sex);
+            Assert.Contains(name, sex == Sex.Male ? men : women);
+        }
+    }
+
+    /// <summary>
+    /// The picks spread across the stock: no name is borne by many more people than an even
+    /// draw would give it.
+    /// </summary>
+    /// <remarks>
+    /// The regression this guards against is naming going back to walking the model per person,
+    /// where the likeliest path is taken by one person in twenty.
+    /// </remarks>
+    [Fact]
+    public void NoNameIsBorneByAShareOfEveryone()
+    {
+        var generator = new MarkovNameGenerator(99);
+        Culture culture = MarkovNameGeneratorTests.MakeCulture(generator);
+
+        var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+        const int people = 1000;
+        for (int i = 0; i < people; i++)
+        {
+            string name = generator.ForFigure(EntityId.Figure(i), culture, Sex.Male);
+            counts[name] = counts.GetValueOrDefault(name) + 1;
+        }
+
+        // An even draw from 200 gives five apiece, and rarely more than twelve.
+        Assert.True(counts.Values.Max() <= 14, $"one name went to {counts.Values.Max()} of {people}");
+        Assert.True(counts.Count >= 150, $"only {counts.Count} names among {people} people");
+    }
 }
 
 public sealed class MarkovNameModelTests
@@ -380,8 +475,8 @@ public sealed class MarkovNameGeneratorTests
         var generator = new MarkovNameGenerator(77);
         Culture culture = MakeCulture(generator);
 
-        string first = generator.ForFigure(EntityId.Figure(12), culture);
-        string again = generator.ForFigure(EntityId.Figure(12), culture);
+        string first = generator.ForFigure(EntityId.Figure(12), culture, Sex.Female);
+        string again = generator.ForFigure(EntityId.Figure(12), culture, Sex.Female);
 
         Assert.Equal(first, again);
     }
@@ -427,7 +522,7 @@ public sealed class MarkovNameGeneratorTests
         Assert.NotEqual(body, parent);
     }
 
-    private static Culture MakeCulture(MarkovNameGenerator generator)
+    internal static Culture MakeCulture(MarkovNameGenerator generator)
     {
         EntityId id = EntityId.Culture(0);
         return new Culture(

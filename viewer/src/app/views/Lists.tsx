@@ -6,6 +6,8 @@ import { disasterLives, featuredDisaster, type DisasterLives } from '../disaster
 import { EventList, humanise, NarratedEvent } from '../components/EventList';
 import {
   Badge,
+  bynameSuffix,
+  bynameText,
   type Column,
   DataTable,
   EntityLink,
@@ -960,7 +962,15 @@ export function FigureList({ world }: { world: World }) {
     {
       key: 'name',
       header: tr('figure'),
-      cell: (figure) => <EntityLink world={world} id={figure.id} />,
+      cell: (figure) => {
+        const byname = bynameSuffix(world, figure.id, language);
+        return (
+          <>
+            <EntityLink world={world} id={figure.id} />
+            {byname && <span className="text-[var(--ink-faint)]">{byname}</span>}
+          </>
+        );
+      },
       sort: (figure) => figure.name,
     },
     {
@@ -1144,7 +1154,7 @@ export function FigureList({ world }: { world: World }) {
           columns={columns}
           facets={facets}
           searchText={(figure) =>
-            `${figure.name} ${figure.titles[0]?.title ?? ''} ` +
+            `${figure.name} ${bynameText(world, figure.id, language) ?? ''} ${figure.titles[0]?.title ?? ''} ` +
             `${(figure.occupation && OCCUPATION_LABELS[figure.occupation]) ?? figure.occupation ?? ''} ` +
             `${figure.dynastyId ? world.nameOf(figure.dynastyId) : ''} ` +
             `${world.nameOf(figure.civilizationId)} ` +

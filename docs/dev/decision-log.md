@@ -7463,3 +7463,53 @@ every other section matched, and only the two annals' quoted lines differed. The
 moves from `40dbf416…` to
 `3bbed2bfde746163812b3723a9c1b59419fa0f5bbc6867524d94a3b5602057d2`. The full engine
 suite passed 807 of 807, and the viewer's 150 tests passed with one skipped.
+
+## Names by sex, from a stock, with bynames for namesakes (9 December 2026)
+
+**Women and men are named from different lists.** Each corpus had a single `[given]` section
+with women's names appended to men's, so a woman could be called Krasomir and a man Atilia. Each
+file now has a `[given.female]` section, filled out to at least forty names per family, and
+`NamingLanguage` trains a men's and a women's model alongside the mixed one. Houses, shrine
+dedicatees and the lexicon's samples still use the mixed model: a family name comes down from
+both parents, and a sample of a tongue should not be half of it. A few names were in the wrong
+half (Ainnle and Codal are Ulster men; Ainikki, Mielikki and Tellervo are Finnic women). They
+were moved.
+
+**People are named from a stock, picked evenly.** The order-3 walk on one family's sixty names
+can only produce forty to a hundred and eighty new names. It also takes the likeliest path
+again and again, so a Slavic culture had 92 names for 245 people and twelve Jaroslavs.
+Each language now settles a stock of 200 distinct names per sex from a stream forked off its seed,
+and a figure picks evenly from it by id. A name is still a pure function of id, sex and language.
+The women's stock excludes anything in the men's.
+
+To fill 200, the stock is walked loosely. At each letter there is a 15% chance the next letter
+is chosen from the last two letters instead of the last three, after the first two letters. A
+loose walk must also end on a three-letter ending some training name of that sex ends on,
+because a pair can end anywhere and gave women's names like "Mstisla". Plain order 3 everywhere
+else is untouched: looseness zero draws nothing extra. At 0.3 the names start breaking off
+mid-word.
+
+**A strict walk no longer returns a real name when it can only recall.** After 24 walks that each
+reproduced a training name, `Generate` used to hand back the last one regardless, so a Latin house
+could be named Caelius. It now tries a loosened walk before the length-forcing fallback. This
+surfaced because the longer Latin list (Aemilius beside Aemilia) recalls more often.
+
+On the 400-year review world: 1,391 distinct names instead of 911, the commonest borne by 6
+instead of 34. Figures sharing a name with a contemporary of their culture fell from 908 to 466.
+
+**The viewer tells namesakes apart.** A namesake is a figure who shares a name with someone of
+their own culture alive at the same time. Such figures get a byname in the figure list, the
+page header and the link tooltip. The byname is the first of these that no namesake shares:
+epithet ("the Bold"), parent ("daughter of Pratislav"), birthplace ("of Gradets"), trade ("the
+smith"), and failing those the birth year. Names a reader would see are compared, not ids, so
+two fathers both called Miroslav tell nobody apart. Trade was added after measuring: most
+people are born in the capital and few grown arrivals have a recorded parent. Without trade,
+78 of the 466 fell through to a birth year; with it, 11 do. French nouns take the figure's sex
+("la soldate").
+
+The simulation did not change. Seed 42's golden export was compared against the previous engine
+with each figure's name mapped to its new one. Both have 1,566 figures and 13,531 events, and
+nothing else differed except text built from names: house names, regnal numerals (different
+names make different runs of namesakes), war names that quote a ruler, shrine dedicatees and
+annals that quote people. The seed-42 pin moves from `3bbed2bf…` to
+`39fe2d0bfa9e8068ac8b8461523c5a3bd57e8143c60dfe9e488ffa0bec4b276c`.

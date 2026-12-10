@@ -93,11 +93,11 @@ public sealed class MarkovNameGenerator : INameGenerator
             return language.Place(StreamFor(language.Seed, "settlement", id));
         });
 
-    public string ForFigure(EntityId id, Culture culture) =>
+    public string ForFigure(EntityId id, Culture culture, Sex sex) =>
         Memoise(id, () =>
         {
             NamingLanguage language = LanguageOf(culture);
-            return language.Person(StreamFor(language.Seed, "figure", id));
+            return language.Person(StreamFor(language.Seed, "figure", id), sex);
         });
 
     public string ForRegion(EntityId id, Biome biome) =>

@@ -26,6 +26,7 @@ import {
   type WorldExport,
 } from './types.ts';
 import { JsonSectionError } from './jsonSections.ts';
+import { buildBynames, type Byname } from './namesakes.ts';
 import { readWorldJson } from './worldBody.ts';
 
 /**
@@ -52,6 +53,11 @@ export interface World {
   /** Every yearly measure recorded for one entity, in the order the engine sampled them. */
   seriesFor: (id: EntityId) => Series[];
   nameOf: (id: EntityId) => string;
+  /**
+   * What tells a figure apart from a contemporary of the same name and culture, or nothing for
+   * someone who has no such namesake. Built on first use. See `buildBynames`.
+   */
+  bynameOf: (id: EntityId) => Byname | undefined;
   raster: DecodedRaster;
   /** The world as it stood in any year, replayed from the chronicle. */
   timeline: Timeline;
@@ -277,6 +283,12 @@ export function buildWorld(input: WorldExport): World {
     colours.set(civ.id, `hsl(${(index * 137.508) % 360} 62% 52%)`);
   });
 
+  let bynames: Map<EntityId, Byname> | undefined;
+  const bynameOf = (id: EntityId): Byname | undefined => {
+    bynames ??= buildBynames(data.figures, nameOf, data.meta.endYear);
+    return bynames.get(id);
+  };
+
   return {
     export: data,
     byId,
@@ -284,6 +296,7 @@ export function buildWorld(input: WorldExport): World {
     eventsFor,
     seriesFor: (id) => seriesByEntity.get(id) ?? [],
     nameOf,
+    bynameOf,
     raster: decodeRaster(data),
     timeline: buildTimeline(data),
     colourOf: (id) => colours.get(id) ?? 'var(--ink-faint)',

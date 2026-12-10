@@ -40,7 +40,8 @@ public interface INameGenerator
 
     string ForSettlement(EntityId id, Culture culture);
 
-    string ForFigure(EntityId id, Culture culture);
+    /// <summary>A person's given name, from the names their culture gives to their sex.</summary>
+    string ForFigure(EntityId id, Culture culture, Sex sex);
 
     /// <summary>
     /// A ruling house's name.
@@ -118,7 +119,7 @@ public sealed class PlaceholderNameGenerator : INameGenerator
 
     public string ForSettlement(EntityId id, Culture culture) => Label("Settlement", id);
 
-    public string ForFigure(EntityId id, Culture culture) => Label("Figure", id);
+    public string ForFigure(EntityId id, Culture culture, Sex sex) => Label("Figure", id);
 
     public string ForDynasty(EntityId id, Culture culture) => Label("House", id);
 

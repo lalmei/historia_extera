@@ -1,4 +1,5 @@
 using HistoryEngine.Core;
+using HistoryEngine.Entities;
 
 namespace HistoryEngine.Naming;
 
@@ -67,7 +68,42 @@ public sealed class NamingLanguage
     /// </remarks>
     private const int MaxEthnonymRootLength = 7;
 
+    /// <summary>
+    /// How many distinct given names a culture keeps for each sex.
+    /// </summary>
+    /// <remarks>
+    /// <para>A real people names its children from a stock it already has rather than coining a
+    /// word for each one, and that stock is what this models. Drawing every figure straight off
+    /// the Markov walk instead gave a single-corpus culture 92 names for 245 people, with the
+    /// likeliest path through the model (a Jaroslav) borne by twelve of them: a walk's outputs
+    /// are as uneven as its transition counts, so the same few names come up again and again
+    /// while the long tail is barely touched.</para>
+    ///
+    /// <para>Picking evenly from a fixed stock flattens that without inventing anything new. Two
+    /// hundred is enough that a namesake in the same generation is an event rather than the norm
+    /// and few enough that a name recurs across centuries, as names do. A family whose model cannot
+    /// reach this many distinct names keeps however many it found.</para>
+    /// </remarks>
+    public const int StockSize = 200;
+
+    /// <summary>Names tried per stock place before a stock is settled short.</summary>
+    private const int StockAttemptsPerName = 12;
+
+    /// <summary>
+    /// How loosely a stock's names are walked: the share of letters chosen from the last two
+    /// rather than the last three. See <see cref="MarkovNameModel.Generate(IRng, double)"/>.
+    /// </summary>
+    /// <remarks>
+    /// Set by reading samples, not by a metric. At 0.15 a single family's sixty names yield two to
+    /// eight hundred new ones that still sound like it; at 0.3 they start to break off mid-word.
+    /// </remarks>
+    private const double StockLooseness = 0.15;
+
     private readonly MarkovNameModel _people;
+    private readonly MarkovNameModel _men;
+    private readonly MarkovNameModel _women;
+    private IReadOnlyList<string>? _menStock;
+    private IReadOnlyList<string>? _womenStock;
     private readonly MarkovNameModel _places;
     private readonly IReadOnlyList<string> _placeSuffixes;
     private readonly IReadOnlyList<string> _peopleSuffixes;
@@ -78,6 +114,8 @@ public sealed class NamingLanguage
         IReadOnlyList<CorpusWeight> sources,
         IReadOnlyList<MutationRule> mutations,
         MarkovNameModel people,
+        MarkovNameModel men,
+        MarkovNameModel women,
         MarkovNameModel places,
         IReadOnlyList<string> placeSuffixes,
         IReadOnlyList<string> peopleSuffixes,
@@ -87,6 +125,8 @@ public sealed class NamingLanguage
         Sources = sources;
         Mutations = mutations;
         _people = people;
+        _men = men;
+        _women = women;
         _places = places;
         _placeSuffixes = placeSuffixes;
         _peopleSuffixes = peopleSuffixes;
@@ -119,6 +159,8 @@ public sealed class NamingLanguage
         IReadOnlyList<MutationRule> mutations = ChooseMutations(mutationRng);
 
         var givenSources = new List<(IReadOnlyList<string>, int)>(sources.Count);
+        var menSources = new List<(IReadOnlyList<string>, int)>(sources.Count);
+        var womenSources = new List<(IReadOnlyList<string>, int)>(sources.Count);
         var placeSources = new List<(IReadOnlyList<string>, int)>(sources.Count);
         var placeSuffixes = new List<string>();
         var peopleSuffixes = new List<string>();
@@ -127,6 +169,8 @@ public sealed class NamingLanguage
         {
             NameCorpus corpus = NameCorpus.Load(source.Family);
             givenSources.Add((corpus.Given, source.Weight));
+            menSources.Add((corpus.GivenMale, source.Weight));
+            womenSources.Add((corpus.GivenFemale, source.Weight));
             placeSources.Add((corpus.Places, source.Weight));
 
             // Suffixes are pooled rather than blended, and mutated like everything else, so a
@@ -140,6 +184,8 @@ public sealed class NamingLanguage
             sources,
             mutations,
             MarkovNameModel.Train(givenSources),
+            MarkovNameModel.Train(menSources),
+            MarkovNameModel.Train(womenSources),
             MarkovNameModel.Train(placeSources),
             placeSuffixes,
             peopleSuffixes,
@@ -215,8 +261,62 @@ public sealed class NamingLanguage
         return chosen;
     }
 
-    /// <summary>A personal name.</summary>
+    /// <summary>
+    /// A personal name of either sex: for the dedicatee of a shrine and the lexicon's samples,
+    /// where no particular person is being named.
+    /// </summary>
     public string Person(IRng rng) => Finish(_people.Generate(rng));
+
+    /// <summary>
+    /// A given name for a person of <paramref name="sex"/>, picked evenly from this culture's stock.
+    /// </summary>
+    /// <remarks>
+    /// One draw from <paramref name="rng"/>, so the name is still a pure function of whatever the
+    /// stream was forked from. See <see cref="StockSize"/> for why a stock rather than a fresh walk.
+    /// </remarks>
+    public string Person(IRng rng, Sex sex)
+    {
+        IReadOnlyList<string> stock = Stock(sex);
+        return stock[rng.NextInt(stock.Count)];
+    }
+
+    /// <summary>
+    /// The given names this culture uses for <paramref name="sex"/>, most typical first.
+    /// </summary>
+    /// <remarks>
+    /// <para>Built on first use from a stream of its own, forked from the language seed, so a stock
+    /// is fixed the moment the language is and cannot depend on who asked for it first. Order is
+    /// discovery order, which puts the walk's likeliest names at the front.</para>
+    ///
+    /// <para>The women's stock leaves out anything already in the men's. Two models trained on
+    /// related lists, under the same sound shifts, will now and then land on the same word, and a
+    /// name a culture gives to both sexes reads as a mistake when the chronicle never says why.</para>
+    /// </remarks>
+    public IReadOnlyList<string> Stock(Sex sex)
+    {
+        if (sex == Sex.Male) return _menStock ??= BuildStock(_men, "lang.stock.men", null);
+
+        IReadOnlyList<string> men = Stock(Sex.Male);
+        return _womenStock ??= BuildStock(_women, "lang.stock.women", men);
+    }
+
+    private IReadOnlyList<string> BuildStock(MarkovNameModel model, string purpose, IReadOnlyList<string>? exclude)
+    {
+        IRng rng = new Pcg32(Hash.Combine(Seed, Hash.OfString(purpose)));
+        var taken = new HashSet<string>(StringComparer.Ordinal);
+        if (exclude is not null) taken.UnionWith(exclude);
+
+        var stock = new List<string>(StockSize);
+        for (int attempt = 0; attempt < StockSize * StockAttemptsPerName && stock.Count < StockSize; attempt++)
+        {
+            if (!model.TryGenerate(rng, StockLooseness, out string raw)) continue;
+
+            string name = Finish(raw);
+            if (taken.Add(name)) stock.Add(name);
+        }
+
+        return stock;
+    }
 
     /// <summary>
     /// A settlement or geographic name, sometimes compounded with a suffix.

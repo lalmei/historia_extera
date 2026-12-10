@@ -3,8 +3,10 @@ import type React from 'react';
 import { useMemo, useState } from 'react';
 import { href } from '../router';
 import type { World } from '../store';
-import { KIND_LABELS, kindOf, type EntityId } from '../types';
-import { translateIn } from '../i18n/translations.ts';
+import { KIND_LABELS, kindOf, type EntityId, type Figure } from '../types';
+import { translateIn, type Language } from '../i18n/translations.ts';
+import { localizedEpithet } from '../i18n/lore.ts';
+import { TRADE_NOUNS } from '../namesakes.ts';
 
 /**
  * A cross-link to any entity.
@@ -13,6 +15,46 @@ import { translateIn } from '../i18n/translations.ts';
  * every entity reference anywhere — in a table, in narrated prose, in a list of a
  * civilization's rulers — routes through it and is clickable.
  */
+/**
+ * What sets a figure apart from a contemporary namesake, as a reader would say it: "son of
+ * Miroslav", "of Gradets", "the Bold". Undefined for anyone with no namesake to be told from.
+ */
+export function bynameText(world: World, id: EntityId, language: Language | undefined): string | undefined {
+  const byname = world.bynameOf(id);
+  if (!byname) return undefined;
+
+  const figure = world.byId.get(id) as Figure | undefined;
+  switch (byname.kind) {
+    case 'epithet':
+      return localizedEpithet(language, byname.epithet, figure?.sex);
+    case 'child':
+      return translateIn(language, 'inline', figure?.sex === 'Female' ? 'daughter of {v0}' : 'son of {v0}', {
+        v0: world.nameOf(byname.parentId),
+      });
+    case 'birthplace':
+      return translateIn(language, 'inline', 'of {v0}', { v0: world.nameOf(byname.settlementId) });
+    case 'trade': {
+      // Keyed apart by sex only for the languages that inflect the noun; English reads both alike.
+      const key = `the ${TRADE_NOUNS[byname.trade]}`;
+      return translateIn(language, 'inline', figure?.sex === 'Female' ? `${key} [f]` : key);
+    }
+    case 'born':
+      return translateIn(language, 'inline', 'b. {v0}', { v0: byname.year });
+  }
+}
+
+/**
+ * The byname as it follows a name: "Jaroslav the Bold" and "Jaroslav the smith" run on, as
+ * names of that shape always have; "Jaroslav, son of Miroslav" takes a comma. Empty for anyone
+ * with no namesake.
+ */
+export function bynameSuffix(world: World, id: EntityId, language: Language | undefined): string {
+  const text = bynameText(world, id, language);
+  if (!text) return '';
+  const kind = world.bynameOf(id)?.kind;
+  return kind === 'epithet' || kind === 'trade' ? ` ${text}` : `, ${text}`;
+}
+
 export function EntityLink({
   world,
   id,
@@ -28,6 +70,7 @@ export function EntityLink({
 
   const known = world.byId.has(id);
   const label = world.nameOf(id);
+  const byname = bynameSuffix(world, id, language);
 
   if (!known) {
     return (
@@ -40,7 +83,7 @@ export function EntityLink({
   return (
     <a
       href={href(`/${id}`)}
-      title={`${tr(KIND_LABELS[kindOf(id)] ?? 'Entity')} ${id}`}
+      title={`${tr(KIND_LABELS[kindOf(id)] ?? 'Entity')} ${id}${byname ? ` · ${label}${byname}` : ''}`}
       className={`underline decoration-[var(--rule)] decoration-1 underline-offset-2 transition-colors hover:text-[var(--accent)] hover:decoration-[var(--accent)] ${className}`}
     >
       {label}

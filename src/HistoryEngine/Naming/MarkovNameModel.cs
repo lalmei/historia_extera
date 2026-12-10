@@ -40,17 +40,20 @@ public sealed class MarkovNameModel
 
     private readonly Dictionary<string, Transition> _transitions;
     private readonly HashSet<string> _trainingNames;
+    private readonly HashSet<string> _endings;
     private readonly int _minLength;
     private readonly int _maxLength;
 
     private MarkovNameModel(
         Dictionary<string, Transition> transitions,
         HashSet<string> trainingNames,
+        HashSet<string> endings,
         int minLength,
         int maxLength)
     {
         _transitions = transitions;
         _trainingNames = trainingNames;
+        _endings = endings;
         _minLength = minLength;
         _maxLength = maxLength;
     }
@@ -73,6 +76,7 @@ public sealed class MarkovNameModel
     {
         var counts = new Dictionary<string, Dictionary<char, int>>(StringComparer.Ordinal);
         var trainingNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var endings = new HashSet<string>(StringComparer.Ordinal);
 
         int shortest = int.MaxValue;
         int longest = 0;
@@ -87,6 +91,7 @@ public sealed class MarkovNameModel
                 if (name.Length == 0) continue;
 
                 trainingNames.Add(name);
+                endings.Add(Ending(name));
                 if (name.Length < shortest) shortest = name.Length;
                 if (name.Length > longest) longest = name.Length;
 
@@ -97,18 +102,12 @@ public sealed class MarkovNameModel
 
                 for (int i = Order; i < padded.Length; i++)
                 {
-                    string context = padded.Substring(i - Order, Order);
                     char next = padded[i];
 
-                    if (!counts.TryGetValue(context, out Dictionary<char, int>? distribution))
-                    {
-                        distribution = new Dictionary<char, int>();
-                        counts[context] = distribution;
-                    }
-
-                    distribution[next] = distribution.TryGetValue(next, out int existing)
-                        ? existing + weight
-                        : weight;
+                    // The full context, and its last two characters as the shorter context a
+                    // loosened walk may fall back to. Keys of different lengths never collide.
+                    Count(counts, padded.Substring(i - Order, Order), next, weight);
+                    Count(counts, padded.Substring(i - Order + 1, Order - 1), next, weight);
                 }
             }
         }
@@ -127,6 +126,7 @@ public sealed class MarkovNameModel
         return new MarkovNameModel(
             transitions,
             trainingNames,
+            endings,
             minLength: Math.Max(4, shortest),
             maxLength: Math.Min(16, Math.Max(6, longest)));
     }
@@ -139,30 +139,93 @@ public sealed class MarkovNameModel
     /// Retries are bounded and the fallback is a truncated candidate rather than an exception,
     /// because a slightly odd name is a far better failure than a worldgen that throws.
     /// </remarks>
-    public string Generate(IRng rng)
+    private static void Count(Dictionary<string, Dictionary<char, int>> counts, string context, char next, int weight)
     {
-        for (int attempt = 0; attempt < 24; attempt++)
+        if (!counts.TryGetValue(context, out Dictionary<char, int>? distribution))
         {
-            string candidate = Walk(rng);
-
-            if (candidate.Length < _minLength || candidate.Length > _maxLength) continue;
-            if (_trainingNames.Contains(candidate)) continue;
-
-            return candidate;
+            distribution = new Dictionary<char, int>();
+            counts[context] = distribution;
         }
 
+        distribution[next] = distribution.TryGetValue(next, out int existing) ? existing + weight : weight;
+    }
+
+    public string Generate(IRng rng) => Generate(rng, looseness: 0.0);
+
+    /// <summary>
+    /// A new name, where each letter has a <paramref name="looseness"/> chance of being chosen from
+    /// the last two letters instead of the last three.
+    /// </summary>
+    /// <remarks>
+    /// <para>Order three on a single family of sixty names can only say forty to a hundred and
+    /// eighty new ones: it crosses from one training name into another only where they share a
+    /// three-letter run, and short lists share few. That is enough for places, which a culture
+    /// founds by the dozen, and too few for people, whom it names by the thousand.</para>
+    ///
+    /// <para>Dropping to order two everywhere is the mush the class remarks describe. Dropping to it
+    /// now and then lets a name cross at any shared pair while every other letter still follows a
+    /// trigram the family actually uses, which is the difference between <c>Dobromysl</c> and
+    /// <c>Dbrmyl</c>. Zero is the plain order-3 walk, drawing nothing extra from
+    /// <paramref name="rng"/>, so every model that does not ask for looseness names exactly as
+    /// before.</para>
+    /// </remarks>
+    public string Generate(IRng rng, double looseness)
+    {
+        if (TryGenerate(rng, looseness, out string name)) return name;
+
+        // A strict walk that only ever recalls is a list too short to cross: loosen it rather than
+        // hand back the real name the class remarks forbid. A walk asked for looseness already had
+        // it, and goes straight to the fallback.
+        if (looseness == 0.0 && TryGenerate(rng, RecallLooseness, out name)) return name;
+
         // Last resort: take whatever the walk produces and force it into range.
-        string fallback = Walk(rng);
+        string fallback = Walk(rng, looseness);
         if (fallback.Length < _minLength) fallback += "an";
         if (fallback.Length > _maxLength) fallback = fallback.Substring(0, _maxLength);
 
         return fallback.Length == 0 ? "Anon" : fallback;
     }
 
-    /// <summary>Whether a string appears verbatim in the training data.</summary>
+    /// <summary>
+    /// A new name, or false after <see cref="Attempts"/> walks that each failed a check: no
+    /// fallback, for a caller that would rather go without than take a forced one.
+    /// </summary>
+    /// <remarks>
+    /// A loosened walk must also end the way some training name ends. The order-3 walk can only
+    /// stop where a training name stopped, so it gets this for free; a letter chosen from a
+    /// two-letter context can stop anywhere a pair ever ended, which is how a woman comes to be
+    /// called <c>Mstisla</c> by a language whose women's names all end <c>-slava</c>.
+    /// </remarks>
+    public bool TryGenerate(IRng rng, double looseness, out string name)
+    {
+        for (int attempt = 0; attempt < Attempts; attempt++)
+        {
+            string candidate = Walk(rng, looseness);
+
+            if (candidate.Length < _minLength || candidate.Length > _maxLength) continue;
+            if (_trainingNames.Contains(candidate)) continue;
+            if (looseness > 0.0 && !_endings.Contains(Ending(candidate))) continue;
+
+            name = candidate;
+            return true;
+        }
+
+        name = "";
+        return false;
+    }
+
+    /// <summary>Walks tried before a generation gives up.</summary>
+    private const int Attempts = 24;
+
+    /// <summary>The looseness a strict walk falls back to when it can only recall.</summary>
+    private const double RecallLooseness = 0.15;
+
+    private static string Ending(string name) =>
+        (name.Length <= Order ? name : name.Substring(name.Length - Order)).ToLowerInvariant();
+
     public bool IsTrainingName(string name) => _trainingNames.Contains(name);
 
-    private string Walk(IRng rng)
+    private string Walk(IRng rng, double looseness)
     {
         var context = new char[Order];
         for (int i = 0; i < Order; i++) context[i] = Boundary;
@@ -174,6 +237,13 @@ public sealed class MarkovNameModel
         for (int step = 0; step < 32; step++)
         {
             string key = new string(context);
+
+            // Only once the name has begun: the opening letters set its character, and a loose
+            // start is where the mush comes from.
+            if (looseness > 0.0 && result.Length >= 2 && rng.Chance(looseness))
+            {
+                key = key.Substring(1);
+            }
 
             if (!_transitions.TryGetValue(key, out Transition transition))
             {
