@@ -854,7 +854,8 @@
   },
   "eventList": {
     "hideRecord": "Masquer les détails",
-    "showRecord": "Données de l’événement"
+    "showRecord": "Données de l’événement",
+    "viewYearOnMap": "Voir l’année {year} sur la carte"
   },
   "historiography": {
     "account": {
@@ -939,6 +940,7 @@
     "key": "Légende",
     "realmInYear": "{name} en {year}",
     "theYear": "Année {year}",
+    "openYearTimeline": "Voir dans la frise",
     "nothingRecorded": "Aucun événement n’a été consigné cette année.",
     "moreEvents": "…et {count} autres.",
     "nothingOnLayers": "Aucun élément sur ces couches.",

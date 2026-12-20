@@ -23,25 +23,21 @@ import { useEffect, useState } from 'react';
 export interface Route {
   path: string;
   segments: string[];
+  params: URLSearchParams;
 }
 
 export function useRoute(): Route {
-  const [path, setPath] = useState(() => currentPath());
+  const [hash, setHash] = useState(hashRaw);
 
   useEffect(() => {
-    const onChange = () => setPath(currentPath());
+    const onChange = () => setHash(hashRaw());
     window.addEventListener('hashchange', onChange);
     return () => window.removeEventListener('hashchange', onChange);
   }, []);
 
-  return { path, segments: path.split('/').filter(Boolean) };
-}
-
-function currentPath(): string {
-  const raw = hashRaw();
-  const query = raw.indexOf('?');
-  const path = query === -1 ? raw : raw.slice(0, query);
-  return path.length === 0 ? '/' : path;
+  const query = hash.indexOf('?');
+  const path = (query === -1 ? hash : hash.slice(0, query)) || '/';
+  return { path, segments: path.split('/').filter(Boolean), params: hashParams(hash) };
 }
 
 /**
@@ -52,10 +48,18 @@ function currentPath(): string {
  * to *that* puts the query in the hash instead — a natural enough mistake that
  * reading it there costs less than the confusion of ignoring it.
  */
-export function hashParams(): URLSearchParams {
-  const raw = hashRaw();
+export function hashParams(raw = hashRaw()): URLSearchParams {
   const query = raw.indexOf('?');
   return new URLSearchParams(query === -1 ? '' : raw.slice(query + 1));
+}
+
+export function linkedYear(
+  raw: string | null,
+  { startYear, endYear }: { startYear: number; endYear: number },
+): number | undefined {
+  if (raw === null || !/^-?\d+$/.test(raw)) return undefined;
+  const year = Number(raw);
+  return Number.isSafeInteger(year) && year >= startYear && year <= endYear ? year : undefined;
 }
 
 function hashRaw(): string {
@@ -64,6 +68,13 @@ function hashRaw(): string {
 
 export function href(path: string): string {
   return `#${path.startsWith('/') ? path : `/${path}`}`;
+}
+
+export function yearHref(view: 'map' | 'timeline', year: number): string {
+  const params = new URLSearchParams({ year: String(year) });
+  const world = hashParams().get('world');
+  if (world) params.set('world', world);
+  return href(`/${view}?${params}`);
 }
 
 export function navigate(path: string): void {

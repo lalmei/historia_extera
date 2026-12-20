@@ -521,7 +521,8 @@
   },
   "eventList": {
     "hideRecord": "Hide the record",
-    "showRecord": "The record"
+    "showRecord": "The record",
+    "viewYearOnMap": "View year {year} on the map"
   },
   "historiography": {
     "account": {
@@ -606,6 +607,7 @@
     "key": "Key",
     "realmInYear": "{name} in {year}",
     "theYear": "The year {year}",
+    "openYearTimeline": "View in Timeline",
     "nothingRecorded": "Nothing was recorded in this year.",
     "moreEvents": "…and {count} more.",
     "nothingOnLayers": "Nothing on these layers.",

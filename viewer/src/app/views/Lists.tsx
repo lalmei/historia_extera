@@ -1365,20 +1365,24 @@ export function CultureList({ world }: { world: World }) {
 /**
  * The whole chronicle, filterable by era and civilization.
  *
- * Era filtering is on the year index rather than a scan, and the civilization
- * filter reuses the same per-entity index the entity pages use.
+ * A single year uses the year index directly. The civilization filter reuses
+ * the same per-entity index as the entity pages.
  */
-export function Timeline({ world }: { world: World }) {
+export function Timeline({ world, initialYear }: { world: World; initialYear?: number }) {
   const tr = useListsTranslations();
   const { meta, events } = world.export;
   const [civ, setCiv] = useState<string>('all');
-  const [from, setFrom] = useState(meta.startYear);
-  const [to, setTo] = useState(meta.endYear);
+  const [from, setFrom] = useState(initialYear ?? meta.startYear);
+  const [to, setTo] = useState(initialYear ?? meta.endYear);
 
   const filtered = useMemo(() => {
     const inRange = (year: number) => year >= from && year <= to;
 
-    if (civ === 'all') return events.filter((event) => inRange(event.year));
+    if (civ === 'all') {
+      return from === to
+        ? (world.indices.eventsByYear[String(from)] ?? []).map((index) => events[index])
+        : events.filter((event) => inRange(event.year));
+    }
 
     // Reuse the loaded world's index instead of scanning: the civilization's own events
     // plus those of everything it owns would otherwise be a full pass per filter.
@@ -1396,7 +1400,7 @@ export function Timeline({ world }: { world: World }) {
       .sort((a, b) => a - b)
       .map((index) => events[index])
       .filter((event) => inRange(event.year));
-  }, [civ, from, to, events, world.export]);
+  }, [civ, from, to, events, world]);
 
   return (
     <div>
@@ -1448,7 +1452,7 @@ export function Timeline({ world }: { world: World }) {
           </div>
         }
       >
-        <EventList world={world} events={filtered} pageSize={200} separateRegister />
+        <EventList world={world} events={filtered} pageSize={200} separateRegister linkYearsToMap />
       </Panel>
     </div>
   );

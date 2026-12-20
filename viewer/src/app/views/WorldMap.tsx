@@ -15,7 +15,7 @@ import {
   type HouseMark,
   type HouseOnMap,
 } from '../mapLayers';
-import { navigate } from '../router';
+import { navigate, yearHref } from '../router';
 import type { World } from '../store';
 import { buildGrid, buildRealms } from '../territory';
 import type { Standing } from '../timeline';
@@ -158,7 +158,7 @@ function zoomToward(
   };
 }
 
-export function WorldMap({ world }: { world: World }) {
+export function WorldMap({ world, initialYear }: { world: World; initialYear?: number }) {
   const { language } = useLanguage();
   const tr = (key: string, values?: Readonly<Record<string, string | number | undefined>>) =>
     translateIn(language, 'worldMap', key, values);
@@ -193,7 +193,7 @@ export function WorldMap({ world }: { world: World }) {
   const [showHouses, setShowHouses] = useState(true);
   const [showWalls, setShowWalls] = useState(true);
   const [showLandmarks, setShowLandmarks] = useState(true);
-  const [year, setYear] = useState(endYear);
+  const [year, setYear] = useState(initialYear ?? endYear);
   const [playing, setPlaying] = useState(false);
   const [focus, setFocus] = useState<EntityId | null>(null);
   const [hovered, setHovered] = useState<Hover | null>(null);
@@ -1319,7 +1319,20 @@ export function WorldMap({ world }: { world: World }) {
           )}
 
           <section>
-            <div className="he-label mb-2">{tr('theYear', { year })}</div>
+            <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+              <div className="he-label">{tr('theYear', { year })}</div>
+              <a
+                href={yearHref('timeline', year)}
+                onClick={(event) => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                  // Back should restore the year the reader was looking at before following the link.
+                  window.history.replaceState(window.history.state, '', yearHref('map', year));
+                }}
+                className="text-xs text-[var(--primary)] underline underline-offset-2 hover:text-[var(--accent)]"
+              >
+                {tr('openYearTimeline')}
+              </a>
+            </div>
             {yearEvents.length === 0 ? (
               <p className="text-xs text-[var(--ink-faint)]">{tr('nothingRecorded')}</p>
             ) : (

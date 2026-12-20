@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { disasterLives } from './disasterLives';
 import { CAN_GENERATE } from './generate';
-import { hashParams, href, useRoute } from './router';
+import { hashParams, href, linkedYear, useRoute, type Route } from './router';
 import { CosmologyPage } from './components/CosmologyPanel';
 import { SiteFooter, SiteNav, generateHref, readingHref } from './components/SiteChrome';
 import { WorldNav } from './components/WorldNav';
@@ -156,9 +156,9 @@ function AppContent() {
           }`}
         >
           {isMap ? (
-            renderRoute(world, route.path)
+            renderRoute(world, route)
           ) : (
-            <div className={innerWidth}>{renderRoute(world, route.path)}</div>
+            <div className={innerWidth}>{renderRoute(world, route)}</div>
           )}
         </main>
       </div>
@@ -204,16 +204,17 @@ function OlderSchemaBanner({ world }: { world: World }) {
   );
 }
 
-function renderRoute(world: World, path: string) {
+function renderRoute(world: World, { path, params }: Route) {
   const target = path.replace(/^\//, '');
+  const year = linkedYear(params.get('year'), world.export.meta);
 
   switch (target) {
     case '':
       return <Overview world={world} />;
     case 'map':
-      return <WorldMap world={world} />;
+      return <WorldMap key={year} world={world} initialYear={year} />;
     case 'timeline':
-      return <Timeline world={world} />;
+      return <Timeline key={year} world={world} initialYear={year} />;
     case 'cosmology':
       return <CosmologyPage world={world} />;
     case 'knowledge':
