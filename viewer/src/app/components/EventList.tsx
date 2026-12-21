@@ -3,7 +3,6 @@ import { getNarrationCoverage, getNarrationTemplates } from '../i18n/narration.t
 import { translateIn } from '../i18n/translations.ts';
 import { Fragment, useMemo, useState } from 'react';
 import { narrate, separateStitchedEvents, stitchYears, unnarrated } from '../narrate';
-import { yearHref } from '../router';
 import { figureOf, type World } from '../store';
 import type { EntityId, HistoryEvent } from '../types';
 import { EntityLink } from './common';
@@ -97,7 +96,7 @@ export function EventList({
   pageSize = 150,
   timeline = false,
   viewpoint,
-  linkYearsToMap = false,
+  yearMapHref,
 }: {
   world: World;
   events: HistoryEvent[];
@@ -109,7 +108,7 @@ export function EventList({
   timeline?: boolean;
   /** When set, events are told as something this figure did. */
   viewpoint?: string;
-  linkYearsToMap?: boolean;
+  yearMapHref?: (year: number) => string;
 }) {
   const { language, t } = useLanguage();
   const fr = language === 'fr';
@@ -268,9 +267,9 @@ export function EventList({
               }`}
               title={translateIn(language, 'inline', "Year {v0}", { v0: group[0].year })}
             >
-              {linkYearsToMap ? (
+              {yearMapHref ? (
                 <a
-                  href={yearHref('map', group[0].year)}
+                  href={yearMapHref(group[0].year)}
                   aria-label={translateIn(language, 'eventList', 'viewYearOnMap', { year: group[0].year })}
                   className="text-[var(--primary)] underline underline-offset-2 hover:text-[var(--accent)]"
                 >

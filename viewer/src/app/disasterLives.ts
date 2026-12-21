@@ -68,3 +68,10 @@ export function featuredDisaster(rows: ReadonlyMap<number, DisasterLives>): Disa
   }
   return best;
 }
+
+/** A dated route can carry a disaster context without changing the selected year. */
+export function linkedDisaster(world: World, raw: string | null): DisasterLives | undefined {
+  if (raw === null || !/^\d+$/.test(raw)) return undefined;
+  const id = Number(raw);
+  return Number.isSafeInteger(id) ? disasterLives(world).get(id) : undefined;
+}

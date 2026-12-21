@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { disasterLives } from './disasterLives';
+import { disasterLives, linkedDisaster } from './disasterLives';
 import { CAN_GENERATE } from './generate';
-import { hashParams, href, linkedYear, useRoute, type Route } from './router';
+import { canonicalWorldUrl, hashParams, href, linkedYear, useRoute, type Route } from './router';
 import { CosmologyPage } from './components/CosmologyPanel';
 import { SiteFooter, SiteNav, generateHref, readingHref } from './components/SiteChrome';
 import { WorldNav } from './components/WorldNav';
@@ -28,7 +28,6 @@ import {
   CivilizationPage,
   CulturePage,
   DynastyPage,
-  FigurePage,
   HolySitePage,
   RegionPage,
   ReligionPage,
@@ -53,6 +52,7 @@ import {
   Timeline,
   WarList,
 } from './views/Lists';
+import { FigurePage } from './views/FigurePage';
 import { ClaimPage, KnowledgePage } from './views/Knowledge';
 import { WorldMap } from './views/WorldMap';
 import { WorldsLibrary } from './views/WorldsLibrary';
@@ -96,6 +96,8 @@ function AppContent() {
 
   useEffect(() => {
     if (browseLibrary) return;
+    const canonical = canonicalWorldUrl(window.location.href);
+    if (canonical) window.history.replaceState(window.history.state, '', canonical);
 
     // Loaded once for the lifetime of the app. Routing is client-side precisely so
     // that navigating between entities never re-fetches or re-parses a file that
@@ -206,15 +208,19 @@ function OlderSchemaBanner({ world }: { world: World }) {
 
 function renderRoute(world: World, { path, params }: Route) {
   const target = path.replace(/^\//, '');
-  const year = linkedYear(params.get('year'), world.export.meta);
 
   switch (target) {
     case '':
       return <Overview world={world} />;
     case 'map':
-      return <WorldMap key={year} world={world} initialYear={year} />;
-    case 'timeline':
-      return <Timeline key={year} world={world} initialYear={year} />;
+    case 'timeline': {
+      const episode = linkedDisaster(world, params.get('episode'));
+      const year = linkedYear(params.get('year'), world.export.meta) ?? episode?.event.year;
+      const key = `${year}/${episode?.event.id}`;
+      return target === 'map'
+        ? <WorldMap key={key} world={world} initialYear={year} episode={episode} />
+        : <Timeline key={key} world={world} initialYear={year} episode={episode} />;
+    }
     case 'cosmology':
       return <CosmologyPage world={world} />;
     case 'knowledge':

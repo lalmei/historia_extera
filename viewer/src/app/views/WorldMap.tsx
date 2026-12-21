@@ -1,8 +1,9 @@
+import { DisasterEpisode } from '../components/DisasterEpisode';
+import type { DisasterLives } from '../disasterLives';
 import type React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { translateIn } from '../i18n/translations.ts';
-import { yearHref } from '../router';
 import { NarratedEvent } from '../components/EventList';
 import { EntityLink } from '../components/common';
 import { IconChevronLeft, IconChevronRight, IconMinus, IconPlus, IconRefresh } from '../components/icons';
@@ -16,10 +17,10 @@ import {
   type HouseMark,
   type HouseOnMap,
 } from '../mapLayers';
-import { navigate } from '../router';
-import type { World } from '../store';
-import { buildGrid, buildRealms } from '../territory';
+import { navigate, yearHref } from '../router';
 import { terrainCanvas, type TerrainLayer } from '../terrainCanvas';
+import { settlementOf, type World } from '../store';
+import { buildGrid, buildRealms } from '../territory';
 import type { Standing } from '../timeline';
 import {
   SITE_LABELS,
@@ -140,7 +141,9 @@ function zoomToward(
   };
 }
 
-export function WorldMap({ world, initialYear }: { world: World; initialYear?: number }) {
+export function WorldMap({
+  world, initialYear, episode,
+}: { world: World; initialYear?: number; episode?: DisasterLives }) {
   const { language } = useLanguage();
   const tr = (key: string, values?: Readonly<Record<string, string | number | undefined>>) =>
     translateIn(language, 'worldMap', key, values);
@@ -581,6 +584,8 @@ export function WorldMap({ world, initialYear }: { world: World; initialYear?: n
 
   const dimmed = (civilizationId: EntityId) => focus !== null && focus !== civilizationId;
   const focused = focus ? data.civilizations.find((civ) => civ.id === focus) : undefined;
+  const episodePlace = episode?.event.year === year ? settlementOf(world, episode.event.subject) : undefined;
+  const episodeRoute = yearHref('map', year, episode?.event.id);
 
   return (
     <div className="flex h-full min-h-0 w-full flex-1 flex-col lg:flex-row">
@@ -982,6 +987,18 @@ export function WorldMap({ world, initialYear }: { world: World; initialYear?: n
                 />
               </g>
             ))}
+            {episodePlace && (
+              <g
+                transform={`translate(${toWorld(episodePlace.x, 'x')} ${toWorld(episodePlace.z, 'z')})`}
+                className="pointer-events-none"
+                role="img"
+                aria-label={translateIn(language, 'episode', 'mapMarker', { place: episodePlace.name, year })}
+              >
+                <circle r={2.2} fill="none" stroke="var(--canvas)" strokeWidth={1} />
+                <circle r={2.2} fill="none" stroke="var(--accent)" strokeWidth={0.55} />
+                <circle r={0.65} fill="var(--accent)" stroke="var(--canvas)" strokeWidth={0.25} />
+              </g>
+            )}
           </svg>
           </div>
 
@@ -1108,6 +1125,12 @@ export function WorldMap({ world, initialYear }: { world: World; initialYear?: n
       </div>
 
       <aside className="he-map-inspector flex max-h-[42vh] w-full shrink-0 flex-col overflow-y-auto border-t border-[var(--rule)] bg-[var(--surface-container-low)] lg:max-h-none lg:w-80 lg:border-t-0 lg:border-l">
+        {episode && (
+          <section className="border-b border-[var(--rule)] px-4 py-3">
+            <h2 className="he-label mb-2">{translateIn(language, 'episode', 'turningPoint')}</h2>
+            <DisasterEpisode world={world} event={episode.event} view="map" currentYear={year} backToMap={episodeRoute} />
+          </section>
+        )}
         <div className="border-b border-[var(--rule)] px-4 py-3">
           <div className="he-label">{tr('layers')}</div>
           <p className="mt-1 text-sm text-[var(--ink-soft)]">
@@ -1229,19 +1252,20 @@ export function WorldMap({ world, initialYear }: { world: World; initialYear?: n
           )}
 
           <section>
-            <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+            <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
               <div className="he-label">{tr('theYear', { year })}</div>
-              <a
-                href={yearHref('timeline', year)}
-                onClick={(event) => {
-                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                  // Back should restore the year the reader was looking at before following the link.
-                  window.history.replaceState(window.history.state, '', yearHref('map', year));
-                }}
-                className="text-xs text-[var(--primary)] underline underline-offset-2 hover:text-[var(--accent)]"
-              >
-                {tr('openYearTimeline')}
-              </a>
+              {episode?.event.year !== year && (
+                <a
+                  href={yearHref('timeline', year, episode?.event.id)}
+                  onClick={(event) => {
+                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                    window.history.replaceState(window.history.state, '', episodeRoute);
+                  }}
+                  className="text-xs text-[var(--primary)] underline underline-offset-2 hover:text-[var(--accent)]"
+                >
+                  {tr('openYearTimeline')}
+                </a>
+              )}
             </div>
             {yearEvents.length === 0 ? (
               <p className="text-xs text-[var(--ink-faint)]">{tr('nothingRecorded')}</p>

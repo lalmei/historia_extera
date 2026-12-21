@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { MIN_SCHEMA_VERSION } from './compat.ts';
-import { disasterForMemory, disasterLives, featuredDisaster } from './disasterLives.ts';
+import { disasterForMemory, disasterLives, featuredDisaster, linkedDisaster } from './disasterLives.ts';
 import { buildWorld } from './store.ts';
 import type { WorldExport } from './types.ts';
 
@@ -40,5 +40,16 @@ test('links people by sourced outcome, not by residence, matching name or origin
 test('older or quiet records do not fabricate a featured life', () => {
   for (const events of [[], [{ kind: 'DisasterStruck', id: 0, year: 1 }]]) {
     assert.equal(featuredDisaster(disasterLives(worldOf(events, [{ id: 'fig:1' }]))), undefined);
+  }
+});
+
+test('episode links only select disasters present in this world', () => {
+  const world = worldOf([
+    { kind: 'DisasterStruck', id: 0, year: 1, subject: 'set:1' },
+    { kind: 'FamineStruck', id: 1, year: 1, subject: 'set:1' },
+  ], []);
+  assert.equal(linkedDisaster(world, '0')?.event.subject, 'set:1');
+  for (const id of [null, '', '1', '2', '0.5', 'NaN', '9007199254740992']) {
+    assert.equal(linkedDisaster(world, id), undefined);
   }
 });

@@ -53,6 +53,20 @@ export function hashParams(raw = hashRaw()): URLSearchParams {
   return new URLSearchParams(query === -1 ? '' : raw.slice(query + 1));
 }
 
+/** Move a world from a copied hash link to the query so ordinary links keep it. */
+export function canonicalWorldUrl(raw: string): URL | undefined {
+  const url = new URL(raw);
+  const hash = url.hash.slice(1);
+  const params = hashParams(hash);
+  const world = params.get('world')?.trim();
+  if (!world) return undefined;
+  if (!url.searchParams.get('world')?.trim()) url.searchParams.set('world', world);
+  params.delete('world');
+  const path = hash.slice(0, hash.indexOf('?')) || '/';
+  url.hash = params.size ? `${path}?${params}` : path;
+  return url;
+}
+
 export function linkedYear(
   raw: string | null,
   { startYear, endYear }: { startYear: number; endYear: number },
@@ -70,8 +84,9 @@ export function href(path: string): string {
   return `#${path.startsWith('/') ? path : `/${path}`}`;
 }
 
-export function yearHref(view: 'map' | 'timeline', year: number): string {
+export function yearHref(view: 'map' | 'timeline', year: number, episodeId?: number): string {
   const params = new URLSearchParams({ year: String(year) });
+  if (episodeId !== undefined) params.set('episode', String(episodeId));
   const world = hashParams().get('world');
   if (world) params.set('world', world);
   return href(`/${view}?${params}`);

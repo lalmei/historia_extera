@@ -1,4 +1,19 @@
 {
+  "episode": {
+    "turningPoint": "A turning point",
+    "place": "Place on the map",
+    "injuredPerson": "Injured survivor",
+    "rememberedBy": "Remembered by",
+    "personLost": "Among the dead",
+    "consequence": "Consequence",
+    "readEpisode": "Read the disaster record",
+    "returnToEpisode": "Return to the disaster record",
+    "eventOnMap": "See the location and year on the map",
+    "eventYearInChronicle": "Read this year in the chronicle",
+    "mapMarker": "{place}, disaster site in year {year}",
+    "firstYear": "First year",
+    "lastYear": "Last year"
+  },
   "name": "English",
   "nativeName": "English",
   "generatorPage": {

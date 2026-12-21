@@ -1,3 +1,5 @@
+import { DisasterEpisode } from '../components/DisasterEpisode';
+import { href, yearHref } from '../router';
 import { useMemo, useState } from 'react';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { translateIn } from '../i18n/translations.ts';
@@ -400,7 +402,7 @@ export function PlagueList({ world }: { world: World }) {
   );
 }
 
-function LivesInDisaster({ world, row, sample = false }: { world: World; row: DisasterLives; sample?: boolean }) {
+function LivesInDisaster({ world, row }: { world: World; row: DisasterLives }) {
   const tr = useListsTranslations();
   return (
     <dl className="space-y-1">
@@ -411,7 +413,7 @@ function LivesInDisaster({ world, row, sample = false }: { world: World; row: Di
           <div key={key}>
             <dt className="inline text-[var(--ink-faint)]">{tr(key)}: </dt>
             <dd className="inline">
-              {(sample ? ids.slice(0, 1) : ids).map((id, i) => (
+              {ids.map((id, i) => (
                 <span key={id}>{i > 0 && ', '}<a className="text-[var(--accent)] underline" href={`#/${id}/disaster/${row.event.id}`}>{world.nameOf(id)}</a></span>
               ))}
             </dd>
@@ -521,8 +523,10 @@ export function DisasterList({ world, record }: { world: World; record?: Disaste
 
       {record && (
         <Panel title={tr('disasterRecord')}>
-          <p>{record.event.year} · <NarratedEvent world={world} event={record.event} /></p>
-          <LivesInDisaster world={world} row={record} />
+          <div className="space-y-3">
+            <DisasterEpisode world={world} event={record.event} view="record" />
+            <LivesInDisaster world={world} row={record} />
+          </div>
         </Panel>
       )}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -1378,8 +1382,11 @@ export function CultureList({ world }: { world: World }) {
  * A single year uses the year index directly. The civilization filter reuses
  * the same per-entity index as the entity pages.
  */
-export function Timeline({ world, initialYear }: { world: World; initialYear?: number }) {
+export function Timeline({
+  world, initialYear, episode,
+}: { world: World; initialYear?: number; episode?: DisasterLives }) {
   const tr = useListsTranslations();
+  const { language } = useLanguage();
   const { meta, events } = world.export;
   const [civ, setCiv] = useState<string>('all');
   const [from, setFrom] = useState(initialYear ?? meta.startYear);
@@ -1413,7 +1420,7 @@ export function Timeline({ world, initialYear }: { world: World; initialYear?: n
   }, [civ, from, to, events, world]);
 
   return (
-    <div>
+    <div className="space-y-5">
       <PageTitle
         eyebrow={tr('chronicle')}
         title={tr('timeline')}
@@ -1424,6 +1431,11 @@ export function Timeline({ world, initialYear }: { world: World; initialYear?: n
         }
       />
 
+      {episode && (
+        <Panel title={tr('disasterRecord')}>
+          <DisasterEpisode world={world} event={episode.event} view="timeline" />
+        </Panel>
+      )}
       <Panel
         actions={
           <div className="flex flex-wrap items-center gap-3 text-xs">
@@ -1443,6 +1455,7 @@ export function Timeline({ world, initialYear }: { world: World; initialYear?: n
               {tr('years')}
               <input
                 type="number"
+                aria-label={translateIn(language, 'episode', 'firstYear')}
                 value={from}
                 min={meta.startYear}
                 max={meta.endYear}
@@ -1452,6 +1465,7 @@ export function Timeline({ world, initialYear }: { world: World; initialYear?: n
               <span className="text-[var(--ink-faint)]">{tr('to')}</span>
               <input
                 type="number"
+                aria-label={translateIn(language, 'episode', 'lastYear')}
                 value={to}
                 min={meta.startYear}
                 max={meta.endYear}
@@ -1462,9 +1476,57 @@ export function Timeline({ world, initialYear }: { world: World; initialYear?: n
           </div>
         }
       >
-        <EventList world={world} events={filtered} pageSize={200} separateRegister linkYearsToMap />
+        <EventList
+          world={world}
+          events={filtered}
+          pageSize={200}
+          separateRegister
+          yearMapHref={(year) => yearHref('map', year, episode?.event.id)}
+        />
       </Panel>
     </div>
+  );
+}
+
+function OverviewEpisode({ world, episode }: { world: World; episode: DisasterLives }) {
+  const { language } = useLanguage();
+  const tr = (key: string) => translateIn(language, 'episode', key);
+  const { event, wounded, remembered, namedDead } = episode;
+  const figureId = wounded[0] ?? remembered[0] ?? namedDead[0];
+  const place = event.subject ? world.nameOf(event.subject) : undefined;
+  const links = [
+    ...(place ? [{
+      label: tr('place'), name: place, url: yearHref('map', event.year, event.id),
+    }] : []),
+    ...(figureId ? [{
+      label: tr(wounded.includes(figureId) ? 'injuredPerson' : remembered.includes(figureId) ? 'rememberedBy' : 'personLost'),
+      name: world.nameOf(figureId), url: href(`/${figureId}/disaster/${event.id}`),
+    }] : []),
+    { label: tr('consequence'), name: tr('readEpisode'), url: href(`/disaster/${event.id}`) },
+  ];
+
+  return (
+    <Panel title={tr('turningPoint')}>
+      <p className="text-sm leading-relaxed">
+        <span className="he-data mr-2 text-[var(--accent)]">{event.year}</span>
+        <NarratedEvent world={world} event={event} />
+      </p>
+      <div className="mt-3 grid gap-2 sm:grid-cols-3">
+        {links.map(({ label, name, url }) => (
+          <a
+            key={url}
+            href={url}
+            className="group flex min-w-0 items-center justify-between gap-2 rounded border border-[var(--rule)] px-3 py-2 hover:bg-[var(--hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+          >
+            <span className="min-w-0">
+              <span className="he-label block text-[var(--ink-faint)]">{label}</span>
+              <span className="text-sm text-[var(--primary)] underline-offset-2 group-hover:underline">{name}</span>
+            </span>
+            <span className="shrink-0 text-[var(--accent)]" aria-hidden="true">→</span>
+          </a>
+        ))}
+      </div>
+    </Panel>
   );
 }
 
@@ -1520,6 +1582,8 @@ export function Overview({ world }: { world: World }) {
         }
       />
 
+      {lead && <OverviewEpisode world={world} episode={lead} />}
+
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
         <Stat label={tr('events')} value={events.length.toLocaleString()} />
         <Stat label={tr('civilizations')} value={`${standing.length} / ${civilizations.length}`} hint={tr('standingOfFounded')} />
@@ -1562,14 +1626,6 @@ export function Overview({ world }: { world: World }) {
           hint={tr('calamitiesRecorded')}
         />
       </div>
-
-      {lead && (
-        <Panel title={tr('behindTheToll')}>
-          <p className="mb-2"><span className="tabular-nums">{lead.event.year}</span> · <NarratedEvent world={world} event={lead.event} /></p>
-          <LivesInDisaster world={world} row={lead} sample />
-          <a href={`#/disaster/${lead.event.id}`} className="mt-3 inline-block text-sm text-[var(--accent)]">{tr('exploreDisasters')} →</a>
-        </Panel>
-      )}
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Panel title={tr('greatHouses')}>

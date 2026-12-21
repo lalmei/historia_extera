@@ -1,4 +1,19 @@
 {
+  "episode": {
+    "turningPoint": "Un tournant",
+    "place": "Lieu sur la carte",
+    "injuredPerson": "Personne blessée",
+    "rememberedBy": "Témoin du désastre",
+    "personLost": "Parmi les morts",
+    "consequence": "Conséquence",
+    "readEpisode": "Lire le récit du désastre",
+    "returnToEpisode": "Revenir au récit du désastre",
+    "eventOnMap": "Voir le lieu et l’année sur la carte",
+    "eventYearInChronicle": "Lire cette année dans la chronique",
+    "mapMarker": "{place}, lieu du désastre en l’an {year}",
+    "firstYear": "Première année",
+    "lastYear": "Dernière année"
+  },
   "name": "French",
   "nativeName": "Français",
   "generatorPage": {
