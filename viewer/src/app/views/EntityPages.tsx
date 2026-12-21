@@ -1,4 +1,3 @@
-import { CraftSupplyHistory } from './CraftSupplyHistory';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { loreLabel } from '../i18n/lore.ts';
 import { translateIn } from '../i18n/translations.ts';
@@ -17,6 +16,7 @@ import {
 } from './FigureLife';
 import { Historiography } from '../components/Historiography';
 import { HistoryPanels } from '../components/History';
+import { CraftSupplyHistory } from './CraftSupplyHistory';
 import {
   affinityAt,
   buildBiographyEpisodes,
