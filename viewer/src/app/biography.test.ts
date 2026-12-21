@@ -44,6 +44,19 @@ test('routine journeys aggregate without swallowing a notable outcome', () => {
   assert.equal(groups[1].journeys[0].outcome, 'Waylaid');
 });
 
+test('separate dated itineraries remain selectable for repeated pilgrimages', () => {
+  const first: Journey = {
+    ...trip(205, 'Returned'),
+    kind: 'Pilgrimage',
+    fromSettlementId: 'set:3',
+    toSettlementId: 'set:5',
+    settlementIds: ['set:3', 'set:4', 'set:5'],
+  };
+  const second: Journey = { ...first, year: 208, settlementIds: ['set:3', 'set:7', 'set:5'] };
+  const groups = groupJourneys([second, first], 208);
+  assert.deepEqual(groups.map(group => group.journeys), [[first], [second]]);
+});
+
 test('plot visibility waits for public knowledge and hides a future ending', () => {
   const targetPlot = plot('Target');
   assert.equal(plotAt(targetPlot, 'fig:2', 14), undefined);

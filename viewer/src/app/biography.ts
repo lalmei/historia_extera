@@ -1,5 +1,6 @@
 import { translateIn, type Language } from './i18n/translations.ts';
 import { loreLabel, frCount, standingSentenceFr } from './i18n/lore.ts';
+import { hasRecordedStops } from './journey.ts';
 import { CAMPAIGN_ROLE_LABELS, CRAFT_LABELS, OCCUPATION_LABELS, otherRole } from './types.ts';
 import {
   interpretationSentenceParts,
@@ -28,7 +29,7 @@ export interface JourneyGroup {
   journeys: Journey[];
 }
 
-/** Groups only routine returns; a waylay or disappearance always keeps its own line. */
+/** Recorded routes and exceptional outcomes each keep a line of their own. */
 export function groupJourneys(journeys: Journey[], throughYear: number): JourneyGroup[] {
   const ordered = journeys
     .filter((journey) => journey.year <= throughYear)
@@ -41,7 +42,7 @@ export function groupJourneys(journeys: Journey[], throughYear: number): Journey
   const result: JourneyGroup[] = [];
 
   for (const journey of ordered) {
-    const routine = !journey.outcome || journey.outcome === 'Returned';
+    const routine = !hasRecordedStops(journey) && (!journey.outcome || journey.outcome === 'Returned');
     const key = routine ? journeyKey(journey) : `${journeyKey(journey)}:${journey.year}:${result.length}`;
     let group = routine ? byKey.get(key) : undefined;
     if (!group) {

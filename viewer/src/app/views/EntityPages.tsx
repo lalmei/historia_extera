@@ -4,6 +4,8 @@ import { translateIn } from '../i18n/translations.ts';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { disasterForMemory, type DisasterLives } from '../disasterLives';
 import { EventList, NarratedEvent } from '../components/EventList';
+import { JourneyDialog } from '../components/JourneyDialog';
+import { journeyOutcomeAt, recordedItinerary, type RecordedItinerary } from '../journey';
 import {
   FigureHero,
   KnownForPanel,
@@ -1737,7 +1739,7 @@ export function FigurePage({ world, figure, disaster }: { world: World; figure: 
 
         {journeys.length > 0 && (
           <Panel title={translateIn(language, 'inline', "Travels")}>
-            <JourneyList world={world} journeys={journeys} throughYear={selectedYear} />
+            <JourneyList world={world} figureName={figure.name} journeys={journeys} throughYear={selectedYear} />
           </Panel>
         )}
 
@@ -1811,74 +1813,106 @@ function CampaignList({ world, campaigns }: { world: World; campaigns: Campaign[
 
 function JourneyList({
   world,
+  figureName,
   journeys,
   throughYear,
 }: {
   world: World;
+  figureName: string;
   journeys: Journey[];
   throughYear: number;
 }) {
   const { language } = useLanguage();
   const tr = (value: string) => figureDetailLabel(language, value);
   const groups = groupJourneys(journeys, throughYear);
+  const [following, setFollowing] = useState<{ journey: Journey; itinerary: RecordedItinerary }>();
 
   return (
-    <ul className="space-y-1.5 text-sm">
-      {groups.map((group) => {
-        const journey = group.journeys[0];
-        const repeated = group.journeys.length > 1;
-        const durations = group.journeys.map((item) => item.durationDays);
-        const shortest = Math.min(...durations);
-        const longest = Math.max(...durations);
-        const duration = shortest === longest ? `${shortest}` : `${shortest}–${longest}`;
-        return (
-          <li key={group.key}>
-            <span className="text-[var(--ink-faint)]">
-              {repeated ? `${group.firstYear}–${group.lastYear}` : journey.year} ·{' '}
-            </span>
-            {repeated && `${group.journeys.length} `}
-            {tr(JOURNEY_KIND_LABELS[journey.kind]) ?? journey.kind}
-            {repeated ? tr(' journeys') : ''}
-            {tr(' from ')}
-            <EntityLink world={world} id={journey.fromSettlementId} />
-            {!repeated && journey.settlementIds && journey.settlementIds.length > 2 && (
-              <>
-                {tr(' by way of ')}
-                {journey.settlementIds.slice(1, -1).map((id, index) => (
-                  <span key={id}>
-                    {index > 0 ? ', ' : ''}
-                    <EntityLink world={world} id={id} />
-                  </span>
-                ))}
-              </>
-            )}
-            {tr(' to ')}
-            <EntityLink world={world} id={journey.toSettlementId} />
-            {journey.viaId && (
-              <>
-                {tr(' via ')}
-                <EntityLink world={world} id={journey.viaId} />
-              </>
-            )}
-            <span className="text-[var(--ink-faint)]">
-              {' · '}
-              {duration} {shortest === 1 && longest === 1 ? tr('day') : tr('days')}
-              {repeated ? tr(' each') : ''}
-              {!repeated && journey.returnYear !== undefined && journey.returnYear > journey.year
-                ? (translateIn(language, 'inline', " · returned {v0}", { v0: journey.returnYear }))
-                : ''}
-            </span>
-            {repeated && <span className="text-[var(--ink-faint)]">{translateIn(language, 'inline', " — all returned")}</span>}
-            {!repeated && journey.outcome && journey.outcome !== 'Returned' && (
+    <>
+      <ul className="space-y-1.5 text-sm">
+        {groups.map((group) => {
+          const journey = group.journeys[0];
+          const repeated = group.journeys.length > 1;
+          const itinerary = repeated ? undefined : recordedItinerary(world, journey);
+          const outcome = journeyOutcomeAt(journey, throughYear);
+          const durations = group.journeys.map((item) => item.durationDays);
+          const shortest = Math.min(...durations);
+          const longest = Math.max(...durations);
+          const duration = shortest === longest ? `${shortest}` : `${shortest}–${longest}`;
+          return (
+            <li key={group.key}>
               <span className="text-[var(--ink-faint)]">
-                {' — '}
-                {tr(JOURNEY_OUTCOME_LABELS[journey.outcome]) ?? journey.outcome}
+                {repeated ? `${group.firstYear}–${group.lastYear}` : journey.year} ·{' '}
               </span>
-            )}
-          </li>
-        );
-      })}
-    </ul>
+              {repeated && `${group.journeys.length} `}
+              {tr(JOURNEY_KIND_LABELS[journey.kind]) ?? journey.kind}
+              {repeated ? tr(' journeys') : ''}
+              {tr(' from ')}
+              <EntityLink world={world} id={journey.fromSettlementId} />
+              {!repeated && journey.settlementIds && journey.settlementIds.length > 2 && (
+                <>
+                  {tr(' by way of ')}
+                  {journey.settlementIds.slice(1, -1).map((id, index) => (
+                    <span key={id}>
+                      {index > 0 ? ', ' : ''}
+                      <EntityLink world={world} id={id} />
+                    </span>
+                  ))}
+                </>
+              )}
+              {tr(' to ')}
+              <EntityLink world={world} id={journey.toSettlementId} />
+              {journey.viaId && (
+                <>
+                  {tr(' via ')}
+                  <EntityLink world={world} id={journey.viaId} />
+                </>
+              )}
+              <span className="text-[var(--ink-faint)]">
+                {' · '}
+                {duration} {shortest === 1 && longest === 1 ? tr('day') : tr('days')}
+                {repeated ? tr(' each') : ''}
+                {!repeated && outcome?.kind === 'Returned' && outcome.year > journey.year
+                  ? (translateIn(language, 'inline', " · returned {v0}", { v0: outcome.year }))
+                  : ''}
+              </span>
+              {repeated && group.journeys.every(item => (item.returnYear ?? item.year) <= throughYear) && (
+                <span className="text-[var(--ink-faint)]">{translateIn(language, 'inline', " — all returned")}</span>
+              )}
+              {!repeated && outcome && outcome.kind !== 'Returned' && (
+                <span className="text-[var(--ink-faint)]">
+                  {' — '}
+                  {tr(JOURNEY_OUTCOME_LABELS[outcome.kind]) ?? outcome.kind}
+                </span>
+              )}
+              {itinerary && (
+                <button
+                  type="button"
+                  className="he-btn-secondary ml-2 px-2 py-1 text-xs"
+                  aria-label={translateIn(language, 'journey', 'followDated', { year: journey.year, place: itinerary.stops[itinerary.stops.length - 1].name })}
+                  onClick={(event) => {
+                    event.currentTarget.focus();
+                    setFollowing({ journey, itinerary });
+                  }}
+                >
+                  {translateIn(language, 'journey', 'follow')}
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {following && (
+        <JourneyDialog
+          world={world}
+          figureName={figureName}
+          journey={following.journey}
+          itinerary={following.itinerary}
+          throughYear={throughYear}
+          onClose={() => setFollowing(undefined)}
+        />
+      )}
+    </>
   );
 }
 
