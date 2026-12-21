@@ -979,20 +979,27 @@ public static class Crafts
     /// Zero for a trade that requires nothing, and for one whose every craft the place could keep.
     /// See <see cref="Specializations.RequiredCrafts"/> for why the supply is the question.
     /// </remarks>
-    public static double Shortfall(WorldState world, Settlement settlement, RouteNeighbours? routes = null)
+    public static double Shortfall(WorldState world, Settlement settlement, RouteNeighbours? routes = null) =>
+        RequiredAvailability(world, settlement, routes).Shortfall;
+
+    internal static CraftAvailability RequiredAvailability(
+        WorldState world, Settlement settlement, RouteNeighbours? routes = null)
     {
         Craft[] required = Specializations.RequiredCrafts(settlement.Specialization);
-        if (required.Length == 0) return 0.0;
+        if (required.Length == 0) return new(required, 0);
 
         Supply supply = SupplyAt(world, settlement, routes);
-        int missing = 0;
-        foreach (Craft craft in required)
+        uint missing = 0;
+        for (int i = 0; i < required.Length; i++)
         {
-            if (!Serves(craft, supply)) missing++;
+            if (!Serves(required[i], supply)) missing |= 1u << i;
         }
 
-        return (double)missing / required.Length;
+        return new(required, missing);
     }
+
+    internal static double YieldFromCraftSupply(double shortfall) =>
+        1.0 - Specializations.CraftShortfallPenalty * shortfall;
 
     /// <summary>
     /// Whether a trade in this town can count on this craft's work: held here, or for the one craft

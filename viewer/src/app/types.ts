@@ -11,7 +11,7 @@
  */
 
 /** The schema the current engine writes. `compat.ts` has the oldest one the viewer reads. */
-export const SCHEMA_VERSION = 68;
+export const SCHEMA_VERSION = 69;
 
 /**
  * Whether an event carries the history or merely records a life.
@@ -1210,7 +1210,8 @@ export type SettlementSpecialization =
   | 'Mining'
   | 'Trade'
   | 'Crafts'
-  | 'Shrine';
+  | 'Shrine'
+  | 'Military';
 
 export const SPECIALIZATION_LABELS: Record<SettlementSpecialization, string> = {
   None: '—',
@@ -1221,6 +1222,7 @@ export const SPECIALIZATION_LABELS: Record<SettlementSpecialization, string> = {
   Trade: 'Trade',
   Crafts: 'Craftwork',
   Shrine: 'Pilgrimage',
+  Military: 'Military',
 };
 
 /**
@@ -1287,6 +1289,21 @@ export interface Settlement {
    * and for any export written before schema 15.
    */
   support?: Support;
+  /** Dated population-step observations, present only if trade craft supply changed. */
+  craftSupplyChanges?: CraftSupplyChange[];
+}
+
+export interface CraftSupplyChange {
+  year: number;
+  specialization: SettlementSpecialization;
+  initialShortage: boolean;
+  unavailable?: Craft[];
+  becameUnavailable?: Craft[];
+  becameAvailable?: Craft[];
+  /** Carrying capacity contributed by trade under the year's actual craft supply. */
+  tradeSupport: number;
+  /** Trade contribution with prior supply that same year, or full supply on initial shortage. */
+  tradeSupportWithoutChange: number;
 }
 
 /** Where the greater part of a settlement's living comes from. */

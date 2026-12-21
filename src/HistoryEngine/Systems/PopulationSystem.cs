@@ -142,7 +142,8 @@ public sealed class PopulationSystem : ISystem
                 Region region = world.Regions[settlement.RegionId];
                 double harvest = world.Harvest.QualityAt(region, year);
 
-                double capacity = CapacityOf(
+                CraftAvailability crafts = Crafts.RequiredAvailability(world, settlement, routes);
+                SettlementSupport support = SupportFor(
                     world,
                     civilization,
                     culture,
@@ -151,11 +152,12 @@ public sealed class PopulationSystem : ISystem
                     harvest,
                     traffic.At(settlement.Id),
                     hinterland.ShareFor(world, settlement),
-                    Crafts.Shortfall(world, settlement, routes));
+                    crafts.Shortfall);
+                settlement.ObserveCraftSupply(year, crafts, support.FromTrade);
 
                 // Logistic: approaches zero at capacity, negative beyond it, and steeper on the
                 // way down than up.
-                double headroom = 1.0 - (settlement.Population / capacity);
+                double headroom = 1.0 - (settlement.Population / support.Capacity);
                 double rate = headroom >= 0.0
                     ? BaseGrowthRate * headroom
                     : BaseGrowthRate * headroom * DeclineSharpness;
@@ -257,7 +259,7 @@ public sealed class PopulationSystem : ISystem
 
         // A trade nobody can practise does not yield in full (#253). The two terms the trade earns
         // take the drag; the land does not, because the fields feed a place whatever it is known for.
-        double practised = 1.0 - (Specializations.CraftShortfallPenalty * craftShortfall);
+        double practised = Crafts.YieldFromCraftSupply(craftShortfall);
         fromTrade *= practised;
         fromSite *= practised;
 

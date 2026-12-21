@@ -7,7 +7,7 @@ it; the viewer never calls back into the simulation for missing state.
 mutable `WorldState` or resume the simulation. The export also does not contain a complete
 generation recipe: retain the original configuration and external terrain for reproduction.
 
-The current engine writes schema 66. The current viewer reads schemas 28 through 66. There is
+The current engine writes schema 69. The current viewer reads schemas 28 through 69. There is
 no checked-in JSON Schema file: the authoritative writer shape is
 `src/HistoryEngine/Serialization/WorldExport.cs`, and the matching consumer shape is
 `viewer/src/app/types.ts` plus `viewer/src/app/compat.ts`.
@@ -40,6 +40,22 @@ list entries from events. Consumers must not invent durable ids for them.
 The terrain timing fields are estimates, calculated from sample counts at a fixed 1.5 ms per
 sample. They are planning figures for the future game adapter, not measured runtime in a
 current Vintage Story integration.
+
+## Settlement craft supply history (schema 69)
+
+`settlements[].craftSupplyChanges` records changes observed by the population system when it
+calculates a settlement’s carrying capacity. The optional array is written in year order and is
+omitted if there were no recorded changes. Abandoned settlements can retain these records.
+
+- `specialization` is the trade measured that year. `unavailable` lists all its required crafts
+  that the settlement’s supply could not support. `becameUnavailable` and `becameAvailable`
+  describe the change since the prior observation. Empty lists are omitted.
+- `initialShortage` marks a first observation that already had missing crafts. This row gives
+  the initial shortage without asserting when it began.
+- `tradeSupport` is the trade contribution to carrying capacity in people.
+  `tradeSupportWithoutChange` uses the same year’s harvest, routes, and other conditions with
+  the previous craft supply, or full craft supply for an initial shortage. These values describe
+  one capacity component. The population can still move in either direction.
 
 ## Entity references
 
@@ -136,7 +152,7 @@ byte-identical canonical output.
 
 ## Compatibility rules
 
-The viewer refuses exports below schema 28, above schema 66, or without a numeric schema
+The viewer refuses exports below schema 28, above schema 69, or without a numeric schema
 version. For readable versions, compatibility code fills missing containers with empty
 containers but never invents missing facts. A banner lists the later additions the export
 predates.

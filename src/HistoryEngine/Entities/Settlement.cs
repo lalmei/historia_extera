@@ -1,4 +1,5 @@
 using HistoryEngine.Core;
+using HistoryEngine.World;
 
 namespace HistoryEngine.Entities;
 
@@ -143,6 +144,16 @@ public sealed class Settlement
 
     /// <summary>The year its character was established, if it has one.</summary>
     public int? SpecializedYear { get; set; }
+
+    private CraftSupplyHistory? _craftSupply;
+
+    public IReadOnlyList<CraftSupplyChange>? CraftSupplyChanges => _craftSupply?.Changes;
+
+    internal void ObserveCraftSupply(int year, CraftAvailability availability, double fromTrade)
+    {
+        if (_craftSupply is null && availability.Required.Length == 0) return;
+        (_craftSupply ??= new()).Observe(year, Specialization, availability, fromTrade);
+    }
 
     /// <summary>
     /// Consecutive years spent below half the population this settlement once held.

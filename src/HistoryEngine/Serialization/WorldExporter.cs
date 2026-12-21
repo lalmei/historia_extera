@@ -626,7 +626,8 @@ public static class WorldExporter
                 ConvertedYear: settlement.ConvertedYear,
                 Site: settlement.Site,
                 Fortunes: Snapshot(settlement.Fortunes),
-                Support: SupportOf(world, settlement, traffic, hinterland, routes)));
+                Support: SupportOf(world, settlement, traffic, hinterland, routes),
+                CraftSupplyChanges: settlement.CraftSupplyChanges?.ToArray()));
         }
 
         return list;

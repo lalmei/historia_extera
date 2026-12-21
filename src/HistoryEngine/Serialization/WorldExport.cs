@@ -206,7 +206,8 @@ public sealed record WorldExport(
     // garment made in a dyeing town (#262); TomeCopy.Illuminated (#273); JourneyKind.Works, a
     // master mason called to a built work (#257); and EventKind WorkRaised (#257),
     // DeathbedAttended and PlagueAttended (#274).
-    public const int CurrentSchemaVersion = 68;
+    // Version 69 records dated changes in required craft supply and their trade-capacity effect.
+    public const int CurrentSchemaVersion = 69;
 }
 
 public sealed record ExportMeta(
@@ -704,7 +705,8 @@ public sealed record ExportSettlement(
     int? ConvertedYear,
     SiteCharacter Site,
     ExportFortunes Fortunes,
-    ExportSupport? Support);
+    ExportSupport? Support,
+    IReadOnlyList<CraftSupplyChange>? CraftSupplyChanges = null);
 
 /// <summary>
 /// What was feeding a settlement when the chronicle closed.

@@ -1,3 +1,4 @@
+import { CraftSupplyHistory } from './CraftSupplyHistory';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { loreLabel } from '../i18n/lore.ts';
 import { translateIn } from '../i18n/translations.ts';
@@ -559,6 +560,8 @@ export function SettlementPage({ world, settlement }: { world: World; settlement
             <SupportBreakdown settlement={settlement} support={settlement.support} />
           </Panel>
         )}
+
+        <CraftSupplyHistory settlement={settlement} />
 
         <Panel title="What it has lately been through">
           <Dials dials={fortuneDials(settlement.fortunes)} />
