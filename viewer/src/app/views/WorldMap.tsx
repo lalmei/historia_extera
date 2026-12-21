@@ -7,6 +7,7 @@ import { translateIn } from '../i18n/translations.ts';
 import { NarratedEvent } from '../components/EventList';
 import { EntityLink } from '../components/common';
 import { MapLayer, MapViewport } from '../components/MapViewport';
+import type { MapNames } from '../mapLabels';
 import { IconChevronLeft, IconChevronRight } from '../components/icons';
 import {
   housesOnMap,
@@ -459,6 +460,35 @@ export function WorldMap({
   const episodePlace = episode?.event.year === year ? settlementOf(world, episode.event.subject) : undefined;
   const episodeRoute = yearHref('map', year, episode?.event.id);
 
+  const names = useMemo<MapNames | undefined>(() => {
+    if (!showSettlements) return;
+    const obstacles: MapNames['obstacles'] = [];
+    const reserveIcon = (mark: TownIcon) =>
+      obstacles.push({ ...townPoint(mark.settlement), offset: mark, radius: 1.2 });
+    if (showHarbours) harbours.forEach(reserveIcon);
+    if (showLandmarks) landmarks.forEach(reserveIcon);
+    if (showHouses) houses.forEach((house) => house.marks.forEach(reserveIcon));
+    if (showRuins) ruins.forEach((ruin) => obstacles.push({ ...townPoint(ruin), radius: 0.7 }));
+    if (showHolySites) independentHolySites.forEach((site) => obstacles.push({ ...townPoint(site), radius: 0.8 }));
+    for (const battle of battles) obstacles.push({ ...townPoint(battle), radius: 2.1 });
+    if (episodePlace) obstacles.push({ ...townPoint(episodePlace), radius: 2.7 });
+
+    return {
+      towns: standing.map((entry) => ({
+        ...townPoint(entry.settlement),
+        id: entry.settlement.id,
+        name: entry.settlement.name,
+        tier: entry.tier,
+        capital: entry.isCapital,
+        faded: dimmed(entry.civilizationId),
+      })),
+      obstacles,
+    };
+  }, [
+    data.world, standing, focus, showSettlements, showHarbours, harbours, showLandmarks, landmarks,
+    showHouses, houses, showRuins, ruins, showHolySites, independentHolySites, battles, episodePlace,
+  ]);
+
   return (
     <div className="flex h-full min-h-0 w-full flex-1 flex-col lg:flex-row">
       <h1 className="sr-only">{tr('map')}</h1>
@@ -474,7 +504,7 @@ export function WorldMap({
             raster={raster}
             layer={layer}
             periodic={periodic}
-            side={side}
+            names={names}
             onHover={(point, scale) => setHovered(point && probe(point, scale))}
             onSelect={(point, scale) => click(probe(point, scale))}
             yearControls={

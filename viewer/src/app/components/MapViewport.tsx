@@ -5,6 +5,7 @@ import {
   initialView, mapPoint, mapScale, type MapScale, panView, wheelZoomFactor, zoomToward,
   ZOOM_MAX, ZOOM_MIN, type Point,
 } from '../mapView';
+import { contains, labelFont, layoutNames, type Box, type MapNames } from '../mapLabels';
 import type { DecodedRaster } from '../store';
 import { terrainCanvas, type TerrainLayer } from '../terrainCanvas';
 import { IconMinus, IconPlus, IconRefresh } from './icons';
@@ -20,12 +21,12 @@ function position(event: { clientX: number; clientY: number }, surface: HTMLElem
 
 /** Keep the map layers stable while a drag moves the terrain and overlay together. */
 export function MapViewport({
-  raster, layer, periodic, side, onHover, onSelect, yearControls, children,
+  raster, layer, periodic, names, onHover, onSelect, yearControls, children,
 }: {
   raster: DecodedRaster;
   layer: TerrainLayer;
   periodic: boolean;
-  side: number;
+  names?: MapNames;
   onHover: (point: Point | null, scale: MapScale) => void;
   onSelect: (point: Point, scale: MapScale) => void;
   yearControls: ReactNode;
@@ -35,10 +36,58 @@ export function MapViewport({
   const label = (key: string) => translateIn(language, 'worldMap', key);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const surfaceRef = useRef<HTMLDivElement>(null);
+  const zoomRef = useRef<HTMLDivElement>(null);
+  const yearRef = useRef<HTMLDivElement>(null);
+  const [{ side, controls }, setBounds] = useState<{ side: number; controls: Box[] }>({ side: 0, controls: [] });
+  useEffect(() => {
+    const surface = surfaceRef.current;
+    const zoom = zoomRef.current;
+    const year = yearRef.current;
+    if (!surface || !zoom || !year) return;
+
+    const observer = new ResizeObserver(() => setBounds({
+      side: surface.clientWidth,
+      controls: [zoom, year].map((element) => ({
+        x: element.offsetLeft, y: element.offsetTop,
+        width: element.offsetWidth, height: element.offsetHeight,
+      })),
+    }));
+    for (const element of [surface, zoom, year]) observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
   const [view, setView] = useState(initialView);
   const { zoom, pan } = view;
   const scale = useMemo(() => mapScale(zoom, side), [zoom, side]);
   const overlay = useMemo(() => children(scale), [children, scale]);
+  // Font sizes are in pixels. Measure each name once while panning and zooming.
+  const measure = useMemo(() => {
+    if (!names || typeof document === 'undefined') return;
+    const context = document.createElement('canvas').getContext('2d');
+    if (!context) return;
+    const widths = new Map<string, number>();
+    return (name: string, size: number, weight: number) => {
+      const key = `${weight} ${size}px ${name}`;
+      const width = widths.get(key);
+      if (width !== undefined) return width;
+      context.font = `${weight} ${size}px ${labelFont}`;
+      const measured = context.measureText(name).width;
+      widths.set(key, measured);
+      return measured;
+    };
+  }, [names]);
+  const labels = useMemo(
+    () => names && measure ? layoutNames(names, view, side, periodic, scale.symbols, controls, measure) : [],
+    [names, view, side, periodic, scale, controls, measure],
+  );
+
+  // A label is another way to select its dot. The surface still owns the drag gesture.
+  const target = (event: { clientX: number; clientY: number; currentTarget: HTMLDivElement }) => {
+    const point = position(event, event.currentTarget);
+    const pixel = { x: point.x * side, y: point.y * side };
+    return labels.find((box) => contains(box, pixel))?.town ?? mapPoint(view, point, periodic);
+  };
+
   const canDrag = periodic || zoom > ZOOM_MIN;
   const pannedRef = useRef(false);
   const dragRef = useRef<{
@@ -101,7 +150,7 @@ export function MapViewport({
     if (!event.isPrimary) return;
     const drag = dragRef.current;
     if (!drag) {
-      onHover(mapPoint(view, position(event, event.currentTarget), periodic), scale);
+      onHover(target(event), scale);
       return;
     }
     if (event.pointerId !== drag.pointerId) return;
@@ -136,7 +185,7 @@ export function MapViewport({
           if (dragRef.current?.pointerId === event.pointerId) dragRef.current = null;
         }}
         onClick={(event) => {
-          if (!pannedRef.current) onSelect(mapPoint(view, position(event, event.currentTarget), periodic), scale);
+          if (!pannedRef.current) onSelect(target(event), scale);
         }}
       >
         <div
@@ -165,9 +214,33 @@ export function MapViewport({
             {overlay}
           </svg>
         </div>
+        {labels.length > 0 && (
+          <svg
+            className="pointer-events-none absolute inset-0 h-full w-full"
+            fontFamily={labelFont}
+            fill="#fffaf0"
+            stroke="rgba(16,22,26,0.9)"
+            strokeWidth={3}
+            strokeLinejoin="round"
+            paintOrder="stroke"
+          >
+            {labels.map(({ town, size, weight, x, y, height }) => (
+              <text
+                key={town.id}
+                x={x + 4}
+                y={y + height / 2 + size * 0.35}
+                fontSize={size}
+                fontWeight={weight}
+                opacity={town.faded ? 0.45 : 1}
+              >
+                {town.name}
+              </text>
+            ))}
+          </svg>
+        )}
       </div>
 
-      <div className="he-map-chrome absolute right-2 bottom-2 z-10 flex flex-col overflow-hidden">
+      <div ref={zoomRef} className="he-map-chrome absolute right-2 bottom-2 z-10 flex flex-col overflow-hidden">
         <button
           type="button"
           title={label('zoomIn')}
@@ -199,7 +272,7 @@ export function MapViewport({
           <IconMinus />
         </button>
       </div>
-      <div className="he-map-chrome absolute bottom-2 left-2 z-10 w-[min(22rem,calc(100%-4.5rem))] px-2 py-1.5">
+      <div ref={yearRef} className="he-map-chrome absolute bottom-2 left-2 z-10 w-[min(22rem,calc(100%-4.5rem))] px-2 py-1.5">
         {yearControls}
       </div>
     </div>
