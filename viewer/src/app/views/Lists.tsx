@@ -1,4 +1,5 @@
 import { DisasterEpisode } from '../components/DisasterEpisode';
+import { DisasterAftermathPanel } from '../components/DisasterAftermathPanel';
 import { href, yearHref } from '../router';
 import { useMemo, useState } from 'react';
 import { useLanguage } from '../i18n/LanguageProvider';
@@ -529,6 +530,7 @@ export function DisasterList({ world, record }: { world: World; record?: Disaste
           </div>
         </Panel>
       )}
+      {record && <DisasterAftermathPanel key={record.event.id} world={world} record={record} />}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <Stat label={tr('disasters')} value={events.length} />
         <Stat label={tr('dead')} value={dead.toLocaleString()} />
