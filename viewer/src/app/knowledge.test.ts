@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
+import { retainedWorlds, savedWorlds } from '../../test-fixtures/worlds.ts';
 import { MIN_SCHEMA_VERSION } from './compat.ts';
 import {
   claimKey,
@@ -12,14 +12,6 @@ import {
 } from './knowledge.ts';
 import { buildWorld } from './store.ts';
 import type { Claim, WorldExport } from './types.ts';
-
-const directory = new URL('../../public/worlds/', import.meta.url);
-let files: string[] = [];
-try {
-  files = readdirSync(directory).filter((name) => name.endsWith('.json'));
-} catch (error) {
-  if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
-}
 
 const RASTER = {
   resolution: 1,
@@ -254,11 +246,9 @@ test('claim keys round-trip, and an id that names nothing resolves to nothing', 
   assert.equal(parseClaimKey('fig:203/x'), undefined);
 });
 
-for (const name of files) {
+for (const { name, read } of [...retainedWorlds(42, 52), ...savedWorlds()]) {
   test(`the knowledge index agrees with the export it was read from: ${name}`, () => {
-    const world = buildWorld(
-      JSON.parse(readFileSync(new URL(name, directory), 'utf8')) as WorldExport,
-    );
+    const world = buildWorld(read());
     const index = readKnowledge(world);
 
     const exported = world.export.figures.flatMap((figure) =>

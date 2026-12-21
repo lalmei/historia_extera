@@ -1,19 +1,11 @@
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
+import { retainedWorlds, savedWorlds } from '../../test-fixtures/worlds.ts';
 import { historicalSignificance } from './biography.ts';
 import { MIN_SCHEMA_VERSION } from './compat.ts';
 import { discoverFigures } from './discovery.ts';
 import { buildWorld, figureOf, treasuresOwnedBy } from './store.ts';
 import type { WorldExport } from './types.ts';
-
-const directory = new URL('../../public/worlds/', import.meta.url);
-let files: string[] = [];
-try {
-  files = readdirSync(directory).filter((name) => name.endsWith('.json'));
-} catch (error) {
-  if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
-}
 
 test('older worlds rank recorded lives without counting events after death', () => {
   const world = buildWorld({
@@ -35,9 +27,9 @@ test('older worlds rank recorded lives without counting events after death', () 
   assert.equal(discoverFigures(world), result);
 });
 
-for (const name of files) {
+for (const { name, read } of [...retainedWorlds(28, 52), ...savedWorlds()]) {
   test(`discovery agrees with every life page and caches indexed work: ${name}`, () => {
-    const world = buildWorld(JSON.parse(readFileSync(new URL(name, directory), 'utf8')) as WorldExport);
+    const world = buildWorld(read());
     const originalOrder = world.export.figures.map((figure) => figure.id);
     const eventsFor = world.eventsFor;
     let reads = 0;
