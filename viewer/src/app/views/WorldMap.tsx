@@ -16,9 +16,9 @@ import {
   type HouseOnMap,
 } from '../mapLayers';
 import { navigate } from '../router';
-import { terrainCanvas, type TerrainLayer } from '../terrainCanvas';
 import type { World } from '../store';
 import { buildGrid, buildRealms } from '../territory';
+import { terrainCanvas, type TerrainLayer } from '../terrainCanvas';
 import type { Standing } from '../timeline';
 import {
   SITE_LABELS,
