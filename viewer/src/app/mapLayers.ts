@@ -1,3 +1,4 @@
+import { residenceAt } from './residences.ts';
 import { dynastyOf, figureOf, settlementOf, type DecodedRaster, type World } from './store.ts';
 import type { Standing } from './timeline.ts';
 import {
@@ -52,8 +53,10 @@ export interface HouseMark {
   settlement: Settlement;
   mx: number;
   my: number;
-  /** Living members of the house recorded at this town in the selected year. */
+  /** Members alive in the selected year and placed at this town. */
   living: number;
+  /** Of those shown, how many lack a dated residence record. */
+  fallbackLiving: number;
 }
 
 export interface HouseOnMap {
@@ -62,6 +65,7 @@ export interface HouseOnMap {
   seat?: Settlement;
   home?: Settlement;
   marks: HouseMark[];
+  hasResidenceFallback: boolean;
   /** Seat to ancestral home, when those are two different places. */
   link?: { from: Settlement; to: Settlement };
 }
@@ -195,7 +199,7 @@ export function housesOnMap(world: World, year: number, focus: EntityId | null):
         markAt(world, house, civ.id, 'seat', seat, {
           dx: 0,
           dy: -1.55,
-          living: livingByTown.get(seat.id) ?? 0,
+          occupants: livingByTown.get(seat.id),
         }),
       );
     }
@@ -205,7 +209,7 @@ export function housesOnMap(world: World, year: number, focus: EntityId | null):
         markAt(world, house, civ.id, 'home', home, {
           dx: 0,
           dy: 1.4,
-          living: livingByTown.get(home.id) ?? 0,
+          occupants: livingByTown.get(home.id),
         }),
       );
     }
@@ -213,15 +217,13 @@ export function housesOnMap(world: World, year: number, focus: EntityId | null):
     if (detail) {
       const claimed = new Set(marks.map((mark) => mark.settlement.id));
 
-      for (const [settlementId, living] of livingByTown) {
+      for (const [settlementId, occupants] of livingByTown) {
         if (claimed.has(settlementId)) continue;
         const settlement = settlementOf(world, settlementId);
         if (!settlement) continue;
-        if (settlement.foundedYear > year) continue;
-        if (settlement.abandonedYear !== undefined && settlement.abandonedYear <= year) continue;
 
         marks.push(
-          markAt(world, house, civ.id, 'residence', settlement, { dx: 1.35, dy: 0.15, living }),
+          markAt(world, house, civ.id, 'residence', settlement, { dx: 1.35, dy: 0.15, occupants }),
         );
       }
     }
@@ -232,6 +234,7 @@ export function housesOnMap(world: World, year: number, focus: EntityId | null):
       seat,
       home,
       marks,
+      hasResidenceFallback: marks.some((mark) => mark.fallbackLiving > 0),
       link: seat && home && seat.id !== home.id ? { from: home, to: seat } : undefined,
     });
   }
@@ -249,7 +252,7 @@ function markAt(
   civId: EntityId,
   role: HouseRole,
   settlement: Settlement,
-  at: { dx: number; dy: number; living: number },
+  at: { dx: number; dy: number; occupants?: HouseOccupants },
 ): HouseMark {
   return {
     house,
@@ -258,7 +261,8 @@ function markAt(
     settlement,
     mx: toMap(settlement.x, 'x', world.export.world) + at.dx,
     my: toMap(settlement.z, 'z', world.export.world) + at.dy,
-    living: at.living,
+    living: at.occupants?.living ?? 0,
+    fallbackLiving: at.occupants?.fallbackLiving ?? 0,
   };
 }
 
@@ -274,21 +278,35 @@ function ancestralHome(world: World, house: Dynasty): Settlement | undefined {
   );
 }
 
-function countLiving(world: World, house: Dynasty, year: number): Map<EntityId, number> {
-  const counts = new Map<EntityId, number>();
+interface HouseOccupants {
+  living: number;
+  fallbackLiving: number;
+}
+
+function countLiving(world: World, house: Dynasty, year: number): Map<EntityId, HouseOccupants> {
+  const counts = new Map<EntityId, HouseOccupants>();
 
   for (const id of house.memberIds) {
     const figure = figureOf(world, id);
     if (!figure) continue;
     if (figure.birthYear > year) continue;
-    if (figure.deathYear !== undefined && figure.deathYear < year) continue;
+    if (figure.deathYear !== undefined && figure.deathYear <= year) continue;
 
-    // Residence is final-state: the export does not replay where someone lived year by
-    // year. Alive-in-this-year is honest; the town is where they lived when the chronicle
-    // closed, which is still the right place to look for the family.
-    const townId = figure.residenceSettlementId ?? figure.birthSettlementId;
-    if (!townId) continue;
-    counts.set(townId, (counts.get(townId) ?? 0) + 1);
+    const residence = residenceAt(figure, year);
+    // An incomplete dated history can begin after the selected year. Use the legacy
+    // fields only when the entire residence history is absent.
+    const fallback = !figure.residences?.length;
+    const townId = fallback
+      ? figure.residenceSettlementId ?? figure.birthSettlementId
+      : residence?.settlementId;
+    const town = settlementOf(world, townId);
+    if (!town || town.foundedYear > year) continue;
+    if (town.abandonedYear !== undefined && town.abandonedYear <= year) continue;
+
+    const occupants = counts.get(town.id) ?? { living: 0, fallbackLiving: 0 };
+    occupants.living++;
+    if (fallback) occupants.fallbackLiving++;
+    counts.set(town.id, occupants);
   }
 
   return counts;
