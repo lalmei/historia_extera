@@ -2,6 +2,7 @@ import type React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { translateIn } from '../i18n/translations.ts';
+import { yearHref } from '../router';
 import { NarratedEvent } from '../components/EventList';
 import { EntityLink } from '../components/common';
 import { IconChevronLeft, IconChevronRight, IconMinus, IconPlus, IconRefresh } from '../components/icons';
@@ -15,7 +16,7 @@ import {
   type HouseMark,
   type HouseOnMap,
 } from '../mapLayers';
-import { navigate, yearHref } from '../router';
+import { navigate } from '../router';
 import type { World } from '../store';
 import { buildGrid, buildRealms } from '../territory';
 import type { Standing } from '../timeline';
