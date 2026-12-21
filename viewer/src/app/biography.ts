@@ -1,3 +1,4 @@
+import { residenceAt } from './residences.ts';
 import { translateIn, type Language } from './i18n/translations.ts';
 import { loreLabel, frCount, standingSentenceFr } from './i18n/lore.ts';
 import { CAMPAIGN_ROLE_LABELS, CRAFT_LABELS, OCCUPATION_LABELS, otherRole } from './types.ts';
@@ -1032,7 +1033,7 @@ function accessionsLivedUnder(figure: Figure, throughYear: number, ctx: LifeCont
   // the honest thing is also cheap: ask where they were and who held it, year by year.
   const yearsUnder = new Map<EntityId, Set<number>>();
   for (let year = figure.birthYear + 1; year <= lastYear; year++) {
-    const residence = residences.filter((lived) => lived.fromYear <= year).at(-1);
+    const residence = residenceAt(figure, year);
     if (!residence) continue;
 
     const realmId = realmAt(residence.settlementId, year);

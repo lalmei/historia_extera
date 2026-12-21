@@ -1259,7 +1259,7 @@ export function WorldMap({ world }: { world: World }) {
             )}
             {showHouses && (
               <p className="mt-2 text-xs text-[var(--ink-faint)]">
-                {tr('houseNote')}
+                {tr('houseNote')}{houses.some((house) => house.hasResidenceFallback) && <> {tr('houseResidenceFallback')}</>}
               </p>
             )}
             {showTradeRoutes && (
