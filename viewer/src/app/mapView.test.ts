@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mapPoint, markerDistanceSquared, panView, zoomToward } from './mapView.ts';
+import {
+  mapPoint, markerDistanceSquared, markerPosition, mapScale, panView, settlementRadius,
+  wheelZoomFactor, zoomToward, ZOOM_MAX,
+} from './mapView.ts';
 import { buildGrid, buildRealms } from './territory.ts';
 import type { ExportWorld, Region } from './types.ts';
 
@@ -13,6 +16,17 @@ test('a wrapped map can turn repeatedly in either direction at full extent', () 
   }
   const left = panView({ x: -0.25, y: 1 }, 1, true);
   assert.deepEqual(mapPoint(left, { x: 0.875, y: 0.5 }, true), { x: 12.5, y: 50 });
+});
+
+test('wheel zoom caps large ticks, respects fine scrolling and reverses symmetrically', () => {
+  for (const [mode, tick] of [[0, 120], [1, 3], [2, 1]]) {
+    assert.equal(wheelZoomFactor(mode, -tick), 1.1);
+    assert.equal(wheelZoomFactor(mode, tick), 1 / 1.1);
+    assert.equal(wheelZoomFactor(mode, 0), 1);
+  }
+  const fine = wheelZoomFactor(0, -10);
+  assert.ok(fine > 1 && fine < 1.01);
+  assert.ok(Math.abs(fine ** 10 - wheelZoomFactor(0, -100)) < 1e-12);
 });
 
 test('zoom preserves the point on the repeated terrain and pans by the scaled world width', () => {
@@ -52,4 +66,49 @@ test('a realm spanning the seam has no internal border there', () => {
   assert.doesNotMatch(border(true), /M(0|100) 0v100/);
   owners.set('2', 'b');
   assert.match(border(true), /M0 0v100/);
+});
+
+test('city dots taper with zoom while hamlets remain visible and smaller than villages', () => {
+  for (const side of [300, 800, 1200]) {
+    const diameter = (zoom: number, radius: number) =>
+      2 * radius * mapScale(zoom, side).symbols * zoom * side / 100;
+    const city = (zoom: number) => diameter(zoom, settlementRadius.City);
+    assert.ok(city(2) > city(8));
+    assert.ok(city(8) > city(ZOOM_MAX));
+    assert.ok(city(ZOOM_MAX) >= 8 && city(ZOOM_MAX) <= 10);
+    assert.ok(diameter(ZOOM_MAX, settlementRadius.Hamlet) >= 3.5);
+    assert.ok(settlementRadius.Hamlet < settlementRadius.Village);
+    assert.ok(settlementRadius.Village < settlementRadius.Town);
+    assert.ok(settlementRadius.Town < settlementRadius.City);
+  }
+});
+
+test('roads and rivers retain their stroke weights as dots shrink, with room to tap', () => {
+  for (const side of [300, 800, 1200]) {
+    const pixels = (zoom: number) => mapScale(zoom, side).lines * zoom * side / 100;
+    assert.equal(pixels(2), pixels(ZOOM_MAX));
+    const { hit, symbols } = mapScale(ZOOM_MAX, side);
+    assert.ok(hit > symbols);
+    assert.ok(1.6 * hit * ZOOM_MAX * side / 100 >= 12);
+  }
+});
+
+test('nearby towns across the seam have separate hit areas at maximum zoom', () => {
+  const start = panView({ x: 0.5, y: 0 }, 1, true);
+  const centre = { x: 0.5, y: 0.5 };
+  const view = zoomToward(start, 100, centre, true);
+  const east = mapPoint(view, centre, true);
+  const west = mapPoint(view, { x: centre.x - (16 / 8192) * view.zoom, y: 0.5 }, true);
+  assert.equal(view.zoom, ZOOM_MAX);
+  assert.deepEqual(east, { x: 0, y: 50 });
+  assert.equal(west.x, 100 - (16 / 8192) * 100);
+  const hitRadius = 1.6 * mapScale(view.zoom, 300).hit;
+  assert.ok(markerDistanceSquared(east, west, true) > (hitRadius * 2) ** 2);
+});
+
+test('attached icons stay beside their own town even when their offset crosses the seam', () => {
+  const town = { x: 0.25, y: 50 };
+  const mark = { mx: -1.75, my: 51 };
+  assert.deepEqual(markerPosition(town, mark, 1), { x: -1.75, y: 51 });
+  assert.deepEqual(markerPosition(town, mark, 0.25), { x: -0.25, y: 50.25 });
 });
