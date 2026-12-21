@@ -19,12 +19,15 @@ build only reads files already available to it.
 ## Overview, map, and timeline
 
 **Overview** summarizes the whole export: entity and event counts, leading realms and
-houses, large settlements, and the kinds of events recorded.
+houses, large settlements, and the kinds of events recorded. When the chronicle names
+someone affected by a disaster, the overview can feature it with links to the place,
+a person’s biography in that year, and the disaster record.
 
 **Map** shows the world at the selected year. Move the year control to change political
 ownership, standing settlements and their tiers, rulers' seats, faiths, active wars and
 trade routes, roads, walls, and other dated overlays. The right inspector contains filters,
-keys, and that year's chronicle.
+keys, and that year's chronicle. An episode link marks the recorded site in that year.
+Use the inspector to open the same year in the timeline or return to the disaster record.
 
 Realm coloring and faith coloring answer different questions. A settlement can belong to
 one realm while following a faith founded elsewhere.
@@ -34,7 +37,7 @@ sustained overland traffic. Most routes never gain a road, and coastal routes ne
 Roads remain visible after the route that created them closes.
 
 **Timeline** is the exported event ledger. Filter it by event kind and year, then follow a
-linked subject, object, or location to its record.
+linked subject, object, or location to its record. Choose a year beside an event to see that year on the map.
 
 ## Entity pages and lists
 

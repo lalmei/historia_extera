@@ -128,7 +128,8 @@ Names, order, and cadence are part of the run identity. The current default orde
 | 19 | `houses` | annual | marriage, birth, and household continuity |
 | 20 | `offices` | annual | appointments and court careers |
 | 21 | `ranks` | annual | military service and promotion |
-| 22 | `artifacts` | seasonal | artifacts, circulation, sky records, and unresolved estates |
+| 22 | `grades` | annual | craft careers, shop openings, and admissions to mastery |
+| 23 | `artifacts` | seasonal | artifacts, circulation, sky records, and unresolved estates |
 
 Later systems read state left by earlier systems in the same step. Reordering a pair can
 change causality even if both implementations stay untouched. `SystemOrderHash` therefore

@@ -258,12 +258,13 @@ The current system order is part of the run identity:
 19. `houses`
 20. `offices`
 21. `ranks`
-22. `artifacts`
+22. `grades`
+23. `artifacts`
 
 The order is causal, not merely organizational. Mortality precedes succession; succession
 precedes household and office decisions; `ranks` follows `offices`, because a marshal's seat is
 the top rung of his realm's army and the establishment has to be counted against a court that has
-already made its appointment; diplomacy reads the frontier and faiths already
+already made its appointment. Craft grades are set before artifacts credit a masterwork. Diplomacy reads the frontier and faiths already
 established that step; trade responds to the peace or war that survives campaigning.
 `unrest` sits between `war` and `trade-routes` so a year's grievance is felt the year it
 is earned and the brigandage it raises suppresses that year's trade; `travel` follows
@@ -548,7 +549,7 @@ pass grids the atlas already holds, computed once when the road is built or upgr
 stored on the route the way a settlement's coordinate is. The route keeps its identity
 throughout — a road is a fact about how a relationship is served, not a relationship of its
 own — and outlives the commerce that paid for it. Coastal routes are sailed and carry no
-road, because the engine models no ships.
+road. Sheltered harbours and shipwright knowledge shape which realms can sustain coastal routes.
 
 Travel reads a road for safety and duration. A cut track takes less of a journey's
 hazard than open country and an engineered road less again, and then the ratio of the road's
@@ -579,6 +580,8 @@ chronology. Repeated routine returns along the same journey are one line, while 
 always separate. A year control hides later relationship mutations, memories, outcomes, plot
 revelations, and other facts that have no historical snapshot. The complete filtered chronicle
 remains available beside the biography on wide layouts and below it on narrow layouts.
+The overview can feature a documented disaster with links to its location, an affected person,
+and the underlying record. These links open the life, the map and the timeline in the disaster’s year.
 
 ## Roadmap
 
@@ -603,11 +606,15 @@ remains available beside the biography on wide layouts and below it on narrow la
 | M25 | The affiliative half of the social graph: friendships that begin in a shared town, and the betrayals they make possible | Done |
 | M26 | A wrong between equals: the post that went to somebody standing beside them | Done |
 | M27 | A marriage can be turned on too, by the gate a friendship goes through | Done |
-| M28 | Knowledge: what people said, what they could do, and how it travelled | In progress |
+| M28 | Knowledge: claims travel with people and books, and realms can lose or dispute them | Implemented for sky claims |
+| Craft economy | Craft requirements, instruction, grades, learned trades, and goods | Implemented |
 
 M13 landed in independently reviewable stages: the clock and dated record first, seasonal
 war and expansion next, then plague travel and outbreak clocks, and finally sieges as
 scheduled episodes. The engine now has no declared docket kind without a consumer.
+
+Courtship is part of household formation. Marriage selection can prefer an existing lover,
+and the record distinguishes marriages formed through courtship from other matches.
 
 Beyond the numbered milestones:
 
@@ -623,11 +630,6 @@ Beyond the numbered milestones:
   a declared east/west topology the loader can check against the seam.
 - Let campaign movement consume road geometry now that travel safety and time both do. The same
   condition applies: it must read something the route's traffic does not already say.
-- Carry the ladder into courtship and marriage. `HouseholdSystem` still picks a partner with
-  `rng.Pick` over every unmarried dynast in the world, or invents one, and reads none of the bonds,
-  residence or memories the engine now holds — so `BondKind.Lover` remains declared and unwritten
-  the way `Friend` was before M25. A marriage that overrode a lover is a fact both pages should
-  keep.
 - Give memories event-specific readable summaries, and widen non-travel undertakings toward
   masterworks, disputed claims, rescues, and religious disputes. These should consume existing
   bonds, memories, access, and disposition rather than add disconnected flavour rolls.
