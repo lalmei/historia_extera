@@ -6,7 +6,8 @@ import { useLanguage } from '../i18n/LanguageProvider';
 import { translateIn } from '../i18n/translations.ts';
 import { NarratedEvent } from '../components/EventList';
 import { EntityLink } from '../components/common';
-import { IconChevronLeft, IconChevronRight, IconMinus, IconPlus, IconRefresh } from '../components/icons';
+import { MapViewport } from '../components/MapViewport';
+import { IconChevronLeft, IconChevronRight } from '../components/icons';
 import {
   housesOnMap,
   landmarkMarks,
@@ -18,7 +19,8 @@ import {
   type HouseOnMap,
 } from '../mapLayers';
 import { navigate, yearHref } from '../router';
-import { terrainCanvas, type TerrainLayer } from '../terrainCanvas';
+import { markerDistanceSquared, type Point } from '../mapView';
+import type { TerrainLayer } from '../terrainCanvas';
 import { settlementOf, type World } from '../store';
 import { buildGrid, buildRealms } from '../territory';
 import type { Standing } from '../timeline';
@@ -65,10 +67,6 @@ type Colouring = 'realm' | 'faith';
 /** Years advanced per tick while playing. */
 const PLAY_INTERVAL_MS = 110;
 
-const ZOOM_MIN = 1;
-const ZOOM_MAX = 8;
-const ZOOM_STEP = 1.35;
-
 type Hover =
   | { kind: 'settlement'; standing: Standing }
   | { kind: 'ruin'; settlement: Settlement }
@@ -109,61 +107,16 @@ function link(from: Stroke, periodic: boolean): Stroke[] {
   ].filter((stroke) => stroke.x1 !== stroke.x2 || stroke.y1 !== stroke.y2);
 }
 
-function clampZoom(value: number) {
-  return Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, value));
-}
-
-function clampPan(pan: { x: number; y: number }, zoom: number, size: number) {
-  const min = size * (1 - zoom);
-  return {
-    x: Math.min(0, Math.max(min, pan.x)),
-    y: Math.min(0, Math.max(min, pan.y)),
-  };
-}
-
-function zoomToward(
-  nextZoom: number,
-  origin: { x: number; y: number },
-  currentZoom: number,
-  currentPan: { x: number; y: number },
-  size: number,
-) {
-  const zoom = clampZoom(nextZoom);
-  const worldX = (origin.x - currentPan.x) / currentZoom;
-  const worldY = (origin.y - currentPan.y) / currentZoom;
-  return {
-    zoom,
-    pan: clampPan(
-      { x: origin.x - worldX * zoom, y: origin.y - worldY * zoom },
-      zoom,
-      size,
-    ),
-  };
-}
-
 export function WorldMap({
   world, initialYear, episode,
 }: { world: World; initialYear?: number; episode?: DisasterLives }) {
   const { language } = useLanguage();
   const tr = (key: string, values?: Readonly<Record<string, string | number | undefined>>) =>
     translateIn(language, 'worldMap', key, values);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const svgRef = useRef<SVGSVGElement | null>(null);
-  const viewportRef = useRef<HTMLDivElement | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
-  const zoomRef = useRef(1);
-  const panRef = useRef({ x: 0, y: 0 });
-  const dragRef = useRef<{
-    x: number;
-    y: number;
-    panX: number;
-    panY: number;
-    moved: boolean;
-  } | null>(null);
-  const pannedRef = useRef(false);
-
   const { raster, export: data, timeline } = world;
   const { startYear, endYear } = data.meta;
+  const periodic = data.world.eastWestPeriodic;
 
   const [layer, setLayer] = useState<TerrainLayer>('biome');
   const [colouring, setColouring] = useState<Colouring>('realm');
@@ -182,12 +135,7 @@ export function WorldMap({
   const [playing, setPlaying] = useState(false);
   const [focus, setFocus] = useState<EntityId | null>(null);
   const [hovered, setHovered] = useState<Hover | null>(null);
-  const [zoom, setZoom] = useState(1);
-  const [pan, setPan] = useState({ x: 0, y: 0 });
   const [side, setSide] = useState(0);
-
-  zoomRef.current = zoom;
-  panRef.current = pan;
 
   useEffect(() => {
     const frame = frameRef.current;
@@ -368,19 +316,6 @@ export function WorldMap({
     return () => clearInterval(timer);
   }, [playing, endYear]);
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const context = canvas.getContext('2d');
-    if (!context) return;
-
-    const scratch = terrainCanvas(raster, layer);
-    context.imageSmoothingEnabled = false;
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(scratch, 0, 0, canvas.width, canvas.height);
-  }, [raster, layer]);
-
   const toWorld = (value: number, axis: 'x' | 'z') =>
     axis === 'x'
       ? ((value - data.world.minX) / data.world.width) * 100
@@ -398,22 +333,15 @@ export function WorldMap({
    * towns in it, so every ruin on the map sits within a dot's radius and none of them could be
    * hovered or clicked at all. Ties go to the living, by the order these are considered.
    */
-  const probe = (event: { clientX: number; clientY: number }) => {
-    const box = svgRef.current?.getBoundingClientRect();
-    if (!box) return;
-
-    const x = ((event.clientX - box.left) / box.width) * 100;
-    const y = ((event.clientY - box.top) / box.height) * 100;
-
+  const probe = (point: Point): Hover | null => {
     const within: { hover: Hover; distance: number }[] = [];
 
-    const consider = (hover: Hover, worldX: number, worldZ: number, radius: number) => {
-      const dx = toWorld(worldX, 'x') - x;
-      const dy = toWorld(worldZ, 'z') - y;
-      const distance = dx * dx + dy * dy;
-
+    const considerMap = (hover: Hover, x: number, y: number, radius: number) => {
+      const distance = markerDistanceSquared({ x, y }, point, periodic);
       if (distance <= radius * radius) within.push({ hover, distance });
     };
+    const consider = (hover: Hover, worldX: number, worldZ: number, radius: number) =>
+      considerMap(hover, toWorld(worldX, 'x'), toWorld(worldZ, 'z'), radius);
 
     if (showSettlements) {
       for (const entry of standing) {
@@ -432,13 +360,6 @@ export function WorldMap({
         consider({ kind: 'holy-site', site }, site.x, site.z, 1.5);
       }
     }
-
-    const considerMap = (hover: Hover, mx: number, my: number, radius: number) => {
-      const dx = mx - x;
-      const dy = my - y;
-      const distance = dx * dx + dy * dy;
-      if (distance <= radius * radius) within.push({ hover, distance });
-    };
 
     if (showHarbours) {
       for (const mark of harbours) {
@@ -466,15 +387,14 @@ export function WorldMap({
         if (candidate.distance < nearest.distance) nearest = candidate;
       }
 
-      setHovered(nearest.hover);
-      return;
+      return nearest.hover;
     }
 
-    const region = grid.atPoint(x, y);
-    setHovered(region ? { kind: 'region', region, owner: owners.get(region.id) } : null);
+    const region = grid.atPoint(point.x, point.y);
+    return region ? { kind: 'region', region, owner: owners.get(region.id) } : null;
   };
 
-  const click = () => {
+  const click = (hovered: Hover | null) => {
     if (!hovered) return;
 
     if (hovered.kind === 'settlement') {
@@ -507,81 +427,6 @@ export function WorldMap({
     setFocus(hovered.owner && hovered.owner !== focus ? hovered.owner : null);
   };
 
-  const applyZoom = (nextZoom: number, origin?: { x: number; y: number }) => {
-    const viewport = viewportRef.current;
-    const size = viewport?.clientWidth ?? 0;
-    const point = origin ?? { x: size / 2, y: size / 2 };
-    const next = zoomToward(nextZoom, point, zoomRef.current, panRef.current, size);
-    setZoom(next.zoom);
-    setPan(next.pan);
-  };
-
-  const resetView = () => {
-    setZoom(1);
-    setPan({ x: 0, y: 0 });
-  };
-
-  useEffect(() => {
-    const viewport = viewportRef.current;
-    if (!viewport) return;
-
-    const onWheel = (event: WheelEvent) => {
-      if ((event.target as HTMLElement | null)?.closest('.he-map-chrome')) return;
-      event.preventDefault();
-      const box = viewport.getBoundingClientRect();
-      const factor = event.deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP;
-      applyZoom(zoomRef.current * factor, {
-        x: event.clientX - box.left,
-        y: event.clientY - box.top,
-      });
-    };
-
-    viewport.addEventListener('wheel', onWheel, { passive: false });
-    return () => viewport.removeEventListener('wheel', onWheel);
-  }, []);
-
-  const onPointerDown = (event: React.PointerEvent<SVGSVGElement>) => {
-    if (event.button !== 0) return;
-    viewportRef.current?.focus({ preventScroll: true });
-    if (zoomRef.current <= 1) return;
-    dragRef.current = {
-      x: event.clientX,
-      y: event.clientY,
-      panX: panRef.current.x,
-      panY: panRef.current.y,
-      moved: false,
-    };
-    pannedRef.current = false;
-    event.currentTarget.setPointerCapture(event.pointerId);
-  };
-
-  const onPointerMove = (event: React.PointerEvent<SVGSVGElement>) => {
-    probe(event);
-    const drag = dragRef.current;
-    if (!drag) return;
-
-    const dx = event.clientX - drag.x;
-    const dy = event.clientY - drag.y;
-    if (!drag.moved && dx * dx + dy * dy < 16) return;
-
-    drag.moved = true;
-    pannedRef.current = true;
-    const size = viewportRef.current?.clientWidth ?? 0;
-    setPan(clampPan({ x: drag.panX + dx, y: drag.panY + dy }, zoomRef.current, size));
-  };
-
-  const onPointerUp = () => {
-    dragRef.current = null;
-  };
-
-  const onMapClick = () => {
-    if (pannedRef.current) {
-      pannedRef.current = false;
-      return;
-    }
-    click();
-  };
-
   const dimmed = (civilizationId: EntityId) => focus !== null && focus !== civilizationId;
   const focused = focus ? data.civilizations.find((civ) => civ.id === focus) : undefined;
   const episodePlace = episode?.event.year === year ? settlementOf(world, episode.event.subject) : undefined;
@@ -594,50 +439,32 @@ export function WorldMap({
         ref={frameRef}
         className="relative flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden bg-[var(--canvas)]"
       >
-      <div
-        ref={viewportRef}
-        tabIndex={0}
-        style={side > 0 ? { width: side, height: side } : undefined}
-        className="he-map-viewport relative overflow-hidden border border-[var(--rule)] bg-[var(--canvas)] outline-none"
-        onKeyDown={(event) => {
-          if (event.key === '+' || event.key === '=') {
-            event.preventDefault();
-            applyZoom(zoomRef.current * ZOOM_STEP);
-          } else if (event.key === '-' || event.key === '_') {
-            event.preventDefault();
-            applyZoom(zoomRef.current / ZOOM_STEP);
-          } else if (event.key === '0' || event.key === 'Escape') {
-            event.preventDefault();
-            resetView();
-          }
-        }}
-      >
-          <div
-            className="absolute inset-0 origin-top-left will-change-transform"
-            style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}
-          >
-          <canvas
-            ref={canvasRef}
-            width={1024}
-            height={1024}
-            className="absolute inset-0 h-full w-full"
-          />
-
-          <svg
-            ref={svgRef}
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            className={`absolute inset-0 h-full w-full ${
-              zoom > 1 ? 'cursor-grab active:cursor-grabbing' : 'cursor-crosshair'
-            }`}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-            onPointerCancel={onPointerUp}
-            onMouseLeave={() => {
-              if (!dragRef.current) setHovered(null);
-            }}
-            onClick={onMapClick}
+        <div
+          style={side > 0 ? { width: side, height: side } : undefined}
+          className="he-map-viewport relative overflow-hidden border border-[var(--rule)] bg-[var(--canvas)]"
+        >
+          <MapViewport
+            raster={raster}
+            layer={layer}
+            periodic={periodic}
+            onHover={(point) => setHovered(point && probe(point))}
+            onSelect={(point) => click(probe(point))}
+            yearControls={
+              <YearScrubber
+                year={year}
+                startYear={startYear}
+                endYear={endYear}
+                playing={playing}
+                onYear={(next) => {
+                  setPlaying(false);
+                  setYear(next);
+                }}
+                onPlay={() => {
+                  if (year >= endYear) setYear(startYear);
+                  setPlaying(!playing);
+                }}
+              />
+            }
           >
             {showTerritory &&
               realms.map((realm) => (
@@ -702,7 +529,7 @@ export function WorldMap({
                         x2: toWorld(road.points[i], 'x'),
                         y2: toWorld(road.points[i + 1], 'z'),
                       },
-                      data.world.eastWestPeriodic,
+                      periodic,
                     ),
                   );
                 }
@@ -754,7 +581,7 @@ export function WorldMap({
                     x2: toWorld(b!.x, 'x'),
                     y2: toWorld(b!.z, 'z'),
                   },
-                  data.world.eastWestPeriodic,
+                  periodic,
                 ).map((stroke, index) => (
                   <line
                     key={`${route.id}-${index}`}
@@ -806,7 +633,7 @@ export function WorldMap({
                     x2: toWorld(entry.link.to.x, 'x'),
                     y2: toWorld(entry.link.to.z, 'z'),
                   },
-                  data.world.eastWestPeriodic,
+                  periodic,
                 ).map((stroke, index) => (
                   <line
                     key={`${entry.house.id}-home-${index}`}
@@ -999,8 +826,7 @@ export function WorldMap({
                 <circle r={0.65} fill="var(--accent)" stroke="var(--canvas)" strokeWidth={0.25} />
               </g>
             )}
-          </svg>
-          </div>
+          </MapViewport>
 
           {hovered && (
             <div className="pointer-events-none absolute top-2 left-2 z-10 max-w-[min(85%,20rem)] rounded border border-[var(--rule)] bg-[var(--input)] px-2.5 py-1.5 text-xs">
@@ -1065,62 +891,6 @@ export function WorldMap({
               )}
             </div>
           )}
-
-          <div
-            className="he-map-chrome absolute right-2 bottom-2 z-10 flex flex-col overflow-hidden"
-            onWheel={(event) => event.stopPropagation()}
-          >
-            <button
-              type="button"
-              title={tr('zoomIn')}
-              aria-label={tr('zoomIn')}
-              disabled={zoom >= ZOOM_MAX}
-              onClick={() => applyZoom(zoomRef.current * ZOOM_STEP)}
-              className="he-map-zoom-btn"
-            >
-              <IconPlus />
-            </button>
-            <button
-              type="button"
-              title={tr('resetView')}
-              aria-label={tr('resetView')}
-              disabled={zoom === 1}
-              onClick={resetView}
-              className="he-map-zoom-btn"
-            >
-              <IconRefresh />
-            </button>
-            <button
-              type="button"
-              title={tr('zoomOut')}
-              aria-label={tr('zoomOut')}
-              disabled={zoom <= ZOOM_MIN}
-              onClick={() => applyZoom(zoomRef.current / ZOOM_STEP)}
-              className="he-map-zoom-btn"
-            >
-              <IconMinus />
-            </button>
-          </div>
-
-          <div
-            className="he-map-chrome absolute bottom-2 left-2 z-10 w-[min(22rem,calc(100%-4.5rem))] px-2 py-1.5"
-            onWheel={(event) => event.stopPropagation()}
-          >
-            <YearScrubber
-              year={year}
-              startYear={startYear}
-              endYear={endYear}
-              playing={playing}
-              onYear={(next) => {
-                setPlaying(false);
-                setYear(next);
-              }}
-              onPlay={() => {
-                if (year >= endYear) setYear(startYear);
-                setPlaying(!playing);
-              }}
-            />
-          </div>
         </div>
       </div>
 
@@ -1135,7 +905,7 @@ export function WorldMap({
           <div className="he-label">{tr('layers')}</div>
           <p className="mt-1 text-sm text-[var(--ink-soft)]">
             {data.world.width.toLocaleString()} × {data.world.height.toLocaleString()} {tr('units')}
-            {data.world.eastWestPeriodic ? ` · ${tr('eastWestJoined')}` : ''}
+            {periodic ? ` · ${tr('eastWestJoined')}` : ''}
           </p>
           <p className="he-data mt-0.5 text-[11px] text-[var(--ink-faint)]">
             {tr('raster', { resolution: raster.resolution })} · {realms.length}{' '}

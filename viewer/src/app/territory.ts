@@ -50,8 +50,10 @@ export function buildGrid(world: ExportWorld, regions: Region[]): RegionGrid {
     cells[row * cols + col] = region;
   }
 
-  const at = (col: number, row: number) =>
-    col < 0 || col >= cols || row < 0 || row >= rows ? undefined : cells[row * cols + col];
+  const at = (col: number, row: number) => {
+    if (world.eastWestPeriodic) col = ((col % cols) + cols) % cols;
+    return col < 0 || col >= cols || row < 0 || row >= rows ? undefined : cells[row * cols + col];
+  };
 
   return {
     cols,
@@ -107,8 +109,7 @@ export function buildRealms(
 
       fill.push(`M${n(x)} ${n(y)}h${n(w)}v${n(h)}h${n(-w)}z`);
 
-      // Four edges, each drawn only when what lies across it is not this realm. Beyond the
-      // grid counts as somebody else, which is what closes a realm that runs to the map edge.
+      // Check across the seam too, so a realm spanning it has no internal border.
       if (ownerAt(col - 1, row) !== owner) border.push(`M${n(x)} ${n(y)}v${n(h)}`);
       if (ownerAt(col + 1, row) !== owner) border.push(`M${n(x + w)} ${n(y)}v${n(h)}`);
       if (ownerAt(col, row - 1) !== owner) border.push(`M${n(x)} ${n(y)}h${n(w)}`);
