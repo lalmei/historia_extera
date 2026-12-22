@@ -1,6 +1,6 @@
 import { useLanguage } from '../i18n/LanguageProvider';
 import { translateIn } from '../i18n/translations.ts';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { href } from '../router';
 import type { World } from '../store';
 import { kindOf, WORLD_KIND_LABELS, type EntityKind } from '../types';
@@ -9,6 +9,7 @@ import {
   IconChevronLeft,
   IconChevronRight,
   IconCity,
+  IconClose,
   IconCrown,
   IconDrop,
   IconFaith,
@@ -28,6 +29,7 @@ import {
 } from './icons';
 
 const NAV_KEY = 'he.worldNav.collapsed';
+const SIDEBAR_QUERY = '(min-width: 40rem)';
 
 const KIND_NAV: Partial<Record<EntityKind, string>> = {
   civ: '/civ',
@@ -97,9 +99,6 @@ const NAV_GROUPS = [
 ];
 
 function readCollapsed(): boolean {
-  // A remembered desktop choice must not leave only a sliver for the reading column on a phone.
-  if (window.matchMedia('(max-width: 639px)').matches) return true;
-
   try {
     const stored = localStorage.getItem(NAV_KEY);
     if (stored === '1') return true;
@@ -122,44 +121,59 @@ function navIsActive(itemPath: string, activePath: string): boolean {
 /**
  * Index of a loaded world: Overview, Map, Timeline, and the entity lists.
  *
- * Replaces the old horizontal tab strip so the map can use the full remaining
- * viewport. Collapsed it is an icon rail; expanded it names the world and the
- * indexes. The choice is remembered.
+ * The desktop sidebar remembers its width. On narrow screens the same index
+ * opens over the page so the reading column can use the entire viewport.
  */
 export function WorldNav({ world, activePath }: { world: World; activePath: string }) {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const tr = (value: string) => worldNavText(language, value);
   const numberLocale = language === 'fr' ? 'fr-FR' : undefined;
-  const [collapsed, setCollapsed] = useState(readCollapsed);
+  const [sidebar, setSidebar] = useState(() => window.matchMedia(SIDEBAR_QUERY).matches);
+  const [desktopCollapsed, setDesktopCollapsed] = useState(readCollapsed);
+  const collapsed = sidebar && desktopCollapsed;
+  const drawer = useRef<HTMLDialogElement>(null);
+  const indexLabel = tr('World index');
   const { meta } = world.export;
   const { designation, kind, name } = world.export.world;
 
   useEffect(() => {
-    const narrow = window.matchMedia('(max-width: 639px)');
-    const collapseForNarrowView = (event: MediaQueryListEvent) => {
-      if (event.matches) setCollapsed(true);
+    const media = window.matchMedia(SIDEBAR_QUERY);
+    const compact = window.matchMedia('(max-width: 1023px)');
+    const updateLayout = () => {
+      if (media.matches) {
+        drawer.current?.close();
+        setDesktopCollapsed(readCollapsed());
+      }
+      setSidebar(media.matches);
     };
-    narrow.addEventListener('change', collapseForNarrowView);
-    return () => narrow.removeEventListener('change', collapseForNarrowView);
+    media.addEventListener('change', updateLayout);
+    compact.addEventListener('change', updateLayout);
+    return () => {
+      media.removeEventListener('change', updateLayout);
+      compact.removeEventListener('change', updateLayout);
+    };
   }, []);
 
+  useEffect(() => {
+    drawer.current?.close();
+  }, [activePath]);
+
   const toggle = () => {
-    setCollapsed((current) => {
-      const next = !current;
-      try {
-        localStorage.setItem(NAV_KEY, next ? '1' : '0');
-      } catch {
-        /* ignore */
-      }
-      return next;
-    });
+    if (!sidebar) {
+      drawer.current?.close();
+      return;
+    }
+    setDesktopCollapsed(!collapsed);
+    try {
+      localStorage.setItem(NAV_KEY, collapsed ? '0' : '1');
+    } catch {
+      /* ignore */
+    }
   };
 
-  return (
-    <aside
-      className="he-world-nav flex shrink-0 flex-col border-r border-[var(--rule)] bg-[var(--surface-container-low)]"
-      data-collapsed={collapsed ? 'true' : 'false'}
-    >
+  const toggleLabel = sidebar ? tr(collapsed ? 'Expand index' : 'Collapse index') : t('nav.closeIndex');
+  const contents = (
+    <>
       <div
         className={`flex items-start gap-2 border-b border-[var(--rule)] ${
           collapsed ? 'justify-center px-1 py-3' : 'px-3 py-3'
@@ -178,16 +192,16 @@ export function WorldNav({ world, activePath }: { world: World; activePath: stri
         <button
           type="button"
           onClick={toggle}
-          title={tr(collapsed ? 'Expand index' : 'Collapse index')}
-          aria-label={tr(collapsed ? 'Expand index' : 'Collapse index')}
-          aria-expanded={!collapsed}
-          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded text-[var(--ink-faint)] transition-colors hover:text-[var(--primary)]"
+          title={toggleLabel}
+          aria-label={toggleLabel}
+          aria-expanded={sidebar ? !collapsed : undefined}
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded text-[var(--ink-soft)] transition-colors hover:text-[var(--primary)] sm:size-7 sm:text-[var(--ink-faint)]"
         >
-          {collapsed ? <IconChevronRight /> : <IconChevronLeft />}
+          {!sidebar ? <IconClose className="size-5" /> : collapsed ? <IconChevronRight /> : <IconChevronLeft />}
         </button>
       </div>
 
-      <nav className="min-h-0 flex-1 overflow-y-auto py-2" aria-label={tr('World index')}>
+      <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-2" aria-label={indexLabel}>
         {NAV_GROUPS.map((group) => (
           <div key={group.label} className={collapsed ? 'px-1' : 'px-2'}>
             {!collapsed && <div className="he-label px-2 pt-3 pb-1">{tr(group.label)}</div>}
@@ -198,10 +212,11 @@ export function WorldNav({ world, activePath }: { world: World; activePath: stri
                   <li key={item.path}>
                     <a
                       href={href(item.path)}
+                      onClick={sidebar ? undefined : () => drawer.current?.close()}
                       title={tr(item.label)}
                       aria-label={tr(item.label)}
                       aria-current={active ? 'page' : undefined}
-                      className={`flex items-center rounded-sm text-sm transition-colors ${
+                      className={`flex min-h-11 items-center rounded-sm text-sm transition-colors sm:min-h-0 ${
                         collapsed ? 'justify-center px-0 py-2' : 'gap-2.5 px-2 py-1.5'
                       } ${
                         active
@@ -229,7 +244,46 @@ export function WorldNav({ world, activePath }: { world: World; activePath: stri
           {tr('schema')} v{world.export.schemaVersion} · {meta.engineVersion}
         </div>
       )}
-    </aside>
+    </>
+  );
+
+  if (sidebar) {
+    return (
+      <aside
+        className="he-world-nav flex shrink-0 flex-col border-r border-[var(--rule)] bg-[var(--surface-container-low)]"
+        data-collapsed={collapsed ? 'true' : 'false'}
+      >
+        {contents}
+      </aside>
+    );
+  }
+
+  const current = NAV_GROUPS.flatMap(group => group.items).find(item => navIsActive(item.path, activePath));
+  return (
+    <>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        onClick={() => drawer.current?.showModal()}
+        className="flex min-h-11 w-full shrink-0 items-center gap-2 border-b border-[var(--rule)] bg-[var(--surface-container-low)] px-4 text-[var(--primary)]"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4 shrink-0" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round">
+          <path d="M3 5h18M3 12h18M3 19h18" />
+        </svg>
+        <span className="text-left text-sm font-medium">{indexLabel}</span>
+        {current && <span className="ml-auto text-right text-sm text-[var(--ink-soft)]">{tr(current.label)}</span>}
+      </button>
+      <dialog
+        ref={drawer}
+        aria-label={indexLabel}
+        onClick={event => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+        className="m-0 h-dvh max-h-none w-80 max-w-[90vw] border-r border-[var(--rule)] bg-[var(--surface-container-low)] p-0 text-[var(--ink)] backdrop:bg-black/65"
+      >
+        <div className="flex h-full flex-col">{contents}</div>
+      </dialog>
+    </>
   );
 }
 

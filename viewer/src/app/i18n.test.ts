@@ -61,6 +61,20 @@ test('figure-life captions and controls come from locale catalogs', () => {
   assert.match(translateIn('en', 'figureLife', 'significanceCaption'), /not how good a person they were/);
 });
 
+test('reader controls and older export explanations are available in both languages', () => {
+  for (const language of ['en', 'fr']) {
+    for (const key of ['kind', 'onlyRoutine', 'noMatches', 'reset', 'invalidYears']) {
+      assert.ok(translationsIn(language, 'eventList')[key]);
+    }
+    const summary = translateIn(language, 'library', 'schemaSummary.older', {
+      version: 68, count: 1, additions: '',
+    });
+    assert.match(summary, /v68/);
+    assert.doesNotMatch(summary, /[{}]/);
+    assert.ok(translate(language, 'nav.closeIndex'));
+  }
+});
+
 test('event register and historiography text are localized through catalogs', () => {
   assert.equal(translateIn('fr', 'eventList', 'hideRecord'), 'Masquer les détails');
   assert.equal(

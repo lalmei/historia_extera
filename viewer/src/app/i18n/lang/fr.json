@@ -165,10 +165,50 @@
       "back": "Retour aux paramètres"
     }
   },
+  "library.rerunReasons": {
+    "This export has no supported generation recipe. Rerun the original CLI command or library invocation to create a new export.": "Cet export ne contient pas de paramètres de génération compatibles. Pour créer un nouvel export, reprenez la commande ou l’appel de bibliothèque d’origine.",
+    "This world uses custom configuration. Rerun the original CLI command or library invocation.": "Ce monde utilise des paramètres personnalisés. Reprenez la commande ou l’appel de bibliothèque d’origine.",
+    "External terrain is required. Use the original CLI command and terrain files.": "Ce monde nécessite un terrain externe. Reprenez la commande et les fichiers de terrain d’origine."
+  },
+  "library.features": {
+    "dated changes in the crafts a settlement could rely on and their effect on trade support": "l’évolution des métiers de chaque localité et ses effets sur le commerce",
+    "clothing and dyeing, illuminated manuscripts, masons’ journeys and building works, and plague and deathbed care": "la confection et la teinture, les manuscrits enluminés, les voyages des maçons, les chantiers et les soins aux malades et aux mourants",
+    "sailors’ voyages, and deaths at sea": "les voyages des marins et les décès en mer",
+    "planned departures delayed by an injury": "les départs reportés à cause d’une blessure",
+    "years when an injury ruled out starting a journey": "les années où une blessure empêchait de partir",
+    "the bynames posterity gave rulers and captains": "les surnoms donnés par la postérité aux souverains et aux capitaines",
+    "why a realm acquired or lost a reading": "les raisons pour lesquelles un royaume a acquis ou perdu une interprétation",
+    "recorded generation settings and explicit rerun eligibility": "les paramètres de génération et la possibilité de relancer la simulation",
+    "the towns and routes a multi-hop journey actually passed through": "les localités et les routes empruntées lors d’un voyage en plusieurs étapes",
+    "the stages of a working life — bound, made free of a trade, admitted to keep a shop": "les étapes de la vie professionnelle, de l’apprentissage au droit de tenir boutique",
+    "the trade a guild mastery is over, so a town’s weavers and its smiths are two seats": "le métier lié à la maîtrise d’une guilde, qui distingue par exemple les tisserands des forgerons",
+    "the craftsman who made an object, told apart from the patron who paid for it": "l’identité de l’artisan qui a fabriqué un objet et celle de son commanditaire",
+    "what each realm made of a reading it held — taught, disputed, or set aside — apart from having it": "la manière dont chaque royaume a enseigné, contesté ou écarté une interprétation qu’il détenait",
+    "the copies a sack, a fire or an abandonment destroyed, and what a reading was lost to": "les copies détruites lors d’un pillage, d’un incendie ou d’un abandon et les causes de la perte d’une interprétation",
+    "what each realm held of those claims, and the carrier that explains every change": "les thèses détenues par chaque royaume et les personnes à l’origine de chaque transmission",
+    "what a claim is about and the number it stated, apart from the comet it began with": "le sujet et la valeur numérique d’une thèse, distincts de la comète observée",
+    "a betrayal as an episode both parties hold, with its year, place and cause": "les trahisons vécues par les deux parties, leur année, leur lieu et leur cause",
+    "marriages turned on, and the mark a betrayal leaves on a bond": "les mariages trahis et les conséquences d’une trahison sur une relation",
+    "quarrels over a post given to somebody standing beside them": "les querelles liées à l’attribution d’un poste à un rival",
+    "the friendships people made, and the betrayals they allowed": "les amitiés nouées et les trahisons qui en ont résulté",
+    "the ranks soldiers rose through in their realm’s army": "les grades successifs des soldats dans leur armée",
+    "the giants of the local system, their moons and the world’s orientation": "les planètes géantes du système, leurs lunes et l’orientation du monde",
+    "the chronicle line behind a holy site’s dedication": "l’événement à l’origine de la consécration d’un lieu saint",
+    "journey durations and dated returns": "la durée des voyages et les dates de retour",
+    "where a figure lived in any year": "les lieux de résidence de chaque personnage au fil des ans",
+    "hardship carried by the people who lived through it": "les épreuves vécues par les personnages",
+    "backgrounds, guardianships and mentorships": "les origines, les tutelles et les mentorats",
+    "a plot told from its target’s side": "les complots du point de vue de leur cible",
+    "persistent conspiracies": "les conspirations de longue durée",
+    "the system’s comets": "les comètes du système",
+    "the host galaxy, the night sky and the cosmology page": "la galaxie hôte, le ciel nocturne et la cosmologie",
+    "how a journey ended": "l’issue des voyages"
+  },
   "library": {
+    "versions": "Versions compatibles · v{min}–v{max}",
     "title": "Bibliothèque des mondes",
-    "description": "Gérez et explorez les simulations historiques générées.",
-    "compatibility": "Ce viewer lit les exports des schémas v{min} à v{max}. Un monde écrit par un moteur plus ancien peut quand même s’ouvrir ; les panneaux absents y sont indiqués plutôt que remplis de faits inventés. Les exports antérieurs à v{min} ou écrits par un moteur plus récent sont illisibles ici et doivent être générés à nouveau.",
+    "description": "Ouvrez un monde pour lire son histoire ou dépliez sa fiche pour un aperçu.",
+    "compatibility": "Certains récits anciens sont incomplets. Dépliez une fiche pour voir les données absentes. Hors des versions v{min} à v{max}, utilisez un lecteur compatible ou un nouvel export.",
     "generate": "Générer un monde",
     "status": {
       "aborted": "Génération interrompue.",
@@ -195,8 +235,8 @@
     "columns": {
       "world": "Monde",
       "exported": "Exporté le",
-      "seed": "Empreinte de la graine",
-      "years": "Années simulées",
+      "seed": "Graine",
+      "years": "Années",
       "civilizations": "Civilisations",
       "actions": "Actions"
     },
@@ -331,10 +371,15 @@
     }
   },
   "ui": {
+    "nav.closeIndex": "Fermer la navigation",
+    "nav.skip": "Aller au contenu",
+    "app.older": "Export v{version} · Données absentes",
+    "app.missing": "Cette version du moteur ne consignait pas les informations suivantes. Certains panneaux peuvent donc être vides.",
+    "app.dismiss": "Fermer",
     "language.label": "Langue",
     "nav.worlds": "Mondes",
     "nav.reading": "Lecture",
-    "nav.search": "Rechercher dans les archives…",
+    "nav.search": "Nom, graine ou fichier",
     "nav.noSettings": "Aucun réglage sur cette page",
     "common.documentation": "Documentation",
     "footer.engine": "Moteur Historia Extera",
@@ -343,6 +388,7 @@
     "footer.source": "Code source · AGPL-3.0",
     "app.loading": "Lecture de la chronique…",
     "history.yearByYear": ", année après année",
+    "narration.untranslatedOne": "Une catégorie sans modèle traduit compatible",
     "narration.untranslatedSummary": "{count} catégories sans modèle traduit compatible",
     "narration.untranslatedIntro": "Les modèles d’origine sont conservés pour préserver les faits : {kinds}. Les détails libres peuvent également rester dans leur langue source."
   },
@@ -996,6 +1042,15 @@
     "mapNote": "Les lignes relient les étapes consignées dans l’ordre de l’itinéraire."
   },
   "eventList": {
+    "kind": "Type d’événement",
+    "allKinds": "Tous les types",
+    "civilization": "Civilisation",
+    "reset": "Réinitialiser",
+    "routine": "Inclure les événements courants ({count})",
+    "details": "Afficher les détails",
+    "onlyRoutine": "Seuls des événements courants ont été consignés. Incluez-les pour lire cette partie de la chronique.",
+    "noMatches": "Aucun événement ne correspond à ces filtres.",
+    "invalidYears": "Indiquez des années entre {first} et {last}, de la plus ancienne à la plus récente.",
     "hideRecord": "Masquer les détails",
     "showRecord": "Données de l’événement",
     "viewYearOnMap": "Voir l’année {year} sur la carte"
@@ -1490,7 +1545,7 @@
     "cultures": "Cultures",
     "searchCultures": "Rechercher des cultures…",
     "chronicle": "Chronique",
-    "timeline": "Frise chronologique",
+    "timeline": "Chronologie",
     "eventCount": "{visible} événements sur {total}",
     "allCivilizations": "Toutes les civilisations",
     "years": "Années",

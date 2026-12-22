@@ -211,6 +211,19 @@ button {
   width: 3.25rem;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .he-world-nav,
+  .he-row-actions *,
+  button svg {
+    transition: none;
+  }
+}
+
+:is(a, button, summary, input, select, textarea):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
 .he-map-chrome {
   background: var(--input);
   border: 1px solid var(--hairline);
@@ -281,6 +294,17 @@ button {
 
 .he-pip-error {
   background: var(--error);
+}
+
+/* Dates open the map. Keep linked names distinct inside long narrated years. */
+.he-chronicle a {
+  color: var(--primary);
+  text-decoration-color: var(--primary-container);
+}
+
+.he-chronicle a:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
 }
 
 /* A compact visual spine for bounded entity chronicles such as a single war. */

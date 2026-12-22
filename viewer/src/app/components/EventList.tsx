@@ -1,10 +1,12 @@
 import { useLanguage } from '../i18n/LanguageProvider';
 import { getNarrationCoverage, getNarrationTemplates } from '../i18n/narration.ts';
 import { translateIn } from '../i18n/translations.ts';
-import { Fragment, useMemo, useState } from 'react';
+import { eventChoices, initialFilters, type EventFilters } from '../eventFilters';
+import { Fragment, useMemo, useState, type ReactNode } from 'react';
 import { narrate, separateStitchedEvents, stitchYears, unnarrated } from '../narrate';
 import { figureOf, type World } from '../store';
 import type { EntityId, HistoryEvent } from '../types';
+import { IconMap } from './icons';
 import { EntityLink } from './common';
 
 /**
@@ -81,7 +83,7 @@ export function NarratedEvent({
  * Kind filters are built from what is actually present rather than from a fixed
  * list, so they extend themselves as the engine gains event kinds.
  *
- * `separateRegister` is for the world chronicle and deliberately not for entity pages.
+ * `separateRegister` is for broad chronicles and deliberately off for biographies.
  * Reading three centuries of a world, the ordinary births and deaths outnumber the
  * history four to one and there is nothing to be gained from scrolling past them; reading
  * one person, those same events are their life and hiding them would show someone who
@@ -97,6 +99,7 @@ export function EventList({
   timeline = false,
   viewpoint,
   yearMapHref,
+  chronicle,
 }: {
   world: World;
   events: HistoryEvent[];
@@ -109,69 +112,133 @@ export function EventList({
   /** When set, events are told as something this figure did. */
   viewpoint?: string;
   yearMapHref?: (year: number) => string;
+  /** The world timeline owns all filters together for reset and Back navigation. */
+  chronicle?: {
+    fields: ReactNode;
+    filters: EventFilters;
+    change: (patch: Partial<EventFilters>) => void;
+    error?: string;
+  };
 }) {
   const { language, t } = useLanguage();
   const fr = language === 'fr';
   const numberLocale = fr ? 'fr-FR' : undefined;
-  const untranslatedKinds = useMemo(() => {
-    if (language === 'en') return [];
-    const translated = new Set(
-      getNarrationCoverage(world.export.narration, language).translatedKinds,
-    );
-    return [...new Set(events.map((event) => event.kind))]
-      .filter((eventKind) => !translated.has(eventKind))
-      .sort();
-  }, [world, events, language]);
-  const [kind, setKind] = useState<string>('all');
-  const [limit, setLimit] = useState(pageSize);
-  const [showRecord, setShowRecord] = useState(false);
-  const [showRegister, setShowRegister] = useState(false);
-
-  const spine = useMemo(
-    () =>
-      separateRegister && !showRegister
-        ? events.filter((event) => event.significance !== 'Routine')
-        : events,
+  const [local, setLocal] = useState(() => initialFilters(pageSize));
+  const { kind, limit, showRecord, showRegister } = chronicle?.filters ?? local;
+  const change = chronicle?.change ?? ((patch: Partial<EventFilters>) =>
+    setLocal(current => ({ ...current, ...patch })));
+  const tr = (key: string, values?: Record<string, string>) => translateIn(language, 'eventList', key, values);
+  const { spine, counts, routine } = useMemo(
+    () => eventChoices(events, separateRegister, showRegister),
     [events, separateRegister, showRegister],
   );
-
-  const registerCount = useMemo(
-    () =>
-      separateRegister
-        ? events.reduce((count, event) => count + (event.significance === 'Routine' ? 1 : 0), 0)
-        : 0,
-    [events, separateRegister],
-  );
-
-  // Counted over the spine rather than the whole log, so a chip's number matches what
-  // clicking it will actually show.
   const kinds = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const event of spine) counts.set(event.kind, (counts.get(event.kind) ?? 0) + 1);
-    return [...counts.entries()].sort((a, b) => b[1] - a[1]);
-  }, [spine]);
+    const labels = [...counts].map(([name, count]) => ({ name, count, label: humanise(name, language) }));
+    return labels.sort((a, b) => a.label.localeCompare(b.label, language));
+  }, [counts, language]);
 
   const filtered = useMemo(
     () => (kind === 'all' ? spine : spine.filter((event) => event.kind === kind)),
     [spine, kind],
   );
 
-  const visible = filtered.slice(0, limit);
-  const groups = useMemo(() => stitchYears(visible), [visible]);
+  const untranslatedKinds = useMemo(() => {
+    if (language === 'en') return [];
+    const translated = new Set(
+      getNarrationCoverage(world.export.narration, language).translatedKinds,
+    );
+    return [...new Set(filtered.map((event) => event.kind))]
+      .filter((eventKind) => !translated.has(eventKind))
+      .sort();
+  }, [world, filtered, language]);
+  const groups = useMemo(() => stitchYears(filtered.slice(0, limit)), [filtered, limit]);
   // A figure's own subjectless `.self` lines ("Moved to Viitanes.") need a hard break
   // from a same-year neighbour, or the two read as one sentence — see separateStitchedEvents.
-  const separateEvents = separateStitchedEvents(viewpoint);
+  const separateEvents = !!chronicle || separateStitchedEvents(viewpoint);
 
-  if (events.length === 0) {
+  if (!chronicle && events.length === 0) {
     return <p className="text-sm text-[var(--ink-faint)]">{fr && emptyMessage === 'No events recorded.' ? 'Aucun événement consigné.' : emptyMessage}</p>;
   }
 
   return (
     <div>
+      {showFilters && (
+        <div className="mb-2 space-y-2 border-b border-[var(--outline-variant)] pb-2 text-sm">
+          <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
+            {chronicle?.fields}
+            {(chronicle || kinds.length > 1 || kind !== 'all') && (
+              <label className="min-w-0 flex-[1_1_13rem]">
+                <span className="he-label mb-1 block">{tr('kind')}</span>
+                <select
+                  className="h-10 w-full min-w-0 px-2"
+                  value={kind}
+                  onChange={e => change({ kind: e.target.value, limit: pageSize })}
+                >
+                  <option value="all">{tr('allKinds')} ({spine.length.toLocaleString(numberLocale)})</option>
+                  {kind !== 'all' && !counts.has(kind) && (
+                    <option value={kind}>{humanise(kind, language)} (0)</option>
+                  )}
+                  {kinds.map(({ name, label, count }) => (
+                    <option key={name} value={name}>{label} ({count.toLocaleString(numberLocale)})</option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            {separateRegister && (routine > 0 || showRegister) && (
+              <label className="inline-flex min-h-8 cursor-pointer items-center gap-2 text-[var(--ink-soft)]">
+                <input
+                  type="checkbox"
+                  checked={showRegister}
+                  className="size-4 shrink-0 accent-[var(--primary)]"
+                  onChange={e => change({ showRegister: e.target.checked, limit: pageSize })}
+                />
+                {tr('routine', { count: routine.toLocaleString(numberLocale) })}
+              </label>
+            )}
+            <label className="inline-flex min-h-8 cursor-pointer items-center gap-2 text-[var(--ink-soft)]">
+              <input
+                type="checkbox"
+                checked={showRecord}
+                className="size-4 shrink-0 accent-[var(--primary)]"
+                onChange={e => change({ showRecord: e.target.checked })}
+              />
+              {tr('details')}
+            </label>
+            {chronicle && !chronicle.error && (
+              <span role="status" className="tabular-nums text-[var(--primary)] sm:ml-auto">
+                {translateIn(language, 'lists', 'eventCount', {
+                  visible: filtered.length.toLocaleString(numberLocale),
+                  total: world.export.events.length.toLocaleString(numberLocale),
+                })}
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+
+      {filtered.length === 0 && (
+        <p role="status" className="py-3 text-sm text-[var(--ink-soft)]">
+          {chronicle?.error ?? (events.length && !spine.length ? tr('onlyRoutine') : tr('noMatches'))}
+          {!chronicle?.error && kind !== 'all' && (
+            <button type="button" className="ml-2 underline" onClick={() => change({ kind: 'all', limit: pageSize })}>
+              {tr('allKinds')}
+            </button>
+          )}
+          {!showFilters && routine > 0 && (
+            <button type="button" className="ml-2 underline" onClick={() => change({ showRegister: true })}>
+              {tr('routine', { count: routine.toLocaleString(numberLocale) })}
+            </button>
+          )}
+        </p>
+      )}
       {language !== 'en' && untranslatedKinds.length > 0 && (
         <details className="mb-3 rounded border border-[var(--rule)] px-3 py-2 text-xs text-[var(--ink-faint)]">
           <summary className="cursor-pointer">
-            {t('narration.untranslatedSummary', { count: untranslatedKinds.length })}
+            {untranslatedKinds.length === 1
+              ? t('narration.untranslatedOne')
+              : t('narration.untranslatedSummary', { count: untranslatedKinds.length })}
           </summary>
           <p className="mt-2">
             {t('narration.untranslatedIntro', {
@@ -180,84 +247,15 @@ export function EventList({
           </p>
         </details>
       )}
-      {showFilters && (
-        <div className="mb-3 flex flex-wrap items-center gap-1.5">
-          {kinds.length > 1 && (
-            <>
-              <FilterChip
-                label={translateIn(language, 'inline', "All")}
-                count={spine.length}
-                active={kind === 'all'}
-                onClick={() => {
-                  setKind('all');
-                  setLimit(pageSize);
-                }}
-              />
-              {kinds.map(([name, count]) => (
-                <FilterChip
-                  key={name}
-                  label={humanise(name, language)}
-                  count={count}
-                  active={kind === name}
-                  onClick={() => {
-                    setKind(name);
-                    setLimit(pageSize);
-                  }}
-                />
-              ))}
-            </>
-          )}
-
-          {/* Off by default, which is the whole point of the significance field: the register is
-              most of the log by volume and almost none of it by meaning. On, the chronicle is
-              every event the engine wrote, in order, exactly as before. */}
-          {separateRegister && registerCount > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                setShowRegister(!showRegister);
-                setKind('all');
-                setLimit(pageSize);
-              }}
-              title={translateIn(language, 'inline', "Ordinary births, deaths, marriages and consort appointments — true, and not the history")}
-              className={`rounded border px-2 py-0.5 text-xs transition-colors ${
-                showRegister
-                  ? 'border-[var(--primary)] text-[var(--primary)]'
-                  : 'border-[var(--rule)] text-[var(--ink-soft)] hover:border-[var(--primary)]'
-              }`}
-            >
-              {showRegister
-                ? (translateIn(language, 'inline', "Hide the register"))
-                : (translateIn(language, 'inline', "The register ({e0})", { e0: registerCount.toLocaleString(), f0: registerCount.toLocaleString(numberLocale) }))}
-            </button>
-          )}
-
-          {/* Off by default: the prose is the point, and a chronicle with a payload under every
-              line is a log file. On, nothing the engine attached is hidden. */}
-          <button
-            type="button"
-            onClick={() => setShowRecord(!showRecord)}
-            title={translateIn(language, 'inline', "Show what each event carries that its narration does not print")}
-            className={`ml-auto rounded border px-2 py-0.5 text-xs transition-colors ${
-              showRecord
-                ? 'border-[var(--primary)] text-[var(--primary)]'
-                : 'border-[var(--rule)] text-[var(--ink-soft)] hover:border-[var(--primary)]'
-            }`}
-          >
-            {translateIn(language, 'eventList', showRecord ? 'hideRecord' : 'showRecord')}
-          </button>
-        </div>
-      )}
-
-      <ol className={timeline ? 'he-event-timeline' : 'space-y-0'}>
+      <ol className={timeline ? 'he-event-timeline' : chronicle ? 'he-chronicle' : undefined}>
         {groups.map((group) => (
           <li
             key={group[0].id}
-            className={`flex gap-3 px-2 hover:bg-[var(--hover)] ${
-              timeline
-                ? 'he-event-timeline-row py-3'
-                : '-mx-2 rounded py-1.5'
-            }`}
+            className={chronicle
+              ? 'flex gap-2 border-b border-[var(--outline-variant)] py-3 last:border-0 sm:gap-5'
+              : `flex gap-3 px-2 hover:bg-[var(--hover)] ${
+                  timeline ? 'he-event-timeline-row py-3' : '-mx-2 rounded py-1.5'
+                }`}
           >
             <span
               className={`he-data shrink-0 ${
@@ -271,16 +269,17 @@ export function EventList({
                 <a
                   href={yearMapHref(group[0].year)}
                   aria-label={translateIn(language, 'eventList', 'viewYearOnMap', { year: group[0].year })}
-                  className="text-[var(--primary)] underline underline-offset-2 hover:text-[var(--accent)]"
+                  className="sticky top-2 inline-flex min-h-7 items-center gap-1 underline underline-offset-4"
+                  title={tr('viewYearOnMap', { year: String(group[0].year) })}
                 >
-                  {group[0].year}
+                  <IconMap className="size-3.5" /> {group[0].year}
                 </a>
               ) : group[0].year}
             </span>
-            <span className="min-w-0 text-sm leading-relaxed">
+            <span className="min-w-0 wrap-anywhere text-sm leading-relaxed">
               {group.map((event, index) =>
                 separateEvents ? (
-                  <span key={event.id} className={`block ${index > 0 ? 'mt-1' : ''}`}>
+                  <span key={event.id} className={chronicle ? 'block py-0.5 hover:bg-[var(--hover)] sm:py-1' : index ? 'mt-1 block' : 'block'}>
                     <NarratedEvent world={world} event={event} viewpoint={viewpoint} />
                     {showRecord && <EventRecord world={world} event={event} viewpoint={viewpoint} />}
                   </span>
@@ -300,7 +299,7 @@ export function EventList({
       {filtered.length > limit && (
         <button
           type="button"
-          onClick={() => setLimit(limit + pageSize * 4)}
+          onClick={() => change({ limit: limit + pageSize * 4 })}
           className="he-btn-secondary mt-3 w-full py-1.5 text-sm"
         >
           {translateIn(language, 'inline', "Show more ({e0} remaining)", { e0: (filtered.length - limit).toLocaleString(), f0: (filtered.length - limit).toLocaleString(numberLocale) })}
@@ -359,34 +358,6 @@ function EventRecord({
         <EntityLink key={id} world={world} id={id} />
       ))}
     </span>
-  );
-}
-
-function FilterChip({
-  label,
-  count,
-  active,
-  onClick,
-}: {
-  label: string;
-  count: number;
-  active: boolean;
-  onClick: () => void;
-}) {
-  const { language } = useLanguage();
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`rounded border px-2 py-0.5 text-xs transition-colors ${
-        active
-          ? 'border-[var(--primary)] text-[var(--primary)]'
-          : 'border-[var(--rule)] text-[var(--ink-soft)] hover:border-[var(--primary)]'
-      }`}
-    >
-      {label}
-      <span className="he-data ml-1.5 opacity-60">{count.toLocaleString(language === 'fr' ? 'fr-FR' : undefined)}</span>
-    </button>
   );
 }
 

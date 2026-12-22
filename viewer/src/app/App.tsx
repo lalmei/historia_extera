@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { disasterLives, linkedDisaster } from './disasterLives';
 import { CAN_GENERATE } from './generate';
 import { canonicalWorldUrl, hashParams, href, linkedYear, useRoute, type Route } from './router';
 import { CosmologyPage } from './components/CosmologyPanel';
-import { SiteFooter, SiteNav, generateHref, readingHref } from './components/SiteChrome';
+import { SiteFooter, SiteNav, generateHref } from './components/SiteChrome';
 import { WorldNav } from './components/WorldNav';
 import { loadWorld, WorldLoadError, type World } from './store';
-import { LanguageProvider } from './i18n/LanguageProvider';
+import { translateIn } from './i18n/translations';
+import { LanguageProvider, useLanguage } from './i18n/LanguageProvider';
 import {
   kindOf,
   type Artifact,
@@ -80,17 +81,11 @@ function selectedWorldUrl(): string {
   return requestedWorldUrl() || DEFAULT_WORLD;
 }
 
-/** `?world=` value for the chronicle currently on screen, or the default export. */
-function currentWorldQuery(): string {
-  const requested = requestedWorldUrl();
-  if (requested) return requested;
-  return 'worlds/world.json';
-}
-
 function AppContent() {
   const [world, setWorld] = useState<World | null>(null);
   const [error, setError] = useState<LoadError | null>(null);
   const route = useRoute();
+  const { t } = useLanguage();
   const browseLibrary = CAN_GENERATE && requestedWorldUrl() === null;
   const mainRef = useRef<HTMLElement>(null);
 
@@ -125,10 +120,21 @@ function AppContent() {
     };
   }, [world]);
 
-  // Scroll the reading column, not the window — the world shell is a fixed viewport.
-  useEffect(() => {
-    mainRef.current?.scrollTo({ top: 0 });
-  }, [route.path]);
+  // Hash navigation replaces the document inside a single scrolling column.
+  useLayoutEffect(() => {
+    const main = mainRef.current;
+    if (!main) return;
+    const bookmark = route.path === '/timeline' && window.history.state?.timelineBookmark;
+    main.scrollTop = bookmark?.top ?? 0;
+    const source = bookmark && main.querySelectorAll('a')[bookmark.link];
+    if (source && source.hash === bookmark.hash) {
+      source.focus({ preventScroll: true });
+      // Reflow after resizing or switching language can move the link off screen.
+      source.scrollIntoView({ block: 'nearest' });
+    } else {
+      main.focus({ preventScroll: true });
+    }
+  }, [route.path, world]);
 
   if (browseLibrary) return <WorldsLibrary />;
   if (error) return <LoadFailure {...error} />;
@@ -146,15 +152,38 @@ function AppContent() {
       : 'mx-auto w-full max-w-6xl';
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden">
-      <SiteNav active="reading" readingHref={readingHref(currentWorldQuery())} />
+    <div className="flex h-dvh flex-col overflow-hidden">
+      <SiteNav active="reading" />
+      <button
+        type="button"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-[var(--panel)] focus:p-3"
+        onClick={() => mainRef.current?.focus()}
+      >
+        {t('nav.skip')}
+      </button>
       <OlderSchemaBanner world={world} />
-      <div className="flex min-h-0 flex-1">
+      <div className="flex min-h-0 flex-1 flex-col sm:flex-row">
         <WorldNav world={world} activePath={route.path} />
         <main
           ref={mainRef}
+          tabIndex={-1}
+          aria-label={t('nav.reading')}
+          onClickCapture={(event) => {
+            if (route.path !== '/timeline') return;
+            const link = (event.target as Element).closest('a');
+            if (!link) return;
+            const main = event.currentTarget;
+            window.history.replaceState({
+              ...window.history.state,
+              timelineBookmark: {
+                top: main.scrollTop,
+                link: Array.from(main.querySelectorAll('a')).indexOf(link),
+                hash: link.hash,
+              },
+            }, '');
+          }}
           className={`min-h-0 min-w-0 flex-1 ${
-            isMap ? 'flex min-h-0 overflow-hidden' : 'overflow-y-auto px-4 py-6 md:px-8'
+            isMap ? 'flex min-h-0 overflow-hidden' : 'overflow-y-auto px-4 py-4 sm:py-6 md:px-8'
           }`}
         >
           {isMap ? (
@@ -169,39 +198,31 @@ function AppContent() {
   );
 }
 
-/**
- * Says, once and at the top, that this chronicle was written by an earlier engine.
- *
- * Without it an older world is indistinguishable from a quiet one: the panels a later schema
- * fills are simply empty, and a reader has no way to tell a century in which nobody travelled
- * from a file recorded before journeys were written down. Dismissible, because after the first
- * reading it is a fact about the file rather than about the history, and because the entity
- * pages say the same thing where it actually bites.
- */
+/** Keep the warning visible without pushing the chronicle off small screens. */
 function OlderSchemaBanner({ world }: { world: World }) {
   const [dismissed, setDismissed] = useState(false);
+  const { language, t } = useLanguage();
   const { schema } = world;
-
   if (schema.state !== 'older' || dismissed) return null;
 
   return (
-    <div className="shrink-0 border-b border-[var(--rule)] bg-[var(--surface-container-low)] px-4 py-2 text-sm md:px-6">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="he-label text-[var(--accent)]">Schema v{schema.version}</span>
-        <span className="min-w-0 flex-1 text-[var(--ink-soft)]">
-          Written by an earlier engine. It reads, but it predates{' '}
-          {schema.missing.slice(0, 3).join('; ')}
-          {schema.missing.length > 3 ? `, and ${schema.missing.length - 3} more` : ''} — those
-          panels stay empty. Run the seed again for a full chronicle.
-        </span>
-        <button
-          type="button"
-          onClick={() => setDismissed(true)}
-          className="shrink-0 text-[var(--ink-faint)] transition-colors hover:text-[var(--primary)]"
-        >
-          Dismiss
-        </button>
-      </div>
+    <div className="flex shrink-0 items-start gap-3 border-b border-[var(--rule)] bg-[var(--surface-container-low)] px-3 text-sm text-[var(--ink-soft)] md:px-6">
+      <details className="min-w-0 flex-1">
+        <summary className="cursor-pointer py-2 hover:text-[var(--primary)]">
+          {t('app.older', { version: schema.version ?? '' })}
+        </summary>
+        <div className="max-h-[30dvh] overflow-y-auto pb-3" tabIndex={0}>
+          <p>{t('app.missing')}</p>
+          <ul className="mt-1 list-disc space-y-1 pl-5">
+            {schema.missing.map(feature => (
+              <li key={feature}>{translateIn(language, 'library.features', feature)}</li>
+            ))}
+          </ul>
+        </div>
+      </details>
+      <button type="button" onClick={() => setDismissed(true)} className="shrink-0 py-2 text-[var(--primary)]">
+        {t('app.dismiss')}
+      </button>
     </div>
   );
 }
@@ -311,11 +332,12 @@ function renderRoute(world: World, { path, params }: Route) {
 }
 
 function Loading() {
+  const { t } = useLanguage();
   return (
     <div className="flex min-h-screen flex-col">
-      <SiteNav active="reading" readingHref={readingHref(currentWorldQuery())} />
+      <SiteNav active="reading" />
       <div className="flex flex-1 items-center justify-center px-4">
-        <p className="text-sm text-[var(--ink-faint)]">Reading the chronicle…</p>
+        <p role="status" className="text-sm text-[var(--ink-soft)]">{t('app.loading')}</p>
       </div>
     </div>
   );
@@ -337,7 +359,7 @@ const FAILURE_TITLES: Record<LoadError['reason'], string> = {
 function LoadFailure({ message, reason }: LoadError) {
   return (
     <div className="flex min-h-screen flex-col">
-      <SiteNav active="reading" readingHref={readingHref(currentWorldQuery())} />
+      <SiteNav active="reading" />
       <div className="mx-auto w-full max-w-2xl flex-1 px-4 py-16">
         <h1 className="he-headline-md">{FAILURE_TITLES[reason]}</h1>
         <pre className="he-data mt-4 overflow-x-auto rounded-lg border border-[var(--rule)] bg-[var(--panel)] p-4 whitespace-pre-wrap">

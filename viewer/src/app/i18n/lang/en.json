@@ -166,9 +166,10 @@
     }
   },
   "library": {
+    "versions": "Supported versions · v{min}–v{max}",
     "title": "Worlds Library",
-    "description": "Manage and explore generated historical simulations.",
-    "compatibility": "This viewer reads exports from schema v{min} to v{max}. A world written by an earlier engine still opens, and is labelled below with what it was recorded before — those panels are empty rather than wrong. Anything older than v{min}, or written by a newer engine than this viewer, is marked unreadable and has to be run again.",
+    "description": "Open a world to read its history, or expand a row to preview it.",
+    "compatibility": "Older worlds may lack some records. Expand a row to see what’s missing. Files outside v{min}–v{max} need a compatible viewer or a new export.",
     "generate": "Generate new world",
     "status": {
       "aborted": "Synthesis aborted.",
@@ -195,10 +196,10 @@
     "columns": {
       "world": "World",
       "exported": "Exported",
-      "seed": "Seed hash",
-      "years": "Sim years",
+      "seed": "Seed",
+      "years": "Years",
       "civilizations": "Civilizations",
-      "actions": "Directives"
+      "actions": "Actions"
     },
     "actions": {
       "run": "Run {name} again through the current engine",
@@ -267,10 +268,15 @@
     }
   },
   "ui": {
+    "nav.closeIndex": "Close index",
+    "nav.skip": "Skip to content",
+    "app.older": "Older export (v{version}) · Missing records",
+    "app.missing": "This engine version did not record the following information. Related panels may be empty.",
+    "app.dismiss": "Dismiss",
     "language.label": "Language",
     "nav.worlds": "Worlds",
     "nav.reading": "Reading",
-    "nav.search": "Search archives...",
+    "nav.search": "Search by name, seed or file",
     "nav.noSettings": "No settings on this page",
     "common.documentation": "Documentation",
     "footer.engine": "Historia Extera Engine",
@@ -279,6 +285,7 @@
     "footer.source": "Source · AGPL-3.0",
     "app.loading": "Reading the chronicle…",
     "history.yearByYear": ", year by year",
+    "narration.untranslatedOne": "One event type has no compatible translated template",
     "narration.untranslatedSummary": "{count} event types have no compatible translated template",
     "narration.untranslatedIntro": "Original templates are retained to preserve the facts: {kinds}. Free-form details may also remain in their source language."
   },
@@ -663,6 +670,15 @@
     "mapNote": "Lines connect recorded stops in itinerary order."
   },
   "eventList": {
+    "kind": "Event type",
+    "allKinds": "All types",
+    "civilization": "Civilization",
+    "reset": "Reset filters",
+    "routine": "Include routine events ({count})",
+    "details": "Show event details",
+    "onlyRoutine": "Only routine events were recorded here. Include them to read this part of the chronicle.",
+    "noMatches": "No events match these filters.",
+    "invalidYears": "Enter years from {first} to {last}, earliest first.",
     "hideRecord": "Hide the record",
     "showRecord": "The record",
     "viewYearOnMap": "View year {year} on the map"

@@ -6,6 +6,7 @@ import { useLanguage } from '../i18n/LanguageProvider';
 import { translateIn } from '../i18n/translations.ts';
 import { discoverFigures, SIGNIFICANCE_BANDS } from '../discovery';
 import { disasterLives, featuredDisaster, type DisasterLives } from '../disasterLives';
+import { eventRange, initialFilters } from '../eventFilters';
 import { EventList, humanise, NarratedEvent } from '../components/EventList';
 import {
   Badge,
@@ -1390,14 +1391,38 @@ export function Timeline({
   const tr = useListsTranslations();
   const { language } = useLanguage();
   const { meta, events } = world.export;
-  const [civ, setCiv] = useState<string>('all');
-  const [from, setFrom] = useState(initialYear ?? meta.startYear);
-  const [to, setTo] = useState(initialYear ?? meta.endYear);
+  const pageSize = 200;
+  const defaults = {
+    ...initialFilters(pageSize),
+    civ: 'all',
+    first: String(meta.startYear),
+    last: String(meta.endYear),
+  };
+  // One history entry per visit. Editing a filter should never add a Back step.
+  const [filters, setFilters] = useState<typeof defaults>(() => window.history.state?.timelineFilters ?? {
+    ...defaults,
+    first: String(initialYear ?? meta.startYear),
+    last: String(initialYear ?? meta.endYear),
+  });
+  const change = (patch: Partial<typeof defaults>) => {
+    const next = { ...filters, ...patch };
+    setFilters(next);
+    window.history.replaceState({
+      ...window.history.state,
+      timelineFilters: next,
+      timelineBookmark: null,
+    }, '');
+  };
+  const { civ, first, last } = filters;
+  const range = eventRange(first, last, meta);
+  const { from, to } = range ?? {};
 
   const filtered = useMemo(() => {
+    if (from === undefined || to === undefined) return [];
     const inRange = (year: number) => year >= from && year <= to;
 
     if (civ === 'all') {
+      if (from === meta.startYear && to === meta.endYear) return events;
       return from === to
         ? (world.indices.eventsByYear[String(from)] ?? []).map((index) => events[index])
         : events.filter((event) => inRange(event.year));
@@ -1419,70 +1444,77 @@ export function Timeline({
       .sort((a, b) => a - b)
       .map((index) => events[index])
       .filter((event) => inRange(event.year));
-  }, [civ, from, to, events, world]);
+  }, [civ, from, to, events, world, meta]);
+
+  const fields = (
+    <>
+      <label className="min-w-0 flex-[1_1_12rem]">
+        <span className="he-label mb-1 block">{translateIn(language, 'eventList', 'civilization')}</span>
+        <select
+          value={civ}
+          onChange={e => change({ civ: e.target.value, limit: pageSize })}
+          className="h-10 w-full min-w-0 px-2"
+        >
+          <option value="all">{tr('allCivilizations')}</option>
+          {world.export.civilizations.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+      </label>
+      <fieldset className="min-w-0 flex-[1_1_12rem]">
+        <legend className="he-label mb-1">{tr('years')} · {meta.startYear}–{meta.endYear}</legend>
+        <div className="flex items-center gap-2">
+          {(['first', 'last'] as const).map(bound => (
+            <input
+              key={bound}
+              type="number"
+              aria-label={translateIn(language, 'episode', bound === 'first' ? 'firstYear' : 'lastYear')}
+              aria-invalid={!range}
+              value={filters[bound]}
+              placeholder={String(bound === 'first' ? meta.startYear : meta.endYear)}
+              min={meta.startYear}
+              max={meta.endYear}
+              onChange={e => change({ [bound]: e.target.value, limit: pageSize })}
+              className="h-10 min-w-0 flex-1 px-2 tabular-nums"
+            />
+          ))}
+        </div>
+      </fieldset>
+    </>
+  );
 
   return (
-    <div className="space-y-5">
-      <PageTitle
-        eyebrow={tr('chronicle')}
-        title={tr('timeline')}
-        meta={
-          <Badge>
-            {tr('eventCount', { visible: filtered.length.toLocaleString(), total: events.length.toLocaleString() })}
-          </Badge>
-        }
-      />
-
+    <div className="space-y-4">
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div className="he-label hidden sm:block">{tr('chronicle')}</div>
+          <h1 className="he-headline max-sm:text-2xl! sm:mt-1">{tr('timeline')}</h1>
+        </div>
+        <button
+          type="button"
+          className="he-btn-secondary h-10 px-3 text-sm! disabled:opacity-60"
+          disabled={civ === 'all' && first === defaults.first && last === defaults.last
+            && filters.kind === 'all' && !filters.showRecord && !filters.showRegister}
+          onClick={() => change(defaults)}
+        >
+          {translateIn(language, 'eventList', 'reset')}
+        </button>
+      </header>
       {episode && (
         <Panel title={tr('disasterRecord')}>
           <DisasterEpisode world={world} event={episode.event} view="timeline" />
         </Panel>
       )}
-      <Panel
-        actions={
-          <div className="flex flex-wrap items-center gap-3 text-xs">
-            <select
-              value={civ}
-              onChange={(event) => setCiv(event.target.value)}
-              className="rounded border border-[var(--rule)] bg-[var(--input)] px-1.5 py-1 text-xs"
-            >
-              <option value="all">{tr('allCivilizations')}</option>
-              {world.export.civilizations.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-            <label className="inline-flex items-center gap-1.5">
-              {tr('years')}
-              <input
-                type="number"
-                aria-label={translateIn(language, 'episode', 'firstYear')}
-                value={from}
-                min={meta.startYear}
-                max={meta.endYear}
-                onChange={(event) => setFrom(Number(event.target.value))}
-                className="w-20 rounded border border-[var(--rule)] bg-[var(--input)] px-1.5 py-1 tabular-nums"
-              />
-              <span className="text-[var(--ink-faint)]">{tr('to')}</span>
-              <input
-                type="number"
-                aria-label={translateIn(language, 'episode', 'lastYear')}
-                value={to}
-                min={meta.startYear}
-                max={meta.endYear}
-                onChange={(event) => setTo(Number(event.target.value))}
-                className="w-20 rounded border border-[var(--rule)] bg-[var(--input)] px-1.5 py-1 tabular-nums"
-              />
-            </label>
-          </div>
-        }
-      >
+      <Panel>
         <EventList
           world={world}
           events={filtered}
-          pageSize={200}
+          pageSize={pageSize}
           separateRegister
+          chronicle={{
+            fields, filters, change,
+            error: range ? undefined : translateIn(language, 'eventList', 'invalidYears', {
+              first: meta.startYear, last: meta.endYear,
+            }),
+          }}
           yearMapHref={(year) => yearHref('map', year, episode?.event.id)}
         />
       </Panel>
