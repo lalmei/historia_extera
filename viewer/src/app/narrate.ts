@@ -594,6 +594,14 @@ function frenchAgreement(
   return forms[sex === 'Male' ? 0 : sex === 'Female' ? 1 : 2];
 }
 
+/**
+ * A data value as the reader's language says it: French reads the engine's English phrase
+ * through `narrationData`, every other language takes it as written.
+ */
+export function localizedDataValue(language: string | undefined, key: string, value: string): string {
+  return language === 'fr' ? frenchDataValue(key, value) : value;
+}
+
 function frenchDataValue(key: string, value: string): string {
   if (key === 'aged') {
     if (value === 'in infancy') return translateIn('fr', 'narrationData', 'aged.in infancy');

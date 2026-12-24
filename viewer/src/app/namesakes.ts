@@ -1,3 +1,4 @@
+import { translateIn } from './i18n/translations.ts';
 import type { EntityId, Figure } from './types.ts';
 
 /**
@@ -139,4 +140,24 @@ function choose(figure: Figure, rivals: readonly Figure[], nameOf: (id: EntityId
 export function tradeOf(figure: Figure): string | undefined {
   const key = figure.occupation === 'Guild' ? figure.craft : figure.occupation;
   return key && key in TRADE_NOUNS ? key : undefined;
+}
+
+/**
+ * A figure's trade as a predicate: "a soldier", "an apothecary", "forgeronne". Undefined for
+ * someone whose life has no trade a noun names.
+ *
+ * <p>Built from the byname keys rather than a list of its own: English adds the article the
+ * byname's "the" stands in for, and French takes the byname's own gendered noun and drops its
+ * article, which a predicate after "fut" does without.</p>
+ */
+export function tradeNounPhrase(figure: Figure, language: string | undefined): string | undefined {
+  const trade = tradeOf(figure);
+  if (!trade) return undefined;
+  const noun = TRADE_NOUNS[trade];
+  if (language === 'fr') {
+    const key = `the ${noun}`;
+    const phrase = translateIn('fr', 'inline', figure.sex === 'Female' ? `${key} [f]` : key);
+    return phrase.replace(/^(le |la |l’)/, '');
+  }
+  return `${/^[aeiou]/.test(noun) ? 'an' : 'a'} ${noun}`;
 }

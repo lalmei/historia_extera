@@ -261,6 +261,11 @@ A figure page combines exported facts with the event ledger. Its year control is
 knowledge boundary: later relationship changes, memories, journey outcomes, plot
 revelations, and other future facts disappear when you select an earlier year.
 
+A short summary opens the page: the highest place the person reached, up to two of the deeds they
+are remembered for, and how they died. **Known for** lists those deeds first, such as founding a
+faith, a town or a house, ahead of counts like years under arms. Both follow the selected year, and a
+war counts as won only once it has ended.
+
 The life arc shows years with recorded events and a small set of major turns. Click or drag
 the strip, use the exact-year field, or focus it and use the arrow, Page Up, Page Down, Home,
 and End keys. **Age / Year** changes how the scale is labeled. Shortcuts jump to youth,

@@ -5,9 +5,11 @@ import {
   buildBiographyEpisodes,
   buildConstellation,
   buildLifeArc,
+  deedsOf,
   groupJourneys,
   historicalSignificance,
   knownFor,
+  lifeSummary,
   plotAt,
   ripplesAfter,
   standingAt,
@@ -17,6 +19,7 @@ import {
   visibleMemoryAt,
   type LifeContext,
 } from './biography.ts';
+import { getNarrationTemplates } from './i18n/narration.ts';
 import type {
   Affinity,
   Figure,
@@ -630,4 +633,64 @@ test('ripples name the line that continued and the successor who took the seat',
   );
 
   assert.deepEqual(ripplesAfter(person({ deathYear: undefined }), ctx), [], 'nothing follows the living');
+});
+
+const chronicle = (...entries: Partial<HistoryEvent>[]) =>
+  entries.map((entry, id) => ({ id, significance: 'Notable', ...entry })) as HistoryEvent[];
+
+test('a deed is read from the event where the person is founder or leader, and in its own year', () => {
+  const figure = person({ deathYear: 90 });
+  const events = chronicle(
+    { year: 30, kind: 'SettlementFounded', subject: 'set:1', object: 'civ:1', extra: ['fig:1'] },
+    { year: 45, kind: 'SettlementFounded', subject: 'set:2', object: 'civ:1', extra: ['fig:1'] },
+    { year: 50, kind: 'ReligionFounded', subject: 'rel:1', object: 'fig:1' },
+    { year: 55, kind: 'DynastyFounded', subject: 'dyn:1', object: 'fig:9' },
+  );
+  assert.deepEqual(deedsOf(figure, events, 40, {}).map(deed => [deed.key, deed.aboutId, deed.more]), [['town', 'set:1', 0]]);
+  assert.deepEqual(deedsOf(figure, events, 90, {}).map(deed => [deed.key, deed.aboutId, deed.more]),
+    [['faith', 'rel:1', 0], ['town', 'set:1', 1]]);
+
+  const lead = (language: string) => {
+    const line = knownFor(figure, events, 90, { ...context([figure]), language })[1];
+    return line.before + line.aboutId + line.after;
+  };
+  assert.equal(lead('en'), 'Led the settlers who founded set:1 and 1 other town');
+  const third = chronicle(...events, { year: 60, kind: 'SettlementFounded', subject: 'set:3', extra: ['fig:1'] });
+  assert.equal(knownFor(figure, third, 90, { ...context([figure]), language: 'fr' })[1].after, ' et 2 autres villes');
+});
+
+test('winning a battle is not winning the war, and a war is not won before it ends', () => {
+  const campaign = (role: string, battleId?: string) =>
+    [{ warId: 'war:1', battleId, sideId: 'civ:1', year: 40, role, triumphant: true }] as Figure['campaigns'];
+  const ctx = { warEndOf: () => 48 };
+  const commander = person({ campaigns: campaign('Commanded', 'bat:1') });
+  assert.deepEqual(deedsOf(commander, [], 90, ctx).map(deed => deed.key), ['command']);
+
+  const ruler = person({ campaigns: campaign('Ruled') });
+  assert.deepEqual(deedsOf(ruler, [], 47, ctx), []);
+  assert.deepEqual(deedsOf(ruler, [], 48, ctx).map(deed => deed.key), ['victory']);
+  assert.deepEqual(deedsOf(ruler, [], 90, { warEndOf: () => undefined }), [], 'a war still open');
+});
+
+test('a life opens with the highest place reached so far, two deeds and how it ended', () => {
+  const figure = person({
+    deathYear: 80,
+    titles: [{ kind: 'Ruler', title: 'Archon', civilizationId: 'civ:1', fromYear: 50 }] as Figure['titles'],
+    birthSettlementId: 'set:9',
+  });
+  const events = chronicle(
+    { year: 52, kind: 'DynastyFounded', subject: 'dyn:1', object: 'fig:1' },
+    { year: 60, kind: 'ArtifactCreated', subject: 'art:1', object: 'fig:1' },
+    { year: 80, kind: 'FigureDied', subject: 'fig:1' },
+  );
+  const told = (year: number, language: string) =>
+    lifeSummary(figure, events, year, { ...context([figure]), language },
+      getNarrationTemplates({ FigureDied: '{subject} died.' }, language))
+      .map(part => part.type === 'text' ? part.text : part.id).join('');
+
+  assert.equal(told(40, 'en'), 'Kullerwa (b. 10) was born in set:9. She was still living in 40, aged 30.');
+  assert.equal(told(80, 'en'),
+    'Kullerwa (10–80) ruled civ:1 as Archon. She founded dyn:1, and commissioned art:1. fig:1 died.');
+  assert.equal(told(40, 'fr'), 'Kullerwa (née en 10) naquit à set:9. Elle vivait encore en 40, à 30 ans.');
+  assert.match(told(80, 'fr'), /^Kullerwa \(10–80\) régna sur civ:1 comme Archonte\. Elle fonda la maison dyn:1 et commanda art:1\./);
 });

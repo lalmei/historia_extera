@@ -6,6 +6,7 @@ import {
   buildConstellation,
   historicalSignificance,
   knownFor,
+  lifeSummary,
   ripplesAfter,
   standingAt,
   standingSentence,
@@ -16,6 +17,7 @@ import {
   type LifeVantage,
 } from '../biography';
 import { THEME_LABELS } from '../biographyInterpret';
+import { getNarrationTemplates } from '../i18n/narration.ts';
 import { Badge, bynameSuffix, EntityLink, Panel } from '../components/common';
 import {
   IconCrown,
@@ -863,6 +865,46 @@ export function KnownForPanel({
         </p>
       </div>
     </div>
+  );
+}
+
+/**
+ * The opening paragraph: who they were, the deeds that mattered, and how it ended.
+ * See `lifeSummary`.
+ */
+export function LifeSummary({
+  world,
+  figure,
+  events,
+  throughYear,
+  ctx,
+}: {
+  world: World;
+  figure: Figure;
+  events: HistoryEvent[];
+  throughYear: number;
+  ctx: LifeContext;
+}) {
+  const { language } = useLanguage();
+  const templates = useMemo(
+    () => getNarrationTemplates(world.export.narration, language),
+    [world, language],
+  );
+  const parts = useMemo(
+    () => lifeSummary(figure, events, throughYear, ctx, templates),
+    [figure, events, throughYear, ctx, templates],
+  );
+
+  return (
+    <p className="max-w-[70ch] text-base leading-relaxed text-[var(--ink-soft)]">
+      {parts.map((part, index) =>
+        part.type === 'text' ? (
+          <span key={index}>{part.text}</span>
+        ) : (
+          <EntityLink key={index} world={world} id={part.id} />
+        ),
+      )}
+    </p>
   );
 }
 

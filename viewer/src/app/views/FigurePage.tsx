@@ -11,6 +11,7 @@ import { journeyOutcomeAt, recordedItinerary, type RecordedItinerary } from '../
 import {
   FigureHero,
   KnownForPanel,
+  LifeSummary,
   LifeArcPanel,
   RelationshipConstellation,
   RipplesPanel,
@@ -49,6 +50,7 @@ import {
   dynastyOf,
   figures,
   treasuresOwnedBy,
+  warOf,
   worksMadeBy,
   type World,
 } from '../store';
@@ -120,6 +122,7 @@ export function FigurePage({ world, figure, disaster }: { world: World; figure: 
       eventsFor: (id) => world.eventsFor(id),
       nameOf: (id) => world.nameOf(id),
       realmAt: (id, year) => world.timeline.realmAt(id, year),
+      warEndOf: (id) => warOf(world, id)?.endYear,
     }),
     [world, lastYear, language],
   );
@@ -340,6 +343,7 @@ export function FigurePage({ world, figure, disaster }: { world: World; figure: 
         significance={significance.band}
         place={positionPlaceName}
       />
+      <LifeSummary world={world} figure={figure} events={allEvents} throughYear={pointYear} ctx={life} />
 
       {disaster && selectedYear >= disaster.event.year && (
         <Panel title={translateIn(language, 'lists', 'disasterRecord')}>

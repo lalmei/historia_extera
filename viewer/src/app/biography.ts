@@ -1,7 +1,9 @@
 import { residenceAt } from './residences.ts';
 import { translateIn, type Language } from './i18n/translations.ts';
-import { loreLabel, frCount, standingSentenceFr } from './i18n/lore.ts';
+import { loreLabel, frCount, localizedEpithet, standingSentenceFr } from './i18n/lore.ts';
 import { hasRecordedStops } from './journey.ts';
+import { localizedDataValue, narrate, type NarrationPart } from './narrate.ts';
+import { tradeNounPhrase } from './namesakes.ts';
 import { CAMPAIGN_ROLE_LABELS, CRAFT_LABELS, OCCUPATION_LABELS, otherRole } from './types.ts';
 import {
   interpretationSentenceParts,
@@ -390,6 +392,8 @@ export interface LifeContext {
    * derivations that use it fall back to the figure's own realm rather than refusing to run.
    */
   realmAt?: (settlementId: EntityId, year: number) => EntityId | undefined;
+  /** The year a war ended. Without it, or while a war is open, no victory in it is claimed. */
+  warEndOf?: (warId: EntityId) => number | undefined;
 }
 
 export type LifeMomentKind =
@@ -1096,11 +1100,15 @@ export function knownFor(
     );
   }
 
+  pushDeeds(figure, events, throughYear, ctx, push);
+
   const offices = figure.titles.filter((title) => title.fromYear <= throughYear);
   if (offices.length > 0) {
     const distinct = new Set(offices.map((title) => title.title));
     push(
-      88,
+      // A crown is the one office that outranks the deeds below it: it is the first thing a
+      // chronicle says about anyone who wore one.
+      offices.some((title) => title.kind === 'Ruler') ? 98 : 88,
       'offices',
       distinct.size === 1
         ? (translateIn(ctx.language, 'inline', "{e0} of ", { e0: offices[0].title, f0: loreLabel('fr', offices[0].title) }))
@@ -1202,6 +1210,275 @@ export function knownFor(
     .sort((a, b) => b.score - a.score)
     .slice(0, limit)
     .map((entry) => entry.line);
+}
+
+/**
+ * The things a life did that the rest of the record remembers it for, scored above everything
+ * `knownFor` counts.
+ *
+ * <p>The counted lines (years under arms, children raised, relatives outlived) are true of
+ * thousands of people and are what made every page read alike. A founder of a faith was listed
+ * by how many children she raised, because nothing looked at the events where she is the founder
+ * rather than the subject. These read the chronicle for the person as founder (object of
+ * `ReligionFounded` and `DynastyFounded`), as the leader of a settling party (in the extras of
+ * `SettlementFounded`), as the one an artefact was made for, as master of a work, plotter,
+ * commander, or bearer of an epithet, and put the first of each at the head of the list.</p>
+ *
+ * <p>Scores sit between 85 and 100 so a deed always outranks a count, and in an order a chronicler
+ * would keep: a faith outlasts a byname, which outlasts a town, a house, a victory, a plot.</p>
+ */
+export interface Deed {
+  key: 'faith' | 'epithet' | 'town' | 'house' | 'victory' | 'command' | 'plot' | 'works' | 'commission';
+  score: number;
+  /** The faith, town, house, war, victim, place or work the deed is about. */
+  aboutId?: EntityId;
+  /** How many more of the same there were, beyond the one named. */
+  more: number;
+  /** For an epithet: the byname and why it was given. */
+  epithet?: string;
+  reason?: string;
+  /** For commands: battles commanded and battles won. */
+  battles?: number;
+  won?: number;
+}
+
+/** Every deed in `deedsOf`'s list, best first. */
+export function deedsOf(
+  figure: Figure,
+  events: HistoryEvent[],
+  throughYear: number,
+  ctx: Pick<LifeContext, 'warEndOf'>,
+): Deed[] {
+  const deeds: Deed[] = [];
+  const seen = events.filter((event) => event.year <= throughYear);
+  const all = (match: (event: HistoryEvent) => boolean) => seen.filter(match);
+  const add = (deed: Omit<Deed, 'more'> & { more?: number }) => deeds.push({ more: 0, ...deed });
+
+  const faiths = all((event) => event.kind === 'ReligionFounded' && event.object === figure.id);
+  if (faiths.length > 0) add({ key: 'faith', score: 100, aboutId: faiths[0].subject });
+
+  const epithet = seen.find((event) => event.kind === 'EpithetEarned' && event.subject === figure.id);
+  if (epithet?.data?.epithet) {
+    add({ key: 'epithet', score: 99, epithet: epithet.data.epithet, reason: epithet.data.reason });
+  }
+
+  const towns = all(
+    (event) => event.kind === 'SettlementFounded' && (event.extra ?? []).includes(figure.id),
+  );
+  if (towns.length > 0) add({ key: 'town', score: 97, aboutId: towns[0].subject, more: towns.length - 1 });
+
+  const houses = all((event) => event.kind === 'DynastyFounded' && event.object === figure.id);
+  if (houses.length > 0) add({ key: 'house', score: 95, aboutId: houses[0].subject });
+
+  const campaigns = figure.campaigns.filter((campaign) => campaign.year <= throughYear);
+  // Only the ruler's record holds the war's own outcome. A commander's says who won that battle,
+  // which is no evidence about the war. A ruler's is dated from when the war found them, so its
+  // outcome waits for the year the war ended.
+  const wars = [
+    ...new Set(
+      campaigns
+        .filter((campaign) => campaign.role === 'Ruled' && campaign.triumphant)
+        .map((campaign) => campaign.warId)
+        .filter((id) => (ctx.warEndOf?.(id) ?? Infinity) <= throughYear),
+    ),
+  ];
+  if (wars.length > 0) add({ key: 'victory', score: 94, aboutId: wars[0], more: wars.length - 1 });
+
+  const commanded = campaigns.filter(
+    (campaign) => campaign.role === 'Commanded' && campaign.battleId !== undefined,
+  );
+  if (commanded.length > 0) {
+    add({
+      key: 'command',
+      score: 93,
+      battles: commanded.length,
+      won: commanded.filter((campaign) => campaign.triumphant).length,
+    });
+  }
+
+  const plots = all(
+    (event) =>
+      (event.kind === 'ConspiracyAttempted' || event.kind === 'ConspiracyExposed') &&
+      event.subject === figure.id &&
+      event.object !== undefined,
+  );
+  if (plots.length > 0) add({ key: 'plot', score: 91, aboutId: plots[0].object });
+
+  const works = all((event) => event.kind === 'WorkRaised' && event.subject === figure.id);
+  if (works.length > 0) {
+    add({ key: 'works', score: 86, aboutId: works[0].location ?? works[0].object, more: 0 });
+  }
+
+  const commissions = all((event) => event.kind === 'ArtifactCreated' && event.object === figure.id);
+  if (commissions.length > 0) {
+    add({ key: 'commission', score: 85, aboutId: commissions[0].subject, more: commissions.length - 1 });
+  }
+
+  return deeds.sort((x, y) => y.score - x.score);
+}
+
+/** A deed as a Known-for line: a noun phrase, since the panel is a list of facts. */
+function pushDeeds(
+  figure: Figure,
+  events: HistoryEvent[],
+  throughYear: number,
+  ctx: LifeContext,
+  push: (score: number, key: string, before: string, aboutId?: EntityId, after?: string) => void,
+): void {
+  const lang = ctx.language;
+  for (const deed of deedsOf(figure, events, throughYear, ctx)) {
+    switch (deed.key) {
+      case 'faith':
+        push(deed.score, deed.key, translateIn(lang, 'inline', 'First preached '), deed.aboutId);
+        break;
+      case 'epithet': {
+        const name = localizedEpithet(lang, deed.epithet!, figure.sex);
+        const reason = deed.reason ? localizedDataValue(lang, 'reason', deed.reason) : undefined;
+        push(
+          deed.score,
+          deed.key,
+          reason
+            ? translateIn(lang, 'inline', 'Remembered as {v0}, {v1}', { v0: name, v1: reason })
+            : translateIn(lang, 'inline', 'Remembered as {v0}', { v0: name }),
+        );
+        break;
+      }
+      case 'town':
+        push(deed.score, deed.key, translateIn(lang, 'inline', 'Led the settlers who founded '), deed.aboutId,
+          andMore(deed.more, 'other town', 'autre ville', 'autres villes', lang));
+        break;
+      case 'house':
+        push(deed.score, deed.key, translateIn(lang, 'inline', 'Founded '), deed.aboutId);
+        break;
+      case 'victory':
+        push(deed.score, deed.key, translateIn(lang, 'inline', 'Victorious in '), deed.aboutId,
+          andMore(deed.more, 'other war', 'autre guerre', 'autres guerres', lang));
+        break;
+      case 'command': {
+        const values = { e0: counted(deed.battles!, 'battle'), f0: frCount(deed.battles!, 'bataille'), v0: deed.won! };
+        push(deed.score, deed.key, deed.won! > 0
+          ? translateIn(lang, 'inline', 'Commanded in {e0}, winning {v0}', values)
+          : translateIn(lang, 'inline', 'Commanded in {e0}', values));
+        break;
+      }
+      case 'plot':
+        push(deed.score, deed.key, translateIn(lang, 'inline', 'Plotted against '), deed.aboutId);
+        break;
+      case 'works':
+        push(deed.score, deed.key, translateIn(lang, 'inline', 'Master of the works at '), deed.aboutId);
+        break;
+      case 'commission':
+        push(deed.score, deed.key, translateIn(lang, 'inline', 'Commissioned '), deed.aboutId,
+          andMore(deed.more, 'other work', 'autre œuvre', 'autres œuvres', lang));
+        break;
+    }
+  }
+}
+
+/**
+ * The paragraph a page should open with: who they were, what they did, how it ended.
+ *
+ * <p>Everything below it on the page is a ledger, and a ledger is where a reader goes after they
+ * know why they should. Three sentences at most, all of them facts the record already holds:
+ * the highest place they reached (a crown, then an office, then a trade, then only a birthplace),
+ * the two deeds `deedsOf` ranks first, and the chronicle's own line for their death, so the
+ * cause reads exactly as it does in the chronicle beside it. Read at `throughYear` like the rest
+ * of the page, so a reader who has not reached the crown does not meet it here.</p>
+ */
+export function lifeSummary(
+  figure: Figure,
+  events: HistoryEvent[],
+  throughYear: number,
+  ctx: LifeContext,
+  templates: Record<string, string>,
+): NarrationPart[] {
+  const lang = ctx.language;
+  const parts: NarrationPart[] = [];
+  const text = (value: string) => parts.push({ type: 'text', text: value });
+  const link = (id: EntityId) => parts.push({ type: 'entity', id });
+
+  const dead = figure.deathYear !== undefined && figure.deathYear <= throughYear;
+  const years = dead
+    ? `${figure.birthYear}–${figure.deathYear}`
+    : translateIn(lang, 'inline', figure.sex === 'Female' ? 'summary.b. {v0} [f]' : 'summary.b. {v0}', { v0: figure.birthYear });
+  const who = { v0: figure.name, v1: years };
+
+  const titles = figure.titles.filter((title) => title.fromYear <= throughYear);
+  const crown = titles.filter((title) => title.kind === 'Ruler').at(-1);
+  const office = crown ?? titles.at(-1);
+  const working = events.some(
+    (event) => event.kind === 'OccupationTaken' && event.subject === figure.id && event.year <= throughYear,
+  );
+  const trade = working ? tradeNounPhrase(figure, lang) : undefined;
+
+  if (office) {
+    text(translateIn(lang, 'inline', crown ? 'summary.{v0} ({v1}) ruled ' : 'summary.{v0} ({v1}) served ', who));
+    link(office.civilizationId);
+    text(translateIn(lang, 'inline', 'summary. as {v0}.', { v0: loreLabel(lang, office.title) }));
+  } else if (trade) {
+    text(translateIn(lang, 'inline', 'summary.{v0} ({v1}) was {v2} of ', { ...who, v2: trade }));
+    link(figure.civilizationId);
+    text('.');
+  } else if (figure.birthSettlementId) {
+    text(translateIn(lang, 'inline', 'summary.{v0} ({v1}) was born in ', who));
+    link(figure.birthSettlementId);
+    text('.');
+  } else {
+    text(translateIn(lang, 'inline', 'summary.{v0} ({v1}) was born to ', who));
+    link(figure.civilizationId);
+    text('.');
+  }
+
+  const pronoun = translateIn(lang, 'inline', figure.sex === 'Female' ? 'summary.She' : 'summary.He');
+  const told = deedsOf(figure, events, throughYear, ctx)
+    .filter((deed) => deed.aboutId !== undefined && deed.key in SUMMARY_VERBS)
+    .slice(0, 2);
+  told.forEach((deed, index) => {
+    text(index === 0 ? ` ${pronoun} ` : translateIn(lang, 'inline', 'summary.and'));
+    text(translateIn(lang, 'inline', SUMMARY_VERBS[deed.key]!));
+    link(deed.aboutId!);
+  });
+  if (told.length > 0) text('.');
+
+  const death = dead
+    ? events.find((event) => event.kind === 'FigureDied' && event.subject === figure.id)
+    : undefined;
+  if (death) {
+    text(' ');
+    parts.push(...narrate(death, templates, ctx.nameOf, undefined, (id) => ctx.figureOf(id)?.sex));
+  } else if (!dead) {
+    text(' ');
+    text(translateIn(lang, 'inline', 'summary.{v0} was still living in {v1}, aged {v2}.', {
+      v0: pronoun,
+      v1: throughYear,
+      v2: throughYear - figure.birthYear,
+    }));
+  }
+
+  return parts;
+}
+
+/** The verb each deed takes in the summary, as an `inline` key. Deeds with no link have none. */
+const SUMMARY_VERBS: Partial<Record<Deed['key'], string>> = {
+  faith: 'summary.first preached ',
+  town: 'summary.led the settlers who founded ',
+  house: 'summary.founded ',
+  victory: 'summary.won ',
+  plot: 'summary.plotted against ',
+  works: 'summary.was master of the works at ',
+  commission: 'summary.commissioned ',
+};
+
+/** " and 2 other towns", or nothing for none. French agrees the adjective, so its plural is given. */
+function andMore(
+  count: number,
+  en: string,
+  fr: string,
+  frPlural: string,
+  language: Language | undefined,
+): string {
+  if (count <= 0) return '';
+  return translateIn(language, 'inline', ' and {e0}', { e0: counted(count, en), f0: frCount(count, fr, frPlural) });
 }
 
 export interface Significance {
