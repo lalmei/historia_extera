@@ -43,20 +43,40 @@ The simulation tracks regional populations. Camp sizes and locations are estimat
 **Density** shows people per 100 km² of usable land. The 128 × 64 grid accounts for
 latitude on a planet with a 6,371 km radius. Water, high mountains and inhospitable
 climates reduce the area. The global density divides all people by the usable area of
-occupied regions. A newly reached region can have very low density.
+occupied regions. A newly reached region can have very low density. The red-to-gold
+scale uses the logarithm of one plus density. Its upper bound follows the highest
+density in the current frame, rounded up to a power of two. Check the legend
+before comparing colors across dates.
 
 **Food** maps the potential supply of plants, game and fish even in unoccupied
 regions. It uses Orogen's gathering estimates, excluding crop and livestock yields.
 If those estimates are missing, the viewer approximates food from habitat quality
 and proximity to coasts and lakes. **Living** estimates how many people that food can
-support with local techniques, winter exposure and changing lean seasons. An empty
-region shows a baseline without skills. Food stays local, so a worldwide surplus
-can coexist with a shortage at home.
+support at the selected date, allowing for local skills, stocks, climate and net
+crop gains. Plants, game and fish recover at different rates between harvests,
+including during vacancies. An empty region shows an estimate without local
+skills. This snapshot estimate can differ from the food available during the
+last century, before harvesting and learning.
 
-As crowding increases, growth slows and more groups leave. Parties of 15–40 people
-favor nearby land with spare food after residents and incoming groups are fed.
-Long journeys and changes in elevation reduce the chance of choosing a route.
-**Events** records new arrivals, resettlement and the start of canoe fishing.
+### Following a journey
+
+Choose **Routes** on the globe or flat map. Pale paths mark actual founding trips
+and resettlements up to the selected date. Gold shows arrivals during the chosen
+step. Dashed coral marks proposed routes of returning scouts and failed trips.
+An unsuccessful party may have turned back before reaching the far end. Select a region to
+filter paths to journeys touching that region. Read **Events** for the year,
+participants, temporary stops, distance, highest elevation and outcome. The
+settlement total includes repeat foundations and excludes the original homeland.
+Event years identify the century in which a journey resolved. Stops along the
+path take place within that century.
+
+As crowding increases, growth slows and more groups leave. Most moves favor
+nearby land with spare food. Expeditions can follow coastal strips and mountain
+passes across land unsuitable for settlement. Travel costs reflect distance,
+relief, temperature, rain and food. Long expeditions require stored provisions
+and tracking skills. The model checks exposure on successive legs of the route.
+Survivors can turn back when food runs short. Arrivals may fail to persist through
+subsequent shocks.
 
 These are experimental rules for an imagined planet. For scale, a
 [model of Ice Age Europe](https://pmc.ncbi.nlm.nih.gov/articles/PMC4500234/)
@@ -83,7 +103,8 @@ forgets fishing and net making. It can recover the skills through migration or r
 Boat building and navigation can spread with migrants. Independent invention is
 sporadic even when prerequisites are met. Fishing from a canoe requires no navigation.
 Crossing a strait also requires navigation and a coastal route with at most 60 km of
-intervening sea. This distance is a gameplay assumption.
+intervening sea. Boats need low shores for launching and landing. These thresholds
+are gameplay assumptions.
 
 ### Cultures and population loss
 
@@ -93,11 +114,14 @@ Only new arrivals can resettle it. If every band disappears, playback stops and 
 can rewind. **Events** shows highlights from the selected step and all events for a
 selected region, including forgotten skills and returns.
 
-After 400 consecutive years disconnected from a culture's largest community, the
-smaller group forms a new culture. Reconnection before then resets the clock.
-Even with an occupied corridor, a frontier more than 330 km from its cultural core
-for 2,000 consecutive years can branch off. If the homeland empties, the nearest
-surviving community in the main group becomes the core.
+On the **Culture** map, colors represent traditions, blended by local share.
+**Cultures** groups the surviving and extinct branches by ancestry. A community
+can branch from its parent when exchange with the main group stays weak and
+learned practices diverge. Reconnection erodes this separation. Sustained ties
+to a larger tradition can lead to assimilation while the original ancestry
+remains visible. Select a region to compare the local emphasis on gathering,
+hunting, fishing and cold-weather crafts. Each intensity has its own scale.
+Expand **Exchange links** to follow visits and migration between communities.
 Expand a culture to see its parent, homeland, founding year and inherited skills.
 Its specialty reflects proficiency and progress since the parent culture formed.
 Members learn that skill 28% faster where they can practice it.
@@ -105,11 +129,35 @@ Members learn that skill 28% faster where they can practice it.
 When groups meet, each skill blends by headcount and contact helps learning.
 The simulation tracks the two largest local traditions and folds smaller shares into
 the majority. The minority share blends into the majority by 10% each century
-unless renewed by arrivals. **Mixing** highlights regions where both account for at least 10%.
+unless renewed by arrivals or exchange. **Mixing** highlights regions where both
+account for at least 10%.
+
+### Tracing a crop
+
+Choose **Farming**. Blue-gray regions forage and cream regions manage wild plants.
+Neither practice adds crop yield. Dots mark independent starts of cultivation.
+Matching colors trace the spread of each tradition through visits and migration.
+Select an adopter to see when cultivation began, the immediate teacher and the
+original discovery. The source lists its date, founding culture and the number
+of regions still using its methods.
+
+Repeated trials can build local knowledge where wild plants and skills are
+available. Cultivation starts with small plots. Selection can lead to
+domestication over many generations. The farming stage marks communities that have devoted at least half
+their effort to fields after domestication. It persists if effort falls while
+cultivation continues. Inspect current field effort separately. People can also lose
+the practice or keep fishing and foraging where fields offer little benefit.
+Rainfed crop suitability approximates opportunity. It cannot establish which
+wild ancestors were present. Older planets without usable crop data continue
+with foraging. See the [evidence and limitations](../stone-age-evidence.md).
+
+### Beginning recorded history
 
 After advancing, choose **Start Historia**. The engine uses a 1024 × 512 sample of
 elevation, temperature, rainfall and lake coverage. It chooses its own founding towns.
-Stone Age people and skills are session-only. Farming and government are future work.
+Stone Age people, skills, stocks, routes, cultures and cultivation stay in the
+prehistory replay. Reopening a saved planet recomputes the replay from its
+terrain and seed with the current model. The saved chronicle stays unchanged.
 When the run finishes you can play the recorded history year by year or open the reader.
 
 ### Saving and exporting layers

@@ -56,6 +56,7 @@ nav:
   - Guide:
       - Getting started: guide/getting-started.md
       - Viewer: guide/viewer.md
+      - Stone Age evidence: stone-age-evidence.md
       - CLI: guide/cli.md
   - Reference:
       - Configuration: reference/configuration.md
