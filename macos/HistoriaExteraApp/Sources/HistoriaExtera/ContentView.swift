@@ -131,7 +131,7 @@ struct ContentView: View {
 }
 
 @MainActor
-final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate {
+final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
     let webView: WKWebView
 
     @Published private(set) var canGoBack = false
@@ -174,6 +174,14 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         decidePolicyFor navigationAction: WKNavigationAction,
         decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
     ) {
+        // Orogen exports use download links backed by in-memory blobs. Opening them
+        // in another browser loses the blob along with the user's export.
+        if navigationAction.shouldPerformDownload,
+           let url = navigationAction.request.url,
+           Self.isLocal(url) || url.scheme == "blob" {
+            decisionHandler(.download)
+            return
+        }
         if navigationAction.navigationType == .linkActivated,
            let url = navigationAction.request.url,
            !Self.isLocal(url)
@@ -184,6 +192,61 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         }
 
         decisionHandler(.allow)
+    }
+
+    func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
+        download.delegate = self
+    }
+
+    func download(
+        _ download: WKDownload,
+        decideDestinationUsing response: URLResponse,
+        suggestedFilename: String,
+        completionHandler: @escaping (URL?) -> Void
+    ) {
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = (suggestedFilename as NSString).lastPathComponent
+        let pick: (NSApplication.ModalResponse) -> Void = { result in
+            guard result == .OK, let url = panel.url else {
+                completionHandler(nil)
+                return
+            }
+            // WebKit requires a fresh destination. Never delete a previous export
+            // while the new download can still fail.
+            let temporary = url.deletingLastPathComponent()
+                .appendingPathComponent(".historia-" + UUID().uuidString)
+            self.exports[ObjectIdentifier(download)] = (temporary, url)
+            completionHandler(temporary)
+        }
+        if let window = webView.window {
+            panel.beginSheetModal(for: window, completionHandler: pick)
+        } else {
+            pick(panel.runModal())
+        }
+    }
+
+    private var exports: [ObjectIdentifier: (partial: URL, destination: URL)] = [:]
+
+    func downloadDidFinish(_ download: WKDownload) {
+        guard let file = exports.removeValue(forKey: ObjectIdentifier(download)) else { return }
+        do {
+            let fm = FileManager.default
+            if fm.fileExists(atPath: file.destination.path) {
+                _ = try fm.replaceItemAt(file.destination, withItemAt: file.partial)
+            } else {
+                try fm.moveItem(at: file.partial, to: file.destination)
+            }
+        } catch {
+            try? FileManager.default.removeItem(at: file.partial)
+            NSAlert(error: error).runModal()
+        }
+    }
+
+    func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
+        if let file = exports.removeValue(forKey: ObjectIdentifier(download)) {
+            try? FileManager.default.removeItem(at: file.partial)
+            NSAlert(error: error).runModal()
+        }
     }
 
     func webView(

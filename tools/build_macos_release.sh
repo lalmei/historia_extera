@@ -127,6 +127,8 @@ cp "$repo_root/viewer/package-lock.json" "$viewer_source/package-lock.json"
 cp "$repo_root/viewer/tsconfig.json" "$viewer_source/tsconfig.json"
 
 find "$repo_root/viewer/public" -maxdepth 1 -type f -exec cp {} "$viewer_source/public/" \;
+# Keep the planet generator and its workers available offline. Never package local worlds.
+ditto "$repo_root/viewer/public/orogen" "$viewer_source/public/orogen"
 ditto "$repo_root/viewer/node_modules" "$runtime/node_modules"
 
 # Key the extracted viewer cache to its packaged source and dependency manifest. This lets a
