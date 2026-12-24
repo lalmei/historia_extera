@@ -1,0 +1,93 @@
+.he-lineages {
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.he-lineages section,
+.he-lineage-event {
+  border-bottom: 1px solid var(--outline-variant);
+  padding: 0.46rem 0.14rem;
+}
+.he-lineages section {
+  position: relative;
+}
+.he-lineages section + small {
+  display: block;
+  margin-top: 0.55rem;
+}
+.he-lineages button {
+  color: var(--primary);
+  cursor: pointer;
+  text-align: left;
+}
+.he-lineages summary,
+.he-lineage-event {
+  display: grid;
+  grid-template-columns: 0.6rem minmax(0, 1fr) auto;
+  column-gap: 0.5rem;
+  row-gap: 0.18rem;
+  align-items: center;
+  width: 100%;
+}
+.he-lineages summary {
+  color: var(--ink);
+  list-style: none;
+  padding-right: 1rem;
+}
+.he-lineages summary::-webkit-details-marker {
+  display: none;
+}
+.he-lineages summary::after {
+  position: absolute;
+  top: 0.46rem;
+  right: 0.12rem;
+  content: '+';
+  color: var(--primary);
+}
+.he-lineages details[open] summary::after {
+  content: '−';
+}
+.he-lineages i {
+  width: 0.58rem;
+  height: 0.58rem;
+  border-radius: 50%;
+}
+.he-lineage-heritage {
+  grid-column: 2/-1;
+  color: var(--ink-soft);
+  padding-right: 5.3rem;
+}
+.he-lineages section > button {
+  position: absolute;
+  right: 0.15rem;
+  top: 1.72rem;
+  font-size: 0.78rem;
+}
+.he-founding {
+  padding: 0.45rem 1.1rem 0;
+}
+.he-founding > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+.he-lineage-event small {
+  display: block;
+  font-size: 0.76rem;
+}
+.he-lineage-event:hover,
+.he-lineages summary:hover {
+  background: #a7ceff0d;
+}
+.he-lineages section > button:hover {
+  text-decoration: underline;
+}
+.he-lineage-losses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.12rem 0.6rem;
+  color: #f5bf92;
+  font-size: 0.78rem;
+  margin: 0.35rem 0;
+}

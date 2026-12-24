@@ -4,56 +4,48 @@ import { PlanetGlobe, type PlanetMarker } from './PlanetGlobe';
 import {
   COLUMNS,
   ROWS,
-  FIRST_SKILL,
   MILLENNIA,
-  SKILLS,
-  STRIDE,
-  TRADITIONS,
+  MIN_BAND,
+  ISOLATION,
   describe,
   emergence,
   habitats,
   mixed,
   stoneAge,
+  type Frame,
   type Habitat,
 } from './stoneAgeModel.ts';
+import { techniques, index, type Skill } from './stoneSkills.ts';
+import { SkillTree } from './SkillTree';
+import { CulturePanel, lossName } from './CulturePanel';
 import type { PlanetTerrain } from './terrain.ts';
 import './prehistory.css';
 
-const colors = ['#ffb45e', '#69d6ed', '#fb8495', '#b8acff', '#b9e57b'];
-const palette = colors.map((color) => [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16)));
 const layers = ['density', 'culture', 'skills', 'mixing'] as const;
 type Layer = (typeof layers)[number];
-
-function distribution(cells: Habitat[], state: Float64Array, layer: Layer) {
+type Panel = 'skills' | 'culture' | 'events';
+function rgb(id: number) {
+  const angle = id * 2.39996 - 0.45;
+  return [0, 2.094, 4.189].map((offset) => Math.round(169 + 82 * Math.cos(angle + offset)));
+}
+const colour = (id: number) => 'rgb(' + rgb(id).join(',') + ')';
+function distribution(cells: Habitat[], frame: Frame, layer: Layer, skill: Skill) {
   const overlay = new ImageData(COLUMNS, ROWS);
-  cells.forEach((cell, i) => {
-    const a = i * STRIDE,
-      n = state[a];
-    if (n < 1) return;
+  for (const [i, b] of frame.bands) {
+    const cell = cells[i];
     const p = 4 * (Math.floor(cell.y * ROWS) * COLUMNS + Math.floor(cell.x * COLUMNS));
-    const strength = Math.min(1, Math.log10(n + 1) / 3.6);
-    const alpha = 255 * (0.18 + 0.63 * strength);
-    if (layer === 'density') {
-      const density = Math.min(1, n / 2400);
-      overlay.data.set(
-        [255, 80 + 148 * density, 35 + 70 * density, 255 * (0.15 + 0.67 * Math.sqrt(density))],
-        p,
-      );
-    } else if (layer === 'culture') {
-      for (let k = 0; k < 3; k++) {
-        let channel = 0;
-        for (let j = 0; j < TRADITIONS; j++) channel += palette[j][k] * state[a + 1 + j];
-        overlay.data[p + k] = channel;
-      }
-      overlay.data[p + 3] = alpha;
+    const density = Math.min(1, b.people / (230 * Math.sin(Math.PI * cell.y)));
+    if (layer === 'density')
+      overlay.data.set([255, 65 + 165 * density, 45 + 85 * density, 105 + 145 * Math.sqrt(density)], p);
+    else if (layer === 'culture') {
+      const a = rgb(b.culture),
+        other = rgb(b.minority);
+      overlay.data.set([...a.map((v, k) => v * (1 - b.share) + other[k] * b.share), 212], p);
     } else if (layer === 'skills') {
-      const b = a + FIRST_SKILL,
-        v = (state[b] + state[b + 1] + state[b + 2]) / SKILLS.length;
-      overlay.data.set([35 + 220 * v, 144 + 75 * v, 255 - 200 * v, alpha], p);
-    } else {
-      overlay.data.set(mixed(state, a) ? [230, 255, 250, alpha] : [50, 113, 160, alpha], p);
-    }
-  });
+      const v = b.skills[index[skill]];
+      overlay.data.set([43 + 212 * v, 105 + 120 * v, 200 - 118 * v, 205], p);
+    } else overlay.data.set(mixed(b) ? [230, 255, 250, 225] : [50, 113, 160, 140], p);
+  }
   return overlay;
 }
 
@@ -63,7 +55,7 @@ const en = {
   emergence: 'Intelligent life emerges',
   paused: 'Paused at emergence',
   evolution:
-    'The groups in these habitats learn at different rates. The first to teach complex skills to their young will start a new era.',
+    'The species evolves in one homeland. Here, a single population is learning to pass complex skills to its young.',
   ready:
     'One group can pass complex skills to its young. Time has stopped. Begin the Stone Age when you’re ready.',
   stone: 'Stone Age',
@@ -75,30 +67,22 @@ const en = {
   skills: 'Skills',
   mixing: 'Mixing',
   terrain: 'Terrain',
-  habitats: 'Habitats',
+  habitats: 'Homeland',
   people: 'People',
   occupied: 'Regions',
   shared: 'Mixed',
-  groups: 'Habitats',
   elapsed: 'years elapsed',
   million: 'million years',
-  origin: 'The circles show how far learning has progressed.',
+  origin: 'The ring marks the ancestral homeland.',
   inspect: 'Select a region to inspect it.',
-  empty: 'No suitable habitats',
-  barren:
-    'The learning model found no connected, habitable sites. Historia can still test its own settlement rules.',
+  empty: 'No suitable habitat',
+  barren: 'The learning model found no habitable sites. Historia can still test its own settlement rules.',
   model: 'Experimental model',
-  explanation:
-    'Every century, people move between neighboring land regions and carry their skills with them. Contact helps groups learn. Foraging grows fastest where food is plentiful, toolmaking in hotter or colder places, and watercraft near oceans. The meter shows average proficiency.',
   'density-hint': 'Gold marks denser populations.',
   'culture-hint': 'Each color represents a tradition.',
-  'skills-hint': 'Gold marks higher average skill.',
+  'skills-hint': 'Gold marks greater proficiency.',
   'mixing-hint': 'White marks mixed regions.',
   mixed: 'In a mixed region, at least two traditions each account for 10% or more.',
-  dispersal: 'As people spread, their skills and traditions travel with them.',
-  foraging: 'Foraging',
-  toolmaking: 'Toolmaking',
-  watercraft: 'Watercraft',
   play: 'Play',
   pause: 'Pause',
   replay: 'Replay',
@@ -108,19 +92,16 @@ const en = {
   step: 'Years per step',
   region: 'Region',
   all: 'Whole planet',
-  close: 'Close',
-  tradition: 'Tradition',
   perYear: 'mm/year',
   time: 'Elapsed time',
-  back: 'Return to emergence',
 };
-const fr: typeof en = {
+const french: typeof en = {
   learning: 'Apprentissage entre générations',
   intelligence: 'Évolution de l’intelligence',
   emergence: 'La vie intelligente apparaît',
   paused: 'Pause à l’émergence',
   evolution:
-    'Chaque groupe apprend à son rythme. Le premier à transmettre des techniques complexes à ses petits ouvrira une nouvelle ère.',
+    'L’espèce évolue dans un seul foyer. Cette population apprend à transmettre des techniques complexes à ses petits.',
   ready:
     'Un groupe transmet désormais des techniques complexes à ses petits. Le temps est suspendu. Vous pouvez commencer l’âge de pierre.',
   stone: 'Âge de pierre',
@@ -132,30 +113,23 @@ const fr: typeof en = {
   skills: 'Savoirs',
   mixing: 'Échanges',
   terrain: 'Relief',
-  habitats: 'Habitats',
+  habitats: 'Foyer',
   people: 'Population',
   occupied: 'Régions',
   shared: 'Mixtes',
-  groups: 'Habitats',
   elapsed: 'ans écoulés',
   million: 'millions d’années',
-  origin: 'Les cercles indiquent la progression de l’apprentissage.',
+  origin: 'Le cercle marque le foyer ancestral.',
   inspect: 'Choisissez une région à examiner.',
   empty: 'Aucun habitat favorable',
   barren:
-    'Le modèle d’apprentissage n’a trouvé aucun site habitable relié à ses voisins. Historia peut encore appliquer ses propres règles de peuplement.',
+    'Le modèle d’apprentissage n’a trouvé aucun site habitable. Historia peut encore appliquer ses propres règles de peuplement.',
   model: 'Modèle expérimental',
-  explanation:
-    'Chaque siècle, les migrations entre régions terrestres voisines diffusent les savoirs. Les échanges favorisent l’apprentissage. La cueillette progresse davantage là où la nourriture abonde, la fabrication d’outils dans les climats chauds ou froids et la navigation près des océans. Les barres indiquent la maîtrise moyenne.',
   'density-hint': 'L’or marque les populations les plus denses.',
   'culture-hint': 'Chaque couleur représente une tradition.',
-  'skills-hint': 'L’or marque une meilleure maîtrise moyenne.',
+  'skills-hint': 'L’or marque une meilleure maîtrise.',
   'mixing-hint': 'Le blanc marque les régions mixtes.',
   mixed: 'Dans une région mixte, au moins deux traditions représentent chacune 10 % ou plus.',
-  dispersal: 'Les populations diffusent leurs savoirs et leurs traditions au fil des migrations.',
-  foraging: 'Cueillette',
-  toolmaking: 'Fabrication d’outils',
-  watercraft: 'Navigation',
   play: 'Lire',
   pause: 'Pause',
   replay: 'Rejouer',
@@ -165,11 +139,8 @@ const fr: typeof en = {
   step: 'Années par étape',
   region: 'Région',
   all: 'Planète entière',
-  close: 'Fermer',
-  tradition: 'Tradition',
   perYear: 'mm/an',
   time: 'Temps écoulé',
-  back: 'Retour à l’émergence',
 };
 
 interface Props {
@@ -177,12 +148,12 @@ interface Props {
   seed: number;
   visible: boolean;
   eastWestPeriodic: boolean;
-  onStartHistory: () => void;
+  onStartHistory?: () => void;
 }
 
 export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, visible }: Props) {
   const { language } = useLanguage();
-  const l = language === 'fr' ? fr : en;
+  const l = language === 'fr' ? french : en;
   const fmt = new Intl.NumberFormat(language, { maximumFractionDigits: 0 }).format;
   const percent = new Intl.NumberFormat(language, { style: 'percent', maximumFractionDigits: 0 }).format;
   const cells = useMemo(() => habitats(terrain, eastWestPeriodic), [terrain, eastWestPeriodic]);
@@ -192,48 +163,80 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, vi
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(
     () =>
-      life.origins.length > 0 &&
+      life.origin >= 0 &&
       typeof window !== 'undefined' &&
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
   const [speed, setSpeed] = useState(1);
   const [step, setStep] = useState(1);
   const [layer, setLayer] = useState<Layer>('density');
+  const fr = language === 'fr';
+  const [panel, setPanel] = useState<Panel>('skills');
+  const [skill, setSkill] = useState<Skill>('foraging');
+  const [focus, setFocus] = useState<Habitat>();
   const [showHabitats, setShowHabitats] = useState(true);
   const [selected, setSelected] = useState<number | null>(null);
   const limit = stone ? MILLENNIA : life.learning.length - 1;
-  const done = time === limit,
-    empty = life.origins.length === 0;
-  const state = age(stone ? time : 0);
-  const summary = useMemo(() => describe(state), [state]);
+  const frame = age(stone ? time : 0);
+  const history = useMemo(() => {
+    if (!stone || panel !== 'events' || time === 0) return frame;
+    const events = [];
+    for (let m = Math.max(1, time - step + 1); m <= time; m++) events.push(...age(m).events);
+    return { ...frame, events };
+  }, [stone, panel, time, step, age, frame]);
+  const empty = life.origin < 0;
+  const extinct = stone && !frame.bands.size;
+  const done = time === limit || extinct;
+  const summary = useMemo(() => describe(frame), [frame]);
+  const previous = stone && time > 0 ? age(time - 1) : null;
+  const prevSummary = useMemo(() => previous && describe(previous), [previous]);
   const overlay = useMemo(
-    () => (stone ? distribution(cells, state, layer) : undefined),
-    [cells, state, stone, layer],
+    () => (stone ? distribution(cells, frame, layer, skill) : undefined),
+    [frame, cells, stone, layer, skill],
   );
-  const learning = life.learning[stone ? life.learning.length - 1 : time];
-  const focus = life.origins[life.learning.at(-1)!.indexOf(1)];
-  const initialFocus = cells[focus];
+  const initialFocus = cells[life.origin];
+  const show = selected === null ? null : cells[selected];
+  const local = selected === null ? null : frame.bands.get(selected);
+  const loss = selected === null ? undefined : frame.lastLoss.get(selected);
+  const last = extinct ? [...frame.lastLoss.values()].sort((a, b) => b.year - a.year)[0] : undefined;
   const markers: (PlanetMarker & { index: number })[] = [];
-  if (stone || showHabitats)
+  const inspect = (i: number) => {
+    setPlaying(false);
+    setSelected(i);
+    setFocus({ ...cells[i] });
+  };
+  if (stone || showHabitats) {
     cells.forEach(({ x, y }, i) => {
-      if (state[i * STRIDE] < 1) return;
-      const origin = life.origins.indexOf(i);
+      const b = frame.bands.get(i);
+      if (!b && !frame.lastLoss.has(i) && selected !== i) return;
+      const home = i === life.origin;
       markers.push({
         x,
         y,
         index: i,
-        color: colors[origin] ?? '#ffffff',
-        label: l.region + ' ' + (i + 1),
-        radius: selected === i ? 5 : origin < 0 ? 0 : stone ? 4 : 3 + 6 * learning[origin],
-        ring: selected === i || !stone || time === 0,
+        color: b ? colour(b.culture) : '#a0acba',
+        label: l.region + ' ' + (i + 1) + (home ? ' · ' + l.habitats : '') + (b ? '' : ' · 0'),
+        radius: selected === i ? 6 : home ? (stone ? 4 : 3 + 6 * life.learning[time]) : 0,
+        ring: selected === i || home,
       });
     });
-  const show = selected === null ? null : cells[selected];
-
+  }
   function seek(t: number) {
     setPlaying(false);
-    setSelected(null);
     setTime(t);
+  }
+  function choose(k: Skill) {
+    setSkill(k);
+    setLayer('skills');
+  }
+  const labels = {
+    skills: fr ? 'Arbre des savoirs' : 'Skill tree',
+    culture: 'Cultures',
+    events: fr ? 'Événements' : 'Events',
+  };
+  function readPanel(k: Panel) {
+    setPanel(k);
+    if (k !== 'events') setLayer(k);
   }
   useEffect(() => {
     if (!playing || !visible) return;
@@ -247,7 +250,6 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, vi
     );
     return () => window.clearTimeout(timer);
   }, [time, playing, step, speed, stone, limit, done, visible]);
-
   function meter(label: string, value: number) {
     return (
       <label key={label} className="he-prehistory-skill">
@@ -259,24 +261,44 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, vi
       </label>
     );
   }
-  const elapsed = stone ? fmt(time * 1000) + ' ' + l.elapsed : fmt(time) + ' ' + l.million;
+  const elapsed = stone ? fmt(frame.year) + ' ' + l.elapsed : fmt(time) + ' ' + l.million;
   const globe = (
     <PlanetGlobe
       terrain={terrain}
       markers={markers}
       initialFocus={initialFocus}
+      focus={focus}
       overlay={overlay}
       onPick={(i) => {
         setPlaying(false);
         setSelected(markers[i].index);
       }}
-      hint={empty ? '' : stone ? l[`${layer}-hint`] + ' ' + l.inspect : showHabitats ? l.origin : undefined}
+      hint={
+        empty
+          ? ''
+          : stone
+            ? (layer === 'skills' ? techniques[skill][fr ? 'fr' : 'en'] + ' · ' : '') +
+              l[`${layer}-hint`] +
+              ' ' +
+              (layer === 'mixing' ? l.mixed : l.inspect)
+            : showHabitats
+              ? l.origin
+              : undefined
+      }
     >
       {!empty && (
         <div className="he-planet-switch">
           {stone
             ? layers.map((k) => (
-                <button key={k} type="button" aria-pressed={layer === k} onClick={() => setLayer(k)}>
+                <button
+                  key={k}
+                  type="button"
+                  aria-pressed={layer === k}
+                  onClick={() => {
+                    setLayer(k);
+                    if (k === 'skills' || k === 'culture') setPanel(k);
+                  }}
+                >
                   {l[k]}
                 </button>
               ))
@@ -297,7 +319,6 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, vi
       )}
     </PlanetGlobe>
   );
-
   return (
     <div className="he-prehistory">
       <div className="he-prehistory-main">
@@ -309,9 +330,11 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, vi
           {empty ? (
             <>
               <p>{l.barren}</p>
-              <button className="he-btn-primary" type="button" onClick={onStartHistory}>
-                {l.start} →
-              </button>
+              {onStartHistory && (
+                <button className="he-btn-primary" type="button" onClick={onStartHistory}>
+                  {l.start} →
+                </button>
+              )}
             </>
           ) : (
             <>
@@ -321,72 +344,120 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, vi
                     {l.all} ×
                   </button>
                   <b>
-                    {l.region} {selected + 1}
+                    {l.region} {selected + 1} {life.origin === selected ? ' · ' + l.habitats : ''}
                   </b>
                   <p>
                     {fmt(show.temperature)} °C · {fmt(show.rain)} {l.perYear}
+                    {show.coast
+                      ? fr
+                        ? ' · Côte'
+                        : ' · Coast'
+                      : show.lakeside
+                        ? fr
+                          ? ' · Lac'
+                          : ' · Lakeshore'
+                        : ''}
                   </p>
                   {stone && (
-                    <>
-                      <strong>
-                        {fmt(state[selected * STRIDE])} {l.people.toLocaleLowerCase(language)}
-                      </strong>
-                      <div className="he-prehistory-mix">
-                        {life.origins.map((_, i) => {
-                          const share = state[selected * STRIDE + i + 1];
-                          return share >= 0.005 ? (
-                            <span key={i} style={{ color: colors[i] }}>
-                              {l.tradition} {i + 1} · {percent(share)}
-                            </span>
-                          ) : null;
-                        })}
-                      </div>
-                    </>
+                    <small>
+                      {fmt(local?.people ?? 0)} {l.people.toLocaleLowerCase(language)}
+                      {local
+                        ? ' · Culture ' + (local.culture + 1)
+                        : loss
+                          ? ' · ' +
+                            (fr ? 'Dépeuplée en ' : 'Abandoned in ') +
+                            fmt(loss.year) +
+                            ' · ' +
+                            lossName(loss.kind, fr)
+                          : ''}
+                      {local?.isolated
+                        ? ' · ' +
+                          (fr ? 'Isolement ' : 'Isolated ') +
+                          fmt(local.isolated * 100) +
+                          ' ' +
+                          l.years
+                        : ''}
+                    </small>
                   )}
                 </div>
               ) : stone ? (
-                <>
-                  <p>{summary.shared ? l.mixed : l.dispersal}</p>
-                  <dl>
-                    {[
-                      [l.people, summary.people],
-                      [l.occupied, summary.occupied],
-                      [l.shared, summary.shared],
-                    ].map(([label, value]) => (
-                      <div key={label}>
-                        <dt className="he-label">{label}</dt>
-                        <dd>{fmt(Number(value))}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </>
+                <dl>
+                  {[
+                    [l.people, summary.people],
+                    [l.occupied, summary.occupied],
+                    [labels.culture, summary.census.size],
+                    [l.shared, summary.shared],
+                  ].map(([label, value]) => (
+                    <div key={label}>
+                      <dt className="he-label">{label}</dt>
+                      <dd>{fmt(Number(value))}</dd>
+                    </div>
+                  ))}
+                </dl>
               ) : (
                 <p>{done ? l.ready : l.evolution}</p>
               )}
               {stone ? (
-                SKILLS.map((k, j) =>
-                  meter(
-                    l[k],
-                    selected === null ? summary.skills[j] : state[selected * STRIDE + FIRST_SKILL + j],
-                  ),
-                )
+                <>
+                  {last && (
+                    <p role="status">
+                      {fr ? 'Dernier groupe disparu en ' : 'Last band lost in year '}
+                      {fmt(last.year)} · {lossName(last.kind, fr)}.{' '}
+                      {fr ? 'Remontez le temps pour suivre son histoire.' : 'Rewind to follow its history.'}
+                    </p>
+                  )}
+                  <div className="he-reading-tabs">
+                    {(['skills', 'culture', 'events'] as const).map((k) => (
+                      <button key={k} type="button" aria-pressed={panel === k} onClick={() => readPanel(k)}>
+                        {labels[k]}
+                      </button>
+                    ))}
+                  </div>
+                  <div key={panel} className="he-reading">
+                    {panel === 'skills' ? (
+                      selected !== null && !local ? (
+                        <p>{fr ? 'Aucune population ici.' : 'No population here.'}</p>
+                      ) : (
+                        <SkillTree
+                          skills={local?.skills ?? summary.skills}
+                          cell={show ?? undefined}
+                          fr={fr}
+                          previous={
+                            selected !== null ? previous?.bands.get(selected)?.skills : prevSummary?.skills
+                          }
+                          chosen={skill}
+                          choose={choose}
+                        />
+                      )
+                    ) : (
+                      <CulturePanel
+                        frame={history}
+                        span={step * 1000}
+                        selected={selected}
+                        fr={fr}
+                        mode={panel}
+                        colour={colour}
+                        focus={inspect}
+                      />
+                    )}
+                  </div>
+                  <details className="he-experiment">
+                    <summary>{l.model}</summary>
+                    <p>
+                      {fr
+                        ? `Chaque siècle, les groupes migrent et échangent leurs savoirs. Sous ${MIN_BAND} personnes, la région se vide. Après ${ISOLATION * 100} ans de séparation, une culture apparaît. Les savoirs inutilisés se perdent. Les moyennes mondiales sont pondérées par la population.`
+                        : `Every century, bands move and exchange skills. Below ${MIN_BAND} people, a region empties. After ${ISOLATION * 100} years apart, a smaller group forms a culture. Unused skills fade. Global averages are weighted by population.`}
+                    </p>
+                  </details>
+                </>
               ) : (
                 <>
-                  {meter(
-                    l.learning,
-                    selected === null ? Math.max(...learning) : learning[life.origins.indexOf(selected)],
-                  )}
+                  {meter(l.learning, life.learning[time])}
                   <small>
-                    {elapsed} · {l.groups} {life.origins.length}
+                    {elapsed} · {l.region} {life.origin + 1}
                   </small>
                 </>
               )}
-              {stone ? (
-                <details>
-                  <summary>{l.model}</summary>
-                  <p>{l.explanation}</p>
-                </details>
-              ) : null}
               <div className="he-prehistory-actions">
                 {stone ? (
                   <>
@@ -412,14 +483,16 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, vi
                     >
                       {l.advance} →
                     </button>
-                    <button
-                      type="button"
-                      className="he-btn-secondary"
-                      disabled={time === 0}
-                      onClick={onStartHistory}
-                    >
-                      {l.start} →
-                    </button>
+                    {onStartHistory && (
+                      <button
+                        type="button"
+                        className="he-btn-secondary"
+                        disabled={time === 0 || extinct}
+                        onClick={onStartHistory}
+                      >
+                        {l.start} →
+                      </button>
+                    )}
                   </>
                 ) : done ? (
                   <button
@@ -427,6 +500,7 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, vi
                     className="he-btn-primary"
                     onClick={() => {
                       seek(0);
+                      setSelected(null);
                       setStone(true);
                     }}
                   >
@@ -450,7 +524,10 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, vi
             className="he-btn-secondary"
             onClick={() => {
               if (done) setTime(0);
-              setSelected(null);
+              if (done) {
+                setSelected(null);
+                setFocus(initialFocus);
+              }
               setPlaying(!playing || done);
             }}
           >

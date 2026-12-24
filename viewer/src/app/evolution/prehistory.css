@@ -17,7 +17,7 @@
 .he-prehistory-main {
   flex: 1 0 auto;
   display: grid;
-  grid-template-columns: minmax(315px, 33%) minmax(0, 1fr);
+  grid-template-columns: minmax(355px, 34%) minmax(0, 1fr);
   align-items: center;
   gap: 3vw;
   padding: 1.3rem 0;
@@ -197,5 +197,157 @@
   }
   .he-prehistory-skill {
     margin-bottom: 0.4rem;
+  }
+}
+
+.he-reading-tabs {
+  display: flex;
+  gap: 1rem;
+  border-bottom: 1px solid var(--outline-variant);
+  margin-bottom: 0.65rem;
+}
+.he-reading-tabs button {
+  font-size: 0.91rem;
+  padding: 0.4rem 0.1rem;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  color: var(--ink-soft);
+}
+.he-prehistory .he-reading-tabs button[aria-pressed='true'] {
+  color: var(--primary);
+  background: none;
+  border-color: var(--primary);
+}
+.he-reading {
+  height: clamp(245px, 32svh, 360px);
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--outline-variant) transparent;
+}
+.he-skill-tree {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.he-skill-detail {
+  font-size: 0.88rem;
+  padding: 0.65rem 0.8rem;
+  background: #192c40;
+  border-radius: 0.5rem;
+}
+.he-skill-detail div:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.he-skill-detail p {
+  margin: 0.22rem 0;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+.he-needs {
+  display: flex;
+  gap: 0.1rem 0.55rem;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+.he-needs button {
+  color: var(--primary);
+  cursor: pointer;
+}
+.he-skill-detail .fall {
+  color: #ffbd90;
+}
+.he-skill-detail .rise {
+  color: #78e6c2;
+}
+.he-skill-scroll section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem 0.35rem;
+}
+.he-skill-scroll h4 {
+  grid-column: 1/-1;
+  font-size: 0.68rem;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin: 0.38rem 0 0.12rem;
+}
+.he-skill-scroll button {
+  text-align: left;
+  cursor: pointer;
+  padding: 0.35rem 0.48rem;
+  background: #142538;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.28rem;
+  font-size: 0.81rem;
+  align-items: center;
+  border-radius: 0.28rem;
+  line-height: 1.2;
+  border: 1px solid transparent;
+}
+.he-skill-scroll button:hover {
+  border-color: var(--primary);
+}
+.he-prehistory .he-skill-scroll button[aria-pressed='true'] {
+  border-color: #80dbc3;
+  background: #173842;
+  color: #dbfff1;
+}
+.he-skill-scroll .bar {
+  height: 3px;
+  grid-column: 1/-1;
+  background: #324659;
+}
+.he-skill-scroll .bar span {
+  background: #7cd4bc;
+  height: 100%;
+  display: block;
+}
+.he-experiment {
+  margin-top: 0.65rem;
+}
+.he-prehistory-local {
+  min-height: 3.5rem;
+}
+.he-prehistory-controls {
+  margin-top: 0;
+}
+@media (max-width: 830px) {
+  .he-reading {
+    height: 275px;
+  }
+  .he-reading-tabs {
+    gap: 0.8rem;
+  }
+  .he-reading-tabs button {
+    font-size: 0.82rem;
+  }
+  .he-prehistory-controls {
+    margin-top: 0.8rem;
+  }
+  .he-planet-tools {
+    row-gap: 0.4rem;
+  }
+}
+.he-skill-scroll {
+  overflow: auto;
+  scrollbar-color: #54708c transparent;
+  scrollbar-width: thin;
+}
+.he-skill-detail {
+  flex-shrink: 0;
+}
+.he-skill-detail .he-needs button:hover {
+  text-decoration: underline;
+}
+@media (max-width: 830px) {
+  .he-prehistory-main {
+    padding-bottom: 0.6rem;
   }
 }

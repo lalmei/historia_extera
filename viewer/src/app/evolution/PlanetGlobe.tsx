@@ -17,6 +17,7 @@ interface GlobeProps {
   markers: PlanetMarker[];
   onPick?: (index: number) => void;
   initialFocus?: Point;
+  focus?: Point;
   hint?: string;
   children?: ReactNode;
   overlay?: ImageData;
@@ -175,12 +176,24 @@ function project(width: number, height: number, camera: Camera, map: boolean, te
   };
 }
 
-export function PlanetGlobe({ terrain, markers, onPick, initialFocus, hint, children, overlay }: GlobeProps) {
+export function PlanetGlobe({
+  terrain,
+  markers,
+  onPick,
+  initialFocus,
+  focus,
+  hint,
+  children,
+  overlay,
+}: GlobeProps) {
   const fr = useLanguage().language === 'fr';
   const canvas = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0, scale: 1 });
   const [map, setMap] = useState(false);
   const [camera, setCamera] = useState(() => cameraAt(initialFocus ?? markers[0] ?? { x: 0.5, y: 0.5 }));
+  useEffect(() => {
+    if (focus) setCamera(cameraAt(focus));
+  }, [focus]);
   const drag = useRef<{ x: number; y: number; camera: Camera } | null>(null);
   const base = useMemo(() => (typeof ImageData === 'undefined' ? null : relief(terrain)), [terrain]);
   const layer = useMemo(() => base && paint(base, terrain, overlay), [base, terrain, overlay]);
@@ -206,7 +219,7 @@ export function PlanetGlobe({ terrain, markers, onPick, initialFocus, hint, chil
     if (!projection || !layer) return;
     const ctx = canvas.current!.getContext('2d')!;
     projection.render(ctx, layer);
-    markers.forEach((marker, i) => {
+    markers.forEach((marker) => {
       const p = projection.place(marker);
       if (!p || marker.radius === 0) return;
       const r = (marker.radius ?? 4) * size.scale;

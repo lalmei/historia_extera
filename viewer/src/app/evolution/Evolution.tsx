@@ -31,6 +31,7 @@ export function Evolution({ params, archive, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const bridge = useRef<PlanetBridge | null>(null);
   const [terrain, setTerrain] = useState<PlanetTerrain>();
+  const [visited, setVisited] = useState(false);
   const [layers, setLayers] = useState(true);
   const [world, setWorld] = useState<World>();
   const [file, setFile] = useState<string>();
@@ -150,6 +151,11 @@ export function Evolution({ params, archive, onClose }: Props) {
     } else setRun(undefined);
   }
 
+  // Saved planets carry the original seed and map seam in the paired filename.
+  // Replay prehistory without mutating or replacing the saved chronicle.
+  const saved = archive?.match(/^world-s(\d+)-y\d+-c\d+-z\d+(-ewp)?-orogen\.json\.gz$/);
+  const recipe =
+    params ?? (saved && { seed: Number(saved[1]), eastWestPeriodic: Boolean(saved[2]) });
   const showFrame = layers || !terrain;
   const showHistory = Boolean(world || file);
   return (
@@ -166,12 +172,18 @@ export function Evolution({ params, archive, onClose }: Props) {
         <span className="he-label">
           {params ? tr('seed', { seed: params.seed }) : 'World Orogen'}
         </span>
-        {terrain && params && (
+        {terrain && recipe && (
           <>
             <button aria-pressed={layers} onClick={() => setLayers(true)}>
               {tr('layers')}
             </button>
-            <button aria-pressed={!layers} onClick={() => setLayers(false)}>
+            <button
+              aria-pressed={!layers}
+              onClick={() => {
+                setVisited(true);
+                setLayers(false);
+              }}
+            >
               {tr(showHistory ? 'annual' : 'people')}
             </button>
           </>
@@ -203,7 +215,7 @@ export function Evolution({ params, archive, onClose }: Props) {
           style={{ visibility: showFrame ? 'visible' : 'hidden' }}
           onLoad={(e) => void connect(e.currentTarget)}
         />
-        {terrain && params && !world && (
+        {terrain && recipe && !world && (!archive || !showFrame || visited) && (
           <div
             className="he-evolution-content"
             hidden={showFrame}
@@ -212,9 +224,9 @@ export function Evolution({ params, archive, onClose }: Props) {
             <Prehistory
               visible={!showFrame && !active && !error && !file}
               terrain={terrain}
-              seed={params.seed}
-              eastWestPeriodic={params.eastWestPeriodic}
-              onStartHistory={simulate}
+              seed={recipe.seed}
+              eastWestPeriodic={recipe.eastWestPeriodic}
+              onStartHistory={params ? simulate : undefined}
             />
           </div>
         )}
