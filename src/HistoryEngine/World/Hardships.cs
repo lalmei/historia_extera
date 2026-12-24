@@ -259,9 +259,8 @@ public static class Hardships
         var present = new List<Figure>();
         Stamp yearEnd = new(year, world.Config.Calendar.DaysPerYear - 1);
 
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
-            if (!figure.IsAlive) continue;
             if (figure.AgeIn(year) < 0) continue;
             if (!world.IsPresentAt(figure, settlement.Id, yearEnd)) continue;
 

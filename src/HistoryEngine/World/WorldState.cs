@@ -161,6 +161,11 @@ public sealed class WorldState
 
     public EntityTable<Figure> Figures { get; }
 
+    /// <summary>The figures alive now, in id order. For passes that only care about the living.</summary>
+    public LivingFigures LivingFigures => _livingFigures.CaughtUpWith(Figures);
+
+    private readonly LivingFigures _livingFigures = new();
+
     /// <summary>
     /// The ruling houses.
     /// </summary>

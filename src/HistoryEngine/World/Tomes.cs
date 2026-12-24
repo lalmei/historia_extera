@@ -278,7 +278,7 @@ public static class Tomes
     {
         var found = new Dictionary<(EntityId, Occupation), Figure>();
 
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
             if (!figure.IsAlive || figure.ResidenceSettlementId.IsNone) continue;
             if (figure.AgeIn(year) < Succession.MajorityAge) continue;
@@ -1054,7 +1054,7 @@ public static class Tomes
         WorldState world, Civilization civilization, int year, Occupation occupation)
     {
         Figure? found = null;
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
             if (!figure.IsAlive || figure.CivilizationId != civilization.Id) continue;
             if (figure.AgeIn(year) < Succession.MajorityAge) continue;
@@ -1068,7 +1068,7 @@ public static class Tomes
     private static Figure? FirstTraveller(WorldState world, Civilization civilization, int year)
     {
         Figure? found = null;
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
             if (!figure.IsAlive || figure.CivilizationId != civilization.Id) continue;
             if (!HasJourney(figure, year)) continue;

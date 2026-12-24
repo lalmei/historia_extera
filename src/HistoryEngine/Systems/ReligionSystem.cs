@@ -598,7 +598,7 @@ public sealed class ReligionSystem : ISystem
         EntityId eldest = EntityId.None;
         int oldest = -1;
 
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
             if (!figure.IsAlive || figure.CivilizationId != civilization.Id) continue;
             if (figure.Id == civilization.CurrentRulerId) continue;
@@ -699,7 +699,7 @@ public sealed class ReligionSystem : ISystem
     /// </remarks>
     private static void ConvertTheFaithless(WorldState world)
     {
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
             if (!figure.IsAlive || !figure.ReligionId.IsNone) continue;
 

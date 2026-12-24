@@ -122,7 +122,7 @@ public static class Guilds
         var companies = new Dictionary<EntityId, List<Figure>?[]>();
         var spoken = new Dictionary<EntityId, bool[]>();
 
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
             if (figure.Craft == Craft.None) continue;
             if (!figure.IsAlive) continue;

@@ -7552,3 +7552,46 @@ nobody watched.
 
 Not done: many yearly systems still walk every figure who ever lived, so a year gets slower as a
 history grows. An index of the living would address that separately.
+
+## An index of the living, so a year does not cost more the longer a history runs (24 December 2026)
+
+**What was slow.** Seed 42 with 5 civilizations levels off at about 300 people alive, but 26,057 have
+lived by year 3,000. Every yearly pass over people walked all of them, and one realm's offices
+walked them several times over. The last 500 years cost nine times the first 500.
+
+**One list, in id order, on `WorldState`.** `LivingFigures` gives the same people in the same order
+as walking the table and skipping the dead. Whether somebody is alive is read from the figure at
+the moment they are reached, so a death part-way through a pass behaves as it always did. New
+people are taken in when the list is next asked for, and the dead are dropped only between years,
+because passes nest. Nothing that ends a life has to report it, so a forgotten call could cost
+time but could not change a history. The state file leaves the list out, and a continued world
+rebuilds it.
+
+**The dead stay on it for a generation.** A vacant seat asks who last held it, within 25 years, and
+the answer is usually somebody dead. Coming of age also has to see the lately dead: somebody who
+grew up and died in the same year is still given a trade.
+
+**Some passes never checked for the dead and now rely on there being nothing to find.** Quarrels,
+plots, friendships, undertakings and offices are all closed by the death itself.
+`LivingFiguresTests` checks that every year, since one left open would now never be closed.
+
+Simulation only, thread CPU seconds, old and new engine run side by side on a busy machine:
+
+| Seed 42, 5 civilizations | Before | After |
+|---|---|---|
+| 1,000 years | 17.2 | 11.9 |
+| 3,000 years | 142.4 | 63.2 |
+| Years 2,501–3,000 | 44.6 | 16.6 |
+| `offices`, 3,000 years | 37.4 | 2.3 |
+| `figure-incidents`, 3,000 years | 28.9 | 7.1 |
+
+The exports of both runs are byte-identical to the old engine's, as are 400-year runs of seeds 7 and
+1234 with 8 civilizations. The seed-42 pin did not move.
+
+**Not converted.** Passes that ask about the whole past still walk the table: comet sightings, claims
+and the dedications of holy sites. So do war, disaster and abandonment, which cost too little to
+matter.
+
+**Not solved.** A year still gets slower, about four times over 3,000 years instead of nine. What is
+left is mostly not this walk: ranking a house descends its whole family tree, dead branches
+included, and working out what a town can make reads every holy site and artifact ever made.

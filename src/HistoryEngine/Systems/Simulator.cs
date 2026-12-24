@@ -377,6 +377,9 @@ public sealed class Simulator
     {
         Calendar calendar = world.Config.Calendar;
 
+        // Between years nobody is part-way through a walk of the living, so the list can shrink.
+        world.LivingFigures.ForgetTheLongDead(year);
+
         for (int season = 0; season < calendar.SeasonsPerYear; season++)
         {
             // The step's day is the season's first, because a system ticking a season acts across

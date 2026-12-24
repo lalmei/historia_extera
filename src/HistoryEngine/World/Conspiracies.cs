@@ -77,7 +77,7 @@ public static class Conspiracies
         // into systems that add plots and quarrels. Collecting first means a death this year can
         // never mutate a list this loop is standing in.
         var open = new List<FigurePlot>();
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
             foreach (FigurePlot plot in figure.Plots)
             {
@@ -141,7 +141,7 @@ public static class Conspiracies
     private static void Close(
         WorldState world, Figure figure, int year, EventKind kind, string how, bool leaders)
     {
-        foreach (Figure other in world.Figures)
+        foreach (Figure other in world.LivingFigures)
         {
             foreach (FigurePlot plot in other.Plots)
             {
@@ -194,7 +194,7 @@ public static class Conspiracies
         double bestScore = 0.0;
         double bestAccess = 0.0;
 
-        foreach (Figure candidate in world.Figures)
+        foreach (Figure candidate in world.LivingFigures)
         {
             if (!candidate.IsAlive || candidate.Id == target.Id) continue;
             if (candidate.CivilizationId != civilization.Id) continue;
@@ -537,7 +537,7 @@ public static class Conspiracies
             }
         }
 
-        foreach (Figure candidate in world.Figures)
+        foreach (Figure candidate in world.LivingFigures)
         {
             if (!candidate.IsAlive || candidate.Id == leader.Id || candidate.Id == target.Id) continue;
             if (candidate.CivilizationId != plot.RealmId) continue;
@@ -1096,7 +1096,7 @@ public static class Conspiracies
 
     private static bool AnyPlotAgainst(WorldState world, Figure target)
     {
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
             foreach (FigurePlot plot in figure.Plots)
             {

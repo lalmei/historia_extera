@@ -223,9 +223,8 @@ public sealed class TravelSystem : ISystem
         int year = now.Year;
         IRng rng = world.Root.Fork(Name, year);
 
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
-            if (!figure.IsAlive) continue;
             if (figure.AgeIn(year) < Succession.MajorityAge) continue;
             if (figure.IsAwayAt(now)) continue;
 

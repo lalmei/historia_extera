@@ -101,7 +101,7 @@ public sealed class FigureIncidentSystem : ISystem
     private static void Reckoning(
         WorldState world, Civilization civilization, int year, Culture culture, IRng court)
     {
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
             if (!figure.IsAlive || figure.CivilizationId != civilization.Id) continue;
             if (figure.DisgracedYear is not int disgraced) continue;
@@ -129,7 +129,7 @@ public sealed class FigureIncidentSystem : ISystem
     private static void Accusations(
         WorldState world, Civilization civilization, int year, IRng court)
     {
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
             if (!figure.IsAlive || figure.CivilizationId != civilization.Id) continue;
             if (figure.AccusedYear is not int accused) continue;
@@ -154,7 +154,7 @@ public sealed class FigureIncidentSystem : ISystem
 
     private static void Accidents(WorldState world, int year, IRng rng)
     {
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
             if (!figure.IsAlive || figure.AgeIn(year) < Succession.MajorityAge) continue;
             if (!world.Civilizations.Contains(figure.CivilizationId)) continue;

@@ -109,7 +109,7 @@ public sealed class OfficeSystem : ISystem
     /// </remarks>
     private static void Release(WorldState world, Civilization civilization, int year)
     {
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
             // Every open office this realm granted, not merely the newest. Scanning only the most
             // recent is unambiguous exactly while nobody can hold two at once, which is a property
@@ -639,7 +639,7 @@ public sealed class OfficeSystem : ISystem
     {
         double temper = world.ValuesFor(civilization).Aggression;
 
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
             OfficeHolding? held = figure.CurrentOffice;
             if (held is null || held.CivilizationId != civilization.Id || !figure.IsAlive) continue;
@@ -706,7 +706,7 @@ public sealed class OfficeSystem : ISystem
 
     private static bool Held(WorldState world, Civilization civilization, OfficeKind kind)
     {
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
             OfficeHolding? held = figure.OpenOffice(kind);
             if (held is not null && held.CivilizationId == civilization.Id && figure.IsAlive)

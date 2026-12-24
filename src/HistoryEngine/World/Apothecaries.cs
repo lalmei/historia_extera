@@ -115,7 +115,7 @@ public static class Apothecaries
     {
         Figure? best = null;
 
-        foreach (Figure candidate in world.Figures)
+        foreach (Figure candidate in world.LivingFigures)
         {
             if (!candidate.IsAlive || candidate.Craft != Craft.Apothecary) continue;
             if (candidate.Id == except || candidate.Grade < CraftGrade.Journeyman) continue;

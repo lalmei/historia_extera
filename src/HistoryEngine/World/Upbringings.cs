@@ -125,7 +125,7 @@ public static class Upbringings
         Figure? best = null;
         double bestScore = double.MinValue;
 
-        foreach (Figure candidate in world.Figures)
+        foreach (Figure candidate in world.LivingFigures)
         {
             if (!candidate.IsAlive || candidate.Id == apprentice.Id) continue;
             if (candidate.AgeIn(year) < apprentice.AgeIn(year) + 8) continue;
@@ -182,7 +182,7 @@ public static class Upbringings
         Figure? best = null;
         int bestScore = int.MinValue;
 
-        foreach (Figure candidate in world.Figures)
+        foreach (Figure candidate in world.LivingFigures)
         {
             if (!candidate.IsAlive || candidate.Id == ward.Id) continue;
             if (candidate.AgeIn(year) < Succession.MajorityAge) continue;

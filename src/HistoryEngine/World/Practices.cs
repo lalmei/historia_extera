@@ -402,9 +402,8 @@ public static class Practices
     /// </remarks>
     private static void Carry(WorldState world, int year)
     {
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
-            if (!figure.IsAlive) continue;
             if (!Crafts.IsLearned(figure.Craft)) continue;
 
             // An apprentice is still learning it, and cannot teach what they do not yet have.

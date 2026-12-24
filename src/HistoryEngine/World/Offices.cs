@@ -588,7 +588,7 @@ public static class Offices
     /// to contest it, so the eldest who is grown and free takes it — which also means no number is
     /// drawn to decide who, and adding a child cannot shift an unrelated appointment.</para>
     ///
-    /// <para>Walks the figure table for the same reason <see cref="HolderOf"/> does: office holders
+    /// <para>Walks people for the same reason <see cref="HolderOf"/> does: office holders
     /// are a handful per realm, this is asked once per vacancy rather than once per year, and an
     /// index of former holders is a second place for the answer to be wrong.</para>
     /// </remarks>
@@ -628,7 +628,9 @@ public static class Offices
         Figure? last = null;
         int latest = int.MinValue;
 
-        foreach (Figure figure in world.Figures)
+        // Death closes every office, so a seat given up inside the window was given up by somebody
+        // who is alive or died inside it too.
+        foreach (Figure figure in world.LivingFigures.AndDeadSince(year - GraceYears))
         {
             foreach (OfficeHolding held in figure.Offices)
             {
@@ -661,16 +663,14 @@ public static class Offices
     /// </summary>
     /// <remarks>
     /// The lookup every consumer goes through, so "does this realm have a marshal" is asked one
-    /// way. Walks the figure table rather than keeping an index on the civilization: office
-    /// holders are a handful per realm, the walk is once per battle rather than once per year,
-    /// and an index is a second place for the answer to be wrong.
+    /// way. Walks the living rather than keeping a list of holders on the civilization: there are
+    /// a few hundred of them however long the history, and a list of holders is a second place
+    /// for the answer to be wrong.
     /// </remarks>
     public static Figure? HolderOf(WorldState world, Civilization civilization, OfficeKind kind)
     {
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
-            if (!figure.IsAlive) continue;
-
             OfficeHolding? held = figure.OpenOffice(kind);
             if (held is not null && held.CivilizationId == civilization.Id) return figure;
         }
@@ -681,10 +681,8 @@ public static class Offices
     /// <summary>The sitting governor of a settlement, if it has one.</summary>
     public static Figure? GovernorOf(WorldState world, Settlement settlement)
     {
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
-            if (!figure.IsAlive) continue;
-
             OfficeHolding? held = figure.OpenOffice(OfficeKind.Governor);
             if (held is not null && held.ScopeId == settlement.Id) return figure;
         }

@@ -378,7 +378,7 @@ public static class Skywatch
         Figure? best = null;
         double bestLearning = -1.0;
 
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
             if (!figure.IsAlive || figure.CivilizationId != civilization.Id) continue;
             if (figure.AgeIn(year) < Succession.MajorityAge) continue;

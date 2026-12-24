@@ -328,9 +328,8 @@ public static class Grades
     {
         var towns = new Dictionary<EntityId, Bench[]>();
 
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
-            if (!figure.IsAlive) continue;
             if (figure.AgeIn(year) < Succession.MajorityAge) continue;
 
             // The trade a man had no chance to take at home. Crafts.Ensure reads the town he lives

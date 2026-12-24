@@ -419,7 +419,7 @@ public static class Undertakings
     /// <summary>Settles deadlines independently of travel or battle frequency.</summary>
     public static void Tick(WorldState world, int year)
     {
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
             foreach (FigureUndertaking undertaking in figure.Undertakings)
             {

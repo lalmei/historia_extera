@@ -189,7 +189,7 @@ public sealed class HouseholdSystem : ISystem
     /// </remarks>
     private static void RankNotables(WorldState world, DetMap<EntityId, int> ranks, int year)
     {
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
             if (Offices.HeadsAHousehold(figure, year)) ranks[figure.Id] = NotableHeadRank;
         }
@@ -215,11 +215,8 @@ public sealed class HouseholdSystem : ISystem
         // Id order — birth order — so an older sibling is matched before a younger one, and the
         // pass does not depend on how the ranking happened to be assembled. Bounded to the figures
         // already on the books, since matching one adds their partner to the table behind us.
-        int known = world.Figures.Count;
-
-        for (int i = 0; i < known; i++)
+        foreach (Figure figure in world.LivingFigures)
         {
-            Figure figure = world.Figures[i];
             if (!Marriageable(world, figure, ranks, year)) continue;
             if (!rng.Chance(MarriageChance)) continue;
 
@@ -450,11 +447,8 @@ public sealed class HouseholdSystem : ISystem
         // instance of the same bug MatchAtHome exists to avoid for the dynastic pass, except this
         // pass never invents one at all — every candidate here already exists, holding the other
         // half of a standing tie the ladder recorded years, sometimes decades, ago.
-        int known = world.Figures.Count;
-
-        for (int i = 0; i < known; i++)
+        foreach (Figure figure in world.LivingFigures)
         {
-            Figure figure = world.Figures[i];
             if (!CourtshipReady(world, ranks, figure, year)) continue;
 
             EntityId? loverId = Affinities.OpenLoverId(figure);
@@ -599,13 +593,17 @@ public sealed class HouseholdSystem : ISystem
     /// Children who have reached majority take a career, once.
     /// </summary>
     /// <remarks>
-    /// Walks the whole table rather than the marriage roster, because a notable's children are
+    /// <para>Walks everybody rather than the marriage roster, because a notable's children are
     /// recorded and then drop out of the line — they still live, and a vacant seat is entitled
-    /// to know what they became. Forked per figure, so the walk itself draws nothing.
+    /// to know what they became. Forked per figure, so the walk itself draws nothing.</para>
+    ///
+    /// <para><b>Including those who have died since the last pass.</b> Somebody who grew up and
+    /// died in one year had a trade all the same, and this is where the record gets it. One visit
+    /// settles them for good, and last year's dead may have gone after last year's pass.</para>
     /// </remarks>
     private static void ComeOfAge(WorldState world, int year)
     {
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures.AndDeadSince(year - 1))
         {
             Occupation before = figure.Occupation;
             if (figure.AgeIn(year) == Succession.MajorityAge)
@@ -765,11 +763,8 @@ public sealed class HouseholdSystem : ISystem
     {
         // Bounded like the marriage pass: a child born this year joins the table behind us, and is
         // not a candidate for anything until the next.
-        int known = world.Figures.Count;
-
-        for (int i = 0; i < known; i++)
+        foreach (Figure mother in world.LivingFigures)
         {
-            Figure mother = world.Figures[i];
             if (mother.Sex != Sex.Female || !mother.IsAlive || !mother.IsMarried) continue;
             if (!InAStandingRealm(world, mother)) continue;
 

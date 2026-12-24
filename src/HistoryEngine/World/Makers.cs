@@ -125,7 +125,7 @@ public static class Makers
     {
         var found = new Dictionary<(EntityId, Craft), Figure>();
 
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
             if (figure.Craft == Craft.None) continue;
             if (!figure.IsAlive || figure.ResidenceSettlementId.IsNone) continue;

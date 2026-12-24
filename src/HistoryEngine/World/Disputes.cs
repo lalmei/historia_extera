@@ -128,7 +128,7 @@ public static class Disputes
         // there into the systems that open quarrels. Collecting first means a death this year can
         // never mutate a list this loop is standing in.
         var open = new List<FigureDispute>();
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
             foreach (FigureDispute dispute in figure.Disputes)
             {

@@ -262,7 +262,7 @@ public static class SkyClaims
         Figure? vindicated = null;
         bool vindicatedIsProven = false;
 
-        foreach (Figure other in world.Figures)
+        foreach (Figure other in world.LivingFigures)
         {
             if (!other.IsAlive || other.Id == claimant.Id) continue;
             if (other.CivilizationId != claimant.CivilizationId) continue;

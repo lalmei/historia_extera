@@ -226,9 +226,8 @@ public static class Realms
         // territory moves in a season, and one moved after that pass has run would leave a
         // governor sitting in a capital until the following spring — or for good, in a final year.
         var seated = new List<Figure>();
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
-            if (!figure.IsAlive) continue;
             if (figure.OpenOffice(OfficeKind.Governor) is not { } posting) continue;
             if (posting.ScopeId != replacement.Id) continue;
 
@@ -314,9 +313,8 @@ public static class Realms
     {
         Figure? best = null;
 
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
-            if (!figure.IsAlive) continue;
             if (figure.CivilizationId != realm.Id) continue;
             if (figure.ResidenceSettlementId != seat.Id) continue;
             if (figure.AgeIn(year) < Succession.MajorityAge) continue;
@@ -350,9 +348,8 @@ public static class Realms
     {
         var stranded = new List<Figure>();
 
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
-            if (!figure.IsAlive) continue;
             if (figure.CivilizationId != from.Id) continue;
             if (!LivesIn(moving, figure.ResidenceSettlementId)) continue;
 
@@ -515,10 +512,8 @@ public static class Realms
         // who was recorded as governing for three centuries after he died, and found the same way:
         // by an invariant test noticing a figure holding an office of a realm they no longer live
         // in. Nothing narrates it; the realm's own ending already says what happened.
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
-            if (!figure.IsAlive) continue;
-
             foreach (OfficeKind kind in OfficeKinds)
             {
                 OfficeHolding? held = figure.OpenOffice(kind);

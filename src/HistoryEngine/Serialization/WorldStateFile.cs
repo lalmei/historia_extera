@@ -46,7 +46,7 @@ public static class WorldStateFile
     /// <remarks>
     /// Everything on <see cref="WorldState"/> that is not named here is saved, so a new field is
     /// kept unless somebody decides otherwise. Each of these is either a pure function of the
-    /// settings, a cache that starts empty every year, or read back from the export.
+    /// settings, a cache or index that refills itself when asked, or read back from the export.
     /// </remarks>
     private static readonly string[] Rebuilt =
     {
@@ -57,6 +57,7 @@ public static class WorldStateFile
         "<Harvest>k__BackingField",
         "<Chronicle>k__BackingField",
         "<Series>k__BackingField",
+        "_livingFigures",
         "_roadbed",
         "_routeGraph",
         "_routeGraphYear",

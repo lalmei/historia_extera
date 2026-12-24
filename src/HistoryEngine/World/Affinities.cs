@@ -105,7 +105,7 @@ public static class Affinities
         // Gathered before anything is advanced, for the reason the quarrel pass gathers: an ending
         // reaches LifeStories and from there into lists this loop would otherwise be standing in.
         var open = new List<FigureAffinity>();
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
             foreach (FigureAffinity affinity in figure.Affinities)
             {
@@ -406,7 +406,7 @@ public static class Affinities
     {
         var buckets = new DetMap<EntityId, List<Figure>>();
 
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
             if (!Eligible(world, figure, year)) continue;
 
@@ -638,7 +638,7 @@ public static class Affinities
     /// </remarks>
     private static void Marriages(WorldState world, int year)
     {
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
             if (!figure.IsAlive || !figure.IsMarried) continue;
             if (!world.Figures.Contains(figure.SpouseId)) continue;

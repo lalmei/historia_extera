@@ -171,7 +171,7 @@ public static class Ranks
     public static List<Figure> Muster(WorldState world, Civilization civilization, int year)
     {
         var soldiers = new List<Figure>();
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
             if (figure.CivilizationId != civilization.Id) continue;
             if (!Serves(figure, year)) continue;

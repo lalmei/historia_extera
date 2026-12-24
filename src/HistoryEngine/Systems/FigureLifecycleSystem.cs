@@ -35,10 +35,8 @@ public sealed class FigureLifecycleSystem : ISystem
         IRng rng = world.Root.Fork(Name, year);
 
         // Id order, which is birth order — stable regardless of who is currently near a throne.
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
-            if (!figure.IsAlive) continue;
-
             int age = figure.AgeIn(year);
             if (age < 0 || !rng.Chance(AnnualMortality(age))) continue;
 

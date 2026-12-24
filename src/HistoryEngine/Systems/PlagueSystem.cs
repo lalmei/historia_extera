@@ -538,9 +538,8 @@ public sealed class PlagueSystem : ISystem, IEpisodic
         double mortality = CourtMortality * outbreak.Lethality * 4.0 * share;
 
         // Id order, which is birth order, so who dies does not depend on where the plague is.
-        foreach (Figure figure in world.Figures)
+        foreach (Figure figure in world.LivingFigures)
         {
-            if (!figure.IsAlive) continue;
             if (!afflicted.Contains(figure.CivilizationId)) continue;
             if (figure.AgeIn(year) < 0) continue;
 
