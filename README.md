@@ -123,15 +123,16 @@ The export is written to `viewer/public/worlds/` and appears in the library. See
 | Civilizations | How many peoples start out. |
 | World size | Small, medium, large or an exact size, and whether east and west wrap. |
 
-Progress streams in while the engine runs, and you can abort at any time. Each run is saved
-under its own name, so a shorter history of the same seed is kept.
+You can watch the population, realms and news of the world while the engine runs. Stop early and
+keep what there is, or carry a saved history on for more years later without simulating the
+earlier ones again.
 
 ![Generating a world](docs/screenshots/new-world.png)
 
 A seed alone does not reproduce a world. You also need the same years, civilizations, size,
 wrapping, terrain source and engine version. Every export records its seed, configuration
-hash, engine version and system order. Extending a run with the same settings replays the
-shorter history exactly, then continues it.
+hash, engine version and system order. A continued history is identical to one simulated in a
+single run.
 
 ## Documentation
 

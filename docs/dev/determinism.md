@@ -44,9 +44,19 @@ that subsystem's later choices.
 continuously. Any mutable state needed for continuation must live on `WorldState`; hidden
 static or caller-owned state will make the comparison diverge.
 
-The viewer's **Continue** action does not deserialize and resume `WorldState`. It reruns from
-year 1 with a later end year. Determinism makes the shorter history a prefix when all
-simulation inputs and the implementation match.
+**Continue** depends on this contract. `WorldStateFile` saves the whole `WorldState` graph beside
+the export, and `HistoryRun.Continue` restores it and advances. `ContinuationTests` compares the
+result byte for byte with an uninterrupted run. State kept anywhere else would be lost there.
+
+Two rules follow:
+
+- **No system may read how long the run will be.** A history that depends on its own end year is
+  not a prefix of a longer one. `TheLengthOfARunDoesNotChangeWhatHappensInIt` guards this.
+  A fact that depends on the last year, such as a prediction the run ended too soon to test, is
+  worked out by the exporter.
+- **A state file is only read by the build that wrote it.** It is a snapshot of private fields,
+  not a format, so it carries the engine's module id and the digest of its chronicle. Any
+  mismatch is refused, and the caller decides whether to run the seed again.
 
 ## Golden fingerprint
 

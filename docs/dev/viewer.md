@@ -101,9 +101,16 @@ notice.
 adds:
 
 - the `/new` page;
-- endpoints for starting, polling, and cancelling one CLI run at a time;
+- endpoints for starting, continuing, polling, finishing early, and cancelling one CLI run at a
+  time;
 - saved-world listing, header reads, streamed previews, and file management;
 - no-store responses where an overwritten export would otherwise remain cached.
+
+A run writes into a private `.run-*` directory and its files take their real names only once the
+CLI has succeeded, so a failed or cancelled run leaves the library as it was. The server keeps a
+bounded summary of the CLI's progress lines: the latest census, a few headlines, and a population
+curve that halves its detail whenever it fills. `RunProgress.tsx` draws it for the generator, the
+library and the Orogen screen.
 
 The generated page lives outside `viewer/src/pages`, so `astro build` excludes it and its
 server endpoints. A static build can browse reachable exports but cannot generate or manage

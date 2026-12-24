@@ -4,7 +4,8 @@ The engine and viewer communicate through one self-contained JSON document. The 
 it; the viewer never calls back into the simulation for missing state.
 
 `WorldExporter.FromJson` can deserialize the transfer document. It does not reconstruct a
-mutable `WorldState` or resume the simulation. The export also does not contain a complete
+mutable `WorldState`: resuming a simulation needs the engine's own `.state.gz` file beside the
+export, which is not part of this contract and is tied to one engine build. The export also does not contain a complete
 generation recipe: retain the original configuration and external terrain for reproduction.
 
 The current engine writes schema 69. The current viewer reads schemas 28 through 69. There is

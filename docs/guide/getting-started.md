@@ -60,18 +60,32 @@ The form accepts 1–5,000 years, 1–64 civilizations, and world sizes from 512
 regions. [Configuration](../reference/configuration.md) explains the command-line and
 library settings that are not exposed in the form.
 
-Only one generation job runs at a time. **Abort synthesis** requests cancellation; if the
-job was nearly done, check the library in case it finished anyway.
+Only one generation job runs at a time. While it runs, the progress screen shows the year it
+has reached, an estimate of the time left, the population so far, and the news of the world as
+it happens. There are two ways to end it early:
+
+- **Stop at year N and keep it** finishes the current year and saves a world of that length. It
+  is an ordinary world, and can be continued later.
+- **Discard** throws the run away. Nothing of it is saved, and no existing world changes.
+
+If you leave the page while a history is running, open the library to return to its progress.
 
 ## Run, regenerate, and continue
 
-The library offers three related actions:
+The library offers these related actions:
 
 - **Run** repeats the recorded settings with the engine currently installed. Confirm whether
   the result replaces the same filename or is saved beside it.
 - **Regenerate** opens the form with the recorded settings so you can change them.
-- **Continue** proposes a longer run with the same settings. The engine starts again at year
-  1 and writes another file; it does not resume mutable state from the shorter export.
+- **Continue** carries the history on to a later year. The engine restores the world as it was
+  left and simulates only the new years. The longer world then takes the shorter one's place,
+  because it contains all of it. Tick **Also keep** if you want both.
+
+Continuing needs the state file saved beside the world, such as
+`world-s42-y300-c8-z4096.state.gz`. It belongs to the exact engine that wrote it. If it is
+missing, or the engine has changed since, the seed is run again from year 1 and the shorter
+world is kept. Worlds made with external terrain, World Orogen included, can only be continued
+from their state file. You can delete a state file to save space; its world still opens.
 
 Exports from schema 62 onward record their own settings, including the starting
 civilization count, so renaming the file loses nothing. Run and Regenerate are disabled for

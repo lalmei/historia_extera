@@ -7513,3 +7513,36 @@ nothing else differed except text built from names: house names, regnal numerals
 names make different runs of namesakes), war names that quote a ruler, shrine dedicatees and
 annals that quote people. The seed-42 pin moves from `3bbed2bf…` to
 `39fe2d0bfa9e8068ac8b8461523c5a3bd57e8143c60dfe9e488ffa0bec4b276c`.
+
+## Histories that stream to disk and can be continued (24 December 2026)
+
+**The export is written as it is built.** The exporter used to assemble every row, then the whole
+JSON text, before writing a byte. Figures and events, nine tenths of a file, are now projected one
+at a time into the output stream. Seed 42 at 1,000 years peaked at 484 MB before and 199 MB after.
+Files are written under a `.partial` name and moved into place, so a crash cannot leave half a
+world where a whole one was.
+
+**The chronicle stays in memory.** Dropping events once written was the first idea. It does not
+survive contact with the systems: tomes and holy sites search old events, and a restyled house
+rewrites its name in them. So a continued world's file is rewritten rather than appended to.
+
+**The state file leaves out what the export already holds.** Events and yearly series are read back
+from the world file, and only the rest of `WorldState` goes in `.state.gz`: 2.45 MB beside a 5.42 MB
+world at 1,000 years. Continuing that world by 100 years restores in 1.5 s instead of simulating
+the first thousand years again.
+
+**The state is a snapshot, not a format.** It is a reflection walk over private fields, valid only
+for the engine build that wrote it. A versioned format would need a migration for every field any
+system adds. A mismatch falls back to running the seed again, which was the only behaviour before.
+
+**A longer world replaces the shorter one, unless the engine started over.** The longer file
+contains every year of the shorter. When the state could not be used, the history came from a
+possibly different engine, so the original is kept.
+
+**A bug this exposed.** `SkyClaims` compared a prediction's year with the end of the run and marked
+the late ones untested during the simulation. That changed later behaviour, so a 300-year run was
+not always the start of a 400-year one. The verdict is now worked out by the exporter. The seed-42
+pin did not move.
+
+Not done: many yearly systems still walk every figure who ever lived, so a year gets slower as a
+history grows. An index of the living would address that separately.
