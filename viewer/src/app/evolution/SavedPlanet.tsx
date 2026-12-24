@@ -2,14 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import type { RunParams } from '../generate';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { evolutionText } from './labels';
-import { bridgeFor, evolutionURL, openPlanet, type PlanetBridge } from './planet';
+import { evolutionURL, openPlanet, type PlanetBridge } from './planet';
+import { PlanetFrame } from './PlanetFrame';
 import { Prehistory } from './Prehistory';
 import type { StoneInheritance } from './stoneInheritance';
 import type { PlanetTerrain } from './terrain';
 import './evolution.css';
 
 /** A finished world's planet, and the prehistory simulated on it. Both read the same open
- * Orogen file, so changing between them never loads it again. */
+ * planet file, so changing between them never loads it again. */
 export function SavedPlanet({ archive, recipe, show, note, paused, onStartHistory }: {
   archive: string;
   recipe: RunParams;
@@ -20,7 +21,6 @@ export function SavedPlanet({ archive, recipe, show, note, paused, onStartHistor
   onStartHistory: (snapshot: StoneInheritance, terrain: PlanetTerrain) => void;
 }) {
   const { language } = useLanguage(), tr = evolutionText(language);
-  const bridge = useRef<PlanetBridge | null>(null);
   const lifetime = useRef(new AbortController());
   const [terrain, setTerrain] = useState<PlanetTerrain>();
   const [visited, setVisited] = useState(false);
@@ -33,30 +33,29 @@ export function SavedPlanet({ archive, recipe, show, note, paused, onStartHistor
   }, []);
   useEffect(() => { if (show === 'prehistory') setVisited(true); }, [show]);
 
-  async function connect(frame: HTMLIFrameElement) {
+  async function connect(session: PlanetBridge) {
     const { signal } = lifetime.current;
     try {
-      const session = bridgeFor(frame);
-      if (bridge.current === session) return;
-      bridge.current = session;
       const surface = await openPlanet(session, archive, signal);
-      if (!signal.aborted && bridge.current === session) setTerrain(surface);
+      if (!signal.aborted) setTerrain(surface);
     } catch (cause) {
-      if (!signal.aborted) setError(cause instanceof Error ? cause.message : String(cause));
+      fail(cause);
     }
+  }
+  function fail(cause: unknown) {
+    if (!lifetime.current.signal.aborted) setError(cause instanceof Error ? cause.message : String(cause));
   }
 
   const planet = show === 'planet';
   return (
     <div className={show ? 'he-evolution-stage' : 'hidden'}>
-      <iframe
-        title="World Orogen"
+      <PlanetFrame
         key={attempt}
+        title={tr('planet')}
         src={evolutionURL()}
-        aria-hidden={!planet}
-        inert={!planet}
-        style={{ visibility: planet ? 'visible' : 'hidden' }}
-        onLoad={event => void connect(event.currentTarget)}
+        show={planet}
+        onOpen={session => void connect(session)}
+        onFailure={fail}
       />
       {terrain && (visited || show === 'prehistory') && (
         <div className="he-evolution-content" hidden={show !== 'prehistory'}>
@@ -75,7 +74,6 @@ export function SavedPlanet({ archive, recipe, show, note, paused, onStartHistor
           <p>{error}</p>
           <button type="button" onClick={() => {
             setError('');
-            bridge.current = null;
             setAttempt(n => n + 1);
           }}>
             {tr('retry')}
@@ -84,7 +82,7 @@ export function SavedPlanet({ archive, recipe, show, note, paused, onStartHistor
       ) : !terrain && (
         <div className="he-evolution-status">
           <p role="status">{tr('reading')}</p>
-          <progress aria-label="World Orogen" />
+          <progress aria-label={tr('planet')} />
         </div>
       )}
     </div>

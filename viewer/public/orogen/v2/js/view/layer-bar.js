@@ -37,10 +37,10 @@ export function mountLayerBar({ comes = 'Comes with Add detail', platesTip = '',
     const $ = id => document.getElementById(id);
     $('layerBar').innerHTML = `
         <div id="viewStrip" class="view-strip" role="toolbar" aria-label="View">
-            <div class="vs-seg" role="group" aria-label="Globe or map"><button type="button" data-mode="globe">Globe</button><button type="button" data-mode="map">Map</button></div>
+            <div class="vs-seg" role="group" aria-label="Globe or map"><button type="button" data-mode="globe">Globe</button><button type="button" data-mode="map">Flat map</button></div>
             <select id="viewMode" hidden aria-hidden="true" tabindex="-1">
                 <option value="globe">Globe</option>
-                <option value="map">Map</option>
+                <option value="map">Flat map</option>
             </select>
             <span class="vs-item" id="mapProjectionGroup" data-view="map" title="The map's shape: equirectangular (the plain 2 : 1 map), Mercator, Robinson, Equal Earth, Mollweide, Hammer, Winkel Tripel, the globe as two hemispheres, an azimuthal (polar) map, or Van der Grinten's world in a circle. Each has its own options; the export offers the same"><label for="mapProjection">Projection</label> <select id="mapProjection"></select><span id="mapProjOpts" class="xp-proj-opts" hidden></span></span>
             <label class="vs-item" id="mapCenterLonGroup" data-view="map">Centre <input type="range" id="sMapCenterLon" min="-180" max="180" value="0" step="5" aria-label="Centre longitude"><span class="v" id="vMapCenterLon">0&deg;</span></label>

@@ -28,7 +28,7 @@ export interface ViewportProps {
   names?: MapNames;
   onHover: (point: Point | null, scale: OverlayScale) => void;
   onSelect: (point: Point, scale: OverlayScale) => void;
-  yearControls: ReactNode;
+  yearControls?: ReactNode;
   children: (scale: OverlayScale) => ReactNode;
 }
 
@@ -262,55 +262,70 @@ export function MapLabels({ labels }: { labels: Label[] }) {
   );
 }
 
-export function MapControls({
-  zoomRef, yearRef, yearControls, zoomBy, reset, atMax, atMin, atHome,
-}: {
-  zoomRef: React.Ref<HTMLDivElement>;
-  yearRef: React.Ref<HTMLDivElement>;
-  yearControls: ReactNode;
+interface ZoomProps {
   zoomBy: (factor: number) => void;
   reset: () => void;
   atMax?: boolean;
   atMin?: boolean;
   atHome?: boolean;
-}) {
+}
+
+export function ZoomControls({
+  zoomRef, className = 'right-2', zoomBy, reset, atMax, atMin, atHome,
+}: ZoomProps & { zoomRef?: React.Ref<HTMLDivElement>; className?: string }) {
   const { language } = useLanguage();
   const label = (key: string) => translateIn(language, 'worldMap', key);
   return (
+    <div ref={zoomRef} className={`he-map-chrome absolute bottom-2 z-10 flex flex-col overflow-hidden ${className}`}>
+      <button
+        type="button"
+        title={label('zoomIn')}
+        aria-label={label('zoomIn')}
+        disabled={atMax}
+        onClick={() => zoomBy(ZOOM_STEP)}
+        className="he-map-zoom-btn"
+      >
+        <IconPlus />
+      </button>
+      <button
+        type="button"
+        title={label('resetView')}
+        aria-label={label('resetView')}
+        disabled={atHome}
+        onClick={reset}
+        className="he-map-zoom-btn"
+      >
+        <IconRefresh />
+      </button>
+      <button
+        type="button"
+        title={label('zoomOut')}
+        aria-label={label('zoomOut')}
+        disabled={atMin}
+        onClick={() => zoomBy(1 / ZOOM_STEP)}
+        className="he-map-zoom-btn"
+      >
+        <IconMinus />
+      </button>
+    </div>
+  );
+}
+
+export function MapControls({
+  zoomRef, yearRef, yearControls, ...zoom
+}: ZoomProps & {
+  zoomRef: React.Ref<HTMLDivElement>;
+  yearRef: React.Ref<HTMLDivElement>;
+  yearControls?: ReactNode;
+}) {
+  return (
     <>
-      <div ref={zoomRef} className="he-map-chrome absolute right-2 bottom-2 z-10 flex flex-col overflow-hidden">
-        <button
-          type="button"
-          title={label('zoomIn')}
-          aria-label={label('zoomIn')}
-          disabled={atMax}
-          onClick={() => zoomBy(ZOOM_STEP)}
-          className="he-map-zoom-btn"
-        >
-          <IconPlus />
-        </button>
-        <button
-          type="button"
-          title={label('resetView')}
-          aria-label={label('resetView')}
-          disabled={atHome}
-          onClick={reset}
-          className="he-map-zoom-btn"
-        >
-          <IconRefresh />
-        </button>
-        <button
-          type="button"
-          title={label('zoomOut')}
-          aria-label={label('zoomOut')}
-          disabled={atMin}
-          onClick={() => zoomBy(1 / ZOOM_STEP)}
-          className="he-map-zoom-btn"
-        >
-          <IconMinus />
-        </button>
-      </div>
-      <div ref={yearRef} className="he-map-chrome absolute bottom-2 left-2 z-10 w-[min(22rem,calc(100%-4.5rem))] px-2 py-1.5">
+      <ZoomControls zoomRef={zoomRef} {...zoom} />
+      <div
+        ref={yearRef}
+        hidden={!yearControls}
+        className="he-map-chrome absolute bottom-2 left-2 z-10 w-[min(38rem,calc(100%-4.5rem))] px-2 py-1.5"
+      >
         {yearControls}
       </div>
     </>

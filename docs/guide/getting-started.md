@@ -43,12 +43,12 @@ build can read existing exports, but it has no server to run the generator.
 
 The form starts a fresh world with a random 32-bit seed, 300 years, 5 civilizations, a
 4096-unit map, and east/west wrapping enabled. The app defaults to
-[World Orogen and the Stone Age](viewer.md#evolving-a-world). Choose **Quick terrain**
+[evolving planets and the Stone Age](viewer.md#evolving-a-world). Choose **Quick terrain**
 to go straight to recorded history using the CLI's procedural terrain.
 
 | Setting | Meaning |
 |---|---|
-| Terrain generator | World Orogen saves a companion planet with exportable layers. Quick terrain saves only the history. |
+| Terrain generator | Evolving planet saves a companion planet with exportable layers. Quick terrain saves only the history. |
 | Seed | Master random identity. Decimal and hexadecimal input are accepted. |
 | Years | Number of civic years simulated from year 1. |
 | Civilizations | Number of founding peoples requested. A wet or mountainous seed may seat fewer. |
@@ -86,7 +86,7 @@ The library offers these related actions:
 Continuing needs the state file saved beside the world, such as
 `world-s42-y300-c8-z4096.state.gz`. It belongs to the exact engine that wrote it. If it is
 missing, or the engine has changed since, the seed is run again from year 1 and the shorter
-world is kept. Worlds made with external terrain, World Orogen included, can only be continued
+world is kept. Worlds made with external terrain, evolving planets included, can only be continued
 from their state file. You can delete a state file to save space; its world still opens.
 
 Exports from schema 62 onward record their own settings, including the starting

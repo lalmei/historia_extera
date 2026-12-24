@@ -1,20 +1,7 @@
-.he-planet {
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  min-width: 0;
-  min-height: 240px;
-  width: 100%;
-  height: 100%;
-}
-.he-planet-tools,
 .he-planet-switch {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-.he-planet-tools {
-  gap: 0.6rem;
-  flex-wrap: wrap;
 }
 .he-planet-switch button {
   border: 1px solid var(--outline-variant);
@@ -42,45 +29,29 @@
 .he-planet-switch button:hover {
   border-color: var(--primary);
 }
-.he-planet-space {
-  position: relative;
-  min-height: 0;
-}
-.he-planet-space canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  touch-action: none;
-  cursor: grab;
-}
-.he-planet-space canvas:active {
-  cursor: grabbing;
-}
-.he-planet-hint {
-  color: var(--ink-soft);
-  font-size: 0.8rem;
-  text-align: center;
-  padding-top: 0.25rem;
-}
-.he-planet-target {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  z-index: 1;
-  max-width: 75%;
-  font-size: 0.8rem;
-  background: var(--input);
-  padding: 0.35rem;
-  opacity: 0.8;
-  border-radius: 0.25rem;
-}
 @media (max-width: 640px) {
   .he-planet-switch button {
     font-size: 0.76rem;
     padding: 0.4rem;
   }
-  .he-planet-tools {
-    gap: 0.3rem;
+}
+/* The same corner of the globe the other eras' buttons have, beside the planet's own docked panel. */
+.he-planet-zoom {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.he-planet-zoom > * {
+  pointer-events: auto;
+}
+/* On a phone the planet page has its time bar and bottom sheet there. */
+@media (max-width: 768px) {
+  .he-planet-zoom {
+    bottom: 160px;
+  }
+}
+@media (min-width: 769px) {
+  .he-planet-zoom {
+    right: 20rem;
   }
 }

@@ -7618,3 +7618,29 @@ and opening one era must not wait for another's.
 
 **Prehistory is always a new simulation.** It runs the current model on the saved terrain, and most
 older worlds were never started from one. A note on the page says which case this is.
+
+## One globe for the three eras (24 December 2026)
+
+The three eras shared a page but not a globe. Planet and History had Orogen's, in boxes of different
+sizes. Prehistory had its own software renderer, with other colours, limits and buttons. Changing era
+lost the view.
+
+**Planet's globe is the standard.** Its limits on turning and its degree ring were the ones worth
+keeping, so Prehistory, History and the live view of a run now use the same renderer, home view, 15°
+grid, ring and buttons. The software renderer is gone. The camera and the choice of globe or flat map
+follow the reader from one era to the next.
+
+**The engine exports the planet's relief.** History had 256 samples a side of eight bits, too coarse
+for a globe, so the reader fetched the 140 MB planet file only to repaint it. `world.relief` is up to
+1024 × 512 cells of whole metres. On the planet measured it added about 590 KB compressed, and the map
+with 345 towns was ready in 0.2 seconds without the planet file. It is written from the raster and
+samples nothing, so histories and the golden are unchanged. The field is optional and the schema stays
+at 69.
+
+**Older worlds are not converted.** They still read the planet file.
+
+**Orogen's name is off the interface, not off the work.** Titles, buttons and messages speak of the
+planet. The licence, copyright and source links stay in the planet's panel, and exported map files
+still credit it, because the GPL and fairness both ask for it.
+
+**Not solved.** Planet's flat map keeps its own projections, so it is not the square the other two show.

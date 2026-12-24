@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { SharedGlobe } from '../components/globeSession';
 import { Evolution } from '../evolution/Evolution';
 import { evolutionText } from '../evolution/labels';
 import { archiveParams } from '../evolution/planet';
@@ -29,7 +30,7 @@ export function MapPage({ era: asked, ...map }: Props) {
 
   if (!archive || !recipe) return <WorldMap {...map} active />;
   return (
-    <div className="flex h-full min-h-0 w-full flex-1 flex-col">
+    <SharedGlobe><div className="flex h-full min-h-0 w-full flex-1 flex-col">
       <nav aria-label={tr('eras')} className="he-eras">
         {ERAS.map(name => (
           <a key={name} href={eraHref(name)} aria-current={era === name ? 'page' : undefined}>
@@ -53,7 +54,7 @@ export function MapPage({ era: asked, ...map }: Props) {
         />
       )}
       {start && <Evolution params={recipe} archive={archive} {...start} onClose={() => setStart(undefined)} />}
-    </div>
+    </div></SharedGlobe>
   );
 }
 

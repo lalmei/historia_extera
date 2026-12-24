@@ -1,49 +1,72 @@
+/* Laid out as the History era is: the globe fills the stage and the inspector docks beside it, or
+   below it on a narrow screen. */
 .he-prehistory {
   flex: 1;
   display: flex;
   flex-direction: column;
-  overflow: auto;
   min-height: 0;
   width: 100%;
   color: var(--ink);
-  padding: clamp(0.65rem, 2vw, 2.5rem);
   background: var(--canvas);
 }
-.he-prehistory-main,
-.he-prehistory-controls {
-  width: min(1440px, 100%);
-  margin: 0 auto;
-}
-.he-prehistory-main {
-  flex: 1 0 auto;
-  display: grid;
-  grid-template-columns: minmax(355px, 34%) minmax(0, 1fr);
-  align-items: center;
-  gap: 3vw;
-  padding: 1.3rem 0;
-}
-.he-prehistory-view {
-  height: clamp(380px, 62svh, 850px);
-}
 .he-prehistory aside {
+  flex-shrink: 0;
   min-width: 0;
+  max-height: 30vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--outline-variant) transparent;
+  padding: 1rem;
+  border-top: 1px solid var(--rule);
+  background: var(--surface-container-low);
+}
+@media (min-width: 640px) {
+  .he-prehistory aside {
+    max-height: 42vh;
+  }
+}
+@media (min-width: 1024px) {
+  .he-prehistory {
+    flex-direction: row;
+  }
+  .he-prehistory aside {
+    width: 20rem;
+    max-height: none;
+    border-top: 0;
+    border-left: 1px solid var(--rule);
+  }
+}
+.he-prehistory aside > .he-planet-switch {
+  margin-bottom: 0.9rem;
+}
+.he-prehistory .he-prehistory-hint {
+  font-size: 0.8rem;
+  margin: 0 0 0.75rem;
+}
+.he-prehistory .he-prehistory-place {
+  width: 100%;
+  margin-bottom: 0.9rem;
+}
+.he-prehistory .he-map-scrubber select {
+  padding: 0.2rem 0.4rem;
+  font-size: 0.75rem;
 }
 .he-prehistory aside > .he-label:not(:first-child) {
   color: var(--tertiary);
   letter-spacing: 0.12em;
 }
 .he-prehistory h2 {
-  font-size: clamp(1.5rem, 2.6vw, 2.7rem);
+  font-size: 1.5rem;
   line-height: 1.12;
   font-weight: 500;
   color: var(--primary);
-  margin: 0.6rem 0;
+  margin: 0.35rem 0;
 }
 .he-prehistory p {
   color: var(--ink-soft);
-  font-size: 0.96rem;
+  font-size: 0.875rem;
   line-height: 1.55;
-  margin: 1rem 0;
+  margin: 0.75rem 0;
 }
 .he-prehistory small,
 .he-prehistory details {
@@ -88,24 +111,9 @@
   cursor: default;
 }
 .he-prehistory-actions,
-.he-prehistory-controls {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  margin-top: 1rem;
-}
 .he-prehistory-actions {
   flex-wrap: wrap;
 }
-.he-prehistory-controls {
-  border-top: 1px solid var(--outline-variant);
-  padding-top: 1rem;
-  gap: 1rem;
-}
-.he-prehistory-controls button {
-  min-width: 5.3rem;
-}
-.he-prehistory-controls label,
 .he-prehistory-skill {
   flex: 1;
   display: grid;
@@ -113,14 +121,9 @@
   gap: 0.25rem;
   font-size: 0.86rem;
 }
-.he-prehistory-controls label {
-  font: 0.72rem var(--font-mono);
-  color: var(--ink-soft);
-}
 .he-prehistory-skill {
   margin-bottom: 0.65rem;
 }
-.he-prehistory-controls input,
 .he-prehistory-skill progress {
   grid-column: 1 / -1;
   width: 100%;
@@ -155,50 +158,6 @@
   gap: 0.4rem;
   font-size: 0.84rem;
 }
-@media (max-width: 830px) {
-  .he-prehistory-main {
-    display: flex;
-    flex-direction: column-reverse;
-    justify-content: center;
-    gap: 0.9rem;
-    padding: 0;
-  }
-  .he-prehistory-view {
-    height: clamp(256px, 37svh, 480px);
-    width: 100%;
-  }
-  .he-prehistory aside {
-    width: 100%;
-  }
-  .he-prehistory h2 {
-    font-size: 1.32rem;
-    margin: 0.25rem 0;
-  }
-  .he-prehistory p {
-    font-size: 0.88rem;
-    margin: 0.45rem 0;
-  }
-  .he-prehistory dl {
-    margin: 0.5rem 0;
-  }
-  .he-prehistory-controls,
-  .he-prehistory-actions {
-    gap: 0.4rem;
-    margin-top: 0.6rem;
-  }
-  .he-prehistory .he-btn-primary,
-  .he-prehistory .he-btn-secondary,
-  .he-prehistory select {
-    font-size: 0.82rem;
-    padding: 0.5rem;
-  }
-  .he-prehistory-controls button {
-    min-width: 4rem;
-  }
-  .he-prehistory-skill {
-    margin-bottom: 0.4rem;
-  }
-}
 
 .he-reading-tabs {
   display: flex;
@@ -218,12 +177,6 @@
   color: var(--primary);
   background: none;
   border-color: var(--primary);
-}
-.he-reading {
-  height: clamp(245px, 32svh, 360px);
-  overflow: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--outline-variant) transparent;
 }
 .he-skill-tree {
   height: 100%;
@@ -316,26 +269,6 @@
 .he-prehistory-local {
   min-height: 3.5rem;
 }
-.he-prehistory-controls {
-  margin-top: 0;
-}
-@media (max-width: 830px) {
-  .he-reading {
-    height: 275px;
-  }
-  .he-reading-tabs {
-    gap: 0.2rem;
-  }
-  .he-reading-tabs button {
-    font-size: 0.82rem;
-  }
-  .he-prehistory-controls {
-    margin-top: 0.8rem;
-  }
-  .he-planet-tools {
-    row-gap: 0.4rem;
-  }
-}
 .he-skill-scroll {
   overflow: auto;
   scrollbar-color: var(--outline-variant) transparent;
@@ -346,11 +279,6 @@
 }
 .he-skill-detail .he-needs button:hover {
   text-decoration: underline;
-}
-@media (max-width: 830px) {
-  .he-prehistory-main {
-    padding-bottom: 0.6rem;
-  }
 }
 .he-subsistence {
   display: grid;
@@ -405,46 +333,6 @@
   display: block;
   margin: 0.75rem 0;
 }
-@media (max-width: 830px) {
-  .he-prehistory-view {
-    height: clamp(405px, 50svh, 510px);
-  }
-  /* Reserve the bottom row for playback outside the scrolling content. */
-  .he-prehistory {
-    overflow: hidden;
-    padding-bottom: 0;
-  }
-  .he-prehistory-main {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    flex-direction: column;
-    justify-content: flex-start;
-  }
-  .he-prehistory aside {
-    flex-shrink: 0;
-  }
-  .he-prehistory-view {
-    order: -1;
-    flex-shrink: 0;
-  }
-  .he-prehistory-controls {
-    flex-shrink: 0;
-    margin-top: 0;
-    padding: 0.6rem 0 max(0.6rem, env(safe-area-inset-bottom));
-  }
-  .he-prehistory .he-planet-space:has(.he-planet-target) {
-    margin-bottom: 2.7rem;
-  }
-  .he-prehistory .he-planet-target {
-    bottom: -2.7rem;
-    left: 50%;
-    transform: translateX(-50%);
-  }
-  .he-prehistory .he-planet-tools {
-    row-gap: 0.28rem;
-  }
-}
 
 .he-prehistory-layers {
   display: grid;
@@ -473,51 +361,4 @@
   padding-bottom: 0.75rem;
   border-bottom: 1px solid var(--rule);
   font-size: 0.8rem;
-}
-/* Laid out as the reader's map is: the globe, its time bar below and the inspector docked beside both. */
-@media (min-width: 831px) {
-  .he-prehistory {
-    display: grid;
-    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) 20rem;
-    overflow: hidden;
-    padding: 0;
-  }
-  .he-prehistory-main {
-    display: contents;
-  }
-  .he-prehistory aside {
-    grid-area: 1 / 2 / 3 / 3;
-    overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: var(--outline-variant) transparent;
-    padding: 1rem;
-    border-left: 1px solid var(--rule);
-    background: var(--surface-container-low);
-  }
-  .he-prehistory-view {
-    grid-area: 1 / 1;
-    height: auto;
-    min-height: 0;
-    padding: 0.75rem;
-  }
-  .he-prehistory-controls {
-    grid-area: 2 / 1;
-    width: auto;
-    margin: 0;
-    padding: 0.6rem 1rem;
-    border-color: var(--rule);
-  }
-  .he-prehistory h2 {
-    margin: 0.35rem 0;
-    font-size: 1.5rem;
-  }
-  .he-prehistory p {
-    margin: 0.75rem 0;
-    font-size: 0.875rem;
-  }
-  /* The inspector scrolls as one, so nothing inside it has to. */
-  .he-reading {
-    height: auto;
-    overflow: visible;
-  }
 }

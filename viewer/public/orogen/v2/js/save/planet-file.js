@@ -111,7 +111,7 @@ export async function openPlanet(blob) {
     const manifest = await zip.json('manifest.json');
     if (manifest.format !== FORMAT) throw new Error('not an Evolution planet file');
     if (manifest.formatVersion > FORMAT_VERSION || manifest.frameVersion > FRAME_VERSION || manifest.finishVersion > FINISH_VERSION || manifest.frameCodec > FRAME_CODEC) {
-        throw new Error('this planet was saved by a newer World Orogen — reload the page to update it, then open the file again');
+        throw new Error('this planet was saved by a newer version — reload the page to update it, then open the file again');
     }
     if (manifest.littleEndian === false) throw new Error('this planet file was written in a byte order this device does not use');
     let historyBytes = 0, detailBytes = 0;

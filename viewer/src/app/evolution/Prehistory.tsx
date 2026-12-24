@@ -1,6 +1,8 @@
 import { stoneInheritance, type StoneInheritance } from './stoneInheritance.ts';
 import { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '../i18n/LanguageProvider';
+import { useGlobeSession } from '../components/globeSession';
+import { ShapeSwitch } from '../components/MapStage';
 import { PlanetGlobe, type PlanetMarker, type PlanetPath } from './PlanetGlobe';
 import {
   areaKm2,
@@ -133,6 +135,7 @@ const en = {
   perYear: 'mm/year',
   time: 'Elapsed time',
   layer: 'Map layer',
+  place: 'Inspect location',
 };
 const french: typeof en = {
   learning: 'Apprentissage entre générations',
@@ -190,6 +193,7 @@ const french: typeof en = {
   perYear: 'mm/an',
   time: 'Temps écoulé',
   layer: 'Couche de la carte',
+  place: 'Examiner un lieu',
 };
 
 interface Props {
@@ -210,6 +214,7 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, note, onStartHisto
   const cells = useMemo(() => habitats(terrain, eastWestPeriodic), [terrain, eastWestPeriodic]);
   const life = useMemo(() => emergence(cells, seed), [cells, seed]);
   const age = useMemo(() => stoneAge(cells, life), [cells, life]);
+  const { round, setRound } = useGlobeSession();
   const [stone, setStone] = useState(false);
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(
@@ -345,37 +350,79 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, note, onStartHisto
     );
   }
   const elapsed = stone ? fmt(frame.year) + ' ' + l.elapsed : fmt(time) + ' ' + l.million;
-  const globe = (
-    <PlanetGlobe
-      terrain={terrain}
-      markers={markers}
-      paths={paths}
-      initialFocus={initialFocus}
-      focus={focus}
-      overlay={overlay}
-      onPick={(i) => {
-        setPlaying(false);
-        setSelected(markers[i].index);
-      }}
-      hint={
-        empty
-          ? ''
-          : stone
-            ? (layer === 'skills' ? techniques[skill][fr ? 'fr' : 'en'] + ' · ' : '') +
-              (layer === 'density' ? '0–' + fmt(ceiling) + ' ' : '') +
-              l[`${layer}-hint`] +
-              ' ' +
-              (layer === 'mixing' ? l.mixed : l.inspect)
-            : showHabitats
-              ? l.origin
-              : undefined
-      }
-    />
+  const hint = empty
+      ? ''
+      : stone
+        ? (layer === 'skills' ? techniques[skill][fr ? 'fr' : 'en'] + ' · ' : '') +
+          (layer === 'density' ? '0–' + fmt(ceiling) + ' ' : '') +
+          l[`${layer}-hint`] +
+          ' ' +
+          (layer === 'mixing' ? l.mixed : l.inspect)
+        : showHabitats
+          ? l.origin
+          : undefined;
+  const playback = empty ? undefined : (
+    <div className="he-map-scrubber space-y-1.5">
+      <div className="flex items-center gap-0.5">
+        <button
+          type="button"
+          title={done ? l.replay : playing ? l.pause : l.play}
+          aria-label={done ? l.replay : playing ? l.pause : l.play}
+          className="inline-flex h-7 min-w-7 items-center justify-center rounded px-1.5 text-xs text-[var(--ink-soft)] hover:text-[var(--primary)]"
+          onClick={() => {
+            if (done) {
+              setTime(0);
+              setSelected(null);
+              setFocus({ ...initialFocus });
+            }
+            setPlaying(!playing || done);
+          }}
+        >
+          {done ? '↻' : playing ? '❚❚' : '▶'}
+        </button>
+        <div className="ml-1.5 min-w-0">
+          <div className="he-label">{stone ? l.elapsed : l.million}</div>
+          <div className="he-data text-lg leading-none">{fmt(stone ? frame.year : time)}</div>
+        </div>
+        <select className="ml-3" aria-label={l.speed} value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>
+          {[0.5, 1, 2, 4].map((v) => (
+            <option key={v} value={v}>
+              {v === 0.5 ? '½' : v}×
+            </option>
+          ))}
+        </select>
+      </div>
+      <input
+        type="range"
+        className="w-full accent-[var(--accent)]"
+        min={0}
+        max={limit}
+        step={1}
+        value={time}
+        aria-label={l.time}
+        aria-valuetext={elapsed}
+        onChange={(e) => seek(Number(e.target.value))}
+      />
+    </div>
   );
   return (
     <div className="he-prehistory">
-      <div className="he-prehistory-main">
+        <PlanetGlobe
+          terrain={terrain}
+          markers={markers}
+          paths={paths}
+          initialFocus={initialFocus}
+          focus={focus}
+          overlay={overlay}
+          active={visible}
+          timeControls={playback}
+          onPick={(i) => {
+            setPlaying(false);
+            setSelected(markers[i].index);
+          }}
+        />
         <aside>
+          <ShapeSwitch round={round} onChange={setRound} />
           {!empty && <div className="he-label">{l.layer}</div>}
           {!empty && (
             <div className="he-prehistory-layers" role="group" aria-label={l.layer}>
@@ -410,6 +457,25 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, note, onStartHisto
                     </button>
                   ))}
             </div>
+          )}
+          {hint && <p className="he-prehistory-hint">{hint}</p>}
+          {markers.length > 0 && (
+            <select
+              className="he-prehistory-place"
+              value={-1}
+              aria-label={l.place}
+              onChange={(e) => {
+                const i = Number(e.target.value);
+                if (i >= 0) inspect(markers[i].index);
+              }}
+            >
+              <option value={-1}>{l.place}</option>
+              {markers.map((m, i) => (
+                <option key={m.index} value={i}>
+                  {m.label}
+                </option>
+              ))}
+            </select>
           )}
           <div className="he-label">{stone ? l.stone : done && !empty ? l.paused : l.model}</div>
           <h2 aria-live={done ? 'polite' : 'off'}>
@@ -591,6 +657,7 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, note, onStartHisto
                     onClick={() => {
                       seek(0);
                       setSelected(null);
+                      setFocus({ ...initialFocus });
                       setStone(true);
                     }}
                   >
@@ -605,47 +672,6 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, note, onStartHisto
             </>
           )}
         </aside>
-        <div className="he-prehistory-view">{globe}</div>
-      </div>
-      {!empty && (
-        <div className="he-prehistory-controls">
-          <button
-            type="button"
-            className="he-btn-secondary"
-            onClick={() => {
-              if (done) setTime(0);
-              if (done) {
-                setSelected(null);
-                setFocus(initialFocus);
-              }
-              setPlaying(!playing || done);
-            }}
-          >
-            {done ? l.replay : playing ? l.pause : l.play}
-          </button>
-          <label>
-            <input
-              type="range"
-              min={0}
-              max={limit}
-              step={1}
-              value={time}
-              aria-label={l.time}
-              aria-valuetext={elapsed}
-              onChange={(e) => seek(Number(e.target.value))}
-            />
-            <span>0</span>
-            <span>{stone ? fmt(limit * 1000) + ' ' + l.years : fmt(limit) + ' ' + l.million}</span>
-          </label>
-          <select aria-label={l.speed} value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>
-            {[0.5, 1, 2, 4].map((v) => (
-              <option key={v} value={v}>
-                {v === 0.5 ? '½' : v}×
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
     </div>
   );
 }

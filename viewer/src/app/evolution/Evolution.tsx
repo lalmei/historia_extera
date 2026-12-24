@@ -4,14 +4,15 @@ import { cancelRun, finishRun, readRun, POLL_MS, type Run, type RunParams } from
 import { useLanguage } from '../i18n/LanguageProvider';
 import { evolutionText } from './labels';
 import {
-  bridgeFor,
   evolutionURL,
   planetBody,
   planetURL,
   startPlanetRun,
   type PlanetBridge,
 } from './planet';
+import { PlanetFrame } from './PlanetFrame';
 import { Prehistory } from './Prehistory.tsx';
+import { SharedGlobe } from '../components/globeSession';
 import type { StoneInheritance } from './stoneInheritance';
 import type { PlanetTerrain } from './terrain';
 import './evolution.css';
@@ -28,9 +29,13 @@ type Props = {
 const reason = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /** Making a world, full screen: the planet, then its prehistory, then its recorded history,
- * which opens in Reading. One Orogen session stays mounted while the user switches between its
+ * which opens in Reading. One planet session stays mounted while the user switches between its
  * maps and prehistory. Hiding the iframe keeps its actual layers available for export. */
-export function Evolution({ params, archive, terrain: saved, snapshot, onClose }: Props) {
+export function Evolution(props: Props) {
+  return <SharedGlobe><Making {...props} /></SharedGlobe>;
+}
+
+function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
   const { language } = useLanguage(),
     tr = evolutionText(language);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -63,13 +68,11 @@ export function Evolution({ params, archive, terrain: saved, snapshot, onClose }
     };
   }, []);
 
-  async function connect(frame: HTMLIFrameElement) {
+  async function connect(session: PlanetBridge) {
     const { signal } = lifetime.current;
+    bridge.current = session;
+    setLoaded(true);
     try {
-      const session = bridgeFor(frame);
-      if (bridge.current === session) return;
-      bridge.current = session;
-      setLoaded(true);
       const surface = await session.ready;
       if (signal.aborted || bridge.current !== session) return;
       setTerrain(surface);
@@ -89,7 +92,7 @@ export function Evolution({ params, archive, terrain: saved, snapshot, onClose }
       let blob: Blob;
       if (archive) {
         const response = await fetch(planetURL(archive), { signal });
-        if (!response.ok) throw new Error('World Orogen · HTTP ' + response.status);
+        if (!response.ok) throw new Error('Planet · HTTP ' + response.status);
         blob = await response.blob();
       } else blob = await bridge.current!.save();
       if (signal.aborted) return;
@@ -167,7 +170,7 @@ export function Evolution({ params, archive, terrain: saved, snapshot, onClose }
     <dialog
       className="he-evolution"
       ref={dialog}
-      aria-label="World Orogen · Historia Extera"
+      aria-label={tr('making')}
       onCancel={(e) => {
         e.preventDefault();
         close();
@@ -192,14 +195,13 @@ export function Evolution({ params, archive, terrain: saved, snapshot, onClose }
         </button>
       </header>
       <div className="he-evolution-stage">
-        {!archive && <iframe
-          title="World Orogen Evolution"
+        {!archive && <PlanetFrame
           key={attempt}
+          title={tr('planet')}
           src={frameURL}
-          aria-hidden={!showFrame}
-          inert={!showFrame}
-          style={{ visibility: showFrame ? 'visible' : 'hidden' }}
-          onLoad={(e) => void connect(e.currentTarget)}
+          show={showFrame}
+          onOpen={session => void connect(session)}
+          onFailure={cause => setError(reason(cause))}
         />}
         {terrain && !archive && (
           <div
@@ -236,7 +238,7 @@ export function Evolution({ params, archive, terrain: saved, snapshot, onClose }
                   <p role="status">
                     {tr(!loaded ? 'start' : saving ? 'compress' : 'ready')}
                   </p>
-                  <progress aria-label="World Orogen" />
+                  <progress aria-label={tr('planet')} />
                 </>
               )}
             </div>

@@ -2,13 +2,15 @@ import { DisasterEpisode } from '../components/DisasterEpisode';
 import type { DisasterLives } from '../disasterLives';
 import type React from 'react';
 import '../evolution/planet-globe.css';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { translateIn } from '../i18n/translations.ts';
 import { NarratedEvent } from '../components/EventList';
 import { EntityLink } from '../components/common';
+import { useGlobeSession } from '../components/globeSession';
 import { GlobeViewport } from '../components/GlobeViewport';
 import { evolutionText } from '../evolution/labels';
+import { MapStage, ShapeSwitch } from '../components/MapStage';
 import { useMapSurface } from '../components/useMapSurface';
 import { MapLayer, MapViewport, type OverlayScale } from '../components/MapViewport';
 import type { MapNames } from '../mapLabels';
@@ -102,14 +104,13 @@ export function WorldMap({
   const { language } = useLanguage();
   const tr = (key: string, values?: Readonly<Record<string, string | number | undefined>>) =>
     translateIn(language, 'worldMap', key, values);
-  const frameRef = useRef<HTMLDivElement | null>(null);
   const { raster, export: data, timeline } = world;
   const { startYear, endYear } = data.meta;
   const periodic = data.world.eastWestPeriodic;
 
   const [layer, setLayer] = useState<TerrainLayer | 'planet'>('planet');
   const { base, state } = useMapSurface(raster, source, layer);
-  const [globe, setGlobe] = useState(true);
+  const { round: globe, setRound: setGlobe } = useGlobeSession();
   const [failed, setFailed] = useState(false);
   const Viewport = globe ? GlobeViewport : MapViewport;
   const [target, setTarget] = useState<Point & { battle: Battle }>();
@@ -134,24 +135,8 @@ export function WorldMap({
     setFailed(true);
     setGlobe(false);
     setHovered(null);
-  }, []);
+  }, [setGlobe]);
   useEffect(() => setHovered(null), [year, globe]);
-  const [side, setSide] = useState(0);
-
-  useEffect(() => {
-    const frame = frameRef.current;
-    if (!frame) return;
-
-    const measure = () => {
-      const box = frame.getBoundingClientRect();
-      setSide(Math.floor(Math.max(0, Math.min(box.width, box.height))));
-    };
-
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(frame);
-    return () => observer.disconnect();
-  }, []);
 
   const grid = useMemo(() => buildGrid(data.world, data.regions), [data.world, data.regions]);
   const order = useMemo(() => data.civilizations.map((civ) => civ.id), [data.civilizations]);
@@ -536,18 +521,12 @@ export function WorldMap({
   return (
     <div className="flex h-full min-h-0 w-full flex-1 flex-col lg:flex-row">
       <h1 className="sr-only">{tr('map')}</h1>
-      <div
-        ref={frameRef}
-        className="relative flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden bg-[var(--canvas)]"
-      >
-        <div
-          style={side > 0 ? { width: side, height: side } : undefined}
-          className={`he-map-viewport relative overflow-hidden border border-[var(--rule)] bg-[var(--canvas)] ${globe ? 'he-globe' : ''}`}
-        >
+      <MapStage round={globe}>
           <Viewport
             base={base}
             target={showBattles && target?.battle.year === year ? target : undefined}
             initialFocus={centre ? townPoint(centre) : { x: 50, y: 50 }}
+            active={active}
             onFailure={flatFallback}
             periodic={periodic}
             names={names}
@@ -1000,10 +979,9 @@ export function WorldMap({
               )}
             </div>
           )}
-        </div>
-      </div>
+      </MapStage>
 
-      <aside className="he-map-inspector flex max-h-[42vh] w-full shrink-0 flex-col overflow-y-auto border-t border-[var(--rule)] bg-[var(--surface-container-low)] lg:max-h-none lg:w-80 lg:border-t-0 lg:border-l">
+      <aside className="he-map-inspector flex max-h-[30vh] w-full shrink-0 flex-col overflow-y-auto border-t border-[var(--rule)] bg-[var(--surface-container-low)] sm:max-h-[42vh] lg:max-h-none lg:w-80 lg:border-t-0 lg:border-l">
         {episode && (
           <section className="border-b border-[var(--rule)] px-4 py-3">
             <h2 className="he-label mb-2">{translateIn(language, 'episode', 'turningPoint')}</h2>
@@ -1064,13 +1042,8 @@ export function WorldMap({
           </section>
 
           <section>
-            <div className="he-planet-switch mb-3">
-              {[true, false].map(round => (
-                <button key={String(round)} type="button" aria-pressed={globe === round}
-                  className="flex-1" onClick={() => { setFailed(false); setGlobe(round); }}>
-                  {tr(round ? 'globe' : 'flat')}
-                </button>
-              ))}
+            <div className="mb-3">
+              <ShapeSwitch round={globe} onChange={round => { setFailed(false); setGlobe(round); }} />
             </div>
             {failed && <p role="status" className="mb-2 text-xs">{tr('globeUnavailable')}</p>}
             <div className="he-label mb-2">{tr('terrain')}</div>

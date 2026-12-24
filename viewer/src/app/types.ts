@@ -374,6 +374,8 @@ export interface ExportWorld {
   capabilities: string;
   raster: ExportRaster;
   rivers: ExportRiver[];
+  /** Only on a world built on a whole planet, by an engine that exports it. */
+  relief?: ExportRelief;
 }
 
 /**
@@ -403,6 +405,17 @@ export interface ExportRaster {
   height: string;
   biome: string;
   flags: string;
+}
+
+/**
+ * A planet's elevation in metres, as steps from the cell to the west: every low byte, then every
+ * high byte. Below zero is sea. `lakes` has one bit a cell, lowest first.
+ */
+export interface ExportRelief {
+  width: number;
+  height: number;
+  elevation: string;
+  lakes: string;
 }
 
 export const FLAG_RIVER = 1;

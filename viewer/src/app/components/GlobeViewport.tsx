@@ -4,27 +4,27 @@ import { translateIn } from '../i18n/translations';
 import { contains, labelFont, layoutNames } from '../mapLabels';
 import { mapScale, type Point } from '../mapView';
 import type { Projection } from '../planetMap';
+import { useSharedView, type SteeredGlobe } from './globeSession';
 import { MapControls, MapLabels, type ViewportProps } from './MapViewport';
 
 interface Camera {
+  width: number;
+  height: number;
   zoom: number;
+  /** In pixels. */
   project: Projection['project'];
 }
 
-interface Globe {
-  canvas: HTMLCanvasElement;
+interface Globe extends SteeredGlobe {
   draw(base: HTMLCanvasElement, lines: HTMLImageElement | null, sea?: HTMLCanvasElement): void;
-  centre(x: number, y: number): void;
-  zoom(factor: number): void;
-  turn(dx: number, dy: number): void;
   point(x: number, y: number): Point | null;
   render(): Camera | null;
 }
 
-type GlobeProps = ViewportProps & { initialFocus: Point; onFailure: () => void };
+type GlobeProps = ViewportProps & { initialFocus: Point; active?: boolean; onFailure: () => void };
 
 export function GlobeViewport({
-  base, ground, names, target, onHover, onSelect, yearControls, children, initialFocus, onFailure,
+  base, ground, names, target, onHover, onSelect, yearControls, children, initialFocus, active = true, onFailure,
 }: GlobeProps) {
   const { language } = useLanguage();
   const tr = (key: string) => translateIn(language, 'worldMap', key);
@@ -34,15 +34,21 @@ export function GlobeViewport({
   const paths = useRef<SVGSVGElement>(null);
   const year = useRef<HTMLDivElement>(null);
   const buttons = useRef<HTMLDivElement>(null);
-  const side = globe?.canvas.clientWidth ?? 0;
+  // Overlays count in hundredths of the shorter side from the top left corner, so that symbols
+  // keep the size they have on the square flat map while the globe has the whole stage.
+  const side = camera ? Math.min(camera.width, camera.height) : 0;
+  const unit = side / 100;
   const flatScale = mapScale(1, side);
   const scale = {
     ...flatScale,
     symbols: Math.max(flatScale.symbols, 450 / Math.max(1, side)),
     hit: 750 / Math.max(1, side),
     projection: camera && globe ? {
-      project: camera.project,
-      ground: (x: number, y: number) => globe.point(x * side / 100, y * side / 100),
+      project: (point: Point) => {
+        const seen = camera.project(point);
+        return seen && { x: seen.x / unit, y: seen.y / unit };
+      },
+      ground: (x: number, y: number) => globe.point(x * unit, y * unit),
     } : undefined,
   };
 
@@ -71,7 +77,7 @@ export function GlobeViewport({
   }, [base, globe, onFailure]);
 
   const labels = useMemo(() => {
-    if (!names || !camera || !side) return [];
+    if (!names || !camera || !scale.projection || !side) return [];
     const ctx = document.createElement('canvas').getContext('2d')!;
     const controls = [buttons.current!, year.current!].map((el) => ({
       x: el.offsetLeft, y: el.offsetTop, width: el.offsetWidth, height: el.offsetHeight,
@@ -80,14 +86,14 @@ export function GlobeViewport({
       scale.symbols, controls, (name, size, weight) => {
         ctx.font = `${weight} ${size}px ${labelFont}`;
         return ctx.measureText(name).width;
-      }, camera.project);
+      }, scale.projection.project, camera);
   }, [camera, names, side, scale.symbols]);
 
   const probe = useEffectEvent((event: PointerEvent | null, select = false) => {
-    if (!event || !camera || !side) return onHover(null, scale);
+    if (!event || !scale.projection || !side) return onHover(null, scale);
     const pixel = { x: event.clientX, y: event.clientY };
     const label = labels.find(box => contains(box, pixel));
-    const point = label ? camera.project(label.town) : { x: pixel.x * 100 / side, y: pixel.y * 100 / side };
+    const point = label ? scale.projection.project(label.town) : { x: pixel.x / unit, y: pixel.y / unit };
     if (point && select) onSelect(point, scale);
     else onHover(point, scale);
   });
@@ -114,18 +120,7 @@ export function GlobeViewport({
     canvas.addEventListener('pointerleave', () => probe(null), opts);
     canvas.addEventListener('wheel', () => probe(null), opts);
     canvas.addEventListener('webglcontextlost', onFailure, opts);
-    canvas.addEventListener('keydown', e => {
-      const dx = Number(e.key === 'ArrowRight') - Number(e.key === 'ArrowLeft');
-      const dy = Number(e.key === 'ArrowUp') - Number(e.key === 'ArrowDown');
-      if (dx || dy) globe.turn(dx * 10, dy * 10);
-      else if (e.key === '+' || e.key === '=') globe.zoom(1 / 1.35);
-      else if (e.key === '-') globe.zoom(1.35);
-      else if (e.key === '0' || e.key === 'Escape') globe.centre(home.x, home.y);
-      else return;
-      e.preventDefault();
-    }, opts);
 
-    globe.centre(home.x, home.y);
     let frame: number;
     const render = () => {
       const next = globe.render();
@@ -134,8 +129,15 @@ export function GlobeViewport({
     };
     render();
     return () => { controller.abort(); cancelAnimationFrame(frame); };
-  }, [globe, home, onFailure]);
+  }, [globe, onFailure]);
 
+  useEffect(() => {
+    if (!globe) return;
+    globe.home = home;
+    globe.show({ ...globe.view(), ...home });
+  }, [globe, home]);
+  // After home, so that a view handed over by another era wins.
+  useSharedView(globe, active);
   useEffect(() => {
     if (target) globe?.centre(target.x, target.y);
   }, [globe, target]);
@@ -159,14 +161,15 @@ export function GlobeViewport({
         </svg>
       </div>
       {camera && (
-        <svg viewBox="0 0 100 100" className="pointer-events-none absolute inset-0 h-full w-full">
+        <svg viewBox={`0 0 ${camera.width / unit} ${camera.height / unit}`}
+          className="pointer-events-none absolute inset-0 h-full w-full">
           {children(scale)}
         </svg>
       )}
       <MapLabels labels={labels} />
       <MapControls
         zoomRef={buttons} yearRef={year} yearControls={yearControls}
-        zoomBy={factor => globe?.zoom(1 / factor)} reset={() => globe?.centre(home.x, home.y)}
+        zoomBy={factor => globe?.zoom(factor)} reset={() => globe?.reset()}
       />
     </>
   );

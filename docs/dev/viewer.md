@@ -91,6 +91,14 @@ Orogen iframe and gives its terrain to `Prehistory.tsx`. `companionName` decides
 planet at all. `Evolution.tsx` is the full-screen view for making a world, and hands the finished history
 to Reading.
 
+Every globe is steered by `public/orogen/historia-globe.js`, in the planet page and in
+`historia-map.html`, which draws the other eras. `SharedGlobe` in `globeSession.tsx` keeps one camera
+and one globe or flat map choice for the eras inside it. `MapStage.tsx` is the space they are drawn in.
+Overlays count in hundredths of the stage's shorter side, from its top left corner.
+
+The globe's ground comes from `world.relief`. Exports without it have only the square samples, so
+`useMapSurface.ts` reads the relief from the planet file instead.
+
 The cosmology view consumes `world.cosmology`. Galaxy diagrams, system strips, bodies, and
 the night-sky texture are presentation derived from exported parameters. `nightSky.ts`
 renders an all-sky galactic map. It does not use `CelestialOrientation`, map location, or the

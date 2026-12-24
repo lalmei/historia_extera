@@ -27,6 +27,7 @@ import {
 } from './types.ts';
 import { JsonSectionError } from './jsonSections.ts';
 import { buildBynames, type Byname } from './namesakes.ts';
+import { unpackRelief, type PlanetRaster } from './planetMap.ts';
 import { readWorldJson } from './worldBody.ts';
 
 /**
@@ -75,6 +76,8 @@ export interface DecodedRaster {
   biome: Uint8Array;
   flags: Uint8Array;
   biomeAt: (index: number) => Biome;
+  /** The planet's own elevation, when the world was built on one. */
+  relief?: PlanetRaster;
 }
 
 /**
@@ -385,7 +388,7 @@ function buildIndices(events: HistoryEvent[]): ExportIndices {
 }
 
 function decodeRaster(data: WorldExport): DecodedRaster {
-  const { raster } = data.world;
+  const { raster, relief } = data.world;
 
   const height = base64ToBytes(raster.height);
   const biome = base64ToBytes(raster.biome);
@@ -399,6 +402,8 @@ function decodeRaster(data: WorldExport): DecodedRaster {
     biome,
     flags,
     biomeAt: (index) => BIOME_ORDER[biome[index]] ?? 'Ocean',
+    relief: relief && unpackRelief(
+      relief.width, relief.height, base64ToBytes(relief.elevation), base64ToBytes(relief.lakes)),
   };
 }
 

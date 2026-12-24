@@ -8,12 +8,12 @@
         var box = document.createElement('div');
         box.id = 'cantRun';
         box.setAttribute('role', 'alert');
-        box.innerHTML = '<div class="cant-run-card"><h2>World Orogen can’t run here</h2><p></p></div>';
+        box.innerHTML = '<div class="cant-run-card"><h2>The planet can’t be shown here</h2><p></p></div>';
         box.querySelector('p').textContent = reason;
         document.body.appendChild(box);
     }
     window.orogenCantRun = function (reason) {
-        window.historiaPlanetError = reason || "The local World Orogen runtime could not load."; // Historia, 2026-12-23
+        window.historiaPlanetError = reason || "The planet could not load."; // Historia, 2026-12-23
         reason = reason || 'Part of the app could not be loaded. Check your connection, then reload the page.';
         if (document.body) show(reason);
         else document.addEventListener('DOMContentLoaded', function () { show(reason); });

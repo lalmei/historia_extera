@@ -28,6 +28,7 @@ import { STAGES as FINISH_STAGES } from '../finish/finish.js';
 // Historia Extera, 2026-12-23: same-origin generator and archive integration.
 import { CATALOGUE, initEvolutionExport } from './export.js';
 import { surfaceOf, plateMap, platesRow, dockPanels, offerDownload } from '../../../historia.js';
+import { steer } from '../../../historia-globe.js';
 import { createLoading } from './loading.js';
 import { savePlanet, planetBytes, openPlanet } from '../save/planet-file.js';
 import { PackedFrame } from '../tectonics/frame-pack.js';
@@ -419,7 +420,7 @@ async function replayHistory(b) {
         b.replay = null;
         if (differs) {
             b.noReplay = true;
-            b.doneText = `Run again in this browser, this history comes out otherwise from ${differs.time.toFixed(0)} Myr — another browser, or an earlier World Orogen, built it — so it is here to view, not to extend. Build this world builds it again here, to extend it.`;
+            b.doneText = `Run again in this browser, this history comes out otherwise from ${differs.time.toFixed(0)} Myr — another browser, or an earlier version, built it — so it is here to view, not to extend. Build this world builds it again here, to extend it.`;
             console.info(`[evolution] history run again: it differs from the file's at ${differs.time.toFixed(0)} Myr`);
         } else if (err.name !== 'AbortError') { b.doneText = `Could not run the history again: ${String(err.message).split('\n')[0]}`; console.error(err); }
         status(b.doneText, differs ? null : 1);
@@ -691,7 +692,7 @@ async function finishMoment(again = null) {
             return;
         }
         if (B === b) b.finishNote = err.name === 'AbortError' ? 'Adding detail cancelled'
-            : oom ? 'Not enough memory for this detail — try a coarser one, or close other tabs (other World Orogen tabs can share this one’s memory)' : `Could not add detail: ${String(err.message).split('\n')[0]}`;
+            : oom ? 'Not enough memory for this detail — try a coarser one, or close other tabs (other planet tabs can share this one’s memory)' : `Could not add detail: ${String(err.message).split('\n')[0]}`;
         if (err.name !== 'AbortError') console.error(err);
     } finally {
         b.player?.wake();
@@ -1114,7 +1115,7 @@ function showFinalFrame() {
 // A single detailed snapshot is authoritative, regardless of where the user scrubs.
 function mountHistoria() {
     const opening = url.get('historia') === 'load';
-    if (!IS_TOUCH) pv.globe.zoomBy(1.18);
+    const globe = steer(pv.globe, ui.canvas);
     // A hidden iframe may still receive animation frames. Only suspend drawing
     // and playback, so a ZIP export can continue during the Stone Age.
     const host = window.frameElement;
@@ -1129,7 +1130,7 @@ function mountHistoria() {
     dockPanels();
     ui.world.inert = true;
     ui.build.disabled = true;
-    document.querySelector('#sidebarHeader .sub').textContent = 'World Orogen · Robert Aguilar';
+    document.querySelector('#sidebarHeader .sub').remove();
     let accept, reject, started = false, completed = false;
     const ready = new Promise((resolve, fail) => { accept = resolve; reject = fail; });
     async function start(file, href) {
@@ -1153,8 +1154,16 @@ function mountHistoria() {
             reject(error);
         }
     }
+    const mode = $('viewMode');
     window.historiaPlanet = {
         ready,
+        globe,
+        get flat() { return mode.value === 'map'; },
+        set flat(on) {
+            if (on === this.flat) return;
+            mode.value = on ? 'map' : 'globe';
+            mode.dispatchEvent(new Event('change', { bubbles: true }));
+        },
         load: start,
         progress() {
             if (completed) return { stage: 'Ready', fraction: 1 };

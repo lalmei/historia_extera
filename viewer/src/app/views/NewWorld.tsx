@@ -236,7 +236,7 @@ export function NewWorld({
                   <button key={String(mode)} type="button" disabled={busy} aria-pressed={evolve === mode}
                     className={`${evolve === mode ? 'he-btn-primary' : 'he-btn-secondary'} px-2 py-2 text-sm`}
                     onClick={() => setEvolve(mode)}>
-                    {mode ? 'World Orogen' : label('fast')}
+                    {label(mode ? 'deep' : 'fast')}
                   </button>
                 ))}
               </div>

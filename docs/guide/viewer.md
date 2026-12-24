@@ -18,7 +18,7 @@ build only reads files already available to it.
 
 ## Evolving a world
 
-Choose **World Orogen** in the new world form. The globe runs locally and needs WebGL.
+Choose **Evolving planet** in the new world form. The globe runs locally and needs WebGL.
 Allow several minutes for 1,200 million years of plate motion at 40,000 cells and the
 final terrain at 160,000 cells. The years field controls the length of recorded history.
 Quick generation skips both this process and prehistory.
@@ -222,9 +222,14 @@ trade routes, roads, walls, and other dated overlays. The right inspector contai
 keys, and that year's chronicle. An episode link marks the recorded site in that year.
 Use the inspector to open the same year in the timeline or return to the disaster record.
 
-Worlds made with World Orogen have three eras above the map. **Planet** shows how the land formed,
+Worlds made on an evolving planet have three eras above the map. **Planet** shows how the land formed,
 with its climate, geology and exports. **Prehistory** simulates the Stone Age on it, and **History**
 is the recorded one. The planet file is large, so Planet and Prehistory take a few seconds to open.
+
+The globe is the same in all three. Drag to turn it, scroll or use the corner buttons to zoom, and
+press the middle button to go back to the start. With the globe selected, the arrow keys turn it,
+**+** and **−** zoom, and **0** resets it. The ring around it marks latitude and longitude. Changing
+era keeps the view you were at, and your choice of **Globe** or **Flat map**.
 
 Realm coloring and faith coloring answer different questions. A settlement can belong to
 one realm while following a faith founded elsewhere.

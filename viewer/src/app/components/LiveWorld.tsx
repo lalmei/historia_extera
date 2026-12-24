@@ -33,14 +33,14 @@ export function LiveWorld({ run, terrain }: { run: Run; terrain?: PlanetTerrain 
   }, [first, markers]);
 
   return (
-    <div className="h-72 min-w-0 sm:h-96 lg:h-auto lg:min-h-96">
+    <div className="flex h-72 min-w-0 flex-col sm:h-96 lg:h-auto lg:min-h-96">
       {ground ? (
-        <PlanetGlobe
-          terrain={ground}
-          markers={markers}
-          focus={first}
-          hint={translateIn(language, 'runProgress', 'world.hint')}
-        />
+        <>
+          <PlanetGlobe terrain={ground} markers={markers} focus={first} />
+          <p className="pt-2 text-center text-xs text-[var(--ink-faint)]">
+            {translateIn(language, 'runProgress', 'world.hint')}
+          </p>
+        </>
       ) : (
         <div className="flex h-full flex-col items-center justify-center gap-4 text-sm text-[var(--ink-faint)]">
           <div className="aspect-square h-3/5 rounded-full bg-[var(--surface-container)] motion-safe:animate-pulse" />

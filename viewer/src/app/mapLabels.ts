@@ -39,6 +39,7 @@ export function layoutNames(
   controls: Box[],
   measure: (name: string, size: number, weight: number) => number,
   project?: (point: Point) => Point | null,
+  bounds = { width: side, height: side },
 ): Label[] {
   const { zoom, pan } = view;
   if (zoom < minZoom.City || !side || !towns.length) return [];
@@ -58,7 +59,7 @@ export function layoutNames(
   const occupied = [...controls];
   const reserve = ({ x, y }: Point, radius: number) => {
     const r = radius * unit + 1;
-    if (x + r < 0 || y + r < 0 || x - r > side || y - r > side) return;
+    if (x + r < 0 || y + r < 0 || x - r > bounds.width || y - r > bounds.height) return;
     occupied.push({ x: x - r, y: y - r, width: 2 * r, height: 2 * r });
   };
   for (const mark of obstacles) {
@@ -79,7 +80,7 @@ export function layoutNames(
     const radius = settlementRadius[town.tier] + 0.5;
     reserve(point, radius);
     if (zoom < (town.capital ? minZoom.City : minZoom[town.tier])) continue;
-    if (point.x < 0 || point.x > side || point.y < 0 || point.y > side) continue;
+    if (point.x < 0 || point.x > bounds.width || point.y < 0 || point.y > bounds.height) continue;
     if (controls.some((box) => contains(box, point))) continue;
     candidates.push({ town, ...point, gap: radius * unit + 2 });
   }
@@ -98,7 +99,7 @@ export function layoutNames(
     const height = size + 7;
     // Prefer beside the dot, then above or below, then the four corners.
     // Slide a centred label along the edge on narrow screens rather than clipping it.
-    const centred = Math.max(0, Math.min(side - width, x - width / 2)) - x;
+    const centred = Math.max(0, Math.min(bounds.width - width, x - width / 2)) - x;
     const offsets = [
       [gap, -height / 2], [-gap - width, -height / 2],
       [centred, gap], [centred, -gap - height],
@@ -106,7 +107,7 @@ export function layoutNames(
     ];
     for (const [dx, dy] of offsets) {
       const box = { x: x + dx, y: y + dy, width, height };
-      if (box.x < 0 || box.y < 0 || box.x + width > side || box.y + height > side) continue;
+      if (box.x < 0 || box.y < 0 || box.x + width > bounds.width || box.y + height > bounds.height) continue;
       if (occupied.some((other) => overlaps(box, other))) continue;
       occupied.push(box);
       labels.push({ town, size, weight, ...box });

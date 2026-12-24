@@ -77,11 +77,11 @@ export function migrateFrame(frame, manifest, numCells, lacking = null) {
     let { meta, fields } = frame;
     if (manifest.frameCodec !== FRAME_CODEC || manifest.frameVersion !== FRAME_VERSION) {
         const unpack = UNPACK[manifest.frameCodec];
-        if (!unpack) throw new Error(`this planet's history is packed in a way this World Orogen cannot read (codec ${manifest.frameCodec})`);
+        if (!unpack) throw new Error(`this planet's history is packed in a way this version cannot read (codec ${manifest.frameCodec})`);
         let plain = { ...meta };
         for (const [k, f] of Object.entries(fields)) plain[k] = unpack(f);
         for (let v = manifest.frameVersion; v < FRAME_VERSION; v++) {
-            if (!FRAME_STEPS[v]) throw new Error(`this planet's history was saved by an older World Orogen that this one cannot read (frame version ${v})`);
+            if (!FRAME_STEPS[v]) throw new Error(`this planet's history was saved by an older version that this one cannot read (frame version ${v})`);
             plain = FRAME_STEPS[v](plain);
         }
         ({ meta, fields } = packFrame(plain).packed);
@@ -105,5 +105,5 @@ export function migrateFrame(frame, manifest, numCells, lacking = null) {
  */
 export function migrateMoment(moment, v) {
     for (let k = v; k < FINISH_VERSION && moment; k++) moment = FINISH_STEPS[k] ? FINISH_STEPS[k](moment) : null;
-    return moment ? { moment } : { moment: null, note: 'Its detailed moment was made by an older World Orogen, whose detail this one draws differently' };
+    return moment ? { moment } : { moment: null, note: 'Its detailed moment was made by an older version, whose detail this one draws differently' };
 }
