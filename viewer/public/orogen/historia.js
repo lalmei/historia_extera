@@ -1,5 +1,6 @@
 // Historia Extera, 2026-12-23. Local adaptation of World Orogen Evolution (GPL-3.0).
-import { gatherAt, gatherGround, partsOf } from './v2/js/farming/living.js';
+import { decHarvests } from './v2/js/farming/farming.js';
+import { GATHER, gatherAt, gatherGround, partsOf } from './v2/js/farming/living.js';
 import { colorByPlate } from './v2/js/view/palettes.js';
 
 // Keep the original planet intact. This small projection is for the Historia sampler and
@@ -18,7 +19,11 @@ export function surfaceOf(fin) {
     // compares gathering with farming or herding. Units are people per km².
     const F = r.farming;
     const hasFood = complete(F, ['rain', 'warm', 'flood', 'canal', 'pasture', 'soil', 'slope', 'wetland']);
-    const food = hasFood ? { wild: new Float32Array(n), fish: new Float32Array(n) } : undefined;
+    const food = hasFood ? { wild: new Float32Array(n), game: new Float32Array(n), fish: new Float32Array(n) } : undefined;
+    // Older moments used a packed layer instead of per-crop pairs.
+    const crops = hasFood && !ArrayBuffer.isView(F.crops)
+        ? Object.values(F.crops).filter(b => b?.length === 2 * F.w * F.h) : [];
+    const rainfed = crops.length ? new Float32Array(n) : undefined;
     const grounds = food && gatherGround(r, fin.climate), parts = {}, yieldAt = {};
     // Cell centres, north to south. The numerical height can disagree with the
     // ocean mask near a coast or in an enclosed basin below the datum.
@@ -33,9 +38,14 @@ export function surfaceOf(fin) {
             heightM[i] = ocean[i] ? Math.min(-1, r.heightM[a]) : Math.max(0, r.heightM[a]);
             if (food && !lake[i] && !ocean[i]) {
                 const j = Math.floor(v * F.h) * F.w + Math.floor(u * F.w);
+                // Even bytes are rainfed harvests. Ignore the irrigated alternative.
+                if (rainfed) for (const crop of crops)
+                    rainfed[i] = Math.max(rainfed[i], decHarvests(crop[2 * j]));
                 partsOf(F, j, parts);
                 gatherAt(grounds, 90 - v * 180, u * 360 - 180, parts, F.pasture[j] / 255, yieldAt);
                 food.wild[i] = yieldAt.wild;
+                // Game is already included in wild. Keep wild intact for emergence.
+                food.game[i] = GATHER.gamePeople * (F.pasture[j] / 255);
                 food.fish[i] = yieldAt.fish;
             }
             // Orogen's climate raster measures land. Avoid interpolating its sea
@@ -45,7 +55,8 @@ export function surfaceOf(fin) {
             rainfallMm[i] = missing ? 800 : c.pAnnual[b];
         }
     }
-    return { width, height, heightM, temperatureC, rainfallMm, lake, ocean, food };
+    const travel = { width: r.w, height: r.h, heightM: r.heightM, ocean: r.ocean, water: r.water };
+    return { width, height, heightM, temperatureC, rainfallMm, lake, ocean, food, rainfed, travel };
 }
 
 // Evolution's export menu lacks Generate's plates. Use the actual simulation mesh

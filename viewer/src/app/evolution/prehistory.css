@@ -386,3 +386,76 @@
 .he-prehistory .he-planet-switch {
   flex-wrap: wrap;
 }
+.he-food-bar {
+  display: flex;
+}
+.he-food-key {
+  flex-wrap: wrap;
+  gap: 0.24rem 0.6rem;
+}
+.he-stage-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.8rem;
+  margin: 0.5rem 0 0.9rem;
+  color: var(--ink-soft);
+}
+.he-stage-counts b {
+  color: var(--ink);
+  font-weight: 500;
+}
+.he-farm-note {
+  display: block;
+  margin: 0.75rem 0;
+}
+@media (max-width: 830px) {
+  .he-prehistory-view {
+    height: clamp(405px, 50svh, 510px);
+  }
+  /* Reserve the bottom row for playback outside the scrolling content. */
+  .he-prehistory {
+    overflow: hidden;
+    padding-bottom: 0;
+  }
+  .he-prehistory-main {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  .he-prehistory aside {
+    flex-shrink: 0;
+  }
+  .he-prehistory-view {
+    order: -1;
+    flex-shrink: 0;
+  }
+  .he-prehistory-controls {
+    flex-shrink: 0;
+    margin-top: 0;
+    padding: 0.6rem 0 max(0.6rem, env(safe-area-inset-bottom));
+  }
+  .he-prehistory .he-planet-space:has(.he-planet-target) {
+    margin-bottom: 2.7rem;
+  }
+  .he-prehistory .he-planet-target {
+    bottom: -2.7rem;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .he-prehistory .he-planet-tools {
+    row-gap: 0.28rem;
+  }
+}
+@media (max-width: 500px) {
+  /* Balance the two rows of layers across both languages. */
+  .he-prehistory .he-planet-switch:has(button:nth-child(7)) {
+    max-width: 18rem;
+    row-gap: 0.16rem;
+  }
+  .he-prehistory .he-planet-switch:has(button:nth-child(7)) button {
+    min-width: 4.35rem;
+    border-radius: 0.22rem;
+  }
+}

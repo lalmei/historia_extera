@@ -91,3 +91,26 @@
   font-size: 0.78rem;
   margin: 0.35rem 0;
 }
+.he-branch {
+  border-inline-start: 1px solid #738fae;
+  padding-inline-start: 0.42rem !important;
+}
+.he-lineages .he-ties summary {
+  display: block;
+  position: relative;
+  color: var(--primary);
+  padding-block: 0.35rem;
+}
+.he-ties button,
+.he-founders button,
+.he-founders small {
+  display: block;
+}
+.he-ties button,
+.he-founders button {
+  padding-block: 0.35rem;
+}
+.he-founders {
+  border-bottom: 1px solid var(--outline-variant);
+  margin-bottom: 0.55rem;
+}

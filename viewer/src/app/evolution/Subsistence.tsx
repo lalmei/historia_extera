@@ -19,14 +19,23 @@ export function Subsistence({ frame, cells, selected, seed, fr }: Props) {
     groups = 0,
     land = 0,
     water = 0,
+    crops = 0,
     boats = 0;
   for (const i of selected === null ? frame.bands.keys() : [selected]) {
     const b = frame.bands.get(i);
     const cell = cells[i];
-    const supply = foodSupply(cell, b?.skills ?? new Float32Array(SKILLS.length), frame.year, seed);
+    const supply = foodSupply(
+      cell,
+      b?.skills ?? new Float32Array(SKILLS.length),
+      frame.year,
+      seed,
+      frame.stocks.get(i),
+      b?.farm,
+    );
     area += areaKm2(cell);
     land += supply.land;
     water += supply.water;
+    crops += supply.crops;
     if (b) {
       people += b.people;
       groups += camps(b.people);
@@ -34,8 +43,13 @@ export function Subsistence({ frame, cells, selected, seed, fr }: Props) {
     }
   }
   if (!area) return <small>{fr ? 'Aucune région habitée.' : 'No occupied regions.'}</small>;
-  const capacity = land + water;
-  const share = capacity ? Math.round((water / capacity) * 100) : 0;
+  const capacity = land + water + crops;
+  const pct = new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits: 1 }).format;
+  const resources = [
+    { label: fr ? 'Plantes et gibier' : 'Plants & game', value: land, color: '#b0e489' },
+    { label: fr ? 'Poisson' : 'Fish', value: water, color: '#70d9ff' },
+    { label: fr ? 'Gain agricole net' : 'Net crops', value: crops, color: '#ffd685' },
+  ];
   return (
     <div className="he-subsistence">
       <div>
@@ -61,15 +75,19 @@ export function Subsistence({ frame, cells, selected, seed, fr }: Props) {
         {capacity > 0 && (
           <>
             <div className="he-food-bar" aria-hidden="true">
-              <div style={{ width: 100 - share + '%' }} />
+              {resources.map((r) => (
+                <div
+                  key={r.label}
+                  style={{ width: (r.value / capacity) * 100 + '%', backgroundColor: r.color }}
+                />
+              ))}
             </div>
             <div className="he-food-key">
-              <span>
-                {fr ? 'Plantes et gibier' : 'Plants & game'} {100 - share}%
-              </span>
-              <span>
-                {fr ? 'Poisson' : 'Fish'} {share}%
-              </span>
+              {resources.map((r) => (
+                <span key={r.label} style={{ color: r.color }}>
+                  {r.label} {pct(r.value / capacity)}
+                </span>
+              ))}
             </div>
           </>
         )}

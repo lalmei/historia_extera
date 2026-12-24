@@ -1,15 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '../i18n/LanguageProvider';
-import { PlanetGlobe, type PlanetMarker } from './PlanetGlobe';
+import { PlanetGlobe, type PlanetMarker, type PlanetPath } from './PlanetGlobe';
 import {
   areaKm2,
   foodPotential,
-  REMOTE_CENTURIES,
   COLUMNS,
   ROWS,
   MILLENNIA,
   MIN_BAND,
-  ISOLATION,
   describe,
   emergence,
   habitats,
@@ -19,21 +17,29 @@ import {
   type Habitat,
 } from './stoneAgeModel.ts';
 import { techniques, index, type Skill } from './stoneSkills.ts';
+import { Farming } from './Farming';
 import { Subsistence } from './Subsistence';
 import { SkillTree } from './SkillTree';
 import { CulturePanel, lossName } from './CulturePanel';
 import type { PlanetTerrain } from './terrain.ts';
 import './prehistory.css';
 
-const layers = ['density', 'food', 'culture', 'skills', 'mixing'] as const;
+const layers = ['density', 'routes', 'culture', 'mixing', 'food', 'farming', 'skills'] as const;
 type Layer = (typeof layers)[number];
-type Panel = 'food' | 'skills' | 'culture' | 'events';
+type Panel = 'farming' | 'food' | 'skills' | 'culture' | 'events';
 function rgb(id: number) {
   const angle = id * 2.39996 - 0.45;
   return [0, 2.094, 4.189].map((offset) => Math.round(169 + 82 * Math.cos(angle + offset)));
 }
 const colour = (id: number) => 'rgb(' + rgb(id).join(',') + ')';
-function distribution(cells: Habitat[], frame: Frame, layer: Layer, skill: Skill) {
+// Scale to the next power of two so exceptionally dense settlements stay
+// distinguishable. The legend updates with the selected snapshot.
+function densityCeiling(cells: Habitat[], frame: Frame) {
+  let max = 1;
+  for (const [i, b] of frame.bands) max = Math.max(max, (100 * b.people) / areaKm2(cells[i]));
+  return 2 ** Math.ceil(Math.log2(max));
+}
+function distribution(cells: Habitat[], frame: Frame, layer: Layer, skill: Skill, ceiling: number) {
   const overlay = new ImageData(COLUMNS, ROWS);
   if (layer === 'food') {
     for (const cell of cells) {
@@ -52,10 +58,15 @@ function distribution(cells: Habitat[], frame: Frame, layer: Layer, skill: Skill
   for (const [i, b] of frame.bands) {
     const cell = cells[i];
     const p = 4 * (Math.floor(cell.y * ROWS) * COLUMNS + Math.floor(cell.x * COLUMNS));
-    const density = Math.min(1, (100 * b.people) / areaKm2(cell) / 5);
+    const density = Math.log1p((100 * b.people) / areaKm2(cell)) / Math.log1p(ceiling);
     if (layer === 'density')
       overlay.data.set([255, 65 + 165 * density, 45 + 85 * density, 105 + 145 * Math.sqrt(density)], p);
-    else if (layer === 'culture') {
+    else if (layer === 'routes') overlay.data.set([87, 158, 179, 110], p);
+    else if (layer === 'farming') {
+      const origin = b.farm?.origin;
+      if (origin != null) overlay.data.set([...rgb(origin), 240], p);
+      else overlay.data.set(b.farm?.stage === 'management' ? [223, 227, 174, 190] : [93, 133, 157, 155], p);
+    } else if (layer === 'culture') {
       const a = rgb(b.culture),
         other = rgb(b.minority);
       overlay.data.set([...a.map((v, k) => v * (1 - b.share) + other[k] * b.share), 212], p);
@@ -98,7 +109,13 @@ const en = {
   empty: 'No suitable habitat',
   barren: 'The learning model found no habitable sites. Historia can still test its own settlement rules.',
   model: 'Experimental model',
-  'density-hint': 'Gold marks 5+ people per 100 km².',
+  'density-hint': 'people per 100 km² · Red to gold, logarithmic scale.',
+  routes: 'Routes',
+  'routes-hint':
+    'Pale lines trace founders. This step shows arrivals in gold and returns or failures in dashed coral.',
+  farming: 'Farming',
+  'farming-hint':
+    'Dots mark independent origins. Shared colors trace transmission. Blue-gray shows foragers and cream shows plant management.',
   'culture-hint': 'Each color represents a tradition.',
   'skills-hint': 'Gold marks greater proficiency.',
   'mixing-hint': 'White marks mixed regions.',
@@ -148,7 +165,13 @@ const french: typeof en = {
   barren:
     'Le modèle d’apprentissage n’a trouvé aucun site habitable. Historia peut encore appliquer ses propres règles de peuplement.',
   model: 'Modèle expérimental',
-  'density-hint': 'L’or indique au moins 5 personnes par 100 km².',
+  'density-hint': 'personnes par 100 km² · Du rouge à l’or, échelle logarithmique.',
+  routes: 'Trajets',
+  'routes-hint':
+    'Les lignes pâles retracent les fondations. Pour ce pas, arrivées en or, retours et échecs en pointillés corail.',
+  farming: 'Agriculture',
+  'farming-hint':
+    'Les points marquent les foyers indépendants. Une couleur par origine, gris-bleu pour la cueillette, crème pour la gestion des plantes.',
   'culture-hint': 'Chaque couleur représente une tradition.',
   'skills-hint': 'L’or marque une meilleure maîtrise.',
   'mixing-hint': 'Le blanc marque les régions mixtes.',
@@ -202,11 +225,31 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, vi
   const limit = stone ? MILLENNIA : life.learning.length - 1;
   const frame = age(stone ? time : 0);
   const history = useMemo(() => {
-    if (!stone || panel !== 'events' || time === 0) return frame;
+    if (!stone || (panel !== 'events' && layer !== 'routes') || time === 0) return frame;
     const events = [];
     for (let m = Math.max(1, time - step + 1); m <= time; m++) events.push(...age(m).events);
     return { ...frame, events };
-  }, [stone, panel, time, step, age, frame]);
+  }, [stone, panel, layer, time, step, age, frame]);
+  const foundations = useMemo(() => {
+    if (!stone || layer !== 'routes') return [];
+    const list = [];
+    for (let m = 1; m <= time; m++)
+      for (const e of age(m).events)
+        if (e.founded && (selected === null || e.region === selected || e.from === selected)) list.push(e);
+    return list;
+  }, [stone, layer, selected, time, age]);
+  const paths = useMemo(() => {
+    if (layer !== 'routes') return;
+    const lines: PlanetPath[] = [];
+    for (const e of foundations) if (e.route) lines.push({ points: e.route.points, color: '#ccfbffe0' });
+    for (const e of history.events) {
+      if (!e.route || (selected !== null && selected !== e.region && selected !== e.from)) continue;
+      lines.push({ points: e.route.points, color: e.migrants ? '#ffcf63' : '#ff897a', dashed: !e.migrants });
+    }
+    return lines;
+  }, [layer, foundations, history, selected]);
+  const origins = new Map(frame.origins.map((o, id) => [o.region, id]));
+  const ceiling = densityCeiling(cells, frame);
   const empty = life.origin < 0;
   const extinct = stone && !frame.bands.size;
   const done = time === limit || extinct;
@@ -214,8 +257,8 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, vi
   const previous = stone && time > 0 ? age(time - 1) : null;
   const prevSummary = useMemo(() => previous && describe(previous), [previous]);
   const overlay = useMemo(
-    () => (stone ? distribution(cells, frame, layer, skill) : undefined),
-    [frame, cells, stone, layer, skill],
+    () => (stone ? distribution(cells, frame, layer, skill, ceiling) : undefined),
+    [frame, cells, stone, layer, skill, ceiling],
   );
   const initialFocus = cells[life.origin];
   const show = selected === null ? null : cells[selected];
@@ -231,15 +274,25 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, vi
   if (stone || showHabitats) {
     cells.forEach(({ x, y }, i) => {
       const b = frame.bands.get(i);
-      if (!b && !frame.lastLoss.has(i) && selected !== i && layer !== 'food') return;
+      if (!b && !frame.lastLoss.has(i) && selected !== i && layer !== 'food' && layer !== 'routes') return;
+      const origin = layer === 'farming' ? origins.get(i) : undefined;
       const home = i === life.origin;
       markers.push({
         x,
         y,
         index: i,
-        color: b ? colour(b.culture) : '#a0acba',
+        color: origin !== undefined ? colour(origin) : b ? colour(b.culture) : '#a0acba',
         label: l.region + ' ' + (i + 1) + (home ? ' · ' + l.habitats : '') + (b ? '' : ' · 0'),
-        radius: selected === i ? 6 : home ? (stone ? 4 : 3 + 6 * life.learning[time]) : 0,
+        radius:
+          selected === i
+            ? 6
+            : origin !== undefined
+              ? 3.5
+              : home && layer !== 'farming'
+                ? stone
+                  ? 4
+                  : 3 + 6 * life.learning[time]
+                : 0,
         ring: selected === i || home,
       });
     });
@@ -253,6 +306,7 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, vi
     setLayer('skills');
   }
   const labels = {
+    farming: l.farming,
     food: fr ? 'Ressources' : 'Living',
     skills: fr ? 'Savoirs' : 'Skills',
     culture: 'Cultures',
@@ -290,6 +344,7 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, vi
     <PlanetGlobe
       terrain={terrain}
       markers={markers}
+      paths={paths}
       initialFocus={initialFocus}
       focus={focus}
       overlay={overlay}
@@ -302,6 +357,7 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, vi
           ? ''
           : stone
             ? (layer === 'skills' ? techniques[skill][fr ? 'fr' : 'en'] + ' · ' : '') +
+              (layer === 'density' ? '0–' + fmt(ceiling) + ' ' : '') +
               l[`${layer}-hint`] +
               ' ' +
               (layer === 'mixing' ? l.mixed : l.inspect)
@@ -321,7 +377,9 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, vi
                   onClick={() => {
                     setLayer(k);
                     if (k === 'food' || k === 'density') setPanel('food');
-                    else if (k === 'skills' || k === 'culture') setPanel(k);
+                    else if (k === 'routes') setPanel('events');
+                    else if (k === 'mixing') setPanel('culture');
+                    else setPanel(k);
                   }}
                 >
                   {l[k]}
@@ -385,7 +443,7 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, vi
                   </p>
                   {stone && (
                     <small>
-                      {fmt(local?.people ?? 0)} {l.people.toLocaleLowerCase(language)}
+                      {fmt(local?.people ?? 0)} {fr ? 'personnes' : 'people'}
                       {local
                         ? ' · Culture ' + (local.culture + 1)
                         : loss
@@ -395,13 +453,6 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, vi
                             ' · ' +
                             lossName(loss.kind, fr)
                           : ''}
-                      {local?.isolated
-                        ? ' · ' +
-                          (fr ? 'Isolement ' : 'Isolated ') +
-                          fmt(local.isolated * 100) +
-                          ' ' +
-                          l.years
-                        : ''}
                     </small>
                   )}
                 </div>
@@ -432,15 +483,24 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, vi
                     </p>
                   )}
                   <div className="he-reading-tabs">
-                    {(['food', 'culture', 'events', 'skills'] as const).map((k) => (
+                    {(['food', 'farming', 'culture', 'events', 'skills'] as const).map((k) => (
                       <button key={k} type="button" aria-pressed={panel === k} onClick={() => readPanel(k)}>
                         {labels[k]}
                       </button>
                     ))}
                   </div>
-                  <div key={panel} className="he-reading">
+                  <div key={panel + '-' + selected} className="he-reading">
                     {panel === 'food' ? (
                       <Subsistence cells={cells} frame={frame} selected={selected} seed={seed} fr={fr} />
+                    ) : panel === 'farming' ? (
+                      <Farming
+                        frame={frame}
+                        cells={cells}
+                        selected={selected}
+                        fr={fr}
+                        focus={inspect}
+                        colour={colour}
+                      />
                     ) : panel === 'skills' ? (
                       selected !== null && !local ? (
                         <p>{fr ? 'Aucune population ici.' : 'No population here.'}</p>
@@ -459,6 +519,7 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, vi
                     ) : (
                       <CulturePanel
                         frame={history}
+                        foundations={layer === 'routes' ? foundations : undefined}
                         span={step * 1000}
                         selected={selected}
                         fr={fr}
@@ -472,8 +533,8 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, vi
                     <summary>{l.model}</summary>
                     <p>
                       {fr
-                        ? `Chaque siècle, les groupes migrent et échangent leurs savoirs. Sous ${MIN_BAND} personnes, la région se vide. Après ${ISOLATION * 100} ans de séparation, une culture apparaît. L’éloignement peut aussi créer une culture après ${REMOTE_CENTURIES * 100} ans. Les savoirs inutilisés se perdent.`
-                        : `Every century, bands move and exchange skills. Below ${MIN_BAND} people, a region empties. After ${ISOLATION * 100} years apart, a smaller group forms a culture. Distant communities can also diverge after ${REMOTE_CENTURIES * 100} years. Unused skills fade.`}
+                        ? `Chaque siècle, les groupes migrent et échangent leurs savoirs. Sous ${MIN_BAND} personnes, la région se vide. Une tradition peut se diviser si les échanges restent faibles et les pratiques divergent. Seul le terrain passe à Historia, qui crée ses propres populations.`
+                        : `Each century, groups move and share skills. Below ${MIN_BAND} people, a region empties. Traditions can branch when contact stays weak and practices diverge. Only terrain carries into Historia, which starts its own populations.`}
                     </p>
                   </details>
                 </>

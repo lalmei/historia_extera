@@ -3,7 +3,6 @@ import test from 'node:test';
 import {
   areaKm2,
   foodSupply,
-  REMOTE_CENTURIES,
   CAMP_SIZE,
   COLUMNS,
   ROWS,
@@ -11,10 +10,8 @@ import {
   emergence,
   stoneAge,
   describe,
-  branchCultures,
   century,
   found,
-  ISOLATION,
   MIN_BAND,
   type Habitat,
 } from './evolution/stoneAgeModel.ts';
@@ -59,44 +56,6 @@ function habitat(neighbors: number[]): Habitat {
     straits: [],
   };
 }
-
-test('an occupied corridor resets isolation, then a sustained gap creates one daughter culture', () => {
-  const cells = [[1], [0, 2], [1, 3], [2]].map(habitat);
-  const frame = found({ origin: 0, seed: 1, learning: [0, 1] });
-  const founder = frame.bands.get(0)!;
-  const band = (people: number) => ({ ...founder, people, skills: founder.skills.slice() });
-  const first = band(20);
-  const second = band(60);
-  first.skills[index.fire] = 0.5;
-  second.skills[index.fire] = 1;
-  frame.bands.set(2, first);
-  frame.bands.set(3, second);
-  function wait(centuries: number) {
-    for (let i = 0; i < centuries; i++) {
-      frame.year += 100;
-      branchCultures(cells, frame);
-    }
-  }
-  wait(ISOLATION - 1);
-  frame.bands.set(1, band(MIN_BAND));
-  wait(1);
-  assert.equal(first.isolated, 0);
-  frame.bands.delete(1);
-  wait(ISOLATION - 1);
-  assert.equal(frame.cultures.length, 1);
-  wait(1);
-  const daughter = frame.cultures[1];
-  assert.equal(daughter.parent, 0);
-  assert.equal(daughter.year, frame.year);
-  assert.equal(daughter.specialty, index.fire);
-  assert.equal(first.culture, daughter.id);
-  assert.equal(second.culture, daughter.id);
-  assert.equal(founder.culture, 0);
-  second.skills[index.fire] = 0;
-  assert.equal(daughter.founding[index.fire], 0.875);
-  wait(ISOLATION + 1);
-  assert.equal(frame.events.filter((e) => e.kind === 'split').length, 1);
-});
 
 test('a move inland erases net making, which can be rediscovered after fishing is relearned', () => {
   const skills = new Float32Array(SKILLS.length);
@@ -272,22 +231,6 @@ test('a fishing canoe can develop on an inland river without navigation and fade
   live(90, 0);
   assert.equal(s[index.watercraft], 0);
   assert.equal(foodSupply(c, s, 0, 1).water, 0);
-});
-
-test('sustained distance splits a frontier even when the migration corridor stays populated', () => {
-  const cells = [[1], [0, 2], [1]].map((links, i) => ({ ...habitat(links), x: 0.5 + i / COLUMNS }));
-  const frame = found({ origin: 0, seed: 3, learning: [0, 1] });
-  for (const i of [1, 2]) frame.bands.set(i, structuredClone(frame.bands.get(0)!));
-  for (let t = 0; t < REMOTE_CENTURIES; t++) {
-    assert.equal(frame.cultures.length, 1);
-    frame.year += 100;
-    branchCultures(cells, frame);
-  }
-  assert.equal(frame.cultures.length, 2);
-  assert.equal(frame.cultures[1].parent, 0);
-  assert.equal(frame.bands.get(1)?.culture, 0);
-  assert.equal(frame.bands.get(2)?.culture, 1);
-  assert.deepEqual(frame.cultures[1].founding, frame.cultures[0].founding);
 });
 
 test('one narrow sea channel can be navigated, a broad one cannot', () => {

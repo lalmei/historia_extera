@@ -12,7 +12,14 @@ export interface PlanetMarker extends Point {
   label?: string;
 }
 
+export type PlanetPath = {
+  points: [number, number][];
+  color: string;
+  dashed?: boolean;
+};
+
 interface GlobeProps {
+  paths?: PlanetPath[];
   terrain: PlanetTerrain;
   markers: PlanetMarker[];
   onPick?: (index: number) => void;
@@ -185,6 +192,7 @@ export function PlanetGlobe({
   hint,
   children,
   overlay,
+  paths,
 }: GlobeProps) {
   const fr = useLanguage().language === 'fr';
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -219,6 +227,31 @@ export function PlanetGlobe({
     if (!projection || !layer) return;
     const ctx = canvas.current!.getContext('2d')!;
     projection.render(ctx, layer);
+    // Clip the hidden hemisphere and split map seams before stroking a
+    // path. Joining the two visible ends would invent a shortcut.
+    if (paths?.length) {
+      ctx.save();
+      ctx.lineJoin = 'round';
+      for (const path of paths) {
+        ctx.beginPath();
+        let last: number | undefined;
+        for (const [x, y] of path.points) {
+          const p = projection.place({ x, y });
+          if (!p) {
+            last = undefined;
+            continue;
+          }
+          if (last === undefined || (map && Math.abs(x - last) > 0.5)) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+          last = x;
+        }
+        ctx.setLineDash(path.dashed ? [4 * size.scale, 2 * size.scale] : []);
+        ctx.strokeStyle = path.color;
+        ctx.lineWidth = 1.6 * size.scale;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
     markers.forEach((marker) => {
       const p = projection.place(marker);
       if (!p || marker.radius === 0) return;
@@ -237,7 +270,7 @@ export function PlanetGlobe({
         ctx.stroke();
       }
     });
-  }, [projection, layer, markers, size]);
+  }, [projection, layer, markers, size, paths, map]);
 
   function pick(x: number, y: number) {
     if (!onPick || !projection) return;

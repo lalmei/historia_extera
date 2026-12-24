@@ -1,4 +1,10 @@
-import { canoeFishing, hasFish, SKILLS, index as skill, practice, PREREQUISITE } from './stoneSkills.ts';
+import { journey, type Journey } from './stoneMigration.ts';
+import { evolveCultures } from './stoneCulture.ts';
+import { foodSupply, survival, harvest, type Stocks } from './stoneEcology.ts';
+import { cultivate, type Farm } from './stoneAgriculture.ts';
+export { foodSupply, foodPotential } from './stoneEcology.ts';
+import { routes, type Route } from './stoneRoutes.ts';
+import { canoeFishing, SKILLS, index as skill, practice, PREREQUISITE } from './stoneSkills.ts';
 import type { PlanetTerrain } from './terrain.ts';
 
 // One sample per cell of an equirectangular grid. The coast and travel paths
@@ -7,8 +13,6 @@ export const COLUMNS = 128;
 export const ROWS = 64;
 export const MILLENNIA = 100;
 export const MIN_BAND = 15;
-export const ISOLATION = 4;
-export const REMOTE_CENTURIES = 20;
 const EARTH_KM = 6371;
 export const CAMP_SIZE = 40;
 export const camps = (people: number) => (people > 0 ? Math.max(1, Math.round(people / CAMP_SIZE)) : 0);
@@ -30,8 +34,11 @@ export interface Habitat {
   rain: number;
   landFraction?: number;
   wild?: number;
+  game?: number;
   fish?: number;
   altitude?: number;
+  rainfed?: number;
+  routes?: Route[];
   coast: boolean;
   lakeside: boolean;
   neighbors: number[];
@@ -64,7 +71,9 @@ export function habitats(terrain: PlanetTerrain, eastWestPeriodic: boolean): Hab
       // a single exceptional fishing beach as the yield of an entire cell.
       let usable = 0,
         samples = 0,
+        harvests = 0,
         wild = 0,
+        game = 0,
         fish = 0;
       for (let y = Math.floor((row * height) / ROWS); y < Math.floor(((row + 1) * height) / ROWS); y++) {
         for (
@@ -85,8 +94,10 @@ export function habitats(terrain: PlanetTerrain, eastWestPeriodic: boolean): Hab
           )
             continue;
           usable++;
+          harvests += terrain.rainfed?.[j] ?? 0;
           if (terrain.food) {
             wild += terrain.food.wild[j];
+            game += terrain.food.game?.[j] ?? 0;
             fish += terrain.food.fish[j];
           }
         }
@@ -101,8 +112,10 @@ export function habitats(terrain: PlanetTerrain, eastWestPeriodic: boolean): Hab
         y: (row + 0.5) / ROWS,
         quality,
         altitude,
+        rainfed: harvests / usable,
         landFraction: usable / samples,
         wild: terrain.food ? wild / usable : undefined,
+        game: terrain.food?.game ? game / usable : undefined,
         fish: terrain.food ? fish / usable : undefined,
         temperature,
         rain,
@@ -147,6 +160,7 @@ export function habitats(terrain: PlanetTerrain, eastWestPeriodic: boolean): Hab
       }
     }
   }
+  routes(cells, terrain, eastWestPeriodic);
   return cells;
 }
 
@@ -209,7 +223,18 @@ export type EventKind =
   | 'lost'
   | 'learned'
   | 'contact'
-  | 'origin';
+  | 'origin'
+  | 'extinct'
+  | 'merge'
+  | 'failed'
+  | 'scout'
+  | 'arrival'
+  | 'management'
+  | 'cultivation'
+  | 'domestication'
+  | 'farming'
+  | 'adoption'
+  | 'abandon';
 export interface Memory {
   year: number;
   region: number;
@@ -218,18 +243,62 @@ export interface Memory {
   skill?: number;
   from?: number;
   migrants?: number;
+  into?: number;
+  origin?: number; // index in Frame.origins
+  route?: Route;
+  sent?: number;
+  returned?: number;
+  deaths?: number;
+  stops?: number;
+  reason?: Journey['reason'];
+  expedition?: boolean;
+  founded?: boolean;
 }
+/** Local community of residential camps. Journey parties carry real headcounts. */
 export interface Band {
   people: number;
   skills: Float32Array;
   culture: number;
   minority: number;
   share: number;
+  /** Accumulated divergence from the largest connected component. */
   isolated: number;
+  /** Sustained exposure to another tradition through intermarriage. */
   remote?: number;
+  partner?: number;
+  traits?: number[];
+  farm?: Farm;
   mastered?: number;
 }
+export interface Contact {
+  from: number;
+  to: number;
+  strength: number;
+  migrants: number;
+}
+export interface Options {
+  agriculture?: boolean;
+  exploration?: number;
+  exchange?: number;
+  experimentation?: number;
+  // Perturb random draws independently of the homeland and climatic forcing.
+  trial?: number;
+}
 export interface Frame {
+  contacts: Contact[];
+  stocks: Map<number, Stocks>;
+  origins: { region: number; year: number; culture: number }[];
+  // Cumulative net natural changes, with losses in transit and below viability separate.
+  ledger: {
+    initial: number;
+    gains: number;
+    declines: number;
+    sent: number;
+    arrived: number;
+    returned: number;
+    deaths: number;
+    collapse: number;
+  };
   year: number;
   bands: Map<number, Band>;
   cultures: Culture[];
@@ -237,7 +306,7 @@ export interface Frame {
   // Last occupation makes abandoned places inspectable and distinguishes resettlement.
   lastLoss: Map<number, Memory>;
 }
-function culture(
+export function culture(
   id: number,
   parent: number | null,
   year: number,
@@ -260,12 +329,31 @@ function culture(
   return { id, parent, year, region, founding, specialty };
 }
 export function found(life: ReturnType<typeof emergence>): Frame {
-  const frame: Frame = { year: 0, bands: new Map(), cultures: [], events: [], lastLoss: new Map() };
+  const frame: Frame = {
+    contacts: [],
+    stocks: new Map(),
+    origins: [],
+    ledger: {
+      initial: life.origin < 0 ? 0 : 120,
+      gains: 0,
+      declines: 0,
+      sent: 0,
+      arrived: 0,
+      returned: 0,
+      deaths: 0,
+      collapse: 0,
+    },
+    year: 0,
+    bands: new Map(),
+    cultures: [],
+    events: [],
+    lastLoss: new Map(),
+  };
   if (life.origin < 0) return frame;
   const skills = new Float32Array(SKILLS.length);
   skills.set([0.36, 0.22, 0.11]);
   frame.bands.set(life.origin, {
-    people: 120,
+    people: frame.ledger.initial,
     mastered: 1,
     culture: 0,
     minority: 0,
@@ -278,64 +366,12 @@ export function found(life: ReturnType<typeof emergence>): Frame {
   return frame;
 }
 
-export function foodPotential(c: Habitat) {
-  return { wild: c.wild ?? 0.26 * c.quality, fish: c.fish ?? (hasFish(c) ? 0.06 : 0) };
-}
-
-// The Orogen figures are potential yields. Only a fraction remains accessible
-// through the lean season to mobile foragers. No crops, irrigation or herding.
-export function foodSupply(c: Habitat, s: Float32Array, year: number, seed: number) {
-  const area = areaKm2(c);
-  const cycle = Math.sin(year / 2350 + c.y * 9 + (seed % 67)) * Math.cos(2 * Math.PI * c.x + year / 5300);
-  const winter = c.temperature < 8 ? 0.65 + 0.2 * s[skill.sewing] + 0.15 * s[skill.shelter] : 1;
-  const { wild, fish } = foodPotential(c);
-  const gathering = 0.095 + 0.04 * s[skill.foraging] + 0.035 * s[skill.hunting] + 0.015 * s[skill.toolmaking];
-  const catchRate =
-    0.012 + 0.044 * s[skill.fishing] + 0.02 * s[skill.nets] + (canoeFishing(c, s) ? 0.055 : 0);
-  const dryStress = Math.max(0, 1 - c.rain / 650) * Math.max(0, -cycle);
-  const land =
-    area *
-    wild *
-    gathering *
-    winter *
-    Math.max(0, 0.8 + 0.35 * cycle + 0.05 * s[skill.preservation] - dryStress);
-  const water = area * fish * catchRate * (0.94 - 0.1 * cycle);
-  return { land, water, total: land + water };
-}
-
-// Each cell is a network of local camps. A bad season has less impact on
-// a large, dispersed population than on a single residential group.
-function survival(c: Habitat, b: Band, room: number, random: () => number) {
-  const s = b.skills;
-  const crowding = b.people / Math.max(1, room);
-  const volatility = 1 / Math.sqrt(camps(b.people));
-  const change =
-    0.115 * (1 - Math.min(5, crowding)) + 0.2 * (random() - 0.5) * volatility - (b.people < 24 ? 0.047 : 0);
-  let people = b.people * Math.exp(change);
-  let cause: Shock | undefined;
-  const risk = random();
-  let protection = 0;
-  if (risk < 0.014 * Math.min(2, 1000 / c.rain)) {
-    cause = 'drought';
-    protection = 0.3 * s[skill.preservation] + 0.23 * (hasFish(c) ? s[skill.fishing] : 0);
-  } else if (risk > 0.98 && c.temperature < 13) {
-    cause = 'cold';
-    protection = 0.2 * s[skill.shelter] + 0.19 * s[skill.fire] + 0.17 * s[skill.sewing];
-  } else if (risk > 0.48 && risk < 0.48 + 0.012 * Math.min(2, crowding)) {
-    cause = 'illness';
-    protection = 0.4 * s[skill.herbalism];
-  } else if (risk > 0.19 && risk < 0.204) {
-    cause = 'prey';
-    protection = 0.3 * s[skill.preservation] + 0.23 * s[skill.foraging];
-  }
-  if (cause) people *= 1 - (0.45 + 0.55 * random()) * (1 - protection) * (0.3 + 0.7 * volatility);
-  return { people: Math.round(people), cause, crowding };
-}
-
 interface Arrival {
   people: number;
   skills: Float32Array;
   groups: Map<number, number>;
+  traits?: number[];
+  teachers?: number;
 }
 // Accumulate knowledge and identities by headcount before any group learns.
 // Keep the two largest traditions per region, with the smaller share measured
@@ -348,6 +384,11 @@ function arrive(destinations: Map<number, Arrival>, region: number, b: Band, n: 
     destinations.set(region, a);
   }
   a.people += n;
+  if (b.traits) {
+    a.traits ??= b.traits.map(() => 0);
+    a.teachers = (a.teachers ?? 0) + n;
+    for (let i = 0; i < b.traits.length; i++) a.traits[i] += b.traits[i] * n;
+  }
   for (let i = 0; i < SKILLS.length; i++) a.skills[i] += b.skills[i] * n;
   a.groups.set(b.culture, (a.groups.get(b.culture) ?? 0) + n * (1 - b.share));
   if (b.share) a.groups.set(b.minority, (a.groups.get(b.minority) ?? 0) + n * b.share);
@@ -383,165 +424,101 @@ function combine(a: Arrival, previous?: Band): Band {
     minority: share > 0.005 ? second : first,
     share: share > 0.005 ? share : 0,
     isolated: previous?.culture === first ? previous.isolated : 0,
+    traits: a.traits?.map((v) => v / a.teachers!),
+    partner: previous?.culture === first ? previous.partner : undefined,
     remote: previous?.culture === first ? previous.remote : 0,
   };
 }
 
-// Great-circle distance on the same sphere used for the food raster.
-function distance(a: Habitat, b: Habitat) {
-  const h =
-    Math.sin((Math.PI * (a.y - b.y)) / 2) ** 2 +
-    Math.sin(Math.PI * a.y) * Math.sin(Math.PI * b.y) * Math.sin(Math.PI * (a.x - b.x)) ** 2;
-  return 2 * EARTH_KM * Math.asin(Math.sqrt(Math.min(1, h)));
-}
-export const CONTACT_KM = 330;
-
-// Occupied corridors allow exchange, but don't preserve a single identity forever.
-// For each tradition, the largest surviving community continues its lineage.
-// A smaller fragment must stay cut off for several consecutive centuries.
-export function branchCultures(cells: Habitat[], frame: Frame) {
-  const { bands, cultures, events, year } = frame;
-  const seen = new Set<number>();
-  const parts: { members: number[]; mass: number; parent: number }[] = [];
-  const home = new Map<number, (typeof parts)[number]>();
-  for (const i of bands.keys()) {
-    if (seen.has(i)) continue;
-    const queue = [i],
-      byCulture = new Map<number, (typeof parts)[number]>();
-    seen.add(i);
-    for (let k = 0; k < queue.length; k++) {
-      const region = queue[k],
-        b = bands.get(region)!;
-      let part = byCulture.get(b.culture);
-      if (!part) {
-        part = { members: [], mass: 0, parent: b.culture };
-        parts.push(part);
-        byCulture.set(b.culture, part);
-      }
-      part.members.push(region);
-      part.mass += b.people;
-      for (const j of cells[region].neighbors)
-        if (!seen.has(j) && bands.has(j)) {
-          seen.add(j);
-          queue.push(j);
-        }
-    }
-    for (const part of byCulture.values())
-      if (part.mass > (home.get(part.parent)?.mass ?? 0)) home.set(part.parent, part);
-  }
-  function fork(members: number[], parent: number) {
-    const mass = members.reduce((sum, i) => sum + bands.get(i)!.people, 0);
-    const founding = new Float32Array(SKILLS.length);
-    let region = members[0];
-    for (const i of members) {
-      const b = bands.get(i)!;
-      if (b.people > bands.get(region)!.people) region = i;
-      for (let j = 0; j < SKILLS.length; j++) founding[j] += (b.skills[j] * b.people) / mass;
-      b.culture = cultures.length;
-      b.isolated = 0;
-      b.remote = 0;
-    }
-    const child = culture(cultures.length, parent, year, region, founding, cultures[parent]);
-    cultures.push(child);
-    events.push({ year, region, kind: 'split', culture: child.id, skill: child.specialty });
-  }
-  for (const part of parts) {
-    const { members, parent } = part;
-    const detached = home.get(parent) !== part;
-    const origin = cells[cultures[parent].region];
-    // If the ancestral region empties, keep the nearest surviving core.
-    const core = members.reduce((a, i) => (distance(origin, cells[i]) < distance(origin, cells[a]) ? i : a));
-    const remote = new Set<number>();
-    let duration = 0;
-    for (const i of members) {
-      const b = bands.get(i)!;
-      b.isolated = detached ? b.isolated + 1 : 0;
-      duration = Math.max(duration, b.isolated);
-      b.remote = !detached && distance(cells[core], cells[i]) > CONTACT_KM ? (b.remote ?? 0) + 1 : 0;
-      if (b.remote >= REMOTE_CENTURIES) remote.add(i);
-    }
-    if (duration >= ISOLATION) fork(members, parent);
-    // Distant frontiers on opposite sides of the homeland diverge independently.
-    for (const start of remote) {
-      const frontier = [start];
-      remote.delete(start);
-      for (const i of frontier)
-        for (const j of cells[i].neighbors)
-          if (remote.has(j) && distance(cells[start], cells[j]) <= CONTACT_KM) {
-            remote.delete(j);
-            frontier.push(j);
-          }
-      fork(frontier, parent);
-    }
-  }
-}
-
-// Advance a private working frame. Previously returned snapshots are read-only.
-export function century(cells: Habitat[], frame: Frame, seed: number) {
+// A tick closes its books before the next one starts. All decisions read the
+// same pre-departure skills and stocks. Incoming groups cannot depart again.
+export function century(cells: Habitat[], frame: Frame, seed: number, options: Options = {}) {
   frame.year += 100;
-  const year = frame.year;
-  const random = randomStream(seed + year * 2654435761);
-  const { bands, events, lastLoss, cultures } = frame;
+  const { year, bands, events, lastLoss, cultures, ledger } = frame;
+  const tick = seed + year * 2654435761 + (options.trial ?? 0) * 1000003;
   const arrivals = new Map<number, Arrival>(),
-    causes = new Map<number, Shock>(),
-    voyages = new Set<number>();
+    causes = new Map<number, Shock>();
+  const moves: Contact[] = [];
+  const active = new Map<number, number>();
   const incoming = new Map<number, number>();
+  const stocks = new Map(frame.stocks);
   for (const [i, b] of bands) {
+    active.set(b.culture, i);
+    if (b.share) active.set(b.minority, i);
     const cell = cells[i];
-    const supply = foodSupply(cell, b.skills, year, seed);
+    const random = randomStream(tick + 17 * i);
+    const supply = foodSupply(cell, b.skills, year, seed, frame.stocks.get(i), b.farm);
+    stocks.set(i, harvest(cell, b, supply, year, frame.stocks.get(i)));
     const { people, cause, crowding } = survival(cell, b, supply.total, random);
     if (cause) causes.set(i, cause);
+    ledger.gains += Math.max(0, people - b.people);
+    ledger.declines += Math.max(0, b.people - people);
     let remaining = people;
-    if (people >= MIN_BAND * 3) {
-      const sea =
-        cell.straits.length > 0 &&
-        cell.coast &&
-        canoeFishing(cell, b.skills) &&
-        b.skills[skill.navigation] >= PREREQUISITE &&
-        random() < 0.025;
-      const pressure =
-        0.045 + 0.22 * Math.min(2, crowding ** 2) + 0.045 * b.skills[skill.tracking] + (cause ? 0.3 : 0);
-      if (sea || random() < pressure) {
-        // Compare accessible surplus after feeding residents and earlier arrivals.
-        // A weighted draw keeps several viable routes open.
-        let destination = -1,
-          totalWeight = 0;
-        const count = Math.min(CAMP_SIZE, Math.floor(people * 0.35));
-        for (const j of sea ? cell.straits : cell.neighbors) {
-          const target = cells[j];
-          const spare =
-            foodSupply(target, b.skills, year, seed).total -
-            (bands.get(j)?.people ?? 0) -
-            (incoming.get(j) ?? 0);
-          if (spare < count) continue;
-          const cost =
-            1 + distance(cell, target) / 310 + Math.abs((cell.altitude ?? 0) - (target.altitude ?? 0)) / 650;
-          const weight = Math.sqrt(spare) / cost;
-          totalWeight += weight;
-          if (random() * totalWeight < weight) destination = j;
-        }
-        if (destination >= 0) {
-          const j = destination;
-          if (!bands.has(j) && !incoming.has(j)) {
-            if (sea) voyages.add(j);
-            else if (!lastLoss.has(j))
-              events.push({
-                year,
-                region: j,
-                kind: 'migration',
-                from: i,
-                migrants: count,
-                culture: b.culture,
-              });
-          }
-          incoming.set(j, (incoming.get(j) ?? 0) + count);
-          arrive(arrivals, j, b, count);
-          remaining -= count;
-        }
+    const trip = journey(
+      cells,
+      i,
+      { ...b, people },
+      crowding,
+      !!cause,
+      (j) => {
+        const local = bands.get(j);
+        return (
+          foodSupply(cells[j], local?.skills ?? b.skills, year, seed, frame.stocks.get(j), local?.farm)
+            .total -
+          (local?.people ?? 0) -
+          (incoming.get(j) ?? 0)
+        );
+      },
+      random,
+      options.exploration ?? 1,
+    );
+    if (trip) {
+      const { sent, arrived, returned, deaths, route, expedition, stops, reason } = trip;
+      if (sent > people || sent !== arrived + returned + deaths || Math.min(arrived, returned, deaths) < 0)
+        throw new Error('Unbalanced journey');
+      ledger.sent += sent;
+      ledger.arrived += arrived;
+      ledger.returned += returned;
+      ledger.deaths += deaths;
+      remaining -= sent - returned;
+      const j = route.to;
+      const founded = arrived >= MIN_BAND && !bands.has(j) && !incoming.has(j);
+      if (arrived) {
+        incoming.set(j, (incoming.get(j) ?? 0) + arrived);
+        arrive(arrivals, j, b, arrived);
+        moves.push({ from: i, to: j, migrants: arrived, strength: 1 });
       }
+      const kind = !arrived
+        ? reason === 'scout'
+          ? 'scout'
+          : 'failed'
+        : route.sea
+          ? 'crossing'
+          : !founded
+            ? 'arrival'
+            : lastLoss.has(j)
+              ? 'return'
+              : 'migration';
+      events.push({
+        kind,
+        year,
+        region: j,
+        from: i,
+        culture: b.culture,
+        migrants: arrived,
+        sent,
+        returned,
+        deaths,
+        route,
+        expedition,
+        stops,
+        reason,
+        founded,
+      });
     }
     arrive(arrivals, i, b, remaining);
   }
+  frame.stocks = stocks;
   const next = new Map<number, Band>();
   for (const [i, old] of bands) {
     if ((arrivals.get(i)?.people ?? 0) >= MIN_BAND) continue;
@@ -550,15 +527,23 @@ export function century(cells: Habitat[], frame: Frame, seed: number) {
     events.push(loss);
   }
   for (const [i, a] of arrivals) {
-    if (a.people < MIN_BAND) continue;
+    if (a.people < MIN_BAND) {
+      ledger.collapse += a.people;
+      continue;
+    }
     const old = bands.get(i),
       b = combine(a, old);
+    const random = randomStream(tick + 17 * i + 1);
+    practice(cells[i], b.skills, b.people, b.share * 2, cultures[b.culture].specialty, random);
+    next.set(i, b);
+  }
+  frame.bands = next;
+  evolveCultures(cells, frame, moves, randomStream(tick + 2), options.exchange ?? 1);
+  for (const [i, b] of next) {
+    const old = bands.get(i);
     const log = (kind: EventKind, skill?: number) =>
       events.push({ year, region: i, kind, culture: b.culture, skill });
-    if (voyages.has(i)) log('crossing');
-    else if (!old && lastLoss.has(i)) log('return');
     if (mixed(b) && (!old || !mixed(old))) log('contact');
-    practice(cells[i], b.skills, b.people, b.share * 2, cultures[b.culture].specialty, random);
     if (canoeFishing(cells[i], b.skills) && (!old || !canoeFishing(cells[i], old.skills)))
       log('canoe', skill.watercraft);
     b.mastered = old?.mastered ?? 0;
@@ -572,13 +557,21 @@ export function century(cells: Habitat[], frame: Frame, seed: number) {
         b.mastered |= mask;
       }
     }
-    next.set(i, b);
   }
-  frame.bands = next;
-  branchCultures(cells, frame);
+  if (options.agriculture !== false)
+    cultivate(cells, frame, bands, moves, randomStream(tick + 3), options.experimentation ?? 1);
+  for (const b of next.values()) {
+    active.delete(b.culture);
+    if (b.share) active.delete(b.minority);
+  }
+  if (active.size) {
+    for (let k = events.length - 1; k >= 0 && events[k].year === year; k--)
+      if (events[k].kind === 'merge') active.delete(events[k].culture);
+    for (const [culture, region] of active) events.push({ kind: 'extinct', year, region, culture });
+  }
 }
 
-export function stoneAge(cells: Habitat[], life: ReturnType<typeof emergence>) {
+export function stoneAge(cells: Habitat[], life: ReturnType<typeof emergence>, options: Options = {}) {
   const cache = [found(life)];
   return (millennium: number) => {
     if (!Number.isInteger(millennium) || millennium < 0 || millennium > MILLENNIA)
@@ -588,10 +581,12 @@ export function stoneAge(cells: Habitat[], life: ReturnType<typeof emergence>) {
       const value: Frame = {
         ...prev,
         cultures: prev.cultures.slice(),
+        ledger: { ...prev.ledger },
+        origins: prev.origins.slice(),
         lastLoss: new Map(prev.lastLoss),
         events: [],
       };
-      for (let i = 0; i < 10; i++) century(cells, value, life.seed);
+      for (let i = 0; i < 10; i++) century(cells, value, life.seed, options);
       cache.push(value);
     }
     return cache[millennium];
