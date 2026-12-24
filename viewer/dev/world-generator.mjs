@@ -1,10 +1,11 @@
 // @ts-check
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { createReadStream } from 'node:fs';
-import { copyFile, mkdir, open, readdir, rename, stat, unlink } from 'node:fs/promises';
+import { createReadStream, existsSync } from 'node:fs';
+import { copyFile, lstat, mkdir, open, readdir, rename, stat, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import { createGunzip } from 'node:zlib';
+import { MAX_UPLOAD_BYTES, planetName, publishTerrain, stageTerrain } from './orogen-terrain.mjs';
 import { rerunSettings, MISSING_RECIPE } from '../src/app/rerun.mjs';
 
 /**
@@ -34,6 +35,7 @@ const WORLD_CATALOG = '/api/worlds';
 
 /** Exact world files that can be moved out of the catalog. */
 const WORLD_FILES = `${WORLD_CATALOG}/files/`;
+const PLANETS = `${WORLD_CATALOG}/planet/`;
 
 /** Where the viewer asks for a world file, and what `?world=` points at. */
 const WORLDS = '/worlds/';
@@ -107,6 +109,7 @@ const RUN_HISTORY = 20;
  *   civs: number,
  *   size: number,
  *   eastWestPeriodic: boolean,
+ *   orogen?: boolean,
  * }} RunParams
  * @typedef {'running' | 'done' | 'failed' | 'cancelled'} RunStatus
  * @typedef {{
@@ -153,6 +156,8 @@ function generatorEndpoint() {
   /** At most one at a time: repository `dotnet run` invocations contend over the same obj/bin. */
   /** @type {Run | null} */
   let active = null;
+  let starting = false;
+  let closing = false;
 
   return {
     name: 'historia:world-generator-endpoint',
@@ -192,6 +197,18 @@ function generatorEndpoint() {
 
         if (url.pathname.startsWith(WORLDS)) return serveWorld(url.pathname, req, res, next);
 
+        if (url.pathname.startsWith(PLANETS) && (req.method === 'GET' || req.method === 'HEAD')) {
+          let name;
+          try {
+            name = worldName(url.pathname.slice(PLANETS.length));
+          } catch (cause) {
+            return send(res, 400, { error: message(cause) });
+          }
+          servePlanet(worldDir, name, req, res).catch((cause) =>
+            send(res, isNodeError(cause) && cause.code === 'ENOENT' ? 404 : 500, { error: message(cause) }));
+          return;
+        }
+
         if (req.method === 'GET' && url.pathname === WORLD_CATALOG) {
           listWorlds(worldDir)
             .then((worlds) => send(res, 200, { worlds }))
@@ -224,8 +241,18 @@ function generatorEndpoint() {
 
         const id = url.pathname.slice(RUNS.length).replace(/^\//, '');
 
-        if (req.method === 'POST' && id === '') {
-          start(req, res);
+        if (req.method === 'POST' && (id === '' || id === 'orogen')) {
+          if (starting || active?.status === 'running') {
+            return send(res, 409, {
+              error: 'a world is already being generated',
+              running: active ? report(active) : undefined,
+            });
+          }
+          // Reserve the generator before awaiting either request body.
+          starting = true;
+          start(req, res, id === 'orogen' ? url.searchParams : null)
+            .catch((cause) => send(res, 500, { error: message(cause) }))
+            .finally(() => { starting = false; });
           return;
         }
 
@@ -247,33 +274,66 @@ function generatorEndpoint() {
 
       // A dev server that goes away should not leave a detached simulation behind.
       server.httpServer?.on('close', () => {
+        closing = true;
         if (active) stop(active);
       });
 
       /**
        * @param {import('node:http').IncomingMessage} req
        * @param {import('node:http').ServerResponse} res
+       * @param {URLSearchParams | null} query
        */
-      async function start(req, res) {
-        if (active?.status === 'running') {
-          return send(res, 409, {
-            error: 'a world is already being generated',
-            running: report(active),
-          });
+      async function start(req, res, query) {
+        if (query && req.headers['content-type'] !== 'application/octet-stream') {
+          return send(res, 415, { error: 'expected an Orogen binary upload' });
+        }
+        if (query && Number(req.headers['content-length']) > MAX_UPLOAD_BYTES) {
+          return send(res, 413, { error: 'planet exceeds 512 MiB' });
         }
 
         /** @type {RunParams} */
         let params;
         try {
-          params = readParams(await readJson(req));
+          if (query) {
+            const periodic = query.get('eastWestPeriodic');
+            if (periodic !== 'false' && periodic !== 'true') throw new Error('eastWestPeriodic must be true or false');
+            for (const key of Object.keys(PARAMS)) {
+              if (!query.get(key)) throw new Error(`missing ${key}`);
+            }
+            params = readParams({ ...Object.fromEntries(query), eastWestPeriodic: periodic === 'true' });
+            params.orogen = true;
+          } else {
+            const body = await readJson(req);
+            if (body?.orogen) throw new Error('Orogen generation requires a planet upload');
+            params = readParams(body);
+          }
         } catch (cause) {
           return send(res, 400, { error: message(cause) });
         }
 
         const boundary = params.eastWestPeriodic ? '-ewp' : '';
         const name =
-          `world-s${params.seed}-y${params.years}-c${params.civs}-z${params.size}${boundary}.json.gz`;
+          `world-s${params.seed}-y${params.years}-c${params.civs}-z${params.size}${boundary}${query ? '-orogen' : ''}.json.gz`;
         const output = path.join(worldDir, name);
+        const sidecar = planetName(name);
+        const planet = sidecar ? path.join(worldDir, sidecar) : null;
+        const replace = query?.get('replace') === 'true';
+        if (planet && !replace && (existsSync(output) || existsSync(planet))) {
+          return send(res, 409, { code: 'exists', error: 'this world already exists' });
+        }
+
+        /** @type {Awaited<ReturnType<typeof stageTerrain>> | undefined} */
+        let staged;
+        if (planet) {
+          await mkdir(worldDir, { recursive: true });
+          try {
+            staged = await stageTerrain(req, worldDir, params.size);
+          } catch (cause) {
+            req.resume();
+            return send(res, cause instanceof RangeError ? 413 : 400, { error: message(cause) });
+          }
+        }
+        if (res.destroyed || closing) return staged?.cleanup();
 
         const generatorArgs = [
           '--seed',
@@ -285,8 +345,9 @@ function generatorEndpoint() {
           '--size',
           String(params.size),
           ...(params.eastWestPeriodic ? ['--east-west-periodic'] : []),
+          ...(staged ? ['--terrain', staged.terrain] : []),
           '--out',
-          output,
+          staged?.output ?? output,
           '--sample',
           '0',
         ];
@@ -304,15 +365,21 @@ function generatorEndpoint() {
           startedAt: Date.now(),
         };
 
-        // No shell, and every argument is a validated number — the only strings the
-        // command line carries are ones written above.
-        const child = spawn(command, commandArgs, {
-          cwd: root,
-          stdio: ['ignore', 'pipe', 'pipe'],
-          // Its own process group, so cancelling reaches the simulation `dotnet run`
-          // starts as a child rather than only the launcher.
-          detached: process.platform !== 'win32',
-        });
+        // No shell. The server chooses every filename and path, including the
+        // manifest's own layer names. The client supplies numerical settings.
+        let child;
+        try {
+          child = spawn(command, commandArgs, {
+            cwd: root,
+            stdio: ['ignore', 'pipe', 'pipe'],
+            // Its own process group, so cancelling reaches the simulation `dotnet run`
+            // starts as a child rather than only the launcher.
+            detached: process.platform !== 'win32',
+          });
+        } catch (cause) {
+          await staged?.cleanup();
+          throw cause;
+        }
 
         run.child = child;
         runs.set(run.id, run);
@@ -327,6 +394,15 @@ function generatorEndpoint() {
         });
 
         child.on('close', async (code) => {
+          try {
+            await complete(code);
+          } finally {
+            await staged?.cleanup().catch((cause) => console.error('Terrain cleanup failed', cause));
+          }
+        });
+
+        /** @param {number | null} code */
+        async function complete(code) {
           if (run.status !== 'running') return; // Already cancelled.
 
           if (code !== 0) {
@@ -337,17 +413,28 @@ function generatorEndpoint() {
           }
 
           try {
-            run.bytes = (await stat(output)).size;
+            run.bytes = (await stat(staged?.output ?? output)).size;
           } catch {
             return finish(run, 'failed', `the generator reported success but wrote no ${output}`);
+          }
+          if (run.status !== 'running') return;
+          if (staged && planet) {
+            try {
+              publishTerrain(staged, output, planet, replace);
+            } catch (cause) {
+              return finish(run, 'failed', `could not save the planet: ${message(cause)}`);
+            }
           }
 
           // Viewer-relative, the same form `?world=` takes, so it resolves against the
           // page however the viewer is based.
           run.world = `worlds/${name}`;
           finish(run, 'done');
-        });
+        }
 
+        res.on('close', () => {
+          if (!res.writableFinished && run.status === 'running') stop(run);
+        });
         send(res, 201, report(run));
       }
 
@@ -447,11 +534,12 @@ async function listWorlds(worldDir) {
     throw cause;
   }
 
-  const worlds = await Promise.all(
-    entries
-      .filter((entry) => entry.isFile() && isWorldFileName(entry.name))
-      .map(async (entry) => inspectWorld(path.join(worldDir, entry.name), entry.name)),
-  );
+  const files = new Set(entries.filter((entry) => entry.isFile()).map((entry) => entry.name));
+  const worlds = await Promise.all([...files].filter(isWorldFileName).map(async (name) => {
+    const world = await inspectWorld(path.join(worldDir, name), name);
+    const planet = planetName(name);
+    return planet && files.has(planet) ? { ...world, orogen: true } : world;
+  }));
 
   return worlds.sort((a, b) => (b.modifiedAt ?? '').localeCompare(a.modifiedAt ?? ''));
 }
@@ -681,19 +769,48 @@ function permanentDeletion(value) {
 
 /**
  * @param {string} worldDir
+ * @param {string} name
+ * @param {import('node:http').IncomingMessage} req
+ * @param {import('node:http').ServerResponse} res
+ */
+async function servePlanet(worldDir, name, req, res) {
+  const sidecar = planetName(name);
+  if (!sidecar) return send(res, 404, { error: 'world has no Orogen planet' });
+  const file = path.join(worldDir, sidecar);
+  const [history, info] = await Promise.all([lstat(path.join(worldDir, name)), lstat(file)]);
+  if (!history.isFile() || !info.isFile()) return send(res, 404, { error: 'planet is unavailable' });
+  res.writeHead(200, {
+    'content-type': 'application/octet-stream',
+    'content-disposition': `attachment; filename="${sidecar}"`,
+    'content-length': info.size,
+    'cache-control': 'no-store',
+  });
+  if (req.method === 'HEAD') return res.end();
+  const stream = createReadStream(file);
+  res.on('close', () => stream.destroy());
+  stream.on('error', (err) => res.destroy(err)).pipe(res);
+}
+
+/**
+ * @param {string} worldDir
  * @param {string} trashDir
  * @param {string} name
  * @param {boolean} permanent
  */
 async function removeWorld(worldDir, trashDir, name, permanent) {
   const source = await worldFile(worldDir, name);
+  const sidecar = planetName(name);
+  const planet = sidecar ? path.join(worldDir, sidecar) : null;
+  const paired = planet && existsSync(planet) ? planet : null;
+  if (paired && !(await lstat(paired)).isFile()) throw new Error('invalid companion planet file');
 
   if (permanent) {
     await unlink(source);
+    if (paired) await unlink(paired);
     return { name, permanent: true };
   }
 
-  return trashWorld(trashDir, name, source);
+  return trashWorld(trashDir, name, source, paired);
 }
 
 /**
@@ -715,18 +832,36 @@ async function worldFile(worldDir, name) {
  * @param {string} trashDir
  * @param {string} name
  * @param {string} source
+ * @param {string | null} planet
  */
-async function trashWorld(trashDir, name, source) {
+async function trashWorld(trashDir, name, source, planet) {
   await mkdir(trashDir, { recursive: true });
 
   // `.json.gz` as one extension, so a trashed world keeps a name that still says what it is.
   const extension = WORLD_EXTENSIONS.find((suffix) => name.endsWith(suffix)) ?? path.extname(name);
   const stem = name.slice(0, -extension.length);
-  const trashedName = `${stem}-${Date.now()}-${randomUUID().slice(0, 8)}${extension}`;
+  const recoveryStem = `${stem}-${Date.now()}-${randomUUID().slice(0, 8)}`;
+  const trashedName = recoveryStem + extension;
+  const recoveryPath = path.join(trashDir, trashedName);
+  await moveFile(source, recoveryPath);
+  if (planet) {
+    try {
+      await moveFile(planet, path.join(trashDir, recoveryStem + '.orogen'));
+    } catch (cause) {
+      await moveFile(recoveryPath, source);
+      throw cause;
+    }
+  }
+  return { name, permanent: false, recoveryPath };
+}
 
+/**
+ * @param {string} source
+ * @param {string} target
+ */
+async function moveFile(source, target) {
   // Across directories, so `rename` can fail with EXDEV where the repository straddles two
   // filesystems. Copying and unlinking is the fallback that keeps the move atomic enough.
-  const target = path.join(trashDir, trashedName);
   try {
     await rename(source, target);
   } catch (cause) {
@@ -734,12 +869,6 @@ async function trashWorld(trashDir, name, source) {
     await copyFile(source, target);
     await unlink(source);
   }
-
-  return {
-    name,
-    permanent: false,
-    recoveryPath: path.join(trashDir, trashedName),
-  };
 }
 
 /**
