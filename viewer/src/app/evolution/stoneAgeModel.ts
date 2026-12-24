@@ -1,4 +1,4 @@
-import { SKILLS, index as skill, practice, PREREQUISITE } from './stoneSkills.ts';
+import { canoeFishing, hasFish, SKILLS, index as skill, practice, PREREQUISITE } from './stoneSkills.ts';
 import type { PlanetTerrain } from './terrain.ts';
 
 // One sample per cell of an equirectangular grid. The coast and travel paths
@@ -8,6 +8,19 @@ export const ROWS = 64;
 export const MILLENNIA = 100;
 export const MIN_BAND = 15;
 export const ISOLATION = 4;
+export const REMOTE_CENTURIES = 20;
+const EARTH_KM = 6371;
+export const CAMP_SIZE = 40;
+export const camps = (people: number) => (people > 0 ? Math.max(1, Math.round(people / CAMP_SIZE)) : 0);
+export function areaKm2(c: Habitat) {
+  // Integral of a latitude strip, excluding open water and unusable ground.
+  return (
+    ((4 * Math.PI * EARTH_KM ** 2) / COLUMNS) *
+    Math.sin(Math.PI / (2 * ROWS)) *
+    Math.sin(Math.PI * c.y) *
+    (c.landFraction ?? 1)
+  );
+}
 
 export interface Habitat {
   x: number;
@@ -15,6 +28,10 @@ export interface Habitat {
   quality: number;
   temperature: number;
   rain: number;
+  landFraction?: number;
+  wild?: number;
+  fish?: number;
+  altitude?: number;
   coast: boolean;
   lakeside: boolean;
   neighbors: number[];
@@ -43,6 +60,38 @@ export function habitats(terrain: PlanetTerrain, eastWestPeriodic: boolean): Hab
         !(temperature > -6 && temperature < 35 && rain > 160 && Number.isFinite(rain))
       )
         continue;
+      // Integrate the food raster over each region. Averaging avoids treating
+      // a single exceptional fishing beach as the yield of an entire cell.
+      let usable = 0,
+        samples = 0,
+        wild = 0,
+        fish = 0;
+      for (let y = Math.floor((row * height) / ROWS); y < Math.floor(((row + 1) * height) / ROWS); y++) {
+        for (
+          let x = Math.floor((col * width) / COLUMNS);
+          x < Math.floor(((col + 1) * width) / COLUMNS);
+          x++
+        ) {
+          const j = y * width + x;
+          samples++;
+          if (
+            ocean[j] ||
+            lake[j] ||
+            heightM[j] <= 1 ||
+            heightM[j] >= 3000 ||
+            temperatureC[j] <= -6 ||
+            temperatureC[j] >= 35 ||
+            rainfallMm[j] <= 160
+          )
+            continue;
+          usable++;
+          if (terrain.food) {
+            wild += terrain.food.wild[j];
+            fish += terrain.food.fish[j];
+          }
+        }
+      }
+      if (!usable) continue;
       const quality = Math.exp(
         -(((temperature - 17) / 17) ** 2) - (Math.log(rain / 1100) / 1.6) ** 2 - altitude / 2400,
       );
@@ -51,6 +100,10 @@ export function habitats(terrain: PlanetTerrain, eastWestPeriodic: boolean): Hab
         x: (col + 0.5) / COLUMNS,
         y: (row + 0.5) / ROWS,
         quality,
+        altitude,
+        landFraction: usable / samples,
+        wild: terrain.food ? wild / usable : undefined,
+        fish: terrain.food ? fish / usable : undefined,
         temperature,
         rain,
         coast: false,
@@ -70,27 +123,27 @@ export function habitats(terrain: PlanetTerrain, eastWestPeriodic: boolean): Hab
         const other = grid[Math.floor(cy + dy) * COLUMNS + ((Math.floor(cx + dx) + COLUMNS) % COLUMNS)];
         // Check every intervening pixel on the journey, including across the map seam.
         const steps = Math.ceil(Math.max(width / COLUMNS, height / ROWS));
-        let passable = true;
+        let passable = true,
+          waterSteps = 0,
+          lakeSteps = 0;
         for (let k = 1; k <= steps; k++) {
           const i = index(cx + (dx * k) / steps, cy + (dy * k) / steps);
-          if (ocean[i]) cell.coast = true;
-          if (lake[i]) cell.lakeside = true;
+          if (ocean[i]) {
+            cell.coast = true;
+            waterSteps++;
+          }
+          if (lake[i]) {
+            cell.lakeside = true;
+            lakeSteps++;
+          }
           if (ocean[i] || lake[i]) passable = false;
         }
         if (passable && other >= 0) cell.neighbors.push(other);
-        // Only a single intervening sea cell, along a cardinal direction.
-        const tx = cx + 2 * dx,
-          ty = cy + 2 * dy;
-        if (
-          dx * dy ||
-          ty < 0 ||
-          ty >= ROWS ||
-          (!eastWestPeriodic && (tx < 0 || tx >= COLUMNS)) ||
-          !ocean[index(cx + dx, cy + dy)]
-        )
-          continue;
-        const shore = grid[Math.floor(ty) * COLUMNS + ((Math.floor(tx) + COLUMNS) % COLUMNS)];
-        if (shore >= 0) cell.straits.push(shore);
+        // A coarse grid step is hundreds of kilometres. Measure just the
+        // intervening sea on the finer mask, never leap across an ocean cell.
+        const stepKm = ((2 * Math.PI * EARTH_KM) / COLUMNS) * (dx ? Math.sin(Math.PI * cell.y) : 1);
+        if (other >= 0 && !lakeSteps && waterSteps && !(dx * dy) && (waterSteps * stepKm) / steps <= 60)
+          cell.straits.push(other);
       }
     }
   }
@@ -116,7 +169,12 @@ export function emergence(cells: Habitat[], seed: number) {
     best = 0;
   for (let i = 0; i < cells.length; i++) {
     const cell = cells[i];
-    const score = cell.quality * (0.35 + 0.08 * cell.neighbors.length) * (0.65 + 0.35 * random());
+    const score =
+      cell.quality *
+      (cell.wild === undefined ? 1 : Math.min(1, cell.wild / 0.15)) *
+      (cell.landFraction ?? 1) *
+      (0.35 + 0.08 * cell.neighbors.length) *
+      (0.65 + 0.35 * random());
     if (score > best) {
       origin = i;
       best = score;
@@ -141,13 +199,25 @@ export interface Culture {
 }
 export type Shock = 'drought' | 'cold' | 'illness' | 'prey';
 export type EventKind =
-  Shock | 'scarcity' | 'return' | 'crossing' | 'split' | 'lost' | 'learned' | 'contact' | 'origin';
+  | Shock
+  | 'migration'
+  | 'canoe'
+  | 'scarcity'
+  | 'return'
+  | 'crossing'
+  | 'split'
+  | 'lost'
+  | 'learned'
+  | 'contact'
+  | 'origin';
 export interface Memory {
   year: number;
   region: number;
   kind: EventKind;
   culture: number;
   skill?: number;
+  from?: number;
+  migrants?: number;
 }
 export interface Band {
   people: number;
@@ -156,6 +226,7 @@ export interface Band {
   minority: number;
   share: number;
   isolated: number;
+  remote?: number;
   mastered?: number;
 }
 export interface Frame {
@@ -207,32 +278,46 @@ export function found(life: ReturnType<typeof emergence>): Frame {
   return frame;
 }
 
-export function capacity(c: Habitat, s: Float32Array) {
-  const food =
-    34 +
-    155 * c.quality * (0.55 + 0.6 * s[skill.foraging]) +
-    55 * s[skill.hunting] * (1 - 0.5 * c.quality) +
-    22 * s[skill.toolmaking] +
-    (c.coast || c.lakeside ? 48 * s[skill.fishing] + 29 * s[skill.nets] + 15 * s[skill.watercraft] : 0);
-  const exposure = c.temperature < 8 ? 0.62 + 0.28 * s[skill.sewing] + 0.1 * s[skill.shelter] : 1;
-  return food * Math.sin(c.y * Math.PI) * exposure;
+export function foodPotential(c: Habitat) {
+  return { wild: c.wild ?? 0.26 * c.quality, fish: c.fish ?? (hasFish(c) ? 0.06 : 0) };
 }
 
-// Lean periods move across the landscape, with additional local shocks.
-// The constants are gameplay parameters, not estimates of real demographic rates.
-function survival(c: Habitat, b: Band, year: number, seed: number, random: () => number) {
+// The Orogen figures are potential yields. Only a fraction remains accessible
+// through the lean season to mobile foragers. No crops, irrigation or herding.
+export function foodSupply(c: Habitat, s: Float32Array, year: number, seed: number) {
+  const area = areaKm2(c);
+  const cycle = Math.sin(year / 2350 + c.y * 9 + (seed % 67)) * Math.cos(2 * Math.PI * c.x + year / 5300);
+  const winter = c.temperature < 8 ? 0.65 + 0.2 * s[skill.sewing] + 0.15 * s[skill.shelter] : 1;
+  const { wild, fish } = foodPotential(c);
+  const gathering = 0.095 + 0.04 * s[skill.foraging] + 0.035 * s[skill.hunting] + 0.015 * s[skill.toolmaking];
+  const catchRate =
+    0.012 + 0.044 * s[skill.fishing] + 0.02 * s[skill.nets] + (canoeFishing(c, s) ? 0.055 : 0);
+  const dryStress = Math.max(0, 1 - c.rain / 650) * Math.max(0, -cycle);
+  const land =
+    area *
+    wild *
+    gathering *
+    winter *
+    Math.max(0, 0.8 + 0.35 * cycle + 0.05 * s[skill.preservation] - dryStress);
+  const water = area * fish * catchRate * (0.94 - 0.1 * cycle);
+  return { land, water, total: land + water };
+}
+
+// Each cell is a network of local camps. A bad season has less impact on
+// a large, dispersed population than on a single residential group.
+function survival(c: Habitat, b: Band, room: number, random: () => number) {
   const s = b.skills;
-  const climate = Math.sin(year / 2350 + c.y * 9 + (seed % 67)) * Math.cos(2 * Math.PI * c.x + year / 5300);
-  const room = capacity(c, s) * (0.87 + 0.36 * climate);
-  const crowding = b.people / room;
-  const change = 0.19 * (1 - Math.min(4, crowding)) + 0.22 * (random() - 0.5) - (b.people < 24 ? 0.064 : 0);
+  const crowding = b.people / Math.max(1, room);
+  const volatility = 1 / Math.sqrt(camps(b.people));
+  const change =
+    0.115 * (1 - Math.min(5, crowding)) + 0.2 * (random() - 0.5) * volatility - (b.people < 24 ? 0.047 : 0);
   let people = b.people * Math.exp(change);
   let cause: Shock | undefined;
   const risk = random();
   let protection = 0;
   if (risk < 0.014 * Math.min(2, 1000 / c.rain)) {
     cause = 'drought';
-    protection = 0.3 * s[skill.preservation] + 0.23 * (c.coast || c.lakeside ? s[skill.fishing] : 0);
+    protection = 0.3 * s[skill.preservation] + 0.23 * (hasFish(c) ? s[skill.fishing] : 0);
   } else if (risk > 0.98 && c.temperature < 13) {
     cause = 'cold';
     protection = 0.2 * s[skill.shelter] + 0.19 * s[skill.fire] + 0.17 * s[skill.sewing];
@@ -243,7 +328,7 @@ function survival(c: Habitat, b: Band, year: number, seed: number, random: () =>
     cause = 'prey';
     protection = 0.3 * s[skill.preservation] + 0.23 * s[skill.foraging];
   }
-  if (cause) people *= 1 - (0.45 + 0.55 * random()) * (1 - protection);
+  if (cause) people *= 1 - (0.45 + 0.55 * random()) * (1 - protection) * (0.3 + 0.7 * volatility);
   return { people: Math.round(people), cause, crowding };
 }
 
@@ -288,7 +373,9 @@ function combine(a: Arrival, previous?: Band): Band {
     }
   }
   for (let i = 0; i < SKILLS.length; i++) a.skills[i] /= a.people;
-  const share = low / a.people;
+  // Ancestry persists in the lineage, while the distinct local practice of
+  // a minority gradually blends into the majority without renewed contact.
+  const share = (low / a.people) * 0.9;
   return {
     people: a.people,
     skills: a.skills,
@@ -296,10 +383,20 @@ function combine(a: Arrival, previous?: Band): Band {
     minority: share > 0.005 ? second : first,
     share: share > 0.005 ? share : 0,
     isolated: previous?.culture === first ? previous.isolated : 0,
+    remote: previous?.culture === first ? previous.remote : 0,
   };
 }
 
-// Connected occupied land transmits culture regardless of political identity.
+// Great-circle distance on the same sphere used for the food raster.
+function distance(a: Habitat, b: Habitat) {
+  const h =
+    Math.sin((Math.PI * (a.y - b.y)) / 2) ** 2 +
+    Math.sin(Math.PI * a.y) * Math.sin(Math.PI * b.y) * Math.sin(Math.PI * (a.x - b.x)) ** 2;
+  return 2 * EARTH_KM * Math.asin(Math.sqrt(Math.min(1, h)));
+}
+export const CONTACT_KM = 330;
+
+// Occupied corridors allow exchange, but don't preserve a single identity forever.
 // For each tradition, the largest surviving community continues its lineage.
 // A smaller fragment must stay cut off for several consecutive centuries.
 export function branchCultures(cells: Habitat[], frame: Frame) {
@@ -332,16 +429,8 @@ export function branchCultures(cells: Habitat[], frame: Frame) {
     for (const part of byCulture.values())
       if (part.mass > (home.get(part.parent)?.mass ?? 0)) home.set(part.parent, part);
   }
-  for (const part of parts) {
-    const { members, parent, mass } = part;
-    let duration = 0;
-    const detached = home.get(parent) !== part;
-    for (const i of members) {
-      const b = bands.get(i)!;
-      b.isolated = detached ? b.isolated + 1 : 0;
-      duration = Math.max(duration, b.isolated);
-    }
-    if (duration < ISOLATION) continue;
+  function fork(members: number[], parent: number) {
+    const mass = members.reduce((sum, i) => sum + bands.get(i)!.people, 0);
     const founding = new Float32Array(SKILLS.length);
     let region = members[0];
     for (const i of members) {
@@ -350,10 +439,40 @@ export function branchCultures(cells: Habitat[], frame: Frame) {
       for (let j = 0; j < SKILLS.length; j++) founding[j] += (b.skills[j] * b.people) / mass;
       b.culture = cultures.length;
       b.isolated = 0;
+      b.remote = 0;
     }
     const child = culture(cultures.length, parent, year, region, founding, cultures[parent]);
     cultures.push(child);
     events.push({ year, region, kind: 'split', culture: child.id, skill: child.specialty });
+  }
+  for (const part of parts) {
+    const { members, parent } = part;
+    const detached = home.get(parent) !== part;
+    const origin = cells[cultures[parent].region];
+    // If the ancestral region empties, keep the nearest surviving core.
+    const core = members.reduce((a, i) => (distance(origin, cells[i]) < distance(origin, cells[a]) ? i : a));
+    const remote = new Set<number>();
+    let duration = 0;
+    for (const i of members) {
+      const b = bands.get(i)!;
+      b.isolated = detached ? b.isolated + 1 : 0;
+      duration = Math.max(duration, b.isolated);
+      b.remote = !detached && distance(cells[core], cells[i]) > CONTACT_KM ? (b.remote ?? 0) + 1 : 0;
+      if (b.remote >= REMOTE_CENTURIES) remote.add(i);
+    }
+    if (duration >= ISOLATION) fork(members, parent);
+    // Distant frontiers on opposite sides of the homeland diverge independently.
+    for (const start of remote) {
+      const frontier = [start];
+      remote.delete(start);
+      for (const i of frontier)
+        for (const j of cells[i].neighbors)
+          if (remote.has(j) && distance(cells[start], cells[j]) <= CONTACT_KM) {
+            remote.delete(j);
+            frontier.push(j);
+          }
+      fork(frontier, parent);
+    }
   }
 }
 
@@ -366,26 +485,58 @@ export function century(cells: Habitat[], frame: Frame, seed: number) {
   const arrivals = new Map<number, Arrival>(),
     causes = new Map<number, Shock>(),
     voyages = new Set<number>();
+  const incoming = new Map<number, number>();
   for (const [i, b] of bands) {
     const cell = cells[i];
-    const { people, cause, crowding } = survival(cell, b, year, seed, random);
+    const supply = foodSupply(cell, b.skills, year, seed);
+    const { people, cause, crowding } = survival(cell, b, supply.total, random);
     if (cause) causes.set(i, cause);
     let remaining = people;
     if (people >= MIN_BAND * 3) {
       const sea =
-        b.skills[skill.navigation] >= PREREQUISITE &&
-        b.skills[skill.watercraft] >= PREREQUISITE &&
         cell.straits.length > 0 &&
-        random() < 0.04;
-      const routes = sea ? cell.straits : cell.neighbors;
-      if (routes.length && (sea || random() < 0.09 + 0.22 * crowding + 0.09 * b.skills[skill.tracking])) {
-        const j = routes[Math.floor(random() * routes.length)];
-        const target = bands.get(j);
-        const count = target ? Math.round(people * 0.07) : Math.min(38, Math.floor(people * 0.35));
-        if (target || random() < 0.2 + 0.8 * cells[j].quality) {
+        cell.coast &&
+        canoeFishing(cell, b.skills) &&
+        b.skills[skill.navigation] >= PREREQUISITE &&
+        random() < 0.025;
+      const pressure =
+        0.045 + 0.22 * Math.min(2, crowding ** 2) + 0.045 * b.skills[skill.tracking] + (cause ? 0.3 : 0);
+      if (sea || random() < pressure) {
+        // Compare accessible surplus after feeding residents and earlier arrivals.
+        // A weighted draw keeps several viable routes open.
+        let destination = -1,
+          totalWeight = 0;
+        const count = Math.min(CAMP_SIZE, Math.floor(people * 0.35));
+        for (const j of sea ? cell.straits : cell.neighbors) {
+          const target = cells[j];
+          const spare =
+            foodSupply(target, b.skills, year, seed).total -
+            (bands.get(j)?.people ?? 0) -
+            (incoming.get(j) ?? 0);
+          if (spare < count) continue;
+          const cost =
+            1 + distance(cell, target) / 310 + Math.abs((cell.altitude ?? 0) - (target.altitude ?? 0)) / 650;
+          const weight = Math.sqrt(spare) / cost;
+          totalWeight += weight;
+          if (random() * totalWeight < weight) destination = j;
+        }
+        if (destination >= 0) {
+          const j = destination;
+          if (!bands.has(j) && !incoming.has(j)) {
+            if (sea) voyages.add(j);
+            else if (!lastLoss.has(j))
+              events.push({
+                year,
+                region: j,
+                kind: 'migration',
+                from: i,
+                migrants: count,
+                culture: b.culture,
+              });
+          }
+          incoming.set(j, (incoming.get(j) ?? 0) + count);
           arrive(arrivals, j, b, count);
           remaining -= count;
-          if (sea && !target) voyages.add(j);
         }
       }
     }
@@ -407,7 +558,9 @@ export function century(cells: Habitat[], frame: Frame, seed: number) {
     if (voyages.has(i)) log('crossing');
     else if (!old && lastLoss.has(i)) log('return');
     if (mixed(b) && (!old || !mixed(old))) log('contact');
-    practice(cells[i], b.skills, b.people, b.share * 2, cultures[b.culture].specialty);
+    practice(cells[i], b.skills, b.people, b.share * 2, cultures[b.culture].specialty, random);
+    if (canoeFishing(cells[i], b.skills) && (!old || !canoeFishing(cells[i], old.skills)))
+      log('canoe', skill.watercraft);
     b.mastered = old?.mastered ?? 0;
     for (let k = 0; k < SKILLS.length; k++) {
       const mask = 1 << k;
@@ -415,7 +568,7 @@ export function century(cells: Habitat[], frame: Frame, seed: number) {
         log('lost', k);
         b.mastered &= ~mask;
       } else if (!(b.mastered & mask) && b.skills[k] >= PREREQUISITE) {
-        if (old) log('learned', k);
+        if (old && k !== skill.watercraft) log('learned', k);
         b.mastered |= mask;
       }
     }

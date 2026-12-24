@@ -63,3 +63,21 @@ test('plate colors and IDs follow the same meridian without blending adjacent ID
     assert.notDeepEqual(rgba.slice(0, 4), rgba.slice(252, 256));
     assert.deepEqual(map('colour', 180).data.slice(0, 4), rgba.slice(252, 256));
 });
+
+test('prehistory samples Orogen gathering independently of crops, masking ocean and lake', () => {
+    const farming = { w: 2, h: 2, crops: [] };
+    for (const key of ['rain', 'warm', 'flood', 'canal', 'pasture', 'soil', 'slope', 'wetland'])
+        farming[key] = [255, 255, 0, 255];
+    const raster = {
+        w: 2, h: 2, heightM: [-12, 3, 10, 10], ocean: [1, 0, 0, 0], water: [2, 3, 0, 0],
+        geology: { rock: [] }, farming,
+    };
+    const climate = { raster: { w: 1, h: 1, tAnnual: [1300], pAnnual: [730], koppen: [7], sat: {} } };
+    const { food } = surfaceOf({ raster, climate });
+    for (const values of [food.wild, food.fish]) {
+        assert.deepEqual([values[0], values[1023], values.at(-1024)], [0, 0, 0]);
+        assert.ok(values.at(-1) > 0);
+    }
+    delete farming.pasture;
+    assert.equal(surfaceOf({ raster, climate }).food, undefined);
+});

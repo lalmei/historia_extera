@@ -1,4 +1,12 @@
-import { describe, ISOLATION, type Frame, type Memory, type Shock } from './stoneAgeModel.ts';
+import {
+  describe,
+  ISOLATION,
+  REMOTE_CENTURIES,
+  CONTACT_KM,
+  type Frame,
+  type Memory,
+  type Shock,
+} from './stoneAgeModel.ts';
 import { SKILLS, techniques } from './stoneSkills.ts';
 import './culture-panel.css';
 
@@ -40,6 +48,11 @@ export function CulturePanel({ frame, span, selected, fr, focus, mode, colour }:
 
   if (mode === 'culture') {
     const census = selected === null ? describe(frame).census : new Map<number, number>();
+    const regions = new Map<number, number>();
+    for (const b of frame.bands.values()) {
+      regions.set(b.culture, (regions.get(b.culture) ?? 0) + 1);
+      if (b.share) regions.set(b.minority, (regions.get(b.minority) ?? 0) + 1);
+    }
     if (local) {
       census.set(local.culture, local.people * (1 - local.share));
       if (local.share) census.set(local.minority, local.people * local.share);
@@ -69,6 +82,12 @@ export function CulturePanel({ frame, span, selected, fr, focus, mode, colour }:
                     <span className="he-lineage-heritage">
                       {c.parent === null ? (fr ? 'Origine' : 'Origin') : '↳ ' + culture(c.parent)} ·{' '}
                       {year(c.year)} · {skill(c.specialty)}
+                      {!local && count > 0 && (
+                        <>
+                          {' '}
+                          · {fmt(regions.get(id) ?? 0)} {fr ? 'rég.' : 'reg.'}
+                        </>
+                      )}
                     </span>
                   </summary>
                   <div className="he-founding">
@@ -100,14 +119,16 @@ export function CulturePanel({ frame, span, selected, fr, focus, mode, colour }:
           })}
         <small>
           {fr
-            ? `Après ${ISOLATION * 100} ans d’isolement, un groupe fonde sa culture et transmet plus vite sa spécialité.`
-            : `After ${ISOLATION * 100} years apart, a group forms its own culture and passes on its specialty faster.`}
+            ? `Une tradition peut se diviser après ${ISOLATION * 100} ans d’isolement ou ${REMOTE_CENTURIES * 100} ans à plus de ${CONTACT_KM} km du foyer.`
+            : `A tradition can split after ${ISOLATION * 100} years apart or ${REMOTE_CENTURIES * 100} years beyond ${CONTACT_KM} km from its core.`}
         </small>
       </div>
     );
   }
 
-  const events = frame.events.filter((e) => selected === null || e.region === selected);
+  const events = frame.events.filter(
+    (e) => selected === null || e.region === selected || e.from === selected,
+  );
   const causes = new Map<keyof typeof losses, number>();
   for (const e of events) if (abandonment(e.kind)) causes.set(e.kind, (causes.get(e.kind) ?? 0) + 1);
   const title = (e: Memory) => {
@@ -120,6 +141,10 @@ export function CulturePanel({ frame, span, selected, fr, focus, mode, colour }:
       }
       case 'origin':
         return fr ? 'Premier foyer' : 'First homeland';
+      case 'migration':
+        return fmt(e.migrants!) + (fr ? ' personnes de la région ' : ' people from region ') + (e.from! + 1);
+      case 'canoe':
+        return fr ? 'Début de la pêche en pirogue' : 'Canoe fishing begins';
       case 'crossing':
         return fr ? 'Traversée du détroit' : 'Strait crossed';
       case 'return':

@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  areaKm2,
+  foodSupply,
+  REMOTE_CENTURIES,
+  CAMP_SIZE,
   COLUMNS,
   ROWS,
   habitats,
@@ -14,7 +18,7 @@ import {
   MIN_BAND,
   type Habitat,
 } from './evolution/stoneAgeModel.ts';
-import { index, practice, PREREQUISITE, SKILLS } from './evolution/stoneSkills.ts';
+import { canoeFishing, index, practice, PREREQUISITE, SKILLS } from './evolution/stoneSkills.ts';
 
 import type { PlanetTerrain } from './evolution/terrain.ts';
 function land(): PlanetTerrain {
@@ -98,7 +102,7 @@ test('a move inland erases net making, which can be rediscovered after fishing i
   const skills = new Float32Array(SKILLS.length);
   const cell = habitat([]);
   function liveHere(centuries: number) {
-    for (let i = 0; i < centuries; i++) practice(cell, skills, 100, 0, index.foraging);
+    for (let i = 0; i < centuries; i++) practice(cell, skills, 100, 0, index.foraging, () => 0);
   }
   cell.coast = true;
   liveHere(100);
@@ -167,8 +171,10 @@ test('100 centuries match a 10,000 year jump, with stable snapshots and bounded 
   assert.deepEqual(age(1), early);
   assert.throws(() => age(101), RangeError);
   assert.ok(describe(direct).people > 0);
-  for (const b of direct.bands.values()) {
-    assert.ok(b.people >= MIN_BAND && b.people < 500);
+  for (const [i, b] of direct.bands) {
+    assert.ok(b.people >= MIN_BAND);
+    // Even fully skilled foragers on this inland fixture support under seven per 100 km².
+    assert.ok((100 * b.people) / areaKm2(cells[i]) < 7);
     assert.ok(b.skills.every((n) => n >= 0 && n <= 1));
     assert.ok(b.share >= 0 && b.share <= 0.5);
   }
@@ -207,4 +213,97 @@ test('crossing a strait requires both boat building and navigation', () => {
     }
   }
   assert.ok(crossed);
+});
+
+test('wild food and fish scale with usable surface, including coastlines and latitude', () => {
+  const t = land();
+  t.food = {
+    wild: new Float32Array(t.ocean.length).fill(0.25),
+    fish: new Float32Array(t.ocean.length).fill(0.125),
+  };
+  const [cell] = habitats(t, false);
+  assert.equal(cell.wild, 0.25);
+  assert.equal(cell.fish, 0.125);
+  const s = new Float32Array(SKILLS.length);
+  const equator = { ...cell, y: 0.5 };
+  assert.ok(Math.abs(areaKm2({ ...cell, y: 1 / 6 }) / areaKm2(equator) - 0.5) < 1e-8);
+  const supply = foodSupply(equator, s, 100, 1);
+  assert.ok(supply.land > 0 && supply.water > 0);
+  assert.equal(foodSupply({ ...equator, landFraction: 0.25 }, s, 100, 1).total, supply.total / 4);
+  assert.equal(foodSupply({ ...equator, wild: 0, fish: 0 }, s, 100, 1).total, 0);
+});
+
+test('camp-sized migrations follow food and cannot create people on barren ground', () => {
+  const cells = [habitat([1, 2]), { ...habitat([0]), wild: 0, fish: 0 }, habitat([0])];
+  const frame = found({ origin: 0, seed: 1, learning: [0, 1] });
+  for (let t = 0; t < 100 && !frame.bands.has(2); t++) century(cells, frame, 1);
+  const move = frame.events.find((e) => e.kind === 'migration');
+  assert.ok(move);
+  assert.equal(move.from, 0);
+  assert.equal(move.region, 2);
+  assert.ok(move.migrants! >= MIN_BAND && move.migrants! <= CAMP_SIZE);
+  assert.equal(frame.bands.get(2)?.people, move.migrants);
+  assert.ok(!frame.bands.has(1));
+  cells[2].wild = 0;
+  for (let t = 0; t < 20; t++) century(cells, frame, 1);
+  assert.ok(!frame.bands.has(2));
+  assert.ok(frame.lastLoss.has(2));
+});
+
+test('a fishing canoe can develop on an inland river without navigation and fade away on dry land', () => {
+  const c = { ...habitat([]), fish: 0.2 };
+  const s = new Float32Array(SKILLS.length);
+  s[index.fishing] = s[index.fire] = s[index.toolmaking] = 1;
+  function live(n: number, draw: number) {
+    for (let t = 0; t < n; t++) practice(c, s, 100, 0, index.foraging, () => draw);
+  }
+  live(40, 1);
+  assert.equal(s[index.watercraft], 0);
+  live(40, 0);
+  assert.ok(canoeFishing(c, s));
+  assert.equal(s[index.navigation], 0);
+  const shore = s.slice();
+  shore[index.watercraft] = 0;
+  const boats = foodSupply(c, s, 0, 1),
+    bank = foodSupply(c, shore, 0, 1);
+  assert.equal(boats.land, bank.land);
+  assert.ok(boats.water > bank.water);
+  c.fish = 0;
+  live(90, 0);
+  assert.equal(s[index.watercraft], 0);
+  assert.equal(foodSupply(c, s, 0, 1).water, 0);
+});
+
+test('sustained distance splits a frontier even when the migration corridor stays populated', () => {
+  const cells = [[1], [0, 2], [1]].map((links, i) => ({ ...habitat(links), x: 0.5 + i / COLUMNS }));
+  const frame = found({ origin: 0, seed: 3, learning: [0, 1] });
+  for (const i of [1, 2]) frame.bands.set(i, structuredClone(frame.bands.get(0)!));
+  for (let t = 0; t < REMOTE_CENTURIES; t++) {
+    assert.equal(frame.cultures.length, 1);
+    frame.year += 100;
+    branchCultures(cells, frame);
+  }
+  assert.equal(frame.cultures.length, 2);
+  assert.equal(frame.cultures[1].parent, 0);
+  assert.equal(frame.bands.get(1)?.culture, 0);
+  assert.equal(frame.bands.get(2)?.culture, 1);
+  assert.deepEqual(frame.cultures[1].founding, frame.cultures[0].founding);
+});
+
+test('one narrow sea channel can be navigated, a broad one cannot', () => {
+  const t = land();
+  t.width *= 8;
+  const n = t.width * t.height;
+  t.ocean = new Uint8Array(n);
+  t.lake = new Uint8Array(n);
+  t.heightM = new Int16Array(n).fill(100);
+  t.rainfallMm = new Float32Array(n).fill(800);
+  t.temperatureC = new Float32Array(n).fill(17);
+  const i = (COLUMNS * ROWS) / 2;
+  t.ocean[i * 8 + 8] = 1;
+  const shore = habitats(t, false)[i];
+  assert.ok(!shore.neighbors.includes(i + 1));
+  assert.ok(shore.straits.includes(i + 1));
+  t.ocean[i * 8 + 9] = 1;
+  assert.ok(!habitats(t, false)[i].straits.includes(i + 1));
 });

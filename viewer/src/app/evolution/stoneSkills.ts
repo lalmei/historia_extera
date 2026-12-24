@@ -30,7 +30,11 @@ type Technique = {
 };
 const wet = (c: Habitat) => Math.min(1, c.rain / 1200);
 const cold = (c: Habitat) => Math.max(0, Math.min(1, (20 - c.temperature) / 17));
-const water = (c: Habitat) => (c.coast || c.lakeside ? 1 : 0);
+export const hasFish = (c: Habitat) => (c.fish === undefined ? c.coast || c.lakeside : c.fish > 0.04);
+const water = (c: Habitat) => (hasFish(c) ? 1 : 0);
+export function canoeFishing(c: Habitat, s: Float32Array) {
+  return hasFish(c) && s[index.fishing] >= PREREQUISITE && s[index.watercraft] >= PREREQUISITE;
+}
 export const techniques: Record<Skill, Technique> = {
   foraging: {
     requires: [],
@@ -71,8 +75,8 @@ export const techniques: Record<Skill, Technique> = {
     en: 'Cordage',
     fr: 'Cordages',
     effect: [
-      'Plant fibres enable nets, sewing and boats.',
-      'Les fibres permettent de fabriquer filets, vêtements et embarcations.',
+      'Plant fibres enable nets and sewing.',
+      'Les fibres permettent de fabriquer filets et vêtements.',
     ],
     practice: (c) => wet(c),
   },
@@ -108,8 +112,8 @@ export const techniques: Record<Skill, Technique> = {
     en: 'Fishing',
     fr: 'Pêche',
     effect: [
-      'Coasts and lakes provide a second food source.',
-      'Les côtes et les lacs fournissent du poisson.',
+      'Rivers, coasts and lakes provide a second food source.',
+      'Les rivières, les côtes et les lacs fournissent du poisson.',
     ],
     practice: water,
   },
@@ -154,14 +158,14 @@ export const techniques: Record<Skill, Technique> = {
     practice: water,
   },
   watercraft: {
-    requires: ['cordage', 'fishing', 'toolmaking'],
-    en: 'Watercraft',
-    fr: 'Embarcations',
+    requires: ['fire', 'fishing', 'toolmaking'],
+    en: 'Fishing canoes',
+    fr: 'Pirogues de pêche',
     effect: [
-      'Boats increase catches and enable navigation.',
-      'Les embarcations facilitent la pêche et la navigation.',
+      'Dugouts reach fish on rivers, lakes and coasts. Crossings also require navigation.',
+      'Les pirogues améliorent la pêche en eau douce et en mer. Les traversées exigent aussi la navigation.',
     ],
-    practice: (c) => Number(c.coast),
+    practice: (c) => water(c) * Math.min(1, c.rain / 850),
   },
   navigation: {
     requires: ['watercraft', 'tracking'],
@@ -186,12 +190,19 @@ export function practice(
   people: number,
   contact: number,
   heritage: number,
+  random: () => number,
 ) {
   const before = skills.slice();
   const teachers = Math.min(1, people / 100);
   for (let i = 0; i < skills.length; i++) {
     const technique = techniques[SKILLS[i]];
     const use = canPractice(before, i) ? technique.practice(c) : 0;
+    // Complex water skills can arrive with migrants. Independent invention
+    // is sporadic, even where people already know the prerequisite techniques.
+    if (use && before[i] === 0 && (i === index.watercraft || i === index.navigation)) {
+      const chance = i === index.watercraft ? 0.024 : 0.009;
+      if (random() > chance * use * (0.35 + 0.65 * teachers)) continue;
+    }
     const gain =
       (use * (0.022 + 0.046 * teachers + 0.034 * contact) * (heritage === i ? 1.28 : 1)) /
       (1 + 0.28 * requirements[i].length);

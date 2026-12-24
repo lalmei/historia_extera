@@ -202,7 +202,8 @@
 
 .he-reading-tabs {
   display: flex;
-  gap: 1rem;
+  justify-content: space-between;
+  flex-wrap: wrap;
   border-bottom: 1px solid var(--outline-variant);
   margin-bottom: 0.65rem;
 }
@@ -323,7 +324,7 @@
     height: 275px;
   }
   .he-reading-tabs {
-    gap: 0.8rem;
+    gap: 0.2rem;
   }
   .he-reading-tabs button {
     font-size: 0.82rem;
@@ -350,4 +351,38 @@
   .he-prehistory-main {
     padding-bottom: 0.6rem;
   }
+}
+.he-subsistence {
+  display: grid;
+  gap: 1rem;
+  line-height: 1.45;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+.he-subsistence small {
+  display: block;
+  margin-top: 0.16rem;
+}
+.he-food-bar {
+  height: 0.5rem;
+  margin: 0.55rem 0 0.38rem;
+  background: #70d9ff;
+  border-radius: 0.25rem;
+  overflow: hidden;
+}
+.he-food-bar > div {
+  height: 100%;
+  background: #b0e489;
+}
+.he-food-key {
+  display: flex;
+  justify-content: space-between;
+  color: #b0e489;
+  font-size: 0.85rem;
+}
+.he-food-key span + span {
+  color: #70d9ff;
+}
+.he-prehistory .he-planet-switch {
+  flex-wrap: wrap;
 }

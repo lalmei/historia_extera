@@ -8,4 +8,6 @@ export interface PlanetTerrain {
   /** Binary masks (0 or 1). */
   lake: Uint8Array;
   ocean: Uint8Array;
+  /** Orogen gathering potential in people/km². Absent on older detailed moments. */
+  food?: { wild: Float32Array; fish: Float32Array };
 }

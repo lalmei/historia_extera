@@ -2,6 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { PlanetGlobe, type PlanetMarker } from './PlanetGlobe';
 import {
+  areaKm2,
+  foodPotential,
+  REMOTE_CENTURIES,
   COLUMNS,
   ROWS,
   MILLENNIA,
@@ -16,14 +19,15 @@ import {
   type Habitat,
 } from './stoneAgeModel.ts';
 import { techniques, index, type Skill } from './stoneSkills.ts';
+import { Subsistence } from './Subsistence';
 import { SkillTree } from './SkillTree';
 import { CulturePanel, lossName } from './CulturePanel';
 import type { PlanetTerrain } from './terrain.ts';
 import './prehistory.css';
 
-const layers = ['density', 'culture', 'skills', 'mixing'] as const;
+const layers = ['density', 'food', 'culture', 'skills', 'mixing'] as const;
 type Layer = (typeof layers)[number];
-type Panel = 'skills' | 'culture' | 'events';
+type Panel = 'food' | 'skills' | 'culture' | 'events';
 function rgb(id: number) {
   const angle = id * 2.39996 - 0.45;
   return [0, 2.094, 4.189].map((offset) => Math.round(169 + 82 * Math.cos(angle + offset)));
@@ -31,10 +35,24 @@ function rgb(id: number) {
 const colour = (id: number) => 'rgb(' + rgb(id).join(',') + ')';
 function distribution(cells: Habitat[], frame: Frame, layer: Layer, skill: Skill) {
   const overlay = new ImageData(COLUMNS, ROWS);
+  if (layer === 'food') {
+    for (const cell of cells) {
+      const { wild, fish } = foodPotential(cell);
+      const p = 4 * (Math.floor(cell.y * ROWS) * COLUMNS + Math.floor(cell.x * COLUMNS));
+      const total = wild + fish;
+      if (!total) continue;
+      const fraction = fish / total;
+      overlay.data.set(
+        [150 - 100 * fraction, 233, 85 + 170 * fraction, 55 + 180 * Math.min(1, total / 0.45)],
+        p,
+      );
+    }
+    return overlay;
+  }
   for (const [i, b] of frame.bands) {
     const cell = cells[i];
     const p = 4 * (Math.floor(cell.y * ROWS) * COLUMNS + Math.floor(cell.x * COLUMNS));
-    const density = Math.min(1, b.people / (230 * Math.sin(Math.PI * cell.y)));
+    const density = Math.min(1, (100 * b.people) / areaKm2(cell) / 5);
     if (layer === 'density')
       overlay.data.set([255, 65 + 165 * density, 45 + 85 * density, 105 + 145 * Math.sqrt(density)], p);
     else if (layer === 'culture') {
@@ -63,6 +81,8 @@ const en = {
   skip: 'Jump to emergence',
   start: 'Start Historia',
   density: 'Density',
+  food: 'Food',
+  'food-hint': 'Green shows plants and game, blue shows fish. Brighter areas offer more food.',
   culture: 'Culture',
   skills: 'Skills',
   mixing: 'Mixing',
@@ -78,7 +98,7 @@ const en = {
   empty: 'No suitable habitat',
   barren: 'The learning model found no habitable sites. Historia can still test its own settlement rules.',
   model: 'Experimental model',
-  'density-hint': 'Gold marks denser populations.',
+  'density-hint': 'Gold marks 5+ people per 100 km².',
   'culture-hint': 'Each color represents a tradition.',
   'skills-hint': 'Gold marks greater proficiency.',
   'mixing-hint': 'White marks mixed regions.',
@@ -109,6 +129,9 @@ const french: typeof en = {
   skip: 'Aller à l’émergence',
   start: 'Lancer Historia',
   density: 'Densité',
+  food: 'Vivres',
+  'food-hint':
+    'Le vert indique les plantes et le gibier, le bleu le poisson. Les zones claires sont plus riches.',
   culture: 'Culture',
   skills: 'Savoirs',
   mixing: 'Échanges',
@@ -125,7 +148,7 @@ const french: typeof en = {
   barren:
     'Le modèle d’apprentissage n’a trouvé aucun site habitable. Historia peut encore appliquer ses propres règles de peuplement.',
   model: 'Modèle expérimental',
-  'density-hint': 'L’or marque les populations les plus denses.',
+  'density-hint': 'L’or indique au moins 5 personnes par 100 km².',
   'culture-hint': 'Chaque couleur représente une tradition.',
   'skills-hint': 'L’or marque une meilleure maîtrise.',
   'mixing-hint': 'Le blanc marque les régions mixtes.',
@@ -171,7 +194,7 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, vi
   const [step, setStep] = useState(1);
   const [layer, setLayer] = useState<Layer>('density');
   const fr = language === 'fr';
-  const [panel, setPanel] = useState<Panel>('skills');
+  const [panel, setPanel] = useState<Panel>('food');
   const [skill, setSkill] = useState<Skill>('foraging');
   const [focus, setFocus] = useState<Habitat>();
   const [showHabitats, setShowHabitats] = useState(true);
@@ -208,7 +231,7 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, vi
   if (stone || showHabitats) {
     cells.forEach(({ x, y }, i) => {
       const b = frame.bands.get(i);
-      if (!b && !frame.lastLoss.has(i) && selected !== i) return;
+      if (!b && !frame.lastLoss.has(i) && selected !== i && layer !== 'food') return;
       const home = i === life.origin;
       markers.push({
         x,
@@ -230,7 +253,8 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, vi
     setLayer('skills');
   }
   const labels = {
-    skills: fr ? 'Arbre des savoirs' : 'Skill tree',
+    food: fr ? 'Ressources' : 'Living',
+    skills: fr ? 'Savoirs' : 'Skills',
     culture: 'Cultures',
     events: fr ? 'Événements' : 'Events',
   };
@@ -296,7 +320,8 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, vi
                   aria-pressed={layer === k}
                   onClick={() => {
                     setLayer(k);
-                    if (k === 'skills' || k === 'culture') setPanel(k);
+                    if (k === 'food' || k === 'density') setPanel('food');
+                    else if (k === 'skills' || k === 'culture') setPanel(k);
                   }}
                 >
                   {l[k]}
@@ -407,14 +432,16 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, vi
                     </p>
                   )}
                   <div className="he-reading-tabs">
-                    {(['skills', 'culture', 'events'] as const).map((k) => (
+                    {(['food', 'culture', 'events', 'skills'] as const).map((k) => (
                       <button key={k} type="button" aria-pressed={panel === k} onClick={() => readPanel(k)}>
                         {labels[k]}
                       </button>
                     ))}
                   </div>
                   <div key={panel} className="he-reading">
-                    {panel === 'skills' ? (
+                    {panel === 'food' ? (
+                      <Subsistence cells={cells} frame={frame} selected={selected} seed={seed} fr={fr} />
+                    ) : panel === 'skills' ? (
                       selected !== null && !local ? (
                         <p>{fr ? 'Aucune population ici.' : 'No population here.'}</p>
                       ) : (
@@ -445,8 +472,8 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, vi
                     <summary>{l.model}</summary>
                     <p>
                       {fr
-                        ? `Chaque siècle, les groupes migrent et échangent leurs savoirs. Sous ${MIN_BAND} personnes, la région se vide. Après ${ISOLATION * 100} ans de séparation, une culture apparaît. Les savoirs inutilisés se perdent. Les moyennes mondiales sont pondérées par la population.`
-                        : `Every century, bands move and exchange skills. Below ${MIN_BAND} people, a region empties. After ${ISOLATION * 100} years apart, a smaller group forms a culture. Unused skills fade. Global averages are weighted by population.`}
+                        ? `Chaque siècle, les groupes migrent et échangent leurs savoirs. Sous ${MIN_BAND} personnes, la région se vide. Après ${ISOLATION * 100} ans de séparation, une culture apparaît. L’éloignement peut aussi créer une culture après ${REMOTE_CENTURIES * 100} ans. Les savoirs inutilisés se perdent.`
+                        : `Every century, bands move and exchange skills. Below ${MIN_BAND} people, a region empties. After ${ISOLATION * 100} years apart, a smaller group forms a culture. Distant communities can also diverge after ${REMOTE_CENTURIES * 100} years. Unused skills fade.`}
                     </p>
                   </details>
                 </>

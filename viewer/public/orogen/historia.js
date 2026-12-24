@@ -1,4 +1,5 @@
 // Historia Extera, 2026-12-23. Local adaptation of World Orogen Evolution (GPL-3.0).
+import { gatherAt, gatherGround, partsOf } from './v2/js/farming/living.js';
 import { colorByPlate } from './v2/js/view/palettes.js';
 
 // Keep the original planet intact. This small projection is for the Historia sampler and
@@ -13,6 +14,12 @@ export function surfaceOf(fin) {
     const width = 1024, height = 512, n = width * height;
     const heightM = new Int16Array(n), temperatureC = new Float32Array(n), rainfallMm = new Float32Array(n);
     const lake = new Uint8Array(n), ocean = new Uint8Array(n);
+    // Use the same gathering potential as Orogen's Food view, before it
+    // compares gathering with farming or herding. Units are people per km².
+    const F = r.farming;
+    const hasFood = complete(F, ['rain', 'warm', 'flood', 'canal', 'pasture', 'soil', 'slope', 'wetland']);
+    const food = hasFood ? { wild: new Float32Array(n), fish: new Float32Array(n) } : undefined;
+    const grounds = food && gatherGround(r, fin.climate), parts = {}, yieldAt = {};
     // Cell centres, north to south. The numerical height can disagree with the
     // ocean mask near a coast or in an enclosed basin below the datum.
     for (let y = 0, i = 0; y < height; y++) {
@@ -24,6 +31,13 @@ export function surfaceOf(fin) {
             ocean[i] = r.ocean[a] ? 1 : 0;
             lake[i] = !ocean[i] && r.water[a] ? 1 : 0;
             heightM[i] = ocean[i] ? Math.min(-1, r.heightM[a]) : Math.max(0, r.heightM[a]);
+            if (food && !lake[i] && !ocean[i]) {
+                const j = Math.floor(v * F.h) * F.w + Math.floor(u * F.w);
+                partsOf(F, j, parts);
+                gatherAt(grounds, 90 - v * 180, u * 360 - 180, parts, F.pasture[j] / 255, yieldAt);
+                food.wild[i] = yieldAt.wild;
+                food.fish[i] = yieldAt.fish;
+            }
             // Orogen's climate raster measures land. Avoid interpolating its sea
             // sentinel (-32768) into the climate of coastal settlements.
             const missing = c.tAnnual[b] === -32768;
@@ -31,7 +45,7 @@ export function surfaceOf(fin) {
             rainfallMm[i] = missing ? 800 : c.pAnnual[b];
         }
     }
-    return { width, height, heightM, temperatureC, rainfallMm, lake, ocean };
+    return { width, height, heightM, temperatureC, rainfallMm, lake, ocean, food };
 }
 
 // Evolution's export menu lacks Generate's plates. Use the actual simulation mesh
