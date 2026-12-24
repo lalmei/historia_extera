@@ -26,6 +26,7 @@ no checked-in JSON Schema file: the authoritative writer shape is
 | `events` | Flat chronological facts carrying typed references and optional structured data. |
 | `series` | One value per year for changing metrics. |
 | `narration` | Event templates used to turn facts into linked prose. |
+| `prehistory` | Optional Stone Age census and links to historical cultures and settlements. |
 
 Schema 57 removed the `indices` section, which held denormalized event lookups by entity,
 year, and kind. Every entry in it is reconstructible from `events` in one pass, and it grew
@@ -40,6 +41,35 @@ list entries from events. Consumers must not invent durable ids for them.
 The terrain timing fields are estimates, calculated from sample counts at a fixed 1.5 ms per
 sample. They are planning figures for the future game adapter, not measured runtime in a
 current Vintage Story integration.
+
+## Stone Age inheritance
+
+The optional `prehistory` extension uses a versioned census. Histories without
+a census retain their previous layout. In inherited runs `meta.startYear` is 0
+and `meta.endYear` equals `meta.yearsSimulated`. The opening observation precedes
+the annual systems. An uninterrupted population series includes that extra value.
+
+- `prehistory.census` is the version 1 input to the CLI's `--prehistory` option.
+  Use the same `--terrain`, seed and boundary. The census contributes to the
+  configuration hash. Invalid data stops generation.
+- `census.communities` is ordered by Stone Age region. All Stone Age references
+  are zero-based. Coordinates are normalized centres on a 128 × 64 grid. The
+  square historical map has 128 regions per side, so a historic region ID is
+  a different identifier. The local `settled` date and all crop and lineage dates
+  are elapsed Stone Age years. The annual founding event at year 0 marks entry
+  into the record.
+- `census.skillNames` gives the order of both `skills` and `founding` vectors.
+  The four `traits` are gathering, hunting, fishing and cold-weather craft.
+  The minority fraction is `share`. The majority fraction is one minus that value.
+  A farm's `origin` references `census.origins`, while `from` identifies a teacher's region.
+- `prehistory.settlements` links each source `region` to an annual settlement
+  `id` and opening `tier`. `prehistory.cultures` links each living `lineage` to a
+  historical culture `id`. Extinct ancestors remain in `census.cultures`.
+
+Use `node viewer/dev/check-inheritance.mjs <replay-directory> <history.json.gz>`
+to compare a recorded export against the snapshots written by `viewer/dev/stone-replay.mjs`.
+The check covers coordinates, populations, minority shares, skills, agriculture,
+lineages, ownership, capitals and the opening population series.
 
 ## Settlement craft supply history (schema 69)
 

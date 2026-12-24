@@ -153,12 +153,44 @@ with foraging. See the [evidence and limitations](../stone-age-evidence.md).
 
 ### Beginning recorded history
 
-After advancing, choose **Start Historia**. The engine uses a 1024 × 512 sample of
-elevation, temperature, rainfall and lake coverage. It chooses its own founding towns.
-Stone Age people, skills, stocks, routes, cultures and cultivation stay in the
-prehistory replay. Reopening a saved planet recomputes the replay from its
-terrain and seed with the current model. The saved chronicle stays unchanged.
-When the run finishes you can play the recorded history year by year or open the reader.
+Advance to the desired millennium and choose **Start Historia**. This works on a
+new planet or through **Planet & exports → Prehistory** on a saved one. Reopening
+the planet recomputes prehistory using the current model. Starting early takes
+only the knowledge and lineages present at that date. If everyone has died out,
+rewind to an inhabited date or try another planet.
+
+To replay a saved history without running the simulation again, choose
+**Planet & exports → Recorded history** in the library.
+
+Playback pauses on the opening census at **year 0**. Each occupied Stone Age region
+becomes one settlement at its original centre, including the people in all its
+residential camps. Select a settlement to see the source region, date of the latest
+settlement, original population, cultural shares, subsistence and crop origin.
+Expand **Inherited skills** for all 15 local proficiencies. The reader retains
+these details even if a town changes hands or disappears. Culture pages show
+the branch's origin, parent and skills at divergence.
+
+Stone Age traditions carry no political institutions. Historia assigns each tradition
+that dominates at least one community a chiefdom, with its largest community as
+the initial capital. Minority traditions keep their identities without gaining
+extra settlers or territory. Names, dynasties and offices begin with the record.
+Political dispositions start at the midpoint. Population and ownership then
+follow the annual systems. The requested years run from year 1 onward.
+
+The food available to existing settlements starts from local land, water and crop
+yields, including the effects of skills and depleted stocks. Annual harvests, trade,
+distance and other pressures modify that base. Preservation softens poor harvests.
+Established farming and fish-dependent settlements start with those trades.
+Advanced herbalism with preservation carries medicinal knowledge into the
+apothecary practice. Canoe-building experience improves the chance of developing
+shipbuilding where the materials and harbour allow it. The annual simulation
+keeps the opening skill and ancestry records fixed. It does not continue the
+century-by-century proficiency, migration network or crop selection models.
+
+The new pair of filenames includes the elapsed Stone Age years, for example
+`-p100000`. The original terrain-only history stays separate. Starting again at the
+same date with the same settings asks before replacing an existing pair.
+**Quick terrain** still uses the civilization count and the original founding rules.
 
 ### Saving and exporting layers
 
@@ -287,8 +319,8 @@ it, and the page says so rather than reading arrival as adoption.
 ## Cosmology and the night sky
 
 The **Cosmology** page shows a deterministic host galaxy, star, habitable planet or moon,
-companion bodies, comets, and deep-time chronology derived from the seed. The civic history
-still begins at year 1; it does not begin billions of years ago.
+companion bodies, comets, and deep-time chronology derived from the seed. The civic
+calendar starts at year 1, with an opening census in year 0 for inherited histories.
 
 The night-sky panel is an all-sky galactic view. Longitude runs from −180° to +180° and
 latitude from +90° to −90°. It combines an analytic galactic glow and dust model with a
