@@ -5,8 +5,8 @@ RimWorld. It builds a habitable world, seats a handful of peoples on it, and sim
 centuries of settlements, rulers, faiths, wars, trade, plagues, disasters and artifacts.
 The result is a finished history to read, not a world that keeps running.
 
-Generation is deterministic: the same seed, settings and engine version produce the same
-history, byte for byte.
+The history engine is deterministic. Given the same terrain, seed, settings and engine
+version, it produces the same history byte for byte.
 
 ![Historia Extera](docs/historia_extera.png)
 
@@ -14,10 +14,14 @@ history, byte for byte.
 
 1. **Sky.** A galaxy, a star system and a habitable planet or moon, with its moons,
    giants and comets.
-2. **Land.** Terrain, rivers, biomes and coasts. The built-in generator uses procedural
-   noise; you can also import terrain from [WorldEngine](docs/dev/terrain-trial.md), which
-   models plate tectonics, erosion and climate.
-3. **History.** At year 1, each civilization holds a single town. The simulation then runs
+2. **Land.** The app defaults to [World Orogen Evolution](viewer/public/orogen/README.md).
+   Watch the plates move over 1.2 billion years and export the planet's layers.
+   Quick generation and the CLI default use procedural noise. The CLI can also import
+   terrain from [WorldEngine](docs/dev/terrain-trial.md).
+3. **Prehistory.** On an Orogen planet, time pauses when intelligent life emerges.
+   Explore [Stone Age migration, mixing and skills](docs/guide/viewer.md#evolving-a-world).
+   For now only the terrain carries into recorded history.
+4. **History.** At year 1, each civilization holds a single town. The simulation then runs
    year by year for as long as you ask.
 
 ## What a history contains

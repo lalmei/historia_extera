@@ -94,8 +94,8 @@ Simulation sampling must scale with decisions, not simulated years.
 
 | Phase | Terrain source | State |
 |---|---|---|
-| 1 | Procedural value noise | Current default |
-| 2 | PGM rasters plus JSON manifest | Supported; trialled end to end against WorldEngine |
+| 1 | Procedural value noise | CLI default and quick generation |
+| 2 | PGM rasters plus JSON manifest | World Orogen in the app by default, also tested with WorldEngine |
 | 3 | Vintage Story world generation | Designed for, not implemented |
 
 Raster content, not its file path, contributes to terrain provenance and the config

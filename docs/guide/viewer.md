@@ -16,6 +16,54 @@ panels added later. The viewer marks what is missing rather than inventing defau
 The development server and packaged app can generate and manage worlds. A static viewer
 build only reads files already available to it.
 
+## Evolving a world
+
+Choose **World Orogen** in the new world form. The globe runs locally and needs WebGL.
+Allow several minutes for 1,200 million years of plate motion at 40,000 cells and the
+final terrain at 160,000 cells. The years field controls the length of recorded history.
+Quick generation skips both this process and prehistory.
+
+Once the climate and terrain are ready, a separate experimental model picks up to five
+habitable starting regions. Each group accumulates learning at a seeded rate influenced
+by its habitat. Time pauses when the first group can transmit complex skills. This is a
+game rule for the emergence of intelligence.
+
+Choose **Begin Stone Age**. Advance by 1,000, 5,000 or 10,000 years, or play and scrub
+through up to 100,000 years. Inspect a region on the globe or view planet-wide averages.
+Every century, people grow in number or decline as they approach local capacity. They
+can migrate to connected neighboring land, carrying their traditions and skills. A region
+counts as mixed once at least two traditions each represent 10% of its population.
+
+Skills start at the population-weighted average of residents and arrivals each century.
+Practice and contact between different traditions then raise each skill toward 100%.
+Learning slows in groups below 350 people and as proficiency approaches its ceiling.
+
+| Skill | Where practice is most effective | Effect |
+| --- | --- | --- |
+| Foraging | Productive habitats, estimated from temperature, rain and elevation | Raises local carrying capacity |
+| Toolmaking | Temperatures further from 16 °C | Raises local carrying capacity |
+| Watercraft | Ocean coasts | Raises capacity and movement along land routes. Sea crossings are unavailable |
+
+After advancing, choose **Start Historia**. The engine uses a 1024 × 512 sample of
+elevation, temperature, rainfall and lake coverage. It chooses its own founding towns.
+Stone Age people and skills are session-only. Farming and government are future work.
+When the run finishes you can play the recorded history year by year or open the reader.
+
+### Saving and exporting layers
+
+Switch to **Planet & exports** to inspect the globe. Choose **Export**, select layers
+and a resolution, then download the maps. The available layers include terrain and
+heightmaps, plates and plate IDs, climate and seasonal maps, geology, resources and food.
+Choose **All** for all layers and **All three** under **Season** for the annual,
+January and July variants. In the 16-bit plate file, zero means unassigned. Subtract
+one from every other value for the original plate ID.
+
+Completing a Historia run saves the native `.orogen` planet beside its `-orogen.json.gz`
+history. Keep both files together when moving a world. **Planet & exports** in the
+library reopens the planet and lets you download the original archive or export maps
+again. The history alone cannot reconstruct the planet. Deleting the world removes
+both files. To keep a planet before running Historia, use Orogen's own save control.
+
 ## Overview, map, and timeline
 
 **Overview** summarizes the whole export: entity and event counts, leading realms and

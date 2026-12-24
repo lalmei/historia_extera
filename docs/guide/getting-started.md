@@ -42,11 +42,13 @@ build can read existing exports, but it has no server to run the generator.
 ## Generation settings
 
 The form starts a fresh world with a random 32-bit seed, 300 years, 5 civilizations, a
-4096-unit map, and east/west wrapping enabled. These are form defaults, not the raw CLI
-defaults.
+4096-unit map, and east/west wrapping enabled. The app defaults to
+[World Orogen and the Stone Age](viewer.md#evolving-a-world). Choose **Quick terrain**
+to go straight to recorded history using the CLI's procedural terrain.
 
 | Setting | Meaning |
 |---|---|
+| Terrain generator | World Orogen saves a companion planet with exportable layers. Quick terrain saves only the history. |
 | Seed | Master random identity. Decimal and hexadecimal input are accepted. |
 | Years | Number of civic years simulated from year 1. |
 | Civilizations | Number of founding peoples requested. A wet or mountainous seed may seat fewer. |
