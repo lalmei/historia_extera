@@ -90,9 +90,16 @@ public sealed class SkyClaimTests
             {
                 foreach (Claim claim in figure.Claims)
                 {
-                    if (claim.Verdict is ClaimVerdict.NotTestable or ClaimVerdict.Untested) continue;
+                    if (claim.Verdict == ClaimVerdict.NotTestable) continue;
 
                     int predicted = Assert.IsType<int>(claim.PredictedYear);
+                    if (claim.Verdict == ClaimVerdict.Standing)
+                    {
+                        // Nothing is left standing past the year it named.
+                        Assert.True(predicted > world.EndYear);
+                        continue;
+                    }
+
                     int settled = Assert.IsType<int>(claim.SettledYear);
                     SystemComet comet = sky.Comets.Single(item => item.Index == claim.CometIndex);
 

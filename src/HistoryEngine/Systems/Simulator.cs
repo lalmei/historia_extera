@@ -274,6 +274,26 @@ public sealed class Simulator
     }
 
     /// <summary>
+    /// Simulates to the configured end, or until told to stop, showing the world after each year.
+    /// </summary>
+    /// <remarks>
+    /// Stopping is only possible between years, and shortens the run rather than breaking it: what
+    /// is left is the history a run of that length would have produced, and can be continued like
+    /// any other.
+    /// </remarks>
+    /// <param name="keepGoing">
+    /// Reads the world and answers whether to simulate another year. It must change nothing.
+    /// </param>
+    public void Run(WorldState world, Func<WorldState, bool> keepGoing)
+    {
+        for (int year = world.Year; year <= world.EndYear; year++)
+        {
+            Tick(world, year);
+            if (!keepGoing(world)) world.EndAfter(year - world.StartYear + 1);
+        }
+    }
+
+    /// <summary>
     /// Advances by <paramref name="years"/>.
     /// </summary>
     /// <remarks>

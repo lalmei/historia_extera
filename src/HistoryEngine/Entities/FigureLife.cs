@@ -496,6 +496,11 @@ public enum ClaimVerdict
     Refuted = 2,
 
     /// <summary>The year it named lies beyond the end of the record.</summary>
+    /// <remarks>
+    /// Said by the export and never by the simulation, which holds such a claim as
+    /// <see cref="Standing"/>: a longer run of the same world has to be the same history up to
+    /// the year the shorter one stopped.
+    /// </remarks>
     Untested = 3,
 
     /// <summary>It never named a year. Every mythic claim ends here.</summary>

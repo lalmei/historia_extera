@@ -42,10 +42,10 @@ public sealed class WorldFileTests : IDisposable
     {
         var export = HistoryRun.Execute(new WorldConfig { Years = 1 }).ToExport();
         string path = Path.Combine(_directory, name);
-        var result = WorldFile.WriteExport(path, export, pretty);
+        var result = WorldFile.Write(path, export, pretty);
         string json = WorldExporter.ToJson(export, pretty);
         Assert.Equal(json, WorldFile.Read(path));
-        Assert.Equal(System.Text.Encoding.UTF8.GetByteCount(json), result.JsonBytes);
+        Assert.Equal(System.Text.Encoding.UTF8.GetByteCount(json), result.DocumentBytes);
         Assert.Equal(new FileInfo(path).Length, result.FileBytes);
     }
 

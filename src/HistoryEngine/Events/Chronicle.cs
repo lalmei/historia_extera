@@ -210,6 +210,23 @@ public sealed class Chronicle : IChronicle
         return entry;
     }
 
+    /// <summary>Puts back an entry read from an earlier part of the same history.</summary>
+    /// <remarks>
+    /// Which system wrote it is not restored, because it only ever settled the order within a step
+    /// and every step being restored is closed.
+    /// </remarks>
+    internal void Restore(HistoryEvent entry)
+    {
+        if (entry.Id != _events.Count)
+        {
+            throw new InvalidDataException(
+                $"Event {entry.Id} was read where event {_events.Count} belongs.");
+        }
+
+        _events.Add(entry);
+        _writers.Add(0);
+    }
+
     /// <summary>
     /// A span of years as a finished phrase, already pluralised.
     /// </summary>

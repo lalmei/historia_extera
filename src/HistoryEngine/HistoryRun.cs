@@ -32,8 +32,19 @@ public sealed class HistoryRun
         Simulator = simulator;
         Counter = counter;
         SimulationSamples = simulationSamples;
+        _sampledPlaces = world.Terrain.SampledPlaces();
         Elapsed = elapsed;
     }
+
+    /// <summary>
+    /// The ground the simulation had looked at when it stopped, before the map was drawn.
+    /// </summary>
+    /// <remarks>
+    /// Drawing the export's map fills the same cache. Were those places saved as well, a continued
+    /// history would find its map already paid for and report a different cost from the
+    /// uninterrupted one.
+    /// </remarks>
+    private readonly long[] _sampledPlaces;
 
     public WorldState World { get; }
 
@@ -89,7 +100,78 @@ public sealed class HistoryRun
         return new HistoryRun(world, simulator, counter, counter.SampleCount, stopwatch.Elapsed);
     }
 
+    /// <summary>
+    /// Builds a world and simulates it, showing it to the caller after worldgen and every year.
+    /// </summary>
+    /// <param name="keepGoing">
+    /// Reads the world and answers whether to go on. Refusing ends the history at the year just
+    /// finished; the answer after worldgen is ignored, since a history is at least one year long.
+    /// </param>
+    public static HistoryRun Execute(
+        WorldConfig config, ITerrainSampler? inner, Func<WorldState, bool> keepGoing)
+    {
+        config.Validate();
+
+        inner ??= new ProceduralTerrainSampler(
+            config.Seed, config.Bounds, config.Terrain, config.EastWestPeriodic);
+        var counter = new CountingTerrainSampler(inner);
+
+        var stopwatch = Stopwatch.StartNew();
+        return Finish(WorldBuilder.Create(config, counter), counter, stopwatch, keepGoing);
+    }
+
+    /// <summary>
+    /// Picks a saved history up where it stopped and carries it to <paramref name="years"/> years.
+    /// </summary>
+    /// <remarks>
+    /// Produces what simulating the whole span in one go would have, byte for byte, without
+    /// simulating the part that is already written.
+    /// </remarks>
+    /// <param name="years">The length of the whole history, counting the years it already has.</param>
+    /// <exception cref="StateUnavailableException">
+    /// The world has no state this engine can trust. Running its seed from the first year always
+    /// remains possible.
+    /// </exception>
+    public static HistoryRun Continue(
+        string worldPath, int years, Func<WorldState, bool>? keepGoing = null)
+    {
+        var stopwatch = Stopwatch.StartNew();
+        WorldState world = WorldStateFile.Read(worldPath, out CountingTerrainSampler counter);
+
+        if (years <= world.Config.Years)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(years),
+                $"This history already runs {world.Config.Years} years; ask for more than that.");
+        }
+
+        world.EndAfter(years);
+        return Finish(world, counter, stopwatch, keepGoing ?? (_ => true));
+    }
+
+    private static HistoryRun Finish(
+        WorldState world, CountingTerrainSampler counter, Stopwatch stopwatch, Func<WorldState, bool> keepGoing)
+    {
+        keepGoing(world);
+        var simulator = new Simulator();
+        simulator.Run(world, keepGoing);
+        stopwatch.Stop();
+
+        return new HistoryRun(world, simulator, counter, counter.SampleCount, stopwatch.Elapsed);
+    }
+
     /// <summary>Builds the export document, including the map raster.</summary>
     public WorldExport ToExport() =>
         WorldExporter.Build(World, Simulator, SimulationSamples, Counter);
+
+    /// <summary>The same document for writing once, without a second copy of the history in memory.</summary>
+    public WorldExport ToStreamedExport() =>
+        WorldExporter.BuildStreamed(World, Simulator, SimulationSamples, Counter);
+
+    /// <summary>
+    /// Saves where this run stands, beside its world file, so <see cref="Continue"/> can go on.
+    /// </summary>
+    /// <returns>The bytes written.</returns>
+    public long SaveState(string worldPath) =>
+        WorldStateFile.Write(WorldStateFile.PathFor(worldPath), World, Counter.Inner, SimulationSamples, _sampledPlaces);
 }

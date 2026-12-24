@@ -1,3 +1,4 @@
+using System.Text.Json;
 using HistoryEngine.World;
 
 namespace HistoryEngine.Serialization;
@@ -30,5 +31,55 @@ public sealed record ExportGenerationRecipe(
                 : null;
 
         return new(1, config.InitialCivilizations, config.TerrainSource, reason);
+    }
+
+    /// <summary>
+    /// The settings a world file was generated from, for running its seed again.
+    /// </summary>
+    /// <remarks>
+    /// Checked against the file's own config hash, so settings this cannot see are refused rather
+    /// than replaced by their defaults.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">The file does not record enough to do so.</exception>
+    public static WorldConfig ReadConfig(string worldPath)
+    {
+        ExportMeta? meta = null;
+        ExportWorld? world = null;
+
+        // Both come before any of the history, so this reads the front of the file and stops.
+        WorldReader.Read(
+            worldPath,
+            new[] { "meta", "world" },
+            (string section, ref Utf8JsonReader json) =>
+            {
+                if (section == "meta") meta ??= JsonSerializer.Deserialize<ExportMeta>(ref json, Json.Compact);
+                else world ??= JsonSerializer.Deserialize<ExportWorld>(ref json, Json.Compact);
+                return meta is null || world is null;
+            });
+
+        if (meta?.Generation is not { Version: 1 } recipe || world is null)
+        {
+            throw new InvalidOperationException("This world does not record how it was generated.");
+        }
+
+        if (recipe.UnsupportedReason is not null)
+        {
+            throw new InvalidOperationException(recipe.UnsupportedReason);
+        }
+
+        var config = new WorldConfig
+        {
+            Seed = meta.Seed,
+            Years = meta.YearsSimulated,
+            InitialCivilizations = recipe.InitialCivilizations,
+            WorldSize = world.Width,
+            EastWestPeriodic = world.EastWestPeriodic,
+            MapRasterResolution = world.Raster.Resolution,
+        };
+
+        return config.ConfigHash == meta.ConfigHash
+            ? config
+            : throw new InvalidOperationException(
+                "This world was generated with settings its file does not record.");
     }
 }

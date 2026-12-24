@@ -28,6 +28,8 @@ public sealed class CountingTerrainSampler : ITerrainSampler
 
     public CountingTerrainSampler(ITerrainSampler inner) => _inner = inner;
 
+    internal ITerrainSampler Inner => _inner;
+
     /// <summary>Total points sampled through this instance.</summary>
     public long SampleCount { get; private set; }
 
@@ -44,6 +46,20 @@ public sealed class CountingTerrainSampler : ITerrainSampler
     public TerrainBounds Bounds => _inner.Bounds;
 
     public TerrainCapabilities Capabilities => _inner.Capabilities;
+
+    /// <summary>
+    /// Takes up a count kept from an earlier session of the same run.
+    /// </summary>
+    /// <remarks>
+    /// Refilling the terrain cache when a history is continued re-reads places the run already
+    /// paid for. Those reads are an artefact of having closed the program, so they are not charged
+    /// again, and a continued history reports the budget the uninterrupted one would.
+    /// </remarks>
+    internal void ContinueFrom(long samples)
+    {
+        Reset();
+        SampleCount = samples;
+    }
 
     public void Reset()
     {

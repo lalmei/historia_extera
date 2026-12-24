@@ -57,6 +57,16 @@ public sealed class SeriesLog
     /// </remarks>
     public IReadOnlyList<Series> All => _series;
 
+    /// <summary>Puts back a series read from an earlier part of the same history.</summary>
+    internal void Restore(EntityId entity, Measure measure, int fromYear, IReadOnlyList<double> values)
+    {
+        var series = new Series(entity, measure, fromYear);
+        for (int i = 0; i < values.Count; i++) series.Write(fromYear + i, values[i]);
+
+        _byKey.Add((entity, measure.Name), series);
+        _series.Add(series);
+    }
+
     /// <summary>
     /// Records one reading. Called at most once per subject, per measure, per year.
     /// </summary>

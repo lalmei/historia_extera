@@ -1,6 +1,5 @@
 using System.IO.Compression;
 using System.Text;
-using System.Text.Json;
 
 namespace HistoryEngine.Serialization;
 
@@ -35,69 +34,71 @@ public static class WorldFile
         path.EndsWith(CompressedExtension, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Writes <paramref name="json"/> to <paramref name="path"/> and returns the bytes written.</summary>
-    public static long Write(string path, string json)
-    {
-        if (!IsCompressed(path))
+    public static long Write(string path, string json) =>
+        Write(path, CompressionLevel.SmallestSize, stream =>
         {
-            File.WriteAllText(path, json);
-            return new FileInfo(path).Length;
-        }
-
-        using (FileStream file = File.Create(path))
-        using (var gzip = new GZipStream(file, CompressionLevel.SmallestSize))
-        using (var writer = new StreamWriter(gzip, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false)))
-        {
+            using var writer = new StreamWriter(
+                stream, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false), leaveOpen: true);
             writer.Write(json);
-        }
+        }).FileBytes;
 
-        return new FileInfo(path).Length;
-    }
+    /// <summary>
+    /// Streams an export to disk without ever holding the document.
+    /// </summary>
+    /// <param name="onBytes">Told how much JSON has been written so far, for a progress display.</param>
+    public static WrittenFile Write(
+        string path, WorldExport export, bool readable = false, Action<long>? onBytes = null) =>
+        Write(
+            path,
+            CompressionLevel.SmallestSize,
+            stream => WorldExporter.WriteJson(stream, export, readable),
+            onBytes);
 
-    /// <summary>Stream large histories without allocating a second copy of the whole document.</summary>
-    public static (long JsonBytes, long FileBytes) WriteExport(string path, WorldExport export, bool pretty)
+    /// <summary>
+    /// Writes beside the destination and then takes its name.
+    /// </summary>
+    /// <remarks>
+    /// So a run that is killed while saving leaves the previous file as it was, rather than the
+    /// first half of a new one under a name the library will offer to open.
+    /// </remarks>
+    internal static WrittenFile Write(
+        string path, CompressionLevel level, Action<Stream> body, Action<long>? onBytes = null)
     {
+        string partial = path + ".partial";
         long bytes;
-        using (FileStream file = File.Create(path))
-        using (var gzip = IsCompressed(path) ? new GZipStream(file, CompressionLevel.SmallestSize) : null)
-        using (var output = new CountedOutput((Stream?)gzip ?? file))
+        try
         {
-            JsonSerializer.Serialize(output, export, pretty ? Json.Readable : Json.Compact);
-            bytes = output.Length;
+            using (FileStream file = File.Create(partial))
+            using (Stream packed = IsCompressed(path) ? new GZipStream(file, level) : file)
+            using (var counted = new CountingStream(packed, onBytes))
+            {
+                body(counted);
+                bytes = counted.Written;
+            }
+
+            File.Move(partial, path, overwrite: true);
+        }
+        catch
+        {
+            File.Delete(partial);
+            throw;
         }
 
-        return (bytes, new FileInfo(path).Length);
-    }
-
-    private sealed class CountedOutput : Stream
-    {
-        private readonly Stream _destination;
-        private long _written;
-
-        public CountedOutput(Stream destination) => _destination = destination;
-        public override long Length => _written;
-        public override long Position { get => _written; set => throw new NotSupportedException(); }
-        public override bool CanRead => false;
-        public override bool CanSeek => false;
-        public override bool CanWrite => true;
-        public override void Flush() => _destination.Flush();
-        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
-        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
-        public override void SetLength(long value) => throw new NotSupportedException();
-        public override void Write(byte[] buffer, int offset, int count) => Write(buffer.AsSpan(offset, count));
-        public override void Write(ReadOnlySpan<byte> buffer)
-        {
-            _destination.Write(buffer);
-            _written += buffer.Length;
-        }
+        return new WrittenFile(bytes, new FileInfo(path).Length);
     }
 
     /// <summary>Reads a world file as JSON text, inflating it when it is gzipped.</summary>
     public static string Read(string path)
     {
-        using FileStream file = File.OpenRead(path);
-        Stream source = IsGzip(file) ? new GZipStream(file, CompressionMode.Decompress) : file;
-        using var reader = new StreamReader(source, Encoding.UTF8);
+        using var reader = new StreamReader(OpenRead(path), Encoding.UTF8);
         return reader.ReadToEnd();
+    }
+
+    /// <summary>Opens a file for reading, inflating it when it is gzipped.</summary>
+    internal static Stream OpenRead(string path)
+    {
+        FileStream file = File.OpenRead(path);
+        return IsGzip(file) ? new GZipStream(file, CompressionMode.Decompress) : file;
     }
 
     /// <summary>Peeks the two-byte gzip signature and rewinds.</summary>
@@ -108,4 +109,54 @@ public static class WorldFile
         file.Position = 0;
         return read == 2 && magic[0] == 0x1f && magic[1] == 0x8b;
     }
+
+    /// <summary>Passes bytes on and keeps count of them.</summary>
+    private sealed class CountingStream : Stream
+    {
+        private readonly Stream _inner;
+        private readonly Action<long>? _onBytes;
+
+        public CountingStream(Stream inner, Action<long>? onBytes)
+        {
+            _inner = inner;
+            _onBytes = onBytes;
+        }
+
+        public long Written { get; private set; }
+
+        public override bool CanRead => false;
+
+        public override bool CanSeek => false;
+
+        public override bool CanWrite => true;
+
+        public override long Length => Written;
+
+        public override long Position
+        {
+            get => Written;
+            set => throw new NotSupportedException();
+        }
+
+        public override void Write(byte[] buffer, int offset, int count) =>
+            Write(buffer.AsSpan(offset, count));
+
+        public override void Write(ReadOnlySpan<byte> buffer)
+        {
+            _inner.Write(buffer);
+            Written += buffer.Length;
+            _onBytes?.Invoke(Written);
+        }
+
+        public override void Flush() => _inner.Flush();
+
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+    }
 }
+
+/// <summary>What a write came to: the document's own size, and what it takes on disk.</summary>
+public readonly record struct WrittenFile(long DocumentBytes, long FileBytes);

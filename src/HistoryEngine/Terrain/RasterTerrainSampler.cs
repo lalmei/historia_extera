@@ -195,13 +195,45 @@ public sealed class RasterTerrainSampler : ITerrainSampler
     public static RasterTerrainSampler Load(string manifestPath)
     {
         string fullPath = Path.GetFullPath(manifestPath);
-        byte[] manifestBytes = File.ReadAllBytes(fullPath);
+        string directory = Path.GetDirectoryName(fullPath) ?? ".";
+
+        return Load(
+            manifestPath,
+            File.ReadAllBytes(fullPath),
+            file =>
+            {
+                string path = Path.Combine(directory, file);
+                return File.Exists(path)
+                    ? File.ReadAllBytes(path)
+                    : throw new FileNotFoundException(
+                        $"'{file}' is named by {manifestPath} and is not next to it.", path);
+            });
+    }
+
+    /// <summary>The files this set was read from: the manifest, then each layer it names.</summary>
+    /// <remarks>
+    /// Kept so a saved run can carry its ground with it. The rasters are usually a temporary
+    /// directory that is gone by the time anyone asks for another century.
+    /// </remarks>
+    internal byte[] Manifest { get; private init; } = Array.Empty<byte>();
+
+    internal DetMap<string, byte[]> LayerFiles { get; private init; } = new();
+
+    /// <summary>Builds a sampler from a manifest and a way to read the files it names.</summary>
+    internal static RasterTerrainSampler Load(
+        string manifestPath, byte[] manifestBytes, Func<string, byte[]> readFile)
+    {
+        var files = new DetMap<string, byte[]>();
+        byte[] ReadLayer(string file)
+        {
+            byte[] bytes = readFile(file);
+            files[file] = bytes;
+            return bytes;
+        }
 
         TerrainRasterManifest manifest =
             JsonSerializer.Deserialize<TerrainRasterManifest>(manifestBytes, ManifestOptions)
             ?? throw new InvalidOperationException($"{manifestPath}: manifest is empty.");
-
-        string directory = Path.GetDirectoryName(fullPath) ?? ".";
 
         if (manifest.WorldSize <= 0)
         {
@@ -218,7 +250,7 @@ public sealed class RasterTerrainSampler : ITerrainSampler
         using IncrementalHash hasher = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         hasher.AppendData(manifestBytes);
 
-        RasterGrid height = LoadLayer(directory, heightSpec, "height", hasher);
+        RasterGrid height = LoadLayer(ReadLayer, heightSpec, "height", hasher);
 
         double seaLevel = heightSpec.SeaLevel
             ?? throw new InvalidOperationException(
@@ -246,18 +278,18 @@ public sealed class RasterTerrainSampler : ITerrainSampler
         Layer? temperature = manifest.Temperature is null
             ? null
             : new Layer(
-                LoadLayer(directory, manifest.Temperature, "temperature", hasher),
+                LoadLayer(ReadLayer, manifest.Temperature, "temperature", hasher),
                 Require(manifest.Temperature.Min, manifestPath, "temperature", "min"),
                 Require(manifest.Temperature.Max, manifestPath, "temperature", "max"));
 
-        Layer? rainfall = Optional(directory, manifest.Rainfall, "rainfall", hasher);
-        Layer? geology = Optional(directory, manifest.Geology, "geology", hasher);
-        Layer? forest = Optional(directory, manifest.Forest, "forest", hasher);
-        Layer? shrub = Optional(directory, manifest.Shrub, "shrub", hasher);
+        Layer? rainfall = Optional(ReadLayer, manifest.Rainfall, "rainfall", hasher);
+        Layer? geology = Optional(ReadLayer, manifest.Geology, "geology", hasher);
+        Layer? forest = Optional(ReadLayer, manifest.Forest, "forest", hasher);
+        Layer? shrub = Optional(ReadLayer, manifest.Shrub, "shrub", hasher);
 
         RasterGrid? water = manifest.Water is null
             ? null
-            : LoadLayer(directory, manifest.Water, "water", hasher);
+            : LoadLayer(ReadLayer, manifest.Water, "water", hasher);
 
         string digest = Convert.ToHexString(hasher.GetCurrentHash()).ToLowerInvariant()[..16];
 
@@ -273,7 +305,11 @@ public sealed class RasterTerrainSampler : ITerrainSampler
             geology,
             forest,
             shrub,
-            water);
+            water)
+        {
+            Manifest = manifestBytes,
+            LayerFiles = files,
+        };
     }
 
     public TerrainSample Sample(int x, int z)
@@ -393,28 +429,20 @@ public sealed class RasterTerrainSampler : ITerrainSampler
         DetMath.Clamp01(DetMath.InverseLerp(0.06, 0.4, rainfall) * (1.0 - (forest * 0.75)));
 
     private static Layer? Optional(
-        string directory, RasterLayerSpec? spec, string name, IncrementalHash hasher) =>
+        Func<string, byte[]> readFile, RasterLayerSpec? spec, string name, IncrementalHash hasher) =>
         spec is null
             ? null
-            : new Layer(LoadLayer(directory, spec, name, hasher), spec.Min ?? 0.0, spec.Max ?? 1.0);
+            : new Layer(LoadLayer(readFile, spec, name, hasher), spec.Min ?? 0.0, spec.Max ?? 1.0);
 
     private static RasterGrid LoadLayer(
-        string directory, RasterLayerSpec spec, string name, IncrementalHash hasher)
+        Func<string, byte[]> readFile, RasterLayerSpec spec, string name, IncrementalHash hasher)
     {
         if (string.IsNullOrWhiteSpace(spec.File))
         {
             throw new InvalidOperationException($"The '{name}' layer has no 'file'.");
         }
 
-        string path = Path.Combine(directory, spec.File);
-
-        if (!File.Exists(path))
-        {
-            throw new FileNotFoundException(
-                $"The '{name}' layer names '{spec.File}', which is not next to the manifest.", path);
-        }
-
-        byte[] bytes = File.ReadAllBytes(path);
+        byte[] bytes = readFile(spec.File);
         hasher.AppendData(bytes);
 
         try
@@ -423,7 +451,7 @@ public sealed class RasterTerrainSampler : ITerrainSampler
         }
         catch (FormatException ex)
         {
-            throw new FormatException($"{path} ('{name}' layer): {ex.Message}", ex);
+            throw new FormatException($"{spec.File} ('{name}' layer): {ex.Message}", ex);
         }
     }
 

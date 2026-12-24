@@ -414,6 +414,36 @@ public sealed class TerrainAtlas
         }
     }
 
+    /// <summary>Every place sampled exactly so far, as packed coordinates in ascending order.</summary>
+    /// <remarks>
+    /// What a saved run has to remember of the ground: which places it has looked at, not what it
+    /// saw there. A sampler gives the same answer for the same place, so the answers are read
+    /// again by <see cref="Restore"/> rather than stored.
+    /// </remarks>
+    internal long[] SampledPlaces()
+    {
+        var places = new long[_exact.Count];
+        _exact.Keys.CopyTo(places, 0);
+        Array.Sort(places);
+        return places;
+    }
+
+    /// <summary>Refills the cache with places an earlier session of the same run had sampled.</summary>
+    internal void Restore(long[] places)
+    {
+        EnsurePrimed();
+
+        var points = new Point2[places.Length];
+        for (int i = 0; i < places.Length; i++)
+        {
+            points[i] = new Point2(unchecked((int)(places[i] >> 32)), unchecked((int)places[i]));
+        }
+
+        var samples = new TerrainSample[points.Length];
+        _sampler.SampleBatch(points, samples);
+        for (int i = 0; i < places.Length; i++) _exact[places[i]] = samples[i];
+    }
+
     private static float Bilinear(float v00, float v10, float v01, float v11, double tx, double tz)
     {
         double top = DetMath.Lerp(v00, v10, tx);

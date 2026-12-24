@@ -56,7 +56,17 @@ public sealed class WorldState
         Now = Stamp.Opening(config.StartYear);
     }
 
-    public WorldConfig Config { get; }
+    public WorldConfig Config { get; private set; }
+
+    /// <summary>
+    /// Moves the end of the run, for a history that is continued or stopped early.
+    /// </summary>
+    /// <remarks>
+    /// Safe to change because nothing that simulates may ask how long the run is: the first
+    /// three centuries of a thousand-year history are the three-century history. Only the
+    /// simulator's loop and the export read it.
+    /// </remarks>
+    internal void EndAfter(int years) => Config = Config with { Years = years };
 
     /// <summary>The simulation's only view of terrain.</summary>
     public TerrainAtlas Terrain { get; }

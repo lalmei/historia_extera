@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Globalization;
 using HistoryEngine;
 using HistoryEngine.Entities;
@@ -41,80 +40,167 @@ internal static class Program
 
     private static int Generate(CliOptions options)
     {
-        var config = new WorldConfig
+        var progress = new ProgressReporter(options.Controlled);
+        HistoryRun run;
+        bool resumed = false;
+
+        if (options.Continue is not null)
         {
-            Seed = options.Seed,
-            Years = options.Years,
-            WorldSize = options.WorldSize,
-            EastWestPeriodic = options.EastWestPeriodic,
-            InitialCivilizations = options.Civilizations,
-            MapRasterResolution = options.RasterResolution,
-        };
-
-        if (options.EmitTerrain is not null) return EmitTerrain(config, options);
-
-        RasterTerrainSampler? raster = null;
-
-        if (options.Terrain is not null)
-        {
-            raster = RasterTerrainSampler.Load(options.Terrain);
-
-            if (options.SizeGiven && options.WorldSize != raster.Bounds.Width)
+            if (options.EmitTerrain is not null)
             {
-                Console.Error.WriteLine(
-                    $"note: --size {options.WorldSize} ignored; the raster set covers " +
-                    $"{raster.Bounds.Width} units.");
+                throw new CliException("'--continue' carries a history on; '--emit-terrain' simulates none");
             }
+
+            run = ContinueRun(ref options, progress, out resumed);
+        }
+        else
+        {
+            WorldConfig config = ConfigFrom(options);
+            if (options.EmitTerrain is not null) return EmitTerrain(config, options);
+
+            RasterTerrainSampler? raster = LoadTerrain(options);
 
             // Records both the extent the rasters cover and their content digest, so the
             // exported config hash identifies the terrain this history was run over.
-            config = config.WithTerrain(raster);
-        }
+            if (raster is not null) config = config.WithTerrain(raster);
 
-        if (options.Prehistory is not null)
-        {
-            if (raster is null) throw new CliException("--prehistory requires --terrain");
-            config = config.WithPrehistory(new StoneAgeCensus(File.ReadAllText(options.Prehistory)));
+            if (options.Prehistory is not null)
+            {
+                if (raster is null) throw new CliException("--prehistory requires --terrain");
+                config = config.WithPrehistory(new StoneAgeCensus(File.ReadAllText(options.Prehistory)));
+            }
+
+            run = Simulate(config, raster, options, progress);
         }
 
         if (options.FingerprintOnly)
         {
             // Nothing but the digest on stdout, so the output can be redirected straight into the
             // golden file that GoldenExportTests pins.
-            Console.WriteLine(
-                WorldExporter.Fingerprint(HistoryRun.Execute(config, raster).ToExport()));
+            Console.WriteLine(WorldExporter.Fingerprint(run.ToStreamedExport()));
             return 0;
         }
 
-        var flavour = WorldFlavour.From(config.Seed, new MarkovNameGenerator(config.Seed));
-        Console.WriteLine(
-            $"Generating {flavour.Designation} — {config.Years} years, seed {config.Seed}, config {config.ConfigHash}");
-        Console.WriteLine("Raising terrain and seating civilizations...");
-        Console.Out.Flush();
-
-        var progressClock = Stopwatch.StartNew();
-        HistoryRun run = HistoryRun.Execute(config, raster, onYear: (year, end) =>
-        {
-            if (year != end && year != 0 && progressClock.ElapsedMilliseconds < 200)
-            {
-                return;
-            }
-
-            progressClock.Restart();
-            Console.WriteLine($"progress {year}/{end}");
-            Console.Out.Flush();
-        });
-        WorldExport export = run.ToExport();
-
         string? directory = Path.GetDirectoryName(Path.GetFullPath(options.Output));
         if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
-        (long jsonBytes, long written) = WorldFile.WriteExport(options.Output, export, options.Pretty);
 
-        PrintSummary(run, export, jsonBytes, written, options.Output);
+        progress.Saving(0);
+        WorldExport export = run.ToStreamedExport();
+        WrittenFile written = WorldFile.Write(options.Output, export, options.Pretty, progress.Saving);
+
+        // After the world, so an interruption between the two leaves an older state that is
+        // refused for not matching, never a world that seems to have a state and does not.
+        string statePath = WorldStateFile.PathFor(options.Output);
+        long stateBytes = 0;
+        if (options.KeepState) stateBytes = run.SaveState(options.Output);
+        else File.Delete(statePath);
+
+        progress.Saved(run.World, resumed);
+
+        PrintSummary(run, export, written, options.Output);
+        if (stateBytes > 0)
+        {
+            Console.WriteLine($"  to continue    {statePath} ({stateBytes / 1024.0 / 1024.0:F2} MB)");
+        }
 
         if (options.SampleEvents > 0) PrintSampleEvents(run, options.SampleEvents);
 
         return 0;
+    }
+
+    private static WorldConfig ConfigFrom(CliOptions options) => new()
+    {
+        Seed = options.Seed,
+        Years = options.Years,
+        WorldSize = options.WorldSize,
+        EastWestPeriodic = options.EastWestPeriodic,
+        InitialCivilizations = options.Civilizations,
+        MapRasterResolution = options.RasterResolution,
+    };
+
+    private static RasterTerrainSampler? LoadTerrain(CliOptions options)
+    {
+        if (options.Terrain is null) return null;
+
+        RasterTerrainSampler raster = RasterTerrainSampler.Load(options.Terrain);
+        if (options.SizeGiven && options.WorldSize != raster.Bounds.Width)
+        {
+            Console.Error.WriteLine(
+                $"note: --size {options.WorldSize} ignored; the raster set covers " +
+                $"{raster.Bounds.Width} units.");
+        }
+
+        return raster;
+    }
+
+    private static HistoryRun Simulate(
+        WorldConfig config, RasterTerrainSampler? raster, CliOptions options, ProgressReporter progress)
+    {
+        if (!options.FingerprintOnly)
+        {
+            var flavour = WorldFlavour.From(config.Seed, new MarkovNameGenerator(config.Seed));
+            Console.WriteLine(
+                $"Generating {flavour.Designation} — {config.Years} years, seed {config.Seed}, config {config.ConfigHash}");
+            Console.WriteLine("Raising terrain and seating civilizations...");
+            Console.Out.Flush();
+            progress.Phase("terrain");
+        }
+
+        return HistoryRun.Execute(config, raster, Observer(options, progress));
+    }
+
+    private static Func<WorldState, bool> Observer(CliOptions options, ProgressReporter progress) =>
+        options.FingerprintOnly ? _ => true : progress.Year;
+
+    /// <summary>
+    /// Carries a saved world on, or runs its seed again from the first year if it cannot be.
+    /// </summary>
+    /// <remarks>
+    /// Running the seed again under a different engine can tell the early years differently, so
+    /// that is never written over the world it was asked to continue. It needs a destination of
+    /// its own.
+    /// </remarks>
+    private static HistoryRun ContinueRun(
+        ref CliOptions options, ProgressReporter progress, out bool resumed)
+    {
+        string source = options.Continue!;
+        if (!File.Exists(source)) throw new CliException($"there is no world at '{source}'");
+        if (!options.YearsGiven) throw new CliException("'--continue' needs '--years', the length to reach");
+
+        bool inPlace = !options.OutputGiven
+            || Path.GetFullPath(options.Output) == Path.GetFullPath(source);
+        options = options with { Output = inPlace ? source : options.Output };
+
+        try
+        {
+            if (!options.FingerprintOnly)
+            {
+                Console.WriteLine($"Continuing {Path.GetFileName(source)} to year {options.Years}...");
+                Console.Out.Flush();
+            }
+
+            progress.Phase("restoring");
+            HistoryRun run = HistoryRun.Continue(source, options.Years, Observer(options, progress));
+            resumed = true;
+            return run;
+        }
+        catch (ArgumentOutOfRangeException ex)
+        {
+            throw new CliException(ex.Message.Split(" (Parameter")[0]);
+        }
+        catch (StateUnavailableException ex) when (!inPlace)
+        {
+            Console.WriteLine($"note: {ex.Message}; running the seed again from the first year.");
+            resumed = false;
+            WorldConfig config = ExportGenerationRecipe.ReadConfig(source) with { Years = options.Years };
+            return Simulate(config, null, options, progress);
+        }
+        catch (StateUnavailableException ex)
+        {
+            throw new CliException(
+                $"cannot continue this world: {ex.Message}. Give '--out' another path to run its " +
+                "seed again from the first year.");
+        }
     }
 
     /// <summary>
@@ -147,7 +233,7 @@ internal static class Program
     }
 
     private static void PrintSummary(
-        HistoryRun run, WorldExport export, long jsonLength, long fileBytes, string path)
+        HistoryRun run, WorldExport export, WrittenFile written, string path)
     {
         WorldState world = run.World;
 
@@ -247,10 +333,10 @@ internal static class Program
         Console.WriteLine();
         Console.WriteLine("── Output ───────────────────────────────");
         Console.WriteLine($"  elapsed        {run.Elapsed.TotalMilliseconds:N0} ms");
-        Console.WriteLine($"  size           {jsonLength / 1024.0 / 1024.0:F2} MB");
+        Console.WriteLine($"  size           {written.DocumentBytes / 1024.0 / 1024.0:F2} MB");
         if (WorldFile.IsCompressed(path))
         {
-            Console.WriteLine($"  on disk        {fileBytes / 1024.0 / 1024.0:F2} MB (gzip)");
+            Console.WriteLine($"  on disk        {written.FileBytes / 1024.0 / 1024.0:F2} MB (gzip)");
         }
 
         Console.WriteLine($"  written        {path}");
@@ -345,6 +431,11 @@ internal static class Program
         Console.WriteLine("  --raster <n>      map raster resolution per axis (default 256)");
         Console.WriteLine("  --out <path>      output file (default viewer/public/worlds/world.json);");
         Console.WriteLine("                    a path ending .gz is written gzipped");
+        Console.WriteLine("  --continue <path> carry the world in this file on to --years years, instead of");
+        Console.WriteLine("                    starting one; grows that file unless --out names another");
+        Console.WriteLine("  --no-state        do not keep the .state.gz file that --continue needs");
+        Console.WriteLine("  --controlled      report progress as JSON lines, and finish early with the years");
+        Console.WriteLine("                    simulated so far when 'stop' is read from standard input");
         Console.WriteLine("  --pretty          indent the JSON (not the canonical form)");
         Console.WriteLine("  --sample <n>      print n narrated events (default 12, 0 to disable)");
         Console.WriteLine("  --fingerprint     print only the export digest, write nothing");
@@ -392,6 +483,19 @@ internal sealed record CliOptions
 
     public int SampleEvents { get; init; } = 12;
 
+    /// <summary>A world file to carry on instead of starting a new history.</summary>
+    public string? Continue { get; init; }
+
+    /// <summary>Whether to leave behind what <c>--continue</c> needs.</summary>
+    public bool KeepState { get; init; } = true;
+
+    /// <summary>Whether another program is driving this one.</summary>
+    public bool Controlled { get; init; }
+
+    public bool YearsGiven { get; init; }
+
+    public bool OutputGiven { get; init; }
+
     /// <summary>Print only the export fingerprint. For regenerating the golden determinism file.</summary>
     public bool FingerprintOnly { get; init; }
 
@@ -429,12 +533,24 @@ internal sealed record CliOptions
                     options = options with { EastWestPeriodic = true };
                     break;
 
+                case "--continue":
+                    options = options with { Continue = Next(args, ref i) };
+                    break;
+
+                case "--no-state":
+                    options = options with { KeepState = false };
+                    break;
+
+                case "--controlled":
+                    options = options with { Controlled = true };
+                    break;
+
                 case "--seed":
                     options = options with { Seed = ParseULong(flag, Next(args, ref i)) };
                     break;
 
                 case "--years":
-                    options = options with { Years = ParseInt(flag, Next(args, ref i)) };
+                    options = options with { Years = ParseInt(flag, Next(args, ref i)), YearsGiven = true };
                     break;
 
                 case "--civs":
@@ -473,7 +589,7 @@ internal sealed record CliOptions
                     break;
 
                 case "--out":
-                    options = options with { Output = Next(args, ref i) };
+                    options = options with { Output = Next(args, ref i), OutputGiven = true };
                     break;
 
                 default:
