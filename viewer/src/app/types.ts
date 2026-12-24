@@ -1750,7 +1750,10 @@ export type MemoryKind =
   | 'Conspiracy'
   | 'Wonder'
   | 'Siege'
-  | 'Hardship';
+  | 'Hardship'
+  | 'Friendship'
+  | 'Courtship'
+  | 'Heartbreak';
 
 export const MEMORY_LABELS: Record<MemoryKind, string> = {
   Bereavement: 'Bereavement',
@@ -1770,6 +1773,9 @@ export const MEMORY_LABELS: Record<MemoryKind, string> = {
   Wonder: 'Wonder',
   Siege: 'Siege endured',
   Hardship: 'Lived through it',
+  Friendship: 'Friendship',
+  Courtship: 'Courtship',
+  Heartbreak: 'Heartbreak',
 };
 
 export type ResidenceReason =

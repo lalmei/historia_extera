@@ -1641,7 +1641,7 @@ function LifeUndertaking({ world, undertaking }: { world: World; undertaking: Un
         </Badge>
       </p>
       <p className="mt-1 text-xs text-[var(--ink-faint)]">
-        {translateIn(language, 'inline', "Begun")} {undertaking.startYear} · {translateIn(language, 'inline', "motive:")} {tr(MEMORY_LABELS[undertaking.motive]) ?? undertaking.motive}
+        {translateIn(language, 'inline', "Begun")} {undertaking.startYear} · {translateIn(language, 'inline', "motive:")} {tr(MEMORY_LABELS[undertaking.motive] ?? undertaking.motive)}
         {undertaking.motiveEntityId && (
           <>
             {' · '}
@@ -1773,7 +1773,7 @@ function MemoryLine({ world, memory }: { world: World; memory: SalientMemory }) 
   return (
     <li>
       <span className="text-[var(--ink-faint)]">{memory.year} · </span>
-      {tr(MEMORY_LABELS[memory.kind]) ?? memory.kind}
+      {tr(MEMORY_LABELS[memory.kind] ?? memory.kind)}
       {disaster && <> · <DisasterLink world={world} event={disaster} /></>}
       {!disaster && memory.aboutId && (
         <>

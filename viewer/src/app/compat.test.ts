@@ -35,7 +35,7 @@ import {
   standingSentence,
   type LifeContext,
 } from './biography.ts';
-import { SCHEMA_VERSION, type WorldExport } from './types.ts';
+import { MEMORY_LABELS, SCHEMA_VERSION, type WorldExport } from './types.ts';
 
 /** Historical engine output is retained separately from the mutable world library. */
 const FIXTURES = fileURLToPath(new URL('../../test-fixtures/compat/', import.meta.url));
@@ -369,4 +369,13 @@ test('a current export with its empty containers omitted is filled at every dept
   assert.deepEqual(filled.world.cosmology.comets, []);
   assert.deepEqual(filled.world.cosmology.companions[0].moons, []);
   assert.deepEqual(filled.world.rivers, []);
+});
+
+test('every kind of memory the engine records has a label', () => {
+  const source = readFileSync(
+    new URL('../../../src/HistoryEngine/Entities/FigureLife.cs', import.meta.url), 'utf8');
+  const body = source.split('enum MemoryKind')[1].split('\n}')[0];
+  const kinds = [...body.matchAll(/^\s+([A-Z]\w+) = \d+,/gm)].map((match) => match[1]);
+  assert.ok(kinds.length >= 20, kinds.join());
+  assert.deepEqual(kinds.filter((kind) => !(kind in MEMORY_LABELS)), []);
 });
