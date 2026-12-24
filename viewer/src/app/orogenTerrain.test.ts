@@ -14,7 +14,7 @@ import { MAX_UPLOAD_BYTES, planetName, publishTerrain } from '../../dev/orogen-t
 // individual frame decoding and checksums. This server never unpacks a frame.
 function archive() {
   const name = Buffer.from('manifest.json');
-  const json = JSON.stringify({ format: 'orogen-evolution', history: { frames: 2 }, detail: { frame: 1 } });
+  const json = JSON.stringify({ format: 'orogen-evolution', settings: { seed: 42 }, history: { frames: 2 }, detail: { frame: 1 } });
   const packed = deflateRawSync(json);
   const head = Buffer.alloc(30);
   head.writeUInt32LE(0x04034b50);
@@ -47,7 +47,7 @@ test('failed history publication rolls back the planet beside the previous save'
   const planet = path.join(dir, planetName(filename)!);
   const staged = {
     dir, output: path.join(dir, 'missing.json.gz'), planet: path.join(dir, 'upload.orogen'),
-    terrain: '', cleanup: async () => {},
+    terrain: '', prehistory: undefined, cleanup: async () => {},
   };
   await writeFile(history, 'previous history');
   await writeFile(planet, 'previous planet');
@@ -71,10 +71,12 @@ import { gzipSync } from 'node:zlib';
 const arg = name => process.argv[process.argv.indexOf(name) + 1];
 const terrain = arg('--terrain');
 const manifest = JSON.parse(readFileSync(terrain));
+const census = process.argv.includes('--prehistory') && JSON.parse(readFileSync(arg('--prehistory')));
+if (census && process.argv.includes('--civs')) process.exit(2);
 const first = name => readFileSync(path.join(path.dirname(terrain), manifest[name].file)).readUInt16BE(18);
 const samples = ['height','temperature','rainfall','water'].map(first);
 const world = { schemaVersion: 69, meta: {seed:42, generation:{version:1,terrainSource:'raster:abc'}},
-  world:{width:manifest.worldSize, samples} };
+  world:{width:manifest.worldSize, samples}, census };
 writeFileSync(arg('--out'), gzipSync(JSON.stringify(world)));
 if (samples[0] === 0) process.exit(1);
 if (samples[0] === 65535) setTimeout(() => {}, 5000);
@@ -159,6 +161,21 @@ if (samples[0] === 65535) setTimeout(() => {}, 5000);
   const get = () => fetch(url + '/planet/' + filename);
   assert.deepEqual(Buffer.from(await (await get()).arrayBuffer()), planet);
   assert.equal((await fetch(url + '/planet/..%2F' + filename)).status, 400);
+
+  const census = {version: 1, seed: 42, eastWestPeriodic: true, year: 8000, communities: [{culture: 0}, {culture: 2}]};
+  const extra = new Blob([JSON.stringify(census)]);
+  const query = '&prehistoryBytes=' + extra.size + '&prehistoryYear=8000';
+  const body = new Blob([extra, packet()]);
+  assert.equal((await send(body, query.replace('8000', '9000'))).status, 400);
+  assert.equal((await send(body, query.replace(String(extra.size), '999999999'))).status, 400);
+  const inherited = await done(await send(body, query));
+  assert.equal(inherited.status, 'done', inherited.error);
+  const paired = filename.replace('-orogen', '-p8000-orogen');
+  assert.equal(inherited.world, 'worlds/' + paired);
+  assert.deepEqual((await (await fetch(new URL('/' + inherited.world, url))).json()).census, census);
+  assert.deepEqual(Buffer.from(await (await fetch(url + '/planet/' + paired)).arrayBuffer()), planet);
+  assert.equal((await send(body, query)).status, 409);
+  assert.equal((await fetch(url + '/files/' + paired + '?permanent=true', { method: 'DELETE' })).status, 200);
 
   const previous = await readFile(path.join(worldDir, filename));
   assert.equal((await send(new Blob())).status, 409);

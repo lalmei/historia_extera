@@ -280,7 +280,7 @@ public static class SiteSelection
     /// whatever it actually is. That is the same rule as everything below it, applied to the one
     /// character an errand rather than a search produces.</para>
     /// </remarks>
-    private static SiteCharacter Characterise(
+    internal static SiteCharacter Characterise(
         Point2 at, TerrainSample sample, Hydrology hydrology, Landform landform, FoundingNeed need)
     {
         if (need == FoundingNeed.Ore && sample.GeologicActivity >= Specializations.OreThreshold)

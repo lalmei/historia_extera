@@ -7,6 +7,8 @@ test('only a local library export may load the matching saved planet', () => {
   const base = 'http://localhost:4321/?world=worlds%2Fexample.json#/map';
   const name = 'world-s42-y300-c5-z4096-ewp-orogen.json.gz';
   assert.equal(companionName('worlds/' + name, base), name);
+  const inherited = name.replace('-orogen', '-p100000-orogen');
+  assert.equal(companionName('worlds/' + inherited, base), inherited);
   assert.equal(companionName('/worlds/' + name.replace('-ewp', ''), base), name.replace('-ewp', ''));
   for (const source of ['worlds/world.json', 'other/' + name, 'https://example.org/worlds/' + name]) {
     assert.equal(companionName(source, base), undefined);

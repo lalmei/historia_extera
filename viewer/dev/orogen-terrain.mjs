@@ -4,8 +4,8 @@ import { mkdtemp, open, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { inflateRawSync } from 'node:zlib';
 
-// The client sends a Blob of four little-endian planes, then an untouched Orogen
-// Evolution archive. Only the fixed-size prefix lives in RAM. No client-supplied
+// The client sends an optional bounded census, four little-endian planes, then an untouched Orogen
+// Evolution archive. Only the census and fixed-size prefix live in RAM. No client-supplied
 // filenames or archive entries ever reach the filesystem or the CLI.
 const PIXELS = 1024 * 512;
 const PREFIX = PIXELS * (2 + 4 + 4 + 1);
@@ -13,7 +13,7 @@ export const MAX_UPLOAD_BYTES = PREFIX + 512 * 1024 * 1024;
 
 /** @param {string} name */
 export function planetName(name) {
-  return /^world-s\d+-y\d+-c\d+-z\d+(?:-ewp)?-orogen\.json\.gz$/.test(name)
+  return /^world-s\d+-y\d+-c\d+-z\d+(?:-ewp)?(?:-p\d+)?-orogen\.json\.gz$/.test(name)
     ? name.replace(/-orogen\.json\.gz$/, '.orogen')
     : null;
 }
@@ -71,32 +71,49 @@ async function checkArchive(file, size) {
       manifest.detail?.frame !== manifest.history.frames - 1) {
     throw new Error('expected an Orogen planet with a detailed final frame');
   }
+  return manifest.settings?.seed;
 }
 
 /**
  * @param {import('node:http').IncomingMessage} req
  * @param {string} worldDir
  * @param {number} size
+ * @param {{bytes:number, year:number, seed:number, civs:number, eastWestPeriodic:boolean}} [handoff]
  */
-export async function stageTerrain(req, worldDir, size) {
+export async function stageTerrain(req, worldDir, size, handoff) {
   const dir = await mkdtemp(path.join(worldDir, '.terrain-'));
   const planet = path.join(dir, 'planet.orogen');
   const terrain = path.join(dir, 'terrain.json');
   const output = path.join(dir, 'history.json.gz');
   const cleanup = () => rm(dir, { recursive: true, force: true });
   try {
-    const prefix = Buffer.allocUnsafe(PREFIX);
+    const bytes = handoff?.bytes ?? 0;
+    if (!Number.isSafeInteger(bytes) || bytes < 0 || bytes > 16 * 1024 * 1024)
+      throw new Error('invalid census length');
+    const packet = Buffer.allocUnsafe(PREFIX + bytes);
+    const prefix = packet.subarray(bytes);
+    const prehistory = handoff && path.join(dir, 'prehistory.json');
     const archive = await open(planet, 'wx+');
     try {
       let received = 0;
       for await (const chunk of req.iterator({ destroyOnReturn: false })) {
         if (received + chunk.length > MAX_UPLOAD_BYTES) throw new RangeError('planet exceeds 512 MiB');
-        const count = Math.max(0, Math.min(PREFIX - received, chunk.length));
-        if (count) chunk.copy(prefix, received, 0, count);
+        const count = Math.max(0, Math.min(packet.length - received, chunk.length));
+        if (count) chunk.copy(packet, received, 0, count);
         if (count < chunk.length) await archive.writeFile(chunk.subarray(count));
         received += chunk.length;
       }
-      await checkArchive(archive, received - PREFIX);
+      const seed = await checkArchive(archive, received - packet.length);
+      if (handoff && prehistory) {
+        const data = packet.subarray(0, bytes);
+        const census = JSON.parse(data.toString('utf8'));
+        if (census.version !== 1 || census.year !== handoff.year || census.seed !== handoff.seed ||
+            seed !== handoff.seed || census.eastWestPeriodic !== handoff.eastWestPeriodic ||
+            !Array.isArray(census.communities) ||
+            new Set(census.communities.map(/** @param {{culture:number}} c */ c => c.culture)).size !== handoff.civs)
+          throw new Error('Stone Age census does not match planet or request');
+        await writeFile(prehistory, data);
+      }
     } finally {
       await archive.close();
     }
@@ -114,7 +131,7 @@ export async function stageTerrain(req, worldDir, size) {
       rainfall: { file: 'rainfall.pgm' },
       water: { file: 'water.pgm' },
     }));
-    return { dir, planet, terrain, output, cleanup };
+    return { dir, planet, terrain, output, cleanup, prehistory };
   } catch (error) {
     await cleanup();
     throw error;

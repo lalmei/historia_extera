@@ -40,6 +40,11 @@ export type EntityKind =
   | 'hol';
 
 export interface WorldExport {
+  prehistory?: {
+    census: import('./evolution/stoneInheritance.ts').StoneInheritance;
+    cultures: { lineage: number; id: EntityId }[];
+    settlements: { region: number; id: EntityId; tier: SettlementTier }[];
+  };
   schemaVersion: number;
   meta: ExportMeta;
   world: ExportWorld;

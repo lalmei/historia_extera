@@ -293,6 +293,7 @@ function generatorEndpoint() {
 
         /** @type {RunParams} */
         let params;
+        let handoff;
         try {
           if (query) {
             const periodic = query.get('eastWestPeriodic');
@@ -300,7 +301,16 @@ function generatorEndpoint() {
             for (const key of Object.keys(PARAMS)) {
               if (!query.get(key)) throw new Error(`missing ${key}`);
             }
-            params = readParams({ ...Object.fromEntries(query), eastWestPeriodic: periodic === 'true' });
+            const inherited = query.has('prehistoryYear') || query.has('prehistoryBytes');
+            params = readParams({ ...Object.fromEntries(query), eastWestPeriodic: periodic === 'true' }, inherited);
+            if (inherited) {
+              const year = Number(query.get('prehistoryYear'));
+              const bytes = Number(query.get('prehistoryBytes'));
+              if (!query.has('prehistoryYear') || !Number.isSafeInteger(year) || year < 0 ||
+                  year > 100000 || year % 1000 || !Number.isSafeInteger(bytes) || bytes <= 0)
+                throw new Error('invalid Stone Age handoff');
+              handoff = { ...params, year, bytes };
+            }
             params.orogen = true;
           } else {
             const body = await readJson(req);
@@ -313,7 +323,7 @@ function generatorEndpoint() {
 
         const boundary = params.eastWestPeriodic ? '-ewp' : '';
         const name =
-          `world-s${params.seed}-y${params.years}-c${params.civs}-z${params.size}${boundary}${query ? '-orogen' : ''}.json.gz`;
+          `world-s${params.seed}-y${params.years}-c${params.civs}-z${params.size}${boundary}${handoff ? '-p' + handoff.year : ''}${query ? '-orogen' : ''}.json.gz`;
         const output = path.join(worldDir, name);
         const sidecar = planetName(name);
         const planet = sidecar ? path.join(worldDir, sidecar) : null;
@@ -327,7 +337,7 @@ function generatorEndpoint() {
         if (planet) {
           await mkdir(worldDir, { recursive: true });
           try {
-            staged = await stageTerrain(req, worldDir, params.size);
+            staged = await stageTerrain(req, worldDir, params.size, handoff);
           } catch (cause) {
             req.resume();
             return send(res, cause instanceof RangeError ? 413 : 400, { error: message(cause) });
@@ -340,8 +350,7 @@ function generatorEndpoint() {
           String(params.seed),
           '--years',
           String(params.years),
-          '--civs',
-          String(params.civs),
+          ...(staged?.prehistory ? ['--prehistory', staged.prehistory] : ['--civs', String(params.civs)]),
           '--size',
           String(params.size),
           ...(params.eastWestPeriodic ? ['--east-west-periodic'] : []),
@@ -912,18 +921,19 @@ function report(run) {
  * @param {unknown} body
  * @returns {RunParams}
  */
-function readParams(body) {
+function readParams(body, inherited = false) {
   if (typeof body !== 'object' || body === null) throw new Error('expected a JSON object');
 
   const given = /** @type {Record<string, unknown>} */ (body);
 
-  const civs = readNumber('civs', given.civs);
+  const civs = inherited ? Number(given.civs) : readNumber('civs', given.civs);
+  if (!Number.isSafeInteger(civs) || civs < 1 || civs > 8192) throw new Error('invalid civilization count');
   const size = readWorldSize(given.size);
 
   // The engine rejects this too. Checking here as well means the form says so straight away
   // instead of spawning a CLI that exits with the same complaint half a second later.
   const regions = Math.floor(size / REGION_SIZE) ** 2;
-  if (regions < REGIONS_PER_CIV * civs) {
+  if (!inherited && regions < REGIONS_PER_CIV * civs) {
     throw new Error(
       `a ${size}-unit world holds ${regions} regions, too few to seat ${civs} ` +
         `civilizations — raise the world size to at least ${minimumSize(civs)} or ask for fewer`,

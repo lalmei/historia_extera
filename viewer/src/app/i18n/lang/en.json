@@ -99,7 +99,7 @@
     "read": "Read the chronicle",
     "failed": "Generation interrupted",
     "retry": "Retry",
-    "handoff": "Historia uses this terrain and chooses its own founding towns. Stone Age skills and populations stay in prehistory."
+    "handoff": "Recorded history begins with the people, settlements, cultures and skills at the selected date."
   },
   "generatorPage": {
     "title": "Initialize Engine",
@@ -547,6 +547,7 @@
     "DynastyFounded.self": "[{self:object}{cap}raised {the}{subject}[ in {location}].]",
     "DynastyAscended.self": "[{self:extra}{cap}took the throne of {object} in the name of {the}{subject}.]",
     "RegionClaimed.self": "[{as:ruler}{cap}claimed {subject} for {object}.]",
+    "SettlementFounded.inherited": "{subject} entered the record with {data:people} inhabitants under {object}.",
     "SettlementFounded.self": "[{self:extra}{cap}founded {subject}[ for {object}].]",
     "WarDeclared.self": "[{as:ruler}{cap}declared war on {object}[, {data:cause}]. So began {the}{location}.][{not:ruler}{subject} declared war[, {data:cause}]. So began {the}{location}.]",
     "WarJoined.self": "[{self:extra}{cap}entered {the}{object} alongside {location}.]",

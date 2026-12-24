@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Text;
+using System.Text.Json;
 
 namespace HistoryEngine.Serialization;
 
@@ -50,6 +51,44 @@ public static class WorldFile
         }
 
         return new FileInfo(path).Length;
+    }
+
+    /// <summary>Stream large histories without allocating a second copy of the whole document.</summary>
+    public static (long JsonBytes, long FileBytes) WriteExport(string path, WorldExport export, bool pretty)
+    {
+        long bytes;
+        using (FileStream file = File.Create(path))
+        using (var gzip = IsCompressed(path) ? new GZipStream(file, CompressionLevel.SmallestSize) : null)
+        using (var output = new CountedOutput((Stream?)gzip ?? file))
+        {
+            JsonSerializer.Serialize(output, export, pretty ? Json.Readable : Json.Compact);
+            bytes = output.Length;
+        }
+
+        return (bytes, new FileInfo(path).Length);
+    }
+
+    private sealed class CountedOutput : Stream
+    {
+        private readonly Stream _destination;
+        private long _written;
+
+        public CountedOutput(Stream destination) => _destination = destination;
+        public override long Length => _written;
+        public override long Position { get => _written; set => throw new NotSupportedException(); }
+        public override bool CanRead => false;
+        public override bool CanSeek => false;
+        public override bool CanWrite => true;
+        public override void Flush() => _destination.Flush();
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => Write(buffer.AsSpan(offset, count));
+        public override void Write(ReadOnlySpan<byte> buffer)
+        {
+            _destination.Write(buffer);
+            _written += buffer.Length;
+        }
     }
 
     /// <summary>Reads a world file as JSON text, inflating it when it is gzipped.</summary>

@@ -71,6 +71,12 @@ internal static class Program
             config = config.WithTerrain(raster);
         }
 
+        if (options.Prehistory is not null)
+        {
+            if (raster is null) throw new CliException("--prehistory requires --terrain");
+            config = config.WithPrehistory(new StoneAgeCensus(File.ReadAllText(options.Prehistory)));
+        }
+
         if (options.FingerprintOnly)
         {
             // Nothing but the digest on stdout, so the output can be redirected straight into the
@@ -100,13 +106,11 @@ internal static class Program
         });
         WorldExport export = run.ToExport();
 
-        string json = WorldExporter.ToJson(export, options.Pretty);
-
         string? directory = Path.GetDirectoryName(Path.GetFullPath(options.Output));
         if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
-        long written = WorldFile.Write(options.Output, json);
+        (long jsonBytes, long written) = WorldFile.WriteExport(options.Output, export, options.Pretty);
 
-        PrintSummary(run, export, json.Length, written, options.Output);
+        PrintSummary(run, export, jsonBytes, written, options.Output);
 
         if (options.SampleEvents > 0) PrintSampleEvents(run, options.SampleEvents);
 
@@ -143,7 +147,7 @@ internal static class Program
     }
 
     private static void PrintSummary(
-        HistoryRun run, WorldExport export, int jsonLength, long fileBytes, string path)
+        HistoryRun run, WorldExport export, long jsonLength, long fileBytes, string path)
     {
         WorldState world = run.World;
 
@@ -351,6 +355,7 @@ internal static class Program
         Console.WriteLine("                    sets the world size and is recorded in the config hash");
         Console.WriteLine("  --emit-terrain <dir>");
         Console.WriteLine("                    bake this seed's noise world into a raster set and exit");
+        Console.WriteLine("  --prehistory <file> inherit a Stone Age census on --terrain (supersedes --civs)");
         Console.WriteLine($"  --terrain-res <n> resolution per axis when baking (default {TerrainRasterBake.DefaultResolution})");
         Console.WriteLine();
         Console.WriteLine("Only a height layer is required. Any field no raster supplies is modelled");
@@ -392,6 +397,7 @@ internal sealed record CliOptions
 
     /// <summary>Terrain manifest to run over, instead of Phase 1's noise sampler.</summary>
     public string? Terrain { get; init; }
+    public string? Prehistory { get; init; }
 
     /// <summary>Directory to bake a raster set into. Simulates nothing.</summary>
     public string? EmitTerrain { get; init; }
@@ -443,6 +449,9 @@ internal sealed record CliOptions
                     };
                     break;
 
+                case "--prehistory":
+                    options = options with { Prehistory = Next(args, ref i) };
+                    break;
                 case "--terrain":
                     options = options with { Terrain = Next(args, ref i) };
                     break;

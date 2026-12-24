@@ -3,6 +3,7 @@ import { useLanguage } from '../i18n/LanguageProvider';
 import { getNarrationTemplates } from '../i18n/narration';
 import { narrateText } from '../narrate';
 import type { World } from '../store';
+import { StoneOrigins } from './StoneOrigins';
 import { PlanetGlobe } from './PlanetGlobe';
 import type { PlanetTerrain } from './terrain';
 import { evolutionText } from './labels';
@@ -21,7 +22,7 @@ export function AnnualHistory({
   const { timeline, indices, nameOf } = world;
   const { startYear, endYear } = timeline;
   const [year, setYear] = useState(startYear);
-  const [playing, setPlaying] = useState(startYear < endYear);
+  const [playing, setPlaying] = useState(!world.export.prehistory && startYear < endYear);
   const [speed, setSpeed] = useState(1);
   const [town, setTown] = useState<string>();
   useEffect(() => {
@@ -54,7 +55,9 @@ export function AnnualHistory({
         x: (s.x - minX) / (width - 1),
         y: (s.z - minZ) / (height - 1),
         label: s.name,
-        radius: 3 + Math.min(5, Math.sqrt(count) / 20),
+        radius: data.prehistory
+          ? 1.9 + Math.min(2.6, Math.sqrt(count) / 50)
+          : 3 + Math.min(5, Math.sqrt(count) / 20),
         ring: isCapital,
         color: world.colourOf(civilizationId),
       },
@@ -84,7 +87,13 @@ export function AnnualHistory({
             <p>
               {nameOf(picked.civilizationId)} · {picked.count.toLocaleString(language)}
             </p>
+            <StoneOrigins world={world} id={picked.s.id} />
             <button onClick={() => setTown(undefined)}>{tr('events')}</button>
+          </div>
+        ) : year === 0 && data.prehistory ? (
+          <div className="he-year-events">
+            <p>{language === 'fr' ? 'Âge de pierre' : 'Stone Age'} · {data.prehistory.census.year.toLocaleString(language)} {language === 'fr' ? 'ans' : 'years'} · {data.prehistory.cultures.length} cultures</p>
+            <p>{tr('townHint')}</p>
           </div>
         ) : (
           <div className="he-year-events">

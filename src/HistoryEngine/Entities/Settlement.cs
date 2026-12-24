@@ -60,6 +60,8 @@ public static class SettlementTiers
 /// </remarks>
 public sealed class Settlement
 {
+    internal StoneAgeCensus.Community? Inherited { get; set; }
+
     public Settlement(
         EntityId id,
         EntityId civilizationId,

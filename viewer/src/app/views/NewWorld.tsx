@@ -62,8 +62,9 @@ export function NewWorld({
   const busy = run?.status === 'running' || opening || !!planet;
   const params = fromForm(form);
   const seedValid = Number.isSafeInteger(params.seed) && params.seed >= BOUNDS.seed.min;
-  const tooSmall = params.size < minimumSizeFor(params.civs);
   const continuing = showContinue || Boolean(source);
+  const inherited = !continuing && evolve;
+  const tooSmall = !inherited && params.size < minimumSizeFor(params.civs);
   const selectedTier = sizeTierOf(params.size);
 
   // `/new?seed=` is how the world list hands a previous export to this form. Read it
@@ -164,14 +165,14 @@ export function NewWorld({
       return;
     }
 
-    if (next.size < minimumSizeFor(next.civs)) {
+    if (!inherited && next.size < minimumSizeFor(next.civs)) {
       setError(
         tr('error.size', { size: next.size, civs: next.civs }),
       );
       return;
     }
 
-    if (!continuing && evolve) {
+    if (inherited) {
       setPlanet(next);
       return;
     }
@@ -221,7 +222,7 @@ export function NewWorld({
     params.civs === baseline.civs &&
     params.size === baseline.size &&
     params.eastWestPeriodic === baseline.eastWestPeriodic;
-  const submitLabel = !continuing && evolve ? label('begin')
+  const submitLabel = inherited ? label('begin')
     : source && unchanged ? tr('submit.rerun') : tr('submit.generate');
   const canContinue = continuing && baseline.years < BOUNDS.years.max;
 
@@ -289,7 +290,7 @@ export function NewWorld({
                 onChange={(years) => setForm({ ...form, years })}
               />
             </Field>
-            <Field label={tr('field.civilizations')}>
+            {!inherited && <Field label={tr('field.civilizations')}>
               <IconNumber
                 icon={<IconPeople className="h-4 w-4" />}
                 value={form.civs}
@@ -298,7 +299,7 @@ export function NewWorld({
                 ariaLabel={tr('field.civilizations')}
                 onChange={(civs) => setForm({ ...form, civs })}
               />
-            </Field>
+            </Field>}
           </div>
 
           <Field label={tr('field.size')}>

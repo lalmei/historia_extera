@@ -1,3 +1,4 @@
+import { stoneInheritance, type StoneInheritance } from './stoneInheritance.ts';
 import { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { PlanetGlobe, type PlanetMarker, type PlanetPath } from './PlanetGlobe';
@@ -107,7 +108,7 @@ const en = {
   origin: 'The ring marks the ancestral homeland.',
   inspect: 'Select a region to inspect it.',
   empty: 'No suitable habitat',
-  barren: 'The learning model found no habitable sites. Historia can still test its own settlement rules.',
+  barren: 'No community emerged here. Choose another planet to begin recorded history.',
   model: 'Experimental model',
   'density-hint': 'people per 100 km² · Red to gold, logarithmic scale.',
   routes: 'Routes',
@@ -163,7 +164,7 @@ const french: typeof en = {
   inspect: 'Choisissez une région à examiner.',
   empty: 'Aucun habitat favorable',
   barren:
-    'Le modèle d’apprentissage n’a trouvé aucun site habitable. Historia peut encore appliquer ses propres règles de peuplement.',
+    'Aucune communauté n’a émergé ici. Choisissez une autre planète pour commencer l’histoire écrite.',
   model: 'Modèle expérimental',
   'density-hint': 'personnes par 100 km² · Du rouge à l’or, échelle logarithmique.',
   routes: 'Trajets',
@@ -194,7 +195,7 @@ interface Props {
   seed: number;
   visible: boolean;
   eastWestPeriodic: boolean;
-  onStartHistory?: () => void;
+  onStartHistory?: (snapshot: StoneInheritance) => void;
 }
 
 export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, visible }: Props) {
@@ -411,14 +412,7 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, vi
             {empty ? l.empty : stone ? elapsed : done ? l.emergence : l.intelligence}
           </h2>
           {empty ? (
-            <>
-              <p>{l.barren}</p>
-              {onStartHistory && (
-                <button className="he-btn-primary" type="button" onClick={onStartHistory}>
-                  {l.start} →
-                </button>
-              )}
-            </>
+            <p>{l.barren}</p>
           ) : (
             <>
               {show && selected !== null ? (
@@ -533,8 +527,8 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, vi
                     <summary>{l.model}</summary>
                     <p>
                       {fr
-                        ? `Chaque siècle, les groupes migrent et échangent leurs savoirs. Sous ${MIN_BAND} personnes, la région se vide. Une tradition peut se diviser si les échanges restent faibles et les pratiques divergent. Seul le terrain passe à Historia, qui crée ses propres populations.`
-                        : `Each century, groups move and share skills. Below ${MIN_BAND} people, a region empties. Traditions can branch when contact stays weak and practices diverge. Only terrain carries into Historia, which starts its own populations.`}
+                        ? `Chaque siècle, les groupes migrent et échangent leurs savoirs. Sous ${MIN_BAND} personnes, la région se vide. Une tradition peut se diviser si les échanges restent faibles et les pratiques divergent. Chaque communauté survivante devient un établissement dans l’histoire écrite.`
+                        : `Each century, groups move and share skills. Below ${MIN_BAND} people, a region empties. Traditions can branch when contact stays weak and practices diverge. Each surviving community becomes a settlement in recorded history.`}
                     </p>
                   </details>
                 </>
@@ -576,7 +570,10 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, vi
                         type="button"
                         className="he-btn-secondary"
                         disabled={time === 0 || extinct}
-                        onClick={onStartHistory}
+                        onClick={() => {
+                          setPlaying(false);
+                          onStartHistory(stoneInheritance(cells, age, time, seed, eastWestPeriodic));
+                        }}
                       >
                         {l.start} →
                       </button>

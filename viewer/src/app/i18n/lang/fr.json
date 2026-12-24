@@ -99,7 +99,7 @@
     "read": "Lire la chronique",
     "failed": "Génération interrompue",
     "retry": "Réessayer",
-    "handoff": "Historia utilise ce terrain et choisit ses villes fondatrices. Les savoirs et populations de l’âge de pierre restent dans la préhistoire."
+    "handoff": "L’histoire écrite reprend les populations, les établissements, les cultures et les savoirs de la date choisie."
   },
   "generatorPage": {
     "title": "Initialiser le moteur",
@@ -728,6 +728,7 @@
     "DynastyFounded.self": "[{self:object}{cap}fonde la maison {subject}[ à {location}].]",
     "DynastyAscended.self": "[{self:extra}{cap}prend le trône de {object} au nom de la maison {subject}.]",
     "RegionClaimed.self": "[{as:ruler}{cap}revendique {subject} pour {object}.]",
+    "SettlementFounded.inherited": "À son entrée dans les chroniques, {subject} comptait {data:people} habitants sous l’autorité de {object}.",
     "SettlementFounded.self": "[{self:extra}{cap}fonde {subject}[ pour {object}].]",
     "WarDeclared.self": "[{as:ruler}{cap}déclare la guerre à {object}[ ; cause : {frdata:cause}]. Ainsi commence {location}.][{not:ruler}{subject} déclare la guerre[ ; cause : {frdata:cause}]. Ainsi commence {location}.]",
     "WarJoined.self": "[{self:extra}{cap}rejoint {object} aux côtés de {location}.]",

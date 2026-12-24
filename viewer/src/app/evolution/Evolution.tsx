@@ -14,6 +14,7 @@ import {
   type PlanetBridge,
 } from './planet';
 import { Prehistory } from './Prehistory.tsx';
+import type { StoneInheritance } from './stoneInheritance';
 import type { PlanetTerrain } from './terrain';
 import './evolution.css';
 
@@ -41,6 +42,7 @@ export function Evolution({ params, archive, onClose }: Props) {
   const [loaded, setLoaded] = useState(false);
   const lifetime = useRef(new AbortController());
   const pending = useRef<string | undefined>(undefined);
+  const [reload, setReload] = useState(0);
   const [attempt, setAttempt] = useState(0);
   const frameURL = evolutionURL(params?.seed);
   const active = saving || run?.status === 'running';
@@ -76,19 +78,22 @@ export function Evolution({ params, archive, onClose }: Props) {
     }
   }
 
-  async function simulate() {
-    if (!params || !terrain || !bridge.current || active || file) return;
+  async function simulate(snapshot: StoneInheritance) {
+    if (!recipe || !terrain || !bridge.current || active || file) return;
     const { signal } = lifetime.current;
     setSaving(true);
     setError('');
     setRun(undefined);
     try {
-      const blob = await bridge.current.save();
+      let blob: Blob;
+      if (archive) {
+        const response = await fetch(planetURL(archive), { signal });
+        if (!response.ok) throw new Error('World Orogen · HTTP ' + response.status);
+        blob = await response.blob();
+      } else blob = await bridge.current.save();
       if (signal.aborted) return;
       const body = planetBody(terrain, blob);
-      const result = await startPlanetRun(params, body, signal, () =>
-        window.confirm(tr('replace')),
-      );
+      const result = await startPlanetRun(recipe, body, signal, () => window.confirm(tr('replace')), snapshot);
       if (!result) return;
       if (signal.aborted) {
         await cancelRun(result.id);
@@ -122,28 +127,33 @@ export function Evolution({ params, archive, onClose }: Props) {
       };
     }
     pending.current = undefined;
-    if (run.status === 'done' && run.world) {
-      setFile(run.world);
-      loadWorld('/' + run.world)
-        .then((data) => {
-          if (live) setWorld(data);
-        })
-        .catch((err) => {
-          if (live) setError(reason(err));
-        });
-    } else setError(run.error || run.log.at(-1) || tr('failed'));
+    if (run.status === 'done' && run.world) setFile(run.world);
+    else setError(run.error || run.log.at(-1) || tr('failed'));
+  }, [run]);
+
+  useEffect(() => {
+    if (!file) return;
+    let live = true;
+    loadWorld('/' + file)
+      .then((data) => {
+        if (live) setWorld(data);
+      })
+      .catch((err) => {
+        if (live) setError(reason(err));
+      });
     return () => {
       live = false;
     };
-  }, [run]);
+  }, [file, reload]);
 
   function close() {
-    if (params && !file && !error && !window.confirm(tr(active ? 'stop' : 'discard'))) return;
+    if ((params || active) && !file && !error && !window.confirm(tr(active ? 'stop' : 'discard'))) return;
     onClose();
   }
   function retry() {
     setError('');
-    if (run?.status === 'running' || run?.status === 'done') setRun({ ...run });
+    if (file) setReload((n) => n + 1);
+    else if (run?.status === 'running') setRun({ ...run });
     else if (!terrain) {
       setLoaded(false);
       bridge.current = null;
@@ -153,9 +163,12 @@ export function Evolution({ params, archive, onClose }: Props) {
 
   // Saved planets carry the original seed and map seam in the paired filename.
   // Replay prehistory without mutating or replacing the saved chronicle.
-  const saved = archive?.match(/^world-s(\d+)-y\d+-c\d+-z\d+(-ewp)?-orogen\.json\.gz$/);
+  const saved = archive?.match(/^world-s(\d+)-y(\d+)-c(\d+)-z(\d+)(-ewp)?(?:-p\d+)?-orogen\.json\.gz$/);
   const recipe =
-    params ?? (saved && { seed: Number(saved[1]), eastWestPeriodic: Boolean(saved[2]) });
+    params ?? (saved && {
+      seed: Number(saved[1]), years: Number(saved[2]), civs: Number(saved[3]),
+      size: Number(saved[4]), eastWestPeriodic: Boolean(saved[5]),
+    });
   const showFrame = layers || !terrain;
   const showHistory = Boolean(world || file);
   return (
@@ -186,6 +199,14 @@ export function Evolution({ params, archive, onClose }: Props) {
             >
               {tr(showHistory ? 'annual' : 'people')}
             </button>
+            {archive && !showHistory && !active && (
+              <button onClick={() => {
+                setFile('worlds/' + archive);
+                setLayers(false);
+              }}>
+                {tr('annual')}
+              </button>
+            )}
           </>
         )}
         {archive && (
@@ -215,7 +236,7 @@ export function Evolution({ params, archive, onClose }: Props) {
           style={{ visibility: showFrame ? 'visible' : 'hidden' }}
           onLoad={(e) => void connect(e.currentTarget)}
         />
-        {terrain && recipe && !world && (!archive || !showFrame || visited) && (
+        {terrain && recipe && !showHistory && (!archive || !showFrame || visited) && (
           <div
             className="he-evolution-content"
             hidden={showFrame}
@@ -226,7 +247,7 @@ export function Evolution({ params, archive, onClose }: Props) {
               terrain={terrain}
               seed={recipe.seed}
               eastWestPeriodic={recipe.eastWestPeriodic}
-              onStartHistory={params ? simulate : undefined}
+              onStartHistory={simulate}
             />
           </div>
         )}
@@ -252,19 +273,19 @@ export function Evolution({ params, archive, onClose }: Props) {
                     ? tr('compress')
                     : file
                       ? tr('ready')
-                      : tr('running', { year: run?.year ?? 0, end: params?.years ?? 0 })}
+                      : tr('running', { year: run?.year ?? 0, end: recipe?.years ?? 0 })}
               </p>
               <progress
                 aria-label="Historia"
                 value={run?.year || undefined}
-                max={params?.years ?? 1}
+                max={recipe?.years ?? 1}
               />
               {run?.log.length ? <code>{run.log.at(-1)}</code> : null}
             </div>
           )
         )}
       </div>
-      {terrain && params && !showFrame && !showHistory && <footer>{tr('handoff')}</footer>}
+      {terrain && recipe && !showFrame && !showHistory && <footer>{tr('handoff')}</footer>}
     </dialog>
   );
 }

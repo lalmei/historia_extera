@@ -35,6 +35,9 @@ public static class WorldExporter
 
         IReadOnlyList<ExportEvent> events = BuildEvents(world);
 
+        var narration = ToDictionary(Narration.Templates);
+        if (world.Config.Prehistory is null) narration.Remove("SettlementFounded.inherited");
+
         return new WorldExport(
             SchemaVersion: WorldExport.CurrentSchemaVersion,
             Meta: new ExportMeta(
@@ -73,7 +76,20 @@ public static class WorldExporter
             ClaimTransitions: BuildClaimTransitions(world),
             ClaimStandings: BuildClaimStandings(world),
             Series: BuildSeries(world),
-            Narration: ToDictionary(Narration.Templates));
+            Narration: narration,
+            Prehistory: world.Config.Prehistory is not { } census ? null : JsonSerializer.SerializeToElement(new
+            {
+                census = census.Snapshot,
+                cultures = world.Cultures.Where(c => c.Lineage.HasValue)
+                    .Select(c => new { lineage = c.Lineage, id = c.Id.ToString() }),
+                settlements = world.Settlements.Where(s => s.Inherited != null)
+                    .Select(s => new
+                    {
+                        region = s.Inherited!.Region,
+                        id = s.Id.ToString(),
+                        tier = SettlementTiers.ForPopulation(s.Inherited.People).ToString(),
+                    }),
+            }));
     }
 
     /// <summary>Serialises to the canonical compact form.</summary>

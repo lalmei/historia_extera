@@ -35,6 +35,20 @@ public sealed class WorldFileTests : IDisposable
         Assert.True(packedBytes * 4 < plainBytes, $"{packedBytes} gzipped against {plainBytes} plain");
     }
 
+    [Theory]
+    [InlineData("world.json", false)]
+    [InlineData("world.json.gz", true)]
+    public void StreamedExportMatchesCanonicalJson(string name, bool pretty)
+    {
+        var export = HistoryRun.Execute(new WorldConfig { Years = 1 }).ToExport();
+        string path = Path.Combine(_directory, name);
+        var result = WorldFile.WriteExport(path, export, pretty);
+        string json = WorldExporter.ToJson(export, pretty);
+        Assert.Equal(json, WorldFile.Read(path));
+        Assert.Equal(System.Text.Encoding.UTF8.GetByteCount(json), result.JsonBytes);
+        Assert.Equal(new FileInfo(path).Length, result.FileBytes);
+    }
+
     [Fact]
     public void ReadingTrustsTheBytesNotTheName()
     {

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { century, describe, found, stoneAge, type Habitat } from './evolution/stoneAgeModel.ts';
+import { stoneInheritance } from './evolution/stoneInheritance.ts';
 import { accessible } from './evolution/stoneMigration.ts';
 
 // Two pairs of coastal valleys connected only by a strait. The coarse grid
@@ -167,4 +168,29 @@ test('old packed crops supply no farming bonus and irrigation never counts as ra
   assert.ok(rainfed.rainfed[0] > 0);
   assert.ok(rainfed.food.wild[0] > rainfed.food.game[0]);
   assert.equal(rainfed.food.wild[0], packed.food.wild[0]);
+});
+
+test('the handoff freezes the selected census, including the latest recolonization', () => {
+  const cells = coast(), age = stoneAge(cells, life);
+  const before = stoneInheritance(cells, age, 1, life.seed, true);
+  age(100);
+  const again = stoneInheritance(cells, age, 1, life.seed, true);
+  assert.deepEqual(again, before);
+  assert.equal(before.year, 1000);
+  assert.equal(before.communities.reduce((n, b) => n + b.people, 0), describe(age(1)).people);
+  assert.equal(before.cultures.length, age(1).cultures.length);
+  assert.deepEqual(before.origins, age(1).origins);
+  for (const c of before.communities) {
+    const b = age(1).bands.get(c.region)!;
+    assert.deepEqual(c.skills, Array.from(b.skills));
+    assert.deepEqual(c.farm, b.farm);
+    assert.equal(c.share, b.share);
+    assert.equal(c.minority, b.minority);
+  }
+  const initial = found(life);
+  const returned = { ...initial, year: 1000, events: [{ ...initial.events[0], year: 900, kind: 'return' as const, founded: true }] };
+  const census = stoneInheritance(cells, m => m ? returned : initial, 1, life.seed, true);
+  assert.equal(census.communities[0].settled, 900);
+  initial.bands.clear();
+  assert.throws(() => stoneInheritance(cells, () => initial, 0, 1, true), /surviving/);
 });

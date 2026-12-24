@@ -10,12 +10,8 @@ interface Props {
   colour: (i: number) => string;
 }
 
-export function Farming({ frame, cells, selected, fr, focus, colour }: Props) {
-  const lang = fr ? 'fr' : 'en';
-  const fmt = new Intl.NumberFormat(lang).format;
-  const pct = new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits: 0 }).format;
-  const region = (i: number) => (fr ? 'Région ' : 'Region ') + (i + 1);
-  const labels: Record<Farm['stage'], string> = fr
+export function stageLabels(fr: boolean): Record<Farm['stage'], string> {
+  return fr
     ? {
         gathering: 'Cueillette',
         management: 'Gestion des plantes',
@@ -30,6 +26,14 @@ export function Farming({ frame, cells, selected, fr, focus, colour }: Props) {
         domestication: 'Domestication',
         farming: 'Farming',
       };
+}
+
+export function Farming({ frame, cells, selected, fr, focus, colour }: Props) {
+  const lang = fr ? 'fr' : 'en';
+  const fmt = new Intl.NumberFormat(lang).format;
+  const pct = new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits: 0 }).format;
+  const region = (i: number) => (fr ? 'Région ' : 'Region ') + (i + 1);
+  const labels = stageLabels(fr);
   const counts = new Map<Farm['stage'], number>();
   const spread = frame.origins.map(() => 0);
   for (const b of frame.bands.values()) {

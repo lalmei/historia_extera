@@ -160,10 +160,11 @@ export function buildTimeline(data: WorldExport): Timeline {
   // Settlements start at the tier they were founded with, which no event announces — only
   // changes are recorded. Without this seed a settlement reads as a city from its founding
   // if it ever became one.
+  const openingTiers = new Map(data.prehistory?.settlements.map(s => [s.id, s.tier]));
   const settlementsById = new Map<EntityId, Settlement>();
   for (const settlement of data.settlements) {
     settlementsById.set(settlement.id, settlement);
-    append(tiers, settlement.id, { from: settlement.foundedYear, value: 'Hamlet' });
+    append(tiers, settlement.id, { from: settlement.foundedYear, value: openingTiers.get(settlement.id) ?? 'Hamlet' });
     tiers.get(settlement.id)!.sort((a, b) => a.from - b.from);
   }
 

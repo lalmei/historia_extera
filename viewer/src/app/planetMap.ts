@@ -16,7 +16,7 @@ export interface Projection {
 export function companionName(source: string, base: string) {
   const url = new URL(source, base);
   if (url.origin !== new URL(base).origin) return;
-  return /^\/worlds\/(world-s\d+-y\d+-c\d+-z\d+(?:-ewp)?-orogen\.json\.gz)$/.exec(url.pathname)?.[1];
+  return /^\/worlds\/(world-s\d+-y\d+-c\d+-z\d+(?:-ewp)?(?:-p\d+)?-orogen\.json\.gz)$/.exec(url.pathname)?.[1];
 }
 
 /** The export uses square samples. Evolution expects two columns per row of latitude. */

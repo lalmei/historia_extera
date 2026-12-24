@@ -277,7 +277,7 @@ public sealed class WorldState
 
     public int StartYear => Config.StartYear;
 
-    public int EndYear => Config.StartYear + Config.Years - 1;
+    public int EndYear => Config.StartYear + Config.Years - (Config.Prehistory is null ? 1 : 0);
 
     /// <summary>Who is within reach of whom, by realm, as of <see cref="_reachYear"/>.</summary>
     private readonly DetMap<EntityId, DetMap<EntityId, double>> _reach = new();

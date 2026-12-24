@@ -147,6 +147,8 @@ public sealed record CultureValues(
 /// </remarks>
 public sealed class Culture
 {
+    internal int? Lineage { get; init; }
+
     public Culture(
         EntityId id,
         string name,

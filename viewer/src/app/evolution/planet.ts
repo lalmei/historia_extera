@@ -1,4 +1,5 @@
 import type { Run, RunParams } from '../generate.ts';
+import type { StoneInheritance } from './stoneInheritance.ts';
 import type { PlanetTerrain } from './terrain.ts';
 
 /** The bridge lives in our same-origin Orogen document. Keep the full planet in
@@ -66,10 +67,18 @@ export async function startPlanetRun(
   body: Blob,
   signal: AbortSignal,
   confirmReplace: () => boolean,
+  snapshot?: StoneInheritance,
 ): Promise<Run | null> {
   const query = new URLSearchParams();
   for (const key of ['seed', 'years', 'civs', 'size', 'eastWestPeriodic'] as const)
     query.set(key, String(params[key]));
+  if (snapshot) {
+    const census = new Blob([JSON.stringify(snapshot)]);
+    query.set('civs', String(new Set(snapshot.communities.map(c => c.culture)).size));
+    query.set('prehistoryBytes', String(census.size));
+    query.set('prehistoryYear', String(snapshot.year));
+    body = new Blob([census, body], { type: 'application/octet-stream' });
+  }
   const send = () => fetch('/api/worlds/runs/orogen?' + query, { method: 'POST', body, signal });
   let res = await send();
   if (res.status === 409 && (await res.clone().json()).code === 'exists') {

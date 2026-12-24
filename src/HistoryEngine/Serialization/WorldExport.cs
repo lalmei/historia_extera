@@ -42,7 +42,8 @@ public sealed record WorldExport(
     IReadOnlyList<ExportClaimTransition> ClaimTransitions,
     IReadOnlyList<ExportClaimStanding> ClaimStandings,
     IReadOnlyList<ExportSeries> Series,
-    IReadOnlyDictionary<string, string> Narration)
+    IReadOnlyDictionary<string, string> Narration,
+    System.Text.Json.JsonElement? Prehistory = null)
 {
     /// <summary>
     /// Bumped when this shape changes. The viewer checks its declared range and refuses politely

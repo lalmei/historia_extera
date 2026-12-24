@@ -410,7 +410,7 @@ public sealed class Simulator
     /// the top of the year and unchanged since, so reading them here is still reading the values
     /// the year was actually governed by.</para>
     /// </remarks>
-    private static void Observe(WorldState world, int year)
+    internal static void Observe(WorldState world, int year)
     {
         foreach (Civilization civilization in world.ActiveCivilizations())
         {

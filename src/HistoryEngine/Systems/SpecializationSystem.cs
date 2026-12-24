@@ -443,6 +443,9 @@ public sealed class SpecializationSystem : ISystem
 
         foreach (SettlementSpecialization candidate in Candidates)
         {
+            if (settlement.Inherited is { } source &&
+                (candidate == SettlementSpecialization.Pastoral ||
+                 (candidate == SettlementSpecialization.Farming && source.Crops == 0))) continue;
             double ground = Score(candidate, culture, region, site, onRiver, onCoast, shelter, onJunction, settlement);
             double score = ground + jitter.NextDouble(0.0, 0.18);
 
@@ -454,6 +457,8 @@ public sealed class SpecializationSystem : ISystem
                 best = candidate;
             }
         }
+
+        if (double.IsNegativeInfinity(bestScore)) return SettlementSpecialization.None;
 
         // A town is known for something whatever the field offers. A village is not, and saying so
         // is what lets a place become what it grew into rather than what it started as.

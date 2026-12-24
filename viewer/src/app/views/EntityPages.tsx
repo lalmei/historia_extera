@@ -1,3 +1,4 @@
+import { StoneOrigins } from '../evolution/StoneOrigins';
 import { EntityColumns } from '../components/EntityColumns';
 import { valueDials } from './valueDials';
 import type { ReactNode } from 'react';
@@ -393,6 +394,7 @@ export function SettlementPage({ world, settlement }: { world: World; settlement
         />
       </div>
 
+      <StoneOrigins world={world} id={settlement.id} />
       <EntityColumns
         aside={
           <Panel title="Chronicle">
@@ -1775,6 +1777,7 @@ export function CulturePage({ world, culture }: { world: World; culture: Culture
         meta={<Badge>Rulers styled &ldquo;{culture.rulerTitle}&rdquo;</Badge>}
       />
 
+      <StoneOrigins world={world} id={culture.id} />
       <EntityColumns
         aside={
           cultureEvents.length > 0 ? (

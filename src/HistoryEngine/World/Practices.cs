@@ -244,6 +244,14 @@ public static class Practices
         }
     }
 
+    // Mature medicinal plant knowledge and storage are the precursor of the
+    // apothecary practice. Holding knowledge still requires a market to employ it.
+    internal static void Inherit(WorldState world, Settlement town)
+    {
+        if (town.Inherited is { Herbalism: >= .8, Preservation: >= .28 })
+            Arrive(world, town, Craft.Apothecary, 0, PracticeOrigin.Founding, null, EntityId.None);
+    }
+
     private static double FoundingShareOf(Craft craft) => craft switch
     {
         Craft.Glassblower => GlassFoundingShare,
@@ -430,7 +438,9 @@ public static class Practices
             IRng rng = world.Root
                 .Fork("practice.arise", city.Id.ToDiscriminator())
                 .Fork("year", year);
-            if (!rng.Chance(ShipArisingChance)) continue;
+            // Canoe building speeds later invention where timber and shelter permit it.
+            double chance = ShipArisingChance * (1 + (city.Inherited?.Watercraft ?? 0));
+            if (!rng.Chance(chance)) continue;
 
             Arrive(world, city, Craft.Shipwright, year, PracticeOrigin.Arose, null, EntityId.None);
         }

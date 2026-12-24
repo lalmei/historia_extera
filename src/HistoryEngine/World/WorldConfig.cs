@@ -53,6 +53,16 @@ public sealed record WorldConfig
     /// </remarks>
     public int HydrologyStride { get; init; } = TerrainAtlas.DefaultHydrologyStride;
 
+    public StoneAgeCensus? Prehistory { get; private init; }
+
+    public WorldConfig WithPrehistory(StoneAgeCensus census) => this with
+    {
+        Prehistory = census,
+        StartYear = 0,
+        RegionSize = WorldSize / 128,
+        InitialCivilizations = census.Realms,
+    };
+
     /// <summary>How many civilizations are seeded at the start.</summary>
     public int InitialCivilizations { get; init; } = 8;
 
@@ -128,6 +138,7 @@ public sealed record WorldConfig
                   .Append(Convert.ToString(value, CultureInfo.InvariantCulture))
                   .Append(';');
 
+            if (Prehistory is not null) Append(nameof(Prehistory), Prehistory.Digest);
             Append(nameof(Years), Years);
             Append(nameof(StartYear), StartYear);
             Append(nameof(WorldSize), WorldSize);
@@ -188,11 +199,12 @@ public sealed record WorldConfig
     /// <para>Fields, not appended keys: <see cref="Calendar"/> is one field carrying two numbers,
     /// and both go in when it goes in.</para>
     /// </remarks>
-    public const int HashedFieldCount = 23;
+    public const int HashedFieldCount = 24;
 
     public void Validate()
     {
         Calendar.Validate();
+        Prehistory?.Validate(this);
 
         if (Years < 0) throw new InvalidOperationException("Years cannot be negative.");
         if (WorldSize <= 0) throw new InvalidOperationException("WorldSize must be positive.");
@@ -233,7 +245,7 @@ public sealed record WorldConfig
         }
 
         int regions = (WorldSize / RegionSize) * (WorldSize / RegionSize);
-        if (InitialCivilizations > 0 && regions < RegionsPerCivilization * InitialCivilizations)
+        if (Prehistory is null && InitialCivilizations > 0 && regions < RegionsPerCivilization * InitialCivilizations)
         {
             throw new InvalidOperationException(
                 $"A world of {WorldSize} units holds {regions} regions, which is too few to seat " +

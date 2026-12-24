@@ -251,6 +251,12 @@ public sealed class PopulationSystem : ISystem
                           * Specializations.FertilityWeight(specialization)
                           * landShare;
 
+        // Inherited communities already work a measured catchment. Its yield includes
+        // local skills, stocks and crop selection. The generic field estimate would
+        // erase both fishing economies and the distinction between gatherers and growers.
+        if (settlement.Inherited is { } source)
+            fromLand = source.Land + source.Water + source.Crops;
+
         // What the roads bring in. A settlement no route reaches gets nothing here and lives on its
         // fields alone, which is what keeps the great majority of settlements villages.
         double fromTrade = routeTraffic * Specializations.ImportReliance(specialization);
@@ -265,6 +271,8 @@ public sealed class PopulationSystem : ISystem
 
         // A poor year bites in proportion to how exposed the settlement's trade is to it.
         double sensitivity = Specializations.HarvestSensitivity(specialization);
+        if (settlement.Inherited is { } local && 0.18 + 1.04 * harvest < 1)
+            sensitivity *= 1 - .35 * local.Preservation;
         double modifier = DetMath.Lerp(1.0, DetMath.Lerp(0.18, 1.22, harvest), sensitivity);
 
         // Overextension. A realm can only feed and defend so far from its seat, and how far

@@ -58,7 +58,7 @@ public static class WorldBuilder
             names ?? new MarkovNameGenerator(config.Seed));
 
         RegionGrid.Build(atlas, config.RegionSize, world.Regions);
-        RequireLand(world);
+        if (config.Prehistory is null) RequireLand(world);
 
         CosmicChronology time = world.Flavour.Cosmology.Chronology;
 
@@ -80,7 +80,14 @@ public static class WorldBuilder
                 ("starNextStage", time.NextStageLabel),
                 ("stellarFuture", time.StellarFuture)));
 
-        FoundInitialCivilizations(world);
+        if (config.Prehistory is { } census)
+        {
+            census.Populate(world);
+            // Year zero is an opening observation, outside the requested annual ticks.
+            Systems.Simulator.Observe(world, 0);
+            world.Now = Stamp.Opening(1);
+        }
+        else FoundInitialCivilizations(world);
         return world;
     }
 
@@ -303,6 +310,12 @@ public static class WorldBuilder
         civilization.SettlementIds.Add(id);
 
         var data = new DetMap<string, string>();
+        bool inherited = world.Config.Prehistory is not null && year == world.StartYear;
+        if (inherited)
+        {
+            data[Narration.VoiceDataKey] = "inherited";
+            data["people"] = population.ToString(CultureInfo.InvariantCulture);
+        }
         if (from is not null)
         {
             data["settlers"] = population.ToString(CultureInfo.InvariantCulture);
@@ -319,7 +332,7 @@ public static class WorldBuilder
         // (#253) — a mine camp brings its smiths and colliers — so the chronicle says what the
         // place's first century started with, and a reader can see it before the trade is chosen.
         string? crafts = CarriedCrafts(site.Character);
-        if (crafts is not null) data["crafts"] = crafts;
+        if (!inherited && crafts is not null) data["crafts"] = crafts;
 
         world.Chronicle.Record(
             year,

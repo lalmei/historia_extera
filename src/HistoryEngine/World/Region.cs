@@ -59,7 +59,7 @@ public sealed class Region
 
     public int CenterZ => Bounds.CenterZ;
 
-    public Biome Biome { get; }
+    public Biome Biome { get; internal set; }
 
     /// <summary>Mean crop potential across the region, in [0, 1].</summary>
     public double Fertility { get; }
@@ -73,7 +73,7 @@ public sealed class Region
     /// <summary>Mean geologic activity, in [0, 1]. Drives mining specialization.</summary>
     public double GeologicActivity { get; }
 
-    public bool IsLand { get; }
+    public bool IsLand { get; internal set; }
 
     public bool HasRiver { get; }
 

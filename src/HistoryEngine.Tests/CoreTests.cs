@@ -292,7 +292,7 @@ public sealed class ConfigTests
         var simulationAffecting = new[]
         {
             nameof(WorldConfig.Years), nameof(WorldConfig.StartYear), nameof(WorldConfig.WorldSize),
-            nameof(WorldConfig.EastWestPeriodic),
+            nameof(WorldConfig.EastWestPeriodic), nameof(WorldConfig.Prehistory),
             nameof(WorldConfig.RegionSize), nameof(WorldConfig.TerrainStride),
             nameof(WorldConfig.HydrologyStride), nameof(WorldConfig.InitialCivilizations),
             nameof(WorldConfig.UnitsPerTravelDay),
