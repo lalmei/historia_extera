@@ -10,11 +10,10 @@
   max-height: none;
   width: 100%;
   height: 100dvh;
-  background: #0b1320;
+  background: var(--canvas);
   color: var(--ink);
 }
-.he-evolution > header,
-.he-year-controls {
+.he-evolution > header {
   display: flex;
   align-items: center;
   gap: 0.65rem;
@@ -26,21 +25,16 @@
   margin-right: 1rem;
 }
 .he-evolution > header button,
-.he-evolution > header a,
-.he-year-controls button,
-.he-year-controls select,
-.he-evolution-status > button,
-.he-year-text button {
+.he-evolution-status > button {
   font-size: 0.87rem;
   line-height: 1.35;
   padding: 0.5rem 0.8rem;
-  border-radius: 0.4rem;
+  border-radius: 0.25rem;
   border: 1px solid var(--outline-variant);
   cursor: pointer;
 }
 .he-evolution > header button:hover,
-.he-year-controls button:hover,
-.he-year-text button:hover,
+.he-evolution-status > button:hover,
 .he-evolution button[aria-pressed='true'] {
   background: var(--primary);
   color: var(--on-primary);
@@ -72,7 +66,7 @@
 .he-evolution-status {
   /* Above the map's own controls, which float. */
   z-index: 10;
-  background: #09111b;
+  background: var(--canvas);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -94,36 +88,6 @@
   font-size: 0.8rem;
   border-top: 1px solid var(--outline-variant);
 }
-.he-annual {
-  display: grid;
-  flex: 1;
-  width: min(100%, 1440px);
-  margin: auto;
-  grid-template-columns: minmax(290px, 33%) minmax(0, 1fr);
-  grid-template-rows: 1fr auto;
-  gap: 1rem 3vw;
-  align-items: center;
-  padding: clamp(0.75rem, 2.5vw, 2.5rem);
-}
-.he-year-events p {
-  border-top: 1px solid var(--outline-variant);
-  font-size: 0.95rem;
-  line-height: 1.5;
-  padding: 0.75rem 0;
-}
-.he-year-globe {
-  height: clamp(340px, 65svh, 880px);
-}
-.he-year-controls {
-  grid-column: 1/-1;
-  padding: 1rem 0 0;
-  border-top: 1px solid var(--outline-variant);
-  border-bottom: 0;
-}
-.he-year-controls input {
-  accent-color: var(--primary);
-  cursor: pointer;
-}
 @media (max-width: 830px) {
   .he-evolution > header {
     gap: 0.35rem;
@@ -132,29 +96,34 @@
     display: none;
   }
   .he-evolution > header button,
-  .he-evolution > header a,
-  .he-year-controls button,
-  .he-year-controls select {
+  .he-evolution-status > button {
     padding: 0.42rem 0.5rem;
     font-size: 0.8rem;
   }
   .he-evolution > footer {
     font-size: 0.73rem;
   }
-  .he-annual {
-    display: flex;
-    flex-direction: column;
-  }
-  .he-year-globe {
-    order: -1;
-    width: 100%;
-    height: clamp(260px, 40svh, 480px);
-  }
-  .he-year-text,
-  .he-year-controls {
-    width: 100%;
-  }
-  .he-year-controls {
-    margin-top: auto;
-  }
+}
+
+/* The eras of a saved world, above whichever of them is open. */
+.he-eras {
+  display: flex;
+  flex-shrink: 0;
+  gap: 1.25rem;
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--rule);
+  background: var(--surface-container-low);
+}
+.he-eras a {
+  padding: 0.55rem 0 0.45rem;
+  border-bottom: 2px solid transparent;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+.he-eras a:hover {
+  color: var(--ink);
+}
+.he-eras a[aria-current] {
+  border-color: var(--primary);
+  color: var(--primary);
 }

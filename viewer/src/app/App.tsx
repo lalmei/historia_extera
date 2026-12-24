@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { disasterLives, linkedDisaster } from './disasterLives';
 import { CAN_GENERATE } from './generate';
-import { canonicalWorldUrl, hashParams, href, linkedYear, useRoute, type Route } from './router';
+import { canonicalWorldUrl, hashParams, href, linkedEra, linkedYear, useRoute, type Route } from './router';
 import { CosmologyPage } from './components/CosmologyPanel';
 import { SiteFooter, SiteNav, generateHref } from './components/SiteChrome';
 import { WorldNav } from './components/WorldNav';
@@ -55,7 +55,7 @@ import {
 } from './views/Lists';
 import { FigurePage } from './views/FigurePage';
 import { ClaimPage, KnowledgePage } from './views/Knowledge';
-import { WorldMap } from './views/WorldMap';
+import { MapPage } from './views/MapPage';
 import { WorldsLibrary } from './views/WorldsLibrary';
 
 /** Where the CLI writes by default. */
@@ -240,7 +240,7 @@ function renderRoute(world: World, { path, params }: Route) {
       const year = linkedYear(params.get('year'), world.export.meta) ?? episode?.event.year;
       const key = `${year}/${episode?.event.id}`;
       return target === 'map'
-        ? <WorldMap key={key} source={selectedWorldUrl()} world={world} initialYear={year} episode={episode} />
+        ? <MapPage key={key} era={linkedEra(params.get('era'))} source={selectedWorldUrl()} world={world} initialYear={year} episode={episode} />
         : <Timeline key={key} world={world} initialYear={year} episode={episode} />;
     }
     case 'cosmology':

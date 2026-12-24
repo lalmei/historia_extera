@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { evolutionURL, planetBody, planetURL, startPlanetRun } from './evolution/planet.ts';
+import { archiveParams, evolutionURL, planetBody, planetURL, startPlanetRun } from './evolution/planet.ts';
+import { eraHref, linkedEra } from './router.ts';
 import { translationsIn } from './i18n/translations.ts';
 
 test('new planets use the selected Historia seed and the 1.2 billion year recipe', () => {
@@ -79,4 +80,21 @@ test('the evolution workflow has matching English and French labels', () => {
   const labels = (lang: string) => Object.keys(translationsIn(lang, 'evolution')).sort();
   assert.ok(labels('en').includes('layers'));
   assert.deepEqual(labels('en'), labels('fr'));
+});
+
+test('a saved planet can be simulated again with the settings in its name', () => {
+  const settings = { seed: 7, years: 300, civs: 5, size: 4096, eastWestPeriodic: true };
+  assert.deepEqual(archiveParams('world-s7-y300-c5-z4096-ewp-orogen.json.gz'), settings);
+  assert.deepEqual(archiveParams('world-s7-y300-c5-z4096-ewp-p60000-orogen.json.gz'), settings);
+  assert.equal(archiveParams('world-s7-y300-c5-z4096-orogen.json.gz')?.eastWestPeriodic, false);
+  assert.equal(archiveParams('world-s7-y300-c5-z4096-ewp.json.gz'), undefined);
+});
+
+test('changing era keeps the year the map was opened on', () => {
+  const opened = new URLSearchParams('year=120&episode=4');
+  assert.equal(eraHref('planet', opened), '#/map?year=120&episode=4&era=planet');
+  assert.equal(eraHref('history', new URLSearchParams('year=120&era=planet')), '#/map?year=120');
+  assert.equal(eraHref('history', new URLSearchParams()), '#/map');
+  assert.deepEqual(['planet', 'prehistory', 'elsewhere', null].map(linkedEra),
+    ['planet', 'prehistory', 'history', 'history']);
 });

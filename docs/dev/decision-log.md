@@ -7595,3 +7595,26 @@ matter.
 **Not solved.** A year still gets slower, about four times over 3,000 years instead of nine. What is
 left is mostly not this walk: ranking a house descends its whole family tree, dead branches
 included, and working out what a town can make reads every holy site and artifact ever made.
+
+## One map for a world's three eras (24 December 2026)
+
+A World Orogen world had two maps. The library's **Planet & exports** opened Orogen full screen, with
+its own look, its own prehistory and a second yearly replay. Reading had the map of the history.
+
+**Reading's Map now holds all three.** **Planet**, **Prehistory** and **History** are eras of one page,
+kept in the address (`#/map?era=planet`). Each has the globe in the middle, an inspector docked on the
+right and time at the bottom. Worlds without a planet file show only the history, with no choice of era.
+
+**The full-screen view is only for making a world.** It has the whole window because there is no
+chronicle to go back to yet. Its finished history opens in Reading, so the second replay is gone. The
+map's inspector took over what that replay showed: the year's census and its main events.
+
+**Orogen keeps its own code.** `historia.css` redefines Orogen's design tokens with the reader's
+colours and type, and `dockPanels()` moves its controls into one panel. Its map colours are data, so
+they did not change.
+
+**An era loads when it is first opened and then stays.** A planet file is over a hundred megabytes,
+and opening one era must not wait for another's.
+
+**Prehistory is always a new simulation.** It runs the current model on the saved terrain, and most
+older worlds were never started from one. A note on the page says which case this is.

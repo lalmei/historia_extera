@@ -8,6 +8,7 @@ import { translateIn } from '../i18n/translations.ts';
 import { NarratedEvent } from '../components/EventList';
 import { EntityLink } from '../components/common';
 import { GlobeViewport } from '../components/GlobeViewport';
+import { evolutionText } from '../evolution/labels';
 import { useMapSurface } from '../components/useMapSurface';
 import { MapLayer, MapViewport, type OverlayScale } from '../components/MapViewport';
 import type { MapNames } from '../mapLabels';
@@ -88,9 +89,16 @@ function link(from: Stroke, periodic: boolean): Stroke[] {
   ].filter((stroke) => stroke.x1 !== stroke.x2 || stroke.y1 !== stroke.y2);
 }
 
+/** What a year shows before the reader asks for the rest of it. */
+const YEAR_EVENTS = 3;
+
 export function WorldMap({
-  world, source, initialYear, episode,
-}: { world: World; source: string; initialYear?: number; episode?: DisasterLives }) {
+  world, source, initialYear, episode, active,
+}: {
+  world: World; source: string; initialYear?: number; episode?: DisasterLives;
+  /** False while the page shows the planet or its prehistory instead. */
+  active: boolean;
+}) {
   const { language } = useLanguage();
   const tr = (key: string, values?: Readonly<Record<string, string | number | undefined>>) =>
     translateIn(language, 'worldMap', key, values);
@@ -298,17 +306,29 @@ export function WorldMap({
   );
   const battleList = useMemo(() => [...data.battles].sort((a, b) => a.year - b.year || a.day - b.day), [data.battles]);
 
+  const population = useMemo(() => standing.reduce((sum, { settlement }) => {
+    const series = world.seriesFor(settlement.id).find(entry => entry.metric === 'population');
+    return sum + (series?.values[year - series.fromYear] ?? 0);
+  }, 0), [world, standing, year]);
+
   const yearEvents = useMemo(() => {
     const found = world.indices.eventsByYear[String(year)] ?? [];
     return found
       .map((index) => data.events[index])
-      .filter((event) => event.significance !== 'Routine');
+      .filter((event) => event.significance !== 'Routine')
+      // The few shown first are the ones that mattered most. The sort keeps their order otherwise.
+      .sort((a, b) => Number(b.significance === 'Notable') - Number(a.significance === 'Notable'));
   }, [data, world, year]);
+  const line = (event: (typeof yearEvents)[number]) => (
+    <li key={event.id} className="text-xs leading-relaxed">
+      <NarratedEvent world={world} event={event} />
+    </li>
+  );
 
   // Playback stops itself at the end of the run rather than looping: a chronicle has an end,
   // and a map that silently restarts reads as one that never moved.
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || !active) return;
 
     const timer = setInterval(() => {
       setYear((current) => {
@@ -322,7 +342,7 @@ export function WorldMap({
     }, PLAY_INTERVAL_MS);
 
     return () => clearInterval(timer);
-  }, [playing, endYear]);
+  }, [playing, active, endYear]);
 
   const toWorld = (value: number, axis: 'x' | 'z') =>
     axis === 'x'
@@ -1005,6 +1025,45 @@ export function WorldMap({
 
         <div className="space-y-4 px-4 py-4 text-sm">
           <section>
+            <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+              <div className="he-label">{tr('theYear', { year })}</div>
+              {episode?.event.year !== year && (
+                <a
+                  href={yearHref('timeline', year, episode?.event.id)}
+                  onClick={(event) => {
+                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                    window.history.replaceState(window.history.state, '', episodeRoute);
+                  }}
+                  className="text-xs text-[var(--primary)] underline underline-offset-2 hover:text-[var(--accent)]"
+                >
+                  {tr('openYearTimeline')}
+                </a>
+              )}
+            </div>
+            <p className="mb-2 text-xs text-[var(--ink-soft)]">
+              {evolutionText(language)('census', {
+                towns: standing.length,
+                people: population.toLocaleString(language),
+              })}
+            </p>
+            {yearEvents.length === 0 ? (
+              <p className="text-xs text-[var(--ink-faint)]">{tr('nothingRecorded')}</p>
+            ) : (
+              <>
+                <ol className="space-y-1">{yearEvents.slice(0, YEAR_EVENTS).map(line)}</ol>
+                {yearEvents.length > YEAR_EVENTS && (
+                  <details className="mt-1 text-xs">
+                    <summary className="cursor-pointer text-[var(--primary)]">
+                      {tr('moreEvents', { count: yearEvents.length - YEAR_EVENTS })}
+                    </summary>
+                    <ol className="mt-1 space-y-1">{yearEvents.slice(YEAR_EVENTS).map(line)}</ol>
+                  </details>
+                )}
+              </>
+            )}
+          </section>
+
+          <section>
             <div className="he-planet-switch mb-3">
               {[true, false].map(round => (
                 <button key={String(round)} type="button" aria-pressed={globe === round}
@@ -1160,40 +1219,6 @@ export function WorldMap({
               <RealmCard world={world} civ={focused} year={year} />
             </section>
           )}
-
-          <section>
-            <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-              <div className="he-label">{tr('theYear', { year })}</div>
-              {episode?.event.year !== year && (
-                <a
-                  href={yearHref('timeline', year, episode?.event.id)}
-                  onClick={(event) => {
-                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                    window.history.replaceState(window.history.state, '', episodeRoute);
-                  }}
-                  className="text-xs text-[var(--primary)] underline underline-offset-2 hover:text-[var(--accent)]"
-                >
-                  {tr('openYearTimeline')}
-                </a>
-              )}
-            </div>
-            {yearEvents.length === 0 ? (
-              <p className="text-xs text-[var(--ink-faint)]">{tr('nothingRecorded')}</p>
-            ) : (
-              <ol className="space-y-1">
-                {yearEvents.slice(0, 24).map((event) => (
-                  <li key={event.id} className="text-xs leading-relaxed">
-                    <NarratedEvent world={world} event={event} />
-                  </li>
-                ))}
-                {yearEvents.length > 24 && (
-                  <li className="text-xs text-[var(--ink-faint)]">
-                    {tr('moreEvents', { count: yearEvents.length - 24 })}
-                  </li>
-                )}
-              </ol>
-            )}
-          </section>
         </div>
       </aside>
     </div>

@@ -2,13 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { RunActions, RunProgress } from '../components/RunProgress';
 import { cancelRun, finishRun, readRun, POLL_MS, type Run, type RunParams } from '../generate';
 import { useLanguage } from '../i18n/LanguageProvider';
-import { loadWorld, type World } from '../store';
-import { AnnualHistory } from './AnnualHistory';
 import { evolutionText } from './labels';
 import {
   bridgeFor,
   evolutionURL,
-  openPlanet,
   planetBody,
   planetURL,
   startPlanetRun,
@@ -19,33 +16,36 @@ import type { StoneInheritance } from './stoneInheritance';
 import type { PlanetTerrain } from './terrain';
 import './evolution.css';
 
-type Props = { onClose: () => void } & (
-  { params: RunParams; archive?: never } | { archive: string; params?: never }
+type Props = {
+  params: RunParams;
+  onClose: () => void;
+} & (
+  | { archive?: never; terrain?: never; snapshot?: never }
+  /** A new history on a planet that is already saved, from a population chosen in Reading. */
+  | { archive: string; terrain: PlanetTerrain; snapshot: StoneInheritance }
 );
 
 const reason = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-/** One Orogen session stays mounted while the user switches between its maps
- * and Historia. Hiding the iframe keeps its actual layers available for export. */
-export function Evolution({ params, archive, onClose }: Props) {
+/** Making a world, full screen: the planet, then its prehistory, then its recorded history,
+ * which opens in Reading. One Orogen session stays mounted while the user switches between its
+ * maps and prehistory. Hiding the iframe keeps its actual layers available for export. */
+export function Evolution({ params, archive, terrain: saved, snapshot, onClose }: Props) {
   const { language } = useLanguage(),
     tr = evolutionText(language);
   const dialog = useRef<HTMLDialogElement>(null);
   const bridge = useRef<PlanetBridge | null>(null);
-  const [terrain, setTerrain] = useState<PlanetTerrain>();
-  const [visited, setVisited] = useState(false);
-  const [layers, setLayers] = useState(true);
-  const [world, setWorld] = useState<World>();
+  const [terrain, setTerrain] = useState<PlanetTerrain | undefined>(saved);
+  const [layers, setLayers] = useState(!archive);
   const [file, setFile] = useState<string>();
   const [run, setRun] = useState<Run>();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [loaded, setLoaded] = useState(false);
+  const [loaded, setLoaded] = useState(Boolean(archive));
   const lifetime = useRef(new AbortController());
   const pending = useRef<string | undefined>(undefined);
-  const [reload, setReload] = useState(0);
   const [attempt, setAttempt] = useState(0);
-  const frameURL = evolutionURL(params?.seed);
+  const frameURL = evolutionURL(params.seed);
   const active = saving || run?.status === 'running';
 
   useEffect(() => {
@@ -54,6 +54,7 @@ export function Evolution({ params, archive, onClose }: Props) {
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     modal.showModal();
+    if (snapshot) void simulate(snapshot);
     return () => {
       ctl.abort();
       if (pending.current) void cancelRun(pending.current).catch(() => {});
@@ -68,19 +69,18 @@ export function Evolution({ params, archive, onClose }: Props) {
       const session = bridgeFor(frame);
       if (bridge.current === session) return;
       bridge.current = session;
-      setLoaded(!archive);
-      const surface = archive ? await openPlanet(session, archive, signal) : await session.ready;
+      setLoaded(true);
+      const surface = await session.ready;
       if (signal.aborted || bridge.current !== session) return;
       setTerrain(surface);
-      setLoaded(true);
-      if (params) setLayers(false);
+      setLayers(false);
     } catch (cause) {
       if (!signal.aborted) setError(reason(cause));
     }
   }
 
   async function simulate(snapshot: StoneInheritance) {
-    if (!recipe || !terrain || !bridge.current || active || file) return;
+    if (!terrain || active || file) return;
     const { signal } = lifetime.current;
     setSaving(true);
     setError('');
@@ -91,11 +91,11 @@ export function Evolution({ params, archive, onClose }: Props) {
         const response = await fetch(planetURL(archive), { signal });
         if (!response.ok) throw new Error('World Orogen · HTTP ' + response.status);
         blob = await response.blob();
-      } else blob = await bridge.current.save();
+      } else blob = await bridge.current!.save();
       if (signal.aborted) return;
       const body = planetBody(terrain, blob);
-      const result = await startPlanetRun(recipe, body, signal, () => window.confirm(tr('replace')), snapshot);
-      if (!result) return;
+      const result = await startPlanetRun(params, body, signal, () => window.confirm(tr('replace')), snapshot);
+      if (!result) return archive && onClose();
       if (signal.aborted) {
         await cancelRun(result.id);
         return;
@@ -132,23 +132,15 @@ export function Evolution({ params, archive, onClose }: Props) {
     else setError(run.error || run.log.at(-1) || tr('failed'));
   }, [run]);
 
+  // The world just written may have replaced the one being read, so load it even at the same address.
   useEffect(() => {
     if (!file) return;
-    let live = true;
-    loadWorld('/' + file)
-      .then((data) => {
-        if (live) setWorld(data);
-      })
-      .catch((err) => {
-        if (live) setError(reason(err));
-      });
-    return () => {
-      live = false;
-    };
-  }, [file, reload]);
+    window.history.pushState(null, '', import.meta.env.BASE_URL + '?world=' + encodeURIComponent(file));
+    window.location.reload();
+  }, [file]);
 
   function close() {
-    if ((params || active) && !file && !error && !window.confirm(tr(active ? 'stop' : 'discard'))) return;
+    if ((!archive || active) && !file && !error && !window.confirm(tr(active ? 'stop' : 'discard'))) return;
     onClose();
   }
   async function finish() {
@@ -161,25 +153,16 @@ export function Evolution({ params, archive, onClose }: Props) {
   }
   function retry() {
     setError('');
-    if (file) setReload((n) => n + 1);
-    else if (run?.status === 'running') setRun({ ...run });
+    if (run?.status === 'running') setRun({ ...run });
     else if (!terrain) {
       setLoaded(false);
       bridge.current = null;
       setAttempt((n) => n + 1);
-    } else setRun(undefined);
+    } else if (archive) onClose();
+    else setRun(undefined);
   }
 
-  // Saved planets carry the original seed and map seam in the paired filename.
-  // Replay prehistory without mutating or replacing the saved chronicle.
-  const saved = archive?.match(/^world-s(\d+)-y(\d+)-c(\d+)-z(\d+)(-ewp)?(?:-p\d+)?-orogen\.json\.gz$/);
-  const recipe =
-    params ?? (saved && {
-      seed: Number(saved[1]), years: Number(saved[2]), civs: Number(saved[3]),
-      size: Number(saved[4]), eastWestPeriodic: Boolean(saved[5]),
-    });
-  const showFrame = layers || !terrain;
-  const showHistory = Boolean(world || file);
+  const showFrame = !archive && (layers || !terrain);
   return (
     <dialog
       className="he-evolution"
@@ -192,46 +175,24 @@ export function Evolution({ params, archive, onClose }: Props) {
     >
       <header>
         <span className="he-label">
-          {params ? tr('seed', { seed: params.seed }) : 'World Orogen'}
+          {tr('seed', { seed: params.seed })}
         </span>
-        {terrain && recipe && (
+        {terrain && !archive && !run && (
           <>
             <button aria-pressed={layers} onClick={() => setLayers(true)}>
-              {tr('layers')}
+              {tr('planet')}
             </button>
-            <button
-              aria-pressed={!layers}
-              onClick={() => {
-                setVisited(true);
-                setLayers(false);
-              }}
-            >
-              {tr(showHistory ? 'annual' : 'people')}
+            <button aria-pressed={!layers} onClick={() => setLayers(false)}>
+              {tr('prehistory')}
             </button>
-            {archive && !showHistory && !active && (
-              <button onClick={() => {
-                setFile('worlds/' + archive);
-                setLayers(false);
-              }}>
-                {tr('annual')}
-              </button>
-            )}
           </>
         )}
-        {file && (
-          <a
-            className="he-btn-primary"
-            href={import.meta.env.BASE_URL + '?world=' + encodeURIComponent(file)}
-          >
-            {tr('read')} →
-          </a>
-        )}
         <button className="ml-auto" onClick={close}>
-          {tr(archive || file || error ? 'close' : 'cancel')}
+          {tr(error ? 'close' : 'cancel')}
         </button>
       </header>
       <div className="he-evolution-stage">
-        <iframe
+        {!archive && <iframe
           title="World Orogen Evolution"
           key={attempt}
           src={frameURL}
@@ -239,8 +200,8 @@ export function Evolution({ params, archive, onClose }: Props) {
           inert={!showFrame}
           style={{ visibility: showFrame ? 'visible' : 'hidden' }}
           onLoad={(e) => void connect(e.currentTarget)}
-        />
-        {terrain && recipe && !showHistory && (!archive || !showFrame || visited) && (
+        />}
+        {terrain && !archive && (
           <div
             className="he-evolution-content"
             hidden={showFrame}
@@ -249,26 +210,21 @@ export function Evolution({ params, archive, onClose }: Props) {
             <Prehistory
               visible={!showFrame && !active && !error && !file}
               terrain={terrain}
-              seed={recipe.seed}
-              eastWestPeriodic={recipe.eastWestPeriodic}
+              seed={params.seed}
+              eastWestPeriodic={params.eastWestPeriodic}
               onStartHistory={simulate}
             />
-          </div>
-        )}
-        {terrain && world && (
-          <div className="he-evolution-content" hidden={showFrame}>
-            <AnnualHistory terrain={terrain} world={world} visible={!showFrame} />
           </div>
         )}
         {error ? (
           <div className="he-evolution-status" role="alert">
             <p>{error}</p>
             <button onClick={retry}>
-              {tr(terrain && !showHistory && !active ? 'resume' : 'retry')}
+              {tr(terrain && !active ? 'resume' : 'retry')}
             </button>
           </div>
         ) : (
-          (!loaded || (!showFrame && (active || (file && !world)))) && (
+          (!loaded || (!showFrame && (active || file))) && (
             <div className="he-evolution-status">
               {run && !saving && loaded ? (
                 <div className="w-full max-w-6xl space-y-5">
@@ -278,7 +234,7 @@ export function Evolution({ params, archive, onClose }: Props) {
               ) : (
                 <>
                   <p role="status">
-                    {tr(!loaded ? (archive ? 'reading' : 'start') : saving ? 'compress' : 'ready')}
+                    {tr(!loaded ? 'start' : saving ? 'compress' : 'ready')}
                   </p>
                   <progress aria-label="World Orogen" />
                 </>
@@ -287,7 +243,7 @@ export function Evolution({ params, archive, onClose }: Props) {
           )
         )}
       </div>
-      {terrain && recipe && !showFrame && !showHistory && <footer>{tr('handoff')}</footer>}
+      {terrain && !archive && !showFrame && <footer>{tr('handoff')}</footer>}
     </dialog>
   );
 }

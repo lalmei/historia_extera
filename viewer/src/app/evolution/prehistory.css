@@ -7,7 +7,7 @@
   width: 100%;
   color: var(--ink);
   padding: clamp(0.65rem, 2vw, 2.5rem);
-  background: radial-gradient(ellipse 60% 70% at 69% 44%, #152a41, transparent), #0b1320;
+  background: var(--canvas);
 }
 .he-prehistory-main,
 .he-prehistory-controls {
@@ -28,7 +28,7 @@
 .he-prehistory aside {
   min-width: 0;
 }
-.he-prehistory aside > .he-label {
+.he-prehistory aside > .he-label:not(:first-child) {
   color: var(--tertiary);
   letter-spacing: 0.12em;
 }
@@ -76,7 +76,7 @@
   cursor: pointer;
   padding: 0.55rem 0.72rem;
   font-size: 0.875rem;
-  border-radius: 0.38rem;
+  border-radius: 0.25rem;
 }
 .he-prehistory select,
 .he-prehistory .he-btn-secondary {
@@ -135,7 +135,7 @@
   cursor: default;
 }
 .he-prehistory-skill progress::-webkit-progress-bar {
-  background: #263948;
+  background: var(--surface-container-highest);
 }
 .he-prehistory-skill progress::-webkit-progress-value {
   background: #7cd4bc;
@@ -234,7 +234,7 @@
 .he-skill-detail {
   font-size: 0.88rem;
   padding: 0.65rem 0.8rem;
-  background: #192c40;
+  background: var(--surface-container-high);
   border-radius: 0.5rem;
 }
 .he-skill-detail div:first-child {
@@ -282,7 +282,7 @@
   text-align: left;
   cursor: pointer;
   padding: 0.35rem 0.48rem;
-  background: #142538;
+  background: var(--surface-container);
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 0.28rem;
@@ -303,7 +303,7 @@
 .he-skill-scroll .bar {
   height: 3px;
   grid-column: 1/-1;
-  background: #324659;
+  background: var(--surface-container-highest);
 }
 .he-skill-scroll .bar span {
   background: #7cd4bc;
@@ -338,7 +338,7 @@
 }
 .he-skill-scroll {
   overflow: auto;
-  scrollbar-color: #54708c transparent;
+  scrollbar-color: var(--outline-variant) transparent;
   scrollbar-width: thin;
 }
 .he-skill-detail {
@@ -382,9 +382,6 @@
 }
 .he-food-key span + span {
   color: #70d9ff;
-}
-.he-prehistory .he-planet-switch {
-  flex-wrap: wrap;
 }
 .he-food-bar {
   display: flex;
@@ -448,14 +445,79 @@
     row-gap: 0.28rem;
   }
 }
-@media (max-width: 500px) {
-  /* Balance the two rows of layers across both languages. */
-  .he-prehistory .he-planet-switch:has(button:nth-child(7)) {
-    max-width: 18rem;
-    row-gap: 0.16rem;
+
+.he-prehistory-layers {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin: 0.5rem 0 1rem;
+}
+.he-prehistory-layers button {
+  min-height: 34px;
+  border: 1px solid var(--outline-variant);
+  border-radius: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.he-prehistory-layers button:hover {
+  border-color: var(--primary);
+}
+.he-prehistory .he-prehistory-layers button[aria-pressed='true'] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.he-prehistory .he-prehistory-note {
+  margin: 0 0 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.8rem;
+}
+/* Laid out as the reader's map is: the globe, its time bar below and the inspector docked beside both. */
+@media (min-width: 831px) {
+  .he-prehistory {
+    display: grid;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) 20rem;
+    overflow: hidden;
+    padding: 0;
   }
-  .he-prehistory .he-planet-switch:has(button:nth-child(7)) button {
-    min-width: 4.35rem;
-    border-radius: 0.22rem;
+  .he-prehistory-main {
+    display: contents;
+  }
+  .he-prehistory aside {
+    grid-area: 1 / 2 / 3 / 3;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--outline-variant) transparent;
+    padding: 1rem;
+    border-left: 1px solid var(--rule);
+    background: var(--surface-container-low);
+  }
+  .he-prehistory-view {
+    grid-area: 1 / 1;
+    height: auto;
+    min-height: 0;
+    padding: 0.75rem;
+  }
+  .he-prehistory-controls {
+    grid-area: 2 / 1;
+    width: auto;
+    margin: 0;
+    padding: 0.6rem 1rem;
+    border-color: var(--rule);
+  }
+  .he-prehistory h2 {
+    margin: 0.35rem 0;
+    font-size: 1.5rem;
+  }
+  .he-prehistory p {
+    margin: 0.75rem 0;
+    font-size: 0.875rem;
+  }
+  /* The inspector scrolls as one, so nothing inside it has to. */
+  .he-reading {
+    height: auto;
+    overflow: visible;
   }
 }

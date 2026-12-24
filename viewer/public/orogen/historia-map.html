@@ -8,6 +8,10 @@
     canvas { display: block; width: 100vw; height: 100vh; cursor: grab; }
     canvas:active { cursor: grabbing; }
   </style>
+  <script>
+    // The stage behind the globe, in the reader's --canvas colour. The map's own colours keep Orogen's defaults.
+    window.orogenTheme = { token: name => name === 'desk' ? '#0d0e11' : '', onChange() {} };
+  </script>
   <script type="importmap">
     {"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}
   </script>

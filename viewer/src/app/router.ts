@@ -11,7 +11,7 @@ import { useEffect, useState } from 'react';
  *
  * Routes:
  *   #/                  overview
- *   #/map               map
+ *   #/map               map, with ?era=planet or ?era=prehistory for a World Orogen world
  *   #/timeline          timeline
  *   #/cosmology         host galaxy, star and system physics
  *   #/knowledge         what people claimed about the world, and what became of it
@@ -90,6 +90,21 @@ export function yearHref(view: 'map' | 'timeline', year: number, episodeId?: num
   const world = hashParams().get('world');
   if (world) params.set('world', world);
   return href(`/${view}?${params}`);
+}
+
+export const ERAS = ['planet', 'prehistory', 'history'] as const;
+export type Era = (typeof ERAS)[number];
+
+export function linkedEra(raw: string | null): Era {
+  return ERAS.find(era => era === raw) ?? 'history';
+}
+
+/** The map in another era, keeping the year and episode it was opened on. */
+export function eraHref(era: Era, params = hashParams()): string {
+  const next = new URLSearchParams(params);
+  if (era === 'history') next.delete('era');
+  else next.set('era', era);
+  return href(next.size ? `/map?${next}` : '/map');
 }
 
 export function navigate(path: string): void {

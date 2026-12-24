@@ -30,6 +30,14 @@ export function bridgeFor(frame: HTMLIFrameElement): PlanetBridge {
 
 export const planetURL = (name: string) => '/api/worlds/planet/' + encodeURIComponent(name);
 
+/** The settings a saved planet's history was run with, which its file name records. */
+export function archiveParams(name: string): RunParams | undefined {
+  const saved = /^world-s(\d+)-y(\d+)-c(\d+)-z(\d+)(-ewp)?(?:-p\d+)?-orogen\.json\.gz$/.exec(name);
+  if (!saved) return;
+  const [seed, years, civs, size] = saved.slice(1, 5).map(Number);
+  return { seed, years, civs, size, eastWestPeriodic: Boolean(saved[5]) };
+}
+
 export function evolutionURL(seed?: number) {
   const path = '/orogen/evolution.html?historia=';
   if (seed === undefined) return path + 'load';

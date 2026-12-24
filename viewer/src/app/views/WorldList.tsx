@@ -20,8 +20,8 @@ import {
   type Run,
   type RunParams,
 } from '../generate';
-import { Evolution } from '../evolution/Evolution';
 import { evolutionText } from '../evolution/labels';
+import { eraHref } from '../router';
 import { MIN_SCHEMA_VERSION, schemaVerdict, type SchemaVerdict } from '../compat';
 import { BIOME_ORDER, FLAG_COAST, type Biome } from '../types';
 import { SCHEMA_VERSION } from '../types';
@@ -46,7 +46,6 @@ export function WorldList({ query = '' }: { query?: string }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [run, setRun] = useState<Run | null>(null);
   const [opening, setOpening] = useState(false);
-  const [planet, setPlanet] = useState<string>();
   const [continuing, setContinuing] = useState<SavedWorld | null>(null);
 
   const running = run?.status === 'running';
@@ -289,7 +288,6 @@ export function WorldList({ query = '' }: { query?: string }) {
                   runDisabled={running || opening}
                   onContinue={() => setContinuing(world)}
                   onRerun={() => rerun(world)}
-                  onPlanet={() => setPlanet(world.name)}
                   onDelete={() => remove(world)}
                 />
               ))}
@@ -307,7 +305,6 @@ export function WorldList({ query = '' }: { query?: string }) {
           onClose={() => setContinuing(null)}
         />
       )}
-      {planet && <Evolution archive={planet} onClose={() => setPlanet(undefined)} />}
       {synthesizing && run && (
         <RunDialog
           run={run}
@@ -347,7 +344,6 @@ function WorldRow({
   runDisabled,
   onContinue,
   onRerun,
-  onPlanet,
   onDelete,
 }: {
   world: SavedWorld;
@@ -357,7 +353,6 @@ function WorldRow({
   runDisabled: boolean;
   onContinue: () => void;
   onRerun: () => void;
-  onPlanet: () => void;
   onDelete: () => void;
 }) {
   const { language } = useLanguage();
@@ -454,11 +449,11 @@ function WorldRow({
               )}
               <SchemaChip verdict={verdict} />
               {world.orogen && (
-                <button type="button" onClick={event => { event.stopPropagation(); onPlanet(); }}
-                  className="mt-1 block text-xs text-[var(--primary)] hover:underline"
+                <a href={viewerUrl(world.world) + eraHref('planet')}
+                  className="mt-1 block w-fit text-xs text-[var(--primary)] hover:underline"
                   title={evolutionText(language)('saved')}>
-                  {evolutionText(language)('layers')} ↗
-                </button>
+                  {evolutionText(language)('layers')} →
+                </a>
               )}
             </div>
           </div>

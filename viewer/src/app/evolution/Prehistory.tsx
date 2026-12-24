@@ -132,6 +132,7 @@ const en = {
   all: 'Whole planet',
   perYear: 'mm/year',
   time: 'Elapsed time',
+  layer: 'Map layer',
 };
 const french: typeof en = {
   learning: 'Apprentissage entre générations',
@@ -188,6 +189,7 @@ const french: typeof en = {
   all: 'Planète entière',
   perYear: 'mm/an',
   time: 'Temps écoulé',
+  layer: 'Couche de la carte',
 };
 
 interface Props {
@@ -195,10 +197,12 @@ interface Props {
   seed: number;
   visible: boolean;
   eastWestPeriodic: boolean;
+  /** How this simulation relates to the history already recorded on the planet. */
+  note?: string;
   onStartHistory?: (snapshot: StoneInheritance) => void;
 }
 
-export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, visible }: Props) {
+export function Prehistory({ terrain, seed, eastWestPeriodic, note, onStartHistory, visible }: Props) {
   const { language } = useLanguage();
   const l = language === 'fr' ? french : en;
   const fmt = new Intl.NumberFormat(language, { maximumFractionDigits: 0 }).format;
@@ -366,51 +370,52 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, onStartHistory, vi
               ? l.origin
               : undefined
       }
-    >
-      {!empty && (
-        <div className="he-planet-switch">
-          {stone
-            ? layers.map((k) => (
-                <button
-                  key={k}
-                  type="button"
-                  aria-pressed={layer === k}
-                  onClick={() => {
-                    setLayer(k);
-                    if (k === 'food' || k === 'density') setPanel('food');
-                    else if (k === 'routes') setPanel('events');
-                    else if (k === 'mixing') setPanel('culture');
-                    else setPanel(k);
-                  }}
-                >
-                  {l[k]}
-                </button>
-              ))
-            : [true, false].map((v) => (
-                <button
-                  key={String(v)}
-                  type="button"
-                  aria-pressed={showHabitats === v}
-                  onClick={() => {
-                    setShowHabitats(v);
-                    setSelected(null);
-                  }}
-                >
-                  {v ? l.habitats : l.terrain}
-                </button>
-              ))}
-        </div>
-      )}
-    </PlanetGlobe>
+    />
   );
   return (
     <div className="he-prehistory">
       <div className="he-prehistory-main">
         <aside>
+          {!empty && <div className="he-label">{l.layer}</div>}
+          {!empty && (
+            <div className="he-prehistory-layers" role="group" aria-label={l.layer}>
+              {stone
+                ? layers.map((k) => (
+                    <button
+                      key={k}
+                      type="button"
+                      aria-pressed={layer === k}
+                      onClick={() => {
+                        setLayer(k);
+                        if (k === 'food' || k === 'density') setPanel('food');
+                        else if (k === 'routes') setPanel('events');
+                        else if (k === 'mixing') setPanel('culture');
+                        else setPanel(k);
+                      }}
+                    >
+                      {l[k]}
+                    </button>
+                  ))
+                : [true, false].map((v) => (
+                    <button
+                      key={String(v)}
+                      type="button"
+                      aria-pressed={showHabitats === v}
+                      onClick={() => {
+                        setShowHabitats(v);
+                        setSelected(null);
+                      }}
+                    >
+                      {v ? l.habitats : l.terrain}
+                    </button>
+                  ))}
+            </div>
+          )}
           <div className="he-label">{stone ? l.stone : done && !empty ? l.paused : l.model}</div>
           <h2 aria-live={done ? 'polite' : 'off'}>
             {empty ? l.empty : stone ? elapsed : done ? l.emergence : l.intelligence}
           </h2>
+          {note && <p className="he-prehistory-note">{note}</p>}
           {empty ? (
             <p>{l.barren}</p>
           ) : (

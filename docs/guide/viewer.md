@@ -154,15 +154,15 @@ with foraging. See the [evidence and limitations](../stone-age-evidence.md).
 ### Beginning recorded history
 
 Advance to the desired millennium and choose **Start Historia**. This works on a
-new planet or through **Planet & exports → Prehistory** on a saved one. Reopening
+new planet or through **Map → Prehistory** on a saved one. Reopening
 the planet recomputes prehistory using the current model. Starting early takes
 only the knowledge and lineages present at that date. If everyone has died out,
 rewind to an inhabited date or try another planet.
 
-To replay a saved history without running the simulation again, choose
-**Planet & exports → Recorded history** in the library.
+When the run ends, the new history opens in Reading. To replay it, open **Map → History**
+and press play.
 
-Playback pauses on the opening census at **year 0**. Each occupied Stone Age region
+Such a history opens with a census at **year 0**. Each occupied Stone Age region
 becomes one settlement at its original centre, including the people in all its
 residential camps. Select a settlement to see the source region, date of the latest
 settlement, original population, cultural shares, subsistence and crop origin.
@@ -194,7 +194,7 @@ same date with the same settings asks before replacing an existing pair.
 
 ### Saving and exporting layers
 
-Switch to **Planet & exports** to inspect the globe. Choose **Export**, select layers
+Open **Map → Planet** to inspect the globe. Under **Planet file**, choose **Export**, select layers
 and a resolution, then download the maps. The available layers include terrain and
 heightmaps, plates and plate IDs, climate and seasonal maps, geology, resources and food.
 Choose **All** for all layers and **All three** under **Season** for the annual,
@@ -203,8 +203,9 @@ one from every other value for the original plate ID.
 
 Completing a Historia run saves the native `.orogen` planet beside its `-orogen.json.gz`
 history. Keep both files together when moving a world. **Planet & exports** in the
-library reopens the planet for download and map export. Choose **Prehistory** there
-to try the current model on the same terrain. This replay leaves the saved chronicle
+library opens the world's map on **Planet**, to download the file or export maps. Choose
+**Prehistory** there to try the current model on the same terrain. A note says whether the
+recorded history began from that Stone Age. This replay leaves the saved chronicle
 unchanged. The history alone cannot reconstruct the planet. Deleting the world removes
 both files. To keep a planet before running Historia, use Orogen's own save control.
 
@@ -220,6 +221,10 @@ ownership, standing settlements and their tiers, rulers' seats, faiths, active w
 trade routes, roads, walls, and other dated overlays. The right inspector contains filters,
 keys, and that year's chronicle. An episode link marks the recorded site in that year.
 Use the inspector to open the same year in the timeline or return to the disaster record.
+
+Worlds made with World Orogen have three eras above the map. **Planet** shows how the land formed,
+with its climate, geology and exports. **Prehistory** simulates the Stone Age on it, and **History**
+is the recorded one. The planet file is large, so Planet and Prehistory take a few seconds to open.
 
 Realm coloring and faith coloring answer different questions. A settlement can belong to
 one realm while following a faith founded elsewhere.

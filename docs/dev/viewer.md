@@ -85,6 +85,12 @@ The map consumes the exported raster and vector rivers, then overlays event-repl
 territory and dated entities. East/west-periodic metadata controls seam-aware lines and
 geometry. Logical trade routes and physical road polylines remain separate layers.
 
+`MapPage.tsx` holds the map's three eras. `?era=` in the hash picks one, and each mounts when first
+opened and stays mounted. `WorldMap.tsx` is the history. `SavedPlanet.tsx` opens the planet file in one
+Orogen iframe and gives its terrain to `Prehistory.tsx`. `companionName` decides whether a world has a
+planet at all. `Evolution.tsx` is the full-screen view for making a world, and hands the finished history
+to Reading.
+
 The cosmology view consumes `world.cosmology`. Galaxy diagrams, system strips, bodies, and
 the night-sky texture are presentation derived from exported parameters. `nightSky.ts`
 renders an all-sky galactic map. It does not use `CelestialOrientation`, map location, or the
