@@ -322,7 +322,7 @@ export function buildWorld(input: WorldExport): World {
   // because a realm that is teal on the map and orange in a list is a realm you cannot follow.
   const colours = new Map<EntityId, string>();
   data.civilizations.forEach((civ, index) => {
-    colours.set(civ.id, `hsl(${(index * 137.508) % 360} 62% 52%)`);
+    colours.set(civ.id, realmColour(index));
   });
 
   let bynames: Map<EntityId, Byname> | undefined;
@@ -402,7 +402,12 @@ function decodeRaster(data: WorldExport): DecodedRaster {
   };
 }
 
-function base64ToBytes(encoded: string): Uint8Array {
+/** By the order realms were founded in, so a realm keeps its colour from the run to the reader. */
+export function realmColour(index: number): string {
+  return `hsl(${(index * 137.508) % 360} 62% 52%)`;
+}
+
+export function base64ToBytes(encoded: string): Uint8Array {
   const binary = atob(encoded);
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);

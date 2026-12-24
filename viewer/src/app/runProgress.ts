@@ -2,7 +2,11 @@
  * What a run's progress amounts to, apart from how it is drawn.
  */
 
-import type { Run } from './generate.ts';
+import type { PlanetMarker } from './evolution/PlanetGlobe.tsx';
+import type { PlanetTerrain } from './evolution/terrain.ts';
+import type { Run, RunLand } from './generate.ts';
+import { base64ToBytes, realmColour } from './store.ts';
+import { BIOME_ORDER } from './types.ts';
 
 export const RUN_STAGES = ['prepare', 'history', 'save', 'open'] as const;
 export type RunStage = (typeof RUN_STAGES)[number];
@@ -73,4 +77,39 @@ export function populationCurve(
   const line = points.map(({ x, y }, i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
   const area = `${line}L${points.at(-1)!.x.toFixed(1)},${height}L${points[0].x.toFixed(1)},${height}Z`;
   return { line, area, peak, points };
+}
+
+/** Towns as the yearly replay draws them: sized by people, coloured by realm, ringed for a seat. */
+export function townMarkers(towns: NonNullable<Run['towns']>): PlanetMarker[] {
+  return towns.map(([x, y, population, realm, capital]) => ({
+    x,
+    y,
+    color: realmColour(realm),
+    radius: 3 + Math.min(5, Math.sqrt(population) / 20),
+    ring: capital === 1,
+  }));
+}
+
+/** The export's square raster, stretched to the two columns per row of latitude a globe expects. */
+export function landTerrain(land: RunLand): PlanetTerrain {
+  const height = land.resolution;
+  const width = height * 2;
+  const cells = width * height;
+  const heights = base64ToBytes(land.height);
+  const biomes = base64ToBytes(land.biome);
+  const heightM = new Int16Array(cells);
+  const ocean = new Uint8Array(cells);
+  const lake = new Uint8Array(cells);
+  for (let i = 0; i < cells; i++) {
+    const from = i >> 1;
+    const biome = BIOME_ORDER[biomes[from]];
+    heightM[i] = land.minHeight + ((land.maxHeight - land.minHeight) * heights[from]) / 255;
+    ocean[i] = Number(biome === 'Ocean');
+    lake[i] = Number(biome === 'Lake');
+  }
+  return {
+    width, height, heightM, ocean, lake,
+    temperatureC: new Float32Array(cells),
+    rainfallMm: new Float32Array(cells),
+  };
 }

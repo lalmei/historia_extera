@@ -155,6 +155,10 @@
     }
   },
   "runProgress": {
+    "world": {
+      "hint": "Faites glisser pour tourner le globe. Chaque point est une localité aux couleurs de son royaume ; un anneau marque une capitale.",
+      "forming": "Les terres prennent forme…"
+    },
     "title": {
       "running": "Une nouvelle histoire s’écrit",
       "continuing": "Reprise à partir de l’année {year}",

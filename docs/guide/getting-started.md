@@ -62,7 +62,9 @@ library settings that are not exposed in the form.
 
 Only one generation job runs at a time. While it runs, the progress screen shows the year it
 has reached, an estimate of the time left, the population so far, and the news of the world as
-it happens. There are two ways to end it early:
+it happens. The globe beside it shows the towns standing in that year, in their realms' colors,
+with a ring around each capital. Drag to turn it, or choose **Map** to see everything at once.
+There are two ways to end it early:
 
 - **Stop at year N and keep it** finishes the current year and saves a world of that length. It
   is an ordinary world, and can be continued later.

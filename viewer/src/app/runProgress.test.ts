@@ -4,7 +4,8 @@ import { readProgress, remaining } from '../../dev/world-generator.mjs';
 import { DEFAULT_PARAMS, type Run } from './generate.ts';
 import english from './i18n/lang/en.json' with { type: 'json' };
 import french from './i18n/lang/fr.json' with { type: 'json' };
-import { historyFraction, populationCurve, stageOf, startedOver, timeLeft } from './runProgress.ts';
+import { historyFraction, landTerrain, populationCurve, stageOf, startedOver, timeLeft, townMarkers } from './runProgress.ts';
+import { realmColour } from './store.ts';
 
 const params = DEFAULT_PARAMS;
 const serverRun = () => ({ log: [], samples: [], headlines: [], pace: [], phase: 'starting', params }) as any;
@@ -83,4 +84,27 @@ test('the progress screens are written in both languages', () => {
     assert.deepEqual(Object.keys(fr).sort(), Object.keys(en).sort());
     for (const key of Object.keys(en)) assert.deepEqual(slots(fr[key]), slots(en[key]), key);
   }
+});
+
+test('the land is kept apart from the reports, and does not count as a phase', () => {
+  const run = serverRun();
+  const land = { resolution: 2, minHeight: -100, maxHeight: 155, height: btoa('\x00\x64\xff\x64'), biome: btoa('\x00\x06\x0c\x01') };
+  assert.equal(readProgress(run, `progress ${JSON.stringify({ phase: 'land', ...land })}`), true);
+  assert.equal(run.phase, 'starting');
+  assert.deepEqual(run.land, land);
+
+  const ground = landTerrain(run.land);
+  assert.deepEqual([ground.width, ground.height], [4, 2]);
+  assert.deepEqual([...ground.heightM], [-100, -100, 0, 0, 155, 155, 0, 0]);
+  assert.deepEqual([...ground.ocean], [1, 1, 0, 0, 0, 0, 0, 0]);
+  assert.deepEqual([...ground.lake], [0, 0, 0, 0, 0, 0, 1, 1]);
+});
+
+test('a town keeps the colour its realm has in the reader, and grows with its people', () => {
+  const run = serverRun();
+  readProgress(run, year(4, { towns: [[0.25, 0.5, 100, 2, 1], [0.5, 0.5, 6400, 0, 0]] }));
+  const [seat, city] = townMarkers(run.towns);
+  assert.equal(seat.color, realmColour(2));
+  assert.deepEqual([seat.x, seat.y, seat.ring, city.ring], [0.25, 0.5, true, false]);
+  assert.ok(city.radius! > seat.radius!);
 });

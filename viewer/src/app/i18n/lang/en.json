@@ -155,6 +155,10 @@
     }
   },
   "runProgress": {
+    "world": {
+      "hint": "Drag to turn the globe. Each dot is a town in its realm’s colour, and a ring marks a capital.",
+      "forming": "The land is being shaped…"
+    },
     "title": {
       "running": "Writing a new history",
       "continuing": "Continuing from year {year}",

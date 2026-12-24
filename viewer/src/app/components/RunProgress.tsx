@@ -3,6 +3,8 @@ import type { Run, RunHeadline } from '../generate';
 import { getNarrationTemplates } from '../i18n/narration.ts';
 import { translateIn, translationsIn } from '../i18n/translations.ts';
 import { useLanguage } from '../i18n/LanguageProvider';
+import { LiveWorld } from './LiveWorld';
+import type { PlanetTerrain } from '../evolution/terrain';
 import { narrateText } from '../narrate';
 import {
   RUN_STAGES,
@@ -30,7 +32,16 @@ function useProgressText() {
  * The generator, the library and the Orogen screen all show this one, because three progress
  * screens that drifted apart would be three answers to "is it still going?".
  */
-export function RunProgress({ run, opening = false }: { run: Run; opening?: boolean }) {
+export function RunProgress({
+  run,
+  opening = false,
+  terrain,
+}: {
+  run: Run;
+  opening?: boolean;
+  /** The planet, where the page already holds a finer one than the engine reports. */
+  terrain?: PlanetTerrain;
+}) {
   const { tr, count } = useProgressText();
   const stage = stageOf(run, opening);
   const reached = RUN_STAGES.indexOf(stage);
@@ -60,7 +71,9 @@ export function RunProgress({ run, opening = false }: { run: Run; opening?: bool
               : tr('now.starting');
 
   return (
-    <div className="w-full text-left">
+    <div className="grid w-full gap-6 text-left lg:grid-cols-2">
+      <LiveWorld run={run} terrain={terrain} />
+      <div className="min-w-0">
       <ol className="grid grid-cols-4 gap-2">
         {RUN_STAGES.map((name, index) => (
           <li key={name} aria-current={index === reached ? 'step' : undefined}>
@@ -142,6 +155,7 @@ export function RunProgress({ run, opening = false }: { run: Run; opening?: bool
       </section>
 
       <EngineLog lines={run.log} open={run.status === 'failed'} />
+      </div>
     </div>
   );
 }
@@ -325,7 +339,7 @@ export function RunDialog({
         if (failed) onDismiss();
         else if (run.status === 'running') discard();
       }}
-      className="m-auto max-h-[calc(100dvh-1.5rem)] w-[min(100%-1.5rem,40rem)] max-w-none flex-col overflow-hidden rounded-lg border border-[var(--rule)] bg-[var(--background)] text-[var(--ink)] backdrop:bg-black/75 open:flex"
+      className="m-auto max-h-[calc(100dvh-1.5rem)] w-[min(100%-1.5rem,72rem)] max-w-none flex-col overflow-hidden rounded-lg border border-[var(--rule)] bg-[var(--background)] text-[var(--ink)] backdrop:bg-black/75 open:flex"
     >
       <div className="min-h-0 overflow-y-auto p-5 sm:p-6">
         <h2 id={heading} className="he-headline-md">

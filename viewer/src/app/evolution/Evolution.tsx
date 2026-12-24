@@ -276,8 +276,8 @@ export function Evolution({ params, archive, onClose }: Props) {
           (!loaded || (!showFrame && (active || (file && !world)))) && (
             <div className="he-evolution-status">
               {run && !saving && loaded ? (
-                <div className="w-full max-w-2xl space-y-5">
-                  <RunProgress run={run} opening={Boolean(file)} />
+                <div className="w-full max-w-6xl space-y-5">
+                  <RunProgress run={run} opening={Boolean(file)} terrain={terrain} />
                   <RunActions run={run} onFinish={finish} onDiscard={close} />
                 </div>
               ) : (

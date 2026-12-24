@@ -7544,5 +7544,11 @@ the late ones untested during the simulation. That changed later behaviour, so a
 not always the start of a 400-year one. The verdict is now worked out by the exporter. The seed-42
 pin did not move.
 
+**Watching must not change what is watched.** The progress screen shows the world on a globe while
+it is simulated, so the CLI draws the export's map before the first year. Every ordinary terrain
+read is counted and cached, and both reach the export and the state. The preview therefore reads
+beneath the counter, through `TerrainAtlas.Glance`. A test compares both files with those of a run
+nobody watched.
+
 Not done: many yearly systems still walk every figure who ever lived, so a year gets slower as a
 history grows. An index of the living would address that separately.

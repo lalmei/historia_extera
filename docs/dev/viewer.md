@@ -110,7 +110,9 @@ A run writes into a private `.run-*` directory and its files take their real nam
 CLI has succeeded, so a failed or cancelled run leaves the library as it was. The server keeps a
 bounded summary of the CLI's progress lines: the latest census, a few headlines, and a population
 curve that halves its detail whenever it fills. `RunProgress.tsx` draws it for the generator, the
-library and the Orogen screen.
+library and the Orogen screen. `LiveWorld.tsx` puts the reported towns on the globe. The ground
+comes from `GET /api/worlds/runs/:id/land`, once per run, except on the Orogen screen, which
+already holds the planet.
 
 The generated page lives outside `viewer/src/pages`, so `astro build` excludes it and its
 server endpoints. A static build can browse reachable exports but cannot generate or manage

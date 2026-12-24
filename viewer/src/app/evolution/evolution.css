@@ -72,7 +72,7 @@
 .he-evolution-status {
   /* Above the map's own controls, which float. */
   z-index: 10;
-  background: #09111bec;
+  background: #09111b;
   display: flex;
   flex-direction: column;
   align-items: center;

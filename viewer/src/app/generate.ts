@@ -64,6 +64,10 @@ export interface Run {
     wars: number;
     events: number;
   };
+  /** Every standing town: place as fractions from the northwest, people, realm, and 1 for a seat. */
+  towns?: [x: number, y: number, population: number, realm: number, capital: number][];
+  /** Whether `readLand` has the ground to put them on. */
+  hasLand?: boolean;
   /** Year and population, evenly thinned however long the history. */
   samples?: [year: number, population: number][];
   /** The last few, oldest first. */
@@ -173,6 +177,19 @@ export class GeneratorError extends Error {
   }
 }
 
+/** The ground of a run, as the export will write it. */
+export interface RunLand {
+  resolution: number;
+  minHeight: number;
+  maxHeight: number;
+  height: string;
+  biome: string;
+}
+
+export async function readLand(id: string): Promise<RunLand> {
+  return request(`${RUNS}/${encodeURIComponent(id)}/land`);
+}
+
 export async function readRun(id: string): Promise<Run> {
   return request(`${RUNS}/${encodeURIComponent(id)}`);
 }
@@ -188,7 +205,7 @@ export async function cancelRun(id: string): Promise<Run> {
   return request(`${RUNS}/${encodeURIComponent(id)}`, { method: 'DELETE' });
 }
 
-async function request(url: string, init?: RequestInit): Promise<Run> {
+async function request<T = Run>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, {
     ...init,
     headers: { 'content-type': 'application/json' },
@@ -208,7 +225,7 @@ async function request(url: string, init?: RequestInit): Promise<Run> {
     throw new GeneratorError(reason, code);
   }
 
-  return body as Run;
+  return body as T;
 }
 
 /** A fresh seed worth trying. 32 bits, so it stays short enough to read out loud. */

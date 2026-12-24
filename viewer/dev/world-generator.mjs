@@ -143,6 +143,8 @@ const RUN_HISTORY = 20;
  *   fromYear?: number,
  *   continues?: Continuation,
  *   phase: 'starting' | 'terrain' | 'restoring' | 'history' | 'saving' | 'saved',
+ *   land?: { resolution: number, minHeight: number, maxHeight: number, height: string, biome: string },
+ *   towns?: number[][],
  *   census?: { realms: number, settlements: number, population: number | null, wars: number, events: number },
  *   samples: [year: number, population: number][],
  *   headlines: object[],
@@ -294,6 +296,11 @@ function generatorEndpoint() {
         // For a page that was not there when the run began, or was left while it went on.
         if (req.method === 'GET' && id === '') {
           return send(res, 200, { running: active?.status === 'running' ? report(active) : null });
+        }
+
+        if (req.method === 'GET' && id.endsWith('/land')) {
+          const land = runs.get(id.slice(0, -'/land'.length))?.land;
+          return land ? send(res, 200, land) : send(res, 404, { error: 'no land yet' });
         }
 
         if (req.method === 'GET' && id !== '') {
@@ -1230,6 +1237,8 @@ function report(run) {
     fromYear: run.fromYear ?? 0,
     phase: run.phase,
     census: run.census,
+    towns: run.towns,
+    hasLand: Boolean(run.land),
     samples: run.samples,
     headlines: run.headlines,
     savingBytes: run.savingBytes,
@@ -1354,6 +1363,13 @@ export function readProgress(run, line, now = Date.now()) {
     return false;
   }
 
+  // Fetched by itself, once: it is too large to repeat in every report, and never changes.
+  if (said.phase === 'land') {
+    const { resolution, minHeight, maxHeight, height, biome } = said;
+    run.land = { resolution, minHeight, maxHeight, height, biome };
+    return true;
+  }
+
   run.phase = said.phase;
   if (said.phase === 'saving') run.savingBytes = said.bytes;
   if (said.phase === 'saved') {
@@ -1362,12 +1378,13 @@ export function readProgress(run, line, now = Date.now()) {
   }
   if (said.phase !== 'history') return true;
 
-  const { year, end, headline, realms, settlements, population = null, wars, events } = said;
+  const { year, end, headline, realms, settlements, population = null, wars, events, towns = [] } = said;
   // The first line comes before any year is simulated, and names the one already standing.
   run.fromYear ??= year;
   run.year = year;
   run.endYear = end;
   run.census = { realms, settlements, population, wars, events };
+  run.towns = towns;
 
   if (population !== null && run.samples.at(-1)?.[0] !== year) {
     run.samples.push([year, population]);
