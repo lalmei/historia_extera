@@ -170,7 +170,7 @@ export function projectLayer(layer, id, opts = {}) {
     if (id === 'equirect') return layer;
     const pr = P[id], [x0, x1, y0, y1] = pr.bounds(opts), { W: SW, H: SH, kind, data: src } = layer, { w: W, h: H } = projectionSize(id, SW, opts);
     const ch = kind === 'rgba' ? 4 : 1, out = kind === 'rgba' ? new Uint8ClampedArray(W * H * 4) : kind === 'gray16' ? new Uint16Array(W * H) : new Uint8Array(W * H);
-    const bilinear = kind === 'gray16';
+    const bilinear = kind === 'gray16' && !layer.categorical;     // Historia, 2026-12-23: never blend plate IDs.
     const xOf = (i) => x0 + (i + 0.5) / W * (x1 - x0), yOf = (j) => y1 - (j + 0.5) / H * (y1 - y0);
     // the nodes
     const STEP = 8, NX = Math.ceil(W / STEP) + 1, NY = Math.ceil(H / STEP) + 1, nl = new Float64Array(NX * NY), np = new Float64Array(NX * NY), ok = new Uint8Array(NX * NY);

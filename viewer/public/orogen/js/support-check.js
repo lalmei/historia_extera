@@ -13,6 +13,7 @@
         document.body.appendChild(box);
     }
     window.orogenCantRun = function (reason) {
+        window.historiaPlanetError = reason || "The local World Orogen runtime could not load."; // Historia, 2026-12-23
         reason = reason || 'Part of the app could not be loaded. Check your connection, then reload the page.';
         if (document.body) show(reason);
         else document.addEventListener('DOMContentLoaded', function () { show(reason); });

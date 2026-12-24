@@ -25,7 +25,9 @@ import { GEO_FRAME_FIELDS, GEOLOGY_READS } from '../tectonics/model/geology.js';
 import { FARMING_LAYERS } from './farming-view.js';
 import { FRAME_FIELDS } from '../terrain/terrain-pool.js';
 import { STAGES as FINISH_STAGES } from '../finish/finish.js';
-import { initEvolutionExport } from './export.js';
+// Historia Extera, 2026-12-23: same-origin generator and archive integration.
+import { CATALOGUE, initEvolutionExport } from './export.js';
+import { surfaceOf, plateMap, platesRow } from '../../../historia.js';
 import { createLoading } from './loading.js';
 import { savePlanet, planetBytes, openPlanet } from '../save/planet-file.js';
 import { PackedFrame } from '../tectonics/frame-pack.js';
@@ -52,6 +54,7 @@ const ui = { canvas: $('canvas'), map: $('mapCanvas'), cont: $('sCont'), len: $(
 // ── settings ──
 ui.ending.innerHTML = ENDINGS.map(e => `<option value="${e.id}">${e.label}</option>`).join('');
 const url = new URLSearchParams(location.search);
+const embedded = url.has('historia');
 const setIf = (el, v) => { if (v !== null && [...(el.options ?? [])].some(o => o.value === v)) el.value = v; };
 if (url.get('cont')) ui.cont.value = url.get('cont');
 if (url.get('len')) ui.len.value = url.get('len');
@@ -137,7 +140,7 @@ $('loadFile').addEventListener('change', e => { const f = e.target.files[0]; e.t
 {
     let depth = 0;
     const files = e => [...(e.dataTransfer?.types ?? [])].includes('Files'), covered = () => !$('exportOverlay').classList.contains('hidden') || !$('tutorialOverlay').classList.contains('hidden');
-    const drop = on => { $('dropOverlay').hidden = !on; };
+    const drop = on => { $('dropOverlay').hidden = embedded || !on; };
     addEventListener('dragenter', e => { if (!files(e) || covered()) return; e.preventDefault(); depth++; drop(true); });
     addEventListener('dragover', e => { if (!files(e) || covered()) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
     addEventListener('dragleave', e => { if (files(e) && --depth <= 0) { depth = 0; drop(false); } });
@@ -145,13 +148,13 @@ $('loadFile').addEventListener('change', e => { const f = e.target.files[0]; e.t
         if (!files(e)) return;
         e.preventDefault(); depth = 0; drop(false);
         const f = e.dataTransfer.files[0];
-        if (f && !covered()) loadPlanet(f);
+        if (!embedded && f && !covered()) loadPlanet(f);
     });
 }
 // (terrain detail only redraws the terrain: the history is the same at any terrain resolution)
 ui.terrain.addEventListener('change', () => setTerrainDetail());
 // (more: how far the history was kept going — a link rebuilds the same history, run on as far)
-const saveUrl = () => history.replaceState(null, '', `?seed=${encodeURIComponent(seedShown())}&cont=${ui.cont.value}&len=${ui.len.value}&end=${ui.ending.value}&sim=${ui.sim.value}&terrain=${ui.terrain.value}` +
+const saveUrl = () => !embedded && history.replaceState(null, '', `?seed=${encodeURIComponent(seedShown())}&cont=${ui.cont.value}&len=${ui.len.value}&end=${ui.ending.value}&sim=${ui.sim.value}&terrain=${ui.terrain.value}` +
     (Number(ui.tmp.value) ? `&greenhouse=${ui.tmp.value}` : '') + (Number(ui.prc.value) ? `&rain=${ui.prc.value}` : '') + (B?.moreTo ? `&more=${B.moreTo}` : ''));
 let linkedMore = Number(url.get('more')) || 0;          // (the first build only: a new world starts at its length)
 // Keep going: the history runs on in pieces this long, until stopped (a multiple of the step grid and of the snapshot
@@ -206,7 +209,8 @@ function bytesOf(x, seen = new Set(), depth = 0) {
 const finishBytes = f => (f.bytes ??= bytesOf({ raster: f.raster, rivers: f.rivers, climate: f.climate }));
 // (phones finish up to 640K: the finer ones need more memory than a phone's tab has)
 if (IS_TOUCH) for (const o of [...$('finishCells').options]) if (Number(o.value) > 640000) o.remove();
-if (IS_TOUCH) $('finishCells').value = '640000';
+if (embedded) $('finishCells').value = '160000';
+else if (IS_TOUCH) $('finishCells').value = '640000';
 let lastScrub = 0;
 const simMeshes = new Map();
 const simMeshOf = n => { if (!simMeshes.has(n)) simMeshes.set(n, buildSimMesh(n, MESH_SEED)); return simMeshes.get(n); };
@@ -264,7 +268,7 @@ async function build() {
         b.simMesh = simMeshOf(simCells);
         loading.update('start', { label: `Seed ${seedShown()} · building the start world…` });
         const meshReady = terrainMeshAsync(terrainCells);
-        const run = runHistory({ list: 'terrain', scene: SCENE, ending, start: { continentalFraction: cont }, lengthMyr: len, keep: true }, b.simMesh, seed, SNAPSHOT_MYR,
+        const run = runHistory({ list: 'terrain', scene: SCENE, ending, start: { continentalFraction: cont }, lengthMyr: len, keep: !embedded }, b.simMesh, seed, SNAPSHOT_MYR,
             t => { if (B === b) progress(b, t); },
             frame => { if (B !== b) return; if (!b.frames.length) console.info(`[evolution] first frame simulated at ${((performance.now() - b.started) / 1000).toFixed(1)} s`); b.frames.push(frame); b.player?.addFrame(frame); if (frame.time > Number(ui.time.max)) setScale(frame.time); rail(); },
             b.controller.signal);
@@ -286,7 +290,11 @@ async function build() {
         if (!b.retexturing) status(b.doneText, 1);
         dirty = true;
         updateCard();
-        if (b.moreTo > b.simMyr) keepGoing(b, b.moreTo);                  // (a link to a history that was kept going)
+        if (embedded) {
+            b.moreTo = 0;
+            showFinalFrame();
+            await finishMoment(b.frames.at(-1));
+        } else if (b.moreTo > b.simMyr) keepGoing(b, b.moreTo);                  // (a link to a history that was kept going)
         else b.moreTo = 0;
     } catch (err) {
         if (err.name === 'AbortError' || B !== b) return;
@@ -468,7 +476,7 @@ const mb = n => (n / 2 ** 20).toFixed(0);
 const DETAIL_BYTES = IS_TOUCH ? 150e6 : Infinity;
 async function loadPlanet(file) {
     const name = file.name || 'the planet file';
-    const refuse = why => { const text = `Could not open ${name}: ${why}`; status(text, null); loading.hide('open'); $('loadNote').textContent = text; $('loadNote').hidden = false; };
+    const refuse = why => { const text = `Could not open ${name}: ${why}`; if (embedded) throw new Error(text); status(text, null); loading.hide('open'); $('loadNote').textContent = text; $('loadNote').hidden = false; };
     let planet;
     try { planet = await openPlanet(file); } catch (err) { refuse(String(err.message).split('\n')[0]); console.error(err); return; }
     const m = planet.manifest, s = m.settings;
@@ -549,7 +557,13 @@ function progress(b, t) {
 }
 function status(text, share) {
     ui.status.hidden = false;
-    ui.status.innerHTML = `${text}${share === null ? '' : `<div class="bar"><i style="width:${(100 * share).toFixed(1)}%"></i></div>`}`;
+    ui.status.textContent = text;
+    if (share !== null) {
+        const bar = document.createElement('div');
+        bar.className = 'bar';
+        bar.appendChild(document.createElement('i')).style.width = `${(100 * share).toFixed(1)}%`;
+        ui.status.append(bar);
+    }
 }
 
 // ── the timeline's scale: the whole history from the start (not only what is built), what is built so far, the moment shown ──
@@ -623,13 +637,14 @@ function terrainDrawn() {
 // ── the Finish step: on request, for the moment shown — kept per moment while the history is open ──
 const CANCEL_GRACE_MS = 600;
 async function finishMoment(again = null) {
+    if (embedded && !again) return;
     const b = B, frame = again ?? painted;
     if (!b?.simMesh || !frame) return;
     // (the button cancels a finish under way — but not in its first moments: it turns into Cancel where Add detail was,
     // so a double click would otherwise start a finish and stop it at once)
     if (b.finishJob) { if (performance.now() - b.finishJob.startedAt >= CANCEL_GRACE_MS) finisher.cancel(); return; }
     setPlaying(false);
-    const cells = Number($('finishCells').value), width = IS_TOUCH ? 2048 : cells >= 5e6 ? 8192 : 4096;
+    const cells = Number($('finishCells').value), width = embedded || IS_TOUCH ? 2048 : cells >= 5e6 ? 8192 : 4096;
     const started = performance.now(), done = new Map(FINISH_STAGES);
     b.finishNote = null; b.finishOk = false;
     b.finishJob = { frame, cells, stage: 'starting', share: 0, startedAt: performance.now() };
@@ -658,7 +673,7 @@ async function finishMoment(again = null) {
         b.finishes.clear();
         b.finishes.set(frame, { cells, raster: res.raster, rivers: res.rivers, climate: res.climate, stats: res.stats, secs, climateKey: key });
         b.finishOk = true;
-        b.finishNote = `Detail added in ${secs.toFixed(0)} s` + (again ? ' (after running short of memory: the moment kept in detail before was let go to make room)' : '');
+        b.finishNote = `Detail added in ${secs.toFixed(0)} s` + (again && !embedded ? ' (after running short of memory: the moment kept in detail before was let go to make room)' : '');
         console.info(`[evolution] finish of ${frame.time.toFixed(0)} Myr at ${cells} cells: ${secs.toFixed(1)} s, ${(finishBytes(b.finishes.get(frame)) / 2 ** 20).toFixed(0)} MB kept`, Object.fromEntries(Object.entries(res.ms).map(([k, v]) => [k, +(v / 1000).toFixed(1)])), res.stats);
         view.finished = true;
         if (view.layer === 'plates') setLayer('terrain');
@@ -774,12 +789,25 @@ function updateCard() {
     document.querySelector('#mapTabs [data-layer="farming"]').classList.toggle('locked', !farmOk);
     $('mobileFarming').label = farmOk ? 'Food' : 'Food (with detail)';
     pv.syncLegendCard(isDet);
+    if (embedded) {
+        if (isDet && !job) $('cardText').textContent = 'Explore the terrain, climate, geology, food and plate layers. Export maps or save the entire planet.';
+        if (frame && !isDet && !job && !failed) $('cardText').textContent = detFrame
+            ? 'Return to the final moment to inspect all layers and export maps.'
+            : 'Watch the continents move or scrub through the available history. Detail is added automatically at the end.';
+        $('cardDetailed').hidden = true;
+        for (const btn of [$('cardAction'), $('timelineAction')]) {
+            btn.disabled = !frame || !detFrame;
+            btn.textContent = isDet ? 'Export' : !frame && opening ? 'Opening…' : detFrame ? 'Final moment' : 'Building…';
+            btn.title = isDet ? 'Export maps or save the complete planet' : 'The final moment contains all layers';
+        }
+    }
 }
 /** The card's and the timeline's button: Cancel while adding detail; Export on the detailed moment; else Add detail. */
 function mainAction() {
     const b = B, frame = painted;
     if (!b || !frame) return;
     if (!b.finishJob && b.finishes.get(frame)) exportPanel.open();
+    else if (embedded) showFinalFrame();
     else finishMoment();
 }
 
@@ -803,6 +831,15 @@ const planetFile = {
     },
 };
 const exportPanel = initEvolutionExport({
+    // An embedded URL points at this installation and can refer to an archive.
+    // Record the actual planet settings in the ZIP instead.
+    about: embedded ? ({ seed, frame, fin }) => ({
+        page: 'Evolution (Historia Extera)',
+        planet: `seed ${seed}, ${Math.round(frame.time)} Myr, ${B.contPct}% initial continent, ending ${B.ending}, ` +
+            `${B.simCells} simulation cells, ${B.terrainCells} terrain cells, ${fin.cells} detail cells`,
+    }) : null,
+    catalogue: CATALOGUE.map(group => group.id === 'maps' ? { ...group, rows: [...group.rows, platesRow] } : group),
+    produceOwn: (ctx, job) => plateMap(B.simMesh, ctx, job),
     moment: () => { const frame = painted, fin = frame && B?.finishes.get(frame); if (!fin) return null; setPlaying(false); return { frame, fin, seed: B.seedText ?? B.seed, cloudSeed: B.seed }; },
     look: () => ({ lut: heightLutOf(view.palette), exaggeration: pv.SHADING.exaggeration, water: view.water, riverQ: view.riverQ, byRegime: view.byRegime, deposit: view.deposit }),
     centerLon: () => view.centerLon, projection: () => (view.mode === 'map' ? { id: view.projection, opts: view.projOpts } : null), isTouch: IS_TOUCH, planetFile,
@@ -870,6 +907,10 @@ function updateClimateUi() {
         text = job ? `Working out the climate of ${job.frame.time.toFixed(0)} Myr…` : playing ? 'Pause on a moment to see its climate' : `No climate for ${t} Myr`;
         act = job || playing ? null : 'Calculate';
     }
+    if (embedded && act?.startsWith('Add detail')) {
+        text = 'This layer is available on the detailed final moment.';
+        act = null;
+    }
     chip.hidden = !text;
     if (text) { $('climateChipText').textContent = text; $('climateChipBtn').hidden = !act; $('climateChipBtn').textContent = act ?? ''; }
     updateCard();
@@ -884,7 +925,7 @@ function stats(T, frame) {
 }
 
 function tick(now) {
-    requestAnimationFrame(tick);
+    draw = requestAnimationFrame(tick);
     const dt = Math.min(0.1, (now - lastTick) / 1000);
     lastTick = now;
     if (B?.player && B.frames.length) {
@@ -921,7 +962,7 @@ function tick(now) {
     pv.updatePatch(now, painted && !playing ? finishedShown(painted) : null, detailedOf(B)?.[1], B?.seed);
     pv.render(now);
 }
-requestAnimationFrame(tick);
+let draw = requestAnimationFrame(tick);
 
 // ── the timeline ──
 /** The play button: the line icon and the name of what a press does (Pause while playing, else Play). */
@@ -1054,8 +1095,75 @@ $('sidebarToggle').addEventListener('click', () => { ui.panel.classList.toggle('
         ui.info.textContent = '';
     }
     const seen = (() => { try { return localStorage.getItem(KEY); } catch { return '1'; } })();
-    if (!seen) open();
+    if (!embedded && !seen) open();
 })();
 
 labels();
-build();
+if (!embedded) build();
+else if (!window.historiaPlanetError) mountHistoria();
+
+function showFinalFrame() {
+    setPlaying(false);
+    playTime = builtTo();
+    ui.time.value = playTime;
+    dirty = true;
+    rail();
+}
+
+// The caller keeps this iframe alive for the native map views and export panel.
+// A single detailed snapshot is authoritative, regardless of where the user scrubs.
+function mountHistoria() {
+    const opening = url.get('historia') === 'load';
+    if (!IS_TOUCH) pv.globe.zoomBy(1.18);
+    // A hidden iframe may still receive animation frames. Only suspend drawing
+    // and playback, so a ZIP export can continue during the Stone Age.
+    const host = window.frameElement;
+    if (host) {
+        const sync = () => {
+            cancelAnimationFrame(draw);
+            if (host.getAttribute('aria-hidden') !== 'true') draw = requestAnimationFrame(tick);
+        };
+        new MutationObserver(sync).observe(host, { attributeFilter: ['aria-hidden'] });
+        sync();
+    }
+    ui.world.inert = true;
+    ui.build.disabled = true;
+    document.querySelector('#sidebarHeader .sub').textContent = 'World Orogen · Robert Aguilar';
+    let accept, reject, started = false, completed = false;
+    const ready = new Promise((resolve, fail) => { accept = resolve; reject = fail; });
+    async function start(file) {
+        if (started) throw new Error('This frame already has a planet.');
+        started = true;
+        try {
+            if (opening) await loadPlanet(file);
+            else await build();
+            if (B.error) throw B.error;
+            const fin = B.finishes.get(B.frames.at(-1));
+            if (!fin) throw new Error(B.finishNote || B.loadNote || 'The final planet could not be detailed.');
+            const surface = surfaceOf(fin);
+            showFinalFrame();
+            completed = true;
+            accept(surface);
+        } catch (error) {
+            window.historiaPlanetError = error.message;
+            reject(error);
+        }
+    }
+    window.historiaPlanet = {
+        ready,
+        load: start,
+        progress() {
+            if (completed) return { stage: 'Ready', fraction: 1 };
+            if (opening) return { stage: 'Opening planet', fraction: 0 };
+            const job = B?.finishJob;
+            if (job) return { stage: stageWords(job.stage), fraction: 0.8 + 0.2 * Math.min(1, job.share) };
+            return { stage: 'Moving plates', fraction: 0.8 * Math.min(1, builtTo() / Number(ui.len.value)) };
+        },
+        async save() {
+            await ready;
+            const frame = B.frames.at(-1);
+            return (await planetFile.save({ frame, fin: B.finishes.get(frame) })).blob;
+        },
+    };
+    if (!opening) start();
+}

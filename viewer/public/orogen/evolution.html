@@ -60,9 +60,20 @@
     <link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32" type="image/png">
     <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
     <script src="js/theme.js"></script>
+    <!-- Historia Extera, 2026-12-23: offline dependencies and embedded generation. -->
+    <script>
+        if (new URLSearchParams(location.search).has("historia")) {
+            document.documentElement.dataset.historia = "";
+            document.documentElement.dataset.theme = "dark";
+            window.addEventListener("error", function (event) {
+                if (!window.historiaPlanet) window.historiaPlanetError = event.message;
+            });
+        }
+    </script>
     <link rel="stylesheet" href="tokens.css">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="v2/evolution.css">
+    <link rel="stylesheet" href="historia.css">
     <script src="js/support-check.js"></script>
 </head>
 <body>
@@ -199,6 +210,7 @@
             <div id="stats"></div>
         </details>
         <div id="repoLink">
+            <a class="historia-license" href="LICENSE" download="World-Orogen-GPL-3.0.txt" title="World Orogen · Copyright © 2026 Robert Aguilar">GPL-3.0</a>
             <a class="rl-github" href="https://github.com/raguilar011095/planet_heightmap_generation" target="_blank" rel="noopener" title="Source code on GitHub"><svg width="16" height="16" aria-hidden="true"><use href="assets/social.svg#github"/></svg>GitHub</a>
             <a class="rl-icon" href="https://bsky.app/profile/did:plc:quknpdz3qcoid5uh4qv27w2t" target="_blank" rel="noopener" title="Follow on Bluesky for new releases and sneak peeks" aria-label="World Orogen on Bluesky"><svg width="16" height="16" aria-hidden="true"><use href="assets/social.svg#bluesky"/></svg></a>
             <a class="rl-icon" href="https://x.com/worldorogen" target="_blank" rel="noopener" title="Follow on X for new releases and sneak peeks" aria-label="World Orogen on X"><svg width="16" height="16" aria-hidden="true"><use href="assets/social.svg#x"/></svg></a>

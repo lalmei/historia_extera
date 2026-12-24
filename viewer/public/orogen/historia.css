@@ -1,0 +1,6 @@
+/* Embedded Historia Extera runs have a fixed world. Keep the native layer controls and export UI. */
+:root[data-historia] { --nav-h: 0px; }
+[data-historia] :is(#topNav, #generate, #worldSection, #detailGroup, #cardAgain, #extendBtn, #helpBtn, .evo-beta-note) { display: none !important; }
+:root:not([data-historia]) #repoLink .historia-license,
+[data-historia] #repoLink > :not(.rl-github, .historia-license) { display: none; }
+[data-historia] #repoLink .rl-github { white-space: normal; }

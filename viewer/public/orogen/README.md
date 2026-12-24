@@ -13,3 +13,15 @@ Historia Extera changed the HTML on 2026-12-23 to point studio links to Orogen a
 - `robust-predicates@3.0.3` — `esm/orient2d.js` and `esm/util.js`, [Unlicense](vendor/robust-predicates/LICENSE).
 
 Any upstream update should include the workers, their transitive imports, and the planet reader and migrations. Keep the existing file version checks. Verify the exported maps and the original saved planet in the new version before changing the pin.
+
+## Historia integration
+
+On 2026-12-23 Historia Extera adapted `evolution.html`, `js/support-check.js`, `v2/js/evolution/evolution-main.js` and `v2/js/view/projections.js`, and added `historia.js` and `historia.css`. The embedded page skips onboarding and world replacement. It still lets the user inspect any moment, then return to the detailed final moment for export.
+
+- Open `evolution.html?historia=1&seed=199485411&cont=30&len=1200&end=none&sim=40000&terrain=160000` in a same-origin iframe to build and play a tectonic history. The final detail pass uses 160,000 cells and a 2048 × 1024 raster on all devices.
+- Read `iframe.contentWindow.historiaPlanet` on load. Its `ready` promise resolves after the final frame has all the required layers. Initialization errors that prevent creating the bridge set `window.historiaPlanetError`. Set `aria-hidden="true"` on the iframe to pause playback and drawing while exports continue.
+- `ready` provides a smaller 1024 × 512 equirectangular surface for Historia, row-major from the northwest. It includes elevation in metres, annual temperature in °C, annual rainfall in mm and binary ocean and lake masks. Elevation is negative only at sea. Missing marine climate samples use 15 °C and 800 mm to keep sentinel values out of interpolation. These substitutions affect only the smaller surface.
+- `save()` returns a native `.orogen` Blob with the original simulation frames, settings, mesh and detailed final planet. Open `evolution.html?historia=load`, call `load(blob)` once and await `ready` to read the saved layers without rerunning the simulation.
+- The native export catalogue also includes a color map of plates and a 16-bit plate ID PNG. A zero pixel means no owner. Subtract one from each positive pixel to recover its simulation plate ID. Projection uses nearest-neighbor sampling to retain discrete IDs.
+
+Run `node --test tools/orogen/runtime.test.mjs` from the repository root to check offline dependencies, surface sampling and plate projection. To exercise the full pipeline in a browser, save a detailed planet, reopen it and select all export rows at 1024 px. Verify the ZIP contains the plate pair, heightmaps, climate data, geology, crop layers and resource atlas.

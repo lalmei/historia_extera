@@ -1,0 +1,73 @@
+// Historia Extera, 2026-12-23. Local adaptation of World Orogen Evolution (GPL-3.0).
+import { colorByPlate } from './v2/js/view/palettes.js';
+
+// Keep the original planet intact. This small projection is for the Historia sampler and
+// prehistory only. The detailed archive and the export panel still use the native layers.
+export function surfaceOf(fin) {
+    const r = fin?.raster, c = fin?.climate?.raster;
+    const complete = (grid, keys) => grid?.w > 0 && grid.h > 0 &&
+        keys.every(key => grid[key]?.length === grid.w * grid.h);
+    if (!complete(r, ['heightM', 'water', 'ocean']) || !complete(c, ['tAnnual', 'pAnnual', 'koppen']) ||
+        !r.geology?.rock || !r.farming?.crops || !c.sat)
+        throw new Error('The saved planet is missing detailed layers.');
+    const width = 1024, height = 512, n = width * height;
+    const heightM = new Int16Array(n), temperatureC = new Float32Array(n), rainfallMm = new Float32Array(n);
+    const lake = new Uint8Array(n), ocean = new Uint8Array(n);
+    // Cell centres, north to south. The numerical height can disagree with the
+    // ocean mask near a coast or in an enclosed basin below the datum.
+    for (let y = 0, i = 0; y < height; y++) {
+        const v = (y + 0.5) / height;
+        for (let x = 0; x < width; x++, i++) {
+            const u = (x + 0.5) / width;
+            const a = Math.floor(v * r.h) * r.w + Math.floor(u * r.w);
+            const b = Math.floor(v * c.h) * c.w + Math.floor(u * c.w);
+            ocean[i] = r.ocean[a] ? 1 : 0;
+            lake[i] = !ocean[i] && r.water[a] ? 1 : 0;
+            heightM[i] = ocean[i] ? Math.min(-1, r.heightM[a]) : Math.max(0, r.heightM[a]);
+            // Orogen's climate raster measures land. Avoid interpolating its sea
+            // sentinel (-32768) into the climate of coastal settlements.
+            const missing = c.tAnnual[b] === -32768;
+            temperatureC[i] = missing ? 15 : c.tAnnual[b] / 100;
+            rainfallMm[i] = missing ? 800 : c.pAnnual[b];
+        }
+    }
+    return { width, height, heightM, temperatureC, rainfallMm, lake, ocean };
+}
+
+// Evolution's export menu lacks Generate's plates. Use the actual simulation mesh
+// and the selected frame, including when the player has reopened a saved history.
+export const platesRow = {
+    id: 'plates', label: 'Plates', colour: true,
+    data: [{ key: 'plateId', suffix: 'id', label: 'Plate ID', bits: 16,
+        scale: { lo: 0, hi: 65535, unit: 'plate ID plus one (zero for no owner)' } }],
+    tip: 'Plate colours by crust type. The 16-bit data file stores the original plate ID plus one. Zero means no owner.',
+};
+
+export function plateMap(mesh, { W, look: { frame, centerLon = 0 } }, job) {
+    if (job.row.id !== 'plates') return null;
+    const H = W >> 1, colour = job.variant === 'colour';
+    const data = colour ? new Uint8ClampedArray(W * H * 4) : new Uint16Array(W * H);
+    const rgb = colour && new Uint8Array(3 * mesh.numCells);
+    if (colour) colorByPlate(frame, rgb);
+    const owner = frame.owner;
+    const cos = new Float64Array(W), sin = new Float64Array(W);
+    // Use the same whole-pixel roll as the other maps in this ZIP.
+    const shift = Math.round(W * centerLon / 360);
+    for (let x = 0; x < W; x++) {
+        const lon = ((x + 0.5 + shift) / W - 0.5) * 2 * Math.PI;
+        cos[x] = Math.cos(lon); sin[x] = Math.sin(lon);
+    }
+    for (let y = 0, i = 0; y < H; y++) {
+        const lat = (0.5 - (y + 0.5) / H) * Math.PI, cl = Math.cos(lat), z = Math.sin(lat);
+        for (let x = 0; x < W; x++, i++) {
+            const j = mesh.index.nearest(cl * cos[x], cl * sin[x], z);
+            if (colour) {
+                data[i * 4] = rgb[j * 3]; data[i * 4 + 1] = rgb[j * 3 + 1];
+                data[i * 4 + 2] = rgb[j * 3 + 2]; data[i * 4 + 3] = 255;
+            } else {
+                data[i] = owner[j] + 1;
+            }
+        }
+    }
+    return { W, H, kind: colour ? 'rgba' : 'gray16', data, categorical: true };
+}
