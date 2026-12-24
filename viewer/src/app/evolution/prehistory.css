@@ -1,0 +1,201 @@
+.he-prehistory {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  min-height: 0;
+  width: 100%;
+  color: var(--ink);
+  padding: clamp(0.65rem, 2vw, 2.5rem);
+  background: radial-gradient(ellipse 60% 70% at 69% 44%, #152a41, transparent), #0b1320;
+}
+.he-prehistory-main,
+.he-prehistory-controls {
+  width: min(1440px, 100%);
+  margin: 0 auto;
+}
+.he-prehistory-main {
+  flex: 1 0 auto;
+  display: grid;
+  grid-template-columns: minmax(315px, 33%) minmax(0, 1fr);
+  align-items: center;
+  gap: 3vw;
+  padding: 1.3rem 0;
+}
+.he-prehistory-view {
+  height: clamp(380px, 62svh, 850px);
+}
+.he-prehistory aside {
+  min-width: 0;
+}
+.he-prehistory aside > .he-label {
+  color: var(--tertiary);
+  letter-spacing: 0.12em;
+}
+.he-prehistory h2 {
+  font-size: clamp(1.5rem, 2.6vw, 2.7rem);
+  line-height: 1.12;
+  font-weight: 500;
+  color: var(--primary);
+  margin: 0.6rem 0;
+}
+.he-prehistory p {
+  color: var(--ink-soft);
+  font-size: 0.96rem;
+  line-height: 1.55;
+  margin: 1rem 0;
+}
+.he-prehistory small,
+.he-prehistory details {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+.he-prehistory details p {
+  font-size: 0.86rem;
+  margin: 0.6rem 0;
+}
+.he-prehistory summary {
+  cursor: pointer;
+  color: var(--primary);
+}
+.he-prehistory dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.he-prehistory dd {
+  font: 1.15rem var(--font-mono);
+}
+.he-prehistory .he-label {
+  font-size: 0.72rem;
+}
+.he-prehistory select,
+.he-prehistory .he-btn-primary,
+.he-prehistory .he-btn-secondary {
+  cursor: pointer;
+  padding: 0.55rem 0.72rem;
+  font-size: 0.875rem;
+  border-radius: 0.38rem;
+}
+.he-prehistory select,
+.he-prehistory .he-btn-secondary {
+  background: var(--input);
+  border: 1px solid var(--outline-variant);
+}
+.he-prehistory button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.he-prehistory-actions,
+.he-prehistory-controls {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 1rem;
+}
+.he-prehistory-actions {
+  flex-wrap: wrap;
+}
+.he-prehistory-controls {
+  border-top: 1px solid var(--outline-variant);
+  padding-top: 1rem;
+  gap: 1rem;
+}
+.he-prehistory-controls button {
+  min-width: 5.3rem;
+}
+.he-prehistory-controls label,
+.he-prehistory-skill {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem;
+  font-size: 0.86rem;
+}
+.he-prehistory-controls label {
+  font: 0.72rem var(--font-mono);
+  color: var(--ink-soft);
+}
+.he-prehistory-skill {
+  margin-bottom: 0.65rem;
+}
+.he-prehistory-controls input,
+.he-prehistory-skill progress {
+  grid-column: 1 / -1;
+  width: 100%;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+.he-prehistory-skill progress {
+  height: 0.35rem;
+  appearance: none;
+  border: 0;
+  accent-color: #7cd4bc;
+  cursor: default;
+}
+.he-prehistory-skill progress::-webkit-progress-bar {
+  background: #263948;
+}
+.he-prehistory-skill progress::-webkit-progress-value {
+  background: #7cd4bc;
+}
+.he-prehistory-local {
+  margin: 1rem 0;
+}
+.he-prehistory-local button {
+  float: right;
+}
+.he-prehistory-local p {
+  margin: 0.25rem 0;
+}
+.he-prehistory-mix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  font-size: 0.84rem;
+}
+@media (max-width: 830px) {
+  .he-prehistory-main {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: center;
+    gap: 0.9rem;
+    padding: 0;
+  }
+  .he-prehistory-view {
+    height: clamp(256px, 37svh, 480px);
+    width: 100%;
+  }
+  .he-prehistory aside {
+    width: 100%;
+  }
+  .he-prehistory h2 {
+    font-size: 1.32rem;
+    margin: 0.25rem 0;
+  }
+  .he-prehistory p {
+    font-size: 0.88rem;
+    margin: 0.45rem 0;
+  }
+  .he-prehistory dl {
+    margin: 0.5rem 0;
+  }
+  .he-prehistory-controls,
+  .he-prehistory-actions {
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+  }
+  .he-prehistory .he-btn-primary,
+  .he-prehistory .he-btn-secondary,
+  .he-prehistory select {
+    font-size: 0.82rem;
+    padding: 0.5rem;
+  }
+  .he-prehistory-controls button {
+    min-width: 4rem;
+  }
+  .he-prehistory-skill {
+    margin-bottom: 0.4rem;
+  }
+}
