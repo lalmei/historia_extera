@@ -1,20 +1,25 @@
 import type React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { IconChevronRight, IconRefresh, IconSettings, IconTrash } from '../components/icons';
+import { ContinueDialog, type ContinueChoice } from '../components/ContinueForm';
+import { IconChevronRight, IconPlay, IconRefresh, IconSettings, IconTrash } from '../components/icons';
+import { RunDialog } from '../components/RunProgress';
 import { generateHref } from '../components/SiteChrome';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { translateIn } from '../i18n/translations.ts';
 import {
+  BOUNDS,
   POLL_MS,
   cancelRun,
+  continueRun,
+  finishRun,
   generatorUrl,
   readRun,
+  runningRun,
   startRun,
   worldFileName,
   type Run,
   type RunParams,
 } from '../generate';
-import { SynthesisModal } from './NewWorld';
 import { Evolution } from '../evolution/Evolution';
 import { evolutionText } from '../evolution/labels';
 import { MIN_SCHEMA_VERSION, schemaVerdict, type SchemaVerdict } from '../compat';
@@ -42,9 +47,23 @@ export function WorldList({ query = '' }: { query?: string }) {
   const [run, setRun] = useState<Run | null>(null);
   const [opening, setOpening] = useState(false);
   const [planet, setPlanet] = useState<string>();
+  const [continuing, setContinuing] = useState<SavedWorld | null>(null);
 
   const running = run?.status === 'running';
   const synthesizing = run !== null && run.status !== 'cancelled';
+
+  // A history left running, by going back or reloading, is picked up again here.
+  useEffect(() => {
+    let stopped = false;
+    runningRun()
+      .then((found) => {
+        if (!stopped && found) setRun((current) => current ?? found);
+      })
+      .catch(() => {});
+    return () => {
+      stopped = true;
+    };
+  }, []);
 
   // Poll while the CLI is working. Keyed on id and status rather than the run object, so an
   // answer that only moved the clock forward does not tear the timer down and rebuild it.
@@ -78,15 +97,6 @@ export function WorldList({ query = '' }: { query?: string }) {
     setOpening(true);
     window.location.assign(`${import.meta.env.BASE_URL}?world=${run.world}`);
   }, [run?.status, run?.world]);
-
-  useEffect(() => {
-    if (!synthesizing) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, [synthesizing]);
 
   useEffect(() => {
     let stopped = false;
@@ -167,6 +177,29 @@ export function WorldList({ query = '' }: { query?: string }) {
     }
   }
 
+  async function carryOn(world: SavedWorld, choice: ContinueChoice) {
+    setContinuing(null);
+    setActionError(null);
+    setNotice(null);
+    try {
+      const started = await continueRun(world.name, choice, () =>
+        window.confirm(translateIn(language, 'generator', 'continue.replace', { years: choice.years })),
+      );
+      if (started) setRun(started);
+    } catch (cause) {
+      setActionError(messageOf(cause));
+    }
+  }
+
+  async function finish() {
+    if (!run) return;
+    try {
+      setRun(await finishRun(run.id));
+    } catch (cause) {
+      setActionError(messageOf(cause));
+    }
+  }
+
   async function abandon() {
     if (!run) return;
 
@@ -182,7 +215,7 @@ export function WorldList({ query = '' }: { query?: string }) {
   }
 
   function dismissFailed() {
-    setActionError(run?.error ?? translateIn(language, 'generator', 'modal.error'));
+    setActionError(run?.error ?? translateIn(language, 'runProgress', 'error'));
     setRun(null);
     setOpening(false);
   }
@@ -254,6 +287,7 @@ export function WorldList({ query = '' }: { query?: string }) {
                   deleting={deleting === world.name}
                   deleteDisabled={deleting !== null || running}
                   runDisabled={running || opening}
+                  onContinue={() => setContinuing(world)}
                   onRerun={() => rerun(world)}
                   onPlanet={() => setPlanet(world.name)}
                   onDelete={() => remove(world)}
@@ -264,12 +298,22 @@ export function WorldList({ query = '' }: { query?: string }) {
         </div>
       )}
 
+      {continuing?.years && (
+        <ContinueDialog
+          name={displayNameOf(continuing)}
+          years={continuing.years}
+          resumable={Boolean(continuing.resumable)}
+          onContinue={(choice) => void carryOn(continuing, choice)}
+          onClose={() => setContinuing(null)}
+        />
+      )}
       {planet && <Evolution archive={planet} onClose={() => setPlanet(undefined)} />}
       {synthesizing && run && (
-        <SynthesisModal
+        <RunDialog
           run={run}
           opening={opening}
-          onAbort={abandon}
+          onFinish={finish}
+          onDiscard={abandon}
           onDismiss={dismissFailed}
         />
       )}
@@ -301,6 +345,7 @@ function WorldRow({
   deleting,
   deleteDisabled,
   runDisabled,
+  onContinue,
   onRerun,
   onPlanet,
   onDelete,
@@ -310,6 +355,7 @@ function WorldRow({
   deleting: boolean;
   deleteDisabled: boolean;
   runDisabled: boolean;
+  onContinue: () => void;
   onRerun: () => void;
   onPlanet: () => void;
   onDelete: () => void;
@@ -329,6 +375,8 @@ function WorldRow({
   // name, and a title attribute nobody hovers is not a way to say which of the three it is.
   const verdict = schemaVerdict(world.schemaVersion);
   const params = worldParams(world);
+  // From its saved state, or failing that by running the seed again for longer.
+  const continuable = Boolean((world.resumable || params) && world.years && world.years < BOUNDS.years.max);
   const title = displayNameOf(world);
   const name = repeated ? `${title} (${world.name})` : title;
   const subtitle = repeated ? world.name : world.worldName && world.designation;
@@ -433,6 +481,17 @@ function WorldRow({
         </td>
         <td className="col-span-3 row-start-3 sm:col-span-2 sm:row-start-1 min-[69rem]:px-4">
           <div className="he-row-actions flex items-center justify-end gap-1">
+            <IconAction
+              disabled={!continuable || runDisabled}
+              onClick={onContinue}
+              label={
+                continuable
+                  ? tr('actions.continue', { name })
+                  : tr(world.years && world.years >= BOUNDS.years.max ? 'actions.longest' : 'actions.cannotContinue')
+              }
+            >
+              <IconPlay className="h-4 w-4" />
+            </IconAction>
             <IconAction
               disabled={!params || runDisabled}
               onClick={onRerun}

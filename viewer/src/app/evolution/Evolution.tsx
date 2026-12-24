@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { cancelRun, readRun, POLL_MS, type Run, type RunParams } from '../generate';
+import { RunActions, RunProgress } from '../components/RunProgress';
+import { cancelRun, finishRun, readRun, POLL_MS, type Run, type RunParams } from '../generate';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { loadWorld, type World } from '../store';
 import { AnnualHistory } from './AnnualHistory';
@@ -150,6 +151,14 @@ export function Evolution({ params, archive, onClose }: Props) {
     if ((params || active) && !file && !error && !window.confirm(tr(active ? 'stop' : 'discard'))) return;
     onClose();
   }
+  async function finish() {
+    if (!run) return;
+    try {
+      setRun(await finishRun(run.id));
+    } catch (cause) {
+      setError(reason(cause));
+    }
+  }
   function retry() {
     setError('');
     if (file) setReload((n) => n + 1);
@@ -265,22 +274,20 @@ export function Evolution({ params, archive, onClose }: Props) {
           </div>
         ) : (
           (!loaded || (!showFrame && (active || (file && !world)))) && (
-            <div className="he-evolution-status" role="status">
-              <p>
-                {!loaded
-                  ? tr(archive ? 'reading' : 'start')
-                  : saving
-                    ? tr('compress')
-                    : file
-                      ? tr('ready')
-                      : tr('running', { year: run?.year ?? 0, end: recipe?.years ?? 0 })}
-              </p>
-              <progress
-                aria-label="Historia"
-                value={run?.year || undefined}
-                max={recipe?.years ?? 1}
-              />
-              {run?.log.length ? <code>{run.log.at(-1)}</code> : null}
+            <div className="he-evolution-status">
+              {run && !saving && loaded ? (
+                <div className="w-full max-w-2xl space-y-5">
+                  <RunProgress run={run} opening={Boolean(file)} />
+                  <RunActions run={run} onFinish={finish} onDiscard={close} />
+                </div>
+              ) : (
+                <>
+                  <p role="status">
+                    {tr(!loaded ? (archive ? 'reading' : 'start') : saving ? 'compress' : 'ready')}
+                  </p>
+                  <progress aria-label="World Orogen" />
+                </>
+              )}
             </div>
           )
         )}

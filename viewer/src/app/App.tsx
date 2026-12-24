@@ -5,7 +5,7 @@ import { canonicalWorldUrl, hashParams, href, linkedYear, useRoute, type Route }
 import { CosmologyPage } from './components/CosmologyPanel';
 import { SiteFooter, SiteNav, generateHref } from './components/SiteChrome';
 import { WorldNav } from './components/WorldNav';
-import { loadWorld, WorldLoadError, type World } from './store';
+import { loadWorld, WorldLoadError, type LoadProgress, type World } from './store';
 import { translateIn } from './i18n/translations';
 import { LanguageProvider, useLanguage } from './i18n/LanguageProvider';
 import {
@@ -84,6 +84,7 @@ function selectedWorldUrl(): string {
 function AppContent() {
   const [world, setWorld] = useState<World | null>(null);
   const [error, setError] = useState<LoadError | null>(null);
+  const [progress, setProgress] = useState<LoadProgress>();
   const route = useRoute();
   const { t } = useLanguage();
   const browseLibrary = CAN_GENERATE && requestedWorldUrl() === null;
@@ -97,7 +98,7 @@ function AppContent() {
     // Loaded once for the lifetime of the app. Routing is client-side precisely so
     // that navigating between entities never re-fetches or re-parses a file that
     // can run to tens of megabytes.
-    loadWorld(selectedWorldUrl())
+    loadWorld(selectedWorldUrl(), undefined, setProgress)
       .then(setWorld)
       .catch((cause: unknown) =>
         setError({
@@ -138,7 +139,7 @@ function AppContent() {
 
   if (browseLibrary) return <WorldsLibrary />;
   if (error) return <LoadFailure {...error} />;
-  if (!world) return <Loading />;
+  if (!world) return <Loading progress={progress} />;
 
   const isMap = route.path === '/map';
   // Every entity page now reads as facts beside a chronicle, which is the layout the war page
@@ -331,13 +332,45 @@ function renderRoute(world: World, { path, params }: Route) {
   }
 }
 
-function Loading() {
-  const { t } = useLanguage();
+function Loading({ progress }: { progress?: LoadProgress }) {
+  const { t, language } = useLanguage();
+  const megabytes = (bytes: number) =>
+    (bytes / 1e6).toLocaleString(language === 'fr' ? 'fr-FR' : 'en', { maximumFractionDigits: 0 });
+  // Reading is most of it. The last tenth is indexing, which cannot say how far along it is.
+  const fraction = !progress?.total
+    ? undefined
+    : progress.section === null ? 0.95 : Math.min(1, progress.bytes / progress.total) * 0.9;
+  const section = progress?.section && ['figures', 'events', 'series'].includes(progress.section)
+    ? progress.section
+    : 'world';
   return (
     <div className="flex min-h-screen flex-col">
       <SiteNav active="reading" />
       <div className="flex flex-1 items-center justify-center px-4">
-        <p role="status" className="text-sm text-[var(--ink-soft)]">{t('app.loading')}</p>
+        <div className="w-full max-w-sm">
+          <p role="status" className="text-sm text-[var(--ink)]">{t('app.loading')}</p>
+          <div
+            role="progressbar"
+            aria-label={t('app.loading')}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={fraction === undefined ? undefined : Math.round(fraction * 100)}
+            className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--surface-container-high)]"
+          >
+            <div
+              className={`h-full rounded-full bg-[var(--primary)] ${fraction === undefined ? 'opacity-35 motion-safe:animate-pulse' : 'transition-[width] duration-150'}`}
+              style={{ width: `${(fraction ?? 1) * 100}%` }}
+            />
+          </div>
+          <p className="mt-2 flex justify-between gap-4 text-xs text-[var(--ink-faint)] tabular-nums">
+            <span>{progress && t(progress.section === null ? 'app.loading.indexing' : `app.loading.${section}`)}</span>
+            <span>
+              {progress && (progress.total
+                ? t('app.loading.of', { read: megabytes(progress.bytes), total: megabytes(progress.total) })
+                : t('app.loading.read', { read: megabytes(progress.bytes) }))}
+            </span>
+          </p>
+        </div>
       </div>
     </div>
   );

@@ -1,10 +1,12 @@
 import type React from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { translateIn } from '../i18n/translations.ts';
 import { Evolution } from '../evolution/Evolution';
 import { evolutionText } from '../evolution/labels';
-import { IconClock, IconClose, IconKey, IconPeople, IconSettings, IconShuffle, IconTerminal } from '../components/icons';
+import { ContinueForm, type ContinueChoice } from '../components/ContinueForm';
+import { IconClock, IconKey, IconPeople, IconSettings, IconShuffle } from '../components/icons';
+import { RunDialog } from '../components/RunProgress';
 import {
   BOUNDS,
   DEFAULT_PARAMS,
@@ -13,13 +15,14 @@ import {
   SIZE_TIERS,
   alignSize,
   cancelRun,
+  continueRun,
+  finishRun,
   minimumSizeFor,
   paramsFromSearch,
   randomSeed,
   readRun,
   sizeTierOf,
   startRun,
-  suggestedContinueYears,
   worldFileName,
   type Run,
   type RunParams,
@@ -47,9 +50,6 @@ export function NewWorld({
   );
   const [baseline, setBaseline] = useState(initial ?? DEFAULT_PARAMS);
   const [source, setSource] = useState(sourceLabel);
-  const [continueYears, setContinueYears] = useState(() =>
-    String(suggestedContinueYears((initial ?? DEFAULT_PARAMS).years)),
-  );
   const [run, setRun] = useState<Run | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -73,7 +73,6 @@ export function NewWorld({
     if (initial) {
       setBaseline(initial);
       setForm(toForm(initial));
-      setContinueYears(String(suggestedContinueYears(initial.years)));
       setSource(sourceLabel);
       return;
     }
@@ -83,7 +82,6 @@ export function NewWorld({
     if (search) {
       setBaseline(search);
       setForm(toForm(search));
-      setContinueYears(String(suggestedContinueYears(search.years)));
     } else {
       const fresh = freshGenerateParams();
       setBaseline(fresh);
@@ -133,31 +131,12 @@ export function NewWorld({
     else window.location.assign(next);
   }, [run?.status, run?.world]);
 
-  useEffect(() => {
-    if (run?.status !== 'running') return;
-
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') void abandon();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [run?.status, run?.id]);
-
-  useEffect(() => {
-    if (!synthesizing) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, [synthesizing]);
-
-  async function generate(event?: React.SyntheticEvent, override?: Partial<RunParams>) {
+  async function generate(event?: React.SyntheticEvent) {
     event?.preventDefault();
     setError(null);
     setNotice(null);
 
-    const next: RunParams = { ...params, ...override };
+    const next: RunParams = { ...params };
     if (Number.isFinite(next.size)) next.size = alignSize(next.size);
 
     if (!Number.isSafeInteger(next.seed) || next.seed < BOUNDS.seed.min) {
@@ -191,6 +170,29 @@ export function NewWorld({
     }
   }
 
+  async function carryOn(choice: ContinueChoice) {
+    if (!source) return;
+    setError(null);
+    setNotice(null);
+    try {
+      const started = await continueRun(source, choice, () =>
+        window.confirm(tr('continue.replace', { years: choice.years })),
+      );
+      if (started) setRun(started);
+    } catch (cause) {
+      setError(messageOf(cause));
+    }
+  }
+
+  async function finish() {
+    if (!run) return;
+    try {
+      setRun(await finishRun(run.id));
+    } catch (cause) {
+      setError(messageOf(cause));
+    }
+  }
+
   async function abandon() {
     if (!run) return;
 
@@ -206,16 +208,11 @@ export function NewWorld({
   }
 
   function dismissFailed() {
-    setError(run?.error ?? tr('modal.error'));
+    setError(run?.error ?? translateIn(language, 'runProgress', 'error'));
     setRun(null);
     setOpening(false);
   }
 
-  const continueTarget = Number(continueYears);
-  const continueReady =
-    Number.isSafeInteger(continueTarget) &&
-    continueTarget > baseline.years &&
-    continueTarget <= BOUNDS.years.max;
   const unchanged =
     params.seed === baseline.seed &&
     params.years === baseline.years &&
@@ -224,7 +221,7 @@ export function NewWorld({
     params.eastWestPeriodic === baseline.eastWestPeriodic;
   const submitLabel = inherited ? label('begin')
     : source && unchanged ? tr('submit.rerun') : tr('submit.generate');
-  const canContinue = continuing && baseline.years < BOUNDS.years.max;
+  const canContinue = Boolean(source) && baseline.years < BOUNDS.years.max;
 
   return (
     <div>
@@ -427,46 +424,18 @@ export function NewWorld({
       </form>
 
       {canContinue && (
-        <form
-          onSubmit={(event) => generate(event, { ...baseline, years: continueTarget })}
-          className="mt-4 rounded-lg border border-[var(--rule)] bg-[var(--panel)] p-5"
-        >
-          <Field label={tr('continue.label')}>
-            <div className="flex flex-wrap items-center gap-3">
-              <IconNumber
-                icon={<IconClock className="h-4 w-4" />}
-                value={continueYears}
-                bounds={{ min: baseline.years + 1, max: BOUNDS.years.max }}
-                disabled={busy}
-                ariaLabel={tr('continue.label')}
-                onChange={setContinueYears}
-              />
-              <button
-                type="submit"
-                disabled={busy || !continueReady}
-                className="he-btn-secondary px-3 py-2.5 text-sm disabled:opacity-40"
-              >
-                {tr('continue.button')}
-              </button>
-            </div>
-          </Field>
-          <p className="mt-2 text-xs text-[var(--ink-faint)]">
-            {tr('continue.description', {
-              seed: formatSeed(baseline.seed),
-              civs: baseline.civs,
-              size: baseline.size,
-              years: baseline.years,
-            })}
-          </p>
-        </form>
+        <div className="mt-4 rounded-lg border border-[var(--rule)] bg-[var(--panel)] p-5">
+          <ContinueForm years={baseline.years} disabled={busy} onContinue={carryOn} />
+        </div>
       )}
 
       {planet && <Evolution params={planet} onClose={() => setPlanet(undefined)} />}
       {synthesizing && run && (
-        <SynthesisModal
+        <RunDialog
           run={run}
           opening={opening}
-          onAbort={abandon}
+          onFinish={finish}
+          onDiscard={abandon}
           onDismiss={dismissFailed}
         />
       )}
@@ -517,163 +486,6 @@ function IconNumber({
       />
     </div>
   );
-}
-
-/**
- * The engine at work: year, clock, progress and the CLI's own output.
- *
- * Exported because the Worlds Library runs seeds too — its Run button starts one directly
- * rather than sending the reader to this form — and a second progress dialog that drifted
- * from this one would be two answers to "is it still going?".
- */
-export function SynthesisModal({
-  run,
-  opening,
-  onAbort,
-  onDismiss,
-}: {
-  run: Run;
-  opening: boolean;
-  onAbort: () => void;
-  onDismiss: () => void;
-}) {
-  const { language } = useLanguage();
-  const tr = (key: string, values?: Readonly<Record<string, string | number | undefined>>) =>
-    translateIn(language, 'generator.modal', key, values);
-  const failed = run.status === 'failed';
-  const done = run.status === 'done' || opening;
-  const endYear = run.endYear ?? run.params.years;
-  const year = done ? endYear : (run.year ?? 0);
-  const percent = done ? 100 : Math.min(100, Math.max(year === 0 ? 4 : (year / Math.max(endYear, 1)) * 100, 0));
-  const stamps = useLogStamps(run.log, run.elapsedMs);
-
-  const title = failed
-    ? tr('failed')
-    : done
-      ? tr('complete')
-      : tr('started');
-
-  const subtitle = failed
-    ? (run.error ?? tr('error'))
-    : done
-      ? tr('opening', { seed: run.params.seed })
-      : tr('description', { seed: run.params.seed });
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[color-mix(in_srgb,var(--canvas)_82%,black)] p-4">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="synthesis-title"
-        className="w-full max-w-xl"
-      >
-        <h2 id="synthesis-title" className="he-headline text-[var(--primary)]">
-          {title}
-        </h2>
-        <p className="mt-3 text-sm text-[var(--ink)]">{subtitle}</p>
-
-        <div className="mt-8 rounded-lg border border-[var(--rule)] bg-[var(--panel)] p-5">
-          <div className="flex items-start justify-between gap-6">
-            <div>
-              <div className="he-label">{tr('year')}</div>
-              <div className="he-data mt-1 text-2xl text-[var(--ink)]">
-                {year.toLocaleString()} / {endYear.toLocaleString()}
-              </div>
-            </div>
-            <div className="text-right">
-              <div className="he-label">{tr('elapsed')}</div>
-              <div className="he-data mt-1 text-2xl text-[var(--ink)]">
-                {formatElapsed(run.elapsedMs)}
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-5 h-2 overflow-hidden rounded-full bg-[var(--input)]">
-            <div
-              className="h-full rounded-full bg-[var(--primary)] transition-[width] duration-300"
-              style={{ width: `${percent}%` }}
-            />
-          </div>
-          <div className="mt-2 flex justify-between text-[11px] font-semibold tracking-wide text-[var(--ink-faint)] uppercase">
-            <span>{tr('epochGenesis')}</span>
-            <span>{tr('epochCivilization')}</span>
-          </div>
-        </div>
-
-        <div className="mt-4 rounded-lg border border-[var(--rule)] bg-[var(--panel)] p-5">
-          <div className="he-label flex items-center gap-2">
-            <IconTerminal className="h-3.5 w-3.5" />
-            {tr('log')}
-          </div>
-          <div
-            ref={(node) => {
-              if (node) node.scrollTop = node.scrollHeight;
-            }}
-            className="mt-3 max-h-56 overflow-auto"
-          >
-            {run.log.length === 0 ? (
-              <div className="he-data flex items-start gap-2 text-[var(--ink-soft)]">
-                <span className="he-pip mt-1.5 he-pip-ok" aria-hidden="true" />
-                <span>{tr('starting')}</span>
-              </div>
-            ) : (
-              run.log.map((line, index) => (
-                <div key={index} className="he-data flex items-start gap-2 py-0.5 text-[var(--ink-soft)]">
-                  <span className="shrink-0 text-[var(--ink-faint)]">[{stamps[index] ?? '00:00:00'}]</span>
-                  <span className={`he-pip mt-1.5 ${pipClass(line)}`} aria-hidden="true" />
-                  <span className="min-w-0 whitespace-pre-wrap">{line}</span>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-
-        <div className="mt-8 flex justify-center">
-          {run.status === 'running' ? (
-            <button
-              type="button"
-              onClick={onAbort}
-              className="inline-flex items-center gap-2 rounded-md border border-[var(--error)] px-4 py-2 text-sm font-semibold tracking-wide text-[var(--error)] uppercase transition-colors hover:bg-[var(--error-container)]"
-            >
-              <IconClose className="h-4 w-4" />
-              {tr('abort')}
-            </button>
-          ) : failed ? (
-            <button
-              type="button"
-              onClick={onDismiss}
-              className="he-btn-secondary px-4 py-2 text-sm font-semibold tracking-wide uppercase"
-            >
-              {tr('back')}
-            </button>
-          ) : null}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function useLogStamps(log: string[], elapsedMs: number): string[] {
-  const stamps = useRef<string[]>([]);
-  const stamp = formatElapsed(elapsedMs);
-  while (stamps.current.length < log.length) stamps.current.push(stamp);
-  return stamps.current;
-}
-
-function formatElapsed(ms: number): string {
-  const total = Math.max(0, Math.floor(ms / 1000));
-  const hours = Math.floor(total / 3600);
-  const minutes = Math.floor((total % 3600) / 60);
-  const seconds = total % 60;
-  return [hours, minutes, seconds].map((part) => String(part).padStart(2, '0')).join(':');
-}
-
-function pipClass(line: string): string {
-  const text = line.toLowerCase();
-  if (/\b(error|failed|exception|fatal)\b/.test(text)) return 'he-pip-error';
-  if (/\b(warn|warning|cancelled)\b/.test(text)) return 'he-pip-warn';
-  if (/\b(done|wrote|saved)\b/.test(text) || /took shape/.test(text)) return 'he-pip-ok';
-  return 'he-pip-note';
 }
 
 /** Defaults for a new generate, not a rerun from an existing export. */

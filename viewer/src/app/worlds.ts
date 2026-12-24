@@ -7,6 +7,8 @@ export interface SavedWorld {
   name: string;
   /** The server verified that a companion planet file exists. */
   orogen?: boolean;
+  /** Its saved state is beside it, so it can be continued without simulating it again. */
+  resumable?: boolean;
   /** Viewer-relative path accepted by the `?world=` selector. */
   world: string;
   bytes: number;

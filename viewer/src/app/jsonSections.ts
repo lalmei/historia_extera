@@ -148,6 +148,11 @@ export class JsonSectionReader {
     this.onSection = options.onSection;
   }
 
+  /** The top-level key last opened. */
+  get section(): string {
+    return this.key;
+  }
+
   /** Bytes consumed so far. */
   get bytesRead(): number {
     return this.base;
@@ -494,6 +499,8 @@ export class JsonSectionReader {
 export interface JsonReadOptions extends JsonSectionOptions {
   /** Bytes past which the read is abandoned; see `onTooLarge`. */
   maxBytes?: number;
+  /** Called after each chunk with the bytes read so far and the section they reached. */
+  onProgress?: (bytesRead: number, section: string) => void;
   /** Builds the error thrown when `maxBytes` is passed. */
   onTooLarge?: (bytesRead: number) => Error;
 }
@@ -512,6 +519,7 @@ export async function readJsonSections(
       const { done, value } = await reader.read();
       if (done) break;
       sections.push(value);
+      options.onProgress?.(sections.bytesRead, sections.section);
       if (sections.bytesRead > maxBytes) {
         throw options.onTooLarge?.(sections.bytesRead) ??
           new JsonSectionError(`the document is larger than ${maxBytes} bytes`, sections.bytesRead);

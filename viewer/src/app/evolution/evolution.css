@@ -29,7 +29,7 @@
 .he-evolution > header a,
 .he-year-controls button,
 .he-year-controls select,
-.he-evolution-status button,
+.he-evolution-status > button,
 .he-year-text button {
   font-size: 0.87rem;
   line-height: 1.35;
@@ -70,19 +70,18 @@
   overflow: auto;
 }
 .he-evolution-status {
+  /* Above the map's own controls, which float. */
+  z-index: 10;
   background: #09111bec;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
   gap: 1rem;
-  padding: 2rem;
+  overflow: auto;
+  padding: 1.5rem;
   text-align: center;
   overflow-wrap: anywhere;
-}
-.he-evolution-status code {
-  font-size: 0.8rem;
-  color: var(--ink-soft);
 }
 .he-evolution-status progress {
   accent-color: var(--primary);

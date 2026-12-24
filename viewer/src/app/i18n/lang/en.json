@@ -79,7 +79,6 @@
     "start": "Starting World Orogen…",
     "reading": "Opening the saved planet…",
     "compress": "Saving tectonic history and detailed layers…",
-    "running": "Simulating year {year} of {end}…",
     "ready": "Preparing the yearly replay…",
     "replace": "Replace the existing history and its saved planet for these settings?",
     "remove": "The saved planet and all of its layers will also be deleted.",
@@ -144,26 +143,74 @@
       "description": "Change a number and generate, or run them unchanged through the engine as it stands now. The first {years} years of a longer run are the same history — the seed is deterministic."
     },
     "continue": {
+      "title": "Continue {name}",
       "label": "Continue through year",
       "button": "Continue",
-      "description": "Keeps seed {seed}, {civs} civilizations and a {size}-unit world. Writes a new file; the {years}-year export stays on disk."
-    },
-    "modal": {
-      "failed": "World synthesis failed",
-      "complete": "World synthesis complete",
-      "started": "World synthesis initiated",
-      "error": "The generator failed.",
-      "opening": "Opening the chronicle for seed #{seed}.",
-      "description": "Building terrain and simulating settlements for seed #{seed}.",
-      "year": "Simulation year",
-      "elapsed": "Elapsed time",
-      "epochGenesis": "Epoch 1: Genesis",
-      "epochCivilization": "Epoch 2: Civilization",
-      "log": "Live engine log",
-      "starting": "Starting engine…",
-      "abort": "Abort synthesis",
-      "back": "Back to configuration"
+      "cancel": "Cancel",
+      "resumes": "Picks up where year {years} left off. The longer history takes this one’s place, so nothing is stored twice.",
+      "restarts": "This world has no saved state, so its seed runs again from the first year. The {years}-year world stays on disk.",
+      "description": "Picks up where year {years} left off if the world’s saved state is still beside it. Otherwise its seed runs again from the first year and the {years}-year world stays on disk.",
+      "keep": "Also keep the {years}-year world",
+      "replace": "Another world of {years} years is already saved under this name. Replace it?"
     }
+  },
+  "runProgress": {
+    "title": {
+      "running": "Writing a new history",
+      "continuing": "Continuing from year {year}",
+      "done": "History written",
+      "failed": "This history could not be written"
+    },
+    "seed": "Seed {seed}",
+    "error": "The generator failed.",
+    "stage": {
+      "prepare": "Shape the land",
+      "restore": "Restore the world",
+      "history": "Live the history",
+      "save": "Save",
+      "open": "Open"
+    },
+    "now": {
+      "starting": "Starting the engine…",
+      "terrain": "Shaping the land and seating the first peoples…",
+      "restoring": "Reading the world back as it was left…",
+      "history": "Simulating year by year…",
+      "stopping": "Finishing this year, then saving…",
+      "save": "Saving the chronicle…",
+      "saveBytes": "Saving the chronicle · {megabytes} MB written",
+      "open": "Opening the chronicle…"
+    },
+    "startedOver": "The saved state could not be used, so the history is running again from the first year. The shorter world will be kept.",
+    "year": "Year",
+    "elapsed": "{time} elapsed",
+    "left": {
+      "moments": "A few seconds left",
+      "seconds": "About {count} seconds left",
+      "minutes": "About {count} min left"
+    },
+    "bar": "History simulated",
+    "barValue": "Year {year} of {end}",
+    "census": {
+      "population": "People",
+      "realms": "Realms",
+      "settlements": "Settlements",
+      "wars": "Wars now",
+      "events": "Events"
+    },
+    "chart": {
+      "title": "Population",
+      "peak": "Peak {count}",
+      "point": "Year {year}: {count}",
+      "summary": "Population over time. {count} people in year {year}, {peak} at the highest."
+    },
+    "headlines": "As it happens",
+    "noHeadlines": "No news yet.",
+    "log": "Engine log",
+    "finish": "Stop here and keep it",
+    "finishAt": "Stop at year {year} and keep it",
+    "discard": "Discard",
+    "discardConfirm": "Discard this history? The years simulated so far, up to {year}, will be lost. To save them, stop and keep it instead.",
+    "back": "Back"
   },
   "library": {
     "versions": "Supported versions · v{min}–v{max}",
@@ -202,6 +249,9 @@
       "actions": "Actions"
     },
     "actions": {
+      "continue": "Continue {name} for more years",
+      "longest": "Already as long as a history can be",
+      "cannotContinue": "Not enough was recorded to continue this world",
       "run": "Run {name} again through the current engine",
       "settings": "Open {name}'s settings in the generator",
       "delete": "Permanently delete {name}",
@@ -284,6 +334,13 @@
     "footer.support": "Support",
     "footer.source": "Source · AGPL-3.0",
     "app.loading": "Reading the chronicle…",
+    "app.loading.world": "Land, realms and settlements",
+    "app.loading.figures": "People",
+    "app.loading.events": "Events",
+    "app.loading.series": "Yearly records",
+    "app.loading.indexing": "Linking people, places and events",
+    "app.loading.of": "{read} of {total} MB",
+    "app.loading.read": "{read} MB",
     "history.yearByYear": ", year by year",
     "narration.untranslatedOne": "One event type has no compatible translated template",
     "narration.untranslatedSummary": "{count} event types have no compatible translated template",

@@ -147,7 +147,23 @@ export function worldByteBudget(): number {
   return FALLBACK_BYTE_BUDGET;
 }
 
-export async function loadWorld(url: string, byteBudget = worldByteBudget()): Promise<World> {
+/** How far opening a world has got. */
+export interface LoadProgress {
+  bytes: number;
+  /** Bytes of JSON in all, where the server says. */
+  total?: number;
+  /** The part of the export being read, or `null` once it is all in and being indexed. */
+  section: string | null;
+}
+
+/** Often enough to look alive, seldom enough not to slow the reading. */
+const PROGRESS_MS = 100;
+
+export async function loadWorld(
+  url: string,
+  byteBudget = worldByteBudget(),
+  onProgress?: (progress: LoadProgress) => void,
+): Promise<World> {
   const response = await fetch(url);
 
   if (!response.ok) {
@@ -166,12 +182,23 @@ export async function loadWorld(url: string, byteBudget = worldByteBudget()): Pr
     throw tooLarge(url, declared, byteBudget);
   }
 
+  const total = jsonLength(response, url);
+  let bytes = 0;
+  let reported = 0;
+
   let data: WorldExport;
   try {
     data = (await readWorldJson(response, {
       skip: UNREAD_SECTIONS,
       maxBytes: byteBudget,
-      onTooLarge: (bytes) => tooLarge(url, bytes, byteBudget, true),
+      onTooLarge: (read) => tooLarge(url, read, byteBudget, true),
+      onProgress: onProgress && ((read, section) => {
+        bytes = read;
+        const now = performance.now();
+        if (now - reported < PROGRESS_MS) return;
+        reported = now;
+        onProgress({ bytes, total, section });
+      }),
       // `schemaVersion` is the first key the engine writes, so a file from outside the
       // readable range is refused on its first few bytes rather than after its last.
       onSection: (key, value) => {
@@ -198,9 +225,24 @@ export async function loadWorld(url: string, byteBudget = worldByteBudget()): Pr
   const verdict = schemaVerdict(data.schemaVersion);
   if (!verdict.readable) throw new SchemaMismatchError(verdict);
 
+  if (onProgress) {
+    onProgress({ bytes, total, section: null });
+    // Indexing holds the thread, so let the page say so first.
+    await new Promise((resolve) => setTimeout(resolve));
+  }
+
   const world = buildWorld(data);
   performance.mark('world:built');
   return world;
+}
+
+/** How many bytes of JSON a response will turn out to be, when that can be known beforehand. */
+function jsonLength(response: Response, url: string): number | undefined {
+  const inflated = Number(response.headers.get('x-historia-inflated-length'));
+  if (inflated > 0) return inflated;
+  // A compressed body's length says nothing about what comes out of it.
+  if (response.headers.get('content-encoding') || new URL(url, 'http://x').pathname.endsWith('.gz')) return undefined;
+  return Number(response.headers.get('content-length')) || undefined;
 }
 
 function tooLarge(url: string, bytes: number | null, budget: number, atLeast = false): WorldLoadError {
