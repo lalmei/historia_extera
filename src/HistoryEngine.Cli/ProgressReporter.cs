@@ -6,6 +6,7 @@ using HistoryEngine.Core;
 using HistoryEngine.Entities;
 using HistoryEngine.Events;
 using HistoryEngine.Serialization;
+using HistoryEngine.Terrain;
 using HistoryEngine.World;
 
 namespace HistoryEngine.Cli;
@@ -16,8 +17,8 @@ namespace HistoryEngine.Cli;
 /// <remarks>
 /// <para>For a person it is a year and a total. For a program each line is <c>progress</c> and one
 /// JSON object: the phase, and during the history a census of the world as it stands with the most
-/// notable thing that has happened since the last line. Enough to show a world growing without
-/// sending the world.</para>
+/// notable thing that has happened since the last line. The ground is sent once, before the
+/// first census. Enough to show a world growing without sending the world.</para>
 ///
 /// <para>Everything here reads. A run that is watched has to be the run that was not.</para>
 /// </remarks>
@@ -63,7 +64,11 @@ internal sealed class ProgressReporter
         if (first || ending || _sinceLine.ElapsedMilliseconds >= IntervalMs)
         {
             _sinceLine.Restart();
-            if (_controlled) Line(Census(world, year, first));
+            if (_controlled)
+            {
+                if (first) Line(Land(world));
+                Line(Census(world, year, first));
+            }
             else Line(null, $"progress {year}/{world.EndYear}");
         }
 
@@ -88,6 +93,21 @@ internal sealed class ProgressReporter
         if (_controlled) Line(new { phase = "saved", years = world.Config.Years, resumed });
     }
 
+    /// <summary>The ground the history happens on, once: it does not change.</summary>
+    private static object Land(WorldState world)
+    {
+        ExportRaster raster = TerrainRaster.Preview(world, world.Config.MapRasterResolution);
+        return new
+        {
+            phase = "land",
+            raster.Resolution,
+            raster.MinHeight,
+            raster.MaxHeight,
+            raster.Height,
+            raster.Biome,
+        };
+    }
+
     private object Census(WorldState world, int year, bool first)
     {
         int realms = 0;
@@ -98,10 +118,21 @@ internal sealed class ProgressReporter
             population += civilization.Population;
         }
 
-        int settlements = 0;
+        // Place, people, realm and whether it is a seat, as a bare row: there can be hundreds of
+        // towns, several times a second.
+        TerrainBounds bounds = world.Terrain.Bounds;
+        var towns = new List<double[]>();
         foreach (Settlement settlement in world.Settlements)
         {
-            if (settlement.IsActive) settlements++;
+            if (!settlement.IsActive) continue;
+            towns.Add(
+            [
+                Math.Round((settlement.X - bounds.MinX) / (double)bounds.Width, 4),
+                Math.Round((settlement.Z - bounds.MinZ) / (double)bounds.Height, 4),
+                settlement.Population,
+                settlement.CivilizationId.Index,
+                settlement.IsCapital ? 1 : 0,
+            ]);
         }
 
         int wars = 0;
@@ -113,7 +144,8 @@ internal sealed class ProgressReporter
             year,
             end = world.EndYear,
             realms,
-            settlements,
+            settlements = towns.Count,
+            towns,
             // A realm counts its people in its first year, so before that there is no census.
             population = first && population == 0 ? (long?)null : population,
             wars,

@@ -111,6 +111,28 @@ public sealed class ContinuationTests : IDisposable
         }
     }
 
+    /// <summary>What was sampled is in both files, so drawing the map early could show in either.</summary>
+    [Fact]
+    public void BeingWatchedDoesNotChangeTheWorldOrItsState()
+    {
+        WorldConfig config = TestWorlds.Standard() with { Years = 60 };
+        HistoryRun alone = HistoryRun.Execute(config);
+        ExportRaster? shown = null;
+        HistoryRun watched = HistoryRun.Execute(config, null, world =>
+        {
+            shown ??= TerrainRaster.Preview(world, config.MapRasterResolution);
+            return true;
+        });
+
+        WorldExport export = watched.ToExport();
+        Assert.Equal(export.World.Raster.Height, shown!.Height);
+        AssertSame(WorldExporter.ToJson(alone.ToExport()), WorldExporter.ToJson(export));
+
+        string first = WorldStateFile.PathFor(Save(alone, "alone.json.gz"));
+        string second = WorldStateFile.PathFor(Save(watched, "watched.json.gz"));
+        Assert.Equal(File.ReadAllBytes(first), File.ReadAllBytes(second));
+    }
+
     [Fact]
     public void StreamingWritesTheSameBytes()
     {

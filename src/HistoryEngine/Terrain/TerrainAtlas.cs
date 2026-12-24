@@ -344,6 +344,19 @@ public sealed class TerrainAtlas
         return sample;
     }
 
+    /// <summary>One true sample that leaves no trace: neither remembered nor counted.</summary>
+    /// <remarks>
+    /// For showing a world to somebody while it is simulated. What has been sampled is part of the
+    /// export and of the saved state, so looking through <see cref="SampleExact"/> would make a
+    /// watched run a different file from an unwatched one. The simulation must never use this.
+    /// </remarks>
+    internal TerrainSample Glance(int x, int z)
+    {
+        Point2 p = Normalize(x, z);
+        ITerrainSampler uncounted = _sampler is CountingTerrainSampler counter ? counter.Inner : _sampler;
+        return uncounted.Sample(p.X, p.Z);
+    }
+
     /// <summary>
     /// Batch-samples a rectangle at <paramref name="stride"/> and memoises the results, so
     /// subsequent <see cref="SampleExact"/> calls inside it are free.

@@ -74,8 +74,10 @@ If it cannot be used, the engine can still run the seed again from year 1, but o
 names a different file, so that a history is never replaced by one that may differ from it.
 
 With `--controlled`, progress is written as lines of `progress` followed by one JSON object. Its
-`phase` is `terrain`, `restoring`, `history`, `saving` or `saved`. A `history` line carries the
-year, a small census, and sometimes a headline. Send the line `stop` to end after the current
+`phase` is `terrain`, `restoring`, `land`, `history`, `saving` or `saved`. The one `land` line holds
+the map raster in the export's encoding. A `history` line carries the year, a small census, the
+standing towns (`[x, y, people, realm, capital]`, with places as fractions from the northwest) and
+sometimes a headline. Watching a run does not change the world it writes. Send the line `stop` to end after the current
 year and save. Closing standard input abandons the run without saving, so a run does not outlive
 the program that started it.
 

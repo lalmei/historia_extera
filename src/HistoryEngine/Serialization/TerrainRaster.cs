@@ -20,7 +20,14 @@ namespace HistoryEngine.Serialization;
 /// </remarks>
 public static class TerrainRaster
 {
-    public static ExportRaster Build(WorldState world, int resolution)
+    public static ExportRaster Build(WorldState world, int resolution) =>
+        Build(world, resolution, world.Terrain.SampleExact);
+
+    /// <summary>The same map for showing during a run, without the run knowing it was drawn.</summary>
+    public static ExportRaster Preview(WorldState world, int resolution) =>
+        Build(world, resolution, world.Terrain.Glance);
+
+    private static ExportRaster Build(WorldState world, int resolution, Func<int, int, TerrainSample> sampleAt)
     {
         if (resolution <= 0)
         {
@@ -48,7 +55,7 @@ public static class TerrainRaster
                 int x = bounds.MinX + (column * stride);
                 int z = bounds.MinZ + (row * stride);
 
-                TerrainSample sample = world.Terrain.SampleExact(x, z);
+                TerrainSample sample = sampleAt(x, z);
                 int index = (row * resolution) + column;
 
                 heights[index] = sample.Height;
