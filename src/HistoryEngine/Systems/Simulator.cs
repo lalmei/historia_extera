@@ -289,7 +289,7 @@ public sealed class Simulator
         for (int year = world.Year; year <= world.EndYear; year++)
         {
             Tick(world, year);
-            if (!keepGoing(world)) world.EndAfter(year - world.StartYear + 1);
+            if (!keepGoing(world)) world.EndIn(year);
         }
     }
 

@@ -96,6 +96,30 @@ public sealed class StoneAgeCensusTests
         Assert.Equal(json, WorldExporter.ToJson(WorldExporter.FromJson(json)));
     }
 
+    /// <summary>These begin in year 0, so their length and their last year are the same number.</summary>
+    [Fact]
+    public void AnInheritedHistoryCanBeStoppedAndContinued()
+    {
+        WorldConfig config = Config() with { Years = 60 };
+        string whole = WorldExporter.ToJson(HistoryRun.Execute(config).ToExport());
+        string shorter = WorldExporter.ToJson(HistoryRun.Execute(config with { Years = 20 }).ToExport());
+        HistoryRun stopped = HistoryRun.Execute(config, null, world => world.Year < 21);
+        Assert.Equal(shorter, WorldExporter.ToJson(stopped.ToExport()));
+
+        string directory = Directory.CreateTempSubdirectory("historia-inherited-").FullName;
+        try
+        {
+            string path = Path.Combine(directory, "world.json.gz");
+            WorldFile.Write(path, stopped.ToExport());
+            stopped.SaveState(path);
+            Assert.Equal(whole, WorldExporter.ToJson(HistoryRun.Continue(path, 60).ToExport()));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
     [Fact]
     public void InheritedStorageBuffersPoorHarvests()
     {

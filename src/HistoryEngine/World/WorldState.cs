@@ -68,6 +68,9 @@ public sealed class WorldState
     /// </remarks>
     internal void EndAfter(int years) => Config = Config with { Years = years };
 
+    /// <summary>Makes <paramref name="year"/> the last, wherever the calendar began.</summary>
+    internal void EndIn(int year) => EndAfter(Config.Years + year - EndYear);
+
     /// <summary>The simulation's only view of terrain.</summary>
     public TerrainAtlas Terrain { get; }
 
