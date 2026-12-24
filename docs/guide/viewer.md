@@ -26,29 +26,64 @@ Quick generation skips both this process and prehistory.
 ### A single homeland
 
 A seeded model chooses one habitat for the species, favoring suitable temperature,
-rainfall, elevation and connected land. Learning progresses there over generations.
+rainfall, elevation, wild food and connected land. Learning progresses there over generations.
 Time pauses when the group can pass complex skills to its young. **Begin Stone Age**
 starts 120 people in that same place. Every other population descends from migrants.
 
 Step by 1,000, 5,000 or 10,000 years, or play and rewind through 100,000 years.
-The model updates every century. These are experimental game rules. The grid represents
-128 × 64 regions, with less area near the poles. **Density** compares population
-relative to that area. Select a region to keep following it while time advances.
+The model updates every century. Select a region to follow it as time advances.
+
+### Reading the population
+
+**People** counts the whole planet. **Cultures** groups people by traditions that
+can span many camps and regions. **Living** estimates camps by dividing the population
+of each occupied region by 40, rounding and counting at least one camp per region.
+The simulation tracks regional populations. Camp sizes and locations are estimates.
+
+**Density** shows people per 100 km² of usable land. The 128 × 64 grid accounts for
+latitude on a planet with a 6,371 km radius. Water, high mountains and inhospitable
+climates reduce the area. The global density divides all people by the usable area of
+occupied regions. A newly reached region can have very low density.
+
+**Food** maps the potential supply of plants, game and fish even in unoccupied
+regions. It uses Orogen's gathering estimates, excluding crop and livestock yields.
+If those estimates are missing, the viewer approximates food from habitat quality
+and proximity to coasts and lakes. **Living** estimates how many people that food can
+support with local techniques, winter exposure and changing lean seasons. An empty
+region shows a baseline without skills. Food stays local, so a worldwide surplus
+can coexist with a shortage at home.
+
+As crowding increases, growth slows and more groups leave. Parties of 15–40 people
+favor nearby land with spare food after residents and incoming groups are fed.
+Long journeys and changes in elevation reduce the chance of choosing a route.
+**Events** records new arrivals, resettlement and the start of canoe fishing.
+
+These are experimental rules for an imagined planet. For scale, a
+[model of Ice Age Europe](https://pmc.ncbi.nlm.nih.gov/articles/PMC4500234/)
+estimated 2.8–5.1 people per 100 km² in inhabited areas. A
+[study of 32 contemporary foraging societies](https://pubmed.ncbi.nlm.nih.gov/21393537/)
+reported an average of 28.2 adults sharing a residential band. The game uses
+these as points of comparison. It does not reconstruct a particular society.
 
 ### Skills and forgetting
 
-Choose a skill in **Skill tree** to see its prerequisites, map its proficiency and
+Choose a technique in **Skills** to see its prerequisites, map its proficiency and
 track change over the last millennium. The global value is a population-weighted mean.
 The 28% prerequisite applies within each region. For example, fishing requires stone
-tools. Net making requires fishing and cordage. A band moving inland gradually forgets
-fishing and net making. It can recover the skills through migration or renewed practice.
+tools. Net making requires fishing and cordage. A group without access to fish gradually
+forgets fishing and net making. It can recover the skills through migration or renewed practice.
 
 | Branch | Skills and uses |
 | --- | --- |
 | Foundations | Foraging and stone tools improve food yields. Fire tending protects against cold. |
 | Hunting | Tracking aids migration. Hunting provides food. Hide working and sewing help people live in cold climates. |
 | Survival | Shelters protect against cold. Herbal remedies reduce deaths from illness. Food preservation helps during drought and prey shortages. |
-| Water | Cordage enables nets, sewing and boats. Fishing and net making increase catches. Coastal groups with watercraft and navigation can cross narrow straits. |
+| Water | Cordage enables nets and sewing. Fishing, stone tools and fire tending allow groups to experiment with dugout canoes. Canoes increase catches on rivers, lakes and coasts. |
+
+Boat building and navigation can spread with migrants. Independent invention is
+sporadic even when prerequisites are met. Fishing from a canoe requires no navigation.
+Crossing a strait also requires navigation and a coastal route with at most 60 km of
+intervening sea. This distance is a gameplay assumption.
 
 ### Cultures and population loss
 
@@ -60,13 +95,17 @@ selected region, including forgotten skills and returns.
 
 After 400 consecutive years disconnected from a culture's largest community, the
 smaller group forms a new culture. Reconnection before then resets the clock.
+Even with an occupied corridor, a frontier more than 330 km from its cultural core
+for 2,000 consecutive years can branch off. If the homeland empties, the nearest
+surviving community in the main group becomes the core.
 Expand a culture to see its parent, homeland, founding year and inherited skills.
 Its specialty reflects proficiency and progress since the parent culture formed.
 Members learn that skill 28% faster where they can practice it.
 
 When groups meet, each skill blends by headcount and contact helps learning.
 The simulation tracks the two largest local traditions and folds smaller shares into
-the majority. **Mixing** highlights regions where both account for at least 10%.
+the majority. The minority share blends into the majority by 10% each century
+unless renewed by arrivals. **Mixing** highlights regions where both account for at least 10%.
 
 After advancing, choose **Start Historia**. The engine uses a 1024 × 512 sample of
 elevation, temperature, rainfall and lake coverage. It chooses its own founding towns.
