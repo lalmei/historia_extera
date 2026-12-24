@@ -218,7 +218,7 @@ function renderRoute(world: World, { path, params }: Route) {
       const year = linkedYear(params.get('year'), world.export.meta) ?? episode?.event.year;
       const key = `${year}/${episode?.event.id}`;
       return target === 'map'
-        ? <WorldMap key={key} world={world} initialYear={year} episode={episode} />
+        ? <WorldMap key={key} source={selectedWorldUrl()} world={world} initialYear={year} episode={episode} />
         : <Timeline key={key} world={world} initialYear={year} episode={episode} />;
     }
     case 'cosmology':

@@ -347,3 +347,20 @@ button {
     border-right: 0;
   }
 }
+
+/* Keep the year readable against sunlit terrain and leave room to turn a small globe. */
+.he-globe .he-map-chrome {
+  opacity: 0.94;
+}
+.he-globe .he-map-scrubber {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.he-globe .he-map-scrubber > div {
+  margin: 0;
+  flex-shrink: 0;
+}
+.he-globe .he-map-scrubber input {
+  min-width: 0;
+}

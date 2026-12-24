@@ -5,9 +5,8 @@ import {
   initialView, mapPoint, mapScale, type MapScale, panView, wheelZoomFactor, zoomToward,
   ZOOM_MAX, ZOOM_MIN, type Point,
 } from '../mapView';
-import { contains, labelFont, layoutNames, type Box, type MapNames } from '../mapLabels';
-import type { DecodedRaster } from '../store';
-import { terrainCanvas, type TerrainLayer } from '../terrainCanvas';
+import { contains, labelFont, layoutNames, type Box, type Label, type MapNames } from '../mapLabels';
+import type { Projection, Surface } from '../planetMap';
 import { IconMinus, IconPlus, IconRefresh } from './icons';
 
 const ZOOM_STEP = 1.35;
@@ -19,21 +18,24 @@ function position(event: { clientX: number; clientY: number }, surface: HTMLElem
   return { x: (event.clientX - box.left) / box.width, y: (event.clientY - box.top) / box.height };
 }
 
-/** Keep the map layers stable while a drag moves the terrain and overlay together. */
-export function MapViewport({
-  raster, layer, periodic, names, onHover, onSelect, yearControls, children,
-}: {
-  raster: DecodedRaster;
-  layer: TerrainLayer;
+export type OverlayScale = MapScale & { projection?: Projection };
+
+export interface ViewportProps {
+  base: Surface;
+  target?: Point;
+  ground: (lines: number) => ReactNode;
   periodic: boolean;
   names?: MapNames;
-  onHover: (point: Point | null, scale: MapScale) => void;
-  onSelect: (point: Point, scale: MapScale) => void;
+  onHover: (point: Point | null, scale: OverlayScale) => void;
+  onSelect: (point: Point, scale: OverlayScale) => void;
   yearControls: ReactNode;
-  children: (scale: MapScale) => ReactNode;
-}) {
-  const { language } = useLanguage();
-  const label = (key: string) => translateIn(language, 'worldMap', key);
+  children: (scale: OverlayScale) => ReactNode;
+}
+
+/** Keep the map layers stable while a drag moves the terrain and overlay together. */
+export function MapViewport({
+  base, target: destination, ground, periodic, names, onHover, onSelect, yearControls, children,
+}: ViewportProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const surfaceRef = useRef<HTMLDivElement>(null);
   const zoomRef = useRef<HTMLDivElement>(null);
@@ -58,6 +60,13 @@ export function MapViewport({
 
   const [view, setView] = useState(initialView);
   const { zoom, pan } = view;
+  useEffect(() => {
+    if (!destination) return;
+    setView(current => panView({
+      x: 0.5 - destination.x / 100 * current.zoom,
+      y: 0.5 - destination.y / 100 * current.zoom,
+    }, current.zoom, periodic));
+  }, [destination, periodic]);
   const scale = useMemo(() => mapScale(zoom, side), [zoom, side]);
   const overlay = useMemo(() => children(scale), [children, scale]);
   // Font sizes are in pixels. Measure each name once while panning and zooming.
@@ -101,12 +110,12 @@ export function MapViewport({
     const context = canvas?.getContext('2d');
     if (!canvas || !context) return;
 
-    const terrain = terrainCanvas(raster, layer);
+    const terrain = base.surface;
     context.imageSmoothingEnabled = false;
     for (let x = 0; x < canvas.width; x += tileSize) {
       context.drawImage(terrain, x, 0, tileSize, tileSize);
     }
-  }, [raster, layer, periodic]);
+  }, [base, periodic]);
 
   // A point can fall outside a town's hit radius even while zooming about that point.
   const clearHover = useEffectEvent(() => onHover(null, scale));
@@ -211,41 +220,70 @@ export function MapViewport({
             preserveAspectRatio="none"
             className="absolute inset-0 h-full w-full overflow-visible"
           >
+            <MapLayer periodic={periodic}>{ground(scale.lines)}</MapLayer>
             {overlay}
           </svg>
         </div>
-        {labels.length > 0 && (
-          <svg
-            className="pointer-events-none absolute inset-0 h-full w-full"
-            fontFamily={labelFont}
-            fill="#fffaf0"
-            stroke="rgba(16,22,26,0.9)"
-            strokeWidth={3}
-            strokeLinejoin="round"
-            paintOrder="stroke"
-          >
-            {labels.map(({ town, size, weight, x, y, height }) => (
-              <text
-                key={town.id}
-                x={x + 4}
-                y={y + height / 2 + size * 0.35}
-                fontSize={size}
-                fontWeight={weight}
-                opacity={town.faded ? 0.45 : 1}
-              >
-                {town.name}
-              </text>
-            ))}
-          </svg>
-        )}
+        <MapLabels labels={labels} />
       </div>
+      <MapControls
+        zoomRef={zoomRef} yearRef={yearRef} yearControls={yearControls} zoomBy={zoomBy} reset={reset}
+        atMax={zoom >= ZOOM_MAX} atMin={zoom <= ZOOM_MIN} atHome={zoom === ZOOM_MIN && pan.x === 0}
+      />
+    </div>
+  );
+}
 
+export function MapLabels({ labels }: { labels: Label[] }) {
+  if (!labels.length) return null;
+  return (
+    <svg
+      className="pointer-events-none absolute inset-0 h-full w-full"
+      fontFamily={labelFont}
+      fill="#fffaf0"
+      stroke="rgba(16,22,26,0.9)"
+      strokeWidth={3}
+      strokeLinejoin="round"
+      paintOrder="stroke"
+    >
+      {labels.map(({ town, size, weight, x, y, height }) => (
+        <text
+          key={town.id}
+          x={x + 4}
+          y={y + height / 2 + size * 0.35}
+          fontSize={size}
+          fontWeight={weight}
+          opacity={town.faded ? 0.45 : 1}
+        >
+          {town.name}
+        </text>
+      ))}
+    </svg>
+  );
+}
+
+export function MapControls({
+  zoomRef, yearRef, yearControls, zoomBy, reset, atMax, atMin, atHome,
+}: {
+  zoomRef: React.Ref<HTMLDivElement>;
+  yearRef: React.Ref<HTMLDivElement>;
+  yearControls: ReactNode;
+  zoomBy: (factor: number) => void;
+  reset: () => void;
+  atMax?: boolean;
+  atMin?: boolean;
+  atHome?: boolean;
+}) {
+  const { language } = useLanguage();
+  const label = (key: string) => translateIn(language, 'worldMap', key);
+  return (
+    <>
       <div ref={zoomRef} className="he-map-chrome absolute right-2 bottom-2 z-10 flex flex-col overflow-hidden">
         <button
           type="button"
           title={label('zoomIn')}
           aria-label={label('zoomIn')}
-          disabled={zoom >= ZOOM_MAX}
+          disabled={atMax}
           onClick={() => zoomBy(ZOOM_STEP)}
           className="he-map-zoom-btn"
         >
@@ -255,7 +293,7 @@ export function MapViewport({
           type="button"
           title={label('resetView')}
           aria-label={label('resetView')}
-          disabled={zoom === ZOOM_MIN && pan.x === 0}
+          disabled={atHome}
           onClick={reset}
           className="he-map-zoom-btn"
         >
@@ -265,7 +303,7 @@ export function MapViewport({
           type="button"
           title={label('zoomOut')}
           aria-label={label('zoomOut')}
-          disabled={zoom <= ZOOM_MIN}
+          disabled={atMin}
           onClick={() => zoomBy(1 / ZOOM_STEP)}
           className="he-map-zoom-btn"
         >
@@ -275,7 +313,7 @@ export function MapViewport({
       <div ref={yearRef} className="he-map-chrome absolute bottom-2 left-2 z-10 w-[min(22rem,calc(100%-4.5rem))] px-2 py-1.5">
         {yearControls}
       </div>
-    </div>
+    </>
   );
 }
 

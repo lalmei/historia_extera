@@ -1,12 +1,15 @@
 import { DisasterEpisode } from '../components/DisasterEpisode';
 import type { DisasterLives } from '../disasterLives';
 import type React from 'react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import '../evolution/planet-globe.css';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { translateIn } from '../i18n/translations.ts';
 import { NarratedEvent } from '../components/EventList';
 import { EntityLink } from '../components/common';
-import { MapLayer, MapViewport } from '../components/MapViewport';
+import { GlobeViewport } from '../components/GlobeViewport';
+import { useMapSurface } from '../components/useMapSurface';
+import { MapLayer, MapViewport, type OverlayScale } from '../components/MapViewport';
 import type { MapNames } from '../mapLabels';
 import { IconChevronLeft, IconChevronRight } from '../components/icons';
 import {
@@ -19,14 +22,16 @@ import {
   type HouseMark,
   type HouseOnMap,
 } from '../mapLayers';
+import { regionalBattles } from '../planetMap';
 import { navigate, yearHref } from '../router';
-import { markerDistanceSquared, markerPosition, settlementRadius, type MapScale, type Point } from '../mapView';
+import { markerDistanceSquared, settlementRadius, type Point } from '../mapView';
 import type { TerrainLayer } from '../terrainCanvas';
 import { settlementOf, type World } from '../store';
 import { buildGrid, buildRealms } from '../territory';
 import type { Standing } from '../timeline';
 import {
   SITE_LABELS,
+  type Battle,
   type Civilization,
   type EntityId,
   type HolySite,
@@ -34,36 +39,8 @@ import {
   type Settlement,
 } from '../types';
 
-/**
- * The 2D world map, in any year of the run.
- *
- * Deliberately knows nothing about where terrain came from. It consumes the byte planes in
- * the export — height, biome, river/coast flags — and Phase 2's real generated terrain or
- * Phase 3's Vintage Story terrain will render here unchanged, because the export shape does
- * not change.
- *
- * Terrain goes to a canvas via ImageData at raster resolution and is then scaled; everything
- * political is a vector overlay on top. That split matters because the raster is a few hundred
- * pixels square while there may be thousands of settlements — and it means the colour ramp
- * lives here, in the viewer, where it can respond to theme rather than being baked into the
- * file. Zoom and pan are a view transform over that same canvas-plus-overlay, not a second
- * rendering of the world.
- *
- * <b>The terrain is the only part that is fixed in time.</b> Borders, towns and battles are
- * replayed from the chronicle for the selected year, so the map answers "what did this world
- * look like in 187?" rather than only "how did it end up?" — which is the question a history
- * of conquest invites and the flat final map cannot answer.
- */
-
-/**
- * What the settlement dots are coloured by.
- *
- * Realm and faith are the two political maps of the same world, and they disagree in the
- * interesting places: a frontier province that changed hands but not gods, a realm whose second
- * city follows the enemy's faith. Sharing the dots between them — rather than building a second
- * map — is what makes the disagreement visible in one glance.
- */
-type Colouring = 'realm' | 'faith';
+/** The same historical positions, paths and year controls drive both projections. */
+type Colouring = 'realm' | 'faith' | 'culture';
 
 /** Years advanced per tick while playing. */
 const PLAY_INTERVAL_MS = 110;
@@ -71,6 +48,7 @@ const PLAY_INTERVAL_MS = 110;
 type TownIcon = { settlement: Settlement; mx: number; my: number };
 
 type Hover =
+  | { kind: 'battle'; battle: Battle }
   | { kind: 'settlement'; standing: Standing }
   | { kind: 'ruin'; settlement: Settlement }
   | { kind: 'holy-site'; site: HolySite }
@@ -111,8 +89,8 @@ function link(from: Stroke, periodic: boolean): Stroke[] {
 }
 
 export function WorldMap({
-  world, initialYear, episode,
-}: { world: World; initialYear?: number; episode?: DisasterLives }) {
+  world, source, initialYear, episode,
+}: { world: World; source: string; initialYear?: number; episode?: DisasterLives }) {
   const { language } = useLanguage();
   const tr = (key: string, values?: Readonly<Record<string, string | number | undefined>>) =>
     translateIn(language, 'worldMap', key, values);
@@ -121,7 +99,13 @@ export function WorldMap({
   const { startYear, endYear } = data.meta;
   const periodic = data.world.eastWestPeriodic;
 
-  const [layer, setLayer] = useState<TerrainLayer>('biome');
+  const [layer, setLayer] = useState<TerrainLayer | 'planet'>('planet');
+  const { base, state } = useMapSurface(raster, source, layer);
+  const [globe, setGlobe] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const Viewport = globe ? GlobeViewport : MapViewport;
+  const [target, setTarget] = useState<Point & { battle: Battle }>();
+  const [showBattles, setShowBattles] = useState(true);
   const [colouring, setColouring] = useState<Colouring>('realm');
   const [showRivers, setShowRivers] = useState(true);
   const [showTradeRoutes, setShowTradeRoutes] = useState(true);
@@ -138,6 +122,12 @@ export function WorldMap({
   const [playing, setPlaying] = useState(false);
   const [focus, setFocus] = useState<EntityId | null>(null);
   const [hovered, setHovered] = useState<Hover | null>(null);
+  const flatFallback = useCallback(() => {
+    setFailed(true);
+    setGlobe(false);
+    setHovered(null);
+  }, []);
+  useEffect(() => setHovered(null), [year, globe]);
   const [side, setSide] = useState(0);
 
   useEffect(() => {
@@ -167,6 +157,16 @@ export function WorldMap({
     });
     return colours;
   }, [data.religions]);
+
+  // The export tracks ownership over time and a culture per realm, not the
+  // ethnicity of individual residents. A conquest changes the governing culture.
+  const cultures = useMemo(() => new Map(data.cultures.map((culture, i) =>
+    [culture.id, { ...culture, colour: `hsl(${(205 + i * 137.508) % 360} 76% 61%)` }])),
+    [data.cultures]);
+  const cultureOf = useMemo(() => new Map(data.civilizations.map(civ =>
+    [civ.id, cultures.get(civ.cultureId)])), [cultures, data.civilizations]);
+  const colourOf = (id: EntityId) => colouring === 'culture'
+    ? cultureOf.get(id)?.colour ?? 'rgb(150 150 150)' : world.colourOf(id);
 
   const owners = useMemo(() => timeline.ownersAt(year), [timeline, year]);
   const realms = useMemo(() => buildRealms(grid, owners, order), [grid, owners, order]);
@@ -282,21 +282,21 @@ export function WorldMap({
     [data.tradeRoutes, year],
   );
 
+  const battlePoint = (battle: Battle) => {
+    const region = world.byId.get(battle.regionId) as Region | undefined;
+    return region && {
+      battle,
+      x: region.minX + region.width / 2,
+      z: region.minZ + region.height / 2,
+    };
+  };
   const battles = useMemo(
-    () =>
-      timeline.battlesIn(year).map((battle) => {
-        // A battle is fought across a region rather than at a point, so it is marked at the
-        // middle of one.
-        const region = world.byId.get(battle.regionId) as Region | undefined;
-
-        return {
-          id: battle.id,
-          x: region ? region.minX + region.width / 2 : data.world.minX,
-          z: region ? region.minZ + region.height / 2 : data.world.minZ,
-        };
-      }),
-    [timeline, year, world, data.world],
+    () => showBattles
+      ? regionalBattles(timeline.battlesIn(year), target?.battle.id).map(battlePoint).filter(point => !!point)
+      : [],
+    [timeline, year, world, showBattles, target],
   );
+  const battleList = useMemo(() => [...data.battles].sort((a, b) => a.year - b.year || a.day - b.day), [data.battles]);
 
   const yearEvents = useMemo(() => {
     const found = world.indices.eventsByYear[String(year)] ?? [];
@@ -334,14 +334,26 @@ export function WorldMap({
     y: toWorld(town.z, 'z'),
   });
 
-  const townTransform = (town: { x: number; z: number }, scale: number) => {
-    const { x, y } = townPoint(town);
-    return `translate(${x} ${y}) scale(${scale}) translate(${-x} ${-y})`;
+  // Repeat icons in screen space, so the flag or harbour beside a settlement
+  // stays the same size and distance from it all the way to the horizon.
+  const place = (point: Point, scale: OverlayScale, mark?: TownIcon) => {
+    const p = scale.projection ? scale.projection.project(point) : point;
+    if (!p || !mark) return p;
+    return {
+      x: p.x + (mark.mx - point.x) * scale.symbols,
+      y: p.y + (mark.my - point.y) * scale.symbols,
+    };
   };
 
-  const iconTransform = (mark: TownIcon, scale: number) => {
-    const { x, y } = markerPosition(townPoint(mark.settlement), mark, scale);
-    return `translate(${x} ${y}) scale(${scale})`;
+  const townTransform = (town: { x: number; z: number }, scale: OverlayScale, angle = 0) => {
+    const point = townPoint(town);
+    const p = place(point, scale);
+    return p ? `translate(${p.x} ${p.y}) scale(${scale.symbols}) rotate(${angle}) translate(${-point.x} ${-point.y})` : 'scale(0)';
+  };
+
+  const iconTransform = (mark: TownIcon, scale: OverlayScale) => {
+    const p = place(townPoint(mark.settlement), scale, mark);
+    return p ? `translate(${p.x} ${p.y}) scale(${scale.symbols})` : 'scale(0)';
   };
 
   /**
@@ -356,19 +368,21 @@ export function WorldMap({
    * towns in it, so every ruin on the map sits within a dot's radius and none of them could be
    * hovered or clicked at all. Ties go to the living, by the order these are considered.
    */
-  const probe = (point: Point, scale: MapScale): Hover | null => {
+  const probe = (point: Point, scale: OverlayScale): Hover | null => {
     const within: { hover: Hover; distance: number }[] = [];
 
     const considerMap = (hover: Hover, x: number, y: number, radius: number) => {
-      const distance = markerDistanceSquared({ x, y }, point, periodic);
+      const distance = markerDistanceSquared({ x, y }, point, periodic && !scale.projection);
       if (distance <= (radius * scale.hit) ** 2) within.push({ hover, distance });
     };
-    const consider = (hover: Hover, worldX: number, worldZ: number, radius: number) =>
-      considerMap(hover, toWorld(worldX, 'x'), toWorld(worldZ, 'z'), radius);
+    const consider = (hover: Hover, worldX: number, worldZ: number, radius: number) => {
+      const p = place(townPoint({ x: worldX, z: worldZ }), scale);
+      if (p) considerMap(hover, p.x, p.y, radius);
+    };
 
     const considerIcon = (hover: Hover, mark: TownIcon, radius: number) => {
-      const position = markerPosition(townPoint(mark.settlement), mark, scale.symbols);
-      considerMap(hover, position.x, position.y, radius);
+      const position = place(townPoint(mark.settlement), scale, mark);
+      if (position) considerMap(hover, position.x, position.y, radius);
     };
 
     if (showSettlements) {
@@ -409,6 +423,8 @@ export function WorldMap({
       }
     }
 
+    for (const { battle, x, z } of battles) consider({ kind: 'battle', battle }, x, z, 1.9);
+
     if (within.length > 0) {
       let nearest = within[0];
       for (const candidate of within) {
@@ -418,12 +434,18 @@ export function WorldMap({
       return nearest.hover;
     }
 
-    const region = grid.atPoint(point.x, point.y);
+    const ground = scale.projection ? scale.projection.ground(point.x, point.y) : point;
+    const region = ground && grid.atPoint(ground.x, ground.y);
     return region ? { kind: 'region', region, owner: owners.get(region.id) } : null;
   };
 
   const click = (hovered: Hover | null) => {
     if (!hovered) return;
+
+    if (hovered.kind === 'battle') {
+      navigate(`/${hovered.battle.id}`);
+      return;
+    }
 
     if (hovered.kind === 'settlement') {
       navigate(`/${hovered.standing.settlement.id}`);
@@ -458,6 +480,8 @@ export function WorldMap({
   const dimmed = (civilizationId: EntityId) => focus !== null && focus !== civilizationId;
   const focused = focus ? data.civilizations.find((civ) => civ.id === focus) : undefined;
   const episodePlace = episode?.event.year === year ? settlementOf(world, episode.event.subject) : undefined;
+  const centre = episodePlace ?? battles[0] ?? standing.find(entry => entry.isCapital)?.settlement
+    ?? standing[0]?.settlement ?? data.settlements[0];
   const episodeRoute = yearHref('map', year, episode?.event.id);
 
   const names = useMemo<MapNames | undefined>(() => {
@@ -498,11 +522,13 @@ export function WorldMap({
       >
         <div
           style={side > 0 ? { width: side, height: side } : undefined}
-          className="he-map-viewport relative overflow-hidden border border-[var(--rule)] bg-[var(--canvas)]"
+          className={`he-map-viewport relative overflow-hidden border border-[var(--rule)] bg-[var(--canvas)] ${globe ? 'he-globe' : ''}`}
         >
-          <MapViewport
-            raster={raster}
-            layer={layer}
+          <Viewport
+            base={base}
+            target={showBattles && target?.battle.year === year ? target : undefined}
+            initialFocus={centre ? townPoint(centre) : { x: 50, y: 50 }}
+            onFailure={flatFallback}
             periodic={periodic}
             names={names}
             onHover={(point, scale) => setHovered(point && probe(point, scale))}
@@ -523,16 +549,14 @@ export function WorldMap({
                 }}
               />
             }
-          >
-            {({ symbols, lines }) => (
+            ground={lines => (
               <>
-                <MapLayer periodic={periodic}>
                   {showTerritory &&
                     realms.map((realm) => (
                       <path
                         key={`fill-${realm.civilizationId}`}
                         d={realm.fill}
-                        fill={world.colourOf(realm.civilizationId)}
+                        fill={colourOf(realm.civilizationId)}
                         fillOpacity={dimmed(realm.civilizationId) ? 0.1 : 0.3}
                       />
                     ))}
@@ -560,7 +584,7 @@ export function WorldMap({
                         key={`border-${realm.civilizationId}`}
                         d={realm.border}
                         fill="none"
-                        stroke={world.colourOf(realm.civilizationId)}
+                        stroke={colourOf(realm.civilizationId)}
                         strokeWidth={(focus === realm.civilizationId ? 0.62 : 0.34) * lines}
                         strokeOpacity={dimmed(realm.civilizationId) ? 0.35 : 1}
                         strokeLinecap="round"
@@ -711,8 +735,11 @@ export function WorldMap({
                         />
                       ));
                     })}
-                </MapLayer>
-                <MapLayer periodic={periodic}>
+              </>
+            )}
+          >
+            {scale => (
+                <MapLayer periodic={periodic && !globe}>
                   {/* Ruins, under the living dots. A mark rather than a circle, so an empty place can
                       never be read as an inhabited one at a glance, and in plain ink rather than a
                       realm colour, because a ruin belongs to nobody. */}
@@ -725,7 +752,7 @@ export function WorldMap({
                       return (
                         <g
                           key={settlement.id}
-                          transform={townTransform(settlement, symbols)}
+                          transform={townTransform(settlement, scale)}
                           className="pointer-events-none"
                           stroke="rgb(152 146 138)"
                           strokeWidth={0.24}
@@ -745,7 +772,7 @@ export function WorldMap({
                     dots.map((entry) => (
                       <circle
                         key={entry.settlement.id}
-                        transform={townTransform(entry.settlement, symbols)}
+                        transform={townTransform(entry.settlement, scale)}
                         cx={toWorld(entry.settlement.x, 'x')}
                         cy={toWorld(entry.settlement.z, 'z')}
                         r={settlementRadius[entry.tier]}
@@ -754,7 +781,7 @@ export function WorldMap({
                             ? entry.religionId
                               ? faithColours.get(entry.religionId) ?? 'rgb(150 150 150)'
                               : 'rgb(120 120 124)'
-                            : world.colourOf(entry.civilizationId)
+                            : colourOf(entry.civilizationId)
                         }
                         fillOpacity={dimmed(entry.civilizationId) ? 0.35 : 1}
                         stroke="rgba(12,12,12,0.75)"
@@ -771,7 +798,7 @@ export function WorldMap({
                       return (
                         <rect
                           key={`wall-${entry.settlement.id}`}
-                          transform={townTransform(entry.settlement, symbols)}
+                          transform={townTransform(entry.settlement, scale)}
                           x={x - r}
                           y={y - r}
                           width={r * 2}
@@ -791,7 +818,7 @@ export function WorldMap({
                       return (
                         <Icon
                           key={mark.settlement.id}
-                          transform={iconTransform(mark, symbols)}
+                          transform={iconTransform(mark, scale)}
                           faded={dimmed(ownerOf(mark.settlement.id, mark.settlement.civilizationId))}
                         />
                       );
@@ -803,7 +830,7 @@ export function WorldMap({
                       return (
                         <Icon
                           key={mark.settlement.id}
-                          transform={iconTransform(mark, symbols)}
+                          transform={iconTransform(mark, scale)}
                           faded={dimmed(ownerOf(mark.settlement.id, mark.settlement.civilizationId))}
                         />
                       );
@@ -813,7 +840,7 @@ export function WorldMap({
                     houses.map((entry) => (
                       <g key={`house-${entry.house.id}-${entry.civId}`}>
                         {entry.marks.map((mark) => (
-                          <g key={`${mark.role}-${mark.settlement.id}`} transform={townTransform(mark.settlement, symbols)}>
+                          <g key={`${mark.role}-${mark.settlement.id}`} transform={townTransform(mark.settlement, scale)}>
                             <HouseGlyph
                               mark={mark}
                               colour={world.colourOf(entry.civId)}
@@ -839,7 +866,7 @@ export function WorldMap({
                           fill={faithColours.get(site.religionId) ?? 'rgb(238 204 112)'}
                           stroke="rgba(12,12,12,0.85)"
                           strokeWidth={0.18}
-                          transform={`translate(${x} ${y}) scale(${symbols}) rotate(45) translate(${-x} ${-y})`}
+                          transform={townTransform(site, scale, 45)}
                           className="pointer-events-none"
                         />
                       );
@@ -847,20 +874,21 @@ export function WorldMap({
 
                   {/* Battles fought this year. Only ever a handful, and they are the reason to
                       scrub to a particular year at all. */}
-                  {battles.map((battle) => (
-                    <g key={battle.id} className="pointer-events-none" transform={townTransform(battle, symbols)}>
+                  {battles.map((mark) => (
+                    <g key={mark.battle.id} role="img" aria-label={mark.battle.name}
+                      className="pointer-events-none" transform={townTransform(mark, scale)}>
                       <circle
-                        cx={toWorld(battle.x, 'x')}
-                        cy={toWorld(battle.z, 'z')}
+                        cx={toWorld(mark.x, 'x')}
+                        cy={toWorld(mark.z, 'z')}
                         r={1.9}
                         fill="none"
-                        stroke="rgb(214 96 84)"
-                        strokeWidth={0.35}
+                        stroke="rgb(255 72 55)"
+                        strokeWidth={0.42}
                         strokeOpacity={0.9}
                       />
                       <circle
-                        cx={toWorld(battle.x, 'x')}
-                        cy={toWorld(battle.z, 'z')}
+                        cx={toWorld(mark.x, 'x')}
+                        cy={toWorld(mark.z, 'z')}
                         r={0.5}
                         fill="rgb(214 96 84)"
                       />
@@ -868,29 +896,34 @@ export function WorldMap({
                   ))}
                   {episodePlace && (
                     <g
-                      transform={`translate(${toWorld(episodePlace.x, 'x')} ${toWorld(episodePlace.z, 'z')}) scale(${symbols})`}
+                      transform={townTransform(episodePlace, scale)}
                       className="pointer-events-none"
                       role="img"
                       aria-label={translateIn(language, 'episode', 'mapMarker', { place: episodePlace.name, year })}
                     >
-                      <circle r={2.2} fill="none" stroke="var(--canvas)" strokeWidth={1} />
-                      <circle r={2.2} fill="none" stroke="var(--accent)" strokeWidth={0.55} />
-                      <circle r={0.65} fill="var(--accent)" stroke="var(--canvas)" strokeWidth={0.25} />
+                      <g transform={`translate(${toWorld(episodePlace.x, 'x')} ${toWorld(episodePlace.z, 'z')})`}>
+                        <circle r={2.2} fill="none" stroke="var(--canvas)" strokeWidth={1} />
+                        <circle r={2.2} fill="none" stroke="var(--accent)" strokeWidth={0.55} />
+                        <circle r={0.65} fill="var(--accent)" stroke="var(--canvas)" strokeWidth={0.25} />
+                      </g>
                     </g>
                   )}
                 </MapLayer>
-              </>
             )}
-          </MapViewport>
+          </Viewport>
 
           {hovered && (
             <div className="pointer-events-none absolute top-2 left-2 z-10 max-w-[min(85%,20rem)] rounded border border-[var(--rule)] bg-[var(--input)] px-2.5 py-1.5 text-xs">
-              {hovered.kind === 'settlement' ? (
+              {hovered.kind === 'battle' ? (
+                <div className="text-sm font-medium">{hovered.battle.name} · {year}</div>
+              ) : hovered.kind === 'settlement' ? (
                 <>
                   <div className="text-sm font-medium">{hovered.standing.settlement.name}</div>
                   <div className="text-[var(--ink-faint)]">
                     {hovered.standing.isCapital ? `${tr('seatOf')} ` : ''}
                     {translateIn(language, 'lore', hovered.standing.tier)} · {world.nameOf(hovered.standing.civilizationId)}
+                    {cultureOf.get(hovered.standing.civilizationId) &&
+                      ` · ${cultureOf.get(hovered.standing.civilizationId)?.name}`}
                     {hovered.standing.religionId &&
                       ` · ${world.nameOf(hovered.standing.religionId)}`}
                   </div>
@@ -941,6 +974,7 @@ export function WorldMap({
                   <div className="text-[var(--ink-faint)]">
                     {translateIn(language, 'lore', hovered.region.biome)} ·{' '}
                     {hovered.owner ? world.nameOf(hovered.owner) : tr('unclaimed')}
+                    {hovered.owner && cultureOf.get(hovered.owner) && ` · ${cultureOf.get(hovered.owner)?.name}`}
                   </div>
                 </>
               )}
@@ -963,7 +997,7 @@ export function WorldMap({
             {periodic ? ` · ${tr('eastWestJoined')}` : ''}
           </p>
           <p className="he-data mt-0.5 text-[11px] text-[var(--ink-faint)]">
-            {tr('raster', { resolution: raster.resolution })} · {realms.length}{' '}
+            {realms.length}{' '}
             {tr(realms.length === 1 ? 'realm.one' : 'realm.other')} · {standing.length} {tr('settlements')}
             {ruins.length > 0 ? ` · ${ruins.length} ${tr('ruins')}` : ''}
           </p>
@@ -971,28 +1005,58 @@ export function WorldMap({
 
         <div className="space-y-4 px-4 py-4 text-sm">
           <section>
+            <div className="he-planet-switch mb-3">
+              {[true, false].map(round => (
+                <button key={String(round)} type="button" aria-pressed={globe === round}
+                  className="flex-1" onClick={() => { setFailed(false); setGlobe(round); }}>
+                  {tr(round ? 'globe' : 'flat')}
+                </button>
+              ))}
+            </div>
+            {failed && <p role="status" className="mb-2 text-xs">{tr('globeUnavailable')}</p>}
             <div className="he-label mb-2">{tr('terrain')}</div>
             <select
+              aria-label={tr('terrain')}
               value={layer}
-              onChange={(event) => setLayer(event.target.value as TerrainLayer)}
+              onChange={(event) => setLayer(event.target.value as TerrainLayer | 'planet')}
               className="w-full rounded border border-[var(--rule)] bg-[var(--surface-container-high)] px-2 py-1.5 text-sm"
             >
+              <option value="planet">{tr('planet')}</option>
               <option value="biome">{tr('biome')}</option>
               <option value="height">{tr('elevation')}</option>
               <option value="habitability">{tr('habitability')}</option>
             </select>
+            {layer === 'planet' && state !== 'ready' && (
+              <p role="status" className="mt-2 text-xs text-[var(--ink-soft)]">
+                {tr(state === 'loading' ? 'planetLoading' : 'planetUnavailable')}
+              </p>
+            )}
           </section>
 
           <section>
-            <div className="he-label mb-2">{tr('settlementColour')}</div>
-            <select
-              value={colouring}
-              onChange={(event) => setColouring(event.target.value as Colouring)}
-              className="w-full rounded border border-[var(--rule)] bg-[var(--surface-container-high)] px-2 py-1.5 text-sm"
-            >
-              <option value="realm">{tr('byRealm')}</option>
-              <option value="faith">{tr('byFaith')}</option>
-            </select>
+            <div className="he-label mb-2">{tr('mapColours')}</div>
+            <div className="he-planet-switch" role="group" aria-label={tr('mapColours')}>
+              {(['realm', 'culture', 'faith'] as const).map(mode => (
+                <button type="button" className="flex-1" key={mode} aria-pressed={colouring === mode}
+                  onClick={() => setColouring(mode)}>
+                  {tr(`colour.${mode}`)}
+                </button>
+              ))}
+            </div>
+            {colouring === 'culture' && (
+              <div className="mt-2 space-y-1 text-xs">
+                <p className="text-[var(--ink-soft)]">{tr('cultureNote')}</p>
+                {[...cultures.values()].filter(culture =>
+                  standing.some(entry => cultureOf.get(entry.civilizationId) === culture)
+                  || realms.some(realm => cultureOf.get(realm.civilizationId) === culture)
+                ).map(culture => (
+                  <a key={culture.id} href={`#/${culture.id}`} className="flex items-center gap-2">
+                    <span className="h-2.5 w-2.5 rounded-full" style={{ background: culture.colour }} />
+                    {culture.name}
+                  </a>
+                ))}
+              </div>
+            )}
           </section>
 
           <section>
@@ -1008,8 +1072,29 @@ export function WorldMap({
               <Toggle label={tr('landmarks')} on={showLandmarks} onChange={setShowLandmarks} />
               <Toggle label={tr('houses')} on={showHouses} onChange={setShowHouses} />
               <Toggle label={tr('tradeRoutes')} on={showTradeRoutes} onChange={setShowTradeRoutes} />
+              <Toggle label={tr('battles')} on={showBattles} onChange={setShowBattles} />
               <Toggle label={tr('roads')} on={showRoads} onChange={setShowRoads} />
             </div>
+            {showBattles && (battleList.length > 0 ? (
+              <select
+                className="mt-3 w-full rounded border border-[var(--rule)] bg-[var(--surface-container-high)] px-2 py-1.5 text-sm"
+                aria-label={tr('goToBattle')}
+                value={target?.battle.year === year ? target.battle.id : ''}
+                onChange={event => {
+                  const battle = battleList.find(item => item.id === event.target.value);
+                  const point = battle && battlePoint(battle);
+                  if (!point) return;
+                  setPlaying(false);
+                  setYear(point.battle.year);
+                  setTarget({ ...townPoint(point), battle: point.battle });
+                }}
+              >
+                <option value="" disabled>{tr('goToBattle')}</option>
+                {battleList.map(battle => (
+                  <option value={battle.id} key={battle.id}>{battle.year} · {battle.name}</option>
+                ))}
+              </select>
+            ) : <p className="mt-2 text-xs text-[var(--ink-faint)]">{tr('noBattles')}</p>)}
             {showHarbours && (
               <p className="mt-2 text-xs text-[var(--ink-faint)]">
                 {tr('harbourNote')}
@@ -1592,7 +1677,7 @@ function YearScrubber({
   const tr = (key: string) => translateIn(language, 'worldMap', key);
 
   return (
-    <div className="space-y-1.5">
+    <div className="he-map-scrubber space-y-1.5">
       <div className="flex items-center gap-0.5">
         <button
           type="button"

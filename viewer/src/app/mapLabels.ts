@@ -1,4 +1,4 @@
-import { markerPosition, settlementRadius, type MapView, type Point } from './mapView.ts';
+import { settlementRadius, type MapView, type Point } from './mapView.ts';
 import type { SettlementTier } from './types.ts';
 
 export type Town = Point & {
@@ -38,13 +38,18 @@ export function layoutNames(
   symbolScale: number,
   controls: Box[],
   measure: (name: string, size: number, weight: number) => number,
+  project?: (point: Point) => Point | null,
 ): Label[] {
   const { zoom, pan } = view;
   if (zoom < minZoom.City || !side || !towns.length) return [];
 
-  const worldWidth = side * zoom;
+  const worldWidth = side * (project ? 1 : zoom);
   const unit = symbolScale * worldWidth / 100;
   const screen = (point: Point) => {
+    if (project) {
+      const p = project(point);
+      return p && { x: p.x * side / 100, y: p.y * side / 100 };
+    }
     let x = pan.x * side + point.x * worldWidth / 100;
     if (periodic) x -= worldWidth * Math.round((x - side / 2) / worldWidth);
     return { x, y: pan.y * side + point.y * worldWidth / 100 };
@@ -57,14 +62,20 @@ export function layoutNames(
     occupied.push({ x: x - r, y: y - r, width: 2 * r, height: 2 * r });
   };
   for (const mark of obstacles) {
-    const point = mark.offset ? markerPosition(mark, mark.offset, symbolScale) : mark;
-    reserve(screen(point), mark.radius);
+    const point = screen(mark);
+    if (!point) continue;
+    if (mark.offset) {
+      point.x += (mark.offset.mx - mark.x) * unit;
+      point.y += (mark.offset.my - mark.y) * unit;
+    }
+    reserve(point, mark.radius);
   }
 
   // Even a hamlet whose name is hidden needs space for its dot and walls.
   const candidates = [];
   for (const town of towns) {
     const point = screen(town);
+    if (!point) continue;
     const radius = settlementRadius[town.tier] + 0.5;
     reserve(point, radius);
     if (zoom < (town.capital ? minZoom.City : minZoom[town.tier])) continue;
