@@ -280,7 +280,8 @@ public sealed record ExportWorld(
     bool EastWestPeriodic,
     string Capabilities,
     ExportRaster Raster,
-    IReadOnlyList<ExportRiver> Rivers);
+    IReadOnlyList<ExportRiver> Rivers,
+    ExportRelief? Relief = null);
 
 /// <summary>
 /// Star-system physics for a habitable planet or exomoon, rolled from the seed,
@@ -486,6 +487,18 @@ public sealed record ExportRaster(
     /// <summary>Bit 1 of a <see cref="Flags"/> byte.</summary>
     public const byte FlagCoast = 2;
 }
+
+/// <summary>
+/// A whole planet's elevation in metres, present only when the world was built on one.
+/// </summary>
+/// <remarks>
+/// Rows run north to south and columns eastwards from the antimeridian. <see cref="Elevation"/> is
+/// each cell's change from the one to its west, starting from zero on every row, as 16-bit
+/// two's complement: all the low bytes, then all the high bytes. Below zero is sea.
+/// <see cref="Lakes"/> has one bit a cell, lowest bit first. An export without this is complete:
+/// a reader falls back to <see cref="ExportRaster"/>.
+/// </remarks>
+public sealed record ExportRelief(int Width, int Height, string Elevation, string Lakes);
 
 public sealed record ExportRegion(
     EntityId Id,

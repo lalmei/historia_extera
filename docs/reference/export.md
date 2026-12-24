@@ -43,6 +43,19 @@ The terrain timing fields are estimates, calculated from sample counts at a fixe
 sample. They are planning figures for the future game adapter, not measured runtime in a
 current Vintage Story integration.
 
+## Planet relief
+
+`world.relief` is present when the terrain came from height rasters twice as wide as they are high,
+which is a whole planet. It is the ground as given, before the history sampled it. Other worlds
+leave it out.
+
+- `width` and `height` are at most 1024 × 512. Finer rasters are thinned by a whole number.
+  Rows run north to south and columns from the antimeridian eastward.
+- `elevation` is base64. Each cell is a 16-bit step in metres from the cell to its west, and the first
+  cell of a row is a step from 0. Steps wrap. All the low bytes come first, then all the high bytes.
+  Only the sea is below 0.
+- `lakes` is base64 with one bit per cell, lowest bit first.
+
 ## Stone Age inheritance
 
 The optional `prehistory` extension uses a versioned census. Histories without

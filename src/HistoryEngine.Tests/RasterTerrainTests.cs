@@ -1,4 +1,5 @@
 using System.Text;
+using HistoryEngine.Serialization;
 using HistoryEngine.Terrain;
 using HistoryEngine.World;
 using Xunit;
@@ -406,12 +407,83 @@ public sealed class RasterTerrainTests
         HistoryRun rasterRun = HistoryRun.Execute(config.WithTerrain(raster), raster);
 
         Assert.NotEqual(config.ConfigHash, config.WithTerrain(raster).ConfigHash);
+        Assert.Null(noise.ToExport().World.Relief);
 
         // Recognisably the same world: it supports a comparable number of towns.
         Assert.InRange(
             rasterRun.World.Settlements.Count,
             noise.World.Settlements.Count / 2,
             noise.World.Settlements.Count * 2);
+    }
+
+    // ─── The planet a reader is shown ─────────────────────────────────────────────
+
+    /// <summary>A planet's heights reach the export to the metre, on the right side of the shore.</summary>
+    [Fact]
+    public void APlanetsOwnReliefTravelsWithItsHistory()
+    {
+        // Sixteen-bit files, so these are the metres that went in, give or take a fraction.
+        double[] metres = { -4200, -1, 0, 1, 8848, 300, -12000, 12000 };
+        double[] values = metres.Select(m => (m + 12000) / 24000).ToArray();
+
+        using RasterFixture fixture = RasterFixture.Create(
+            nameof(APlanetsOwnReliefTravelsWithItsHistory), 4, 2, values, """
+            {
+              "worldSize": 1024,
+              "height": { "file": "height.pgm", "min": -12000, "max": 12000, "seaLevel": 0.5 },
+              "water": { "file": "water.pgm" }
+            }
+            """);
+        Netpbm.WriteFile(
+            Path.Combine(fixture.Directory, "water.pgm"),
+            new RasterGrid(4, 2, new float[] { 1, 0, 0, 1, 0, 1, 0, 0 }));
+
+        ExportRelief relief = PlanetRelief.Build(fixture.Load())!;
+
+        Assert.Equal((4, 2), (relief.Width, relief.Height));
+        Assert.Equal(metres, Decode(relief).Select(m => (double)m));
+
+        // The first cell is under the sea, and a sea is not also a lake.
+        Assert.Equal(new byte[] { 0b0010_1000 }, Convert.FromBase64String(relief.Lakes));
+    }
+
+    /// <summary>A finer planet is thinned, and a square map is not a planet.</summary>
+    [Fact]
+    public void ReliefIsBoundedAndOnlyForWholePlanets()
+    {
+        const string manifest = """
+            {
+              "worldSize": 1024,
+              "height": { "file": "height.pgm", "min": -100, "max": 100, "seaLevel": 0.5 }
+            }
+            """;
+
+        using RasterFixture fine = RasterFixture.Create(
+            nameof(ReliefIsBoundedAndOnlyForWholePlanets) + "-fine", 2048, 1024,
+            Enumerable.Range(0, 2048 * 1024).Select(i => i % 2048 / 2047.0).ToArray(), manifest);
+        ExportRelief relief = PlanetRelief.Build(fine.Load())!;
+        Assert.Equal((PlanetRelief.MaxWidth, PlanetRelief.MaxWidth / 2), (relief.Width, relief.Height));
+        Assert.Equal(-100, Decode(relief)[0]);
+        Assert.Equal(100, Decode(relief)[PlanetRelief.MaxWidth - 1]);
+
+        using RasterFixture square = RasterFixture.Create(
+            nameof(ReliefIsBoundedAndOnlyForWholePlanets) + "-square", 4, 4, new double[16], manifest);
+        Assert.Null(PlanetRelief.Build(square.Load()));
+    }
+
+    /// <summary>Reads the format as a viewer has to, from its description alone.</summary>
+    private static int[] Decode(ExportRelief relief)
+    {
+        byte[] bytes = Convert.FromBase64String(relief.Elevation);
+        int cells = relief.Width * relief.Height;
+        var metres = new int[cells];
+        for (int i = 0; i < cells; i++)
+        {
+            int west = i % relief.Width == 0 ? 0 : metres[i - 1];
+            metres[i] = (short)(west + (bytes[i] | (bytes[cells + i] << 8)));
+        }
+
+        return metres;
     }
 
     // ─── Provenance ───────────────────────────────────────────────────────────────

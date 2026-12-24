@@ -210,7 +210,8 @@ public static class WorldExporter
             EastWestPeriodic: world.Config.EastWestPeriodic,
             Capabilities: world.Terrain.Capabilities.ToString(),
             Raster: raster,
-            Rivers: rivers);
+            Rivers: rivers,
+            Relief: PlanetRelief.Build(world));
     }
 
     private static ExportCosmology BuildCosmology(

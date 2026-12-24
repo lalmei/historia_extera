@@ -191,6 +191,19 @@ public sealed class RasterTerrainSampler : ITerrainSampler
     /// <summary>This backend's identity, in the form <see cref="World.WorldConfig.TerrainSource"/> carries.</summary>
     public string Provenance => "raster:" + Digest;
 
+    internal int GridWidth => _height.Width;
+
+    internal int GridHeight => _height.Height;
+
+    /// <summary>The height a raster stores, in metres, with nothing interpolated.</summary>
+    internal double GridHeightAt(int column, int row) => Metres(_height.At(column, row));
+
+    /// <summary>Whether the water mask has a lake at a place on the height grid.</summary>
+    internal bool GridLakeAt(int column, int row) =>
+        _water is not null && _water.Nearest(
+            column / (double)Math.Max(1, GridWidth - 1),
+            row / (double)Math.Max(1, GridHeight - 1)) > 0.5f;
+
     /// <summary>Loads a raster set from its manifest.</summary>
     public static RasterTerrainSampler Load(string manifestPath)
     {
@@ -358,10 +371,10 @@ public sealed class RasterTerrainSampler : ITerrainSampler
     /// <see cref="TerrainSample.IsSubmerged"/>, the ocean test and every fertility calculation
     /// downstream mean the same thing in Phase 2 as they did in Phase 1.
     /// </remarks>
-    private double HeightAt(double u, double v)
-    {
-        double normalised = _height.Sample(u, v);
+    private double HeightAt(double u, double v) => Metres(_height.Sample(u, v));
 
+    private double Metres(double normalised)
+    {
         if (normalised >= _seaLevel)
         {
             double above = _seaLevel >= 1.0 ? 0.0 : (normalised - _seaLevel) / (1.0 - _seaLevel);

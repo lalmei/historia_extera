@@ -98,6 +98,13 @@ public sealed class TerrainAtlas
 
     public TerrainBounds Bounds => _sampler.Bounds;
 
+    /// <summary>
+    /// The backend itself, for presentation that needs to know what the terrain came from.
+    /// </summary>
+    /// <remarks>Not a way to sample it: that goes through this class, which counts and caches.</remarks>
+    internal ITerrainSampler Source =>
+        _sampler is CountingTerrainSampler counted ? counted.Inner : _sampler;
+
     public TerrainCapabilities Capabilities => _sampler.Capabilities;
 
     public int Stride { get; }
