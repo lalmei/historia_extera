@@ -23,26 +23,50 @@ Allow several minutes for 1,200 million years of plate motion at 40,000 cells an
 final terrain at 160,000 cells. The years field controls the length of recorded history.
 Quick generation skips both this process and prehistory.
 
-Once the climate and terrain are ready, a separate experimental model picks up to five
-habitable starting regions. Each group accumulates learning at a seeded rate influenced
-by its habitat. Time pauses when the first group can transmit complex skills. This is a
-game rule for the emergence of intelligence.
+### A single homeland
 
-Choose **Begin Stone Age**. Advance by 1,000, 5,000 or 10,000 years, or play and scrub
-through up to 100,000 years. Inspect a region on the globe or view planet-wide averages.
-Every century, people grow in number or decline as they approach local capacity. They
-can migrate to connected neighboring land, carrying their traditions and skills. A region
-counts as mixed once at least two traditions each represent 10% of its population.
+A seeded model chooses one habitat for the species, favoring suitable temperature,
+rainfall, elevation and connected land. Learning progresses there over generations.
+Time pauses when the group can pass complex skills to its young. **Begin Stone Age**
+starts 120 people in that same place. Every other population descends from migrants.
 
-Skills start at the population-weighted average of residents and arrivals each century.
-Practice and contact between different traditions then raise each skill toward 100%.
-Learning slows in groups below 350 people and as proficiency approaches its ceiling.
+Step by 1,000, 5,000 or 10,000 years, or play and rewind through 100,000 years.
+The model updates every century. These are experimental game rules. The grid represents
+128 × 64 regions, with less area near the poles. **Density** compares population
+relative to that area. Select a region to keep following it while time advances.
 
-| Skill | Where practice is most effective | Effect |
-| --- | --- | --- |
-| Foraging | Productive habitats, estimated from temperature, rain and elevation | Raises local carrying capacity |
-| Toolmaking | Temperatures further from 16 °C | Raises local carrying capacity |
-| Watercraft | Ocean coasts | Raises capacity and movement along land routes. Sea crossings are unavailable |
+### Skills and forgetting
+
+Choose a skill in **Skill tree** to see its prerequisites, map its proficiency and
+track change over the last millennium. The global value is a population-weighted mean.
+The 28% prerequisite applies within each region. For example, fishing requires stone
+tools. Net making requires fishing and cordage. A band moving inland gradually forgets
+fishing and net making. It can recover the skills through migration or renewed practice.
+
+| Branch | Skills and uses |
+| --- | --- |
+| Foundations | Foraging and stone tools improve food yields. Fire tending protects against cold. |
+| Hunting | Tracking aids migration. Hunting provides food. Hide working and sewing help people live in cold climates. |
+| Survival | Shelters protect against cold. Herbal remedies reduce deaths from illness. Food preservation helps during drought and prey shortages. |
+| Water | Cordage enables nets, sewing and boats. Fishing and net making increase catches. Coastal groups with watercraft and navigation can cross narrow straits. |
+
+### Cultures and population loss
+
+Bands move along passable land routes. Hunger, drought, prey shortages, cold and
+illness can empty a region. Fewer than 15 people after migration counts as zero.
+Only new arrivals can resettle it. If every band disappears, playback stops and you
+can rewind. **Events** shows highlights from the selected step and all events for a
+selected region, including forgotten skills and returns.
+
+After 400 consecutive years disconnected from a culture's largest community, the
+smaller group forms a new culture. Reconnection before then resets the clock.
+Expand a culture to see its parent, homeland, founding year and inherited skills.
+Its specialty reflects proficiency and progress since the parent culture formed.
+Members learn that skill 28% faster where they can practice it.
+
+When groups meet, each skill blends by headcount and contact helps learning.
+The simulation tracks the two largest local traditions and folds smaller shares into
+the majority. **Mixing** highlights regions where both account for at least 10%.
 
 After advancing, choose **Start Historia**. The engine uses a 1024 × 512 sample of
 elevation, temperature, rainfall and lake coverage. It chooses its own founding towns.
@@ -60,8 +84,9 @@ one from every other value for the original plate ID.
 
 Completing a Historia run saves the native `.orogen` planet beside its `-orogen.json.gz`
 history. Keep both files together when moving a world. **Planet & exports** in the
-library reopens the planet and lets you download the original archive or export maps
-again. The history alone cannot reconstruct the planet. Deleting the world removes
+library reopens the planet for download and map export. Choose **Prehistory** there
+to try the current model on the same terrain. This replay leaves the saved chronicle
+unchanged. The history alone cannot reconstruct the planet. Deleting the world removes
 both files. To keep a planet before running Historia, use Orogen's own save control.
 
 ## Overview, map, and timeline
