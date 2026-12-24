@@ -1,6 +1,135 @@
-/* Embedded Historia Extera runs have a fixed world. Keep the native layer controls and export UI. */
-:root[data-historia] { --nav-h: 0px; }
-[data-historia] :is(#topNav, #generate, #worldSection, #detailGroup, #cardAgain, #extendBtn, #helpBtn, .evo-beta-note) { display: none !important; }
+/* Embedded Historia Extera runs have a fixed world. Keep the native layer controls and export UI,
+   in the look of Historia's reader: its colours, type and square controls, and its docked inspector. */
+:root[data-historia] {
+    --nav-h: 0px;
+    --historia-panel: 20rem;
+    /* The reader's palette (src/styles/global.css). Hex, because the globe reads some of these. */
+    --bg: #1a1c1e;
+    --surface: #141518;
+    --panel: #1e2023;
+    --desk: #0b1420;
+    --chip-track: #282a2d;
+    --chip-on: #a6c9f8;
+    --ink: #e2e2e6;
+    --body: #c3c6cf;
+    --muted: #8d9199;
+    --rule: #43474e;
+    --accent: #a6c9f8;
+    --on-accent: #033258;
+    --gold: #8d9199;
+    --gold-ink: #eebf76;
+    --focus: #a6c9f8;
+    --layer-land-tint: #333538;
+    --layer-land-ink: #c3c6cf;
+    --font-ui: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-text: var(--font-ui);
+    --font-display: var(--font-ui);
+    --radius-sm: 4px;
+    --radius-input: 4px;
+    --radius-md: 4px;
+    --radius-lg: 4px;
+    --radius-xl: 8px;
+    --radius-full: 4px;
+    --shadow-card: none;
+    --shadow-chip: none;
+    color-scheme: dark;
+}
+[data-historia] :is(#topNav, #generate, #worldSection, #detailGroup, #cardAgain, #extendBtn, #helpBtn, #timelineAction, .evo-beta-note) { display: none !important; }
 :root:not([data-historia]) #repoLink .historia-license,
 [data-historia] #repoLink > :not(.rl-github, .historia-license) { display: none; }
 [data-historia] #repoLink .rl-github { white-space: normal; }
+
+/* The panel's parts keep their own floating places on a phone, where the page has its bottom sheet. */
+#historiaPanel { display: contents; }
+#historiaPanel > h2 { display: none; }
+[data-historia] :is(.map-tab.active, .vs-seg button.active, .layer-subbar select.active) { background: var(--accent); color: var(--on-accent); }
+[data-historia] #ui h2 { font-size: 1.125rem; line-height: 1.5; }
+[data-historia] #ui .sub { font: 400 13px/1.45 var(--font-ui); }
+[data-historia] .evo-card-head { font-size: 1.125rem; }
+[data-historia] .evo-card-text, [data-historia] .evo-card-note { font-size: 13px; }
+[data-historia] .evo-badge { letter-spacing: 0.05em; }
+[data-historia] .evo-time { font: 400 14px/1 'JetBrains Mono', ui-monospace, monospace; }
+[data-historia] #hoverInfo, [data-historia] .evo-tooltip { font-size: 13px; }
+[data-historia] #mobileViewSwitch { border-radius: 4px; }
+[data-historia] #exportCard h3 { font-size: 1.125rem; font-weight: 500; }
+[data-historia] .historia-download {
+    display: flex; align-items: center; justify-content: center; min-height: 40px; margin-top: 8px;
+    border: 1px solid var(--rule); border-radius: 4px; color: var(--ink); font: 500 14px/1 var(--font-ui); text-decoration: none;
+}
+[data-historia] .historia-download:hover { border-color: var(--accent); }
+
+@media (min-width: 769px) {
+    [data-historia] #historiaPanel {
+        position: fixed; top: 0; right: 0; bottom: 0; z-index: 21; width: var(--historia-panel);
+        display: flex; flex-direction: column; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--rule) transparent;
+        background: var(--bg); border-left: 1px solid #26282c;
+        font: 400 14px/1.45 var(--font-ui); color: var(--body);
+    }
+    #historiaPanel > *, #historiaPanel #layerBar > * { flex-shrink: 0; }
+    #historiaPanel > h2 {
+        display: block; order: 0; margin: 0; padding: 16px 16px 8px;
+        font: 600 12px/16px var(--font-ui); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted);
+    }
+    /* No box of its own: Orogen keeps its flat map below this bar wherever it measures one. */
+    #historiaPanel #layerBar { display: contents; }
+    #historiaPanel .layer-row { order: 1; padding: 0 16px; }
+    #historiaPanel #subBar { order: 2; padding: 8px 16px 0; justify-content: flex-start; }
+    #historiaPanel #climateChip { order: 2; margin: 8px 16px 0; }
+    #historiaPanel #legendCard { order: 3; }
+    #historiaPanel .historia-view { order: 4; }
+    #historiaPanel #viewStrip { order: 5; }
+    #historiaPanel .historia-file { order: 6; margin-top: 16px; border-top: 1px solid #26282c; }
+    #historiaPanel #ui { order: 7; }
+    #historiaPanel #viewFold, #historiaPanel #sidebarToggle { display: none; }
+
+    #historiaPanel .map-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 0; border: 0; background: none; backdrop-filter: none; }
+    #historiaPanel .map-tabs[hidden] { display: none; }
+    #historiaPanel #subBar .map-tabs { width: 100%; }
+    #historiaPanel .map-tab {
+        display: flex; align-items: center; justify-content: center; min-height: 34px; padding: 0 8px;
+        border: 1px solid var(--rule); border-radius: 4px; font: 400 14px/1 var(--font-ui); color: var(--body);
+    }
+    #historiaPanel #subBar .map-tab { min-height: 30px; font-size: 13px; }
+    #historiaPanel .map-tab:hover { border-color: var(--accent); }
+    #historiaPanel .map-tab.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 500; }
+    #historiaPanel .map-tab::before, #historiaPanel .map-tab::after { content: none !important; }
+    #historiaPanel #subBar select { flex: 1 1 100%; min-height: 34px; background-color: var(--surface); }
+    #historiaPanel #subBar select.active { background-color: var(--accent); color: var(--on-accent); }
+
+    #historiaPanel #viewStrip {
+        display: flex; flex-direction: column; align-items: stretch; gap: 10px; max-width: none; padding: 0 16px;
+        border: 0; background: none; backdrop-filter: none; font: inherit;
+    }
+    #historiaPanel #viewStrip .vs-item { flex-wrap: wrap; }
+    #historiaPanel #viewStrip :is(label, .vs-item) { font-size: 13px; }
+    #historiaPanel .vs-seg { padding: 0; gap: 0; background: none; }
+    #historiaPanel .vs-seg button { flex: 1; min-height: 34px; border: 1px solid var(--rule); border-radius: 4px 0 0 4px; font: 400 14px/1 var(--font-ui); color: var(--body); }
+    #historiaPanel .vs-seg button + button { border-radius: 0 4px 4px 0; border-left: 0; }
+    #historiaPanel .vs-seg button.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 500; }
+
+    #historiaPanel #legendCard { position: static; width: auto; max-height: none; margin: 12px 16px 0; padding: 0; border: 0; background: none; }
+    #historiaPanel #ui {
+        position: static; width: auto; max-height: none; padding: 0 16px 16px; border: 0; background: none; backdrop-filter: none;
+    }
+    #historiaPanel #sidebarHeader { margin-bottom: 8px; }
+    #historiaPanel #sidebarHeader h2 { display: none; }
+    #historiaPanel #sidebarContent { overflow: visible; padding: 0; scrollbar-gutter: auto; }
+    /* The phone's sheet may have been folded; the docked panel has nothing to fold. */
+    #historiaPanel #ui.collapsed :is(#sidebarContent, #sidebarHeader > div) { display: block; }
+    #historiaPanel .evo-card { margin: 0 0 12px; padding: 0; border: 0; background: none; }
+
+    /* The planet has the rest of the window, as the reader's map does. */
+    [data-historia] #canvas { width: calc(100vw - var(--historia-panel)); }
+    [data-historia] #mapCanvas { width: calc(100vw - var(--historia-panel)); }
+    [data-historia] .build-overlay { right: var(--historia-panel); }
+    [data-historia] #hoverInfo { left: calc((100vw - var(--historia-panel)) / 2); bottom: 76px; }
+    [data-historia] .evo-timeline {
+        left: 8px; bottom: 8px; transform: none; min-width: 0; width: min(38rem, calc(100vw - var(--historia-panel) - 16px));
+        padding: 6px 10px; border-color: #26282c; border-radius: 4px; background: var(--surface);
+    }
+    /* The panel already says it, and the time bar has the corner this hint is written across. */
+    [data-historia] #info, [data-historia] #momentBadge { display: none !important; }
+    [data-historia] .evo-play { width: 32px; height: 32px; border-color: transparent; background: none; }
+    [data-historia] .evo-rail .shown { background: var(--accent); }
+    [data-historia] .evo-track input[type=range]::-webkit-slider-thumb { width: 16px; height: 16px; margin-top: 2px; background: var(--accent); border-color: var(--accent); box-shadow: none; }
+}

@@ -6,7 +6,8 @@ import type { PlanetTerrain } from './terrain.ts';
  * that realm until the user wants a saved history, not in React or local storage. */
 export interface PlanetBridge {
   ready: Promise<PlanetTerrain>;
-  load(file: Blob): Promise<void>;
+  /** `href` is where the file itself can be downloaded. */
+  load(file: Blob, href?: string): Promise<void>;
   save(): Promise<Blob>;
 }
 
@@ -38,7 +39,7 @@ export function evolutionURL(seed?: number) {
 export async function openPlanet(bridge: PlanetBridge, name: string, signal: AbortSignal) {
   const res = await fetch(planetURL(name), { signal, cache: 'no-store' });
   if (!res.ok) throw new Error('World Orogen · HTTP ' + res.status);
-  await bridge.load(await res.blob());
+  await bridge.load(await res.blob(), planetURL(name));
   return bridge.ready;
 }
 

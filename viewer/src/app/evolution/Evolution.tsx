@@ -218,11 +218,6 @@ export function Evolution({ params, archive, onClose }: Props) {
             )}
           </>
         )}
-        {archive && (
-          <a href={planetURL(archive)} download>
-            {tr('file')}
-          </a>
-        )}
         {file && (
           <a
             className="he-btn-primary"

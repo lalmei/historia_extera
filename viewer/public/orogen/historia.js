@@ -96,3 +96,36 @@ export function plateMap(mesh, { W, look: { frame, centerLon = 0 } }, job) {
     }
     return { W, H, kind: colour ? 'rgba' : 'gray16', data, categorical: true };
 }
+
+/** Gather the layer bar, its legend and the planet card into one docked panel, like the reader's inspector.
+ * historia.css gives them back their own places on a phone, where the page has a bottom sheet instead. */
+export function dockPanels() {
+    const panel = document.createElement('aside');
+    panel.id = 'historiaPanel';
+    const heading = (text, name) => {
+        const h = document.createElement('h2');
+        h.textContent = text;
+        h.className = name;
+        return h;
+    };
+    const [layers, legend, card] = ['layerBar', 'legendCard', 'ui'].map(id => document.getElementById(id));
+    card.before(panel);
+    panel.append(
+        heading('Map layer', 'historia-layers'), layers, legend,
+        heading('View', 'historia-view'), heading('Planet file', 'historia-file'), card,
+    );
+    card.querySelector('#sidebarHeader h2').textContent = 'Planet';
+    // The reader's own type, from the page around this one. Without a connection both use the system's.
+    for (const link of window.parent.document.querySelectorAll('link[href*="fonts.googleapis"]'))
+        document.head.append(document.importNode(link, true));
+}
+
+/** The archive this planet was opened from, beside the export button. */
+export function offerDownload(href) {
+    const link = document.createElement('a');
+    link.className = 'historia-download';
+    link.href = href;
+    link.download = '';
+    link.textContent = 'Download planet';
+    document.getElementById('cardAction').after(link);
+}

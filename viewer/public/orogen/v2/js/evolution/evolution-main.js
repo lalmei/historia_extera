@@ -27,7 +27,7 @@ import { FRAME_FIELDS } from '../terrain/terrain-pool.js';
 import { STAGES as FINISH_STAGES } from '../finish/finish.js';
 // Historia Extera, 2026-12-23: same-origin generator and archive integration.
 import { CATALOGUE, initEvolutionExport } from './export.js';
-import { surfaceOf, plateMap, platesRow } from '../../../historia.js';
+import { surfaceOf, plateMap, platesRow, dockPanels, offerDownload } from '../../../historia.js';
 import { createLoading } from './loading.js';
 import { savePlanet, planetBytes, openPlanet } from '../save/planet-file.js';
 import { PackedFrame } from '../tectonics/frame-pack.js';
@@ -1126,12 +1126,13 @@ function mountHistoria() {
         new MutationObserver(sync).observe(host, { attributeFilter: ['aria-hidden'] });
         sync();
     }
+    dockPanels();
     ui.world.inert = true;
     ui.build.disabled = true;
     document.querySelector('#sidebarHeader .sub').textContent = 'World Orogen · Robert Aguilar';
     let accept, reject, started = false, completed = false;
     const ready = new Promise((resolve, fail) => { accept = resolve; reject = fail; });
-    async function start(file) {
+    async function start(file, href) {
         if (started) throw new Error('This frame already has a planet.');
         started = true;
         try {
@@ -1144,6 +1145,7 @@ function mountHistoria() {
             if (!fin) throw new Error(B.finishNote || B.loadNote || 'The final planet could not be detailed.');
             const surface = surfaceOf(fin);
             showFinalFrame();
+            if (href) offerDownload(href);
             completed = true;
             accept(surface);
         } catch (error) {
