@@ -1135,7 +1135,9 @@ function mountHistoria() {
         if (started) throw new Error('This frame already has a planet.');
         started = true;
         try {
-            if (opening) await loadPlanet(file);
+            // WebKit rejects stream chunks from the parent window in this frame's
+            // DecompressionStream. Rewrap the Blob here without buffering the archive.
+            if (opening) await loadPlanet(new Blob([file]));
             else await build();
             if (B.error) throw B.error;
             const fin = B.finishes.get(B.frames.at(-1));
