@@ -1,0 +1,83 @@
+import type { Run, RunParams } from '../generate.ts';
+import type { PlanetTerrain } from './terrain.ts';
+
+/** The bridge lives in our same-origin Orogen document. Keep the full planet in
+ * that realm until the user wants a saved history, not in React or local storage. */
+export interface PlanetBridge {
+  ready: Promise<PlanetTerrain>;
+  load(file: Blob): Promise<void>;
+  save(): Promise<Blob>;
+}
+
+export function bridgeFor(frame: HTMLIFrameElement): PlanetBridge {
+  const child = frame.contentWindow as
+    | (Window & {
+        historiaPlanet?: PlanetBridge;
+        historiaPlanetError?: string;
+      })
+    | null;
+  if (!child?.historiaPlanet) {
+    throw new Error(
+      child?.historiaPlanetError ||
+        frame.contentDocument?.querySelector('#cantRun p')?.textContent ||
+        'World Orogen could not start. Check that WebGL is available.',
+    );
+  }
+  return child.historiaPlanet;
+}
+
+export const planetURL = (name: string) => '/api/worlds/planet/' + encodeURIComponent(name);
+
+export function evolutionURL(seed?: number) {
+  const path = '/orogen/evolution.html?historia=';
+  if (seed === undefined) return path + 'load';
+  return path + '1&seed=' + seed + '&cont=30&len=1200&end=none&sim=40000&terrain=160000';
+}
+
+export async function openPlanet(bridge: PlanetBridge, name: string, signal: AbortSignal) {
+  const res = await fetch(planetURL(name), { signal, cache: 'no-store' });
+  if (!res.ok) throw new Error('World Orogen · HTTP ' + res.status);
+  await bridge.load(await res.blob());
+  return bridge.ready;
+}
+
+// The binary envelope is fixed-size except for the trailing original .orogen file.
+// Typed arrays may come from an iframe, so avoid cross-realm instanceof checks.
+export function planetBody(terrain: PlanetTerrain, archive: Blob) {
+  const { width, height, heightM, temperatureC, rainfallMm, lake } = terrain;
+  if (width !== 1024 || height !== 512 || !archive.size) throw new Error('Incomplete planet');
+  const layers = [heightM, temperatureC, rainfallMm, lake];
+  const sizes = [2, 4, 4, 1];
+  const parts = layers.map((layer, i) => {
+    if (layer.byteLength !== width * height * sizes[i] || layer.length !== width * height)
+      throw new Error('Incomplete terrain layer');
+    const bytes = new Uint8Array(layer.buffer, layer.byteOffset, layer.byteLength);
+    if (new Uint8Array(new Uint16Array([1]).buffer)[0] === 1)
+      return bytes as Uint8Array<ArrayBuffer>;
+    const le = bytes.slice();
+    for (let j = 0; j < le.length; j += sizes[i]) le.subarray(j, j + sizes[i]).reverse();
+    return le;
+  });
+  return new Blob([...parts, archive], { type: 'application/octet-stream' });
+}
+
+export async function startPlanetRun(
+  params: RunParams,
+  body: Blob,
+  signal: AbortSignal,
+  confirmReplace: () => boolean,
+): Promise<Run | null> {
+  const query = new URLSearchParams();
+  for (const key of ['seed', 'years', 'civs', 'size', 'eastWestPeriodic'] as const)
+    query.set(key, String(params[key]));
+  const send = () => fetch('/api/worlds/runs/orogen?' + query, { method: 'POST', body, signal });
+  let res = await send();
+  if (res.status === 409 && (await res.clone().json()).code === 'exists') {
+    if (!confirmReplace()) return null;
+    query.set('replace', 'true');
+    res = await send();
+  }
+  const result = await res.json();
+  if (!res.ok) throw new Error(result.error || 'HTTP ' + res.status);
+  return result;
+}

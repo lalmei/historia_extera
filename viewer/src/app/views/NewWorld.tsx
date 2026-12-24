@@ -2,6 +2,8 @@ import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { translateIn } from '../i18n/translations.ts';
+import { Evolution } from '../evolution/Evolution';
+import { evolutionText } from '../evolution/labels';
 import { IconClock, IconClose, IconKey, IconPeople, IconSettings, IconShuffle, IconTerminal } from '../components/icons';
 import {
   BOUNDS,
@@ -24,20 +26,8 @@ import {
   type SizeTier,
 } from '../generate';
 
-/**
- * Run a seed and open what comes out.
- *
- * The loop this replaces was: leave the viewer, run the CLI in another terminal, come
- * back, reload, discover the seed was dull, repeat.
- *
- * This is the only interactive part of `/new`, so it is the only part that ships as an
- * island — the page around it is static Astro. When a run finishes it hands the world to
- * the viewer as a `?world=` link rather than parsing it here: the viewer is the thing
- * that knows how to read a chronicle, and a generator that also held one in memory would
- * be parsing megabytes it is about to navigate away from.
- *
- * Development only — the endpoint behind it does not exist in a built viewer.
- */
+/** The app and dev server provide /new. New Orogen runs open an interactive
+ * planet, while quick generation and existing recipes go straight to the reader. */
 export function NewWorld({
   initial,
   sourceLabel,
@@ -64,9 +54,12 @@ export function NewWorld({
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [opening, setOpening] = useState(false);
+  const [evolve, setEvolve] = useState(true);
+  const [planet, setPlanet] = useState<RunParams>();
+  const label = evolutionText(language);
 
   const synthesizing = run !== null && run.status !== 'cancelled';
-  const busy = run?.status === 'running' || opening;
+  const busy = run?.status === 'running' || opening || !!planet;
   const params = fromForm(form);
   const seedValid = Number.isSafeInteger(params.seed) && params.seed >= BOUNDS.seed.min;
   const tooSmall = params.size < minimumSizeFor(params.civs);
@@ -178,6 +171,10 @@ export function NewWorld({
       return;
     }
 
+    if (!continuing && evolve) {
+      setPlanet(next);
+      return;
+    }
     const output = worldFileName(next);
     if (source === output) {
       const confirmed = window.confirm(
@@ -224,7 +221,8 @@ export function NewWorld({
     params.civs === baseline.civs &&
     params.size === baseline.size &&
     params.eastWestPeriodic === baseline.eastWestPeriodic;
-  const submitLabel = source && unchanged ? tr('submit.rerun') : tr('submit.generate');
+  const submitLabel = !continuing && evolve ? label('begin')
+    : source && unchanged ? tr('submit.rerun') : tr('submit.generate');
   const canContinue = continuing && baseline.years < BOUNDS.years.max;
 
   return (
@@ -233,6 +231,22 @@ export function NewWorld({
 
       <form id="simulate" onSubmit={(event) => generate(event)}>
         <div className="space-y-5 rounded-lg border border-[var(--rule)] bg-[var(--panel)] p-5 md:p-6">
+          {!continuing && (
+            <Field label={label('source')}>
+              <div className="grid grid-cols-2 gap-2">
+                {[true, false].map((mode) => (
+                  <button key={String(mode)} type="button" disabled={busy} aria-pressed={evolve === mode}
+                    className={`${evolve === mode ? 'he-btn-primary' : 'he-btn-secondary'} px-2 py-2 text-sm`}
+                    onClick={() => setEvolve(mode)}>
+                    {mode ? 'World Orogen' : label('fast')}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-[var(--ink-soft)]">
+                {label(evolve ? 'deepInfo' : 'fastInfo')}
+              </p>
+            </Field>
+          )}
           <Field label={tr('field.seed')}>
             <div className="relative">
               <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[var(--ink-faint)]">
@@ -446,6 +460,7 @@ export function NewWorld({
         </form>
       )}
 
+      {planet && <Evolution params={planet} onClose={() => setPlanet(undefined)} />}
       {synthesizing && run && (
         <SynthesisModal
           run={run}

@@ -15,6 +15,8 @@ import {
   type RunParams,
 } from '../generate';
 import { SynthesisModal } from './NewWorld';
+import { Evolution } from '../evolution/Evolution';
+import { evolutionText } from '../evolution/labels';
 import { MIN_SCHEMA_VERSION, schemaVerdict, type SchemaVerdict } from '../compat';
 import { BIOME_ORDER, FLAG_COAST, type Biome } from '../types';
 import { SCHEMA_VERSION } from '../types';
@@ -39,6 +41,7 @@ export function WorldList({ query = '' }: { query?: string }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [run, setRun] = useState<Run | null>(null);
   const [opening, setOpening] = useState(false);
+  const [planet, setPlanet] = useState<string>();
 
   const running = run?.status === 'running';
   const synthesizing = run !== null && run.status !== 'cancelled';
@@ -173,7 +176,8 @@ export function WorldList({ query = '' }: { query?: string }) {
 
   async function remove(world: SavedWorld) {
     const confirmed = window.confirm(
-      tr('error.deleteConfirm', { name: world.name }),
+      tr('error.deleteConfirm', { name: world.name }) +
+        (world.orogen ? '\n\n' + evolutionText(language)('remove') : ''),
     );
     if (!confirmed) return;
 
@@ -237,6 +241,7 @@ export function WorldList({ query = '' }: { query?: string }) {
                   deleteDisabled={deleting !== null || running}
                   runDisabled={running || opening}
                   onRerun={() => rerun(world)}
+                  onPlanet={() => setPlanet(world.name)}
                   onDelete={() => remove(world)}
                 />
               ))}
@@ -245,6 +250,7 @@ export function WorldList({ query = '' }: { query?: string }) {
         </div>
       )}
 
+      {planet && <Evolution archive={planet} onClose={() => setPlanet(undefined)} />}
       {synthesizing && run && (
         <SynthesisModal
           run={run}
@@ -281,6 +287,7 @@ function WorldRow({
   deleteDisabled,
   runDisabled,
   onRerun,
+  onPlanet,
   onDelete,
 }: {
   world: SavedWorld;
@@ -288,6 +295,7 @@ function WorldRow({
   deleteDisabled: boolean;
   runDisabled: boolean;
   onRerun: () => void;
+  onPlanet: () => void;
   onDelete: () => void;
 }) {
   const { language } = useLanguage();
@@ -379,6 +387,13 @@ function WorldRow({
                 </div>
               )}
               <SchemaChip verdict={verdict} />
+              {world.orogen && (
+                <button type="button" onClick={event => { event.stopPropagation(); onPlanet(); }}
+                  className="mt-1 block text-xs text-[var(--primary)] hover:underline"
+                  title={evolutionText(language)('saved')}>
+                  {evolutionText(language)('layers')} ↗
+                </button>
+              )}
             </div>
           </div>
         </td>

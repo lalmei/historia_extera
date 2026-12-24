@@ -5,6 +5,8 @@ const WORLD_FILES = `${WORLD_CATALOG}/files`;
 
 export interface SavedWorld {
   name: string;
+  /** The server verified that a companion planet file exists. */
+  orogen?: boolean;
   /** Viewer-relative path accepted by the `?world=` selector. */
   world: string;
   bytes: number;

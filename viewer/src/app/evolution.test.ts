@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { evolutionURL, planetBody, planetURL, startPlanetRun } from './evolution/planet.ts';
+import { translationsIn } from './i18n/translations.ts';
+
+test('new planets use the selected Historia seed and the 1.2 billion year recipe', () => {
+  for (const seed of [0, 199485411, 4294967295]) {
+    const url = new URL(evolutionURL(seed), 'http://localhost');
+    assert.equal(url.pathname, '/orogen/evolution.html');
+    assert.deepEqual(Object.fromEntries(url.searchParams), {
+      seed: String(seed),
+      cont: '30',
+      len: '1200',
+      sim: '40000',
+      terrain: '160000',
+      end: 'none',
+      historia: '1',
+    });
+  }
+  assert.equal(evolutionURL(), '/orogen/evolution.html?historia=load');
+  assert.equal(planetURL('one world.json.gz'), '/api/worlds/planet/one%20world.json.gz');
+});
+
+test('the Historia sampler receives four numerical planes followed by the whole original archive', async () => {
+  const n = 1024 * 512;
+  const terrain = {
+    width: 1024,
+    height: 512,
+    heightM: new Int16Array(n + 1).subarray(1),
+    temperatureC: new Float32Array(n),
+    rainfallMm: new Float32Array(n),
+    lake: new Uint8Array(n),
+    ocean: new Uint8Array(n),
+  };
+  terrain.heightM[0] = -230;
+  terrain.temperatureC[1] = -4.25;
+  terrain.rainfallMm[2] = 987.5;
+  terrain.lake[n - 1] = 1;
+  const archive = new Blob([new Uint8Array([0, 250, 188, 23])]);
+  const body = planetBody(terrain, archive);
+  assert.equal(body.type, 'application/octet-stream');
+  const bytes = new DataView(await body.arrayBuffer());
+  assert.equal(bytes.getInt16(0, true), -230);
+  assert.equal(bytes.getFloat32(n * 2 + 4, true), -4.25);
+  assert.equal(bytes.getFloat32(n * 6 + 8, true), 987.5);
+  assert.equal(bytes.getUint8(n * 11 - 1), 1);
+  assert.deepEqual(await body.slice(11 * n).arrayBuffer(), await archive.arrayBuffer());
+  assert.throws(() => planetBody({ ...terrain, width: 512 }, archive));
+  assert.throws(() => planetBody(terrain, new Blob()));
+});
+
+test('replacement requires an explicit decision and an unrelated busy run never prompts', async (t) => {
+  const params = { seed: 42, civs: 5, size: 4096, years: 300, eastWestPeriodic: true };
+  const signal = new AbortController().signal,
+    body = new Blob(['test']);
+  let conflict = 'exists';
+  const paths: string[] = [];
+  t.mock.method(globalThis, 'fetch', async (path: string, options: RequestInit) => {
+    paths.push(path);
+    assert.equal(options.signal, signal);
+    assert.equal(options.body, body);
+    return path.includes('replace=true')
+      ? Response.json({ id: 'created' })
+      : Response.json({ code: conflict, error: 'busy' }, { status: 409 });
+  });
+  assert.equal(await startPlanetRun(params, body, signal, () => false), null);
+  assert.equal(paths.length, 1);
+  assert.equal((await startPlanetRun(params, body, signal, () => true))?.id, 'created');
+  assert.equal(paths.length, 3);
+  assert.equal(paths[2], paths[0] + '&replace=true');
+  conflict = 'busy';
+  await assert.rejects(
+    startPlanetRun(params, body, signal, () => assert.fail('unexpected overwrite')),
+    /busy/,
+  );
+});
+
+test('the evolution workflow has matching English and French labels', () => {
+  const labels = (lang: string) => Object.keys(translationsIn(lang, 'evolution')).sort();
+  assert.ok(labels('en').includes('layers'));
+  assert.deepEqual(labels('en'), labels('fr'));
+});
