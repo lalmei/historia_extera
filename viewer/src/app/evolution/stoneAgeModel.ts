@@ -1,3 +1,4 @@
+import { SKILLS, index as skill, practice, PREREQUISITE } from './stoneSkills.ts';
 import type { PlanetTerrain } from './terrain.ts';
 
 // One sample per cell of an equirectangular grid. The coast and travel paths
@@ -5,8 +6,8 @@ import type { PlanetTerrain } from './terrain.ts';
 export const COLUMNS = 128;
 export const ROWS = 64;
 export const MILLENNIA = 100;
-export const TRADITIONS = 5;
-export const SKILLS = ['foraging', 'toolmaking', 'watercraft'] as const;
+export const MIN_BAND = 15;
+export const ISOLATION = 4;
 
 export interface Habitat {
   x: number;
@@ -15,7 +16,9 @@ export interface Habitat {
   temperature: number;
   rain: number;
   coast: boolean;
+  lakeside: boolean;
   neighbors: number[];
+  straits: number[];
 }
 
 export function habitats(terrain: PlanetTerrain, eastWestPeriodic: boolean): Habitat[] {
@@ -51,6 +54,8 @@ export function habitats(terrain: PlanetTerrain, eastWestPeriodic: boolean): Hab
         temperature,
         rain,
         coast: false,
+        lakeside: false,
+        straits: [],
         neighbors: [],
       });
     }
@@ -61,6 +66,7 @@ export function habitats(terrain: PlanetTerrain, eastWestPeriodic: boolean): Hab
     for (let dx = -1; dx <= 1; dx++) {
       for (let dy = -1; dy <= 1; dy++) {
         if ((!dx && !dy) || cy + dy < 0 || cy + dy >= ROWS) continue;
+        if (!eastWestPeriodic && (cx + dx < 0 || cx + dx >= COLUMNS)) continue;
         const other = grid[Math.floor(cy + dy) * COLUMNS + ((Math.floor(cx + dx) + COLUMNS) % COLUMNS)];
         // Check every intervening pixel on the journey, including across the map seam.
         const steps = Math.ceil(Math.max(width / COLUMNS, height / ROWS));
@@ -68,173 +74,394 @@ export function habitats(terrain: PlanetTerrain, eastWestPeriodic: boolean): Hab
         for (let k = 1; k <= steps; k++) {
           const i = index(cx + (dx * k) / steps, cy + (dy * k) / steps);
           if (ocean[i]) cell.coast = true;
+          if (lake[i]) cell.lakeside = true;
           if (ocean[i] || lake[i]) passable = false;
         }
-        if (passable && other >= 0 && (eastWestPeriodic || (cx + dx >= 0 && cx + dx < COLUMNS)))
-          cell.neighbors.push(other);
+        if (passable && other >= 0) cell.neighbors.push(other);
+        // Only a single intervening sea cell, along a cardinal direction.
+        const tx = cx + 2 * dx,
+          ty = cy + 2 * dy;
+        if (
+          dx * dy ||
+          ty < 0 ||
+          ty >= ROWS ||
+          (!eastWestPeriodic && (tx < 0 || tx >= COLUMNS)) ||
+          !ocean[index(cx + dx, cy + dy)]
+        )
+          continue;
+        const shore = grid[Math.floor(ty) * COLUMNS + ((Math.floor(tx) + COLUMNS) % COLUMNS)];
+        if (shore >= 0) cell.straits.push(shore);
       }
     }
   }
   return cells;
 }
 
-/** A seeded game rule for learning, separate from calendar years and the ages of planets. */
+function randomStream(seed: number) {
+  let value = (seed ^ Math.floor(seed / 2 ** 32)) >>> 0;
+  // Mix the counter before drawing. Adjacent centuries must not repeat shocks.
+  return () => {
+    value = (value + 0x6d2b79f5) >>> 0;
+    let n = Math.imul(value ^ (value >>> 15), 1 | value);
+    n ^= n + Math.imul(n ^ (n >>> 7), 61 | n);
+    return ((n ^ (n >>> 14)) >>> 0) / 2 ** 32;
+  };
+}
+
+// Intelligence and the founder band occupy exactly the same habitat.
+// Prefer productive, connected land but allow a species confined to an island.
 export function emergence(cells: Habitat[], seed: number) {
-  let rng = (seed ^ Math.floor(seed / 2 ** 32)) >>> 0;
-  function random() {
-    rng = (Math.imul(1664525, rng) + 1013904223) >>> 0;
-    return rng / 2 ** 32;
-  }
-  const candidates = cells.flatMap((cell, index) =>
-    cell.neighbors.length >= 4 && cell.quality > 0.43
-      ? [{ index, fit: cell.quality * (0.75 + 0.25 * random()) }]
-      : [],
-  );
-  const origins: typeof candidates = [];
-  for (const candidate of candidates.sort((a, b) => b.fit - a.fit)) {
-    const a = cells[candidate.index];
-    const distant = origins.every(({ index }) => {
-      const b = cells[index],
-        delta = Math.abs(a.x - b.x);
-      return Math.hypot(Math.min(delta, 1 - delta) * COLUMNS, (a.y - b.y) * ROWS) > 15;
-    });
-    if (distant) origins.push(candidate);
-    if (origins.length === TRADITIONS) break;
-  }
-  const learning = [origins.map(() => 0)];
-  // A positive minimum gain for each viable site guarantees termination.
-  while (origins.length && !learning.at(-1)!.some((v) => v >= 1)) {
-    const previous = learning.at(-1)!;
-    learning.push(origins.map(({ fit }, i) => Math.min(1, previous[i] + fit * (0.008 + 0.043 * random()))));
-  }
-  return { origins: origins.map((o) => o.index), learning };
-}
-
-// Every row contains population, five tradition shares and three skill levels.
-// Keep the arrays contiguous for time scrubbing and up to 1,000 migration passes.
-export const FIRST_SKILL = 1 + TRADITIONS;
-export const STRIDE = FIRST_SKILL + SKILLS.length;
-
-function found(size: number, life: ReturnType<typeof emergence>) {
-  const start = new Float64Array(size * STRIDE);
-  life.origins.forEach((index, k) => {
-    const offset = index * STRIDE,
-      progress = life.learning.at(-1)![k];
-    start[offset] = Math.round(350 + 1000 * progress);
-    start[offset + 1 + k] = 1;
-    start[offset + FIRST_SKILL] = 0.07 + 0.18 * progress;
-    start[offset + FIRST_SKILL + 1] = 0.07 + 0.18 * (k % 2);
-    start[offset + FIRST_SKILL + 2] = 0.06 + 0.16 * Number(k === 2);
-  });
-  return start;
-}
-
-export function century(cells: Habitat[], current: Float64Array, next: Float64Array) {
-  next.fill(0);
-  function move(from: number, to: number, migrants: number) {
-    next[to] += migrants;
-    for (let k = 1; k < STRIDE; k++) next[to + k] += current[from + k] * migrants;
-  }
-
-  // Growth is limited by local food, skills and the cell's area on the sphere.
-  // All moves use the same source snapshot, independent of traversal order.
+  const random = randomStream(seed);
+  let origin = -1,
+    best = 0;
   for (let i = 0; i < cells.length; i++) {
-    const a = i * STRIDE,
-      n = current[a],
-      cell = cells[i];
-    if (n < 1) continue;
-    const foraging = current[a + FIRST_SKILL],
-      tools = current[a + FIRST_SKILL + 1],
-      boats = current[a + FIRST_SKILL + 2];
-    const capacity =
-      (200 + 4300 * cell.quality) *
-      (0.55 + 0.75 * foraging + 0.38 * tools + 0.26 * boats) *
-      Math.sin(cell.y * Math.PI);
-    const grown = n * Math.exp(0.14 * Math.max(-3, 1 - n / capacity));
-    const rate = Math.min(0.26, 0.085 + (0.09 * n) / capacity + 0.026 * boats);
-    let moved = 0;
-    if (n > 55) {
-      for (const j of cell.neighbors) {
-        const q = cells[j].quality,
-          b = j * STRIDE;
-        const travelers = (grown * rate * (0.3 + q) * (0.3 + 0.7 / (1 + current[b] / (200 + 4200 * q)))) / 8;
-        if (current[b] < 1 && travelers < 1.2) continue;
-        move(a, b, travelers);
-        moved += travelers;
+    const cell = cells[i];
+    const score = cell.quality * (0.35 + 0.08 * cell.neighbors.length) * (0.65 + 0.35 * random());
+    if (score > best) {
+      origin = i;
+      best = score;
+    }
+  }
+  const learning = [0];
+  if (origin >= 0) {
+    const fit = Math.max(0.2, cells[origin].quality);
+    while (learning.at(-1)! < 1)
+      learning.push(Math.min(1, learning.at(-1)! + fit * (0.008 + 0.043 * random())));
+  }
+  return { origin, seed, learning };
+}
+
+export interface Culture {
+  id: number;
+  parent: number | null;
+  year: number;
+  region: number;
+  founding: Float32Array;
+  specialty: number;
+}
+export type Shock = 'drought' | 'cold' | 'illness' | 'prey';
+export type EventKind =
+  Shock | 'scarcity' | 'return' | 'crossing' | 'split' | 'lost' | 'learned' | 'contact' | 'origin';
+export interface Memory {
+  year: number;
+  region: number;
+  kind: EventKind;
+  culture: number;
+  skill?: number;
+}
+export interface Band {
+  people: number;
+  skills: Float32Array;
+  culture: number;
+  minority: number;
+  share: number;
+  isolated: number;
+  mastered?: number;
+}
+export interface Frame {
+  year: number;
+  bands: Map<number, Band>;
+  cultures: Culture[];
+  events: Memory[];
+  // Last occupation makes abandoned places inspectable and distinguishes resettlement.
+  lastLoss: Map<number, Memory>;
+}
+function culture(
+  id: number,
+  parent: number | null,
+  year: number,
+  region: number,
+  founding: Float32Array,
+  ancestor?: Culture,
+): Culture {
+  // Weight the skills this group developed since its parent culture formed.
+  // A small group can remain a branch of the same craft tradition.
+  let specialty = 0,
+    score = 0;
+  for (let i = 0; i < founding.length; i++) {
+    const increase = Math.max(0, founding[i] - (ancestor?.founding[i] ?? 0));
+    const v = founding[i] * 0.45 + increase * 0.55;
+    if (v > score) {
+      score = v;
+      specialty = i;
+    }
+  }
+  return { id, parent, year, region, founding, specialty };
+}
+export function found(life: ReturnType<typeof emergence>): Frame {
+  const frame: Frame = { year: 0, bands: new Map(), cultures: [], events: [], lastLoss: new Map() };
+  if (life.origin < 0) return frame;
+  const skills = new Float32Array(SKILLS.length);
+  skills.set([0.36, 0.22, 0.11]);
+  frame.bands.set(life.origin, {
+    people: 120,
+    mastered: 1,
+    culture: 0,
+    minority: 0,
+    share: 0,
+    isolated: 0,
+    skills,
+  });
+  frame.cultures.push(culture(0, null, 0, life.origin, skills.slice()));
+  frame.events.push({ year: 0, region: life.origin, culture: 0, kind: 'origin' });
+  return frame;
+}
+
+export function capacity(c: Habitat, s: Float32Array) {
+  const food =
+    34 +
+    155 * c.quality * (0.55 + 0.6 * s[skill.foraging]) +
+    55 * s[skill.hunting] * (1 - 0.5 * c.quality) +
+    22 * s[skill.toolmaking] +
+    (c.coast || c.lakeside ? 48 * s[skill.fishing] + 29 * s[skill.nets] + 15 * s[skill.watercraft] : 0);
+  const exposure = c.temperature < 8 ? 0.62 + 0.28 * s[skill.sewing] + 0.1 * s[skill.shelter] : 1;
+  return food * Math.sin(c.y * Math.PI) * exposure;
+}
+
+// Lean periods move across the landscape, with additional local shocks.
+// The constants are gameplay parameters, not estimates of real demographic rates.
+function survival(c: Habitat, b: Band, year: number, seed: number, random: () => number) {
+  const s = b.skills;
+  const climate = Math.sin(year / 2350 + c.y * 9 + (seed % 67)) * Math.cos(2 * Math.PI * c.x + year / 5300);
+  const room = capacity(c, s) * (0.87 + 0.36 * climate);
+  const crowding = b.people / room;
+  const change = 0.19 * (1 - Math.min(4, crowding)) + 0.22 * (random() - 0.5) - (b.people < 24 ? 0.064 : 0);
+  let people = b.people * Math.exp(change);
+  let cause: Shock | undefined;
+  const risk = random();
+  let protection = 0;
+  if (risk < 0.014 * Math.min(2, 1000 / c.rain)) {
+    cause = 'drought';
+    protection = 0.3 * s[skill.preservation] + 0.23 * (c.coast || c.lakeside ? s[skill.fishing] : 0);
+  } else if (risk > 0.98 && c.temperature < 13) {
+    cause = 'cold';
+    protection = 0.2 * s[skill.shelter] + 0.19 * s[skill.fire] + 0.17 * s[skill.sewing];
+  } else if (risk > 0.48 && risk < 0.48 + 0.012 * Math.min(2, crowding)) {
+    cause = 'illness';
+    protection = 0.4 * s[skill.herbalism];
+  } else if (risk > 0.19 && risk < 0.204) {
+    cause = 'prey';
+    protection = 0.3 * s[skill.preservation] + 0.23 * s[skill.foraging];
+  }
+  if (cause) people *= 1 - (0.45 + 0.55 * random()) * (1 - protection);
+  return { people: Math.round(people), cause, crowding };
+}
+
+interface Arrival {
+  people: number;
+  skills: Float32Array;
+  groups: Map<number, number>;
+}
+// Accumulate knowledge and identities by headcount before any group learns.
+// Keep the two largest traditions per region, with the smaller share measured
+// against the full population. The remainder assimilates into the larger one.
+function arrive(destinations: Map<number, Arrival>, region: number, b: Band, n: number) {
+  if (n <= 0) return;
+  let a = destinations.get(region);
+  if (!a) {
+    a = { people: 0, skills: new Float32Array(SKILLS.length), groups: new Map() };
+    destinations.set(region, a);
+  }
+  a.people += n;
+  for (let i = 0; i < SKILLS.length; i++) a.skills[i] += b.skills[i] * n;
+  a.groups.set(b.culture, (a.groups.get(b.culture) ?? 0) + n * (1 - b.share));
+  if (b.share) a.groups.set(b.minority, (a.groups.get(b.minority) ?? 0) + n * b.share);
+}
+
+export function mixed(b: Band) {
+  return b.share >= 0.1;
+}
+function combine(a: Arrival, previous?: Band): Band {
+  let first = -1,
+    second = -1,
+    high = 0,
+    low = 0;
+  for (const [id, n] of a.groups) {
+    if (n > high) {
+      second = first;
+      low = high;
+      first = id;
+      high = n;
+    } else if (n > low) {
+      second = id;
+      low = n;
+    }
+  }
+  for (let i = 0; i < SKILLS.length; i++) a.skills[i] /= a.people;
+  const share = low / a.people;
+  return {
+    people: a.people,
+    skills: a.skills,
+    culture: first,
+    minority: share > 0.005 ? second : first,
+    share: share > 0.005 ? share : 0,
+    isolated: previous?.culture === first ? previous.isolated : 0,
+  };
+}
+
+// Connected occupied land transmits culture regardless of political identity.
+// For each tradition, the largest surviving community continues its lineage.
+// A smaller fragment must stay cut off for several consecutive centuries.
+export function branchCultures(cells: Habitat[], frame: Frame) {
+  const { bands, cultures, events, year } = frame;
+  const seen = new Set<number>();
+  const parts: { members: number[]; mass: number; parent: number }[] = [];
+  const home = new Map<number, (typeof parts)[number]>();
+  for (const i of bands.keys()) {
+    if (seen.has(i)) continue;
+    const queue = [i],
+      byCulture = new Map<number, (typeof parts)[number]>();
+    seen.add(i);
+    for (let k = 0; k < queue.length; k++) {
+      const region = queue[k],
+        b = bands.get(region)!;
+      let part = byCulture.get(b.culture);
+      if (!part) {
+        part = { members: [], mass: 0, parent: b.culture };
+        parts.push(part);
+        byCulture.set(b.culture, part);
+      }
+      part.members.push(region);
+      part.mass += b.people;
+      for (const j of cells[region].neighbors)
+        if (!seen.has(j) && bands.has(j)) {
+          seen.add(j);
+          queue.push(j);
+        }
+    }
+    for (const part of byCulture.values())
+      if (part.mass > (home.get(part.parent)?.mass ?? 0)) home.set(part.parent, part);
+  }
+  for (const part of parts) {
+    const { members, parent, mass } = part;
+    let duration = 0;
+    const detached = home.get(parent) !== part;
+    for (const i of members) {
+      const b = bands.get(i)!;
+      b.isolated = detached ? b.isolated + 1 : 0;
+      duration = Math.max(duration, b.isolated);
+    }
+    if (duration < ISOLATION) continue;
+    const founding = new Float32Array(SKILLS.length);
+    let region = members[0];
+    for (const i of members) {
+      const b = bands.get(i)!;
+      if (b.people > bands.get(region)!.people) region = i;
+      for (let j = 0; j < SKILLS.length; j++) founding[j] += (b.skills[j] * b.people) / mass;
+      b.culture = cultures.length;
+      b.isolated = 0;
+    }
+    const child = culture(cultures.length, parent, year, region, founding, cultures[parent]);
+    cultures.push(child);
+    events.push({ year, region, kind: 'split', culture: child.id, skill: child.specialty });
+  }
+}
+
+// Advance a private working frame. Previously returned snapshots are read-only.
+export function century(cells: Habitat[], frame: Frame, seed: number) {
+  frame.year += 100;
+  const year = frame.year;
+  const random = randomStream(seed + year * 2654435761);
+  const { bands, events, lastLoss, cultures } = frame;
+  const arrivals = new Map<number, Arrival>(),
+    causes = new Map<number, Shock>(),
+    voyages = new Set<number>();
+  for (const [i, b] of bands) {
+    const cell = cells[i];
+    const { people, cause, crowding } = survival(cell, b, year, seed, random);
+    if (cause) causes.set(i, cause);
+    let remaining = people;
+    if (people >= MIN_BAND * 3) {
+      const sea =
+        b.skills[skill.navigation] >= PREREQUISITE &&
+        b.skills[skill.watercraft] >= PREREQUISITE &&
+        cell.straits.length > 0 &&
+        random() < 0.04;
+      const routes = sea ? cell.straits : cell.neighbors;
+      if (routes.length && (sea || random() < 0.09 + 0.22 * crowding + 0.09 * b.skills[skill.tracking])) {
+        const j = routes[Math.floor(random() * routes.length)];
+        const target = bands.get(j);
+        const count = target ? Math.round(people * 0.07) : Math.min(38, Math.floor(people * 0.35));
+        if (target || random() < 0.2 + 0.8 * cells[j].quality) {
+          arrive(arrivals, j, b, count);
+          remaining -= count;
+          if (sea && !target) voyages.add(j);
+        }
       }
     }
-    move(a, a, grown - moved);
+    arrive(arrivals, i, b, remaining);
   }
-
-  for (let i = 0; i < cells.length; i++) {
-    const a = i * STRIDE,
-      n = next[a],
-      cell = cells[i];
-    if (n < 1) {
-      next.fill(0, a, a + STRIDE);
-      continue;
-    }
-    // Knowledge travels with people. After averaging, practice and contact
-    // teach a fraction of what remains to learn. Diversity is the probability
-    // that two independently sampled traditions differ.
-    for (let k = 1; k < STRIDE; k++) next[a + k] /= n;
-    let diversity = 1;
-    for (let k = 1; k <= TRADITIONS; k++) diversity -= next[a + k] ** 2;
-    const size = Math.min(1, n / 350);
+  const next = new Map<number, Band>();
+  for (const [i, old] of bands) {
+    if ((arrivals.get(i)?.people ?? 0) >= MIN_BAND) continue;
+    const loss = { year, region: i, kind: causes.get(i) ?? ('scarcity' as const), culture: old.culture };
+    lastLoss.set(i, loss);
+    events.push(loss);
+  }
+  for (const [i, a] of arrivals) {
+    if (a.people < MIN_BAND) continue;
+    const old = bands.get(i),
+      b = combine(a, old);
+    const log = (kind: EventKind, skill?: number) =>
+      events.push({ year, region: i, kind, culture: b.culture, skill });
+    if (voyages.has(i)) log('crossing');
+    else if (!old && lastLoss.has(i)) log('return');
+    if (mixed(b) && (!old || !mixed(old))) log('contact');
+    practice(cells[i], b.skills, b.people, b.share * 2, cultures[b.culture].specialty);
+    b.mastered = old?.mastered ?? 0;
     for (let k = 0; k < SKILLS.length; k++) {
-      const opportunity =
-        k === 0
-          ? cell.quality
-          : k === 1
-            ? 0.33 + Math.abs(cell.temperature - 16) / 28
-            : cell.coast
-              ? 1
-              : 0.13;
-      const slot = a + FIRST_SKILL + k;
-      next[slot] = Math.min(
-        1,
-        next[slot] + (1 - next[slot]) * (0.001 + 0.009 * opportunity + 0.026 * diversity) * size,
-      );
+      const mask = 1 << k;
+      if (b.mastered & mask && !b.skills[k]) {
+        log('lost', k);
+        b.mastered &= ~mask;
+      } else if (!(b.mastered & mask) && b.skills[k] >= PREREQUISITE) {
+        if (old) log('learned', k);
+        b.mastered |= mask;
+      }
     }
+    next.set(i, b);
   }
+  frame.bands = next;
+  branchCultures(cells, frame);
 }
 
 export function stoneAge(cells: Habitat[], life: ReturnType<typeof emergence>) {
-  const cache = [found(cells.length, life)];
-  const scratch = new Float64Array(cache[0].length);
+  const cache = [found(life)];
   return (millennium: number) => {
     if (!Number.isInteger(millennium) || millennium < 0 || millennium > MILLENNIA)
       throw new RangeError('Invalid millennium');
     while (cache.length <= millennium) {
-      const value = cache.at(-1)!.slice();
-      for (let i = 0; i < 5; i++) {
-        century(cells, value, scratch);
-        century(cells, scratch, value);
-      }
+      const prev = cache.at(-1)!;
+      const value: Frame = {
+        ...prev,
+        cultures: prev.cultures.slice(),
+        lastLoss: new Map(prev.lastLoss),
+        events: [],
+      };
+      for (let i = 0; i < 10; i++) century(cells, value, life.seed);
       cache.push(value);
     }
     return cache[millennium];
   };
 }
 
-export function mixed(state: Float64Array, offset: number) {
-  let count = 0;
-  for (let k = 1; k <= TRADITIONS; k++) if (state[offset + k] >= 0.1) count++;
-  return count >= 2;
-}
-
-export function describe(state: Float64Array) {
+export function describe(frame: Frame) {
   let people = 0,
-    shared = 0,
-    occupied = 0;
+    shared = 0;
+  const census = new Map<number, number>();
   const skills = SKILLS.map(() => 0);
-  for (let a = 0; a < state.length; a += STRIDE) {
-    const n = state[a];
-    if (n < 1) continue;
-    people += n;
-    occupied++;
-    if (mixed(state, a)) shared++;
-    for (let k = 0; k < skills.length; k++) skills[k] += n * state[a + FIRST_SKILL + k];
+  for (const b of frame.bands.values()) {
+    people += b.people;
+    if (mixed(b)) shared++;
+    census.set(b.culture, (census.get(b.culture) ?? 0) + b.people * (1 - b.share));
+    if (b.share) census.set(b.minority, (census.get(b.minority) ?? 0) + b.people * b.share);
+    for (let j = 0; j < skills.length; j++) skills[j] += b.people * b.skills[j];
   }
-  return { people, shared, occupied, skills: skills.map((x) => (people ? x / people : 0)) };
+  return {
+    people,
+    shared,
+    occupied: frame.bands.size,
+    census,
+    skills: skills.map((n) => (people ? n / people : 0)),
+  };
 }
