@@ -83,9 +83,10 @@ the annual systems. An uninterrupted population series includes that extra value
   The four `traits` are gathering, hunting, fishing and cold-weather craft.
   The minority fraction is `share`. The majority fraction is one minus that value.
   A farm's `origin` references `census.origins`, while `from` identifies a teacher's region.
-- `prehistory.settlements` links each source `region` to an annual settlement
-  `id` and opening `tier`. `prehistory.cultures` links each living `lineage` to a
-  historical culture `id`. Extinct ancestors remain in `census.cultures`.
+- `prehistory.settlements` links the source `region` of each opening city-state, six at
+  most, to an annual settlement `id` and opening `tier`. `prehistory.cultures` links each
+  `lineage` living in those cities to a historical culture `id`. All other communities and
+  lineages appear only in `census`.
 
 Use `node viewer/dev/check-inheritance.mjs <replay-directory> <history.json.gz>`
 to compare a recorded export against the snapshots written by `viewer/dev/stone-replay.mjs`.

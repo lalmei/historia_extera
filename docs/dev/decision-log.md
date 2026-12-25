@@ -7727,6 +7727,26 @@ kept, so that the crossing is neither certain nor negligible.
 **Not solved.** The largest landmass, about 1,300 km off, stays empty. Prehistory replayed on a saved planet
 can differ from the one its history began with. The recorded history does not change.
 
+## Written history opens on city-states (24 December 2026)
+
+An inherited history used to turn every occupied Stone Age region into a town and every culture into
+a realm. On the planet measured (seed 1866866964, year 100,000) that was 531 towns in 14 realms, and
+minutes of simulation. A written record begins with farming, cities and government, so it now opens on
+at most six city-states.
+
+**Only farming communities qualify.** The others are left out, not merged into the cities, and their land
+has no owner. They remain in the exported census. If nobody farms yet, the largest communities are used,
+so that a reader can still start early.
+
+**The most populous, but well apart.** The richest land is one block of neighbouring regions, and five of
+the six largest communities sat in it. The cities are spaced by the rule that already placed the
+founders of a noise world. On that planet it gives six cities of 16,000 to 34,000 people.
+
+**A realm to a city.** Two cities may share a culture and still be rivals, so realms no longer follow
+cultures. A culture with a farming city draws any government but a chiefdom.
+
+**Existing histories are unchanged.** Rerunning one from its census gives a different history.
+
 ## Ice ages, depletion, character and limited skills (24 December 2026)
 
 Every Stone Age skill but navigation was invented within 5,000 years, farming began by year 30,000, and

@@ -170,7 +170,7 @@
     "census": "{people} people in {towns} recorded settlements",
     "failed": "Generation interrupted",
     "retry": "Retry",
-    "handoff": "Recorded history begins with the people, settlements, cultures and skills at the selected date.",
+    "handoff": "Recorded history begins with up to six city-states, chosen from the largest farming communities at the selected date. Smaller peoples stay outside the record.",
     "eras": "Eras of this world",
     "birth": "Birth",
     "planet": "Planet",

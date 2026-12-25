@@ -226,17 +226,21 @@ rewind to an inhabited date or try another planet.
 When the run ends, the new history opens in Reading. To replay it, open **Map → History**
 and press play.
 
-Such a history opens with a census at **year 0**. Each occupied Stone Age region
-becomes one settlement at its original centre, including the people in all its
-residential camps. Select a settlement to see the source region, date of the latest
+Such a history opens at **year 0** with up to six independent city-states. They are
+the most populous farming communities that stand well apart, each at its region's
+original centre with the people of all its residential camps. Everyone else, from
+smaller farming villages to hunter-gatherers, stays outside the record, and their
+land is open to settlement. If nobody farms yet at the chosen date, the largest
+communities are used. Select a settlement to see the source region, date of the latest
 settlement, original population, cultural shares, subsistence and crop origin.
 Expand **Inherited skills** for all 15 local proficiencies. The reader retains
 these details even if a town changes hands or disappears. Culture pages show
 the branch's origin, parent and skills at divergence.
 
-Stone Age traditions carry no political institutions. Historia assigns each tradition
-that dominates at least one community a chiefdom, with its largest community as
-the initial capital. Minority traditions keep their identities without gaining
+Stone Age traditions carry no political institutions. Each city is the capital of its
+own realm, even where two cities share a tradition. Historia draws a monarchy, theocracy,
+oligarchy or republic for each tradition with a farming city, and a chiefdom for the
+others. Minority traditions in those cities keep their identities without gaining
 extra settlers or territory. Names, dynasties and offices begin with the record.
 Political dispositions start at the midpoint. Population and ownership then
 follow the annual systems. The requested years run from year 1 onward.

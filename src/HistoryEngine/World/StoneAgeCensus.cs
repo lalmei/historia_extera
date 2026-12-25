@@ -15,6 +15,11 @@ public sealed class StoneAgeCensus
         "hides", "fishing", "herbalism", "preservation", "sewing", "nets", "watercraft", "navigation",
     };
 
+    private static readonly GovernmentForm[] CivicForms =
+    {
+        GovernmentForm.Monarchy, GovernmentForm.Theocracy, GovernmentForm.Oligarchy, GovernmentForm.Republic,
+    };
+
     internal sealed record Community(
         int Region, double X, double Y, int People, int Culture, int Minority, double Share,
         double Land, double Water, double Crops, JsonElement Skills, string? Stage)
@@ -24,6 +29,9 @@ public sealed class StoneAgeCensus
         public double Preservation => Skills[10].GetDouble();
         public double Watercraft => Skills[13].GetDouble();
     }
+
+    /// <summary>The most city-states a written history opens with.</summary>
+    internal const int MaxCityStates = 6;
 
     // Retain full precision, including extinct branches, minor traditions and domestication sources.
     public JsonElement Snapshot { get; }
@@ -115,7 +123,21 @@ public sealed class StoneAgeCensus
         }
 
         Require(_communities.Count > 0 && _communities.Sum(c => (long)c.People) <= int.MaxValue);
-        Realms = _communities.Select(c => c.Culture).Distinct().Count();
+        Realms = Math.Min(MaxCityStates, Candidates().Count);
+    }
+
+    /// <summary>
+    /// The communities that could be city-states, most populous first.
+    /// </summary>
+    /// <remarks>
+    /// A city lives on its fields, so only farmers count. A reader may start the record before
+    /// anyone farms; the largest communities then have to do.
+    /// </remarks>
+    private List<Community> Candidates()
+    {
+        List<Community> farmers = _communities.Where(c => c.Stage == "farming").ToList();
+        return (farmers.Count > 0 ? farmers : _communities)
+            .OrderByDescending(c => c.People).ThenBy(c => c.Region).ToList();
     }
 
     internal void Validate(WorldConfig config)
@@ -126,45 +148,54 @@ public sealed class StoneAgeCensus
                 config.StartYear == 0 && config.InitialCivilizations == Realms);
     }
 
+    /// <summary>
+    /// Opens the record on a few independent city-states. Everybody else stays in
+    /// <see cref="Snapshot"/>: too few, or still too mobile, to be written about, and living on land
+    /// that no realm holds.
+    /// </summary>
     internal void Populate(WorldState world)
     {
+        TerrainBounds bounds = world.Config.Bounds;
+        List<Community> cities = WorldBuilder.Spread(world, Candidates(), Realms,
+            c => new Point2(bounds.MinX + (int)(c.X * bounds.Width), bounds.MinZ + (int)(c.Y * bounds.Height)));
+
         var cultures = new Dictionary<int, Culture>();
-        var active = _communities.Select(c => c.Culture)
-            .Concat(_communities.Where(c => c.Share > 0).Select(c => c.Minority));
+        var active = cities.Select(c => c.Culture)
+            .Concat(cities.Where(c => c.Share > 0).Select(c => c.Minority));
         foreach (int lineage in active.Distinct().OrderBy(i => i))
         {
+            // A farming city needs a government beyond a chief. Which one, the Stone Age cannot say.
+            bool civic = cities.Any(c => c.Culture == lineage && c.Stage == "farming");
+            GovernmentForm government = civic
+                ? CivicForms[world.Root.Fork("prehistory.government", lineage).NextInt(CivicForms.Length)]
+                : GovernmentForm.Chiefdom;
             EntityId id = world.Cultures.NextId;
             // The Stone Age has local technologies but no political dispositions or dynasties.
             var culture = new Culture(id, world.Names.ForCulture(id), world.Names.LanguageSeedFor(id),
-                new CultureValues(.5, .5, .5, .5, .5, .5), GovernmentForm.Chiefdom) { Lineage = lineage };
+                new CultureValues(.5, .5, .5, .5, .5, .5), government) { Lineage = lineage };
             cultures.Add(lineage, culture);
             world.Cultures.Add(culture);
         }
 
-        foreach (var group in _communities.GroupBy(c => c.Culture).OrderBy(g => g.Key))
+        // One realm to a city, even where two cities share a people.
+        foreach (Community c in cities)
         {
-            Culture culture = cultures[group.Key];
+            Culture culture = cultures[c.Culture];
             EntityId id = world.Civilizations.NextId;
             var realm = new Civilization(id, culture.Id, world.Names.ForCivilization(id, culture), 0)
             {
                 EffectiveValues = culture.Values,
                 BaseValues = culture.Values,
-                Population = group.Sum(c => c.People),
+                Population = c.People,
+                PeakPopulation = c.People,
             };
-            realm.PeakPopulation = realm.Population;
             world.Civilizations.Add(realm);
-            foreach (Community c in group.OrderByDescending(c => c.People).ThenBy(c => c.Region))
-            {
-                Settlement town = Settle(world, realm, culture, c);
-                if (realm.SettlementIds.Count == 1)
-                {
-                    town.IsCapital = true;
-                    realm.CapitalId = town.Id;
-                    world.Chronicle.Record(0, EventKind.CivilizationFounded, id, location: town.Id);
-                }
-            }
+            Settlement town = Settle(world, realm, culture, c);
+            town.IsCapital = true;
+            realm.CapitalId = town.Id;
+            world.Chronicle.Record(0, EventKind.CivilizationFounded, id, location: town.Id);
 
-            IRng rng = world.Root.Fork("prehistory.dynasty", group.Key);
+            IRng rng = world.Root.Fork("prehistory.dynasty", c.Region);
             Figure ruler = Houses.FoundDynasty(world, realm, culture, 0, rng);
             Houses.Enthrone(world, realm, culture, ruler, 0, "at the beginning of the record");
         }

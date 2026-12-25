@@ -164,13 +164,25 @@ public static class WorldBuilder
             return byScore != 0 ? byScore : a.Id.CompareTo(b.Id);
         });
 
-        // Spread civilizations out, so they have room to expand into and eventually meet.
-        // Relax the constraint rather than fail if the world is too cramped or too wet.
+        return Spread(world, candidates, wanted, r => new Point2(r.CenterX, r.CenterZ));
+    }
+
+    /// <summary>
+    /// Takes the best of <paramref name="ranked"/> that stand well apart, so that realms have room
+    /// to expand into and eventually meet.
+    /// </summary>
+    /// <remarks>
+    /// Relaxes the constraint rather than fail if the world is too cramped or too wet, so it
+    /// returns fewer than asked only when there are fewer candidates.
+    /// </remarks>
+    internal static List<T> Spread<T>(
+        WorldState world, IReadOnlyList<T> ranked, int wanted, Func<T, Point2> at)
+    {
         double separation = world.Config.WorldSize / (DetMath.Sqrt(wanted) * 2.2);
 
         for (int attempt = 0; attempt < 8; attempt++)
         {
-            List<Region> chosen = GreedyPick(world, candidates, wanted, separation);
+            List<T> chosen = GreedyPick(world, ranked, wanted, separation, at);
             if (chosen.Count >= wanted || separation < 1.0)
             {
                 return chosen;
@@ -179,26 +191,25 @@ public static class WorldBuilder
             separation *= 0.7;
         }
 
-        return GreedyPick(world, candidates, wanted, 0.0);
+        return GreedyPick(world, ranked, wanted, 0.0, at);
     }
 
-    private static List<Region> GreedyPick(
-        WorldState world, List<Region> candidates, int wanted, double separation)
+    private static List<T> GreedyPick<T>(
+        WorldState world, IReadOnlyList<T> ranked, int wanted, double separation, Func<T, Point2> at)
     {
-        var chosen = new List<Region>(wanted);
+        var chosen = new List<T>(wanted);
         double minSquared = separation * separation;
 
-        foreach (Region candidate in candidates)
+        foreach (T candidate in ranked)
         {
             if (chosen.Count >= wanted) break;
 
+            Point2 here = at(candidate);
             bool tooClose = false;
-            for (int i = 0; i < chosen.Count; i++)
+            foreach (T other in chosen)
             {
-                double distanceSquared = world.DistanceSquared(
-                    candidate.CenterX, candidate.CenterZ, chosen[i].CenterX, chosen[i].CenterZ);
-
-                if (distanceSquared < minSquared)
+                Point2 there = at(other);
+                if (world.DistanceSquared(here.X, here.Z, there.X, there.Z) < minSquared)
                 {
                     tooClose = true;
                     break;

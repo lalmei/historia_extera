@@ -38,28 +38,35 @@ const source = new Map(census.communities.map((c) => [c.region, c]));
 const lineages = new Map(cultures.map((c) => [c.lineage, c.id]));
 const owners = world.timeline.ownersAt(0);
 const realms = world.timeline.realmsAt(0);
-const total = new Map();
 const active = new Set();
 const population = (id, year) => {
   const series = world.seriesFor(id).find((s) => s.metric === 'population');
   return series.values[year - series.fromYear];
 };
-assert.equal(opening.length, frame.bands.length);
-assert.equal(byRegion.size, frame.bands.length);
+// The record opens on at most six cities, all of them farming if anybody farms.
+const farmers = frame.bands.filter((b) => b[5]?.stage === 'farming');
+const candidates = farmers.length ? farmers : frame.bands;
+assert.equal(opening.length, Math.min(6, candidates.length));
+assert.equal(byRegion.size, opening.length);
+assert.equal(realms.length, opening.length);
+assert.ok(candidates.filter((b) => byRegion.has(b[0])).length === opening.length);
+const largest = Math.max(...candidates.map((b) => b[1]));
+assert.ok(candidates.some((b) => b[1] === largest && byRegion.has(b[0])));
 assert.equal(source.size, frame.bands.length);
 assert.equal(new Set(opening.map((t) => t.settlement.regionId)).size, opening.length);
 for (const [i, people, culture, minority, share, farm, traits, skills] of frame.bands) {
-  const link = byRegion.get(i),
-    c = source.get(i);
-  const town = opening.find((t) => t.settlement.id === link.id);
-  const realm = realms.find((r) => r.id === town.civilizationId);
+  const c = source.get(i);
   assert.deepEqual(
     [c.people, c.culture, c.minority, c.share, c.farm ?? null, c.traits ?? null, c.skills],
     [people, culture, minority, share, farm, traits, skills],
   );
+  assert.equal(c.settled, dates.get(i));
+  const link = byRegion.get(i);
+  if (!link) continue;
+  const town = opening.find((t) => t.settlement.id === link.id);
+  const realm = realms.find((r) => r.id === town.civilizationId);
   const region = regions.get(town.settlement.regionId);
   assert.ok(region.isLand && !['Lake', 'Ocean'].includes(region.biome));
-  assert.equal(c.settled, dates.get(i));
   assert.equal(town.tier, link.tier);
   const first = world.eventsFor(link.id).filter((e) => e.year === 0 && e.subject === link.id);
   const arrival = first.find((e) => e.kind === 'SettlementFounded');
@@ -72,30 +79,18 @@ for (const [i, people, culture, minority, share, farm, traits, skills] of frame.
   assert.deepEqual(practices, skills[9] >= 0.8 && skills[10] >= 0.28 ? ['apothecary'] : []);
   assert.equal(realm.cultureId, lineages.get(culture));
   assert.equal(population(link.id, 0), people);
+  assert.equal(population(realm.id, 0), people);
+  assert.ok(town.isCapital);
   assert.equal(town.settlement.x, bounds.minX + Math.floor(cells[i].x * bounds.width));
   assert.equal(town.settlement.z, bounds.minZ + Math.floor(cells[i].y * bounds.height));
   assert.equal(owners.get(town.settlement.regionId), realm.id);
-  total.set(culture, (total.get(culture) ?? 0) + people);
   active.add(culture);
   if (share) active.add(minority);
 }
 assert.deepEqual(new Set(lineages.keys()), active);
-assert.equal(realms.length, total.size);
-for (const [culture, people] of total) {
-  const realm = realms.find((r) => r.cultureId === lineages.get(culture));
-  assert.equal(population(realm.id, 0), people);
-  const towns = opening.filter((t) => t.civilizationId === realm.id);
-  const capitals = towns.filter((t) => t.isCapital);
-  assert.equal(capitals.length, 1);
-  assert.equal(
-    population(capitals[0].settlement.id, 0),
-    Math.max(...towns.map((t) => population(t.settlement.id, 0))),
-  );
-}
 for (const year of new Set([0, 1, meta.endYear])) {
   const towns = world.timeline.settlementsAt(year);
   const people = towns.reduce((sum, t) => sum + population(t.settlement.id, year), 0);
-  if (year === 0) assert.equal(people, read('series').find((r) => r.year === frame.year).people);
   console.log({ year, people, settlements: towns.length, realms: world.timeline.realmsAt(year).length });
 }
 console.log(
@@ -103,7 +98,7 @@ console.log(
   frame.year,
   'years of prehistory,',
   active.size,
-  'living cultures and',
+  'cultures with a city and',
   census.origins.length,
   'crop origins.',
 );
