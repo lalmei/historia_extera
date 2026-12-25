@@ -11,6 +11,8 @@ import { Historiography } from '../components/Historiography';
 import { HistoryPanels } from '../components/History';
 import { QuestTrail } from '../components/QuestTrail';
 import { CraftSupplyHistory } from './CraftSupplyHistory';
+import { LandPanel } from './Land';
+import { MinesPanel } from './Mines';
 import { TownThroughTheYears } from './TownTrades';
 import { ManualTeaching, RealmPractices, TownPractices } from './Practices';
 import { HouseOfLettersTable } from './HouseOfLetters';
@@ -510,6 +512,8 @@ export function SettlementPage({ world, settlement }: { world: World; settlement
         )}
 
         <CraftSupplyHistory settlement={settlement} />
+        <MinesPanel world={world} regionId={settlement.regionId} townId={settlement.id} />
+        <LandPanel world={world} regionId={settlement.regionId} />
 
         <TownPractices world={world} settlement={settlement} />
 
@@ -994,6 +998,9 @@ export function RegionPage({ world, region }: { world: World; region: Region }) 
             </Field>
           </dl>
         </Panel>
+
+        <LandPanel world={world} regionId={region.id} />
+        <MinesPanel world={world} regionId={region.id} />
 
         <Panel title={t('Held by [region]')}>
           <Tenures world={world} region={region} />

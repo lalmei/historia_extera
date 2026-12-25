@@ -1007,6 +1007,14 @@
     "EarlyHardship": "{frdata:cause:early} fait environ {data:lost} morts dans le pays {de}{subject}.",
     "EarlyPeopleLost": "Un petit groupe {de}{frdata:who:early} s’éteint dans le pays {de}{subject}.",
     "EarlyPeopleLost.tradition": "Un petit groupe {de}{frdata:who:early} s’éteint dans le pays {de}{subject}, et une vieille tradition disparaît avec lui.",
+    "FieldsWornOut": "Après {frdata:years} de labours, les champs autour {de}{subject} sont épuisés.",
+    "LastWoodFelled": "La dernière grande forêt du pays {de}{subject} est abattue {frdata:use:land}[ à {location}].",
+    "CountryGrownOver": "Le pays {de}{subject} est retourné {frdata:over:land}, {frdata:years} après le départ de ses habitants.",
+    "SeamGaveOut": "Un filon {de}{frdata:metal:mines} s’épuise à {subject}.",
+    "MineWorkedOut": "Le dernier minerai {de}{frdata:metal:mines} sort des mines {de}{subject}[, après {frdata:years} d’extraction].",
+    "SeamFound": "Les mineurs {de}{subject} découvrent un nouveau filon {de}{frdata:metal:mines}[ {frdata:deep:mines}].",
+    "OreFoundAfar": "Des prospecteurs {de}{location} trouvent du minerai {de}{frdata:metal:mines} dans le pays {de}{subject}, où personne n’exploitait de mine.",
+    "MiningRush": "Le bruit d’un riche filon {de}{frdata:metal:mines} à {subject} se répand, et environ {frdata:people} personnes accourent.",
     "FigureDied.ended": "{subject} meurt dans {data:cause}[, en qualité {de}{frdata:office}][, {frdata:aged}].",
     "FigureDied.ended.self": "[{self:subject}{cap}meurt dans {data:cause}[, en qualité {de}{frdata:office}][, {frdata:aged}].][{self:extra}{subject} meurt dans {data:cause}.]",
     "LettersPostGranted": "{subject} devient {frdata:post} {de}{object}.",
@@ -1140,6 +1148,14 @@
     "EarlyMigration": "Départ d’un groupe",
     "EarlyHardship": "Année dure",
     "EarlyPeopleLost": "Extinction d’un groupe",
+    "FieldsWornOut": "Champs épuisés",
+    "LastWoodFelled": "Dernière forêt abattue",
+    "CountryGrownOver": "Pays rendu à la nature",
+    "SeamGaveOut": "Filon épuisé",
+    "MineWorkedOut": "Fin d’une mine",
+    "SeamFound": "Nouveau filon",
+    "OreFoundAfar": "Minerai découvert au loin",
+    "MiningRush": "Ruée vers une mine",
     "LettersPostGranted": "Nomination dans les lettres",
     "LettersPostLost": "Fonction perdue dans les lettres"
   },
@@ -3826,6 +3842,24 @@
     "Survived": "A survécu"
   },
   "narrationData": {
+    "land": {
+      "the smelters": "pour les fonderies",
+      "ships": "pour les navires",
+      "the workshops": "pour les ateliers",
+      "new fields": "pour de nouveaux champs",
+      "fuel and timber": "pour le feu et la charpente",
+      "forest": "à la forêt",
+      "grass": "à l’herbe"
+    },
+    "mines": {
+      "iron": "fer",
+      "copper": "cuivre",
+      "tin": "étain",
+      "lead": "plomb",
+      "silver": "argent",
+      "gold": "or",
+      "deeper down": "plus en profondeur"
+    },
     "early": {
       "people": "habitants",
       "farmers": "agriculteurs",
@@ -4096,6 +4130,8 @@
       "when war closed the way": "quand la guerre ferme le passage",
       "after {n} years of failing traffic": "après {n} ans de trafic défaillant",
       "years of decline": "des années de déclin",
+      "worn-out fields": "l’épuisement des champs",
+      "the end of its mines": "la fin de ses mines",
       "abandoned with the town": "avec l’abandon de la localité",
       "in the sack": "pendant le sac de la localité",
       "time": "le temps",
@@ -6599,6 +6635,69 @@
     "Rain on the shingles is the loudest thing in it.": "On n’y entend rien de plus fort que la pluie sur les bardeaux.",
     "The noise of the market stops at the door.": "Le bruit du marché s’arrête à la porte.",
     "It is warm, dim, and smells of leather and glue.": "Il y fait chaud et sombre, et cela sent le cuir et la colle."
+  },
+  "land": {
+    "title": "Champs et forêts",
+    "soil": "Champs",
+    "woods": "Forêts",
+    "soilState": {
+      "good": "Bonne terre",
+      "worked": "Bien travaillés",
+      "tired": "Fatigués",
+      "wornOut": "Épuisés"
+    },
+    "woodState": {
+      "standing": "Presque intactes",
+      "cut": "En partie coupées",
+      "thin": "Il en reste peu",
+      "gone": "Disparues",
+      "never": "Il n’en a jamais poussé ici"
+    },
+    "soilLeft": "{share} de leur fertilité",
+    "woodsLeft": "{share} encore debout",
+    "wornIn": "Champs épuisés en",
+    "felledIn": "Dernière forêt abattue en",
+    "leftIn": "Plus personne depuis",
+    "chart": "Champs et forêts de {year} à la fin",
+    "note": "Mesuré sur le pays dont vivent ses habitants : les champs qu’ils travaillent et les forêts à portée de leurs charrettes. Les deux se remettent quand on les laisse en paix.",
+    "layer": "Terres usées",
+    "mark": {
+      "tired": "champs fatigués",
+      "wornOut": "champs épuisés",
+      "bare": "forêts coupées",
+      "both": "les deux"
+    },
+    "layerNote": "Rien n’est dessiné sur les pays en bon état."
+  },
+  "mines": {
+    "title": "Filons",
+    "open": {
+      "one": "{count} filon donne encore du minerai.",
+      "other": "{count} filons donnent encore du minerai."
+    },
+    "workedOut": "Plus rien depuis {year}.",
+    "metal": {
+      "Iron": "Fer",
+      "Copper": "Cuivre",
+      "Tin": "Étain",
+      "Lead": "Plomb",
+      "Silver": "Argent",
+      "Gold": "Or"
+    },
+    "grade": {
+      "Poor": "Minerai pauvre",
+      "Fair": "Minerai moyen",
+      "Rich": "Minerai riche"
+    },
+    "deep": "en profondeur",
+    "foundBy": "découvert par",
+    "neverWorked": "découvert en {found}, jamais exploité",
+    "workedSince": "exploité depuis {from}",
+    "workedUntil": "exploité de {from} à {to}",
+    "halfGone": "à moitié vidé en {year}",
+    "left": "reste {share}",
+    "nothingLeft": "épuisé",
+    "note": "Seulement ce qui a été découvert. Un filon donne moins à mesure qu’il se vide, et les mineurs en cherchent un autre quand il en reste peu."
   },
   "trades": {
     "title": "Métiers de la localité en {year}",

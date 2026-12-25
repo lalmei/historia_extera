@@ -742,6 +742,14 @@
     "EarlyHardship": "{data:cause} killed some {data:lost} people in {subject}.",
     "EarlyPeopleLost": "A small group of {data:who} died out in {subject}.",
     "EarlyPeopleLost.tradition": "A small group of {data:who} died out in {subject}, and an old tradition ended with it.",
+    "FieldsWornOut": "After {data:years} under the plough, the fields around {subject} were worn out.",
+    "LastWoodFelled": "The last great wood of {subject} was felled for {data:use}[ at {location}].",
+    "CountryGrownOver": "The country of {subject} had gone back to {data:over}, {data:years} after its people left.",
+    "SeamGaveOut": "A seam of {data:metal} gave out at {subject}.",
+    "MineWorkedOut": "The last {data:metal} came out of the mines of {subject}[, after {data:years} of digging].",
+    "SeamFound": "The miners of {subject} struck a new seam of {data:metal}[ {data:deep}].",
+    "OreFoundAfar": "Prospectors from {location} found {data:metal} in {subject}, where nobody mined.",
+    "MiningRush": "Word of the {data:metal} at {subject} spread, and some {data:people} people came for it.",
     "FigureDied.ended": "{subject} died in {data:cause}[, as {data:office}][, {data:aged}].",
     "FigureDied.ended.self": "[{self:subject}{cap}died in {data:cause}[, as {data:office}][, {data:aged}].][{self:extra}{subject} died in {data:cause}.]",
     "Unknown": "Something happened.",
@@ -2147,6 +2155,69 @@
     "summary.was master of the works at ": "was master of the works at ",
     "summary.commissioned ": "commissioned ",
     "summary.{v0} was still living in {v1}, aged {v2}.": "{v0} was still living in {v1}, aged {v2}."
+  },
+  "land": {
+    "title": "Fields and woods",
+    "soil": "Fields",
+    "woods": "Woods",
+    "soilState": {
+      "good": "Good soil",
+      "worked": "Well worked",
+      "tired": "Tired",
+      "wornOut": "Worn out"
+    },
+    "woodState": {
+      "standing": "Mostly standing",
+      "cut": "Partly cut",
+      "thin": "Little left",
+      "gone": "Gone",
+      "never": "None ever grew here"
+    },
+    "soilLeft": "{share} of their fertility left",
+    "woodsLeft": "{share} still standing",
+    "wornIn": "Fields worn out in",
+    "felledIn": "Last wood felled in",
+    "leftIn": "Nobody since",
+    "chart": "Fields and woods from {year} to the end",
+    "note": "Counted over the country its people live from: the fields they work and the woods their carts can reach. Both recover when they are left alone.",
+    "layer": "Worn land",
+    "mark": {
+      "tired": "tired fields",
+      "wornOut": "worn-out fields",
+      "bare": "woods cut down",
+      "both": "both"
+    },
+    "layerNote": "Nothing is drawn over country in good condition."
+  },
+  "mines": {
+    "title": "Seams",
+    "open": {
+      "one": "{count} seam still gives ore.",
+      "other": "{count} seams still give ore."
+    },
+    "workedOut": "Nothing left since {year}.",
+    "metal": {
+      "Iron": "Iron",
+      "Copper": "Copper",
+      "Tin": "Tin",
+      "Lead": "Lead",
+      "Silver": "Silver",
+      "Gold": "Gold"
+    },
+    "grade": {
+      "Poor": "Poor ore",
+      "Fair": "Fair ore",
+      "Rich": "Rich ore"
+    },
+    "deep": "deep down",
+    "foundBy": "found by",
+    "neverWorked": "found in {found}, never worked",
+    "workedSince": "worked since {from}",
+    "workedUntil": "worked from {from} to {to}",
+    "halfGone": "half gone by {year}",
+    "left": "{share} left",
+    "nothingLeft": "nothing left",
+    "note": "Only what has been found. A seam gives less as it empties, and miners look for another when little is left."
   },
   "trades": {
     "title": "Trades of the town in {year}",
