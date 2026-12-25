@@ -73,6 +73,7 @@ run the full suite before changing determinism, export, time, terrain, or system
 - [Engine integration](integration.md): current callable surfaces and stability limits
 - [Cosmology and scientific scope](cosmology.md): physics, sky records, and approximations
 - [Viewer internals](viewer.md): loading, replay, routing, and native hosting
+- [Ruins, and the land years after](design-ruins.md): what is left of abandoned places
 - [Configuration](../reference/configuration.md): every `WorldConfig` default
 - [Export format](../reference/export.md): the C#/TypeScript boundary
 - [Determinism](determinism.md) and [Testing](testing.md): rules that protect that boundary

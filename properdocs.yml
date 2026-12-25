@@ -71,6 +71,7 @@ nav:
       - Campaign account comparisons: dev/historiography.md
       - Determinism: dev/determinism.md
       - Testing: dev/testing.md
+      - Ruins and the land years after: dev/design-ruins.md
       - Makefile: guide/makefile.md
       - Terrain trial: dev/terrain-trial.md
       - Decision log: dev/decision-log.md

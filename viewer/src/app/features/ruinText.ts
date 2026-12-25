@@ -1,4 +1,5 @@
 import { translateIn, type Language } from '../i18n/translations.ts';
+import { dataText } from '../narrate.ts';
 import type { EntityId, HistoryEvent } from '../types.ts';
 import { stateIn } from './decay.ts';
 import type { WildLand } from './reclaim.ts';
@@ -14,9 +15,10 @@ export const partName = (kind: RemainKind, language: Language): string => say(la
 
 /** What a visitor would notice, in one sentence that says no more than the event it rests on. */
 export function traceLine(trace: Trace, events: readonly HistoryEvent[], language: Language): string {
-  const year = events[trace.eventId]?.year ?? 0;
+  const event = events[trace.eventId];
+  const year = event?.year ?? 0;
   const until = trace.until ?? year;
-  return say(language, `trace${trace.kind}${trace.kind === 'Hunger' && until > year ? 'Years' : ''}`, { year, until });
+  return say(language, `trace${trace.kind}${trace.kind === 'Hunger' && until > year ? 'Years' : ''}`, { year, until, what: dataText(language, 'kind', event?.data?.kind ?? '') });
 }
 
 /** Every kind of thing of a place with its best kept part, in the order the engine names them. */

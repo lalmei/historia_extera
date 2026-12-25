@@ -329,6 +329,14 @@ Zoom in on a town, on the globe or on the flat map, to see its streets and house
 its ruins, fainter. Select the town to open its page. Towns are drawn far larger than life, and **Town plans** turns
 them off.
 
+In a world made with `--with ruins`, a ruin wears with the years: first empty houses, then broken walls, footings, and a mound.
+**Ruins** in the index lists every abandoned place with its cause, its age, what still stands and what was left there. The
+page of the place tells how it ended and what a visitor would notice, each with the event behind it.
+
+In a world made with `--with reclaim`, go to the last year of the map, or of an abandoned town's plan. **Years after** then
+shows what is abandoned up to 500 years later, if nobody comes back: roads fade, bridges fall, fields close over and the
+animals of the country return. Point at a ruin or an empty region to read about it.
+
 **3D** opens the ground itself. Fly low to see towns with their walls and roofs, and choose the hour for the light.
 
 **Picture quality**, under the terrain, sets how much the globe and the 3D view ask of your computer. Automatic starts from

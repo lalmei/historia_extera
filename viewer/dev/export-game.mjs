@@ -2,12 +2,13 @@
 // Usage: node dev/export-game.mjs <planet.source | planet.orogen> <out dir> [--window x,y,w,h [--turned]] [--size 25000]
 //          [--blocks 50000] [--blocks-high 75000] [--ocean 5000] [--cut x,y,w,h] [--coast 0.3] [--hills 1] [--png] [--name Name]
 //          [--world history.json.gz [--world-window x,y,w,h [--world-turned]] [--desert "Realm" [--desert-reach 4500]]
-//           [--between-arms "Town"] [--salt "Town"]]
+//           [--between-arms "Town"] [--salt "Town"] [--ruins] [--years-after 200]]
 // Without a window: the whole planet, twice as wide as high. --cut keeps a rectangle of the pixels, to try the converter on.
 // --blocks is the width; a part is as high as it is wide unless --blocks-high is given. --ocean keeps an edge of open sea that
 // many blocks wide: land that reaches into it is left out whole.
 // --desert makes the land around the towns of a realm a desert with dunes. Its history does not change.
 // --between-arms moves a town to the place where two great rivers meet, --salt lays a flat plain of salt near one.
+// --ruins also writes the abandoned places of the history and what is left of them, --years-after so many years after its end.
 // Docs: docs/dev/design-game-maps.md
 // @ts-check
 import { closeSync, mkdirSync, openSync, writeFileSync } from 'node:fs';
@@ -21,13 +22,14 @@ import { azgaarOf, olderLayout } from './game/azgaar.mjs';
 import { bendOf } from './game/bend.mjs';
 import { biomeId, BIOMES, climateOf, landClimate, makeDesert, PALETTE, stormySea } from './game/climate.mjs';
 import { sandOf } from './game/dunes.mjs';
-import { frameOf, fromPlanet, partOf, wholePlanet } from './game/frame.mjs';
+import { frameOf, fromPlanet, partOf, toPlanet, wholePlanet } from './game/frame.mjs';
 import { TILE, windowOf } from './game/ground.mjs';
 import { hillsOf } from './game/hills.mjs';
 import { noise } from './game/noise.mjs';
 import { openSea } from './game/open-sea.mjs';
 import { betweenArms, flatten, saltPlain } from './game/places.mjs';
 import { linesOf, piecesByTile, REACH } from './game/rivers.mjs';
+import { ruinsOf } from './game/ruins.mjs';
 import { scaleOf } from './game/scale.mjs';
 import { edgesOf, settingsText } from './game/settings.mjs';
 import { loadSource } from './game/source.mjs';
@@ -43,6 +45,7 @@ const { values, positionals } = parseArgs({
     png: { type: 'boolean', default: false }, name: { type: 'string', default: 'Example' },
     world: { type: 'string' }, 'world-window': { type: 'string' }, 'world-turned': { type: 'boolean', default: false }, workers: { type: 'string' },
     desert: { type: 'string' }, 'desert-reach': { type: 'string', default: '4500' }, 'between-arms': { type: 'string' }, salt: { type: 'string' },
+    ruins: { type: 'boolean', default: false }, 'years-after': { type: 'string' },
   },
 });
 const [from, out] = positionals;
@@ -78,6 +81,9 @@ const { detail, rivers, climate, seed, legend } = await loadSource(from), raster
 const open = across ? openSea(raster, part, across, down) : null;
 if (open && open.largest > 0.1) throw new Error('a large land reaches into the edge of the map: take a wider --window');
 const world = values.world ? readWorld(values.world) : null;
+const after = Math.round(number(values['years-after'] ?? '0', 0, 500, '--years-after')), withRuins = values.ruins || after > 0;
+if (withRuins && !(world?.features?.ruins || world?.features?.reclaim)) throw new Error('--ruins needs a --world made with --with ruins,reclaim');
+if (after && !world.features.reclaim) throw new Error('--years-after needs a --world made with --with reclaim');
 const cut = values['world-window'] ? partOf(values['world-window'], values['world-turned']) : part;
 
 // The highest ground of the whole map, cut or not, for the scale: do the peaks have to be squeezed?
@@ -282,6 +288,20 @@ if (towns.length) {
   const cell = (/** @type {string | number | undefined | null} */ v) => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s; };
   writeFileSync(path.join(out, 'towns.csv'), '\ufeff' + [['name', 'realm', 'kind', 'people', 'founded', 'abandoned', 'block x', 'block z'],
     ...towns.map((t) => [t.name, t.realm, t.tier, t.people, t.founded, t.abandoned, Math.round((t.x + 0.5) * bpp), Math.round((t.y + 0.5) * bpp)])].map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n');
+}
+if (withRuins) {
+  const block = (/** @type {number} */ x, /** @type {number} */ y) => ({ x: Math.round((x + 0.5) * bpp), z: Math.round((y + 0.5) * bpp) });
+  const { minX, minZ, width: wide, height: high } = world.world, placed = new Map(towns.map((t) => [t.id, block(t.x, t.y)]));
+  const found = ruinsOf(world, {
+    after, town: (id) => placed.get(id),
+    place: (x, z) => {
+      const [ex, ey] = toPlanet(cut, (x - minX) / wide, (z - minZ) / high), [ax, ay] = all.pixel(ex, ey);
+      const [u, v] = bendAll.to(ax, ay), px = u - frame.left, py = v - frame.up;
+      return px >= 0 && py >= 0 && px <= frame.width - 1 && py <= frame.height - 1 ? block(px, py) : undefined;
+    },
+  });
+  writeFileSync(path.join(out, 'ruins.json'), JSON.stringify(found, null, 1));
+  say(`${found.ruins.length} ruins and ${found.roads.length} abandoned roads, ${after} years after the end`);
 }
 writeFileSync(path.join(out, 'settings.txt'), settingsText({ frame, scale, greys: [darkest, lightest], towns: towns.length, legend }));
 say(`written to ${out}, ${cores} cores`);

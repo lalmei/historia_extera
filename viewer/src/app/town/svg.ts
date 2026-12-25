@@ -118,6 +118,7 @@ export function townShapes(layout: Layout, state: TownState, palette: Palette): 
     parts.push(el(piers, stroke(ink, 0.9)));
   }
 
+  if (wild) parts.push(`<g opacity="${wild.streets}">`);
   const trodden = lanes.filter(({ from }) => from < state.most).map(({ line }) => path(line, false)).join('');
   parts.push(el(trodden, stroke(soft, 0.28, ' stroke-opacity="0.7"')));
 
@@ -153,6 +154,8 @@ export function townShapes(layout: Layout, state: TownState, palette: Palette): 
       parts.push(`<circle cx="${n(layout.heart.x)}" cy="${n(layout.heart.y)}" r="0.9" fill="${palette.strong}" stroke="${ink}" stroke-width="0.3"/>`);
     }
   }
+
+  if (wild) parts.push('</g>');
 
   const living = roofed(state);
   const gone = houses.slice(living, state.most).filter((_, i) => i % 5 < outOfFive(state)).map(({ shape }) => shape);

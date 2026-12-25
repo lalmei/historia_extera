@@ -320,7 +320,7 @@ export function paintedShapes(layout: Layout, state: TownState, fine = true): st
   if (wild) parts.push(fallow(wild, paint.ground));
 
   const ways = trodden(layout, state, paint);
-  parts.push(ways.shapes);
+  parts.push(wild ? `<g opacity="${wild.streets}">${ways.shapes}</g>` : ways.shapes);
 
   const planks = (from: Point, to: Point, width: number) => {
     const deck = path([from, to], false);
@@ -403,7 +403,10 @@ export function paintedShapes(layout: Layout, state: TownState, fine = true): st
   if (plan.wall && state.walls !== 'none') parts.push(rampart(plan.wall, thick, state.walls === 'stand', paint));
   if (plan.castle && state.citadel) parts.push(rampart(plan.castle, thick, keepStands(state), paint, 1.3));
   parts.push(over);
-  if (wild) {
+  if (wild && fine) {
+    parts.push(wild.plants.map(({ at, size }, i) =>
+      `<use href="#${slug(layout.facts.id)}-tree${(i * 5) % 3}" transform="translate(${n(at.x)} ${n(at.y)}) scale(${n(size)})" fill="${paint.trees[(i * 7 + Math.floor(i / 4)) % paint.trees.length]}"/>`).join(''));
+  } else if (wild) {
     const colours = paint.trees.map(() => '');
     wild.plants.forEach(({ at, size }, i) => {
       colours[(i * 7 + Math.floor(i / 4)) % colours.length] += `M${n(at.x - size)} ${n(at.y)}a${n(size)} ${n(size)} 0 1 0 ${n(size * 2)} 0a${n(size)} ${n(size)} 0 1 0 ${n(-size * 2)} 0Z`;
@@ -513,7 +516,8 @@ export function townGround(layout: Layout, state: TownState, hue: string, sea: s
   for (const [width, share] of [[8.4, 0.06], [7.6, 0.07], [6.8, 0.08], [6, 0.09], [5.2, 0.1], [4.4, 0.11], [3.6, 0.12]]) {
     parts.push(el(yards, stroke(paint.dark, width, ` stroke-linecap="round" stroke-opacity="${worn === 1 ? share : n(share * worn)}"`)));
   }
-  parts.push(trodden(layout, state, paint, arrivals).shapes);
+  const { shapes } = trodden(layout, state, paint, arrivals);
+  parts.push(wild ? `<g opacity="${wild.streets}">${shapes}</g>` : shapes);
 
   const box = [-reach, -reach, 2 * reach, 2 * reach].map(n).join(' ');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" width="${size}" height="${size}">${parts.join('')}</svg>`;
