@@ -64,13 +64,15 @@ primed coarse lattice, bounded refinement, exact-sample memoization, landforms, 
 
 `ProceduralTerrainSampler` supplies height, temperature, rainfall, geologic activity,
 vegetation, and lakes from deterministic noise. `RasterTerrainSampler` requires height and
-can read optional climate, ecology, geology, and lake planes. Fields missing from a raster are
+can read optional climate, ecology, geology, and lake planes, and rivers as lines. Fields missing from a raster are
 modeled where possible but not reported as measured capabilities.
 
 Hydrology is derived once on the 64-unit grid. A priority-flood pass creates a drainage-only
 spill surface so land depressions reach an outlet. The actual height samples are unchanged.
-D8 flow accumulation selects the highest-flow land cells for vector river segments. Raster
-inputs cannot currently provide measured flow or declare their own topology.
+D8 flow accumulation selects the highest-flow land cells for vector river segments. A sampler that
+supplies rivers (`IRiverSource`) replaces that accumulation: its reaches are walked over the grid and
+their flow ranks the cells, while the export draws the supplied lines. Raster inputs cannot declare
+their own topology.
 
 ## Coordinates and topology
 
