@@ -39,6 +39,7 @@ import {
   yearRange,
 } from '../components/common';
 import { CoatOfArms, PageArms } from '../components/CoatOfArms';
+import { TextExport } from '../components/TextExport';
 import { WarGraphPanel } from '../components/WarGraph';
 import { standingLabel } from '../between';
 import { usePageText, type PageText } from '../i18n/pageText';
@@ -153,6 +154,8 @@ export function CivilizationPage({ world, civ }: { world: World; civ: Civilizati
           </>
         }
       />
+
+      <TextExport world={world} realm={civ.id} />
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <Stat label="Population" value={t.num(civ.population)} />
