@@ -7683,3 +7683,32 @@ it. Without `OffscreenCanvas` or WebGL 2, the pictures are used.
 
 **The birth is asked for before the plates start,** for up to three seconds. Beside them it took 11 seconds,
 and 1.5 alone.
+
+## Stone Age voyages over open sea (24 December 2026)
+
+People could never leave their first continent if more than 60 km of sea lay around it. On the planet
+measured (seed 199485411) they filled 154 of 2,141 habitable regions by year 50,000 and stayed there.
+79% of 400 other seeds on that terrain began on the same small continent.
+
+**Range grows with skill.** The weaker of boat building and navigation takes it from 60 to 300 km.
+
+**Lower ice-age seas were measured first and would not have helped.** With the sea 150 m lower no new land
+joined up, because the shelves are too narrow.
+
+**The limit is on a hop, not on the journey.** The first version crossed one stretch of water and gained
+one region. The way across is a chain of islands, most of which miss the centre of a grid region and so
+count as uninhabitable. Crews now land and rest on them. Effort and danger still count all the sea.
+
+**Sailors may launch from a neighbour's beach.** The search gives each beach to its nearest region. On the
+island halfway, the beaches facing the next continent belonged to people with too few fish to keep boats,
+and the sailors beside them could not use the shore.
+
+**Voyages only join lands that nothing else joins.** Bays keep their overland routes, so travel within a
+continent works as before.
+
+**Leaving for land out of sight is an assumption.** Willingness falls by a factor of e every 120 km. In ten
+trials the 695-region continent was reached in three at 80 km, five at 120 and seven at 160. The middle was
+kept, so that the crossing is neither certain nor negligible.
+
+**Not solved.** The largest landmass, about 1,300 km off, stays empty. Prehistory replayed on a saved planet
+can differ from the one its history began with. The recorded history does not change.

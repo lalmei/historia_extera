@@ -1,5 +1,5 @@
 import { CAMP_SIZE, MIN_BAND, type Band, type Habitat } from './stoneAgeModel.ts';
-import { MAX_SEA_KM, type Route } from './stoneRoutes.ts';
+import { MAX_SEA_KM, STRAIT_KM, type Route } from './stoneRoutes.ts';
 import { index as skill, PREREQUISITE } from './stoneSkills.ts';
 
 // A sampled world *always* has a route graph, even on a single sealed
@@ -20,6 +20,7 @@ export function connections(cells: Habitat[], i: number): Route[] {
       peak,
       cost: km * (1 + (peak / 2400) ** 3) + sea * 2,
       sea,
+      hop: sea,
       coastal: sea > 0,
       points: [
         [c.x, c.y],
@@ -28,20 +29,25 @@ export function connections(cells: Habitat[], i: number): Route[] {
     };
   }
   const links = c.neighbors.map((j) => link(j, 0));
-  if (c.coast) for (const j of c.straits) if (cells[j].coast) links.push(link(j, MAX_SEA_KM));
+  if (c.coast) for (const j of c.straits) if (cells[j].coast) links.push(link(j, STRAIT_KM));
   return links;
 }
 
+// Knowing how to build a boat and steer it opens the straits. Range then grows
+// with whichever of the two a community has mastered least.
+export function seaRange(s: Float32Array): number {
+  const least = Math.min(s[skill.watercraft], s[skill.navigation]);
+  if (least < PREREQUISITE || s[skill.fishing] < PREREQUISITE) return 0;
+  return STRAIT_KM + ((MAX_SEA_KM - STRAIT_KM) * (least - PREREQUISITE)) / (1 - PREREQUISITE);
+}
+
+// Land beyond a strait is out of sight, so few crews set out for it. The
+// share who do falls by a factor of e for every further 120 km.
+const OUT_OF_SIGHT_KM = 120;
+const willing = (sea: number) => Math.exp((STRAIT_KM - sea) / OUT_OF_SIGHT_KM);
+
 export function accessible(c: Habitat, s: Float32Array, r: Route): boolean {
-  if (
-    r.sea > 0 &&
-    (!r.coastal ||
-      r.sea > MAX_SEA_KM ||
-      s[skill.watercraft] < PREREQUISITE ||
-      s[skill.navigation] < PREREQUISITE ||
-      s[skill.fishing] < PREREQUISITE)
-  )
-    return false;
+  if (r.sea > 0 && (!r.coastal || r.hop > seaRange(s))) return false;
   // Low saddles are passable before high, exposed ranges. A long supply
   // chain also needs stored food and the ability to find game on the way.
   if (r.peak > 5400 || r.cost > 6200 || r.km > 2400) return false;
@@ -95,6 +101,7 @@ export function journey(
   for (const r of connections(cells, i)) {
     const remote = r.sea > 0 || r.km > 620 || r.cost > 900;
     if (remote !== expedition || !accessible(c, s, r)) continue;
+    if (r.hop > STRAIT_KM && random() >= willing(r.hop)) continue;
     const available = spare(r.to);
     // Expeditions can scout a poor prospect or find a valley already full.
     if (!expedition && available < party) continue;
@@ -117,7 +124,7 @@ export function journey(
   let survivors = sent;
   for (let leg = 1; leg <= legs; leg++) {
     const boating =
-      leg === legs && route.sea > 0 ? (route.sea / MAX_SEA_KM) * (0.24 - 0.14 * s[skill.navigation]) : 0;
+      leg === legs && route.sea > 0 ? (route.sea / STRAIT_KM) * (0.24 - 0.14 * s[skill.navigation]) : 0;
     if (random() < risk + boating) {
       survivors -= Math.ceil(survivors * random() * 0.65);
       if (survivors < MIN_BAND || random() < 0.5)

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { found, MIN_BAND, type Habitat } from './evolution/stoneAgeModel.ts';
-import { connections, accessible, journey } from './evolution/stoneMigration.ts';
-import { routes } from './evolution/stoneRoutes.ts';
-import { index, SKILLS } from './evolution/stoneSkills.ts';
+import { connections, accessible, journey, seaRange } from './evolution/stoneMigration.ts';
+import { MAX_SEA_KM, routes, STRAIT_KM } from './evolution/stoneRoutes.ts';
+import { index, PREREQUISITE, SKILLS } from './evolution/stoneSkills.ts';
 import type { PlanetTerrain } from './evolution/terrain.ts';
 
 // 39 km native pixels across the equator. The coarse layer alone sees a
@@ -91,7 +91,138 @@ test('a lake, long crossing, or cliff cannot serve as a narrow strait', () => {
   }
   travel.ocean[gap + 1] = 1;
   routes(cells, terrain, false);
+  const [far] = connections(cells, 0);
+  assert.ok(far.sea > STRAIT_KM);
+  for (const k of [index.watercraft, index.navigation]) {
+    skills[k] = PREREQUISITE;
+    assert.ok(accessible(cells[0], skills, r) && !accessible(cells[0], skills, far));
+    skills[k] = 1;
+  }
+  assert.ok(accessible(cells[0], skills, far));
+});
+
+test('sea range opens with the straits and grows with the weaker of boats and navigation', () => {
+  const s = new Float32Array(SKILLS.length).fill(1);
+  assert.equal(seaRange(s), MAX_SEA_KM);
+  s[index.navigation] = 0.6;
+  const partial = seaRange(s);
+  assert.ok(partial > STRAIT_KM && partial < MAX_SEA_KM);
+  s[index.watercraft] = 0.4;
+  assert.ok(seaRange(s) < partial);
+  s[index.watercraft] = 0.2;
+  assert.equal(seaRange(s), 0);
+});
+
+// Two dry strips in open sea. The first ends at column 105.
+function islands(from: number, rise = 0) {
+  const { cells, terrain, travel } = strip();
+  travel.water.fill(0);
+  travel.ocean.fill(1);
+  travel.ocean.fill(0, row * width + 98, row * width + 106);
+  travel.ocean.fill(0, (row + rise) * width + from, (row + rise) * width + from + 6);
+  cells[1].x = (from + 2) / width;
+  cells[1].y = (row + rise - 1) / height;
+  return { cells, terrain, travel };
+}
+
+test('a voyage follows open water between separate lands, up to the longest range', () => {
+  // Six columns of sea. The straight search for straits would stop at the first.
+  const { cells, terrain, travel } = islands(112);
+  routes(cells, terrain, false);
+  const [r] = connections(cells, 0);
+  assert.ok(Math.abs(r.sea - 6 * 39.1) < 1, String(r.sea));
+  assert.deepEqual(r.points.toReversed(), connections(cells, 1)[0].points);
+  for (let i = 1; i < r.points.length; i++)
+    assert.ok(Math.abs(r.points[i][0] - r.points[i - 1][0]) * width < 1.01);
+
+  const wide = islands(115);
+  routes(wide.cells, wide.terrain, false);
+  assert.deepEqual(connections(wide.cells, 0), []);
+
+  // No straight line along a row or column joins these two.
+  const askew = islands(108, 2);
+  routes(askew.cells, askew.terrain, false);
+  assert.equal(connections(askew.cells, 0).length, 1);
+
+  // Cliffs offer nowhere to land.
+  travel.heightM.fill(2000, row * width + 112, row * width + 118);
+  routes(cells, terrain, false);
   assert.deepEqual(connections(cells, 0), []);
+});
+
+test('crews rest on an islet too small to live on, and skill limits the longest hop', () => {
+  // Fourteen columns of sea are beyond any crew without the islet halfway.
+  const { cells, terrain, travel } = islands(120);
+  routes(cells, terrain, false);
+  assert.deepEqual(connections(cells, 0), []);
+  const islet = row * width + 112;
+  travel.ocean[islet] = 0;
+  routes(cells, terrain, false);
+  const [r] = connections(cells, 0);
+  assert.ok(Math.abs(r.hop - 7 * 39.1) < 1, String(r.hop));
+  assert.ok(Math.abs(r.sea - 13 * 39.1) < 1, String(r.sea));
+  const s = new Float32Array(SKILLS.length).fill(1);
+  assert.ok(accessible(cells[0], s, r));
+  s[index.navigation] = 0.6;
+  assert.ok(!accessible(cells[0], s, r));
+  travel.heightM[islet] = 2000;
+  routes(cells, terrain, false);
+  assert.deepEqual(connections(cells, 0), []);
+});
+
+test('sailors can march to a neighbour’s beach, but not the other way through it', () => {
+  const { cells, terrain, travel } = islands(112);
+  // Lengthen the first strip westwards to hold a second coastal community.
+  travel.ocean.fill(0, row * width + 88, row * width + 98);
+  cells.push({ ...cells[0], x: 90 / width });
+  routes(cells, terrain, false);
+  const direct = connections(cells, 0).find((r) => r.to === 1)!;
+  const walk = connections(cells, 2).find((r) => r.to === 0)!;
+  const march = connections(cells, 2).find((r) => r.to === 1)!;
+  assert.ok(direct.sea > STRAIT_KM && walk.sea === 0);
+  assert.equal(march.hop, direct.hop);
+  assert.equal(march.km, walk.km + direct.km);
+  assert.equal(march.cost, walk.cost + direct.cost);
+  assert.equal(new Set(march.points.map(String)).size, march.points.length);
+  assert.deepEqual(march.points.at(-1), direct.points.at(-1));
+  assert.ok(!connections(cells, 1).some((r) => r.to === 2));
+  cells[2].coast = false;
+  routes(cells, terrain, false);
+  assert.ok(!connections(cells, 2).some((r) => r.to === 1));
+});
+
+test('lands already joined overland gain no sea route across a bay', () => {
+  const { cells, terrain, travel } = strip();
+  travel.water.fill(0);
+  for (let y = 100; y <= row; y++) travel.ocean.fill(1, y * width + 102, y * width + 106);
+  routes(cells, terrain, false);
+  const links = connections(cells, 0);
+  assert.equal(links.length, 1);
+  assert.equal(links[0].sea, 0);
+});
+
+test('few crews leave for land out of sight, and more of them are lost than on a strait', () => {
+  function attempts(from: number) {
+    const { cells, terrain } = islands(from);
+    routes(cells, terrain, false);
+    const band = found({ origin: 0, seed: 1, learning: [0] }).bands.get(0)!;
+    band.skills.fill(1);
+    let state = 7,
+      left = 0,
+      lost = 0;
+    const random = () => (state = (state * 16807) % 2147483647) / 2147483647;
+    for (let k = 0; k < 60000; k++) {
+      const trip = journey(cells, 0, band, 0, false, () => 80, random);
+      if (!trip) continue;
+      left++;
+      if (trip.reason === 'exposure') lost++;
+    }
+    return { left, risk: lost / left };
+  }
+  const strait = attempts(107),
+    voyage = attempts(112);
+  assert.ok(voyage.left > 0 && voyage.left < strait.left / 3);
+  assert.ok(voyage.risk > 2 * strait.risk);
 });
 
 test('native path wraps the antimeridian only on a periodic world', () => {

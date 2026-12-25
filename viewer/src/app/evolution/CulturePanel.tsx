@@ -1,5 +1,6 @@
 import { describe, type Frame, type Memory, type Shock } from './stoneAgeModel.ts';
 import { SKILLS, techniques } from './stoneSkills.ts';
+import { STRAIT_KM } from './stoneRoutes.ts';
 import './culture-panel.css';
 
 interface Props {
@@ -227,6 +228,7 @@ export function CulturePanel({ frame, foundations, span, selected, fr, focus, mo
       case 'canoe':
         return fr ? 'Début de la pêche en pirogue' : 'Canoe fishing begins';
       case 'crossing':
+        if (e.route && e.route.hop > STRAIT_KM) return fr ? 'Traversée de la haute mer' : 'Open sea crossed';
         return fr ? 'Traversée du détroit' : 'Strait crossed';
       case 'return':
         return fr ? 'Repeuplement' : 'Resettlement';
@@ -262,7 +264,13 @@ export function CulturePanel({ frame, foundations, span, selected, fr, focus, mo
       <small>
         {region(e.from!)} → {region(e.region)} · {fmt(e.route.km)} km ·{' '}
         {e.route.sea
-          ? fmt(e.route.sea) + (fr ? ' km en mer' : ' km at sea')
+          ? fmt(e.route.sea) +
+            (fr ? ' km en mer' : ' km at sea') +
+            (e.route.hop < e.route.sea
+              ? fr
+                ? ` (${fmt(e.route.hop)} km au plus d’une traite)`
+                : ` (${fmt(e.route.hop)} km longest hop)`
+              : '')
           : e.route.coastal
             ? fr
               ? 'littoral'

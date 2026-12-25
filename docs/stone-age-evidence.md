@@ -22,6 +22,11 @@ long isolation. Headcounts here omit age structure, family relationships and
 genetic viability. Survival in one run provides no estimate of a universal
 minimum founding population.
 
+Range at sea grows with skill from 60 to 300 km a hop. The number of crews who
+set out falls by a factor of e for every 120 km beyond a strait. Both figures are
+assumptions. The second largely decides whether a distant continent is reached
+at all, so compare several values of `trial` before reading meaning into one.
+
 ## Food and population
 
 [Zhu and colleagues](https://www.nature.com/articles/s41559-021-01548-3)
@@ -90,7 +95,8 @@ departures can include the same population over time.
 In JSON, IDs and indexes start at zero. The viewer adds one to region and
 tradition labels. Each snapshot stores communities as rows of region ID,
 population, dominant tradition, minority, minority fraction, cultivation,
-local emphases and skills. Look up a journey's corridor as
+local emphases and skills. A route's `sea` is all the water along it, and `hop`
+the longest stretch between landings. Look up a journey's corridor as
 `cells[event.from].routes[event.route]`. The legacy model has no corridor
 geometry, cultivation, contact network or ledger. Its crossing counts cover
 only the events it recorded.

@@ -30,6 +30,7 @@ function coast(): Habitat[] {
         peak: 100,
         cost: 200 + 2 * sea,
         sea,
+        hop: sea,
         coastal: true,
         points: [
           [c.x, c.y],

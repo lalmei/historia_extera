@@ -172,8 +172,8 @@ export const techniques: Record<Skill, Technique> = {
     en: 'Navigation',
     fr: 'Navigation',
     effect: [
-      'With boats, navigators can cross narrow straits.',
-      'Avec des embarcations, les navigateurs traversent des détroits.',
+      'With boats, navigators cross straits, then open sea as both skills grow.',
+      'Avec des embarcations, les navigateurs traversent des détroits, puis la haute mer à mesure que ces savoirs progressent.',
     ],
     practice: (c) => Number(c.coast),
   },

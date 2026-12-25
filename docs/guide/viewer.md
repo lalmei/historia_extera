@@ -112,9 +112,13 @@ forgets fishing and net making. It can recover the skills through migration or r
 
 Boat building and navigation can spread with migrants. Independent invention is
 sporadic even when prerequisites are met. Fishing from a canoe requires no navigation.
-Crossing a strait also requires navigation and a coastal route with at most 60 km of
-intervening sea. Boats need low shores for launching and landing. These thresholds
-are gameplay assumptions.
+Crossing the sea also requires navigation. A community that has just learned both can cross a
+strait of up to 60 km. Its range grows with the weaker of the two skills, to 300 km when both are
+mastered. That limits the longest single hop: crews can land and rest on islands too small to
+settle, then sail on. Few leave for land beyond a strait, and the risk rises with the distance at
+sea, so some continents are reached late or never. Boats need low shores for launching and landing.
+Sailors can also march through a neighboring region to a better beach. These thresholds are gameplay
+assumptions.
 
 ### Cultures and population loss
 
