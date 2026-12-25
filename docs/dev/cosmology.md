@@ -51,6 +51,27 @@ belongs to; it is exempt from the separation rules against the world, which is i
 sphere by construction. Comet paths are stored as orbital elements and periods, but the engine
 does not perform an n-body integration or calculate an ephemeris from a local observer.
 
+## How the world formed
+
+`WorldFormation.From(seed, cosmology)` gives an ordered account of the world from the disk of dust to
+its first supercontinent. It is an account, not a simulation, and it uses a random stream of its own.
+Nothing in the history reads it.
+
+Two stages are heat budgets worked from the world's own numbers:
+
+- **Magma ocean.** The mantle's melting and cooling heat (2.2 MJ/kg), divided by what the surface
+  loses. That loss is the 280 W/m² a steam atmosphere lets out, less the sunlight absorbed from a star
+  then 70% as bright, and never under 25 W/m².
+- **First rain.** The heat an ocean's worth of steam gives up as it falls, at the same rate of loss.
+
+The last large collision is dated by `WorldFormationDelayMyr`, and its size is rolled. A planet grows by
+merging rivals. A moon gathers from the cloud around its giant. The rest, from the bombardment to the
+oxygen, is rolled as shares of the time between the first rain and the supercontinent. That
+supercontinent is dated 1,200 million years before the present, the length of the viewer's plate
+simulation. All worlds have one in their account, including those made on quick terrain.
+
+The account names life and oxygen because the world has people on it. It does not model either.
+
 ## Galaxy and night-sky rendering
 
 The galaxy model provides morphology, scale, spiral structure where applicable, a habitable

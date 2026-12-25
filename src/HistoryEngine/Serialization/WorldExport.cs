@@ -281,7 +281,18 @@ public sealed record ExportWorld(
     string Capabilities,
     ExportRaster Raster,
     IReadOnlyList<ExportRiver> Rivers,
-    ExportRelief? Relief = null);
+    ExportRelief? Relief = null,
+    IReadOnlyList<FormationStage>? Formation = null);
+
+/// <summary>
+/// What a seed says about its world before anything is simulated, for telling while it is.
+/// </summary>
+public sealed record ExportBirth(
+    string Name,
+    WorldKind Kind,
+    string Designation,
+    string? ParentName,
+    IReadOnlyList<FormationStage> Formation);
 
 /// <summary>
 /// Star-system physics for a habitable planet or exomoon, rolled from the seed,

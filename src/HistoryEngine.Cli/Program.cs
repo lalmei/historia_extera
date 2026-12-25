@@ -22,6 +22,12 @@ internal static class Program
             }
 
             var options = CliOptions.Parse(args);
+            if (options.Birth)
+            {
+                Console.WriteLine(WorldExporter.BirthJson(options.Seed));
+                return 0;
+            }
+
             return Generate(options);
         }
         catch (CliException ex)
@@ -439,6 +445,7 @@ internal static class Program
         Console.WriteLine("  --pretty          indent the JSON (not the canonical form)");
         Console.WriteLine("  --sample <n>      print n narrated events (default 12, 0 to disable)");
         Console.WriteLine("  --fingerprint     print only the export digest, write nothing");
+        Console.WriteLine("  --birth           print this seed's world and how it formed as JSON, simulate nothing");
         Console.WriteLine();
         Console.WriteLine("Phase 2 terrain — run a history over rasters from another generator:");
         Console.WriteLine();
@@ -499,6 +506,9 @@ internal sealed record CliOptions
     /// <summary>Print only the export fingerprint. For regenerating the golden determinism file.</summary>
     public bool FingerprintOnly { get; init; }
 
+    /// <summary>Print the world the seed makes and how it formed. Simulates nothing.</summary>
+    public bool Birth { get; init; }
+
     /// <summary>Terrain manifest to run over, instead of Phase 1's noise sampler.</summary>
     public string? Terrain { get; init; }
     public string? Prehistory { get; init; }
@@ -527,6 +537,10 @@ internal sealed record CliOptions
 
                 case "--fingerprint":
                     options = options with { FingerprintOnly = true };
+                    break;
+
+                case "--birth":
+                    options = options with { Birth = true };
                     break;
 
                 case "--east-west-periodic":

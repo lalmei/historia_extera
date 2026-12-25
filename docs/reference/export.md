@@ -43,6 +43,13 @@ The terrain timing fields are estimates, calculated from sample counts at a fixe
 sample. They are planning figures for the future game adapter, not measured runtime in a
 current Vintage Story integration.
 
+## Formation
+
+`world.formation` lists how the world formed, in order. Each entry has a `kind`, `startMyr` counted from
+the birth of the star, and `durationMyr`, which is 0 for a moment. `massEarth` and `count` describe the
+bodies a stage is about and are left out elsewhere. Exports from before it leave the list out. The
+stages and their approximations are in [Cosmology](../dev/cosmology.md).
+
 ## Planet relief
 
 `world.relief` is present when the terrain came from height rasters twice as wide as they are high,

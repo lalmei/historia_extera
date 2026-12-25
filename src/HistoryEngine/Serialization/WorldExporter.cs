@@ -121,6 +121,17 @@ public static class WorldExporter
     public static string ToJson(WorldExport export, bool readable = false) =>
         JsonSerializer.Serialize(export, readable ? Json.Readable : Json.Compact);
 
+    /// <summary>The world a seed will make, without making it. See <see cref="ExportBirth"/>.</summary>
+    public static string BirthJson(ulong seed)
+    {
+        WorldFlavour flavour = WorldFlavour.From(seed, new MarkovNameGenerator(seed));
+        return JsonSerializer.Serialize(
+            new ExportBirth(
+                flavour.Name, flavour.Kind, flavour.Designation, flavour.ParentName,
+                WorldFormation.From(seed, flavour.Cosmology)),
+            Json.Compact);
+    }
+
     /// <summary>
     /// Serialises straight to a stream, producing exactly the bytes <see cref="ToJson"/> would.
     /// </summary>
@@ -211,7 +222,8 @@ public static class WorldExporter
             Capabilities: world.Terrain.Capabilities.ToString(),
             Raster: raster,
             Rivers: rivers,
-            Relief: PlanetRelief.Build(world));
+            Relief: PlanetRelief.Build(world),
+            Formation: WorldFormation.From(world.Config.Seed, world.Flavour.Cosmology));
     }
 
     private static ExportCosmology BuildCosmology(
