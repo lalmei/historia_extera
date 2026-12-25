@@ -7789,3 +7789,29 @@ shelves as continent, differs on about 1% of the surface.
 
 **The map is cut up and put back.** Seven pieces of the real land rise apart and join, so the last picture is
 the map itself.
+
+## The planet's own rivers, and ice that moves (25 December 2026)
+
+**Rivers were being thrown away.** The planet simulation ends with a full river network. History received only
+height, climate and lakes, and derived other rivers on cells some 600 km wide.
+
+**Lines, not a plane.** A channel one pixel wide does not survive resampling to the 64-unit grid. Reaches keep
+their direction, so confluences and mouths fall where the planet has them. The grid's drainage is turned to
+follow them.
+
+**All drawn, few simulated.** Rivers of 500 m³ a second and more are exported, but the greatest 4% of land cells
+remain what `IsRiver` means, or every region would be riverside. On seed 1866866964 over 300 years, drawn
+reaches went from 58 to 5,045, river regions from 22 to 25 of 1,024, and river trade routes from none to 3.
+
+**Cooling alone was a mild ice age.** At full depth, land below −10 °C went only from 13% to 16%. Ice flows past
+the cold land that feeds it, so sheets now have a reach of their own, greatest near the poles. On three planets
+at full depth they went from 10% of land to 24%, 10% to 20%, and 1% to 12% on one with little polar land.
+
+**One field, not a frame per century.** Each place stores the depth of cold at which ice reaches it. Comparing
+that with the depth of the moment gives both advance and retreat, and the model and the picture agree.
+
+**Prehistories differ from before.** On planet 199485411 people fell from 325,000 to 220,000 and farming moved
+from year 60,000 to 82,000. On 1866866964 farming hardly moved. A saved history keeps its census, but its
+prehistory replays under the new ice.
+
+**Clouds start off.** They hide the ice, and are the same white.

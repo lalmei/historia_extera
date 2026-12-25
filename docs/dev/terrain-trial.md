@@ -226,6 +226,9 @@ boolean, would let `Hydrology` seed or replace its accumulation from measured da
 the cheapest of these fixes and probably the most valuable, since Algernon's Watersheds
 sampler is exactly this situation again.
 
+**Since fixed (25 December 2026):** the manifest takes a `rivers` layer, as lines rather than a plane. See
+the [raster format](../guide/cli.md#raster-terrain).
+
 ### 6. Map topology is a claim the operator makes and the engine cannot check
 
 WorldEngine fades all four map borders to ocean, so its worlds are flat maps and do not
