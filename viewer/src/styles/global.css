@@ -388,3 +388,64 @@ button {
 .he-globe .he-map-scrubber input {
   min-width: 0;
 }
+
+/* A summary sheet prints alone: one clean page, black on white, links as plain words. */
+@media print {
+  html:has(.he-sheet) {
+    color-scheme: light;
+    --canvas: #fff;
+    --page: #fff;
+    --ink: #000;
+    --ink-soft: #000;
+    --ink-faint: #333;
+    --primary: #000;
+    --accent: #000;
+    --rule: #999;
+    font-size: 11pt;
+  }
+
+  html:has(.he-sheet) body {
+    font-size: 1rem;
+  }
+
+  .he-app:has(.he-sheet),
+  .he-app:has(.he-sheet) > .he-app-body,
+  .he-app:has(.he-sheet) main {
+    display: block;
+    height: auto;
+    overflow: visible;
+    padding: 0;
+  }
+
+  .he-app:has(.he-sheet) > :not(.he-app-body),
+  .he-app:has(.he-sheet) > .he-app-body > :not(main),
+  .he-sheet-tools {
+    display: none !important;
+  }
+
+  .he-sheet {
+    max-width: none;
+    line-height: 1.35;
+  }
+
+  .he-sheet header {
+    margin-bottom: 0.75rem;
+  }
+
+  .he-sheet section {
+    margin-bottom: 0.75rem;
+  }
+
+  .he-sheet ul > li {
+    margin-block: 0.1rem;
+    break-inside: avoid;
+  }
+
+  .he-sheet h2 {
+    break-after: avoid;
+  }
+
+  .he-sheet a {
+    text-decoration: none;
+  }
+}

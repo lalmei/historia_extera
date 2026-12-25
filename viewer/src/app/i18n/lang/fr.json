@@ -1833,6 +1833,212 @@
     "copiedFrom": "depuis",
     "broughtTo": "copie retrouvée, conservée à"
   },
+  "sheet": {
+    "link": "Fiche de synthèse",
+    "back": "Page complète",
+    "print": "Imprimer",
+    "copy": "Copier en texte",
+    "copied": "Copié",
+    "failed": "Le navigateur l’a refusé",
+    "from": "{kind} · {world}, an {year}",
+    "kind": {
+      "civ": "Royaume",
+      "set": "Ville",
+      "fig": "Personnage"
+    },
+    "head": {
+      "state": "En {year}",
+      "dates": "Dates marquantes",
+      "people": "Qui compte",
+      "told": "Ce qu’on raconte, et qui peut être faux",
+      "hooks": "Accroches de jeu"
+    },
+    "hooksNote": "Ce que l’an {year} laisse ouvert. Rien ici ne dit comment cela finit.",
+    "more": "et {n} de plus",
+    "count": {
+      "year": {
+        "one": "{n} an",
+        "other": "{n} ans"
+      },
+      "age": {
+        "one": "{n} an",
+        "other": "{n} ans"
+      }
+    },
+    "foe": {
+      "enemy": {
+        "male": "un ennemi",
+        "female": "une ennemie"
+      },
+      "rival": {
+        "male": "un rival",
+        "female": "une rivale"
+      }
+    },
+    "list": {
+      "atWar": "En guerre :",
+      "heirs": "Ses villes sont maintenant tenues par"
+    },
+    "role": {
+      "ruler": {
+        "one": "Au pouvoir",
+        "other": "Au pouvoir"
+      },
+      "regent": {
+        "one": "Régence",
+        "other": "Régence"
+      },
+      "marshal": {
+        "one": "Maréchal",
+        "other": "Maréchaux"
+      },
+      "highPriest": {
+        "one": "Grand prêtre",
+        "other": "Grands prêtres"
+      },
+      "heirs": {
+        "one": "Enfant du souverain",
+        "other": "Enfants du souverain"
+      },
+      "house": {
+        "one": "Maison",
+        "other": "Maisons"
+      },
+      "overlord": {
+        "one": "Suzerain",
+        "other": "Suzerains"
+      },
+      "vassals": {
+        "one": "Vassal",
+        "other": "Vassaux"
+      },
+      "allies": {
+        "one": "Allié",
+        "other": "Alliés"
+      },
+      "foes": {
+        "one": "Ennemi",
+        "other": "Ennemis"
+      },
+      "neighbours": {
+        "one": "Voisin",
+        "other": "Voisins"
+      },
+      "lastRuler": {
+        "one": "Dernier règne",
+        "other": "Derniers règnes"
+      },
+      "governor": {
+        "one": "Gouverneur",
+        "other": "Gouverneurs"
+      },
+      "lord": {
+        "one": "À la tête du royaume",
+        "other": "À la tête du royaume"
+      },
+      "guilds": {
+        "one": "À la tête d’une corporation",
+        "other": "À la tête des corporations"
+      },
+      "trade": {
+        "one": "Commerce avec",
+        "other": "Commerce avec"
+      },
+      "nearby": {
+        "one": "Ville la plus proche",
+        "other": "Villes les plus proches"
+      },
+      "refuge": {
+        "one": "Où la plupart sont partis",
+        "other": "Où la plupart sont partis"
+      },
+      "parents": {
+        "one": "Parent",
+        "other": "Parents"
+      },
+      "spouses": {
+        "one": "Mariage avec",
+        "other": "Mariages avec"
+      },
+      "children": {
+        "one": "Enfant",
+        "other": "Enfants"
+      },
+      "friends": {
+        "one": "Amitié",
+        "other": "Amitiés"
+      },
+      "patrons": {
+        "one": "Protecteur ou maître",
+        "other": "Protecteurs et maîtres"
+      },
+      "realm": {
+        "one": "Royaume",
+        "other": "Royaumes"
+      }
+    }
+  },
+  "sheetText": {
+    "realmWho": "Une {data:form}. Fondation en {data:year}[, à {location}].",
+    "realmCulture": "Culture : {object}.",
+    "realmPast": "Règnes jusqu’ici : {data:rulers}. Guerres : {data:wars}.",
+    "realmFallen": "Ce royaume a pris fin en {data:year}.",
+    "realmCount": "Population : {data:people}, contre {data:peak} à son apogée. Lieux habités : {data:towns}.",
+    "realmRuler": "{subject} est au pouvoir depuis {data:year}[ ({data:title})].",
+    "realmSeat": "Le siège du gouvernement est à {location}.",
+    "faith": "Foi : {object}.",
+    "worldEnded": "{data:name} a mis fin à ce monde cette année-là. Ce qui est dit ici est l’état des choses juste avant.",
+    "atPeace": "Aucune guerre n’est en cours.",
+    "era": "L’auteur appelle ces années « {data:title} ».",
+    "townWho": "{cap}{data:tier} {de}{object}. Fondation en {data:year}[, par {location}].",
+    "townSeat": "C’est le siège du gouvernement.",
+    "townKnown": "Spécialité : {data:what}.",
+    "townCount": "Population : {data:people}, contre {data:peak} à son apogée.",
+    "townWalls": "Le lieu est fortifié.",
+    "townEmpty": "Plus personne n’y habite depuis {data:year}. Population à son apogée : {data:peak}.",
+    "townLeft": "On y voit encore : {data:left}.",
+    "townState": "Ce qu’il en reste : {data:state}.",
+    "townOver": "{object} occupe maintenant le même endroit.",
+    "figureOffice": "{cap}{data:title} {de}{subject} depuis {data:year}.",
+    "figureHome": "Domicile : {location}.",
+    "figureFaith": "Foi : {object}.",
+    "figureWound": "Garde les séquelles d’une blessure reçue en {data:year}.",
+    "figureDead": "{subject} n’est plus en vie depuis {data:years}.",
+    "figureChildren": "Enfants encore en vie : {data:n}.",
+    "hookWar": "{cap}{le}{subject} dure toujours, {object} contre {location}, depuis {data:year}.",
+    "hookTruce": "Une trêve interdit la guerre entre {subject} et {object} jusqu’en {data:year}. Rien ne les retient ensuite.",
+    "hookLand": "{object} a perdu {subject} en {data:year}, et {location} tient toujours ces terres.",
+    "hookRelic": "{object} a perdu {le}{subject} en {data:year}, et l’objet est toujours chez {location}.",
+    "hookAlliance": "L’alliance entre {subject} et {object} est rompue depuis {data:year} et n’a jamais été renouée.",
+    "hookHatred": "{subject} et {object} se regardent en ennemis, et aucune trêve ne les lie.",
+    "hookHomage": "{subject} doit hommage et tribut {au}{object} depuis {data:year}[, {data:cause}].",
+    "hookThrone": "{subject} tient le trône {de}{object} après une succession contestée. {location}, qui l’a perdue en {data:year}, vit toujours.",
+    "hookRegency": "{subject} exerce la régence {de}{object} pour {location}, {data:age}.",
+    "hookPlot": "{subject} complote contre {object} depuis {data:year}, et l’affaire n’est pas finie.",
+    "hookVacant": "Personne n’occupe le trône {de}{subject}.",
+    "hookHeir": "{subject}, {data:age}, règne sur {object} sans aucun enfant vivant.",
+    "hookRobbing": "{cap}{data:company} pille les routes autour {de}{subject}.",
+    "hookIdle": "{cap}{data:company} attend à {subject}, forte de {data:men} soldats, sans personne pour la payer.",
+    "hookHeresy": "À {subject}, on enseigne toujours que {data:claim}, contre la foi {object}[. {location} l’a interdit].",
+    "hookPlague": "{cap}{le}{frdata:name} éclate à {subject} en {data:year}, et rien n’en dit la fin.",
+    "hookRevolt": "Une révolte a éclaté à {subject} contre {object} en {data:year}, et {object} tient toujours la place.",
+    "hookBrigands": "Des brigands courent les routes autour {de}{subject} depuis {data:year}, et rien ne dit qu’ils soient partis.",
+    "hookHunger": "{subject} a souffert de la faim en {data:year}.",
+    "hookTaken": "{subject}, fondation {de}{object}, est maintenant aux mains {de}{location}.",
+    "hookDecline": "Depuis {data:years}, {subject} compte moins de la moitié de ses habitants d’autrefois : {data:people}, contre {data:peak}.",
+    "hookFire": "{data:share} des maisons {de}{subject} ont brûlé en {data:year} et n’ont jamais été rebâties.",
+    "hookFields": "Les champs {de}{subject} sont usés : il leur reste {data:share} de leur fertilité.",
+    "hookMine": "Le minerai connu à {subject} touche à sa fin : il reste {data:share} du meilleur filon.",
+    "hookLost": "On a laissé {le}{subject} à {object} en {data:year}, et l’objet n’en est jamais revenu[. Autres objets perdus là : {data:more}].",
+    "hookQuest": "{subject} cherche {le}{object}[, dont la dernière trace connue est à {location}].",
+    "hookPlan": "{subject} s’y emploie depuis {data:year} : {data:objective}.",
+    "hookQuarrel": "{subject} et {object} sont en conflit depuis {data:year}[ ({data:cause})], et rien n’est réglé.",
+    "hookRival": "{subject} voit en {object} {data:kind}.",
+    "hookCreed": "{subject} suit la foi {object}, alors que le siège du royaume suit la foi {location}.",
+    "hookSeat": "Aucun gouverneur n’est connu à {subject} depuis {object}, en {data:year}.",
+    "hookSky": "{subject} a prédit le retour d’une comète en {data:year}. Personne n’a encore pu le vérifier.",
+    "hookWard": "{subject} a la garde {de}{object}, {data:age}."
+  },
   "practices": {
     "townTitle": "Métiers connus",
     "realmTitle": "Métiers connus de ses localités",
@@ -2467,6 +2673,9 @@
     "inner rocky world": "planète rocheuse intérieure"
   },
   "common": {
+    "Rumour": "Rumeur",
+    "Told in a realm about what happened elsewhere. It may be wrong": "Raconté dans un royaume à propos de ce qui s’est passé ailleurs. C’est peut-être faux",
+    "A tale written down long after. It may be wrong": "Un récit mis par écrit longtemps après. C’est peut-être faux",
     "claims": "affirmations",
     "Learned crafts": "métiers appris",
     "Written from": "Source du récit",
