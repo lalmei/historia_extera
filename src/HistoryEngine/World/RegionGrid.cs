@@ -11,6 +11,11 @@ namespace HistoryEngine.World;
 /// the existing lattice — so the entire grid costs zero terrain samples no matter how many
 /// regions it contains. This is the pattern every consumer of terrain should follow, and the
 /// reason the atlas primes in bulk up front.
+///
+/// <para><b>An imported planet is read from its own map instead.</b> Its rasters are already in
+/// memory, so there is no cost to save, and its coasts are far finer than the lattice: read from
+/// that, thousands of regions had land and sea the wrong way round. These reads are neither
+/// counted nor remembered, since they are not calls to a terrain generator.</para>
 /// </remarks>
 public static class RegionGrid
 {
@@ -62,7 +67,10 @@ public static class RegionGrid
         TerrainBounds bounds,
         EntityId id)
     {
+        var map = atlas.Source as RasterTerrainSampler;
+
         double heightSum = 0.0;
+        double landHeightSum = 0.0;
         double fertilitySum = 0.0;
         double rainfallSum = 0.0;
         double temperatureSum = 0.0;
@@ -86,7 +94,7 @@ public static class RegionGrid
         {
             for (int x = bounds.MinX; x < bounds.MaxX; x += stepX)
             {
-                TerrainSample s = atlas.SampleCoarse(x, z);
+                TerrainSample s = map?.Sample(x, z) ?? atlas.SampleCoarse(x, z);
 
                 heightSum += s.Height;
                 rainfallSum += s.Rainfall;
@@ -97,6 +105,7 @@ public static class RegionGrid
                 if (!s.IsSubmerged)
                 {
                     landCount++;
+                    landHeightSum += s.Height;
                     fertilitySum += s.Fertility;
                 }
 
@@ -120,6 +129,10 @@ public static class RegionGrid
         // A region counts as land when most of it is above water. Fertility averages over
         // the land portion only, so a mostly-ocean region is not scored as barren land.
         bool isLand = landCount * 2 > total;
+
+        // The map sees the sea floor beside a coast, which would sink the average of dry country.
+        if (map is not null && isLand) meanHeight = landHeightSum / landCount;
+
         double meanFertility = landCount > 0 ? fertilitySum / landCount : 0.0;
 
         // Classify from the region's averages rather than one arbitrary point, so a
