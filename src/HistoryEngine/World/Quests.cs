@@ -252,7 +252,8 @@ internal static class Quests
                 LeadId = thing.Path[own],
             });
 
-        if (trail.Last is { } before)
+        // Nothing carries over from somebody who was after another copy, on a path this one never took.
+        if (trail.Last is { } before && trail.Reached >= 0)
         {
             Undertakings.AddStep(
                 world,
