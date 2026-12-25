@@ -27,7 +27,8 @@ public sealed class TravelTests
             Seed = 73, Years = 75, WorldSize = 4096, InitialCivilizations = 5, MapRasterResolution = 64,
         };
         var export = HistoryRun.Execute(config).ToExport();
-        var survivor = Assert.Single(export.Figures, figure => figure.Name == "Ertashka");
+        // By id, not name: new name lists rename everyone without moving the history.
+        var survivor = Assert.Single(export.Figures, figure => figure.Id == EntityId.Parse("fig:99"));
         var wound = Assert.Single(survivor.Injuries, injury =>
             injury.SourceKind == EventKind.DisasterStruck && injury.Year == 72);
         Assert.Equal(74, wound.RecoveryYear);
