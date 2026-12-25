@@ -8787,3 +8787,33 @@ shelves as continent, differs on about 1% of the surface.
 
 **The map is cut up and put back.** Seven pieces of the real land rise apart and join, so the last picture is
 the map itself.
+
+## Optional features, one switch each (25 December 2026)
+
+Thirteen features give a world more to live through. Each has its own name for `--with` and its own random stream.
+
+**Off unless asked for.** A world made without them is byte for byte what it was, and the golden fingerprint proves it.
+Most of them change the course of a history, and nobody's existing world should change because the program did.
+
+**Some only read.** Signs, rumours, ruins and the land years after are worked out once the history is over. They can be
+added to a written history without moving one of its events.
+
+**Signs join the early centuries.** Both are told after the run and woven into the chronicle together, because event ids
+are given out again once and only once.
+
+**Rumours stay out of the chronicle.** They are false on purpose. The chronicle says what happened.
+
+## Ruins and the land years after (25 December 2026)
+
+**A ruin tells only what the record supports.** Every cause and every trace names its events. Drawing details by lot was
+rejected.
+
+**Wear is one straight line per part.** `gone = worn + years / lasts`, in the engine and in `features/decay.ts`, so a
+reader can look 500 years past the end without a new run. Exporting one state per year was rejected. The lifetimes are
+chosen, not surveyed.
+
+**The cause is read from the last fall in people.** The event of an abandonment only says "years of decline". One
+misfortune that took 30% or more of the fall is the cause, and otherwise it is a slow decline.
+
+**A town is not buried while its walls stand.** Its state follows its houses, but is broken at worst while a wall, a keep,
+a temple or a house of letters is still up.
