@@ -12,8 +12,8 @@ namespace HistoryEngine.World;
 public sealed class LandState
 {
     /// <summary>What fresh ground yields against the plain fertility of its region, and what spent ground does.</summary>
-    private const double Fresh = 1.10;
-    private const double Spent = 0.40;
+    private const double Fresh = 1.15;
+    private const double Spent = 0.45;
 
     /// <summary>Less than this standing, and a town finds no timber or fuel of its own.</summary>
     internal const double Bare = 0.10;
