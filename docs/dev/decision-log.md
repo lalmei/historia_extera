@@ -7667,3 +7667,14 @@ built as it arrives instead of only the next ten, so playback starts with moment
 
 **Playback is no longer cut short.** It used to jump to the final moment when the simulation ended. The
 final detail is now added while the plates play on, and Prehistory opens when they end.
+
+**The dust is staged, not simulated.** The first stages play over a disk that clears and clumps at the
+system's real orbits, then closes on our world, by way of its giant if it is a moon. `--birth` sends the
+orbits and masses. Distances are squeezed so that near and far orbits both show. A grain's place depends
+on the time alone (`dustScene.ts`), so a slow frame moves nothing.
+
+**It is drawn in a worker.** Laying out a planet freezes the page for seconds, and the dust would stop with
+it. Without `OffscreenCanvas` or WebGL 2, the pictures are used.
+
+**The birth is asked for before the plates start,** for up to three seconds. Beside them it took 11 seconds,
+and 1.5 alone. The collision and the home moons still have only their pictures.

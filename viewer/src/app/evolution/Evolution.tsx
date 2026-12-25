@@ -31,6 +31,9 @@ type Props = {
 
 const reason = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
+/** Longer than this and the CLI is being built, which the plates need not wait for. */
+const BIRTH_HEAD_START_MS = 3000;
+
 /** Making a world, full screen: the planet, then its prehistory, then its recorded history,
  * which opens in Reading. One planet session stays mounted while the user switches between its
  * maps and prehistory. Hiding the iframe keeps its actual layers available for export. */
@@ -53,6 +56,8 @@ function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
   /** How the planet formed, told until its first plates are on screen. */
   const [forming, setForming] = useState(!archive);
   const [birth, setBirth] = useState<WorldBirth>();
+  /** The plates take every core, so the story, which is quick alone, is asked for first. */
+  const [clear, setClear] = useState(Boolean(archive));
   /** Whether the reader has picked an era, which nothing should then undo. */
   const chosen = useRef(false);
   const [drawn, setDrawn] = useState(false);
@@ -74,8 +79,11 @@ function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
       if (ctl.signal.aborted) return;
       if (world) setBirth(world);
       else setForming(false);
+      setClear(true);
     });
+    const waited = window.setTimeout(() => setClear(true), BIRTH_HEAD_START_MS);
     return () => {
+      clearTimeout(waited);
       ctl.abort();
       if (pending.current) void cancelRun(pending.current).catch(() => {});
       modal.close();
@@ -224,7 +232,7 @@ function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
         </button>
       </header>
       <div className="he-evolution-stage">
-        {!archive && <PlanetFrame
+        {!archive && clear && <PlanetFrame
           key={attempt}
           title={tr('planet')}
           src={frameURL}

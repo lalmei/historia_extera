@@ -374,6 +374,14 @@ export interface WorldBirth {
   designation: string;
   parentName?: string;
   formation: FormationStage[];
+  /** For a moon, the giant it circles. */
+  home: Orbit;
+  neighbours?: Orbit[];
+}
+
+export interface Orbit {
+  semiMajorAxisAu: number;
+  massEarth: number;
 }
 
 export interface ExportWorld {

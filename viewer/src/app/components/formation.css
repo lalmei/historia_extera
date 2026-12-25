@@ -6,7 +6,18 @@
 .he-formation-list h3 { margin-top: 0.2rem; font-size: 0.875rem; font-weight: 600; color: var(--ink); }
 .he-formation-list p { margin-top: 0.15rem; font-size: 0.8125rem; line-height: 1.5; color: var(--ink-soft); }
 
-.he-formation-story > .he-formation-picture { width: min(15rem, 32vh); flex: none; animation: he-formation-in 0.8s ease-out; }
+.he-formation-story > * { position: relative; }
+.he-formation-slot { width: min(15rem, 32vh); aspect-ratio: 1; flex: none; }
+.he-formation-story > .he-formation-dust {
+  position: absolute; inset: 0; pointer-events: none; transition: opacity 1.2s;
+  /* Thin behind the words. */
+  mask-image: linear-gradient(#000 40%, rgb(0 0 0 / 0.25) 53%);
+}
+.he-formation-dust[data-over] { opacity: 0; }
+.he-dust { position: absolute; inset: 0; opacity: 0; transition: opacity 0.8s; }
+.he-dust[data-drawn] { opacity: 1; }
+.he-dust canvas { display: block; width: 100%; height: 100%; }
+.he-formation-story .he-formation-picture { width: 100%; animation: he-formation-in 0.8s ease-out; }
 .he-formation-story .he-formation-orbit { transform-origin: 32px 32px; animation: he-formation-turn 40s linear infinite; }
 .he-formation-story .he-formation-ring { animation: he-formation-flow 3s linear infinite; }
 /* Room for the longest stage, so nothing below it moves. */
