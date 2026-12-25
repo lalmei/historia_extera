@@ -1,6 +1,8 @@
+import { ease, grainsOf, layOut, moonAngleAt, viewAt, MOON_RADIUS, STAGE_SECONDS, STRIDE, type DustSystem } from './dustScene.ts';
+import { BODY, BODY_INK, DEBRIS, GRAIN, GRAIN_INK } from './dustShaders.ts';
 import {
-  ease, grainsOf, layOut, viewAt, MOON_ANGLE, MOON_RADIUS, MOON_TURN, STAGE_SECONDS, STRIDE, type DustSystem,
-} from './dustScene.ts';
+  backAt, debrisOf, grownAt, impactorAt, meltAt, placeMoons, widthOf, CONTACT, DEBRIS_STRIDE, HIT,
+} from './impactScene.ts';
 
 /** Drawn here and not on the page, which stands still for whole seconds while a planet is laid out. */
 
@@ -17,92 +19,6 @@ export type DustMessage =
   | { type: 'start'; canvas: OffscreenCanvas; system: DustSystem; frame: DustFrame; still: boolean }
   | { type: 'frame'; frame: DustFrame }
   | { type: 'stage'; stage: number };
-
-const GRAIN = `#version 300 es
-layout(location=0) in vec4 knot;    // radius, angle, turn, when caught
-layout(location=1) in vec4 spread;  // across, along, above, chance
-layout(location=2) in vec4 planet;  // radius, angle, turn, how far behind
-layout(location=3) in vec4 swirl;   // radius, angle, turn, ours
-layout(location=4) in vec4 moon;    // when it joins, how far behind, chance, stray
-uniform float s, zoom, scale, front, grown, body;  // body: our planet's radius in pixels
-uniform vec2 size, focus, look;
-out vec4 tint;
-const mat2 TILT = mat2(0.970, -0.242, 0.242, 0.970);
-vec2 polar(float r, float a) { return r * vec2(cos(a), sin(a)); }
-void main() {
-  float stray = moon.w;
-  float bunch = smoothstep(3.2, 8.6, s) * (1.0 - stray);
-  float caught = smoothstep(0.0, 3.0 + spread.w, s - knot.w);
-  float r = knot.x + spread.x * mix(1.0, 0.2, bunch);
-  float a = s < knot.w ? knot.y + knot.z * s : planet.y + planet.z * s + planet.w * (1.0 - caught);
-  vec2 at = polar(mix(r, planet.x, caught), a + spread.y * mix(1.0, 0.05, bunch) * (1.0 - caught));
-
-  float joined = smoothstep(0.0, 2.2, s - moon.x);
-  float lr = swirl.x * mix(1.0, 0.72, smoothstep(10.0, 18.0, s));
-  float la = s < moon.x ? swirl.y + swirl.z * s : ${MOON_ANGLE} + ${MOON_TURN} * s + moon.y * (1.0 - joined);
-  vec2 local = polar(mix(lr, ${MOON_RADIUS}, joined), la);
-  local += joined * polar(0.003 + 0.013 * moon.z * moon.z, swirl.y * 7.0 + s * (0.5 + moon.z));
-  at += local * caught;
-  float up = spread.z * mix(1.0, 0.25, caught) * mix(1.0, 0.35, joined);
-
-  vec2 d = at - look;
-  // Seen from above and to one side.
-  vec2 seen = TILT * vec2(d.x, d.y * 0.42 + up);
-  vec2 px = focus + seen * scale * zoom;
-  // The far half is drawn before the body in the middle and the near half after it.
-  bool near = d.y > 0.0;
-  vec2 clip = px / size * 2.0 - 1.0;
-  gl_Position = near == (front > 0.5) ? vec4(clip.x, -clip.y, 0.0, 1.0) : vec4(2.0, 2.0, 2.0, 1.0);
-  float big = spread.w * spread.w;
-  gl_PointSize = scale * (0.0055 + 0.008 * big) * pow(zoom, 0.32);
-
-  float warm = exp(-3.2 * length(at));
-  vec3 colour = mix(vec3(0.62, 0.55, 0.52), vec3(1.0, 0.70, 0.36), warm);
-  colour = mix(colour, vec3(0.45, 0.55, 0.72), smoothstep(0.55, 1.0, length(at)) * 0.7);
-  float fade = mix(1.0, 0.35, stray * smoothstep(6.0, 12.0, s));
-  // What has reached the body is part of it.
-  if (swirl.w > 0.5) fade *= mix(1.0, smoothstep(0.75, 1.25, length(vec2(local.x, local.y * 0.42 + up)) * scale * zoom / max(body, 1.0)), grown);
-  // Hundreds of grains share the moon's small patch, and their light adds up.
-  fade *= mix(1.0, 0.22, joined);
-  tint = vec4(colour, fade * (0.3 + 0.5 * big) * mix(1.0, 0.6, smoothstep(4.0, 13.0, zoom)) * smoothstep(0.0, 1.5, s));
-}`;
-const GRAIN_INK = `#version 300 es
-precision mediump float;
-in vec4 tint; out vec4 ink;
-void main() {
-  float d = length(gl_PointCoord - 0.5) * 2.0;
-  float a = tint.a * exp(-3.5 * d * d) * (1.0 - smoothstep(0.8, 1.0, d));
-  ink = vec4(tint.rgb * a, a);
-}`;
-const BODY = `#version 300 es
-layout(location=0) in vec4 place;   // x, y, radius in pixels, glow
-layout(location=1) in vec3 light;
-layout(location=2) in vec2 sun;
-uniform vec2 size;
-out vec3 lit; out vec2 toSun; out float glow;
-void main() {
-  vec2 clip = place.xy / size * 2.0 - 1.0;
-  gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
-  gl_PointSize = place.z * 2.0 * (place.w > 0.5 ? 5.0 : 1.0);
-  lit = light; toSun = sun; glow = place.w;
-}`;
-const BODY_INK = `#version 300 es
-precision mediump float;
-in vec3 lit; in vec2 toSun; in float glow; out vec4 ink;
-void main() {
-  vec2 p = gl_PointCoord * 2.0 - 1.0;
-  float d = length(p);
-  if (glow > 0.5) {
-    float a = 1.0 - smoothstep(0.16, 0.22, d);
-    a = max(a, 0.55 * exp(-5.0 * d) * (1.0 - smoothstep(0.7, 1.0, d)));
-    ink = vec4(lit * a, a * 0.6);
-    return;
-  }
-  float edge = 1.0 - smoothstep(0.96, 1.0, d);
-  vec3 n = vec3(p, sqrt(max(0.0, 1.0 - d * d)));
-  float day = max(0.0, dot(n, normalize(vec3(toSun, 0.55))));
-  ink = vec4(lit * (0.07 + 0.95 * day) * edge, edge);
-}`;
 
 const scope = self as unknown as {
   onmessage: (event: MessageEvent<DustMessage>) => void;
@@ -187,18 +103,34 @@ function scene(canvas: OffscreenCanvas, system: DustSystem) {
   const planets = layOut(system), grains = grainsOf(system, planets), count = grains.length / STRIDE;
   const dust = program(GRAIN, GRAIN_INK), body = program(BODY, BODY_INK);
   const at = Object.fromEntries(
-    ['s', 'zoom', 'scale', 'front', 'grown', 'size', 'focus', 'look', 'body'].map((name) => [name, dust.at(name)]),
+    ['s', 'zoom', 'scale', 'front', 'grown', 'moonAngle', 'rest', 'size', 'focus', 'look', 'body'].map((name) => [name, dust.at(name)]),
   );
   const bodySize = body.at('size');
   const grainLayout = layout([4, 4, 4, 4, 4]);
   gl.bufferData(gl.ARRAY_BUFFER, grains, gl.STATIC_DRAW);
-  const bodyLayout = layout([4, 3, 2]);
+  const bodyLayout = layout([4, 3, 2, 4]);
+  const starts = system.impact.stage * STAGE_SECONDS, homeMoons = placeMoons(system);
+  const pieces = debrisOf(system, homeMoons), hitter = widthOf(system.impact.massEarth, system.impact.worldMassEarth);
+  const debris = program(DEBRIS, GRAIN_INK), debrisLayout = layout([4, 4, 4, 4]);
+  gl.bufferData(gl.ARRAY_BUFFER, pieces, gl.STATIC_DRAW);
+  const inDebris = Object.fromEntries(['t', 'unit', 'front', 'size', 'focus'].map((name) => [name, debris.at(name)]));
+  /** From the plane the moons keep to, to the screen, and how far towards us. */
+  const seen = (px: number, py: number, up = 0) => {
+    const y = py * 0.42 - up * 0.9;
+    return [0.97 * px + 0.242 * y, -0.242 * px + 0.97 * y, 0.907 * py] as const;
+  };
+  const struck = seen(Math.cos(CONTACT), Math.sin(CONTACT));
   gl.enable(gl.BLEND);
 
   return (s: number) => {
     const { width, height, x, y, radius, scale } = frame;
     if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height });
-    const view = viewAt(s, planets[0], system.moon);
+    const view = viewAt(s, planets[0], system.moon), arrived = view.zoom;
+    const t = s - starts;
+    // Room for the furthest moon on a narrow screen.
+    const fits = homeMoons.length ? Math.min(0.8, (0.46 * width) / (3.4 * radius)) : 1;
+    const pull = 1 + (fits - 1) * backAt(t);
+    view.zoom *= pull;
     const project = (px: number, py: number) => {
       const dx = px - view.x, dy = (py - view.y) * 0.42;
       return [x + (0.97 * dx + 0.242 * dy) * scale * view.zoom, y + (-0.242 * dx + 0.97 * dy) * scale * view.zoom];
@@ -206,23 +138,53 @@ function scene(canvas: OffscreenCanvas, system: DustSystem) {
     const place = (p: { radius: number; angle: number; turn: number }) =>
       [p.radius * Math.cos(p.angle + p.turn * s), p.radius * Math.sin(p.angle + p.turn * s)] as const;
 
-    const star = project(0, 0), bodies: { data: number[]; depth: number }[] = [];
-    const add = (px: number, py: number, r: number, colour: number[]) => {
+    const star = project(0, 0), bodies: { data: number[]; depth: number; back?: boolean }[] = [];
+    const addAt = (sx: number, sy: number, depth: number, r: number, colour: number[], melt = 0) => {
       if (r < 0.4) return;
-      const [sx, sy] = project(px, py), away = Math.hypot(star[0] - sx, star[1] - sy) || 1;
-      bodies.push({ depth: py, data: [sx, sy, r, 0, ...colour, (star[0] - sx) / away, (star[1] - sy) / away] });
+      const away = Math.hypot(star[0] - sx, star[1] - sy) || 1;
+      bodies.push({ depth, data: [sx, sy, r, 0, ...colour, (star[0] - sx) / away, (star[1] - sy) / away, ...struck, melt] });
+    };
+    const add = (px: number, py: number, r: number, colour: number[], melt = 0) => {
+      const [sx, sy] = project(px, py);
+      addAt(sx, sy, py, r, colour, melt);
     };
     // A world is a dot across the system and fills its place in the middle once the camera arrives.
-    const close = ease(1, 13, view.zoom), dot = 0.006 * scale;
+    const close = ease(1, 13, arrived), dot = 0.006 * scale;
     planets.slice(1).forEach((p) => {
       const giant = p.massEarth > 10;
       add(...place(p), view.planet * dot * (giant ? 1.7 : 1) * view.zoom ** 0.5, giant ? [0.86, 0.72, 0.52] : [0.66, 0.55, 0.47]);
     });
     const [hx, hy] = place(planets[0]);
-    const homeRadius = view.planet * (dot + (radius - dot) * close) * (system.moon ? Math.max(1, view.zoom / 13) * 0.9 : 1);
-    add(hx, hy, homeRadius, system.moon ? [0.91, 0.76, 0.54] : [0.72, 0.57, 0.48]);
-    const mx = hx + MOON_RADIUS * Math.cos(MOON_ANGLE + MOON_TURN * s), my = hy + MOON_RADIUS * Math.sin(MOON_ANGLE + MOON_TURN * s);
-    if (system.moon) add(mx, my, view.moon * radius * 0.8, [0.74, 0.58, 0.48]);
+    const homeRadius = pull * view.planet * (dot + (radius - dot) * close) * (system.moon ? Math.max(1, arrived / 13) * 0.9 : 1);
+    add(hx, hy, homeRadius, system.moon ? [0.91, 0.76, 0.54] : [0.72, 0.57, 0.48], system.moon ? 0 : meltAt(t));
+    const giant = system.moon ? bodies[bodies.length - 1] : undefined;
+    const moonAngle = moonAngleAt(s);
+    const mx = hx + MOON_RADIUS * Math.cos(moonAngle), my = hy + MOON_RADIUS * Math.sin(moonAngle);
+    // What a moon still lacks, the collision brings.
+    const moonRadius = view.moon * radius * (0.8 + 0.2 * ease(HIT, HIT + 2, t));
+    if (system.moon) add(mx, my, moonRadius, [0.74, 0.58, 0.48], meltAt(t));
+    if (giant) giant.back = my >= hy;
+
+    const unit = system.moon ? moonRadius : homeRadius, depth = system.moon ? my : hy;
+    const local = (px: number, py: number, up: number, size: number, colour: number[]) => {
+      const [dx, dy] = seen(px, py, up);
+      addAt(x + dx * unit, y + dy * unit, depth + py * 1e-4, size * unit, colour);
+    };
+    const lights: number[][] = [];
+    if (t > 0) {
+      const body = impactorAt(t, hitter);
+      local(body.x, body.y, body.up, body.size, [0.62, 0.5, 0.44]);
+      const grown = grownAt(t);
+      for (const moon of homeMoons) {
+        const angle = moon.angle + moon.turn * t;
+        local(moon.radius * Math.cos(angle), moon.radius * Math.sin(angle), 0, moon.size * grown, [0.78, 0.7, 0.62]);
+      }
+      const flash = t < HIT ? ease(HIT - 0.08, HIT, t) : Math.exp(-(t - HIT) / 0.45);
+      if (flash > 0.01) {
+        const bright = [1, 0.8, 0.5].map((c) => c * flash);
+        lights.push([x + struck[0] * unit, y + struck[1] * unit, unit * (0.5 + 1.6 * ease(0, 0.5, t - HIT + 0.08)), 2, ...bright, 0, 0, 0, 0, 0, 0]);
+      }
+    }
     bodies.sort((a, b) => a.depth - b.depth);
 
     const drawGrains = (front: number) => {
@@ -238,9 +200,24 @@ function scene(canvas: OffscreenCanvas, system: DustSystem) {
       gl.uniform2f(at.focus, x, y);
       gl.uniform2f(at.look, view.x, view.y);
       gl.uniform1f(at.body, homeRadius);
+      gl.uniform1f(at.moonAngle, moonAngle);
+      gl.uniform1f(at.rest, 1 - ease(-0.4, 1.6, t));
       gl.drawArrays(gl.POINTS, 0, count);
     };
+    const drawDebris = (front: number) => {
+      if (t < HIT) return;
+      gl.useProgram(debris.made);
+      gl.bindVertexArray(debrisLayout.array);
+      gl.blendFunc(gl.ONE, gl.ONE);
+      gl.uniform1f(inDebris.t, t);
+      gl.uniform1f(inDebris.unit, unit);
+      gl.uniform1f(inDebris.front, front);
+      gl.uniform2f(inDebris.size, width, height);
+      gl.uniform2f(inDebris.focus, x, y);
+      gl.drawArrays(gl.POINTS, 0, pieces.length / DEBRIS_STRIDE);
+    };
     const drawBodies = (list: number[][]) => {
+      if (!list.length) return;
       gl.useProgram(body.made);
       gl.bindVertexArray(bodyLayout.array);
       gl.bindBuffer(gl.ARRAY_BUFFER, bodyLayout.buffer);
@@ -254,7 +231,14 @@ function scene(canvas: OffscreenCanvas, system: DustSystem) {
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     drawGrains(0);
-    drawBodies([[...star, 0.028 * scale * view.zoom ** 0.45, 1, 1, 0.86, 0.6, 0, 0], ...bodies.map((b) => b.data)]);
+    drawBodies([
+      [...star, 0.028 * scale * view.zoom ** 0.45, 1, 1, 0.86, 0.6, 0, 0, 0, 0, 0, 0],
+      ...bodies.filter((b) => b.back).map((b) => b.data),
+    ]);
+    drawDebris(0);
+    drawBodies(bodies.filter((b) => !b.back).map((b) => b.data));
     drawGrains(1);
+    drawDebris(1);
+    drawBodies(lights);
   };
 }

@@ -1,12 +1,20 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { grainsOf, layOut, viewAt, MOON_ANGLE, MOON_RADIUS, MOON_TURN, STRIDE } from './components/dustScene.ts';
+import { debrisOf, impactorAt, placeMoons, widthOf, CONTACT, DEBRIS_STRIDE, HIT, SPREAD } from './components/impactScene.ts';
 
 const system = {
   home: { semiMajorAxisAu: 0.346, massEarth: 243 },
   neighbours: [{ semiMajorAxisAu: 0.153, massEarth: 0.3 }, { semiMajorAxisAu: 4.4, massEarth: 14 }],
   moon: true,
+  impact: { stage: 4, massEarth: 0.07, worldMassEarth: 0.8 },
+  moons: [],
 };
+const planet = {
+  ...system, moon: false,
+  moons: [{ orbitalDistanceEarthRadii: 90, massEarth: 0.001 }, { orbitalDistanceEarthRadii: 40, massEarth: 0.01 }],
+};
+const turns = (angle: number) => Math.abs(angle / (2 * Math.PI) - Math.round(angle / (2 * Math.PI)));
 
 test('the dust keeps the system’s own order and stays inside its disk', () => {
   const [home, inner, outer] = layOut(system);
@@ -19,7 +27,6 @@ test('the dust keeps the system’s own order and stays inside its disk', () => 
 test('the same system always has the same dust, and every grain is caught without a jump', () => {
   const planets = layOut(system), grains = grainsOf(system, planets);
   assert.deepEqual(grains, grainsOf(system, planets));
-  const turns = (angle: number) => Math.abs(angle / (2 * Math.PI) - Math.round(angle / (2 * Math.PI)));
   for (let i = 0; i < grains.length; i += STRIDE) {
     const [, angle, turn, caught] = grains.subarray(i, i + 4);
     const [, planetAngle, planetTurn, behind] = grains.subarray(i + 8, i + 12);
@@ -40,4 +47,33 @@ test('the camera starts on the star and ends on the world', () => {
     assert.ok(Math.abs(from - (moon ? MOON_RADIUS : 0)) < 1e-9);
     assert.equal(moon ? end.moon : end.planet, 1);
   }
+});
+
+test('the wreckage gathers into the moons the world has, and only those', () => {
+  const [far, near] = placeMoons(planet);
+  assert.ok(near.radius < far.radius && near.turn > far.turn && near.size > far.size && near.radius > 1 + near.size);
+  const pieces = debrisOf(planet, [far, near]);
+  assert.deepEqual(pieces, debrisOf(planet, [far, near]));
+  const caughtBy = new Set<number>();
+  for (let i = 0; i < pieces.length; i += DEBRIS_STRIDE) {
+    const [delay, , spread, , , , , turn, radius, angle, moonTurn, caught, behind] = pieces.subarray(i, i + DEBRIS_STRIDE);
+    if (caught > 1000) continue;
+    caughtBy.add(radius);
+    const s = caught - HIT - delay;
+    const at = CONTACT + spread * (1 - Math.exp(-s / SPREAD)) + turn * s;
+    assert.ok(turns(at - angle - moonTurn * caught - behind) < 1e-4);
+  }
+  assert.equal(caughtBy.size, 2);
+
+  // Without moons to make, none of it stays up.
+  const none = debrisOf(system, placeMoons(system));
+  for (let i = 0; i < none.length; i += DEBRIS_STRIDE) assert.ok(none[i + 4] !== 1 && none[i + 11] > 1000);
+});
+
+test('the other body touches the world when the flash comes, and not before', () => {
+  const size = widthOf(0.07, 0.8);
+  const gap = (t: number) => { const b = impactorAt(t, size); return Math.hypot(b.x, b.y, b.up) - 1 - size; };
+  assert.ok(Math.abs(gap(HIT)) < 1e-9);
+  for (let t = 0; t < HIT; t += 0.1) assert.ok(gap(t) > 0 && gap(t) > gap(t + 0.05));
+  assert.equal(impactorAt(HIT + 0.5, size).size, 0);
 });

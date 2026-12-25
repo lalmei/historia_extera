@@ -5,7 +5,7 @@ import { translateIn } from '../i18n/translations.ts';
 import type { FormationStageKind, WorldBirth } from '../types';
 import { Panel } from './common';
 import { DustCanvas } from './DustCanvas';
-import { DUST_STAGES, STAGE_SECONDS } from './dustScene';
+import { dustSystem, DUST_STAGES, STAGE_SECONDS } from './dustScene';
 import './formation.css';
 
 type Told = Pick<WorldBirth, 'name' | 'parentName' | 'formation'>;
@@ -58,7 +58,7 @@ export function FormationStory({ world, ready, onDone }: {
   const [dust, setDust] = useState(true);
   const inDust = DUST_STAGES.includes(stage.kind);
   const system = useMemo(
-    () => ({ home: world.home, neighbours: world.neighbours ?? [], moon: world.kind === 'Moon' }),
+    () => dustSystem(world),
     [world],
   );
 

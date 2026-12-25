@@ -7673,8 +7673,13 @@ system's real orbits, then closes on our world, by way of its giant if it is a m
 orbits and masses. Distances are squeezed so that near and far orbits both show. A grain's place depends
 on the time alone (`dustScene.ts`), so a slow frame moves nothing.
 
+**The collision makes the moons the world has.** The other body has the mass in the account, and widths go
+by the cube root of mass. Each piece of debris is given its end when it is thrown: it falls back, escapes
+or is caught by one of the moons, whose order and sizes are the engine's. Their distances are squeezed.
+On a world that is itself a moon nothing stays up, because the engine gives it no moons.
+
 **It is drawn in a worker.** Laying out a planet freezes the page for seconds, and the dust would stop with
 it. Without `OffscreenCanvas` or WebGL 2, the pictures are used.
 
 **The birth is asked for before the plates start,** for up to three seconds. Beside them it took 11 seconds,
-and 1.5 alone. The collision and the home moons still have only their pictures.
+and 1.5 alone.

@@ -1,4 +1,4 @@
-import type { FormationStageKind, Orbit } from '../types.ts';
+import type { BirthMoon, FormationStageKind, Orbit, WorldBirth } from '../types.ts';
 
 /**
  * The dust that becomes a world, as numbers for a shader: a disk that breaks into knots, knots that
@@ -8,9 +8,9 @@ import type { FormationStageKind, Orbit } from '../types.ts';
  * change where anything goes.
  */
 
-/** The stages told in dust, in order. A world has three or four of them. */
+/** The stages told in dust, in order. A world has four or five of them. */
 export const DUST_STAGES: readonly FormationStageKind[] = [
-  'Disk', 'Planetesimals', 'Embryos', 'HostGiant', 'MoonCloud',
+  'Disk', 'Planetesimals', 'Embryos', 'HostGiant', 'MoonCloud', 'GiantImpact', 'HomeMoons',
 ];
 
 export const STAGE_SECONDS = 4.5;
@@ -19,6 +19,23 @@ export interface DustSystem {
   home: Orbit;
   neighbours: Orbit[];
   moon: boolean;
+  /** Which stage the collision is, and the masses of the two bodies. */
+  impact: { stage: number; massEarth: number; worldMassEarth: number };
+  moons: BirthMoon[];
+}
+
+export function dustSystem({ kind, formation, home, neighbours = [], moons = [] }: WorldBirth): DustSystem {
+  const mass = (stage: FormationStageKind) => formation.find((f) => f.kind === stage)?.massEarth;
+  const moon = kind === 'Moon';
+  const worldMassEarth = (moon ? mass('MoonCloud') : undefined) ?? home.massEarth;
+  return {
+    home, neighbours, moon, moons,
+    impact: {
+      stage: formation.findIndex((f) => f.kind === 'GiantImpact'),
+      massEarth: mass('GiantImpact') ?? 0.1 * worldMassEarth,
+      worldMassEarth,
+    },
+  };
 }
 
 export interface Planet {
@@ -42,13 +59,13 @@ export const MOON_TURN = 0.35;
 export const MOON_ANGLE = 2.6 - MOON_TURN * 16.5;
 
 const turnAt = (radius: number) => 0.07 * radius ** -1.5;
-const wrap = (angle: number) => angle - 2 * Math.PI * Math.round(angle / (2 * Math.PI));
+export const wrap = (angle: number) => angle - 2 * Math.PI * Math.round(angle / (2 * Math.PI));
 export const ease = (from: number, to: number, at: number) => {
   const x = Math.min(1, Math.max(0, (at - from) / (to - from)));
   return x * x * (3 - 2 * x);
 };
 
-function randomStream(seed: number) {
+export function randomStream(seed: number) {
   let value = seed >>> 0;
   return () => {
     value = (value + 0x6d2b79f5) >>> 0;
@@ -110,6 +127,10 @@ export function grainsOf(system: DustSystem, planets: Planet[]): Float32Array {
   return out;
 }
 
+/** Where the moon is about its giant. It all but stops for the collision, with the giant out of the way. */
+export const moonAngleAt = (s: number) =>
+  MOON_ANGLE + MOON_TURN * (s < 17 ? s : 17 + 0.9 * (1 - Math.exp((17 - s) / 0.9)));
+
 export interface View {
   /** What the camera looks at, in the plane of the disk. */
   x: number;
@@ -130,8 +151,8 @@ export function viewAt(s: number, home: Planet, moon: boolean): View {
   // The planet closes on the middle of the screen at an even pace, whatever the zoom.
   const share = 1 - (1 - near) / zoom;
   return {
-    x: at.x * share + closer * MOON_RADIUS * Math.cos(MOON_ANGLE + MOON_TURN * s),
-    y: at.y * share + closer * MOON_RADIUS * Math.sin(MOON_ANGLE + MOON_TURN * s),
+    x: at.x * share + closer * MOON_RADIUS * Math.cos(moonAngleAt(s)),
+    y: at.y * share + closer * MOON_RADIUS * Math.sin(moonAngleAt(s)),
     zoom,
     planet: ease(8, 13.2, s),
     moon: moon ? ease(13.4, 17.4, s) : 0,

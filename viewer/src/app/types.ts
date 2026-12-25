@@ -377,6 +377,13 @@ export interface WorldBirth {
   /** For a moon, the giant it circles. */
   home: Orbit;
   neighbours?: Orbit[];
+  /** The world's own moons. */
+  moons?: BirthMoon[];
+}
+
+export interface BirthMoon {
+  orbitalDistanceEarthRadii: number;
+  massEarth: number;
 }
 
 export interface Orbit {

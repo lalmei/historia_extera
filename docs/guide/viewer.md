@@ -24,8 +24,8 @@ final terrain at 160,000 cells. The years field controls the length of recorded 
 Quick generation skips both this process and prehistory.
 
 While the first plates are being simulated, the page tells how the world formed: the dust gathering
-into this system's planets, the view closing in on the new world, the last great
-collision, the magma ocean, the first rain. **Skip to the plates** goes on as soon as there are plates to
+into this system's planets, the view closing in on the new world, the last great collision and any moons
+it leaves, the magma ocean, the first rain. **Skip to the plates** goes on as soon as there are plates to
 show. The plates then play from the beginning, and the page moves on to Prehistory when they end. Choose
 **Prehistory** to go sooner. A saved world keeps the same account under **Cosmology**.
 
