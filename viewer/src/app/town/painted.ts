@@ -2,13 +2,14 @@ import { joined, type Arrival } from './arrivals.ts';
 import type { Climate } from './facts.ts';
 import type { House } from './houses.ts';
 import { seedOf, type Layout } from './layout.ts';
-import type { TownState } from './state.ts';
+import { keepStands, outOfFive, roofed, templesStand, type TownState } from './state.ts';
 import { el, n, path, paths, reachOf, stroke } from './svg.ts';
 import {
   add, between, distance, middle, norm, rotate90, scale, subtract, type Point, type Polygon,
 } from './watabou/geometry.ts';
 import { riverWidth, type Wall } from './watabou/plan.ts';
 import { randomFrom } from './watabou/random.ts';
+import { overgrown, type Overgrown } from './wild.ts';
 
 /** The colours of a painted plan. They follow the country and not the theme of the page. */
 export interface Paint {
@@ -155,6 +156,11 @@ function ploughed(layout: Layout, paint: Paint, fine: boolean): string {
     return land + el(furrows, stroke(paint.furrow, 0.2, ` stroke-opacity="0.75" stroke-linecap="round" stroke-dasharray="${2.6 + turn * 0.4} 0.5 1.3 0.6"`));
   }).join('');
 }
+
+/** Fields that nobody ploughs any more. */
+const fallow = ({ fields, cover, ground }: Overgrown, over: string) =>
+  el(fields.map((shape) => rounded(shape, 1.6, true)).join(''),
+    `fill="${ground ? blend(ground, over, 0.6) : over}" fill-opacity="${cover}" stroke="${over}" stroke-opacity="${cover}" stroke-width="0.6"`);
 
 /** Every river as a line for its banks, and one for its water that runs on into the sea. */
 const flows = ({ plan }: Layout) => plan.rivers.map(({ line, widens }) => {
@@ -310,6 +316,8 @@ export function paintedShapes(layout: Layout, state: TownState, fine = true): st
   const paint = paintOf(layout);
   const { under, over } = backdropOf(layout, paint, fine);
   const parts = [under];
+  const wild = overgrown(layout, state);
+  if (wild) parts.push(fallow(wild, paint.ground));
 
   const ways = trodden(layout, state, paint);
   parts.push(ways.shapes);
@@ -326,14 +334,15 @@ export function paintedShapes(layout: Layout, state: TownState, fine = true): st
     return el(deck, stroke(paint.ink, width + 0.45)) + el(deck, stroke('#bd9675', width)) + el(boards, stroke(paint.ink, 0.1, ' stroke-opacity="0.7"'));
   };
   for (const { from, to } of plan.bridges) {
-    if (ways.walked.some((line) => line.includes(from) && line.includes(to))) parts.push(planks(from, to, 1.7));
+    if (state.decay?.bridges !== false && ways.walked.some((line) => line.includes(from) && line.includes(to))) parts.push(planks(from, to, 1.7));
   }
   if (!state.ruins) for (const [from, to] of layout.country.piers) parts.push(planks(from, to, 0.95));
 
   // Houses.
-  const gone = houses.slice(state.homes, state.most).filter((_, i) => !state.ruins || i % 5 < 3).map(({ shape }) => shape);
+  const living = roofed(state);
+  const gone = houses.slice(living, state.most).filter((_, i) => i % 5 < outOfFive(state)).map(({ shape }) => shape);
   parts.push(el(paths(gone), `fill="${paint.dark}" fill-opacity="0.35" stroke="${paint.ink}" stroke-opacity="0.55" stroke-width="0.18" stroke-dasharray="${state.ruins ? '1.1 0.6' : '0.6 0.5'}"`));
-  const standing = houses.slice(0, state.homes);
+  const standing = houses.slice(0, living);
   const roofs = paint.roofs.map(() => '');
   let [shade, dark, lines, tops] = ['', '', '', ''];
   const boards = standing.length > 1500 ? 2 : 4;
@@ -369,22 +378,22 @@ export function paintedShapes(layout: Layout, state: TownState, fine = true): st
   parts.push(el(lines, stroke(paint.ink, 0.1, ' stroke-opacity="0.75"')));
   parts.push(el(tops, paint.flat ? `fill="${paint.light}" stroke="${paint.ink}" stroke-width="0.14"` : stroke(paint.ink, 0.2, ' stroke-linecap="round"')));
 
-  const great = (shapes: Polygon[], hue: string) => {
+  const great = (shapes: Polygon[], hue: string, stands: boolean) => {
     const d = paths(shapes);
-    if (state.ruins) return el(d, `fill="${paint.dark}" fill-opacity="0.4" stroke="${paint.ink}" stroke-width="0.3" stroke-dasharray="1.4 0.9"`);
+    if (!stands) return el(d, `fill="${paint.dark}" fill-opacity="0.4" stroke="${paint.ink}" stroke-width="0.3" stroke-dasharray="1.4 0.9"`);
     const inner = shapes.map((shape) => path(shape.map((v) => between(v, middle(shape), 0.14)), true)).join('');
     return `<g transform="translate(0.8 1.1)">${el(d, `fill="${paint.shadow}" fill-opacity="0.5"`)}</g>`
       + el(d, `fill="${hue}" stroke="${paint.ink}" stroke-width="0.9" stroke-linejoin="round"`) + el(d, `fill="${hue}"`)
       + (fine ? el(inner, stroke(paint.ink, 0.16, ' stroke-opacity="0.45"')) : '');
   };
   for (const shapes of temples.slice(0, state.temples)) {
-    parts.push(great(shapes, paint.temple));
-    if (state.ruins) continue;
+    parts.push(great(shapes, paint.temple, templesStand(state)));
+    if (!templesStand(state)) continue;
     const at = middle(shapes[shapes.length - 1]);
     const r = Math.min(...shapes.map((shape) => Math.min(distance(shape[0], shape[1]), distance(shape[1], shape[2])))) * 0.34;
     parts.push(`<circle cx="${n(at.x)}" cy="${n(at.y)}" r="${n(r)}" fill="${paint.light}" stroke="${paint.ink}" stroke-width="0.25"/>`);
   }
-  if (state.citadel) parts.push(great(castle, paint.stone));
+  if (state.citadel) parts.push(great(castle, paint.stone, keepStands(state)));
   if (state.market && !state.ruins) {
     const { x, y } = layout.heart;
     parts.push(`<circle cx="${n(x)}" cy="${n(y)}" r="0.95" fill="${paint.stone}" stroke="${paint.ink}" stroke-width="0.3"/><circle cx="${n(x)}" cy="${n(y)}" r="0.5" fill="${paint.water}"/>`);
@@ -392,8 +401,15 @@ export function paintedShapes(layout: Layout, state: TownState, fine = true): st
 
   const thick = Math.min(1.7, Math.max(1.05, layout.radius / 45));
   if (plan.wall && state.walls !== 'none') parts.push(rampart(plan.wall, thick, state.walls === 'stand', paint));
-  if (plan.castle && state.citadel) parts.push(rampart(plan.castle, thick, !state.ruins, paint, 1.3));
+  if (plan.castle && state.citadel) parts.push(rampart(plan.castle, thick, keepStands(state), paint, 1.3));
   parts.push(over);
+  if (wild) {
+    const colours = paint.trees.map(() => '');
+    wild.plants.forEach(({ at, size }, i) => {
+      colours[(i * 7 + Math.floor(i / 4)) % colours.length] += `M${n(at.x - size)} ${n(at.y)}a${n(size)} ${n(size)} 0 1 0 ${n(size * 2)} 0a${n(size)} ${n(size)} 0 1 0 ${n(-size * 2)} 0Z`;
+    });
+    colours.forEach((d, i) => parts.push(el(d, `fill="${paint.trees[i]}" stroke="${paint.ink}" stroke-width="0.2"`)));
+  }
   return parts.join('');
 }
 
@@ -423,18 +439,19 @@ export function townSilhouette(layout: Layout, state: TownState): string {
   const { plan, houses } = layout;
   const paint = paintOf(layout);
   const built = state.ruins ? state.most : state.homes;
+  const shows = state.decay ? outOfFive(state) : 5;
   const roofs = state.ruins ? paint.dark : paint.roofs[0];
   const parts = [
     el(paths(plan.sea), `fill="${paint.water}"`),
     ...plan.rivers.map(({ line }) => el(path(line, false), stroke(paint.water, riverWidth + 1))),
     el(paths(layout.country.woods), `fill="${paint.wood}"`),
   ];
-  parts.push(el(paths(houses.slice(0, built).map(({ shape }) => shape)), `fill="${roofs}" stroke="${paint.ink}" stroke-width="0.5"`));
+  parts.push(el(paths(houses.slice(0, built).filter((_, i) => i % 5 < shows).map(({ shape }) => shape)), `fill="${roofs}" stroke="${paint.ink}" stroke-width="0.5"`));
   const line = (wall: Wall | null, stands: boolean) => {
     const d = wall?.shape.flatMap((v, i) => (wall.stands[i] ? [path([v, wall.shape[(i + 1) % wall.shape.length]], false)] : [])).join('') ?? '';
     return el(d, stroke(stands ? paint.ink : paint.stone, layout.radius / 26, stands ? '' : ' stroke-dasharray="1 2"'));
   };
-  if (state.citadel) parts.push(el(paths(layout.castle), `fill="${paint.stone}" stroke="${paint.ink}" stroke-width="0.5"`), line(plan.castle, !state.ruins));
+  if (state.citadel) parts.push(el(paths(layout.castle), `fill="${paint.stone}" stroke="${paint.ink}" stroke-width="0.5"`), line(plan.castle, keepStands(state)));
   if (state.walls !== 'none') parts.push(line(plan.wall, state.walls === 'stand'));
   return parts.join('');
 }
@@ -479,6 +496,8 @@ export function townGround(layout: Layout, state: TownState, hue: string, sea: s
 
   parts.push(el(woodland(layout), `fill="${paint.wood}" stroke="${paint.wood}" stroke-width="2" stroke-linejoin="round"`));
   parts.push(ploughed(layout, paint, true));
+  const wild = overgrown(layout, state);
+  if (wild) parts.push(fallow(wild, hue));
 
   const flow = flows(layout);
   for (const { edge } of flow) parts.push(el(edge, stroke(paint.bank, riverWidth + 1.8, ' stroke-opacity="0.8"')));
@@ -490,8 +509,9 @@ export function townGround(layout: Layout, state: TownState, hue: string, sea: s
     const { x, y } = middle(shape);
     return `M${n(x)} ${n(y)}h0.01`;
   }).join('');
+  const worn = [1, 0.7, 0.35, 0][state.decay?.fields ?? 0];
   for (const [width, share] of [[8.4, 0.06], [7.6, 0.07], [6.8, 0.08], [6, 0.09], [5.2, 0.1], [4.4, 0.11], [3.6, 0.12]]) {
-    parts.push(el(yards, stroke(paint.dark, width, ` stroke-linecap="round" stroke-opacity="${share}"`)));
+    parts.push(el(yards, stroke(paint.dark, width, ` stroke-linecap="round" stroke-opacity="${worn === 1 ? share : n(share * worn)}"`)));
   }
   parts.push(trodden(layout, state, paint, arrivals).shapes);
 

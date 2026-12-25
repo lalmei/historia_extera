@@ -1,6 +1,7 @@
 import { memo, useEffect, useMemo, useState } from 'react';
 import type { Point } from '../mapView.ts';
 import { whenCalm } from '../calm.ts';
+import { decayOf, type Decay } from '../features/decay.ts';
 import type { World } from '../store';
 import { knownLayout, planTown, type Layout } from '../town/layout.ts';
 import { chooseTowns, turnFor, type Detail } from '../town/onMap.ts';
@@ -37,6 +38,7 @@ const maskId = 'historia-town-edge';
 export default function TownsOnMap({ world, towns, year, view, onShown }: {
   world: World;
   towns: readonly MapTown[];
+  /** It may lie after the history, for what is abandoned. */
   year: number;
   view: TownView;
   onShown: (shown: Shown) => void;
@@ -81,7 +83,7 @@ export default function TownsOnMap({ world, towns, year, view, onShown }: {
           transform={`matrix(${town.matrix.join(' ')}) rotate(${turnFor(layout.facts.water.sea, town.wide)}) scale(${town.width / 2})`}
           opacity={town.faded ? 0.35 : town.colour ? 1 : 0.6}
         >
-          <Drawing layout={layout} detail={detail} year={year} />
+          <Drawing layout={layout} detail={detail} year={year} decay={decayOf(world.export)} />
           {town.colour && (
             <circle r="0.82" fill="none" stroke={town.colour} strokeWidth="2" strokeOpacity="0.85" vectorEffect="non-scaling-stroke" />
           )}
@@ -91,13 +93,13 @@ export default function TownsOnMap({ world, towns, year, view, onShown }: {
   );
 }
 
-const Drawing = memo(function Drawing({ layout, detail, year }: { layout: Layout; detail: Detail; year: number }) {
+const Drawing = memo(function Drawing({ layout, detail, year, decay }: { layout: Layout; detail: Detail; year: number; decay: Decay | null }) {
   const html = useMemo(() => {
-    const state = stateAt(layout, year);
+    const state = stateAt(layout, year, decay);
     return detail === 'plan'
       ? paintedShapes(layout, state, false)
       : townSilhouette(layout, state);
-  }, [layout, detail, year]);
+  }, [layout, detail, year, decay]);
   return (
     <g mask={`url(#${maskId})`}>
       <circle r="1" fill={paintOf(layout).ground} />

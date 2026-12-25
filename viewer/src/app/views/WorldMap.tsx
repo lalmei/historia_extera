@@ -27,7 +27,11 @@ import { townWidths, widthsInRelief } from '../town/onMap.ts';
 import { labelFill, type MapNames } from '../mapLabels';
 import { realmPlaces, type RealmName } from '../realmLabels';
 import { wallsByTown } from '../walls';
+import { YearsAfter } from '../components/YearsAfter';
 import { useYearPlayback, YearScrubber } from '../components/YearScrubber';
+import { endingOf } from '../ending.ts';
+import { decayOf } from '../features/decay.ts';
+import { landLine, stateName } from '../features/ruinText.ts';
 import {
   housesOnMap,
   landmarkMarks,
@@ -167,6 +171,13 @@ export function WorldMap({
   const [showLandmarks, setShowLandmarks] = useState(true);
   const [showLibraries, setShowLibraries] = useState(true);
   const { year, setYear, playing, setPlaying } = useYearPlayback(initialYear ?? endYear, endYear, active);
+  // How long after its last year the abandoned part of the world is looked at.
+  const decay = decayOf(data);
+  const wild = !!decay?.reclaim && year === endYear;
+  const [chosenAfter, setAfter] = useState(0);
+  const after = wild ? chosenAfter : 0;
+  // Nobody is left to keep a border once the world has ended.
+  const claim = endingOf(world) ? Math.max(0, 1 - after / 50) : 1;
   const [focus, setFocus] = useState<EntityId | null>(null);
   const [hovered, setHovered] = useState<Hover | null>(null);
   const flatFallback = useCallback(() => {
@@ -582,7 +593,7 @@ export function WorldMap({
   }, [showTownPlans, showRuins, ruins, showSettlements, dots, widths, colouring, focus, world, ways]);
 
   const realmNames = useMemo<RealmName[] | undefined>(() => {
-    if (!showRealmNames) return;
+    if (!showRealmNames || claim === 0) return;
     const living = new Map(timeline.realmsAt(year).map((civ) => [civ.id, civ.name]));
     return places.flatMap((place) => {
       const name = living.get(place.id);
@@ -591,7 +602,7 @@ export function WorldMap({
         ? `color-mix(in srgb, ${world.colourOf(place.id)} 45%, ${labelFill})` : labelFill;
       return name ? [{ ...place, name, colour, faded: dimmed(place.id) }] : [];
     });
-  }, [showRealmNames, places, timeline, year, world, colouring, focus]);
+  }, [showRealmNames, claim === 0, places, timeline, year, world, colouring, focus]);
   const waysAt = (lines: number, project?: (point: Point) => Point | null) => (
     <WaysOnMap
       world={world}
@@ -602,6 +613,7 @@ export function WorldMap({
       water={showWaterways}
       lines={lines}
       project={project}
+      after={after}
     />
   );
   const groupLine = ({ group, people }: GroupAt) => {
@@ -648,12 +660,12 @@ export function WorldMap({
                 {view.relief && early && <CampsInRelief camps={camps} view={view.relief} onShown={setCamped} />}
                 {!solid && view.globe && waysAt(view.globe.lines, view.globe.project)}
                 {view.relief
-                  ? <TownsInRelief world={world} towns={planned} ways={ways} widths={showTownPlans ? inRelief : noWidths} year={year} view={view.relief} onShown={setShown} />
-                  : !solid && <TownsOnMap world={world} towns={planned} year={year} view={view} onShown={setShown} />}
+                  ? <TownsInRelief world={world} towns={planned} ways={ways} widths={showTownPlans ? inRelief : noWidths} year={year} after={after} view={view.relief} onShown={setShown} />
+                  : !solid && <TownsOnMap world={world} towns={planned} year={year + after} view={view} onShown={setShown} />}
               </>
             )}
             yearControls={
-              <YearScrubber
+              <><YearScrubber
                 year={year}
                 startYear={startYear}
                 endYear={endYear}
@@ -667,6 +679,7 @@ export function WorldMap({
                   setPlaying(!playing);
                 }}
               />
+              {wild && <YearsAfter after={after} most={decay.mostYears} onAfter={setAfter} />}</>
             }
             ground={lines => (
               <>
@@ -680,7 +693,7 @@ export function WorldMap({
                         d={realm.fill}
                         fillRule="evenodd"
                         fill={colourOf(realm.civilizationId)}
-                        fillOpacity={dimmed(realm.civilizationId) ? 0.1 : 0.3}
+                        fillOpacity={(dimmed(realm.civilizationId) ? 0.1 : 0.3) * claim}
                       />
                     ))}
 
@@ -707,7 +720,7 @@ export function WorldMap({
                         fill="none"
                         stroke={colourOf(realm.civilizationId)}
                         strokeWidth={(focus === realm.civilizationId ? 0.62 : 0.34) * lines}
-                        strokeOpacity={dimmed(realm.civilizationId) ? 0.35 : 1}
+                        strokeOpacity={(dimmed(realm.civilizationId) ? 0.35 : 1) * claim}
                         strokeLinecap="round"
                         strokeLinejoin="round"
                       />
@@ -761,6 +774,7 @@ export function WorldMap({
                       const x = townPoint(settlement).x;
                       const y = townPoint(settlement).y;
                       const arm = 0.52;
+                      const state = decay?.townIn(settlement.id, year + after)?.houses;
 
                       return (
                         <g
@@ -770,13 +784,22 @@ export function WorldMap({
                           stroke="rgb(152 146 138)"
                           strokeWidth={0.24}
                           strokeLinecap="round"
-                          strokeOpacity={0.9}
+                          strokeOpacity={state === 'Footings' || state === 'Mound' ? 0.6 : 0.9}
                         >
                           <title>
                             {tr('ruinTitle', { name: settlement.name, year: settlement.abandonedYear })}
                           </title>
-                          <line x1={x - arm} y1={y - arm} x2={x + arm} y2={y + arm} />
-                          <line x1={x - arm} y1={y + arm} x2={x + arm} y2={y - arm} />
+                          {/* Empty houses first, then the cross of a ruin, and in the end a low mound. */}
+                          {state === 'Whole' ? (
+                            <rect x={x - arm * 0.8} y={y - arm * 0.8} width={arm * 1.6} height={arm * 1.6} fill="none" />
+                          ) : state === 'Mound' ? (
+                            <path d={`M${x - arm} ${y + arm * 0.4}A${arm} ${arm} 0 0 1 ${x + arm} ${y + arm * 0.4}Z`} fill="none" />
+                          ) : (
+                            <>
+                              <line x1={x - arm} y1={y - arm} x2={x + arm} y2={y + arm} />
+                              <line x1={x - arm} y1={y + arm} x2={x + arm} y2={y - arm} />
+                            </>
+                          )}
                         </g>
                       );
                     })}
@@ -957,6 +980,7 @@ export function WorldMap({
                     {tr('ruins')} · {tr('abandonedIn', { year: hovered.settlement.abandonedYear })} · {tr('once')}
                     {' '}{hovered.settlement.peakPopulation.toLocaleString(numberLocale(language))} {tr('people')}
                   </div>
+                  <RuinLine world={world} town={hovered.settlement} year={year + after} land={after > 0} />
                 </>
               ) : hovered.kind === 'holy-site' ? (
                 <>
@@ -1021,6 +1045,7 @@ export function WorldMap({
                     {hovered.owner ? world.nameOf(hovered.owner) : tr('unclaimed')}
                     {hovered.owner && cultureOf.get(hovered.owner) && ` · ${cultureOf.get(hovered.owner)?.name}`}
                   </div>
+                  <WildLine world={world} region={hovered.region} year={year + after} />
                 </>
               )}
             </div>
@@ -1991,4 +2016,33 @@ function Toggle({
       {label}
     </label>
   );
+}
+
+/** The state of an abandoned town under its name, and the country around it when the reader looks beyond the history. */
+function RuinLine({ world, town, year, land }: { world: World; town: Settlement; year: number; land: boolean }) {
+  const { language } = useLanguage();
+  const decay = decayOf(world.export);
+  const state = decay?.townIn(town.id, year);
+  if (!state) return null;
+  const wild = decay!.landOf(town.regionId);
+  return (
+    <div className="text-[var(--ink-faint)]">
+      {[
+        `${translateIn(language, 'ruins', 'partHouses')} ${stateName(state.houses, language)}`,
+        state.walls && `${translateIn(language, 'ruins', 'partWalls')} ${stateName(state.walls, language)}`,
+        land && wild && landLine(wild, year - town.abandonedYear!, language),
+        decay!.silted(town.id, year) && translateIn(language, 'reclaim', 'silted'),
+      ].filter(Boolean).join(' · ')}
+    </div>
+  );
+}
+
+/** What has become of a region that everybody has left. */
+function WildLine({ world, region, year }: { world: World; region: Region; year: number }) {
+  const { language } = useLanguage();
+  const decay = decayOf(world.export);
+  const since = decay?.emptySince(region.id);
+  const land = decay?.landOf(region.id);
+  if (since === undefined || !land || year < since) return null;
+  return <div className="text-[var(--ink-faint)]">{translateIn(language, 'reclaim', 'wild')} · {landLine(land, year - since, language)}</div>;
 }

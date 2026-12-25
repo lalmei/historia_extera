@@ -1,7 +1,8 @@
 import type { Layout } from './layout.ts';
-import type { TownState } from './state.ts';
+import { keepStands, outOfFive, roofed, templesStand, type TownState } from './state.ts';
 import type { Point, Polygon } from './watabou/geometry.ts';
 import { riverWidth, type Wall } from './watabou/plan.ts';
+import { overgrown } from './wild.ts';
 
 export type Look = 'engraving' | 'painted';
 
@@ -93,6 +94,8 @@ export function townShapes(layout: Layout, state: TownState, palette: Palette): 
   // The countryside outlives the town.
   parts.push(el(paths(land.fields.map(({ shape }) => shape)), `fill="${palette.field}" stroke="${palette.furrow}" stroke-width="0.3" stroke-linejoin="round"`));
   parts.push(el(land.fields.flatMap(({ furrows }) => furrows.map((line) => path(line, false))).join(''), stroke(palette.furrow, 0.22)));
+  const wild = overgrown(layout, state);
+  if (wild) parts.push(el(paths(wild.fields), `fill="${palette.ground}" fill-opacity="${wild.cover}" stroke="${palette.ground}" stroke-width="0.5" stroke-opacity="${wild.cover}"`));
   const woods = land.woods.map(leafy).join('');
   const trees = (extra: number) => [...land.trees, ...land.orchards].map((tree) => round(tree, extra)).join('');
   parts.push(el(woods, stroke(ink, 0.7)), el(woods, `fill="${palette.wood}"`));
@@ -138,7 +141,7 @@ export function townShapes(layout: Layout, state: TownState, palette: Palette): 
 
   const walked = [...streets, ...plan.roads.filter((road, i) => road && state.ways[i] !== 'none')];
   for (const { from, to } of plan.bridges) {
-    if (!walked.some((line) => line?.includes(from) && line.includes(to))) continue;
+    if (state.decay?.bridges === false || !walked.some((line) => line?.includes(from) && line.includes(to))) continue;
     const deck = path([from, to], false);
     parts.push(el(deck, stroke(ink, 2.5)), el(deck, stroke(paper, 1.9)));
   }
@@ -151,25 +154,30 @@ export function townShapes(layout: Layout, state: TownState, palette: Palette): 
     }
   }
 
-  const gone = houses.slice(state.homes, state.most).filter((_, i) => !state.ruins || i % 5 < 3).map(({ shape }) => shape);
+  const living = roofed(state);
+  const gone = houses.slice(living, state.most).filter((_, i) => i % 5 < outOfFive(state)).map(({ shape }) => shape);
   parts.push(el(paths(gone), `fill="none" stroke="${soft}" stroke-width="0.25" stroke-dasharray="${state.ruins ? '1.4 0.9' : '0.7 0.7'}"`));
-  const standing = houses.slice(0, state.homes);
+  const standing = houses.slice(0, living);
   const roofs = paths(standing.map(({ shape }) => shape));
   parts.push(`<g transform="translate(0.28 0.42)">${el(roofs, `fill="${ink}" fill-opacity="0.75"`)}</g>`);
   parts.push(el(roofs, `fill="${palette.house}" stroke="${ink}" stroke-width="0.24" stroke-linejoin="round"`));
   parts.push(el(standing.map(({ ridge }) => (ridge ? path(ridge, false) : '')).join(''), stroke(ink, 0.13, ' stroke-opacity="0.6"')));
 
-  const great = (shapes: Polygon[], width: number) => {
+  const great = (shapes: Polygon[], width: number, stands: boolean) => {
     const d = paths(shapes);
-    if (state.ruins) return el(d, `fill="none" stroke="${soft}" stroke-width="0.35" stroke-dasharray="1.4 0.9"`);
+    if (!stands) return el(d, `fill="none" stroke="${soft}" stroke-width="0.35" stroke-dasharray="1.4 0.9"`);
     return el(d, `fill="${ink}" stroke="${ink}" stroke-width="${width}"`) + el(d, `fill="${palette.strong}"`);
   };
-  parts.push(...temples.slice(0, state.temples).map((shapes) => great(shapes, 0.6)));
-  if (state.citadel) parts.push(great(layout.castle, 0.8));
+  parts.push(...temples.slice(0, state.temples).map((shapes) => great(shapes, 0.6, templesStand(state))));
+  if (state.citadel) parts.push(great(layout.castle, 0.8, keepStands(state)));
 
   const thick = Math.min(1.9, Math.max(1.1, layout.radius / 45));
   if (plan.wall && state.walls !== 'none') parts.push(wall(plan.wall, thick, state.walls === 'stand', palette));
-  if (plan.castle && state.citadel) parts.push(wall(plan.castle, thick, !state.ruins, palette, 1.35));
+  if (plan.castle && state.citadel) parts.push(wall(plan.castle, thick, keepStands(state), palette, 1.35));
+  if (wild) {
+    const plants = (extra: number) => wild.plants.map((tree) => round(tree, extra)).join('');
+    parts.push(el(plants(0.2), `fill="${ink}"`), el(plants(0), `fill="${palette.wood}"`));
+  }
   return parts.join('');
 }
 

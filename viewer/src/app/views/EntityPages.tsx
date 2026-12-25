@@ -107,6 +107,7 @@ import {
   type FaithCanon,
 } from '../types';
 import { endedWithWorld, endingOf, stoodAtTheEnd } from '../ending';
+import { RuinPanel } from './Ruins';
 
 /**
  * The entity pages.
@@ -500,6 +501,8 @@ export function SettlementPage({ world, settlement }: { world: World; settlement
             </Field>
           </dl>
         </Panel>
+
+        <RuinPanel world={world} id={settlement.id} />
 
         <TownThroughTheYears key={settlement.id} world={world} settlement={settlement} />
 
@@ -1385,6 +1388,8 @@ export function HolySitePage({ world, site }: { world: World; site: HolySite }) 
           </Panel>
         }
       >
+        <RuinPanel world={world} id={site.id} />
+
         <Panel title="The place">
           {description?.byAuthor ? (
             <p className="text-sm leading-relaxed whitespace-pre-line">{description.dedication}</p>
