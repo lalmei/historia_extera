@@ -403,6 +403,42 @@ people's page gives its line of descent and its kin. See [What came before](peop
 In a world made with `--with climate`, the overview shows the warmth and the rain of every year above its wars and famines,
 with the periods people named. On the map, a line under the year says what its climate was like.
 
+## A world as text files
+
+**Export as text**, at the top of the overview, writes the world as Markdown files in one ZIP, in the language of the
+page. Choose the whole world or one realm. The page of a realm has the same button for that realm alone. A history of
+a thousand years takes some ten seconds, and **Stop** gives up. Nothing leaves your computer.
+
+The ZIP opens on a `README.md` that explains the rest. There is one folder for each realm, because towns, rulers and wars
+belong to realms; the summary of each says which culture it is of. A folder has a page for each theme: summary, written
+history, chronology by century, people, places, faith, wars and neighbours, trade and crafts, books and treasures, legends
+and rumours, daily life. A theme with nothing to tell has no page, and a small or fallen realm keeps most of them on its
+summary. The folder `world` has what belongs to nobody: climate, plagues, disasters, techniques and ruins. A page that would
+be too long is cut, a chronology by its centuries. One realm alone still comes with the `world` folder.
+
+Every dated line ends with how far it can be trusted and with the ids of what it is about:
+
+> **95** · Karvi was sacked by Antiini under Ratislav, losing 1194 people. *(generated, set:2, war:0)*
+
+- **written**: you wrote it in your pack.
+- **scheduled**: you asked for it, and the engine carried it out.
+- **generated**: the engine made it up. It is raw material.
+- **rumour**: what people tell of an event, with what the chronicle says below it.
+- **legend**: a tale written down long after.
+
+Rumours and legends have a page of their own and are never told among the facts. Routine events are left out, and a century keeps at most 35
+events; the page says so when it leaves some out.
+
+The same export from the command line, in the `viewer` folder:
+
+```bash
+node dev/export-text.mjs --world my-world.json.gz --out my-world-text --lang fr
+node dev/export-text.mjs --world my-world.json.gz --out one-realm --lang en --people "Antiini"
+```
+
+`--people` takes the name of a realm, of its culture or of your people, or an id such as `civ:3`. A folder that already
+holds something is refused unless you add `--force`, which writes over files of the same name and deletes nothing.
+
 ## Entity pages and lists
 
 The page of a settlement has a plan of its streets. Move the year or press play to see it grow, be walled, sacked or
