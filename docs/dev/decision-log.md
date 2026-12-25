@@ -7619,6 +7619,10 @@ and opening one era must not wait for another's.
 **Prehistory is always a new simulation.** It runs the current model on the saved terrain, and most
 older worlds were never started from one. A note on the page says which case this is.
 
+**A saved planet's prehistory opens on the Stone Age.** It used to open on the emergence of
+intelligence, whose time bar replayed only itself, so the spread of people looked like it was gone.
+The two parts are now a switch, and choosing **Stone Age** plays it.
+
 ## One globe for the three eras (24 December 2026)
 
 The three eras shared a page but not a globe. Planet and History had Orogen's, in boxes of different

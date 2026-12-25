@@ -61,6 +61,7 @@ export function SavedPlanet({ archive, recipe, show, note, paused, onStartHistor
         <div className="he-evolution-content" hidden={show !== 'prehistory'}>
           <Prehistory
             visible={show === 'prehistory' && !paused}
+            settled
             terrain={terrain}
             seed={recipe.seed}
             eastWestPeriodic={recipe.eastWestPeriodic}

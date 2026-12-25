@@ -27,11 +27,15 @@ Quick generation skips both this process and prehistory.
 
 A seeded model chooses one habitat for the species, favoring suitable temperature,
 rainfall, elevation, wild food and connected land. Learning progresses there over generations.
-Time pauses when the group can pass complex skills to its young. **Begin Stone Age**
-starts 120 people in that same place. Every other population descends from migrants.
+**Emergence** ends when the group can pass complex skills to its young. **Stone Age**
+starts 120 people in that same place and plays from there. Every other population descends from migrants.
 
 Step by 1,000, 5,000 or 10,000 years, or play and rewind through 100,000 years.
 The model updates every century. Select a region to follow it as time advances.
+
+A new planet opens on **Emergence**. A saved one opens on **Stone Age**. Each keeps its place when
+you switch. While it plays, choose **Density** to watch people spread, **Culture** and **Mixing** to
+see traditions divide and meet, or **Skills** and **Farming** to follow what they learn.
 
 ### Reading the population
 
@@ -223,7 +227,7 @@ keys, and that year's chronicle. An episode link marks the recorded site in that
 Use the inspector to open the same year in the timeline or return to the disaster record.
 
 Worlds made on an evolving planet have three eras above the map. **Planet** shows how the land formed,
-with its climate, geology and exports. **Prehistory** simulates the Stone Age on it, and **History**
+with its climate, geology and exports. **Prehistory** replays the Stone Age on it, and **History**
 is the recorded one. The planet file is large, so Planet and Prehistory take a few seconds to open.
 
 The globe is the same in all three. Drag to turn it, scroll or use the corner buttons to zoom, and

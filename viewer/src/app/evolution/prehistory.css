@@ -84,11 +84,11 @@
 .he-prehistory dl {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
-  margin: 1rem 0;
+  gap: 0.75rem;
+  margin: 0.75rem 0;
 }
 .he-prehistory dd {
-  font: 1.15rem var(--font-mono);
+  font: 1rem var(--font-mono);
 }
 .he-prehistory .he-label {
   font-size: 0.72rem;
@@ -110,9 +110,11 @@
   opacity: 0.5;
   cursor: default;
 }
-.he-prehistory-actions,
 .he-prehistory-actions {
+  display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
 }
 .he-prehistory-skill {
   flex: 1;
@@ -336,7 +338,7 @@
 
 .he-prehistory-layers {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(4.6rem, 1fr));
   gap: 6px;
   margin: 0.5rem 0 1rem;
 }
@@ -360,5 +362,41 @@
   margin: 0 0 0.75rem;
   padding-bottom: 0.75rem;
   border-bottom: 1px solid var(--rule);
+  font-size: 0.8rem;
+}
+/* Advancing and starting a history stay in reach however long the reading above them is. */
+.he-prehistory aside .he-prehistory-actions {
+  position: sticky;
+  bottom: -1rem;
+  margin: 1rem -1rem -1rem;
+  padding: 0.6rem 1rem;
+  border-top: 1px solid var(--rule);
+  background: var(--surface-container-low);
+}
+.he-prehistory aside .he-prehistory-actions > * {
+  padding: 0.45rem 0.4rem;
+  font-size: 0.76rem;
+  white-space: nowrap;
+}
+.he-prehistory aside .he-prehistory-actions {
+  flex-wrap: nowrap;
+}
+.he-prehistory aside .he-prehistory-actions > select {
+  flex: 1;
+  min-width: 0;
+}
+/* Four counts on one line, millions of people included. */
+.he-prehistory aside dl {
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+.he-prehistory aside dl .he-label {
+  font-size: 0.65rem;
+}
+.he-prehistory aside dl dd {
+  font-size: 0.9rem;
+}
+.he-prehistory .he-prehistory-layers button {
   font-size: 0.8rem;
 }

@@ -89,8 +89,10 @@ const en = {
   evolution:
     'The species evolves in one homeland. Here, a single population is learning to pass complex skills to its young.',
   ready:
-    'One group can pass complex skills to its young. Time has stopped. Begin the Stone Age when you’re ready.',
+    'One group can pass complex skills to its young. Play the Stone Age to follow its descendants across the planet.',
   stone: 'Stone Age',
+  dawn: 'Emergence',
+  stages: 'Part of prehistory',
   begin: 'Begin Stone Age',
   skip: 'Jump to emergence',
   start: 'Start Historia',
@@ -128,7 +130,6 @@ const en = {
   replay: 'Replay',
   speed: 'Speed',
   advance: 'Advance',
-  years: 'years',
   step: 'Years per step',
   region: 'Region',
   all: 'Whole planet',
@@ -145,8 +146,10 @@ const french: typeof en = {
   evolution:
     'L’espèce évolue dans un seul foyer. Cette population apprend à transmettre des techniques complexes à ses petits.',
   ready:
-    'Un groupe transmet désormais des techniques complexes à ses petits. Le temps est suspendu. Vous pouvez commencer l’âge de pierre.',
+    'Un groupe transmet désormais des techniques complexes à ses petits. Lancez l’âge de pierre pour suivre ses descendants à travers la planète.',
   stone: 'Âge de pierre',
+  dawn: 'Émergence',
+  stages: 'Partie de la préhistoire',
   begin: 'Commencer l’âge de pierre',
   skip: 'Aller à l’émergence',
   start: 'Lancer Historia',
@@ -186,7 +189,6 @@ const french: typeof en = {
   replay: 'Rejouer',
   speed: 'Vitesse',
   advance: 'Avancer',
-  years: 'ans',
   step: 'Années par étape',
   region: 'Région',
   all: 'Planète entière',
@@ -196,17 +198,22 @@ const french: typeof en = {
   place: 'Examiner un lieu',
 };
 
+const moves = () =>
+  typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 interface Props {
   terrain: PlanetTerrain;
   seed: number;
   visible: boolean;
+  /** Open on the Stone Age, for a planet whose first people are no news to the reader. */
+  settled?: boolean;
   eastWestPeriodic: boolean;
   /** How this simulation relates to the history already recorded on the planet. */
   note?: string;
   onStartHistory?: (snapshot: StoneInheritance) => void;
 }
 
-export function Prehistory({ terrain, seed, eastWestPeriodic, note, onStartHistory, visible }: Props) {
+export function Prehistory({ terrain, seed, eastWestPeriodic, note, onStartHistory, visible, settled = false }: Props) {
   const { language } = useLanguage();
   const l = language === 'fr' ? french : en;
   const fmt = new Intl.NumberFormat(language, { maximumFractionDigits: 0 }).format;
@@ -215,14 +222,13 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, note, onStartHisto
   const life = useMemo(() => emergence(cells, seed), [cells, seed]);
   const age = useMemo(() => stoneAge(cells, life), [cells, life]);
   const { round, setRound } = useGlobeSession();
-  const [stone, setStone] = useState(false);
-  const [time, setTime] = useState(0);
-  const [playing, setPlaying] = useState(
-    () =>
-      life.origin >= 0 &&
-      typeof window !== 'undefined' &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  );
+  const [stone, setStone] = useState(settled && life.origin >= 0);
+  // Each part keeps its own place, so that looking back at the other loses nothing.
+  const [times, setTimes] = useState({ dawn: 0, stone: 0 });
+  const part = stone ? 'stone' : 'dawn';
+  const time = times[part];
+  const setTime = (t: number) => setTimes((was) => ({ ...was, [part]: t }));
+  const [playing, setPlaying] = useState(() => life.origin >= 0 && moves());
   const [speed, setSpeed] = useState(1);
   const [step, setStep] = useState(1);
   const [layer, setLayer] = useState<Layer>('density');
@@ -310,6 +316,13 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, note, onStartHisto
   function seek(t: number) {
     setPlaying(false);
     setTime(t);
+  }
+  function open(next: boolean) {
+    if (next === stone) return;
+    setStone(next);
+    setSelected(null);
+    setFocus({ ...initialFocus });
+    setPlaying(times[next ? 'stone' : 'dawn'] === 0 && moves());
   }
   function choose(k: Skill) {
     setSkill(k);
@@ -423,6 +436,15 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, note, onStartHisto
         />
         <aside>
           <ShapeSwitch round={round} onChange={setRound} />
+          {!empty && (
+            <div className="he-planet-switch" role="group" aria-label={l.stages}>
+              {[false, true].map((v) => (
+                <button key={String(v)} type="button" className="flex-1" aria-pressed={stone === v} onClick={() => open(v)}>
+                  {v ? l.stone : l.dawn}
+                </button>
+              ))}
+            </div>
+          )}
           {!empty && <div className="he-label">{l.layer}</div>}
           {!empty && (
             <div className="he-prehistory-layers" role="group" aria-label={l.layer}>
@@ -624,7 +646,7 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, note, onStartHisto
                     >
                       {[1, 5, 10].map((n) => (
                         <option key={n} value={n}>
-                          {fmt(n * 1000)} {l.years}
+                          {fmt(n * 1000)}
                         </option>
                       ))}
                     </select>
@@ -654,12 +676,7 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, note, onStartHisto
                   <button
                     type="button"
                     className="he-btn-primary"
-                    onClick={() => {
-                      seek(0);
-                      setSelected(null);
-                      setFocus({ ...initialFocus });
-                      setStone(true);
-                    }}
+                    onClick={() => open(true)}
                   >
                     {l.begin} →
                   </button>
