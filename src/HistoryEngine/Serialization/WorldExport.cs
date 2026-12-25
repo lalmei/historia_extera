@@ -293,12 +293,19 @@ public sealed record ExportBirth(
     string Designation,
     string? ParentName,
     IReadOnlyList<FormationStage> Formation,
+    ExportBirthStar Star,
     ExportOrbit Home,
     IReadOnlyList<ExportOrbit> Neighbours,
     IReadOnlyList<ExportBirthMoon> Moons);
 
-/// <summary>A body on its way round the star. For a moon, home is the giant it circles.</summary>
-public sealed record ExportOrbit(double SemiMajorAxisAu, double MassEarth);
+/// <summary>The star as it is through the world's history.</summary>
+public sealed record ExportBirthStar(StarSpectralClass Class, double RadiusSolar, double LuminositySolar);
+
+/// <summary>
+/// A body on its way round the star. For a moon, home is the giant it circles. The radius is given
+/// for the neighbours.
+/// </summary>
+public sealed record ExportOrbit(double SemiMajorAxisAu, double MassEarth, double? RadiusEarth = null);
 
 /// <summary>A moon of the world itself.</summary>
 public sealed record ExportBirthMoon(double OrbitalDistanceEarthRadii, double MassEarth);

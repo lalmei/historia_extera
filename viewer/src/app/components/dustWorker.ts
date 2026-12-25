@@ -3,6 +3,7 @@ import { BODY, BODY_INK, DEBRIS, GRAIN, GRAIN_INK } from './dustShaders.ts';
 import {
   backAt, debrisOf, driftAt, grownAt, impactorAt, meltAt, orbitedAt, placeMoons, widthOf, CONTACT, DEBRIS_STRIDE, HIT,
 } from './impactScene.ts';
+import { colourOf, heatOf, starSize, wanderersAt } from './skyScene.ts';
 import { fallAt, groundFromSeen, hitsOf, landAt, landsOf, POLE, spinAt, surfaceAt, surfaceTimes } from './surfaceScene.ts';
 import { GROUND, GROUND_INK } from './surfaceShaders.ts';
 
@@ -127,8 +128,9 @@ function scene(canvas: OffscreenCanvas, system: DustSystem) {
   const times = surfaceTimes(system), hits = hitsOf(system, times), lands = landsOf(system, times);
   const surface = program(GROUND, GROUND_INK), noVertices = gl.createVertexArray();
   const inSurface = Object.fromEntries(
-    ['size', 'place', 't', 'across', 'sun', 'pole', 'ground', 'melt', 'water', 'rift', 'lands', 'hits', 'ages'].map((name) => [name, surface.at(name)]),
+    ['size', 'place', 't', 'across', 'sun', 'sunlight', 'pole', 'ground', 'melt', 'water', 'rift', 'lands', 'hits', 'ages'].map((name) => [name, surface.at(name)]),
   );
+  const sunColour = colourOf(heatOf(system.star));
   const hitPlaces = new Float32Array(hits.flatMap((hit) => [...hit.ground, hit.size]));
   gl.enable(gl.BLEND);
 
@@ -149,13 +151,15 @@ function scene(canvas: OffscreenCanvas, system: DustSystem) {
       [p.radius * Math.cos(p.angle + p.turn * s), p.radius * Math.sin(p.angle + p.turn * s)] as const;
 
     const star = project(0, 0), bodies: { data: number[]; depth: number; back?: boolean; world?: boolean }[] = [];
-    // The light settles on the left, or the world's year would swing it round.
+    // The light settles where the star is then shown, or the world's year would swing it round.
     const formed = s - times.magma, settled = ease(0, 4, formed);
+    const skyStar = [Math.max(0.09 * width, x - 3.3 * radius), Math.max(0.07 * height, y - 1.3 * radius)];
+    const skyAway = Math.hypot(skyStar[0] - x, skyStar[1] - y);
     const sunFrom = (sx: number, sy: number) => {
       const away = Math.hypot(star[0] - sx, star[1] - sy) || 1;
       return [
-        ((star[0] - sx) / away) * (1 - settled) - 0.8 * settled,
-        ((star[1] - sy) / away) * (1 - settled) - 0.5 * settled,
+        ((star[0] - sx) / away) * (1 - settled) + ((skyStar[0] - x) / skyAway) * settled,
+        ((star[1] - sy) / away) * (1 - settled) + ((skyStar[1] - y) / skyAway) * settled,
       ];
     };
     const addAt = (sx: number, sy: number, depth: number, r: number, colour: number[], melt = 0) => {
@@ -261,7 +265,7 @@ function scene(canvas: OffscreenCanvas, system: DustSystem) {
     };
 
     const drawSurface = () => {
-      const now = surfaceAt(s, times), [sunX, sunY] = sunFrom(x, y), sunZ = 0.55 + 0.3 * settled;
+      const now = surfaceAt(s, times), [sunX, sunY] = sunFrom(x, y), sunZ = 0.55 + 0.2 * settled;
       const long = Math.hypot(sunX, sunY, sunZ);
       gl.useProgram(surface.made);
       gl.bindVertexArray(noVertices);
@@ -271,6 +275,7 @@ function scene(canvas: OffscreenCanvas, system: DustSystem) {
       gl.uniform1f(inSurface.t, formed);
       gl.uniform1f(inSurface.across, unit);
       gl.uniform3f(inSurface.sun, sunX / long, sunY / long, sunZ / long);
+      gl.uniform3f(inSurface.sunlight, ...sunColour);
       gl.uniform3f(inSurface.pole, ...POLE);
       gl.uniformMatrix3fv(inSurface.ground, false, groundFromSeen(spinAt(s, times)));
       gl.uniform4f(inSurface.melt, now.crust, now.heat, now.steam, now.rain);
@@ -286,8 +291,27 @@ function scene(canvas: OffscreenCanvas, system: DustSystem) {
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     drawGrains(0);
+    const risen = ease(1, 4.5, formed);
+    if (risen > 0) {
+      const light = (sx: number, sy: number, r: number, glow: number, colour: readonly number[]) =>
+        [sx, sy, r, glow, ...colour.map((c) => c * risen), 0, 0, 0, 0, 0, 0];
+      const across = starSize(system, height);
+      drawBodies([
+        light(skyStar[0], skyStar[1], 0.05 * height, 2, sunColour.map((c) => 0.45 * c)),
+        light(skyStar[0], skyStar[1], across, 1, sunColour),
+        // Strung out along the plane of the system. Their angles from the star are squeezed to fit.
+        ...wanderersAt(s, system, planets).map(({ apart, bright, massEarth }) => {
+          const along = apart / Math.PI, end = 0.95 * width;
+          const colour = massEarth > 50 ? [1, 0.86, 0.66] : massEarth > 10 ? [0.66, 0.84, 1] : [0.94, 0.82, 0.72];
+          return light(
+            skyStar[0] + (end - skyStar[0]) * along, skyStar[1] - 0.04 * height * along,
+            (0.0014 + 0.0032 * bright) * height, 1, colour.map((c, i) => c * sunColour[i] * (0.55 + 0.45 * bright)),
+          );
+        }),
+      ]);
+    }
     drawBodies([
-      [...star, 0.028 * scale * view.zoom ** 0.45, 1, 1, 0.86, 0.6, 0, 0, 0, 0, 0, 0],
+      [...star, 0.028 * scale * system.star.radiusSolar ** 0.4 * view.zoom ** 0.45, 1, ...sunColour, 0, 0, 0, 0, 0, 0],
       ...bodies.filter((b) => b.back).map((b) => b.data),
     ]);
     drawDebris(0);

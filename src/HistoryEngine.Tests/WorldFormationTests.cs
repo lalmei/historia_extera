@@ -51,11 +51,15 @@ public sealed class WorldFormationTests
                 export.World.Name, export.World.Kind, export.World.Designation, export.World.ParentName,
                 export.World.Formation!,
                 new(
+                    export.World.Cosmology.StarClass,
+                    export.World.Cosmology.StarRadiusSolar,
+                    export.World.Cosmology.LuminositySolar),
+                new(
                     export.World.Cosmology.OrbitalDistanceAu,
                     export.World.Cosmology.ParentGiantMassEarth ?? export.World.Cosmology.WorldMassEarth),
                 export.World.Cosmology.Companions
                     .Where(body => body.Role != CompanionRole.HostGiant)
-                    .Select(body => new ExportOrbit(body.SemiMajorAxisAu, body.MassEarth))
+                    .Select(body => new ExportOrbit(body.SemiMajorAxisAu, body.MassEarth, body.RadiusEarth))
                     .ToList(),
                 export.World.Cosmology.HomeMoons
                     .Select(moon => new ExportBirthMoon(moon.OrbitalDistanceEarthRadii, moon.MassEarth))

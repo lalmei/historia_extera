@@ -7685,6 +7685,13 @@ continent carries its own coast as it moves. The levels and places are staged by
 dust: the engine dates these stages but does not say where anything was, so the supercontinent is not the
 one the plates start from. Seas are green with iron until there is oxygen, and land is bare throughout.
 
+**It stays in its own system.** `--birth` also sends the star's class, radius and luminosity and the
+planets' radii. The star's colour follows from the heat the last two imply, and it is as wide in the view
+as in the world's own sky, so a red dwarf looms and a sun is a point (`skyScene.ts`). The planets go on
+along the orbits the dust left them on, as points whose brightness follows from their size and distances;
+their angles from the star are squeezed to fit. One liberty: a star behind the world would leave us its
+night side, so the world is lit from the star's side of the picture but a little towards us.
+
 **It is drawn in a worker.** Laying out a planet freezes the page for seconds, and the dust would stop with
 it. Without `OffscreenCanvas` or WebGL 2, the pictures are used.
 

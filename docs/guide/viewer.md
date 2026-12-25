@@ -27,7 +27,8 @@ While the first plates are being simulated, the page tells how the world formed:
 into this system's planets, the view closing in on the new world, the last great collision and any moons
 it leaves. The same world then crusts over under steam, rains out its seas, is struck by falling rock,
 grows continents, turns green and then rust-red in its shallows, and clears to blue around one
-supercontinent. The land here is an illustration, not the map the plates start from.
+supercontinent. Behind it are its own star, in its true colour and as large as it looks from there, and the
+system's other planets. The land here is an illustration, not the map the plates start from.
 
 **Skip to the plates** goes on as soon as there are plates to show. The plates then play from the beginning, and the page moves on to Prehistory when they end. Choose
 **Prehistory** to go sooner. A saved world keeps the same account under **Cosmology**.

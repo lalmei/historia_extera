@@ -129,7 +129,7 @@ public static class WorldExporter
         var neighbours = new List<ExportOrbit>();
         foreach (CompanionPlanet body in system.Companions)
         {
-            if (body.Role != CompanionRole.HostGiant) neighbours.Add(new(body.SemiMajorAxisAu, body.MassEarth));
+            if (body.Role != CompanionRole.HostGiant) neighbours.Add(new(body.SemiMajorAxisAu, body.MassEarth, body.RadiusEarth));
         }
 
         var moons = new List<ExportBirthMoon>();
@@ -139,6 +139,7 @@ public static class WorldExporter
             new ExportBirth(
                 flavour.Name, flavour.Kind, flavour.Designation, flavour.ParentName,
                 WorldFormation.From(seed, system),
+                new(system.StarClass, system.StarRadiusSolar, system.LuminositySolar),
                 new(system.OrbitalDistanceAu, system.ParentGiantMassEarth ?? system.WorldMassEarth),
                 neighbours,
                 moons),

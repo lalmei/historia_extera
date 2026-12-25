@@ -374,11 +374,18 @@ export interface WorldBirth {
   designation: string;
   parentName?: string;
   formation: FormationStage[];
+  star: BirthStar;
   /** For a moon, the giant it circles. */
   home: Orbit;
   neighbours?: Orbit[];
   /** The world's own moons. */
   moons?: BirthMoon[];
+}
+
+export interface BirthStar {
+  class: StarSpectralClass;
+  radiusSolar: number;
+  luminositySolar: number;
 }
 
 export interface BirthMoon {
@@ -389,6 +396,8 @@ export interface BirthMoon {
 export interface Orbit {
   semiMajorAxisAu: number;
   massEarth: number;
+  /** Given for the neighbours. */
+  radiusEarth?: number;
 }
 
 export interface ExportWorld {

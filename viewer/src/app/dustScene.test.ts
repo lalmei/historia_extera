@@ -9,6 +9,7 @@ const stages: FormationStageKind[] = [
   'MagmaOcean', 'FirstRain', 'Bombardment', 'Continents', 'Life', 'Oxygen', 'Supercontinent',
 ];
 const system = {
+  star: { class: 'K' as const, radiusSolar: 0.7, luminositySolar: 0.2 },
   stages,
   home: { semiMajorAxisAu: 0.346, massEarth: 243 },
   neighbours: [{ semiMajorAxisAu: 0.153, massEarth: 0.3 }, { semiMajorAxisAu: 4.4, massEarth: 14 }],

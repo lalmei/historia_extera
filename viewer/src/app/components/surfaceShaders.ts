@@ -20,7 +20,7 @@ in vec2 p;
 out vec4 ink;
 uniform float t;              // seconds since the melt
 uniform float across;         // radius in pixels
-uniform vec3 sun, pole;
+uniform vec3 sun, sunlight, pole;
 uniform mat3 ground;          // from where a point is seen to where it is on the ground
 uniform vec4 melt;            // crust, heat, steam, rain
 uniform vec4 water;           // sea, life, rust, blue
@@ -52,7 +52,8 @@ void main() {
   if (edge <= 0.0) { ink = vec4(halo, veil * 0.6); return; }
 
   vec3 n = vec3(p, sqrt(max(0.0, 1.0 - d * d))), q = ground * n;
-  float day = 0.07 + 0.95 * max(0.0, dot(n, sun));
+  // The star's own colour, eased off as eyes would.
+  vec3 day = mix(vec3(1.0), sunlight, 0.6) * (0.07 + 0.95 * max(0.0, dot(n, sun)));
 
   // Melt, starting as the collision left it, and the slabs of crust that close over it.
   float grit = 0.65 * noise(q * 3.5 + 7.0) + 0.35 * noise(q * 9.0);

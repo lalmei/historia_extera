@@ -1,4 +1,4 @@
-import type { BirthMoon, FormationStageKind, Orbit, WorldBirth } from '../types.ts';
+import type { BirthMoon, BirthStar, FormationStageKind, Orbit, WorldBirth } from '../types.ts';
 
 /**
  * The dust that becomes a world, as numbers for a shader: a disk that breaks into knots, knots that
@@ -11,6 +11,7 @@ import type { BirthMoon, FormationStageKind, Orbit, WorldBirth } from '../types.
 export const STAGE_SECONDS = 4.5;
 
 export interface DustSystem {
+  star: BirthStar;
   home: Orbit;
   neighbours: Orbit[];
   moon: boolean;
@@ -21,12 +22,12 @@ export interface DustSystem {
   stages: FormationStageKind[];
 }
 
-export function dustSystem({ kind, formation, home, neighbours = [], moons = [] }: WorldBirth): DustSystem {
+export function dustSystem({ kind, formation, star, home, neighbours = [], moons = [] }: WorldBirth): DustSystem {
   const mass = (stage: FormationStageKind) => formation.find((f) => f.kind === stage)?.massEarth;
   const moon = kind === 'Moon';
   const worldMassEarth = (moon ? mass('MoonCloud') : undefined) ?? home.massEarth;
   return {
-    home, neighbours, moon, moons,
+    star, home, neighbours, moon, moons,
     stages: formation.map((f) => f.kind),
     impact: {
       stage: formation.findIndex((f) => f.kind === 'GiantImpact'),

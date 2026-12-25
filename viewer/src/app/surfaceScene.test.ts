@@ -11,7 +11,7 @@ const kinds: FormationStageKind[] = [
   'MagmaOcean', 'FirstRain', 'Bombardment', 'Continents', 'Life', 'Oxygen', 'Supercontinent',
 ];
 const system = dustSystem({
-  name: 'Borion', kind: 'Planet', designation: '', home: { semiMajorAxisAu: 1.1, massEarth: 0.9 },
+  name: 'Borion', kind: 'Planet', designation: '', star: { class: 'G', radiusSolar: 1, luminositySolar: 1 }, home: { semiMajorAxisAu: 1.1, massEarth: 0.9 },
   formation: kinds.map((kind, i) => ({ kind, startMyr: i, durationMyr: 1 })),
 });
 const at = surfaceTimes(system);
