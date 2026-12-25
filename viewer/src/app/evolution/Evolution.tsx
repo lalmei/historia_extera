@@ -136,7 +136,7 @@ function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
       } else blob = await bridge.current!.save();
       if (signal.aborted) return;
       const body = planetBody(terrain, blob);
-      const result = await startPlanetRun(params, body, signal, () => window.confirm(tr('replace')), snapshot);
+      const result = await startPlanetRun(params, body, signal, () => window.confirm(tr('replace')), snapshot, terrain.rivers);
       if (!result) return archive && onClose();
       if (signal.aborted) {
         await cancelRun(result.id);

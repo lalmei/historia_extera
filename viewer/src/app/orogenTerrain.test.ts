@@ -75,8 +75,9 @@ const census = process.argv.includes('--prehistory') && JSON.parse(readFileSync(
 if (census && process.argv.includes('--civs')) process.exit(2);
 const first = name => readFileSync(path.join(path.dirname(terrain), manifest[name].file)).readUInt16BE(18);
 const samples = ['height','temperature','rainfall','water'].map(first);
+const rivers = manifest.rivers && JSON.parse(readFileSync(path.join(path.dirname(terrain), manifest.rivers.file)));
 const world = { schemaVersion: 69, meta: {seed:42, generation:{version:1,terrainSource:'raster:abc'}},
-  world:{width:manifest.worldSize, samples}, census };
+  world:{width:manifest.worldSize, samples}, census, rivers };
 writeFileSync(arg('--out'), gzipSync(JSON.stringify(world)));
 if (samples[0] === 0) process.exit(1);
 if (samples[0] === 65535) setTimeout(() => {}, 5000);
@@ -164,15 +165,22 @@ if (samples[0] === 65535) setTimeout(() => {}, 5000);
 
   const census = {version: 1, seed: 42, eastWestPeriodic: true, year: 8000, communities: [{culture: 0}, {culture: 2}]};
   const extra = new Blob([JSON.stringify(census)]);
-  const query = '&prehistoryBytes=' + extra.size + '&prehistoryYear=8000';
-  const body = new Blob([extra, packet()]);
+    // The rivers travel between the census and the planes.
+  const rivers = { reaches: [[0.25, 0.5, 900, 0.3, 0.5, 950]] };
+  const lines = new Blob([JSON.stringify(rivers)]);
+  const query = '&prehistoryBytes=' + extra.size + '&riverBytes=' + lines.size + '&prehistoryYear=8000';
+  const body = new Blob([extra, lines, packet()]);
+  assert.equal((await send(new Blob([lines, packet()]), '&replace=true&riverBytes=' + (lines.size - 1))).status, 400);
+  assert.equal((await send(new Blob([lines, packet()]), '&replace=true&riverBytes=999999999')).status, 400);
   assert.equal((await send(body, query.replace('8000', '9000'))).status, 400);
   assert.equal((await send(body, query.replace(String(extra.size), '999999999'))).status, 400);
   const inherited = await done(await send(body, query));
   assert.equal(inherited.status, 'done', inherited.error);
   const paired = filename.replace('-orogen', '-p8000-orogen');
   assert.equal(inherited.world, 'worlds/' + paired);
-  assert.deepEqual((await (await fetch(new URL('/' + inherited.world, url))).json()).census, census);
+  const passed = await (await fetch(new URL('/' + inherited.world, url))).json();
+  assert.deepEqual(passed.census, census);
+  assert.deepEqual(passed.rivers, rivers);
   assert.deepEqual(Buffer.from(await (await fetch(url + '/planet/' + paired)).arrayBuffer()), planet);
   assert.equal((await send(body, query)).status, 409);
   assert.equal((await fetch(url + '/files/' + paired + '?permanent=true', { method: 'DELETE' })).status, 200);

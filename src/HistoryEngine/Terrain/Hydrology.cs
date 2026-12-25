@@ -14,9 +14,12 @@ namespace HistoryEngine.Terrain;
 ///
 /// <para>Deriving them from elevation sidesteps all of that. Rivers exist identically in every
 /// phase and are guaranteed consistent with the terrain they cut through — a sampled river can
-/// contradict a sampled heightmap, a derived one cannot. When Phase 2 or 3 does supply real river
-/// data, this becomes the fallback rather than the only path; see
-/// <see cref="TerrainCapabilities.Rivers"/>.</para>
+/// contradict a sampled heightmap, a derived one cannot.</para>
+///
+/// <para><b>Unless the terrain brings its own.</b> A planet whose rivers were carved along with its
+/// valleys already has the right answer, at a far finer scale than this grid. Its
+/// <see cref="RiverNetwork"/> is then laid over the grid and the derived one is only the fallback;
+/// see <see cref="TerrainCapabilities.Rivers"/>.</para>
 ///
 /// <para><b>On its own grid, not the simulation lattice.</b> This was originally built from the
 /// primed lattice, which made it free. It also made it useless: at the lattice's 256-unit stride a
@@ -62,6 +65,7 @@ public sealed class Hydrology
     private readonly double[] _riverDistance;
     private readonly double[] _coastDistance;
     private readonly double _maxAccumulation;
+    private readonly RiverNetwork? _supplied;
 
     private Hydrology(
         int width,
@@ -77,7 +81,8 @@ public sealed class Hydrology
         double[] shelter,
         double[] riverDistance,
         double[] coastDistance,
-        double maxAccumulation)
+        double maxAccumulation,
+        RiverNetwork? supplied)
     {
         _width = width;
         _height = height;
@@ -93,6 +98,7 @@ public sealed class Hydrology
         _riverDistance = riverDistance;
         _coastDistance = coastDistance;
         _maxAccumulation = maxAccumulation;
+        _supplied = supplied;
     }
 
     /// <summary>
@@ -127,6 +133,14 @@ public sealed class Hydrology
         int[] downstream = ComputeFlowDirections(
             drainage, w, h, stride, atlas.EastWestPeriodic);
         double[] accumulation = ComputeAccumulation(drainage, downstream, n);
+
+        RiverNetwork? supplied = (atlas.Source as IRiverSource)?.Rivers;
+        if (supplied is not null)
+        {
+            accumulation = LayRivers(
+                supplied, downstream, submerged, w, h, stride, atlas.Bounds, atlas.EastWestPeriodic);
+        }
+
         bool[] isRiver = ClassifyRivers(accumulation, submerged, n);
         bool[] isCoast = ClassifyCoast(submerged, w, h, atlas.EastWestPeriodic);
         bool[] isConfluence = ClassifyConfluences(isRiver, downstream, n);
@@ -157,7 +171,91 @@ public sealed class Hydrology
             shelter,
             riverDistance,
             coastDistance,
-            max);
+            max,
+            supplied);
+    }
+
+    /// <summary>
+    /// Water passing through each cell, in cubic metres a second, from rivers the terrain supplied.
+    /// </summary>
+    /// <remarks>
+    /// Each reach is walked in steps shorter than a cell, so that it touches a connected run of
+    /// them, and <paramref name="downstream"/> is redirected to follow it. Where several rivers
+    /// share a cell the largest decides both the flow and where it goes. Cells no river touches
+    /// carry nothing and keep their derived direction.
+    /// </remarks>
+    private static double[] LayRivers(
+        RiverNetwork rivers,
+        int[] downstream,
+        bool[] submerged,
+        int w,
+        int h,
+        int stride,
+        TerrainBounds bounds,
+        bool eastWestPeriodic)
+    {
+        const double StepsPerCell = 4.0;
+
+        var flow = new double[w * h];
+        var leaving = new double[w * h];
+
+        int CellAt(double u, double v)
+        {
+            int i = (int)Math.Floor((u * bounds.Width / stride) + 0.5);
+            int j = (int)Math.Floor((v * bounds.Height / stride) + 0.5);
+            i = eastWestPeriodic ? WrapIndex(i, w) : Math.Clamp(i, 0, w - 1);
+            return (Math.Clamp(j, 0, h - 1) * w) + i;
+        }
+
+        foreach (IReadOnlyList<RiverNetwork.Point> reach in rivers.Reaches)
+        {
+            for (int k = 1; k < reach.Count; k++)
+            {
+                RiverNetwork.Point from = reach[k - 1];
+                RiverNetwork.Point to = reach[k];
+
+                double du = Across(from, to);
+                if (!eastWestPeriodic && du != to.U - from.U) continue;
+
+                double dv = to.V - from.V;
+                double cells = Math.Max(
+                    Math.Abs(du) * bounds.Width, Math.Abs(dv) * bounds.Height) / stride;
+                int steps = Math.Max(1, (int)Math.Ceiling(cells * StepsPerCell));
+
+                int previous = CellAt(from.U, from.V);
+                if (from.Flow > flow[previous]) flow[previous] = from.Flow;
+
+                for (int step = 1; step <= steps; step++)
+                {
+                    double t = step / (double)steps;
+                    int cell = CellAt(from.U + (du * t), from.V + (dv * t));
+                    if (cell == previous) continue;
+
+                    if (to.Flow > flow[cell]) flow[cell] = to.Flow;
+                    if (to.Flow > leaving[previous])
+                    {
+                        leaving[previous] = to.Flow;
+                        downstream[previous] = cell;
+                    }
+
+                    previous = cell;
+                }
+            }
+        }
+
+        for (int i = 0; i < flow.Length; i++)
+        {
+            if (submerged[i]) flow[i] = 0.0;
+        }
+
+        return flow;
+    }
+
+    /// <summary>How far east one river point is of another, the short way round the world.</summary>
+    private static double Across(RiverNetwork.Point from, RiverNetwork.Point to)
+    {
+        double du = to.U - from.U;
+        return du > 0.5 ? du - 1.0 : du < -0.5 ? du + 1.0 : du;
     }
 
     /// <summary>
@@ -385,7 +483,8 @@ public sealed class Hydrology
 
         for (int i = 0; i < n; i++)
         {
-            isRiver[i] = !submerged[i] && accumulation[i] >= threshold;
+            // Derived drainage is never below one. Supplied rivers leave most of the land with none.
+            isRiver[i] = !submerged[i] && accumulation[i] >= threshold && accumulation[i] > 0.0;
         }
 
         return isRiver;
@@ -790,8 +889,52 @@ public sealed class Hydrology
     /// size of the lattice stride — 256 world units — so rivers would render as a scatter of squares
     /// that read as lakes rather than as watercourses. Segments follow the actual downstream links,
     /// so they draw as continuous lines at any zoom and carry a width from their drainage.
+    ///
+    /// <para>Rivers the terrain supplied are drawn where they really run, tributaries included. Only
+    /// the largest of them are rivers to <see cref="IsRiver"/>.</para>
     /// </remarks>
-    public IEnumerable<RiverSegment> RiverSegments()
+    public IEnumerable<RiverSegment> RiverSegments() =>
+        _supplied is null ? DerivedSegments() : SuppliedSegments(_supplied);
+
+    private IEnumerable<RiverSegment> SuppliedSegments(RiverNetwork rivers)
+    {
+        double most = 0.0;
+        foreach (IReadOnlyList<RiverNetwork.Point> reach in rivers.Reaches)
+        {
+            foreach (RiverNetwork.Point point in reach) most = Math.Max(most, point.Flow);
+        }
+
+        int X(double u) => _bounds.MinX + (int)Math.Round(u * _bounds.Width);
+        int Z(double v) => _bounds.MinZ + (int)Math.Round(v * _bounds.Height);
+
+        foreach (IReadOnlyList<RiverNetwork.Point> reach in rivers.Reaches)
+        {
+            for (int k = 1; k < reach.Count; k++)
+            {
+                RiverNetwork.Point from = reach[k - 1];
+                RiverNetwork.Point to = reach[k];
+                double strength = to.Flow / most;
+                double du = Across(from, to);
+
+                if (du == to.U - from.U)
+                {
+                    var whole = new RiverSegment(X(from.U), Z(from.V), X(to.U), Z(to.V), strength);
+                    if (whole.FromX != whole.ToX || whole.FromZ != whole.ToZ) yield return whole;
+                    continue;
+                }
+
+                if (!_eastWestPeriodic) continue;
+
+                // Cut at the seam, so that neither half is drawn back across the whole map.
+                double edge = du > 0.0 ? 1.0 : 0.0;
+                int middle = Z(from.V + ((to.V - from.V) * (edge - from.U) / du));
+                yield return new RiverSegment(X(from.U), Z(from.V), X(edge), middle, strength);
+                yield return new RiverSegment(X(1.0 - edge), middle, X(to.U), Z(to.V), strength);
+            }
+        }
+    }
+
+    private IEnumerable<RiverSegment> DerivedSegments()
     {
         for (int j = 0; j < _height; j++)
         {

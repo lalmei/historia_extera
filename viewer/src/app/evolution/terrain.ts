@@ -15,6 +15,8 @@ export interface PlanetTerrain {
   };
   /** Best unassisted harvests per year, absent on old packed crop layers. */
   rainfed?: Float32Array;
+  /** Rivers running downstream: [u, v, m³/s, …] each, from the north-west corner. Absent on older planets. */
+  rivers?: number[][];
   /** Binary masks (0 or 1). */
   lake: Uint8Array;
   ocean: Uint8Array;

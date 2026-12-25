@@ -35,6 +35,13 @@ public sealed record RasterLayerSpec
     public double? SeaLevel { get; init; }
 }
 
+/// <summary>The rivers in a terrain set: lines in a file of their own rather than a plane.</summary>
+public sealed record RiverLayerSpec
+{
+    /// <summary>Path to the JSON file of reaches, relative to the manifest.</summary>
+    public string File { get; init; } = string.Empty;
+}
+
 /// <summary>
 /// The JSON document that describes a terrain raster set.
 /// </summary>
@@ -68,6 +75,9 @@ public sealed record TerrainRasterManifest
 
     /// <summary>Optional inland-water mask. Anything above half scale is a lake.</summary>
     public RasterLayerSpec? Water { get; init; }
+
+    /// <summary>Optional rivers. Without them, hydrology derives a network from height.</summary>
+    public RiverLayerSpec? Rivers { get; init; }
 }
 
 /// <summary>
@@ -99,7 +109,7 @@ public sealed record TerrainRasterManifest
 /// raster set is the first sampler in this project that honestly declares a partial hand, which
 /// is most of what the spike was for.</para>
 /// </remarks>
-public sealed class RasterTerrainSampler : ITerrainSampler
+public sealed class RasterTerrainSampler : ITerrainSampler, IRiverSource
 {
     private static readonly JsonSerializerOptions ManifestOptions = new()
     {
@@ -135,7 +145,8 @@ public sealed class RasterTerrainSampler : ITerrainSampler
         Layer? geology,
         Layer? forest,
         Layer? shrub,
-        RasterGrid? water)
+        RasterGrid? water,
+        RiverNetwork? rivers)
     {
         Bounds = bounds;
         Digest = digest;
@@ -151,6 +162,7 @@ public sealed class RasterTerrainSampler : ITerrainSampler
         _forest = forest;
         _shrub = shrub;
         _water = water;
+        Rivers = rivers;
 
         // Divide by the addressable span, not the extent: a bounds of width 4096 addresses
         // 0..4095, and the last raster column belongs on the last coordinate that exists.
@@ -164,6 +176,7 @@ public sealed class RasterTerrainSampler : ITerrainSampler
         if (forest is not null) capabilities |= TerrainCapabilities.ForestDensity;
         if (shrub is not null) capabilities |= TerrainCapabilities.ShrubDensity;
         if (water is not null) capabilities |= TerrainCapabilities.Lakes;
+        if (rivers is not null) capabilities |= TerrainCapabilities.Rivers;
 
         Capabilities = capabilities;
     }
@@ -171,10 +184,14 @@ public sealed class RasterTerrainSampler : ITerrainSampler
     public TerrainBounds Bounds { get; }
 
     /// <summary>
-    /// Only the fields a raster actually supplied. Never <see cref="TerrainCapabilities.Rivers"/>:
-    /// hydrology derives those from height in every phase.
+    /// Only the fields the set actually supplied. Without <see cref="TerrainCapabilities.Rivers"/>,
+    /// hydrology derives those from height.
     /// </summary>
     public TerrainCapabilities Capabilities { get; }
+
+    internal RiverNetwork? Rivers { get; }
+
+    RiverNetwork? IRiverSource.Rivers => Rivers;
 
     /// <summary>
     /// Content digest of the manifest and every plane it names.
@@ -304,6 +321,10 @@ public sealed class RasterTerrainSampler : ITerrainSampler
             ? null
             : LoadLayer(ReadLayer, manifest.Water, "water", hasher);
 
+        RiverNetwork? rivers = manifest.Rivers is null
+            ? null
+            : LoadRivers(ReadLayer, manifest.Rivers, hasher);
+
         string digest = Convert.ToHexString(hasher.GetCurrentHash()).ToLowerInvariant()[..16];
 
         return new RasterTerrainSampler(
@@ -318,7 +339,8 @@ public sealed class RasterTerrainSampler : ITerrainSampler
             geology,
             forest,
             shrub,
-            water)
+            water,
+            rivers)
         {
             Manifest = manifestBytes,
             LayerFiles = files,
@@ -465,6 +487,27 @@ public sealed class RasterTerrainSampler : ITerrainSampler
         catch (FormatException ex)
         {
             throw new FormatException($"{spec.File} ('{name}' layer): {ex.Message}", ex);
+        }
+    }
+
+    private static RiverNetwork LoadRivers(
+        Func<string, byte[]> readFile, RiverLayerSpec spec, IncrementalHash hasher)
+    {
+        if (string.IsNullOrWhiteSpace(spec.File))
+        {
+            throw new InvalidOperationException("The 'rivers' layer has no 'file'.");
+        }
+
+        byte[] bytes = readFile(spec.File);
+        hasher.AppendData(bytes);
+
+        try
+        {
+            return RiverNetwork.Read(bytes, ManifestOptions);
+        }
+        catch (Exception ex) when (ex is FormatException or JsonException)
+        {
+            throw new FormatException($"{spec.File} ('rivers' layer): {ex.Message}", ex);
         }
     }
 

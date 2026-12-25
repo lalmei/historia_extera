@@ -3,6 +3,31 @@ import { decHarvests } from './v2/js/farming/farming.js';
 import { GATHER, gatherAt, gatherGround, partsOf } from './v2/js/farming/living.js';
 import { colorByPlate } from './v2/js/view/palettes.js';
 
+// Recorded history gets every river at least this large (m³/s), about the size of the Seine's.
+const RIVER_FLOW = 500;
+
+/** The planet's rivers as lines running downstream, [u, v, m³/s, …] each, with u and v from the north-west corner. */
+export function riversOf({ rivers }) {
+    if (!rivers?.start || !rivers.q) return undefined;
+    const { start, lat, lon, q } = rivers, lines = [];
+    const round = (value, places) => Number(value.toFixed(places));
+    for (let r = 0; r < start.length; r++) {
+        let line = [];
+        const end = start[r + 1] ?? q.length;
+        for (let i = start[r]; i <= end; i++) {
+            // A river that dries out is not joined to where it flows again.
+            if (i < end && q[i] >= RIVER_FLOW) {
+                const u = Math.max(0, Math.min(1, (lon[i] + 180) / 360)), v = Math.max(0, Math.min(1, (90 - lat[i]) / 180));
+                line.push(round(u, 5), round(v, 5), round(q[i], 0));
+            } else {
+                if (line.length > 3) lines.push(line);
+                line = [];
+            }
+        }
+    }
+    return lines;
+}
+
 // Keep the original planet intact. This small projection is for the Historia sampler and
 // prehistory only. The detailed archive and the export panel still use the native layers.
 export function surfaceOf(fin) {
@@ -56,7 +81,7 @@ export function surfaceOf(fin) {
         }
     }
     const travel = { width: r.w, height: r.h, heightM: r.heightM, ocean: r.ocean, water: r.water };
-    return { width, height, heightM, temperatureC, rainfallMm, lake, ocean, food, rainfed, travel };
+    return { width, height, heightM, temperatureC, rainfallMm, lake, ocean, food, rainfed, travel, rivers: riversOf(fin) };
 }
 
 // Evolution's export menu lacks Generate's plates. Use the actual simulation mesh
