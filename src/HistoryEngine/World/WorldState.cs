@@ -89,6 +89,9 @@ public sealed class WorldState
 
     private Roadbed? _roadbed;
 
+    /// <summary>What the optional features remember. See <see cref="WorldConfig.Features"/>.</summary>
+    public FeatureStates Features { get; } = new();
+
     /// <summary>
     /// Finds the ways travellers take, in a world with <see cref="WorldConfig.RealWays"/>. Built on
     /// first use, from the same grid as <see cref="Roadbed"/>.

@@ -295,6 +295,7 @@ public sealed class ConfigTests
             nameof(WorldConfig.Years), nameof(WorldConfig.StartYear), nameof(WorldConfig.WorldSize),
             nameof(WorldConfig.EastWestPeriodic), nameof(WorldConfig.Prehistory),
             nameof(WorldConfig.RealWays), nameof(WorldConfig.EarlyCenturies),
+            nameof(WorldConfig.Features),
             nameof(WorldConfig.RegionSize), nameof(WorldConfig.TerrainStride),
             nameof(WorldConfig.HydrologyStride), nameof(WorldConfig.InitialCivilizations),
             nameof(WorldConfig.UnitsPerTravelDay),
@@ -349,6 +350,7 @@ public sealed class ConfigTests
         Assert.NotEqual(baseline.ConfigHash, (baseline with { EastWestPeriodic = true }).ConfigHash);
         Assert.NotEqual(baseline.ConfigHash, (baseline with { RealWays = true }).ConfigHash);
         Assert.NotEqual(baseline.ConfigHash, (baseline with { EarlyCenturies = true }).ConfigHash);
+        Assert.NotEqual(baseline.ConfigHash, (baseline with { Features = WorldFeatures.Land }).ConfigHash);
         Assert.NotEqual(baseline.ConfigHash, (baseline with { InitialCivilizations = 9 }).ConfigHash);
         Assert.NotEqual(baseline.ConfigHash, (baseline with { UnitsPerTravelDay = 5.0 }).ConfigHash);
         Assert.NotEqual(

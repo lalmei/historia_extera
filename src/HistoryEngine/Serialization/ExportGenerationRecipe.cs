@@ -13,7 +13,8 @@ public sealed record ExportGenerationRecipe(
     string TerrainSource,
     string? UnsupportedReason,
     bool? RealWays = null,
-    bool? EarlyCenturies = null)
+    bool? EarlyCenturies = null,
+    IReadOnlyList<string>? Features = null)
 {
     public static ExportGenerationRecipe FromConfig(WorldConfig config)
     {
@@ -26,6 +27,7 @@ public sealed record ExportGenerationRecipe(
             EastWestPeriodic = config.EastWestPeriodic,
             RealWays = config.RealWays,
             EarlyCenturies = config.EarlyCenturies,
+            Features = config.Features,
         };
 
         string? reason = config.TerrainSource.Length > 0
@@ -38,7 +40,8 @@ public sealed record ExportGenerationRecipe(
 
         return new(
             1, config.InitialCivilizations, config.TerrainSource, reason, config.RealWays ? true : null,
-            config.EarlyCenturies ? true : null);
+            config.EarlyCenturies ? true : null,
+            config.Features == WorldFeatures.None ? null : FeatureNames.Of(config.Features));
     }
 
     /// <summary>
@@ -84,6 +87,7 @@ public sealed record ExportGenerationRecipe(
             EastWestPeriodic = world.EastWestPeriodic,
             RealWays = recipe.RealWays ?? false,
             EarlyCenturies = recipe.EarlyCenturies ?? false,
+            Features = FeatureNames.Parse(string.Join(",", recipe.Features ?? Array.Empty<string>())),
             MapRasterResolution = world.Raster.Resolution,
         };
 

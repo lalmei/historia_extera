@@ -214,6 +214,53 @@ public sealed class Simulator
         new ArtifactSystem(),
     };
 
+    /// <summary>The systems of one world: the usual ones, and those of the features it was asked to have.</summary>
+    /// <remarks>
+    /// <para>A world without features gets <see cref="DefaultSystems"/> and nothing else, so its order hash is
+    /// the one it always had.</para>
+    /// <para>The climate of the year comes before the harvest that reads it. Land, seams and herds follow, so
+    /// that people are counted against what the land can give this year. A heresy grows after the faiths have
+    /// spread, a vassal is made after neighbours have judged each other, and markets read the routes as the
+    /// year left them.</para>
+    /// </remarks>
+    public static IReadOnlyList<ISystem> SystemsFor(WorldConfig config)
+    {
+        WorldFeatures on = config.Features;
+        if ((on & ~FeatureNames.ReadOnly) == WorldFeatures.None) return DefaultSystems();
+
+        var systems = new List<ISystem>();
+        foreach (ISystem system in DefaultSystems())
+        {
+            systems.Add(system);
+            switch (system)
+            {
+                case CrownSystem:
+                    if (on.HasFlag(WorldFeatures.Climate)) systems.Add(new ClimateSystem());
+                    if (on.HasFlag(WorldFeatures.Land)) systems.Add(new LandSystem());
+                    if (on.HasFlag(WorldFeatures.Mines)) systems.Add(new MineSystem());
+                    if (on.HasFlag(WorldFeatures.Herds)) systems.Add(new HerdSystem());
+                    break;
+                case DisasterSystem:
+                    if (on.HasFlag(WorldFeatures.TownFires)) systems.Add(new TownFireSystem());
+                    break;
+                case ReligionSystem:
+                    if (on.HasFlag(WorldFeatures.Heresies)) systems.Add(new HeresySystem());
+                    break;
+                case DiplomacySystem:
+                    if (on.HasFlag(WorldFeatures.Vassals)) systems.Add(new VassalSystem());
+                    break;
+                case TradeRouteSystem:
+                    if (on.HasFlag(WorldFeatures.Markets)) systems.Add(new MarketSystem());
+                    break;
+                case CulturalDriftSystem:
+                    if (on.HasFlag(WorldFeatures.Learning)) systems.Add(new LearningSystem());
+                    break;
+            }
+        }
+
+        return systems;
+    }
+
     public IReadOnlyList<ISystem> Systems => _systems;
 
     /// <summary>The system names in execution order. Contributes to a run's identity.</summary>

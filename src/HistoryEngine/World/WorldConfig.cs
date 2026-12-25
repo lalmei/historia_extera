@@ -104,6 +104,9 @@ public sealed record WorldConfig
     /// </remarks>
     public bool EarlyCenturies { get; init; }
 
+    /// <summary>What this world has beyond the history every world gets.</summary>
+    public WorldFeatures Features { get; init; }
+
     public TerrainSettings Terrain { get; init; } = new();
 
     /// <summary>
@@ -217,6 +220,9 @@ public sealed record WorldConfig
             // Likewise: every earlier world began to tell when its first realm did.
             if (EarlyCenturies) Append(nameof(EarlyCenturies), EarlyCenturies);
 
+            // Likewise, and by name, so that renumbering the flags cannot move a hash.
+            if (Features != WorldFeatures.None) Append(nameof(Features), string.Join(",", FeatureNames.Of(Features)));
+
             // Likewise: every earlier world rolled its own sky.
             if (AstraSeed is { } astra) Append(nameof(AstraSeed), astra);
 
@@ -263,7 +269,8 @@ public sealed record WorldConfig
     /// <remarks>
     /// <para>A ceiling rather than a count: <see cref="TerrainSource"/> contributes only when a
     /// foreign terrain backend is in play, <see cref="PeoplesSource"/> only when a pack of peoples
-    /// is, <see cref="EastWestPeriodic"/>, <see cref="RealWays"/> and <see cref="EarlyCenturies"/> only when enabled, <see cref="Latitudes"/> only when the
+    /// is, <see cref="EastWestPeriodic"/>, <see cref="RealWays"/>, <see cref="EarlyCenturies"/> and
+    /// <see cref="Features"/> only when enabled, <see cref="Latitudes"/> only when the
     /// map is part of a planet, and
     /// <see cref="Calendar"/> only when the world does not keep the standard year — preserving
     /// hashes from worlds generated before any of those options existed.</para>
@@ -271,7 +278,7 @@ public sealed record WorldConfig
     /// <para>Fields, not appended keys: <see cref="Calendar"/> is one field carrying two numbers,
     /// and both go in when it goes in.</para>
     /// </remarks>
-    public const int HashedFieldCount = 29;
+    public const int HashedFieldCount = 30;
 
     public void Validate()
     {

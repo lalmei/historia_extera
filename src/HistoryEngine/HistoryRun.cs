@@ -99,7 +99,7 @@ public sealed class HistoryRun
 
         WorldState world = WorldBuilder.Create(config, counter, peoples: peoples);
         onYear?.Invoke(0, world.EndYear);
-        simulator ??= new Simulator();
+        simulator ??= new Simulator(Simulator.SystemsFor(config));
         simulator.Run(world, onYear);
 
         stopwatch.Stop();
@@ -161,7 +161,7 @@ public sealed class HistoryRun
         WorldState world, CountingTerrainSampler counter, Stopwatch stopwatch, Func<WorldState, bool> keepGoing)
     {
         keepGoing(world);
-        var simulator = new Simulator();
+        var simulator = new Simulator(Simulator.SystemsFor(world.Config));
         simulator.Run(world, keepGoing);
         stopwatch.Stop();
 

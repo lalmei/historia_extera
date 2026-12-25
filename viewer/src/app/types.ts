@@ -1,3 +1,4 @@
+import type { ExportFeatures } from './features/index.ts';
 /**
  * Mirrors HistoryEngine.Serialization.WorldExport.
  *
@@ -11,7 +12,7 @@
  */
 
 /** The schema the current engine writes. `compat.ts` has the oldest one the viewer reads. */
-export const SCHEMA_VERSION = 77;
+export const SCHEMA_VERSION = 78;
 
 /**
  * Whether an event carries the history or merely records a life.
@@ -41,6 +42,7 @@ export type EntityKind =
   | 'lib';
 
 export interface WorldExport {
+  features?: ExportFeatures;
   prehistory?: {
     census: import('./evolution/stoneInheritance.ts').StoneInheritance;
     cultures: { lineage: number; id: EntityId }[];
@@ -280,6 +282,8 @@ export interface ExportMeta {
     realWays?: boolean;
     /** Present when the engine followed the people outside the realms year by year. */
     earlyCenturies?: boolean;
+    /** The optional features this world has, by the names `--with` takes (schema 78). */
+    features?: string[];
     terrainSource: string;
     unsupportedReason?: string;
   };

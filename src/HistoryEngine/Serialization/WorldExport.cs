@@ -45,7 +45,8 @@ public sealed record WorldExport(
     IReadOnlyList<ExportSeries> Series,
     IReadOnlyDictionary<string, string> Narration,
     ExportAuthored? Authored = null,
-    System.Text.Json.JsonElement? Prehistory = null)
+    System.Text.Json.JsonElement? Prehistory = null,
+    ExportFeatures? Features = null)
 {
     /// <summary>
     /// Bumped when this shape changes. The viewer checks its declared range and refuses politely
@@ -240,7 +241,9 @@ public sealed record WorldExport(
     // Authored.TradeNames. A world with real ways has Ways on a trade route and RealWays in
     // Meta.Generation. A world with the early centuries has Groups and Meetings in Authored.Origins and
     // EarlyCenturies in Meta.Generation.
-    public const int CurrentSchemaVersion = 77;
+    // Version 78 adds Features, what a world made with optional features has beyond the others, their names in
+    // Meta.Generation, and the EventKinds from 740 to 879.
+    public const int CurrentSchemaVersion = 78;
 }
 
 public sealed record ExportMeta(

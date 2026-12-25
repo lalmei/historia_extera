@@ -144,6 +144,7 @@ internal static class Program
         EastWestPeriodic = options.EastWestPeriodic,
         RealWays = options.RealWays,
         EarlyCenturies = options.EarlyCenturies,
+        Features = options.Features,
         InitialCivilizations = options.Civilizations,
         MapRasterResolution = options.RasterResolution,
         AstraSeed = options.AstraSeed,
@@ -599,6 +600,9 @@ internal static class Program
         Console.WriteLine("                    the straight line");
         Console.WriteLine("  --early-centuries follow those who lived on the land until a realm takes their");
         Console.WriteLine("                    country; needs --peoples with a pack that has 'origins'");
+        Console.WriteLine("  --with <names>    give the world more to live through, by name and separated by commas:");
+        Console.WriteLine($"                    {string.Join(", ", FeatureNames.All.Take(7))},");
+        Console.WriteLine($"                    {string.Join(", ", FeatureNames.All.Skip(7))}, or all");
         Console.WriteLine("  --raster <n>      map raster resolution per axis (default 256)");
         Console.WriteLine("  --out <path>      output file (default viewer/public/worlds/world.json);");
         Console.WriteLine("                    a path ending .gz is written gzipped");
@@ -678,6 +682,8 @@ internal sealed record CliOptions
 
     public bool EarlyCenturies { get; init; }
 
+    public WorldFeatures Features { get; init; }
+
     public int RasterResolution { get; init; } = 256;
 
     public string Output { get; init; } = Path.Combine("viewer", "public", "worlds", "world.json");
@@ -749,6 +755,18 @@ internal sealed record CliOptions
 
                 case "--early-centuries":
                     options = options with { EarlyCenturies = true };
+                    break;
+
+                case "--with":
+                    try
+                    {
+                        options = options with { Features = options.Features | FeatureNames.Parse(Next(args, ref i)) };
+                    }
+                    catch (FormatException wrong)
+                    {
+                        throw new CliException(wrong.Message);
+                    }
+
                     break;
 
                 case "--continue":

@@ -71,6 +71,13 @@ public static class WorldExporter
             }
         }
 
+        // A feature's words ship only with the worlds that have it.
+        foreach (string key in new List<string>(narration.Keys))
+        {
+            WorldFeatures owner = FeatureNames.Owner(Enum.Parse<EventKind>(key.Split('.')[0]));
+            if (owner != WorldFeatures.None && !world.Config.Features.HasFlag(owner)) narration.Remove(key);
+        }
+
         return new WorldExport(
             SchemaVersion: WorldExport.CurrentSchemaVersion,
             Meta: new ExportMeta(
@@ -124,7 +131,8 @@ public static class WorldExporter
                         id = s.Id.ToString(),
                         tier = SettlementTiers.ForPopulation(s.Inherited.People).ToString(),
                     }),
-            }));
+            }),
+            Features: ExportFeatures.Of(world));
     }
 
     /// <summary>Serialises to the canonical compact form.</summary>
