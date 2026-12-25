@@ -98,6 +98,17 @@ public static class WorldBuilder
 
         List<Region> homelands = ChooseHomelands(world, config.InitialCivilizations);
 
+        // A homeland that turns out to be under water is struck off and the choice made again.
+        while (true)
+        {
+            List<Region> drowned = homelands
+                .Where(r => SiteSelection.Best(world, r, SitesPerAxis) is null).ToList();
+            if (drowned.Count == 0) break;
+
+            foreach (Region region in drowned) region.FoundUnderWater(world.Terrain);
+            homelands = ChooseHomelands(world, config.InitialCivilizations);
+        }
+
         // Fewer than asked is a world that is wet or cold, and the CLI says so. None at all is a
         // world that would simulate every year of an empty planet and report it as a history.
         if (homelands.Count == 0)
@@ -254,7 +265,8 @@ public static class WorldBuilder
         };
         world.Civilizations.Add(civilization);
 
-        SiteChoice site = SiteSelection.Best(world, homeland, SitesPerAxis);
+        SiteChoice site = SiteSelection.Best(world, homeland, SitesPerAxis)
+            ?? throw new InvalidOperationException($"{homeland.Id} has no dry ground to found on.");
         Settlement capital = FoundSettlement(
             world, civilization, culture, homeland, site, year, population: 120, rng);
 
