@@ -104,3 +104,7 @@ export const meltAt = (t: number) => (t <= HIT ? 0 : 5.5 * (1 - Math.exp(-(t - H
 /** How far the view backs away so that the moons fit. It is back in time for the magma ocean. */
 export const backAt = (t: number) => ease(4, 5.8, t) * (1 - ease(8.4, 9.1, t));
 export const grownAt = (t: number) => ease(5, 8.2, t);
+/** The moons drift out of the picture while the melt cools, as real ones do more slowly. */
+export const driftAt = (t: number) => 1 + 5 * ease(8.4, 12.4, t);
+/** Seconds of orbiting a moon has done. It slows to a stop as it leaves. */
+export const orbitedAt = (t: number) => (t < 8.4 ? t : 8.4 + 0.8 * (1 - Math.exp((8.4 - t) / 0.8)));

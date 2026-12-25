@@ -1,9 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { grainsOf, layOut, viewAt, MOON_ANGLE, MOON_RADIUS, MOON_TURN, STRIDE } from './components/dustScene.ts';
+import type { FormationStageKind } from './types.ts';
 import { debrisOf, impactorAt, placeMoons, widthOf, CONTACT, DEBRIS_STRIDE, HIT, SPREAD } from './components/impactScene.ts';
 
+const stages: FormationStageKind[] = [
+  'Disk', 'Planetesimals', 'HostGiant', 'MoonCloud', 'GiantImpact',
+  'MagmaOcean', 'FirstRain', 'Bombardment', 'Continents', 'Life', 'Oxygen', 'Supercontinent',
+];
 const system = {
+  stages,
   home: { semiMajorAxisAu: 0.346, massEarth: 243 },
   neighbours: [{ semiMajorAxisAu: 0.153, massEarth: 0.3 }, { semiMajorAxisAu: 4.4, massEarth: 14 }],
   moon: true,

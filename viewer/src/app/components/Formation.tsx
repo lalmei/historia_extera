@@ -5,15 +5,13 @@ import { translateIn } from '../i18n/translations.ts';
 import type { FormationStageKind, WorldBirth } from '../types';
 import { Panel } from './common';
 import { DustCanvas } from './DustCanvas';
-import { dustSystem, DUST_STAGES, STAGE_SECONDS } from './dustScene';
+import { dustSystem, STAGE_SECONDS } from './dustScene';
 import './formation.css';
 
 type Told = Pick<WorldBirth, 'name' | 'parentName' | 'formation'>;
 
 /** Long enough to read a stage twice. */
 const STAGE_MS = STAGE_SECONDS * 1000;
-/** The dust fades into the first picture after it. */
-const FADE_MS = 1200;
 
 /** The world's formation as a list, for reading. */
 export function FormationSection(world: Told) {
@@ -55,8 +53,8 @@ export function FormationStory({ world, ready, onDone }: {
   const [told, setTold] = useState(false);
   const stage = stages[at];
   const slot = useRef<HTMLDivElement>(null);
-  const [dust, setDust] = useState(true);
-  const inDust = DUST_STAGES.includes(stage.kind);
+  /** Whether the scene can be drawn. If not, each stage has a picture. */
+  const [drawn, setDrawn] = useState(true);
   const system = useMemo(
     () => dustSystem(world),
     [world],
@@ -69,22 +67,17 @@ export function FormationStory({ world, ready, onDone }: {
     }, STAGE_MS);
     return () => clearTimeout(timer);
   }, [at, stages.length]);
-  useEffect(() => {
-    if (inDust) return;
-    const timer = window.setTimeout(() => setDust(false), FADE_MS);
-    return () => clearTimeout(timer);
-  }, [inDust]);
   useEffect(() => { if (told && ready) onDone(); }, [told, ready]);
 
   return (
     <div className="he-evolution-status he-formation-story">
-      {dust && (
-        <div className="he-formation-dust" data-over={!inDust || undefined}>
-          <DustCanvas system={system} stage={at} slot={slot} onFail={() => setDust(false)} />
+      {drawn && (
+        <div className="he-formation-dust">
+          <DustCanvas system={system} stage={at} slot={slot} onFail={() => setDrawn(false)} />
         </div>
       )}
       <div ref={slot} className="he-formation-slot">
-        {!(dust && inDust) && <FormationPicture key={stage.kind} kind={stage.kind} />}
+        {!drawn && <FormationPicture key={stage.kind} kind={stage.kind} />}
       </div>
       <div className="he-formation-words" aria-live="polite">
         <div className="he-label">{stage.when}</div>

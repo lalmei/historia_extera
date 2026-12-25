@@ -8,11 +8,6 @@ import type { BirthMoon, FormationStageKind, Orbit, WorldBirth } from '../types.
  * change where anything goes.
  */
 
-/** The stages told in dust, in order. A world has four or five of them. */
-export const DUST_STAGES: readonly FormationStageKind[] = [
-  'Disk', 'Planetesimals', 'Embryos', 'HostGiant', 'MoonCloud', 'GiantImpact', 'HomeMoons',
-];
-
 export const STAGE_SECONDS = 4.5;
 
 export interface DustSystem {
@@ -22,6 +17,8 @@ export interface DustSystem {
   /** Which stage the collision is, and the masses of the two bodies. */
   impact: { stage: number; massEarth: number; worldMassEarth: number };
   moons: BirthMoon[];
+  /** Every stage of the story, in order. */
+  stages: FormationStageKind[];
 }
 
 export function dustSystem({ kind, formation, home, neighbours = [], moons = [] }: WorldBirth): DustSystem {
@@ -30,6 +27,7 @@ export function dustSystem({ kind, formation, home, neighbours = [], moons = [] 
   const worldMassEarth = (moon ? mass('MoonCloud') : undefined) ?? home.massEarth;
   return {
     home, neighbours, moon, moons,
+    stages: formation.map((f) => f.kind),
     impact: {
       stage: formation.findIndex((f) => f.kind === 'GiantImpact'),
       massEarth: mass('GiantImpact') ?? 0.1 * worldMassEarth,

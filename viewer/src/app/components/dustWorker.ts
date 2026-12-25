@@ -1,8 +1,10 @@
 import { ease, grainsOf, layOut, moonAngleAt, viewAt, MOON_RADIUS, STAGE_SECONDS, STRIDE, type DustSystem } from './dustScene.ts';
 import { BODY, BODY_INK, DEBRIS, GRAIN, GRAIN_INK } from './dustShaders.ts';
 import {
-  backAt, debrisOf, grownAt, impactorAt, meltAt, placeMoons, widthOf, CONTACT, DEBRIS_STRIDE, HIT,
+  backAt, debrisOf, driftAt, grownAt, impactorAt, meltAt, orbitedAt, placeMoons, widthOf, CONTACT, DEBRIS_STRIDE, HIT,
 } from './impactScene.ts';
+import { fallAt, groundFromSeen, hitsOf, landAt, landsOf, POLE, spinAt, surfaceAt, surfaceTimes } from './surfaceScene.ts';
+import { GROUND, GROUND_INK } from './surfaceShaders.ts';
 
 /** Drawn here and not on the page, which stands still for whole seconds while a planet is laid out. */
 
@@ -27,7 +29,7 @@ const scope = self as unknown as {
 };
 
 let frame: DustFrame;
-let stage = 0, heard = 0;
+let stage = 0, heard = 0, last = 0;
 let draw: ((s: number) => void) | undefined;
 let still = false;
 
@@ -39,6 +41,7 @@ scope.onmessage = ({ data }) => {
   }
   if (data.type === 'start') {
     ({ frame, still } = data);
+    last = data.system.stages.length - 1;
     heard = performance.now();
     try {
       draw = scene(data.canvas, data.system);
@@ -54,15 +57,16 @@ scope.onmessage = ({ data }) => {
 
 function run() {
   if (still) return draw!(0.85 * STAGE_SECONDS);
-  let s = 0, last = performance.now();
+  let s = 0, before = performance.now();
   const step = () => {
     requestAnimationFrame(step);
     // A fast screen gets every other frame. The plates want the graphics chip too.
-    if (s && performance.now() - last < 15) return;
-    const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000);
-    last = now;
+    if (s && performance.now() - before < 15) return;
+    const now = performance.now(), dt = Math.min(0.1, (now - before) / 1000);
+    before = now;
     // Follow the words, which the page may turn late, by running a little fast or slow.
-    const told = stage * STAGE_SECONDS + Math.min(STAGE_SECONDS, (now - heard) / 1000);
+    // The last stage goes on turning until the plates are ready.
+    const told = stage * STAGE_SECONDS + Math.min(stage < last ? STAGE_SECONDS : Infinity, (now - heard) / 1000);
     s += dt * Math.min(2, Math.max(0.25, 1 + 0.6 * (told - s)));
     draw!(s);
   };
@@ -120,6 +124,12 @@ function scene(canvas: OffscreenCanvas, system: DustSystem) {
     return [0.97 * px + 0.242 * y, -0.242 * px + 0.97 * y, 0.907 * py] as const;
   };
   const struck = seen(Math.cos(CONTACT), Math.sin(CONTACT));
+  const times = surfaceTimes(system), hits = hitsOf(system, times), lands = landsOf(system, times);
+  const surface = program(GROUND, GROUND_INK), noVertices = gl.createVertexArray();
+  const inSurface = Object.fromEntries(
+    ['size', 'place', 't', 'across', 'sun', 'pole', 'ground', 'melt', 'water', 'rift', 'lands', 'hits', 'ages'].map((name) => [name, surface.at(name)]),
+  );
+  const hitPlaces = new Float32Array(hits.flatMap((hit) => [...hit.ground, hit.size]));
   gl.enable(gl.BLEND);
 
   return (s: number) => {
@@ -138,11 +148,19 @@ function scene(canvas: OffscreenCanvas, system: DustSystem) {
     const place = (p: { radius: number; angle: number; turn: number }) =>
       [p.radius * Math.cos(p.angle + p.turn * s), p.radius * Math.sin(p.angle + p.turn * s)] as const;
 
-    const star = project(0, 0), bodies: { data: number[]; depth: number; back?: boolean }[] = [];
+    const star = project(0, 0), bodies: { data: number[]; depth: number; back?: boolean; world?: boolean }[] = [];
+    // The light settles on the left, or the world's year would swing it round.
+    const formed = s - times.magma, settled = ease(0, 4, formed);
+    const sunFrom = (sx: number, sy: number) => {
+      const away = Math.hypot(star[0] - sx, star[1] - sy) || 1;
+      return [
+        ((star[0] - sx) / away) * (1 - settled) - 0.8 * settled,
+        ((star[1] - sy) / away) * (1 - settled) - 0.5 * settled,
+      ];
+    };
     const addAt = (sx: number, sy: number, depth: number, r: number, colour: number[], melt = 0) => {
       if (r < 0.4) return;
-      const away = Math.hypot(star[0] - sx, star[1] - sy) || 1;
-      bodies.push({ depth, data: [sx, sy, r, 0, ...colour, (star[0] - sx) / away, (star[1] - sy) / away, ...struck, melt] });
+      bodies.push({ depth, data: [sx, sy, r, 0, ...colour, ...sunFrom(sx, sy), ...struck, melt] });
     };
     const add = (px: number, py: number, r: number, colour: number[], melt = 0) => {
       const [sx, sy] = project(px, py);
@@ -152,17 +170,22 @@ function scene(canvas: OffscreenCanvas, system: DustSystem) {
     const close = ease(1, 13, arrived), dot = 0.006 * scale;
     planets.slice(1).forEach((p) => {
       const giant = p.massEarth > 10;
-      add(...place(p), view.planet * dot * (giant ? 1.7 : 1) * view.zoom ** 0.5, giant ? [0.86, 0.72, 0.52] : [0.66, 0.55, 0.47]);
+      add(...place(p), (1 - settled) * view.planet * dot * (giant ? 1.7 : 1) * view.zoom ** 0.5, giant ? [0.86, 0.72, 0.52] : [0.66, 0.55, 0.47]);
     });
     const [hx, hy] = place(planets[0]);
     const homeRadius = pull * view.planet * (dot + (radius - dot) * close) * (system.moon ? Math.max(1, arrived / 13) * 0.9 : 1);
     add(hx, hy, homeRadius, system.moon ? [0.91, 0.76, 0.54] : [0.72, 0.57, 0.48], system.moon ? 0 : meltAt(t));
+    if (!system.moon && bodies.length) bodies[bodies.length - 1].world = true;
     const giant = system.moon ? bodies[bodies.length - 1] : undefined;
     const moonAngle = moonAngleAt(s);
     const mx = hx + MOON_RADIUS * Math.cos(moonAngle), my = hy + MOON_RADIUS * Math.sin(moonAngle);
     // What a moon still lacks, the collision brings.
     const moonRadius = view.moon * radius * (0.8 + 0.2 * ease(HIT, HIT + 2, t));
-    if (system.moon) add(mx, my, moonRadius, [0.74, 0.58, 0.48], meltAt(t));
+    if (system.moon) {
+      const before = bodies.length;
+      add(mx, my, moonRadius, [0.74, 0.58, 0.48], meltAt(t));
+      if (bodies.length > before) bodies[before].world = true;
+    }
     if (giant) giant.back = my >= hy;
 
     const unit = system.moon ? moonRadius : homeRadius, depth = system.moon ? my : hy;
@@ -176,8 +199,8 @@ function scene(canvas: OffscreenCanvas, system: DustSystem) {
       local(body.x, body.y, body.up, body.size, [0.62, 0.5, 0.44]);
       const grown = grownAt(t);
       for (const moon of homeMoons) {
-        const angle = moon.angle + moon.turn * t;
-        local(moon.radius * Math.cos(angle), moon.radius * Math.sin(angle), 0, moon.size * grown, [0.78, 0.7, 0.62]);
+        const angle = moon.angle + moon.turn * orbitedAt(t), out = moon.radius * driftAt(t);
+        local(out * Math.cos(angle), out * Math.sin(angle), 0, moon.size * grown, [0.78, 0.7, 0.62]);
       }
       const flash = t < HIT ? ease(HIT - 0.08, HIT, t) : Math.exp(-(t - HIT) / 0.45);
       if (flash > 0.01) {
@@ -185,9 +208,19 @@ function scene(canvas: OffscreenCanvas, system: DustSystem) {
         lights.push([x + struck[0] * unit, y + struck[1] * unit, unit * (0.5 + 1.6 * ease(0, 0.5, t - HIT + 0.08)), 2, ...bright, 0, 0, 0, 0, 0, 0]);
       }
     }
+    for (const hit of hits) {
+      const rock = fallAt(hit, s);
+      if (!rock) continue;
+      const hot = ease(0.45, 0.05, hit.time - s);
+      lights.push([
+        x + rock[0] * unit, y + rock[1] * unit, unit * hit.size * (0.25 + 0.5 * hot), 2,
+        0.75 + 0.25 * hot, 0.5 + 0.3 * hot, 0.32 + 0.2 * hot, 0, 0, 0, 0, 0, 0,
+      ]);
+    }
     bodies.sort((a, b) => a.depth - b.depth);
 
     const drawGrains = (front: number) => {
+      if (t > 1.6) return;
       gl.useProgram(dust.made);
       gl.bindVertexArray(grainLayout.array);
       gl.blendFunc(gl.ONE, gl.ONE);
@@ -205,7 +238,7 @@ function scene(canvas: OffscreenCanvas, system: DustSystem) {
       gl.drawArrays(gl.POINTS, 0, count);
     };
     const drawDebris = (front: number) => {
-      if (t < HIT) return;
+      if (t < HIT || t > 9) return;
       gl.useProgram(debris.made);
       gl.bindVertexArray(debrisLayout.array);
       gl.blendFunc(gl.ONE, gl.ONE);
@@ -227,6 +260,28 @@ function scene(canvas: OffscreenCanvas, system: DustSystem) {
       gl.drawArrays(gl.POINTS, 0, list.length);
     };
 
+    const drawSurface = () => {
+      const now = surfaceAt(s, times), [sunX, sunY] = sunFrom(x, y), sunZ = 0.55 + 0.3 * settled;
+      const long = Math.hypot(sunX, sunY, sunZ);
+      gl.useProgram(surface.made);
+      gl.bindVertexArray(noVertices);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.uniform2f(inSurface.size, width, height);
+      gl.uniform3f(inSurface.place, x, y, unit);
+      gl.uniform1f(inSurface.t, formed);
+      gl.uniform1f(inSurface.across, unit);
+      gl.uniform3f(inSurface.sun, sunX / long, sunY / long, sunZ / long);
+      gl.uniform3f(inSurface.pole, ...POLE);
+      gl.uniformMatrix3fv(inSurface.ground, false, groundFromSeen(spinAt(s, times)));
+      gl.uniform4f(inSurface.melt, now.crust, now.heat, now.steam, now.rain);
+      gl.uniform4f(inSurface.water, now.sea, now.life, now.rust, now.blue);
+      gl.uniform1f(inSurface.rift, now.rift);
+      gl.uniform4fv(inSurface.lands, lands.flatMap((land) => landAt(land, s, times)));
+      gl.uniform4fv(inSurface.hits, hitPlaces);
+      gl.uniform1fv(inSurface.ages, hits.map((hit) => s - hit.time));
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    };
+
     gl.viewport(0, 0, width, height);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -236,7 +291,13 @@ function scene(canvas: OffscreenCanvas, system: DustSystem) {
       ...bodies.filter((b) => b.back).map((b) => b.data),
     ]);
     drawDebris(0);
-    drawBodies(bodies.filter((b) => !b.back).map((b) => b.data));
+    const shown = bodies.filter((b) => !b.back), world = shown.findIndex((b) => b.world);
+    if (formed < 0 || world < 0) drawBodies(shown.map((b) => b.data));
+    else {
+      drawBodies(shown.slice(0, world).map((b) => b.data));
+      drawSurface();
+      drawBodies(shown.slice(world + 1).map((b) => b.data));
+    }
     drawGrains(1);
     drawDebris(1);
     drawBodies(lights);

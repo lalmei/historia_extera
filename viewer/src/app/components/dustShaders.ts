@@ -1,6 +1,18 @@
 import { glsl, CONTACT, HIT, RISE, SPREAD } from './impactScene.ts';
 import { MOON_RADIUS } from './dustScene.ts';
 
+/** Smooth noise between 0 and 1. */
+export const NOISE = `
+float hash(vec3 p) { p = fract(p * 0.3183 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float noise(vec3 p) {
+  vec3 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
+    mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y),
+    f.z);
+}`;
+
 export const GRAIN = `#version 300 es
 layout(location=0) in vec4 knot;    // radius, angle, turn, when caught
 layout(location=1) in vec4 spread;  // across, along, above, chance
@@ -74,15 +86,7 @@ void main() {
 export const BODY_INK = `#version 300 es
 precision highp float;
 in vec3 lit; in vec2 toSun; in float glow; in vec4 melt; out vec4 ink;
-float hash(vec3 p) { p = fract(p * 0.3183 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
-float noise(vec3 p) {
-  vec3 i = floor(p), f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
-    mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y),
-    f.z);
-}
+${NOISE}
 void main() {
   vec2 p = gl_PointCoord * 2.0 - 1.0;
   float d = length(p);
@@ -151,7 +155,7 @@ void main() {
     float close = swirl.y * mix(1.0, 0.35, smoothstep(6.4, 8.2, t));
     local = caught * close * vec2(cos(swirl.z + swirl.w * t), sin(swirl.z + swirl.w * t));
     up *= 1.0 - 0.7 * caught;
-    fade *= mix(1.0, 0.3, caught) * (1.0 - 0.9 * smoothstep(7.0, 8.3, t));
+    fade *= mix(1.0, 0.3, caught) * (1.0 - smoothstep(7.0, 8.8, t));
   } else if (fate.x > 0.5 && fate.x < 1.5) fade *= 1.0 - smoothstep(6.0, 8.0, t);
   vec2 at = r * vec2(cos(a), sin(a)) + local;
   if ((at.y > 0.0) != (front > 0.5)) return;

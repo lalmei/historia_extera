@@ -7678,6 +7678,13 @@ by the cube root of mass. Each piece of debris is given its end when it is throw
 or is caught by one of the moons, whose order and sizes are the engine's. Their distances are squeezed.
 On a world that is itself a moon nothing stays up, because the engine gives it no moons.
 
+**The same world goes on to its supercontinent.** The later stages were still pictures. The body the collision
+melted now crusts over, closes under steam, rains out its seas, is struck, grows land, greens, rusts and
+clears (`surfaceScene.ts`). The first frame repeats the melt's own pattern, so there is no cut. Each
+continent carries its own coast as it moves. The levels and places are staged by the time alone, like the
+dust: the engine dates these stages but does not say where anything was, so the supercontinent is not the
+one the plates start from. Seas are green with iron until there is oxygen, and land is bare throughout.
+
 **It is drawn in a worker.** Laying out a planet freezes the page for seconds, and the dust would stop with
 it. Without `OffscreenCanvas` or WebGL 2, the pictures are used.
 
