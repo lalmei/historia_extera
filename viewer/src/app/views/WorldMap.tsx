@@ -16,6 +16,7 @@ import { MapStage, ReliefControls, ShapeSwitch } from '../components/MapStage';
 import { useMapSurface } from '../components/useMapSurface';
 import { MapLayer, MapViewport, type OverlayScale } from '../components/MapViewport';
 import { WaysOnMap } from '../components/WaysOnMap';
+import { WornLand, WornLandKey } from '../components/WornLand';
 import TownsOnMap, { type MapTown, type Shown } from '../components/TownsOnMap';
 import TownsInRelief from '../components/TownsInRelief';
 import CampsInRelief, { type CampOnMap } from '../components/CampsInRelief';
@@ -172,6 +173,7 @@ export function WorldMap({
   const [shown, setShown] = useState<Shown>(() => new Map());
   const [showLandmarks, setShowLandmarks] = useState(true);
   const [showLibraries, setShowLibraries] = useState(true);
+  const [showWornLand, setShowWornLand] = useState(false);
   const { year, setYear, playing, setPlaying } = useYearPlayback(initialYear ?? endYear, endYear, active);
   // How long after its last year the abandoned part of the world is looked at.
   const decay = decayOf(data);
@@ -256,6 +258,7 @@ export function WorldMap({
     [standing, data.world],
   );
   const libraries = useMemo(() => libraryMarks(world, year), [world, year]);
+  const land = data.features?.land;
   const wallYears = useMemo(() => wallsByTown(data.events, data.settlements), [data]);
   const walls = useMemo(
     () => wallsStanding(standing, year, wallYears),
@@ -700,6 +703,8 @@ export function WorldMap({
                         fillOpacity={(dimmed(realm.civilizationId) ? 0.1 : 0.3) * claim}
                       />
                     ))}
+
+                  {showWornLand && land && <WornLand land={land} year={year} grid={grid} borders={borders} />}
 
                   {showRivers &&
                     rivers.map((reach, index) => (
@@ -1229,6 +1234,7 @@ export function WorldMap({
               <Toggle label={tr('waterways')} on={showWaterways} onChange={setShowWaterways} />
               <Toggle label={tr('battles')} on={showBattles} onChange={setShowBattles} />
               <Toggle label={tr('roads')} on={showRoads} onChange={setShowRoads} />
+              {land && <Toggle label={translateIn(language, 'land', 'layer')} on={showWornLand} onChange={setShowWornLand} />}
             </div>
             {showBattles && (battleList.length > 0 ? (
               <select
@@ -1270,6 +1276,7 @@ export function WorldMap({
                 {tr('roadNote')}
               </p>
             )}
+            {showWornLand && land && <WornLandKey />}
           </section>
 
           <section>

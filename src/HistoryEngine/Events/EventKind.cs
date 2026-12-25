@@ -424,6 +424,30 @@ public enum EventKind
     /// <summary>A group died out.</summary>
     EarlyPeopleLost = 736,
 
+    // ---- Land (740), with WorldFeatures.Land ----
+    /// <summary>A town's fields have been worked past what they can bear.</summary>
+    FieldsWornOut = 740,
+
+    /// <summary>The subject is the region, the object the realm, the location the town that did it.</summary>
+    LastWoodFelled = 741,
+
+    /// <summary>The wild took back country its people had left.</summary>
+    CountryGrownOver = 742,
+
+    // ---- Mines (750), with WorldFeatures.Mines ----
+    /// <summary>One seam of several gave out.</summary>
+    SeamGaveOut = 750,
+
+    /// <summary>The last known seam gave out.</summary>
+    MineWorkedOut = 751,
+
+    SeamFound = 752,
+
+    /// <summary>Prospectors found ore in a region nobody mines, the subject.</summary>
+    OreFoundAfar = 753,
+
+    MiningRush = 754,
+
     // ---- The climate (760) ----
     // Only in worlds with WorldFeatures.Climate. A period has no subject: it is everybody's.
     ClimatePeriodBegan = 760,

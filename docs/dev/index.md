@@ -72,6 +72,7 @@ run the full suite before changing determinism, export, time, terrain, or system
 - [Architecture](architecture.md): initialization, terrain, time, systems, and data flow
 - [Engine integration](integration.md): current callable surfaces and stability limits
 - [Cosmology and scientific scope](cosmology.md): physics, sky records, and approximations
+- [Land that tires and seams that run out](design-land-and-mines.md): two optional features
 - [Slow climates, herds and fisheries](design-climate-and-herds.md): two optional features
 - [Fires, heresies, techniques, signs and rumours](design-living-peoples.md): five optional features
 - [Viewer internals](viewer.md): loading, replay, routing, and native hosting

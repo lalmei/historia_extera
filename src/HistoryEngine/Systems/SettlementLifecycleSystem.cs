@@ -125,7 +125,7 @@ public sealed class SettlementLifecycleSystem : ISystem
                 string? fate = FateOf(settlement, culture);
                 if (world.History?.Hold(settlement, failing: fate is not null) != true && fate is not null)
                 {
-                    Abandon(world, settlement, year, fate);
+                    Abandon(world, settlement, year, world.Features.WhyFailing(settlement, year) ?? fate);
                     continue;
                 }
 

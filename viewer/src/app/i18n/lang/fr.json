@@ -1143,7 +1143,15 @@
     "MurrainBegan": "{cap}{le}{frdata:name} se déclare parmi les {frdata:beasts} {de}{subject}.",
     "MurrainEnded": "{cap}{le}{frdata:name} prend fin[ après {frdata:years}][ et a touché les troupeaux de {frdata:reached} localités].",
     "FisheryFailed": "À {subject}, les filets remontent vides : trop de pêche a vidé les eaux.",
-    "FisheryReturned": "Le poisson revient dans les eaux {de}{subject}[ après {frdata:years}]."
+    "FisheryReturned": "Le poisson revient dans les eaux {de}{subject}[ après {frdata:years}].",
+    "FieldsWornOut": "Après {frdata:years} de labours, les champs autour {de}{subject} sont épuisés.",
+    "LastWoodFelled": "La dernière grande forêt du pays {de}{subject} est abattue {frdata:use:land}[ à {location}].",
+    "CountryGrownOver": "Le pays {de}{subject} est retourné {frdata:over:land}, {frdata:years} après le départ de ses habitants.",
+    "SeamGaveOut": "Un filon {de}{frdata:metal:mines} s’épuise à {subject}.",
+    "MineWorkedOut": "Le dernier minerai {de}{frdata:metal:mines} sort des mines {de}{subject}[, après {frdata:years} d’extraction].",
+    "SeamFound": "Les mineurs {de}{subject} découvrent un nouveau filon {de}{frdata:metal:mines}[ {frdata:deep:mines}].",
+    "OreFoundAfar": "Des prospecteurs {de}{location} trouvent du minerai {de}{frdata:metal:mines} dans le pays {de}{subject}, où personne n’exploitait de mine.",
+    "MiningRush": "Le bruit d’un riche filon {de}{frdata:metal:mines} à {subject} se répand, et environ {frdata:people} personnes accourent."
   },
   "eventLabels": {
     "WorldCreated": "Début des archives",
@@ -1307,7 +1315,15 @@
     "MurrainBegan": "Début d’une maladie des bêtes",
     "MurrainEnded": "Fin d’une maladie des bêtes",
     "FisheryFailed": "Eaux vidées par la pêche",
-    "FisheryReturned": "Retour du poisson"
+    "FisheryReturned": "Retour du poisson",
+    "FieldsWornOut": "Champs épuisés",
+    "LastWoodFelled": "Dernière forêt abattue",
+    "CountryGrownOver": "Pays rendu à la nature",
+    "SeamGaveOut": "Filon épuisé",
+    "MineWorkedOut": "Fin d’une mine",
+    "SeamFound": "Nouveau filon",
+    "OreFoundAfar": "Minerai découvert au loin",
+    "MiningRush": "Ruée vers une mine"
   },
   "recordLabels": {
     "voice": "Variante",
@@ -4424,7 +4440,9 @@
       "its roads closed by war": "ses routes fermées par la guerre",
       "nobody taking its coin any more": "plus personne n’acceptant sa monnaie",
       "its roads left to robbers": "ses routes livrées aux brigands",
-      "no cart having come for years": "aucun chariot n’étant venu depuis des années"
+      "no cart having come for years": "aucun chariot n’étant venu depuis des années",
+      "worn-out fields": "l’épuisement des champs",
+      "the end of its mines": "la fin de ses mines"
     },
     "season": {
       "spring": "au printemps",
@@ -5339,6 +5357,24 @@
       "camels": "chameaux",
       "reindeer": "rennes",
       "buffalo": "buffles"
+    },
+    "land": {
+      "the smelters": "pour les fonderies",
+      "ships": "pour les navires",
+      "the workshops": "pour les ateliers",
+      "new fields": "pour de nouveaux champs",
+      "fuel and timber": "pour le feu et la charpente",
+      "forest": "à la forêt",
+      "grass": "à l’herbe"
+    },
+    "mines": {
+      "iron": "fer",
+      "copper": "cuivre",
+      "tin": "étain",
+      "lead": "plomb",
+      "silver": "argent",
+      "gold": "or",
+      "deeper down": "plus en profondeur"
     }
   },
   "inline": {
@@ -7301,6 +7337,9 @@
     "causeDisaster": "Catastrophe",
     "causeEnding": "La fin du monde",
     "causeFaithFaded": "Une foi éteinte",
+    "causeFire": "Incendie",
+    "causeWornFields": "Champs épuisés",
+    "causeEmptyMine": "La fin de ses mines",
     "stateWhole": "en bon état",
     "stateBroken": "en ruine",
     "stateFootings": "à ras du sol",
@@ -7342,6 +7381,9 @@
     "tracePackedUp": "Il reste peu à trouver. Les derniers habitants ont déménagé en {year}.",
     "traceWorkshop": "L’emplacement d’un atelier dont le métier s’est perdu ici en {year}.",
     "traceQuietRoad": "Une route sans commerce depuis {year}.",
+    "traceBurned": "Des poutres noircies sous l’herbe, du grand incendie de {year}.",
+    "traceThinSoil": "Une terre maigre sur les anciens champs, épuisés dès {year}.",
+    "traceDeadShafts": "Des puits de mine où plus personne ne descend depuis {year}.",
     "without": "Ce monde a été créé sans ses ruines. Recréez-le avec `--with ruins`."
   },
   "reclaim": {
@@ -7440,5 +7482,68 @@
       "Reindeer": "Rennes",
       "Buffalo": "Buffles"
     }
+  },
+  "land": {
+    "title": "Champs et forêts",
+    "soil": "Champs",
+    "woods": "Forêts",
+    "soilState": {
+      "good": "Bonne terre",
+      "worked": "Bien travaillés",
+      "tired": "Fatigués",
+      "wornOut": "Épuisés"
+    },
+    "woodState": {
+      "standing": "Presque intactes",
+      "cut": "En partie coupées",
+      "thin": "Il en reste peu",
+      "gone": "Disparues",
+      "never": "Il n’en a jamais poussé ici"
+    },
+    "soilLeft": "{share} de leur fertilité",
+    "woodsLeft": "{share} encore debout",
+    "wornIn": "Champs épuisés en",
+    "felledIn": "Dernière forêt abattue en",
+    "leftIn": "Plus personne depuis",
+    "chart": "Champs et forêts de {year} à la fin",
+    "note": "Mesuré sur le pays dont vivent ses habitants : les champs qu’ils travaillent et les forêts à portée de leurs charrettes. Les deux se remettent quand on les laisse en paix.",
+    "layer": "Terres usées",
+    "mark": {
+      "tired": "champs fatigués",
+      "wornOut": "champs épuisés",
+      "bare": "forêts coupées",
+      "both": "les deux"
+    },
+    "layerNote": "Rien n’est dessiné sur les pays en bon état."
+  },
+  "mines": {
+    "title": "Filons",
+    "open": {
+      "one": "{count} filon donne encore du minerai.",
+      "other": "{count} filons donnent encore du minerai."
+    },
+    "workedOut": "Plus rien depuis {year}.",
+    "metal": {
+      "Iron": "Fer",
+      "Copper": "Cuivre",
+      "Tin": "Étain",
+      "Lead": "Plomb",
+      "Silver": "Argent",
+      "Gold": "Or"
+    },
+    "grade": {
+      "Poor": "Minerai pauvre",
+      "Fair": "Minerai moyen",
+      "Rich": "Minerai riche"
+    },
+    "deep": "en profondeur",
+    "foundBy": "découvert par",
+    "neverWorked": "découvert en {found}, jamais exploité",
+    "workedSince": "exploité depuis {from}",
+    "workedUntil": "exploité de {from} à {to}",
+    "halfGone": "à moitié vidé en {year}",
+    "left": "reste {share}",
+    "nothingLeft": "épuisé",
+    "note": "Seulement ce qui a été découvert. Un filon donne moins à mesure qu’il se vide, et les mineurs en cherchent un autre quand il en reste peu."
   }
 }

@@ -20,9 +20,9 @@ export interface Remain {
   state: RemainState;
 }
 
-export type RuinCause = 'Decline' | 'Famine' | 'Plague' | 'Sack' | 'Disaster' | 'Ending' | 'FaithFaded';
+export type RuinCause = 'Decline' | 'Famine' | 'Plague' | 'Sack' | 'Disaster' | 'Ending' | 'FaithFaded' | 'Fire' | 'WornFields' | 'EmptyMine';
 export type TraceKind = 'LeftInADay' | 'WallPulledDown' | 'Sacked' | 'PlagueDead' | 'Hunger' | 'Disaster' | 'Shelves'
-  | 'MasonsWall' | 'EmptyQuarters' | 'PackedUp' | 'Workshop' | 'QuietRoad';
+  | 'MasonsWall' | 'EmptyQuarters' | 'PackedUp' | 'Workshop' | 'QuietRoad' | 'Burned' | 'ThinSoil' | 'DeadShafts';
 /** Something a visitor would notice, and the event it rests on. `until` is the last year of a run of them. */
 export interface Trace { kind: TraceKind; eventId: number; until?: number }
 

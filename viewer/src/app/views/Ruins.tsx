@@ -9,7 +9,7 @@ import { href } from '../router';
 import type { World } from '../store';
 import { kindOf, type EntityId } from '../types';
 
-const CAUSES: RuinCause[] = ['Decline', 'Famine', 'Plague', 'Sack', 'Disaster', 'Ending', 'FaithFaded'];
+const CAUSES: RuinCause[] = ['Decline', 'Famine', 'Plague', 'Sack', 'Disaster', 'Ending', 'FaithFaded', 'Fire', 'WornFields', 'EmptyMine'];
 const STATES: RemainState[] = ['Whole', 'Broken', 'Footings', 'Mound'];
 /** So many lost things are named on a place's page before the rest is only counted. */
 const MOST_THINGS = 12;

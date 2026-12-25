@@ -459,6 +459,7 @@ public static class Colonisation
         foreach (Settlement settlement in world.ActiveSettlementsOf(civilization))
         {
             settlements++;
+            if (world.Features.Mines?.WorkedOut(settlement.RegionId) == true) continue;
             if (settlement.Site == SiteCharacter.Mine
                 || settlement.Specialization == SettlementSpecialization.Mining)
             {
@@ -509,7 +510,7 @@ public static class Colonisation
                 if (!world.IsOpenTo(civilization, neighbour)) continue;
                 if (!neighbour.IsLand) continue;
 
-                double score = neighbour.Habitability;
+                double score = neighbour.Habitability - (world.Features.Land?.Reluctance(neighbour.Id) ?? 0.0);
                 if (culture.Suits(neighbour))
                 {
                     if (score < MinHomelikeHabitability) continue;
@@ -600,7 +601,7 @@ public static class Colonisation
                 queue.Add(neighbourId);
                 if (!open) continue;
 
-                double score = OreScore(neighbour, hops + 1);
+                double score = OreScore(world, neighbour, hops + 1);
                 if (double.IsNegativeInfinity(score)) continue;
 
                 if (Beats(score, bestScore, neighbour, best))
@@ -628,12 +629,12 @@ public static class Colonisation
     /// mountain never outranks a workable one — the realm is going for the ore, and the mountain is
     /// what it puts up with to get it.</para>
     /// </remarks>
-    private static double OreScore(Region region, int hops)
+    private static double OreScore(WorldState world, Region region, int hops)
     {
         if (region.OreRichness < Specializations.OreThreshold) return double.NegativeInfinity;
         if (region.Habitability < MinOreHabitability) return double.NegativeInfinity;
 
-        double score = region.OreRichness;
+        double score = region.OreRichness + (world.Features.Mines?.Promise(region.Id) ?? 0.0);
         score += DetMath.InverseLerp(400.0, 1800.0, region.MeanHeight) * OreHeightWeight;
         score += region.Ruggedness * OreRuggednessWeight;
         score -= (hops - 1) * HopCost;

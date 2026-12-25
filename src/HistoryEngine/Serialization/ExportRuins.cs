@@ -21,6 +21,15 @@ public enum RuinCause
 
     /// <summary>Nobody follows the faith it was raised for.</summary>
     FaithFaded = 6,
+
+    /// <summary>Its great fires.</summary>
+    Fire = 7,
+
+    /// <summary>Its fields could no longer feed it.</summary>
+    WornFields = 8,
+
+    /// <summary>Its seams gave out.</summary>
+    EmptyMine = 9,
 }
 
 /// <summary>Something a visitor would notice, and the event it comes from.</summary>
@@ -49,6 +58,9 @@ public enum TraceKind
     PackedUp = 9,
     Workshop = 10,
     QuietRoad = 11,
+    Burned = 12,
+    ThinSoil = 13,
+    DeadShafts = 14,
 }
 
 /// <summary>A trace, resting on one event. <paramref name="Until"/> is the last year of a run of them.</summary>
@@ -262,7 +274,7 @@ public sealed record ExportRuins
             fall = values[top] - values[^1];
         }
 
-        var lost = new double[(int)RuinCause.FaithFaded + 1];
+        var lost = new double[(int)RuinCause.EmptyMine + 1];
         var why = new List<(HistoryEvent Entry, RuinCause Kind, double Lost)>();
         HistoryEvent? sacked = null;
         foreach (HistoryEvent entry in told)
@@ -273,6 +285,7 @@ public sealed record ExportRuins
                 EventKind.SettlementFamine => RuinCause.Famine,
                 EventKind.SettlementSacked => RuinCause.Sack,
                 EventKind.DisasterStruck => RuinCause.Disaster,
+                EventKind.TownBurned => RuinCause.Fire,
                 EventKind.PlagueBegan or EventKind.PlagueSpread => RuinCause.Plague,
                 _ => RuinCause.Decline,
             };
@@ -297,7 +310,23 @@ public sealed record ExportRuins
             if (lost[kind] > lost[(int)cause] && lost[kind] >= fall * CauseShare) cause = (RuinCause)kind;
         }
 
+        // The abandonment itself names the ground, when the ground is what failed.
+        HistoryEvent? spent = null;
+        string? named = told.LastOrDefault(entry => entry.Kind == EventKind.SettlementAbandoned)?.DataValue("cause");
+        if (named is FeatureStates.EndOfMines or FeatureStates.WornOutFields)
+        {
+            cause = named == FeatureStates.EndOfMines ? RuinCause.EmptyMine : RuinCause.WornFields;
+            EventKind sign = cause == RuinCause.EmptyMine ? EventKind.MineWorkedOut : EventKind.FieldsWornOut;
+            spent = told.LastOrDefault(entry => entry.Kind == sign && entry.Year <= end);
+        }
+
         if (sacked is not null && sacked.Year >= end - SackedForGood) cause = RuinCause.Sack;
+        if (cause is RuinCause.EmptyMine or RuinCause.WornFields)
+        {
+            if (spent is not null) evidence.Add(spent);
+            return cause;
+        }
+
         if (cause == RuinCause.Decline)
         {
             foreach (HistoryEvent entry in told)
@@ -350,7 +379,7 @@ public sealed record ExportRuins
     {
         var found = new List<(int Weight, ExportTrace Trace)>();
         ExportRemain? wall = parts.Find(part => part.Kind == RemainKind.Walls && part.State != RemainState.Mound);
-        HistoryEvent? raised = null, sacked = null, plague = null, hunger = null, disaster = null, shrunk = null, mason = null, road = null, craft = null, end = null;
+        HistoryEvent? raised = null, sacked = null, plague = null, hunger = null, disaster = null, burned = null, thin = null, shafts = null, shrunk = null, mason = null, road = null, craft = null, end = null;
         (int Lost, int Until) worst = default, run = default;
         HistoryEvent? began = null;
         int plagueDead = 0, disasterDead = 0;
@@ -373,6 +402,10 @@ public sealed record ExportRuins
                 case EventKind.DisasterStruck when Counts(entry) && Lost(entry) >= disasterDead:
                     (disaster, disasterDead) = (entry, Lost(entry));
                     break;
+                case EventKind.TownBurned: burned = entry; break;
+                case EventKind.FieldsWornOut: thin = entry; break;
+                case EventKind.MineWorkedOut: shafts = entry; break;
+                case EventKind.SeamFound: shafts = null; break;
                 case EventKind.SettlementDeclined: shrunk ??= entry; break;
                 case EventKind.SettlementPromoted: shrunk = null; break;
                 case EventKind.TradeRouteClosed when entry.Year < town.AbandonedYear: road = entry; break;
@@ -390,6 +423,9 @@ public sealed record ExportRuins
         Add(cause == RuinCause.Plague ? 90 : 55, TraceKind.PlagueDead, plague);
         Add(cause == RuinCause.Famine ? 90 : 45, TraceKind.Hunger, hunger, worst.Until);
         Add(cause == RuinCause.Disaster ? 90 : 50, TraceKind.Disaster, disaster);
+        Add(cause == RuinCause.Fire ? 90 : 58, TraceKind.Burned, burned);
+        Add(cause == RuinCause.WornFields ? 90 : 44, TraceKind.ThinSoil, thin);
+        Add(cause == RuinCause.EmptyMine ? 90 : 62, TraceKind.DeadShafts, shafts);
         if (wall is not null && !pulledDown) Add(60, TraceKind.MasonsWall, mason);
         if (shrunk?.Year <= town.AbandonedYear - 10) Add(52, TraceKind.EmptyQuarters, shrunk);
         if (left.Count == 0 && end?.DataValue("refuge") is not null) Add(48, TraceKind.PackedUp, end);

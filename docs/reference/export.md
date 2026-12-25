@@ -54,7 +54,7 @@ How the figures are found is in [Ruins, and the land years after](../dev/design-
 | Field | Contents |
 |---|---|
 | `id` | The town, holy site or house of letters. |
-| `cause`, `year`, `causeEventIds` | `Decline`, `Famine`, `Plague`, `Sack`, `Disaster`, `Ending` or `FaithFaded`, the year it was left, and the events that say so. |
+| `cause`, `year`, `causeEventIds` | `Decline`, `Famine`, `Plague`, `Sack`, `Disaster`, `Ending`, `FaithFaded`, `Fire`, `WornFields` or `EmptyMine`, the year it was left, and the events that say so. |
 | `heightYear`, `heightPeople`, `endPeople` | A town at its largest and at its end. |
 | `lastToLeave`, `refugeId`, `builtOverBy` | Known people who left last, the town most went to, and the town that stands there now. Absent when not recorded. |
 | `state` | `Whole`, `Broken`, `Footings` or `Mound`: the houses of a town, or the building, in the last year. A town is `Broken` at worst while its walls, its keep, a temple or its house of letters still stands. |
@@ -285,6 +285,42 @@ in `meta.generation`. Other worlds have none of these.
 - The events are `EarlyMeetingBegan`, `EarlyMeetingEnded`, `EarlyMonumentRaised`, `EarlyQuarrel`, `EarlyMigration`,
   `EarlyHardship` and `EarlyPeopleLost`. Their `subject` is the region; `EarlyMigration` has the region left as `object`.
 
+## Fields and woods (schema 78, `features.land`)
+
+Only in a world made with the feature `land`. `features.land.countries` has one entry for each region that has held
+people since the first year. Its numbers are for the country those people live from, not for the whole region.
+
+| Field | Meaning |
+|---|---|
+| `regionId`, `sinceYear` | The region, and the first year anybody lived from it. |
+| `leftYear` | The year the last people left. Omitted while somebody lives there. |
+| `soil` | Fertility left in the worked soil in the last year, from 0 to 1. |
+| `woods` | Share of its woods still standing. Omitted where none ever grew. |
+| `years`, `soils`, `woodlands` | The same two through the years, of a hundred. An entry is written when one of them has moved by four points, and holds until the next. |
+| `wornYears`, `felledYears` | The years its fields were found worn out, and its last wood fell. Omitted when empty. |
+
+The events are `FieldsWornOut` (a town), `LastWoodFelled` (a region, with the town as `location`) and
+`CountryGrownOver` (a region). A town can also be abandoned with the cause `worn-out fields`.
+
+## Seams (schema 78, `features.mines`)
+
+Only in a world made with the feature `mines`. `features.mines.deposits` has one entry for each region that has been
+mined, or where ore was found.
+
+| Field | Meaning |
+|---|---|
+| `regionId`, `townId` | The region, and the last town that worked it. No town where nobody has yet. |
+| `workedOutYear` | The year the last known seam gave out. Omitted while one is left. |
+| `seams[].metal`, `grade` | `Iron`, `Copper`, `Tin`, `Lead`, `Silver` or `Gold`; `Poor`, `Fair` or `Rich`. |
+| `seams[].deep` | `true` for a seam below the first shafts, omitted otherwise. |
+| `seams[].left` | Share still in the ground in the last year. |
+| `seams[].foundYear`, `foundBy` | When, and by people of which town. |
+| `seams[].workedFrom`, `gaveOutYear` | Omitted when nobody has worked it, and while some is left. |
+| `seams[].quarterYears` | The years three quarters, half and a quarter were left, as far as it got. |
+
+The events are `SeamGaveOut`, `MineWorkedOut`, `SeamFound` and `MiningRush` (a town), and `OreFoundAfar` (a region, with
+the town of the prospectors as `location`). A town can also be abandoned with the cause `the end of its mines`, and
+`SettlementSpecialized` can be written more than once for a former mining town.
 ## The climate (schema 78)
 
 A world made with `--with climate` has `features.climate`.
