@@ -47,7 +47,7 @@ export type Quarrel =
 const DEALINGS: ReadonlySet<string> = new Set([
   'AllianceFormed', 'AllianceBroken', 'WarDeclared', 'WarJoined', 'WarEnded', 'BattleFought',
   'RegionCeded', 'SettlementSacked', 'SettlementOccupied', 'SettlementRestored', 'ArtifactTaken',
-  'ArtifactClaimed', 'HistoryWritten',
+  'ArtifactClaimed', 'HistoryWritten', 'HomageSworn', 'TributeRefused', 'VassalFreed', 'VassalAnnexed',
 ]);
 
 /** The realms an event is between, as far as the file tells. Never more than the ones it names. */

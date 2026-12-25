@@ -292,6 +292,8 @@ public static class Warfare
 
         int attackerForce = Commit(world, attacking, rng);
         int defenderForce = Commit(world, defending, rng);
+        attackerForce += Companies.MenFor(world, war, attacking);
+        defenderForce += Companies.MenFor(world, war, defending);
 
         battle.AttackerStrength = attackerForce;
         battle.DefenderStrength = defenderForce;
@@ -1130,6 +1132,8 @@ public static class Warfare
                 Civilization loser = world.Civilizations[loserId];
                 if (!loser.IsActive) continue;
 
+                if (Vassalage.SwearsAfter(world, war, winners, loser, spoils, year)) continue;
+
                 Civilization? taker = NearestVictor(world, winners, loser);
                 if (taker is null) continue;
 
@@ -1528,6 +1532,7 @@ public static class Warfare
         CasusBelli.Revanche => "to retake what had been lost",
         CasusBelli.RelicClaim => "to seize a sacred relic",
         CasusBelli.ReligiousWar => "in a war of faith",
+        CasusBelli.Homage => "over tribute that was no longer paid",
         _ => "for reasons the record does not give",
     };
 

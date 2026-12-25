@@ -1004,7 +1004,8 @@ export type CasusBelli =
   | 'DynasticClaim'
   | 'Revanche'
   | 'RelicClaim'
-  | 'ReligiousWar';
+  | 'ReligiousWar'
+  | 'Homage';
 
 export const CAUSE_LABELS: Record<CasusBelli, string> = {
   Unknown: 'No stated cause',
@@ -1014,6 +1015,7 @@ export const CAUSE_LABELS: Record<CasusBelli, string> = {
   Revanche: 'Revanche',
   RelicClaim: 'Relic claim',
   ReligiousWar: 'Religious war',
+  Homage: 'Refused tribute',
 };
 
 export type WarOutcome =

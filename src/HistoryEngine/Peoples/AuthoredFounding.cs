@@ -88,6 +88,9 @@ public sealed class AuthoredFounding
         return EntityId.None;
     }
 
+    /// <summary>Whether this is the realm of a people the pack describes.</summary>
+    internal bool IsWritten(EntityId realm) => !realm.IsNone && Array.IndexOf(_realms, realm) >= 0;
+
     /// <summary>What an author said this town is known for, when it is a written people's first capital.</summary>
     internal SettlementSpecialization? KnownFor(Settlement town)
     {

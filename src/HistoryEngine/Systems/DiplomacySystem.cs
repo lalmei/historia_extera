@@ -401,6 +401,7 @@ public sealed class DiplomacySystem : ISystem
             if (civilization.Id.CompareTo(other.Id) >= 0) continue;
             if (Diplomacy.AreAllied(civilization, other)) continue;
             if (Diplomacy.AtWar(world, civilization.Id, other.Id)) continue;
+            if (Vassalage.BarsAlliance(world, civilization, other)) continue;
 
             if (Diplomacy.Relation(civilization, other) < Diplomacy.AllianceThreshold) continue;
             if (Diplomacy.Relation(other, civilization) < Diplomacy.AllianceThreshold) continue;
@@ -451,6 +452,7 @@ public sealed class DiplomacySystem : ISystem
 
             if (Diplomacy.AreAllied(civilization, other)) continue;
             if (Diplomacy.TruceHolds(civilization, other, year)) continue;
+            if (Vassalage.BarsWar(world, civilization, other, year)) continue;
 
             // A realm already fighting is not available to be fought. The engine's model is one
             // war at a time per realm — the alternative is a realm on three fronts with one levy
@@ -512,6 +514,7 @@ public sealed class DiplomacySystem : ISystem
             front,
             year);
         CallAllies(world, war, civilization, target, year, rng);
+        Vassalage.CallBanners(world, war, year);
         return war;
     }
 

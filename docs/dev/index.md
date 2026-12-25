@@ -75,4 +75,5 @@ run the full suite before changing determinism, export, time, terrain, or system
 - [Viewer internals](viewer.md): loading, replay, routing, and native hosting
 - [Configuration](../reference/configuration.md): every `WorldConfig` default
 - [Export format](../reference/export.md): the C#/TypeScript boundary
+- [Prices, coin and vassals](design-markets-and-vassals.md): two optional features, with their figures
 - [Determinism](determinism.md) and [Testing](testing.md): rules that protect that boundary

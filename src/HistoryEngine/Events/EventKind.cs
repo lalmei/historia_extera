@@ -423,4 +423,38 @@ public enum EventKind
 
     /// <summary>A group died out.</summary>
     EarlyPeopleLost = 736,
+
+    // ---- Markets and coin (780), only with WorldFeatures.Markets ----
+    /// <summary>A year in which something everybody needs cost far more than it used to.</summary>
+    DearYear = 780,
+
+    /// <summary>A crown put less silver in its coin.</summary>
+    CoinDebased = 781,
+
+    /// <summary>A later ruler struck good coin again.</summary>
+    CoinReformed = 782,
+
+    /// <summary>A town that had lived on its market lost it.</summary>
+    MarketRuined = 783,
+
+    // ---- Vassals and companies for hire (790), only with WorldFeatures.Vassals ----
+    /// <summary>The subject swore itself to the object.</summary>
+    HomageSworn = 790,
+
+    /// <summary>The subject stopped paying the object.</summary>
+    TributeRefused = 791,
+
+    VassalFreed = 792,
+    VassalAnnexed = 793,
+
+    /// <summary>At a town, under a captain. The company is named in the data, having no id of its own.</summary>
+    CompanyRaised = 794,
+
+    /// <summary>By a realm, for a war.</summary>
+    CompanyHired = 795,
+
+    /// <summary>On the roads of a town, after a realm that did not pay it.</summary>
+    CompanyTurnedRobber = 796,
+
+    CompanyDisbanded = 797,
 }

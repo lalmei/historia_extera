@@ -73,5 +73,6 @@ nav:
       - Testing: dev/testing.md
       - Makefile: guide/makefile.md
       - Terrain trial: dev/terrain-trial.md
+      - Prices, coin and vassals: dev/design-markets-and-vassals.md
       - Decision log: dev/decision-log.md
       - Documentation audit: dev/documentation-audit.md

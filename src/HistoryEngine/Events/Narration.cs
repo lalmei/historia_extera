@@ -651,6 +651,32 @@ public static class Narration
         SetKeyed(EventKind.EarlyPeopleLost, "tradition",
             "A small group of {data:who} died out in {subject}, and an old tradition ended with it.");
 
+        Set(EventKind.DearYear,
+            "A dear year in {subject}: {data:good} cost {data:times} its usual price[, {data:cause}].");
+        Set(EventKind.CoinDebased,
+            "[{data:ruler} of ]{subject} put less silver in the coin, and it was soon worth {data:worth}[, {data:cause}].");
+        Set(EventKind.CoinReformed,
+            "[{data:ruler} of ]{subject} called in the bad coin and struck good silver again[, after {data:years}].");
+        Set(EventKind.MarketRuined,
+            "The market of {subject} was ruined[, {data:cause}][, and {object} lost everything with it].");
+
+        Set(EventKind.HomageSworn,
+            "[{data:ruler} of ]{subject} swore homage to {object}[ after {the}{extra:war}][, {data:cause}], "
+            + "and owed it tribute from then on.");
+        Set(EventKind.TributeRefused,
+            "[{data:ruler} of ]{subject} refused {object} its tribute[, after {data:years}][, {data:cause}].");
+        Set(EventKind.VassalFreed,
+            "{subject} was no longer the vassal of {object}[, after {data:years}][, {data:cause}].");
+        Set(EventKind.VassalAnnexed,
+            "{object} took {subject}, its vassal for {data:years}, into its own realm[, {data:cause}].");
+        Set(EventKind.CompanyRaised,
+            "{cap}{data:company} was raised at {subject}[ under {object}], {data:men} soldiers left over from {the}{extra:war}.");
+        Set(EventKind.CompanyHired,
+            "{subject} took {data:company} into its pay[ under {extra:fig}] in {the}{object}.");
+        Set(EventKind.CompanyTurnedRobber,
+            "{cap}{data:company} took to robbing the roads around {subject}[, left unpaid by {object}].");
+        Set(EventKind.CompanyDisbanded, "{cap}{data:company} broke up at {subject} after {data:years}, {data:cause}.");
+
         Set(EventKind.Unknown, "Something happened.");
 
         // The person is the implied subject. Nested role-gates wrap the optional clauses so a
@@ -960,6 +986,18 @@ public static class Narration
             + "[{not:ruler}{subject} declared war[, {data:cause}]. So began {the}{location}.]");
         // The joining ruler is extra, not a named data slot: the three named slots are already
         // the joiner, the war and the ally who called them.
+        SetSelf(EventKind.MarketRuined, "[{self:object}{cap}lost everything with the market of {subject}[, {data:cause}].]");
+        SetSelf(EventKind.CoinDebased,
+            "[{as:ruler}{cap}put less silver in the coin of {subject}[, {data:cause}].]");
+        SetSelf(EventKind.CoinReformed, "[{as:ruler}{cap}struck good silver again for {subject}.]");
+        SetSelf(EventKind.HomageSworn,
+            "[{as:ruler}{cap}swore homage to {object} for {subject}[ after {the}{extra:war}][, {data:cause}].]");
+        SetSelf(EventKind.TributeRefused,
+            "[{as:ruler}{cap}refused {object} the tribute of {subject}[, {data:cause}].]");
+        SetSelf(EventKind.CompanyRaised, "[{self:object}{cap}raised {data:company} at {subject}.]");
+        SetSelf(EventKind.CompanyHired, "[{self:extra}{cap}led {data:company} into the pay of {subject}, in {the}{object}.]");
+        SetSelf(EventKind.CompanyTurnedRobber, "[{self:extra}{cap}took {data:company} to robbing the roads around {subject}.]");
+        SetSelf(EventKind.CompanyDisbanded, "[{self:extra}{cap}saw {data:company} break up at {subject}, {data:cause}.]");
         SetSelf(EventKind.WarJoined,
             "[{self:extra}{cap}entered {the}{object} alongside {location}.]");
         // The plain .self line below is the fallback for a witness whose CampaignRole the caller
