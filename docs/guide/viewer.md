@@ -28,7 +28,8 @@ into this system's planets, the view closing in on the new world, the last great
 it leaves. The same world then crusts over under steam, rains out its seas, is struck by falling rock,
 grows continents, turns green and then rust-red in its shallows, and clears to blue around one
 supercontinent. Behind it are its own star, in its true colour and as large as it looks from there, and the
-system's other planets. The land here is an illustration, not the map the plates start from.
+system's other planets. The supercontinent is the land the plates start from, with the same coasts. How its
+pieces rise and gather before then is an illustration.
 
 **Skip to the plates** goes on as soon as there are plates to show. The plates then play from the beginning, and the page moves on to Prehistory when they end. Choose
 **Prehistory** to go sooner, or **Birth** to watch the formation again. **Previous** and **Next** move

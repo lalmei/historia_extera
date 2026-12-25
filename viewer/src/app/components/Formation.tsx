@@ -40,7 +40,8 @@ export function FormationSection(world: Told) {
 }
 
 /** The same account a stage at a time, over a planet whose plates are still being laid out, or told again. */
-export function FormationStory({ world, ready = false, onDone }: {
+export function FormationStory({ seed, world, ready = false, onDone }: {
+  seed: number;
   world: WorldBirth;
   /** Whether there are plates to show yet. */
   ready?: boolean;
@@ -80,7 +81,7 @@ export function FormationStory({ world, ready = false, onDone }: {
     <div className="he-evolution-status he-formation-story">
       {drawn && (
         <div className="he-formation-dust">
-          <DustCanvas system={system} stage={at} slot={slot} onFail={() => setDrawn(false)} />
+          <DustCanvas seed={seed} system={system} stage={at} slot={slot} onFail={() => setDrawn(false)} />
         </div>
       )}
       <div ref={slot} className="he-formation-slot">

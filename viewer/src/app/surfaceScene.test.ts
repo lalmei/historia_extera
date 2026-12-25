@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { dustSystem, STAGE_SECONDS } from './components/dustScene.ts';
 import {
-  angleBetween, fallAt, hitsOf, landAt, landsOf, spinAt, surfaceAt, surfaceTimes, turned, type Surface, type Vec3,
+  angleBetween, fallAt, hitsOf, landAt, landsOf, joinedAt, spinAt, surfaceAt, surfaceTimes, turned, POLE, type Surface, type Vec3,
 } from './components/surfaceScene.ts';
 import type { FormationStageKind } from './types.ts';
+import { startLand } from '../../public/orogen/historia-start.js';
+import { PLATE_START } from './evolution/planet.ts';
 
 const kinds: FormationStageKind[] = [
   'Disk', 'Planetesimals', 'Embryos', 'GiantImpact', 'HomeMoons',
@@ -57,19 +59,42 @@ test('falling rock lands where it was aimed, in sight, and grows rarer', () => {
   });
 });
 
-test('the continents rise apart and end as one, facing us', () => {
-  const lands = landsOf(system, at);
+test('the continents rise apart and end as the land the plates start from, facing us', () => {
+  const start = startLand({ seed: 42, ...PLATE_START });
+  const dry = (lat: number, lon: number) => {
+    const row = Math.floor((0.5 - lat / Math.PI) * start.height), col = Math.floor((lon / (2 * Math.PI) + 0.5) * start.width);
+    return start.level[Math.min(row, start.height - 1) * start.width + (col % start.width)] > 128;
+  };
+  const { lands, axes } = landsOf(system, at, start);
   const places = (s: number) => lands.map((land) => landAt(land, s, at));
   const where = ([x, y, z]: readonly number[]): Vec3 => [x, y, z];
+  const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   assert.ok(places(at.land).every((land) => land[3] === 0));
   const apart = places(at.life);
   for (const [i, a] of apart.entries()) {
     assert.ok(Math.abs(Math.hypot(a[0], a[1], a[2]) - 1) < 1e-9);
     for (const b of apart.slice(i + 1)) assert.ok(angleBetween(where(a), where(b)) > 0.5);
   }
-  const end = at.gathered + 3, middle = where(places(end)[0]);
-  assert.ok(turned(middle, spinAt(end, at))[2] > 0.98);
-  for (const land of places(end)) {
-    assert.ok(land[3] >= 0.3 && angleBetween(where(land), middle) < 0.6);
+
+  const end = at.gathered + 3;
+  assert.equal(joinedAt(at.gathered, at), 0);
+  assert.equal(joinedAt(end, at), 1);
+  for (const [i, land] of places(end).entries()) {
+    near(where(land), lands[i].to);
+    assert.equal(land[3], 1);
   }
+  // North is up along the pole, and east is to the right of it: a map, not its mirror image.
+  near(axes[2], POLE.map((c) => c / Math.hypot(...POLE)) as unknown as Vec3);
+  let seen = 0, all = 0;
+  for (let y = -0.95; y < 1; y += 0.05) for (let x = -0.95; x < 1; x += 0.05) {
+    if (x * x + y * y > 0.95) continue;
+    const ground = turned([x, y, Math.sqrt(1 - x * x - y * y)], -spinAt(end, at));
+    const [mx, my, mz] = axes.map((axis) => dot(axis, ground));
+    all++;
+    if (dry(Math.asin(Math.max(-1, Math.min(1, mz))), Math.atan2(my, mx))) seen++;
+  }
+  assert.ok(seen / all > 0.4, `${seen / all} of the side facing us is land`);
+  const facing = turned([0, 0, 1], -spinAt(end, at)), right = turned([1, 0, 0], -spinAt(end, at));
+  const lon = (v: Vec3) => Math.atan2(dot(axes[1], v), dot(axes[0], v));
+  assert.ok(Math.sin(lon(right) - lon(facing)) > 0.5);
 });

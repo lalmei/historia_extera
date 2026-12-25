@@ -50,7 +50,7 @@ export function MapPage({ era: asked, ...map }: Props) {
           </a>
         ))}
       </nav>
-      {era === 'birth' && birth && <div className="he-evolution-stage"><FormationStory world={birth} /></div>}
+      {era === 'birth' && birth && <div className="he-evolution-stage"><FormationStory seed={meta.seed} world={birth} /></div>}
       {showing.history && (
         <div className={era === 'history' ? 'flex min-h-0 flex-1' : 'hidden'}>
           <WorldMap {...map} active={era === 'history'} />

@@ -255,7 +255,7 @@ function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
           onFailure={cause => setError(reason(cause))}
         />}
         {(story || retold) && birth && (
-          <FormationStory world={birth} ready={drawn} onDone={story ? () => setForming(false) : undefined} />
+          <FormationStory seed={params.seed} world={birth} ready={drawn} onDone={story ? () => setForming(false) : undefined} />
         )}
         {terrain && !archive && (
           <div

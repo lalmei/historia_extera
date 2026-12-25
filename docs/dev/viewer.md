@@ -93,6 +93,11 @@ Orogen iframe and gives its terrain to `Prehistory.tsx`. `companionName` decides
 planet at all. `Evolution.tsx` is the full-screen view for making a world, and hands the finished history
 to Reading.
 
+The story's supercontinent comes from `public/orogen/historia-start.js`, a worker that rebuilds the plates'
+first moment from the seed and `PLATE_START`, the settings `evolutionURL` uses too. It takes about three
+seconds and needs no planet file. `landsOf` cuts that map into seven pieces, and each carries its part of it
+from where it rises to where it belongs. A world made on quick terrain shows the land its seed would start from.
+
 Every globe is steered by `public/orogen/historia-globe.js`, in the planet page and in
 `historia-map.html`, which draws the other eras. `SharedGlobe` in `globeSession.tsx` keeps one camera
 and one globe or flat map choice for the eras inside it. `MapStage.tsx` is the space they are drawn in.

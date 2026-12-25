@@ -137,23 +137,84 @@ export function fallAt(hit: Hit, s: number): Vec3 | undefined {
   return [0, 1, 2].map((i) => hit.seen[i] + 3.4 * left * hit.from[i]) as unknown as Vec3;
 }
 
+/** The land the plates start from: a map from the north-west, 128 at the shore and 20 m a step. */
+export interface StartLand {
+  width: number;
+  height: number;
+  level: Uint8Array;
+}
+
 export const LANDS = 7;
 
 export interface Land {
   /** Where it rises, and its place in the supercontinent. */
   from: Vec3;
   to: Vec3;
-  radius: number;
   born: number;
 }
 
-/** Continents that rise apart and end as one, facing us while that is told. */
-export function landsOf(system: DustSystem, at: SurfaceTimes): Land[] {
+export interface Lands {
+  lands: Land[];
+  /** The map's own axes (0° east, 90° east, north) as they lie on the ground. */
+  axes: readonly [Vec3, Vec3, Vec3];
+}
+
+const sum = (parts: readonly (readonly [number, Vec3])[]): Vec3 =>
+  [0, 1, 2].map((k) => parts.reduce((all, [much, v]) => all + much * v[k], 0)) as unknown as Vec3;
+
+/** Points spread evenly over the dry land, on the map's own axes. */
+function dryPoints({ width, height, level }: StartLand): Vec3[] {
+  const points: Vec3[] = [], rows = 64;
+  for (let j = 0; j < rows; j++) {
+    const lat = Math.PI * (0.5 - (j + 0.5) / rows), columns = Math.max(1, Math.round(2 * rows * Math.cos(lat)));
+    for (let i = 0; i < columns; i++) {
+      const along = (i + 0.5) / columns, lon = 2 * Math.PI * (along - 0.5);
+      const at = Math.floor(((j + 0.5) / rows) * height) * width + Math.floor(along * width);
+      if (level[at] > 128) points.push([Math.cos(lat) * Math.cos(lon), Math.cos(lat) * Math.sin(lon), Math.sin(lat)]);
+    }
+  }
+  return points;
+}
+
+/** Middles of `LANDS` pieces of about the same size. */
+function piecesOf(points: Vec3[]): Vec3[] {
+  const far = (p: Vec3, middles: Vec3[]) => Math.min(...middles.map((m) => angleBetween(p, m)));
+  let middles = [unit(sum(points.map((p) => [1, p] as const)))];
+  while (middles.length < LANDS) {
+    middles.push(points.reduce((best, p) => (far(p, middles) > far(best, middles) ? p : best)));
+  }
+  for (let round = 0; round < 12; round++) {
+    const own: Vec3[][] = middles.map(() => []);
+    for (const p of points) {
+      own[middles.reduce((best, m, i) => (dot(p, m) > dot(p, middles[best]) ? i : best), 0)].push(p);
+    }
+    middles = middles.map((m, i) => (own[i].length ? unit(sum(own[i].map((p) => [1, p] as const))) : m));
+  }
+  return middles;
+}
+
+/** Pieces of the first supercontinent that rise apart and end in their places, on the side facing us while that is told. */
+export function landsOf(system: DustSystem, at: SurfaceTimes, start: StartLand): Lands {
+  const points = dryPoints(start);
+  if (!points.length) throw new Error('no land to start from');
+  const north = unit(POLE), seen = turned([0, 0, 1], -spinAt(at.gathered + 3, at));
+  const facing = unit(sum([[1, seen], [-dot(seen, north), north]]));
+  // The screen's y runs down, so the third axis is this way round.
+  const east: Vec3 = [
+    facing[1] * north[2] - facing[2] * north[1],
+    facing[2] * north[0] - facing[0] * north[2],
+    facing[0] * north[1] - facing[1] * north[0],
+  ];
+  const middle = sum(points.map((p) => [1, p] as const)), lon = Math.atan2(middle[1], middle[0]);
+  const axes = [
+    sum([[Math.cos(lon), facing], [-Math.sin(lon), east]]),
+    sum([[Math.sin(lon), facing], [Math.cos(lon), east]]),
+    north,
+  ] as const;
+
   const random = randomStream(0x6c8e9cf5 ^ seedOf(system));
-  const middle = turned([-0.08, -0.06, 0.995], -spinAt(at.gathered + 3, at));
   const risen: Vec3[] = [];
-  const phase = 2 * Math.PI * random();
-  return Array.from({ length: LANDS }, (_, i) => {
+  const lands = piecesOf(points).map((place, i) => {
     // The first few rise in sight. Each keeps as clear of the others as a few tries allow.
     let from: Vec3 = [0, 0, 1], best = -1;
     for (let tries = 0; tries < 12; tries++) {
@@ -164,25 +225,21 @@ export function landsOf(system: DustSystem, at: SurfaceTimes): Land[] {
       if (clear > best) [from, best] = [ground, clear];
     }
     risen.push(from);
-    const around = phase + (2 * Math.PI * i) / (LANDS - 1), out = i ? 0.42 + 0.14 * random() : 0;
-    const side = unit([middle[2], 0, -middle[0]]);
-    const up: Vec3 = [
-      middle[1] * side[2] - middle[2] * side[1],
-      middle[2] * side[0] - middle[0] * side[2],
-      middle[0] * side[1] - middle[1] * side[0],
-    ];
-    const to = unit([0, 1, 2].map((k) =>
-      middle[k] + Math.tan(out) * (Math.cos(around) * side[k] + Math.sin(around) * up[k])) as unknown as Vec3);
-    return { from, to, radius: 0.3 + 0.12 * random(), born: at.land + 0.2 + 0.35 * i };
+    const to = unit(sum([[place[0], axes[0]], [place[1], axes[1]], [place[2], axes[2]]]));
+    return { from, to, born: at.land + 0.2 + 0.35 * i };
   });
+  return { lands, axes };
 }
 
-/** Where a continent is on the ground, and how wide it has grown. */
-export function landAt({ from, to, radius, born }: Land, s: number, at: SurfaceTimes): [...Vec3, number] {
+/** Where a piece is on the ground, and how much of it has risen. */
+export function landAt({ from, to, born }: Land, s: number, at: SurfaceTimes): [...Vec3, number] {
   const gone = ease(at.life, at.gathered + 2.6, s), apart = angleBetween(from, to);
   const [a, b] = Math.sin(apart) < 1e-3
     ? [1 - gone, gone]
     : [Math.sin((1 - gone) * apart) / Math.sin(apart), Math.sin(gone * apart) / Math.sin(apart)];
   const [x, y, z] = unit([a * from[0] + b * to[0], a * from[1] + b * to[1], a * from[2] + b * to[2]]);
-  return [x, y, z, radius * ease(born, born + 3.5, s)];
+  return [x, y, z, ease(born, born + 3.5, s)];
 }
+
+/** How far the seams between the pieces have closed. */
+export const joinedAt = (s: number, at: SurfaceTimes) => ease(at.gathered + 1.8, at.gathered + 3, s);

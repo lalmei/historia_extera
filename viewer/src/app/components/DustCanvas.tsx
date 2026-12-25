@@ -1,4 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react';
+import { PLATE_START } from '../evolution/planet';
 import type { DustSystem } from './dustScene';
 import type { DustFrame, DustMessage } from './dustWorker';
 
@@ -6,7 +7,9 @@ import type { DustFrame, DustMessage } from './dustWorker';
 const MAX_DENSITY = 1.5;
 
 /** The dust behind the words, settling where `slot` is. */
-export function DustCanvas({ system, stage, slot, onFail }: {
+export function DustCanvas({ seed, system, stage, slot, onFail }: {
+  /** Which plates its land comes from. */
+  seed: number;
   system: DustSystem;
   /** Which of its own stages is being told. */
   stage: number;
@@ -46,11 +49,19 @@ export function DustCanvas({ system, stage, slot, onFail }: {
     const offscreen = canvas.transferControlToOffscreen();
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     send({ type: 'start', canvas: offscreen, system, frame: measure(), still }, [offscreen]);
+    const laying = new Worker(import.meta.env.BASE_URL + 'orogen/historia-start.js', { type: 'module' });
+    laying.onerror = onFail;
+    laying.onmessage = ({ data }) => {
+      send({ type: 'land', land: data }, [data.level.buffer]);
+      laying.terminate();
+    };
+    laying.postMessage({ seed, ...PLATE_START });
     const resized = new ResizeObserver(() => send({ type: 'frame', frame: measure() }));
     resized.observe(box);
     return () => {
       resized.disconnect();
       drawing.terminate();
+      laying.terminate();
       canvas.remove();
     };
   }, []);

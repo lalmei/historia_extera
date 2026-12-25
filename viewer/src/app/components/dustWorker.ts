@@ -4,7 +4,7 @@ import {
   backAt, debrisOf, driftAt, grownAt, impactorAt, meltAt, orbitedAt, placeMoons, widthOf, CONTACT, DEBRIS_STRIDE, HIT,
 } from './impactScene.ts';
 import { colourOf, heatOf, starSize, wanderersAt } from './skyScene.ts';
-import { fallAt, groundFromSeen, hitsOf, landAt, landsOf, POLE, spinAt, surfaceAt, surfaceTimes } from './surfaceScene.ts';
+import { fallAt, groundFromSeen, hitsOf, joinedAt, landAt, landsOf, LANDS, POLE, spinAt, surfaceAt, surfaceTimes, type StartLand } from './surfaceScene.ts';
 import { GROUND, GROUND_INK } from './surfaceShaders.ts';
 
 /** Drawn here and not on the page, which stands still for whole seconds while a planet is laid out. */
@@ -21,6 +21,7 @@ export interface DustFrame {
 export type DustMessage =
   | { type: 'start'; canvas: OffscreenCanvas; system: DustSystem; frame: DustFrame; still: boolean }
   | { type: 'frame'; frame: DustFrame }
+  | { type: 'land'; land: StartLand }
   | { type: 'stage'; stage: number };
 
 const scope = self as unknown as {
@@ -32,10 +33,16 @@ const scope = self as unknown as {
 let frame: DustFrame;
 let stage = 0, heard = 0, last = 0;
 let draw: ((s: number) => void) | undefined;
+/** The land arrives a few seconds in, usually long before it is told of. */
+let start: StartLand | undefined, landed = 0;
 let still = false;
 
 scope.onmessage = ({ data }) => {
   if (data.type === 'frame') frame = data.frame;
+  if (data.type === 'land') {
+    start = data.land;
+    landed = performance.now();
+  }
   if (data.type === 'stage') {
     stage = data.stage;
     heard = performance.now();
@@ -125,16 +132,35 @@ function scene(canvas: OffscreenCanvas, system: DustSystem) {
     return [0.97 * px + 0.242 * y, -0.242 * px + 0.97 * y, 0.907 * py] as const;
   };
   const struck = seen(Math.cos(CONTACT), Math.sin(CONTACT));
-  const times = surfaceTimes(system), hits = hitsOf(system, times), lands = landsOf(system, times);
+  const times = surfaceTimes(system), hits = hitsOf(system, times);
   const surface = program(GROUND, GROUND_INK), noVertices = gl.createVertexArray();
   const inSurface = Object.fromEntries(
-    ['size', 'place', 't', 'across', 'sun', 'sunlight', 'pole', 'ground', 'melt', 'water', 'rift', 'lands', 'hits', 'ages'].map((name) => [name, surface.at(name)]),
+    ['size', 'place', 't', 'across', 'sun', 'sunlight', 'pole', 'ground', 'melt', 'water', 'rift', 'start', 'chart', 'lands', 'homes', 'joined', 'hits', 'ages'].map((name) => [name, surface.at(name)]),
   );
   const sunColour = colourOf(heatOf(system.star));
   const hitPlaces = new Float32Array(hits.flatMap((hit) => [...hit.ground, hit.size]));
   gl.enable(gl.BLEND);
 
+  let placed: ReturnType<typeof landsOf> | undefined;
+  const chart = gl.createTexture();
+  const placeLand = (land: StartLand) => {
+    placed = landsOf(system, times, land);
+    gl.bindTexture(gl.TEXTURE_2D, chart);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, land.width, land.height, 0, gl.RED, gl.UNSIGNED_BYTE, land.level);
+    for (const [name, value] of [
+      [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+      [gl.TEXTURE_WRAP_S, gl.REPEAT], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+    ]) gl.texParameteri(gl.TEXTURE_2D, name, value);
+    gl.useProgram(surface.made);
+    gl.uniform1i(inSurface.start, 0);
+    gl.uniformMatrix3fv(inSurface.chart, true, placed.axes.flat());
+    gl.uniform3fv(inSurface.homes, placed.lands.flatMap((piece) => piece.to));
+  };
+  const noLand = new Float32Array(4 * LANDS);
+
   return (s: number) => {
+    if (start && !placed) placeLand(start);
     const { width, height, x, y, radius, scale } = frame;
     if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height });
     const view = viewAt(s, planets[0], system.moon), arrived = view.zoom;
@@ -281,7 +307,13 @@ function scene(canvas: OffscreenCanvas, system: DustSystem) {
       gl.uniform4f(inSurface.melt, now.crust, now.heat, now.steam, now.rain);
       gl.uniform4f(inSurface.water, now.sea, now.life, now.rust, now.blue);
       gl.uniform1f(inSurface.rift, now.rift);
-      gl.uniform4fv(inSurface.lands, lands.flatMap((land) => landAt(land, s, times)));
+      // Late land rises from the sea too, and does not appear at once.
+      const late = still ? 1 : ease(0, 1500, performance.now() - landed);
+      gl.uniform4fv(inSurface.lands, placed?.lands.flatMap((land) => {
+        const [lx, ly, lz, risen] = landAt(land, s, times);
+        return [lx, ly, lz, risen * late];
+      }) ?? noLand);
+      gl.uniform1f(inSurface.joined, joinedAt(s, times));
       gl.uniform4fv(inSurface.hits, hitPlaces);
       gl.uniform1fv(inSurface.ages, hits.map((hit) => s - hit.time));
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);

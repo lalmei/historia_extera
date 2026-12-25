@@ -7776,3 +7776,16 @@ now suffices, growers practise storage daily, and specialists learn up to four t
 
 **Voyages became rarer.** Slower skills and limited focus leave crews less time at full range. The second
 continent was reached in five of ten trials before, and one of ten now.
+
+## One supercontinent, told and simulated (25 December 2026)
+
+The story of a world's birth ended on a supercontinent of random discs, and the plates then opened on another.
+
+**Rebuilt from the seed, not taken from the planet.** The story also plays from saved worlds, whose planet file
+is over a hundred megabytes. The first moment of the plates depends only on the seed and fixed settings.
+
+**Real heights, not crust.** The coast shown by the plates comes from their terrain step. Crust alone, which counts
+shelves as continent, differs on about 1% of the surface.
+
+**The map is cut up and put back.** Seven pieces of the real land rise apart and join, so the last picture is
+the map itself.

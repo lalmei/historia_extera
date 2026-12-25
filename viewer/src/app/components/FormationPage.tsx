@@ -40,7 +40,7 @@ export function FormationPage({ world }: { world: World }) {
       {birth ? (
         <>
           <div className="relative h-[max(38rem,calc(100dvh-17rem))] overflow-hidden rounded-lg border border-[var(--rule)]">
-            <FormationStory world={birth} />
+            <FormationStory seed={meta.seed} world={birth} />
           </div>
           <p className="mt-4 text-xs text-[var(--ink-faint)]">{translateIn(language, 'formation', 'about')}</p>
         </>

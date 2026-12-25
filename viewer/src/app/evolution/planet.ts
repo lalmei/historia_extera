@@ -52,11 +52,15 @@ export function archiveParams(name: string): RunParams | undefined {
   return { seed, years, civs, size, eastWestPeriodic: Boolean(saved[5]) };
 }
 
+/** What every planet's plates start from, besides its seed. The formation story shows the same land. */
+export const PLATE_START = { continentPercent: 30, simCells: 40000, terrainCells: 160000 };
+
 export function evolutionURL(seed?: number) {
   const path = '/orogen/evolution.html?historia=';
   if (seed === undefined) return path + 'load';
   // The length matches `WorldFormation.PlateHistoryMyr` in the engine, which dates the supercontinent.
-  return path + '1&seed=' + seed + '&cont=30&len=1200&end=none&sim=40000&terrain=160000';
+  const { continentPercent, simCells, terrainCells } = PLATE_START;
+  return path + `1&seed=${seed}&cont=${continentPercent}&len=1200&end=none&sim=${simCells}&terrain=${terrainCells}`;
 }
 
 /** The world this seed will make, or undefined when the generator cannot say. */
