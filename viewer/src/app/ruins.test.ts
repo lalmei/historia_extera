@@ -89,7 +89,7 @@ test('the game export has the ruins and the faded roads in blocks', () => {
   const found = ruinsOf(world({ ruins: { places: [ruin, { ...ruin, id: 'set:1' }] }, reclaim }), map);
   assert.equal(found.ruins.length, 1, 'a place outside of the map is left out');
   const [one] = found.ruins;
-  assert.deepEqual([one.x, one.z, one.yearsEmpty, one.state!.key, one.land!.fields, one.land!.harbourSilted], [111, 222, 100, 'Mound', 'grown', true]);
+  assert.deepEqual([one.x, one.z, one.yearsEmpty, one.state!.key, one.land!.fields, one.land!.harbourSilted], [111, 222, 100, 'Broken', 'grown', true], 'the walls still stand over the houses');
   assert.equal(one.stands.find(({ part }: { part: string }) => part === 'Walls')!.fr, 'Remparts, en bon état');
   assert.deepEqual(one.leftBehind, [{ name: 'Book of Reeds', copy: true, year: 200 }]);
   assert.deepEqual(found.roads.map(({ line, left, bridgesStand: stand }: { line: number[][]; left: number; bridgesStand: boolean }) => [line, left, stand]), [[[[100, 200], [250, 250]], 0.76, true]]);

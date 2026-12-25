@@ -1,6 +1,6 @@
 // The abandoned places of a history on a game map, as they would be found so many years after its end.
 // @ts-check
-import { bridgesStand, decayOf, overgrowth, stateIn, wayLeft } from '../../src/app/features/decay.ts';
+import { bridgesStand, decayOf, overgrowth, placeState, wayLeft } from '../../src/app/features/decay.ts';
 import { landLine, partName, partsIn, stateName, traceLine, causeName } from '../../src/app/features/ruinText.ts';
 import { frenchName } from '../../src/app/i18n/french.ts';
 
@@ -36,7 +36,7 @@ export function ruinsOf(world, { after, town, place }) {
     if (!at) return [];
     const of = site ?? house ?? towns.get(ruin.id), years = year - ruin.year;
     const land = after > 0 && !ruin.builtOverBy ? decay.landOf(of.regionId) : undefined;
-    const main = ruin.remains[0];
+    const state = ruin.remains.length ? placeState(ruin.remains, year) : undefined;
     return [{
       id: ruin.id,
       name: both((language) => (language === 'fr' ? frenchName(of.name) : of.name)),
@@ -48,7 +48,7 @@ export function ruinsOf(world, { after, town, place }) {
       // Somebody lives on top of it, so the map shows that town.
       ...(ruin.builtOverBy && { builtOverBy: nameOf(ruin.builtOverBy) }),
       ...(ruin.lastToLeave && { lastToLeave: ruin.lastToLeave.map((/** @type {string} */ id) => people.get(id) ?? id) }),
-      ...(main && { state: { key: stateIn(main, year), ...both((language) => stateName(stateIn(main, year), language)) } }),
+      ...(state && { state: { key: state, ...both((language) => stateName(state, language)) } }),
       stands: partsIn(ruin.remains, year).map(({ kind, state }) => ({
         part: kind, state, material: ruin.remains.find((/** @type {any} */ part) => part.kind === kind).material,
         ...both((language) => `${partName(kind, language)}, ${stateName(state, language)}`),

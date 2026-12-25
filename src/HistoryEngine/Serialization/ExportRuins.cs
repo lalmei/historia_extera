@@ -214,10 +214,22 @@ public sealed record ExportRuins
             LastToLeave: leavers.Count == 0 ? null : leavers,
             RefugeId: end?.DataValue("refuge") is { } name ? Refuge(world, town, name, year) : null,
             BuiltOverBy: LostThings.TownAt(world, town.Id)?.Id,
-            State: parts[0].State,
+            State: Overall(parts),
             Remains: parts,
             LeftBehind: left.Count == 0 ? null : left,
             Traces: Traces(town, told, parts, left, cause, evidence));
+    }
+
+    /// <summary>
+    /// The state of a town as a whole: that of its houses, but no worse than broken while something taller stands.
+    /// </summary>
+    /// <remarks>The same rule as <c>placeState</c> in <c>decay.ts</c>.</remarks>
+    private static RemainState Overall(List<ExportRemain> parts)
+    {
+        RemainState state = parts[0].State;
+        bool stands = parts.Exists(part => part.Kind is RemainKind.Walls or RemainKind.Keep or RemainKind.Temple or RemainKind.Letters
+            && part.State <= RemainState.Broken);
+        return stands && state > RemainState.Broken ? RemainState.Broken : state;
     }
 
     /// <summary>
@@ -380,7 +392,7 @@ public sealed record ExportRuins
         Add(cause == RuinCause.Disaster ? 90 : 50, TraceKind.Disaster, disaster);
         if (wall is not null && !pulledDown) Add(60, TraceKind.MasonsWall, mason);
         if (shrunk?.Year <= town.AbandonedYear - 10) Add(52, TraceKind.EmptyQuarters, shrunk);
-        if (end?.DataValue("refuge") is not null) Add(48, TraceKind.PackedUp, end);
+        if (left.Count == 0 && end?.DataValue("refuge") is not null) Add(48, TraceKind.PackedUp, end);
         Add(42, TraceKind.Workshop, craft);
         Add(40, TraceKind.QuietRoad, road);
         return found.OrderByDescending(one => one.Weight).Take(MostTraces).Select(one => one.Trace).ToList();

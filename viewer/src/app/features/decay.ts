@@ -17,6 +17,15 @@ export function stateIn(part: Pick<Remain, 'worn' | 'since' | 'lasts'>, year: nu
 
 export const REMAIN_STATES: readonly RemainState[] = ['Whole', 'Broken', 'Footings', 'Mound'];
 
+const TALL: readonly RemainKind[] = ['Walls', 'Keep', 'Temple', 'Letters'];
+
+/** A place as a whole: its houses, or the one building it is, but no worse than broken while something taller stands. */
+export function placeState(remains: readonly Remain[], year: number): RemainState {
+  const state = stateIn(remains[0], year);
+  const down = state === 'Footings' || state === 'Mound';
+  return down && remains.some((part) => TALL.includes(part.kind) && ['Whole', 'Broken'].includes(stateIn(part, year))) ? 'Broken' : state;
+}
+
 /** How much of a way can still be seen, from 1 to 0. */
 export const wayLeft = (way: EmptyWay, year: number): number => Math.max(0, 1 - Math.max(0, year - way.since) / way.fadesAfter);
 

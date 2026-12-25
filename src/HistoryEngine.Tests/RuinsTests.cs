@@ -67,7 +67,10 @@ public sealed class RuinsTests
         foreach (ExportRuin place in world.Features!.Ruins!.Places.Where(place => place.Id.Kind == EntityKind.Settlement))
         {
             Assert.Equal(RemainKind.Houses, place.Remains[0].Kind);
-            Assert.Equal(place.State, place.Remains[0].State);
+            bool stands = place.Remains.Any(part => part.State <= RemainState.Broken
+                && (part.Kind is RemainKind.Walls or RemainKind.Keep or RemainKind.Temple or RemainKind.Letters));
+            Assert.Equal(stands ? (RemainState)Math.Min(1, (int)place.Remains[0].State) : place.Remains[0].State, place.State);
+            Assert.False(place.LeftBehind is not null && place.Traces.Any(trace => trace.Kind == TraceKind.PackedUp));
             bool walled = world.Events.Any(e => e.Kind == EventKind.SettlementFortified && e.Subject == place.Id)
                 || world.Settlements.Single(town => town.Id == place.Id).IsFortified;
             Assert.Equal(walled, place.Remains.Any(part => part.Kind == RemainKind.Walls));

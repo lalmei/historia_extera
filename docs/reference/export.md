@@ -57,7 +57,7 @@ How the figures are found is in [Ruins, and the land years after](../dev/design-
 | `cause`, `year`, `causeEventIds` | `Decline`, `Famine`, `Plague`, `Sack`, `Disaster`, `Ending` or `FaithFaded`, the year it was left, and the events that say so. |
 | `heightYear`, `heightPeople`, `endPeople` | A town at its largest and at its end. |
 | `lastToLeave`, `refugeId`, `builtOverBy` | Known people who left last, the town most went to, and the town that stands there now. Absent when not recorded. |
-| `state` | `Whole`, `Broken`, `Footings` or `Mound`: the houses of a town, or the building, in the last year. |
+| `state` | `Whole`, `Broken`, `Footings` or `Mound`: the houses of a town, or the building, in the last year. A town is `Broken` at worst while its walls, its keep, a temple or its house of letters still stands. |
 | `remains[]` | `kind`, `material`, `of` (a holy site or library), `eventId`, `since`, `worn`, `lasts` and `state`. |
 | `leftBehind[]` | `workId`, `copy` and `year` of recorded things that still lie there. |
 | `traces[]` | `kind` and `eventId`, with `until` for a run of years. |
