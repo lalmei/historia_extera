@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { RunActions, RunProgress } from '../components/RunProgress';
 import { cancelRun, finishRun, readRun, POLL_MS, type Run, type RunParams } from '../generate';
 import { useLanguage } from '../i18n/LanguageProvider';
@@ -13,6 +13,7 @@ import {
 } from './planet';
 import { PlanetFrame } from './PlanetFrame';
 import { Prehistory } from './Prehistory.tsx';
+import { systemSky } from './systemSky';
 import { FormationStory } from '../components/Formation';
 import { SharedGlobe } from '../components/globeSession';
 import type { WorldBirth } from '../types';
@@ -56,6 +57,7 @@ function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
   /** How the planet formed, told until its first plates are on screen. */
   const [forming, setForming] = useState(!archive);
   const [birth, setBirth] = useState<WorldBirth>();
+  const sky = useMemo(() => birth && systemSky(birth.galaxy, params.seed, birth.star, birth.home.semiMajorAxisAu), [birth, params.seed]);
   /** The plates take every core, so the story, which is quick alone, is asked for first. */
   const [clear, setClear] = useState(Boolean(archive));
   /** Whether the reader has picked an era, which nothing should then undo. */
@@ -236,6 +238,7 @@ function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
           key={attempt}
           title={tr('planet')}
           src={frameURL}
+          sky={sky}
           show={showFrame}
           covered={story}
           onOpen={session => void connect(session)}

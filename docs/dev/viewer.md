@@ -96,6 +96,10 @@ Every globe is steered by `public/orogen/historia-globe.js`, in the planet page 
 and one globe or flat map choice for the eras inside it. `MapStage.tsx` is the space they are drawn in.
 Overlays count in hundredths of the stage's shorter side, from its top left corner.
 
+The planet page always turns its globe, unless the system asks for reduced motion, and always shows it in
+the world's own sky. `systemSky.ts` takes the stars from `nightSky.ts` and the star's colour and width from
+`skyScene.ts`, and `PlanetFrame.tsx` hands them to the page's `sky()`. The other eras' globes have neither.
+
 The globe's ground comes from `world.relief`. Exports without it have only the square samples, so
 `useMapSurface.ts` reads the relief from the planet file instead.
 
@@ -118,7 +122,7 @@ adds:
 - endpoints for starting, continuing, polling, finishing early, and cancelling one CLI run at a
   time;
 - `GET /api/worlds/birth?seed=`, which asks the CLI's `--birth` what world a seed makes, how it
-  formed, and which star, orbits and moons it has;
+  formed, its galaxy, and which star, orbits and moons it has;
 - saved-world listing, header reads, streamed previews, and file management;
 - no-store responses where an overwritten export would otherwise remain cached.
 

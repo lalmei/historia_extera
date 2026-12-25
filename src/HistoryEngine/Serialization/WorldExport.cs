@@ -293,6 +293,7 @@ public sealed record ExportBirth(
     string Designation,
     string? ParentName,
     IReadOnlyList<FormationStage> Formation,
+    ExportGalaxy Galaxy,
     ExportBirthStar Star,
     ExportOrbit Home,
     IReadOnlyList<ExportOrbit> Neighbours,

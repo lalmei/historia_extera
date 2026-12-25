@@ -374,6 +374,8 @@ export interface WorldBirth {
   designation: string;
   parentName?: string;
   formation: FormationStage[];
+  /** Where its night sky comes from. */
+  galaxy: ExportGalaxy;
   star: BirthStar;
   /** For a moon, the giant it circles. */
   home: Orbit;

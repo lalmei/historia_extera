@@ -8,7 +8,6 @@
 
 import { PROJECTIONS } from '../v2/js/view/projections.js';
 import { renderProjectionOptions } from '../v2/js/view/export-panel.js';
-import { wireSpaceToggle } from './stage.js';
 import { onOpenArea } from './open-area.js';
 
 const OPEN_KEY = 'orogen.view-strip-open';
@@ -54,7 +53,6 @@ export function initViewStrip() {
     });
     mode.addEventListener('change', sync);
     sync();
-    wireSpaceToggle();
     // (folded until opened)
     const fold = document.getElementById('viewFold');
     if (fold) {

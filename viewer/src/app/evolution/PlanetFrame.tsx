@@ -2,11 +2,14 @@ import { useEffect, useState } from 'react';
 import { useGlobeSession, useSharedView, type SteeredGlobe } from '../components/globeSession';
 import { ZoomControls } from '../components/MapViewport';
 import { bridgeFor, type PlanetBridge } from './planet';
+import type { SystemSky } from './systemSky';
 
 /** The Planet era: the layers and export page, with the same globe and buttons as the other eras. */
-export function PlanetFrame({ title, src, show, covered = false, onOpen, onFailure }: {
+export function PlanetFrame({ title, src, sky, show, covered = false, onOpen, onFailure }: {
   title: string;
   src: string;
+  /** Dark until it is known. */
+  sky?: SystemSky;
   /** Kept open but out of sight otherwise, since its layers are needed for export. */
   show: boolean;
   /** Under something else for now, but drawing. */
@@ -19,6 +22,7 @@ export function PlanetFrame({ title, src, show, covered = false, onOpen, onFailu
   const globe: SteeredGlobe | undefined = bridge?.globe;
 
   useSharedView(globe, show);
+  useEffect(() => { if (sky) bridge?.sky(sky); }, [bridge, sky]);
   // The page has its own globe and flat map switch, so take the choice in and hand it back.
   useEffect(() => {
     if (!bridge || !show) return;

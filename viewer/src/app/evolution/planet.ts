@@ -1,6 +1,7 @@
 import type { SteeredGlobe } from '../components/globeSession.tsx';
 import type { Run, RunParams } from '../generate.ts';
 import type { StoneInheritance } from './stoneInheritance.ts';
+import type { SystemSky } from './systemSky.ts';
 import type { PlanetTerrain } from './terrain.ts';
 import type { WorldBirth } from '../types.ts';
 
@@ -9,6 +10,8 @@ import type { WorldBirth } from '../types.ts';
 export interface PlanetBridge {
   ready: Promise<PlanetTerrain>;
   globe: SteeredGlobe;
+  /** Put the world's own sky behind the globe. */
+  sky(seen: SystemSky): void;
   /** Whether it shows the flat map. */
   flat: boolean;
   /** `href` is where the file itself can be downloaded. */

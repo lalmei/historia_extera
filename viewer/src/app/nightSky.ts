@@ -84,7 +84,8 @@ function renderGlow(galaxy: ExportGalaxy): Uint8ClampedArray {
   return rgb;
 }
 
-function sampleStars(galaxy: ExportGalaxy, seed: number): NightSkyStar[] {
+/** The stars bright enough to see from this world, brightest first. */
+export function sampleStars(galaxy: ExportGalaxy, seed: number): NightSkyStar[] {
   const rng = mulberry32(mix(seed, galaxy));
   const frame = observerFrame(galaxy);
   const edges = radialEdges();
@@ -250,15 +251,26 @@ function radialEdges(): number[] {
 }
 
 class SightLine {
+  readonly lon: number;
+  readonly lat: number;
+  readonly solid: number;
+  readonly edges: number[];
+  readonly cumulative: Float64Array;
+  readonly extinction: Float64Array;
+  readonly modulus: Float64Array;
+
   constructor(
-    readonly lon: number,
-    readonly lat: number,
-    readonly solid: number,
-    readonly edges: number[],
-    readonly cumulative: Float64Array,
-    readonly extinction: Float64Array,
-    readonly modulus: Float64Array,
-  ) {}
+    lon: number, lat: number, solid: number, edges: number[],
+    cumulative: Float64Array, extinction: Float64Array, modulus: Float64Array,
+  ) {
+    this.lon = lon;
+    this.lat = lat;
+    this.solid = solid;
+    this.edges = edges;
+    this.cumulative = cumulative;
+    this.extinction = extinction;
+    this.modulus = modulus;
+  }
 
   horizon(reach: number): number {
     let low = 0;

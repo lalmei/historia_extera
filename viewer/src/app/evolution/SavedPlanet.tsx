@@ -5,15 +5,17 @@ import { evolutionText } from './labels';
 import { evolutionURL, openPlanet, type PlanetBridge } from './planet';
 import { PlanetFrame } from './PlanetFrame';
 import { Prehistory } from './Prehistory';
+import type { SystemSky } from './systemSky';
 import type { StoneInheritance } from './stoneInheritance';
 import type { PlanetTerrain } from './terrain';
 import './evolution.css';
 
 /** A finished world's planet, and the prehistory simulated on it. Both read the same open
  * planet file, so changing between them never loads it again. */
-export function SavedPlanet({ archive, recipe, show, note, paused, onStartHistory }: {
+export function SavedPlanet({ archive, recipe, sky, show, note, paused, onStartHistory }: {
   archive: string;
   recipe: RunParams;
+  sky?: SystemSky;
   /** Nothing is shown, and nothing runs, when absent. */
   show?: 'planet' | 'prehistory';
   note: string;
@@ -53,6 +55,7 @@ export function SavedPlanet({ archive, recipe, show, note, paused, onStartHistor
         key={attempt}
         title={tr('planet')}
         src={evolutionURL()}
+        sky={sky}
         show={planet}
         onOpen={session => void connect(session)}
         onFailure={fail}

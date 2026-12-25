@@ -22,7 +22,7 @@ export interface DustSystem {
   stages: FormationStageKind[];
 }
 
-export function dustSystem({ kind, formation, star, home, neighbours = [], moons = [] }: WorldBirth): DustSystem {
+export function dustSystem({ kind, formation, star, home, neighbours = [], moons = [] }: Omit<WorldBirth, 'galaxy'>): DustSystem {
   const mass = (stage: FormationStageKind) => formation.find((f) => f.kind === stage)?.massEarth;
   const moon = kind === 'Moon';
   const worldMassEarth = (moon ? mass('MoonCloud') : undefined) ?? home.massEarth;

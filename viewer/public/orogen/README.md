@@ -22,6 +22,8 @@ On 2026-12-24 the embedded page also gained `drawn` and `hold()` in `evolution-m
 
 On 2026-12-24 `historia.css` gave the embedded page the reader's colours, type and docked inspector by redefining Orogen's own design tokens, and `dockPanels()` in `historia.js` gathers its layer bar, legend and planet card into that inspector. On a phone the page keeps Orogen's bottom sheet. The upstream stylesheets are unchanged, so an update only needs the two calls in `mountHistoria()` kept.
 
+The same day the view strip lost Auto-rotate and Stars. This page's globe always turns (`planet-view.js`) and is always in space (`enterSpace()` in `js/stage.js`), and `setSky()` in `globe-view.js`, `sky()` on the bridge, replaced the random stars with the world's own.
+
 The same day Historia added `historia-globe.js`, which steers every globe in the reader, and rewrote `historia-map.html` and `historia-map.js` to give Prehistory and History this page's globe, grid and degree ring. `evolution-main.js` uses it and adds `globe` and `flat` to the bridge below. Visible uses of the upstream name were reworded in `evolution.html`, `js/support-check.js`, `v2/js/evolution/evolution-main.js`, `v2/js/save/migrations.js` and `v2/js/save/planet-file.js`, and "Map" became "Flat map" in `v2/js/view/layer-bar.js`. Keep the licence, copyright and source links in the panel.
 
 - Open `evolution.html?historia=1&seed=199485411&cont=30&len=1200&end=none&sim=40000&terrain=160000` in a same-origin iframe to build and play a tectonic history. The final detail pass uses 160,000 cells and a 2048 × 1024 raster on all devices.

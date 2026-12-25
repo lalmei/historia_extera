@@ -1,17 +1,18 @@
 // The stage around the globe and the air on it (docs/style-guide/maps.md, The globe's defaults), shared by Generate,
-// Import and Evolution. The stage is the page theme's desk (paper by day, navy at night); space with stars is an option
-// (the view strip's Stars, remembered by the browser), never the default. Map colours read from tokens.css, so the
-// globes follow a change of theme or of stage at once.
+// Import and Evolution. The stage is the page theme's desk (paper by day, navy at night), or space, which a page enters
+// for good (Historia, 2026-12-24: it was the view strip's Stars). Map colours read from tokens.css, so the globes follow
+// a change of theme at once.
 
-const SPACE_KEY = 'orogen.space';
 let space = false;
-try { space = localStorage.getItem(SPACE_KEY) === '1'; } catch { /* (the default where the browser forbids remembering) */ }
 const listeners = [];
 
 const token = (name, fallback) => window.orogenTheme?.token(name) || fallback;
 
-/** Whether the globe sits in space with its stars (the option) rather than on the page's desk. */
+/** Whether the globe sits in space with its stars rather than on the page's desk. */
 export function inSpace() { return space; }
+
+/** Set this page's globe in space. Call it before the globe is made. */
+export function enterSpace() { space = true; }
 
 /** The stage's colour, as CSS: the desk, or space. */
 export function stageColour() { return space ? token('stage-space', '#04060C') : token('desk', '#0B1420'); }
@@ -29,22 +30,10 @@ export function tokenRGBA(name, fallback = '#ffffff') {
     return { r: 1, g: 1, b: 1, a: 1 };
 }
 
-/** fn() whenever the stage or the theme changes (the globes repaint their background, air and stars). */
+/** fn() whenever the theme changes (the globes repaint their background and air). */
 export function onStage(fn) {
     listeners.push(fn);
     window.orogenTheme?.onChange(() => fn());
-}
-
-/** The view strip's Stars toggle (#chkSpace), on every page. */
-export function wireSpaceToggle() {
-    const box = document.getElementById('chkSpace');
-    if (!box) return;
-    box.checked = space;
-    box.addEventListener('change', () => {
-        space = box.checked;
-        try { localStorage.setItem(SPACE_KEY, space ? '1' : '0'); } catch { /* (remembered only where the browser allows) */ }
-        for (const fn of listeners) fn();
-    });
 }
 
 /**

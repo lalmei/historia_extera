@@ -50,6 +50,7 @@ public sealed class WorldFormationTests
             new ExportBirth(
                 export.World.Name, export.World.Kind, export.World.Designation, export.World.ParentName,
                 export.World.Formation!,
+                export.World.Cosmology.Galaxy,
                 new(
                     export.World.Cosmology.StarClass,
                     export.World.Cosmology.StarRadiusSolar,

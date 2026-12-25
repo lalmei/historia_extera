@@ -1,6 +1,6 @@
 // Three.js globe that displays the lab's equirectangular canvas as a texture.
 // The texture is the single source of truth for both views, so globe and map always agree.
-// `space: true` (the Evolution page) sets it in V1's space (js/scene.js): its stars, its atmosphere, its bluish ambient
+// `space: true` (the Evolution page) sets it in V1's space (js/scene.js): its atmosphere, its bluish ambient
 // light and sun — the sun over the viewer's shoulder, where V1's stands for its opening view, so whatever is turned to
 // face you is lit as V1's planet is — and the sun glinting off the sea (V1's water sphere: shininess 50, specular
 // 0x4488bb at half, at its opacity 0.55 — a soft sheen), the sea given by a mask (setSeaMask).
@@ -12,11 +12,12 @@
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { stageColour, inSpace, onStage, makeAir } from '../../../js/stage.js';
+import { stageColour, onStage, makeAir } from '../../../js/stage.js';
 import { P as PROJ } from '../view/projections.js';
 import { PROJECTION_GLSL, projectionUniforms } from '../view/projection-glsl.js';
 import { CLOUDS, CLOUD_GLSL, MAX_STORMS, scaleOf, driftRadPerS, cloudNoiseTexture, cloudEdges, cloudQuantileList, cloudStormsAt } from '../view/clouds.js';
 
+const SKY_AT = 100;                                              // (how far off the sky is drawn: within the camera's 200)
 const GLINT = new THREE.Color(0x4488bb).multiplyScalar(0.5 * 0.55);    // (the sea's specular: V1's water sphere's)
 
 // a wheel's notch (100 px): 14 % nearer or farther — OrbitControls' own was 5 % and felt slow (developer, 2026-10-18:
@@ -61,13 +62,12 @@ export class GlobeView {
         this.renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true });
         this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
         this.scene = new THREE.Scene();
-        // the stage behind the globe: the page theme's desk, or space with stars when Stars is on (js/stage.js;
+        // the stage behind the globe: the page theme's desk, or space, for a page that enters it (js/stage.js;
         // docs/style-guide/maps.md); the map always on the desk; the labs keep their own dark
         this.scene.background = space ? new THREE.Color(stageColour()) : new THREE.Color(0x05060a);
         if (space) onStage(() => {
             this.scene.background = new THREE.Color(stageColour());
             if (this.mapScene) this.mapScene.background = new THREE.Color(window.orogenTheme?.token('desk') || '#0B1420');
-            if (this.stars) this.stars.material.visible = inSpace();
             this.air?.update();
             this._dirty = true;
         });
@@ -187,6 +187,7 @@ export class GlobeView {
         if (shift) this.camera.setViewOffset(w, h, -shift, 0, w, h);
         else this.camera.clearViewOffset();
         this.camera.updateProjectionMatrix();
+        this.placeSun();
     }
 
     fovFor(w, h, left = this.openLeft || 0) {
@@ -341,18 +342,8 @@ void main() {
         this._dirty = true;
     }
 
-    /** V1's stars, atmosphere and light (js/scene.js). */
+    /** V1's atmosphere and light (js/scene.js). Its random stars gave way to the world's own: setSky. */
     addSpace() {
-        const p = [];
-        for (let i = 0; i < 3000; i++) {
-            const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1), r = 40 + Math.random() * 30;
-            p.push(r * Math.sin(ph) * Math.cos(th), r * Math.sin(ph) * Math.sin(th), r * Math.cos(ph));
-        }
-        const stars = new THREE.BufferGeometry();
-        stars.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
-        // (space with stars is an option, never the default)
-        this.stars = new THREE.Points(stars, new THREE.PointsMaterial({ color: 0xffffff, size: 0.08, visible: inSpace() }));
-        this.scene.add(this.stars);
         // the air: a thin rim of map-air at the globe's edge, no heavy glow (js/stage.js)
         this.air = makeAir(THREE, 1.03);
         const halo = this.air.mesh;
@@ -366,6 +357,52 @@ void main() {
         this.camera.add(sun, sun.target);
         this.scene.add(this.camera);
         this.setSeaMask(null);
+    }
+
+    /**
+     * The sky of the world shown (Historia, 2026-12-24): the stars seen from it, and its own. It is carried with the
+     * camera, as the light is, so the planet turns in front of it and the star stays on the side that is lit.
+     * `stars`: { x, y, z, size (px), colour: [r, g, b] }, directions with −z ahead; `sun`: { angle (its radius, in
+     * radians), colour }.
+     */
+    setSky({ stars, sun }) {
+        for (const old of [this.stars, this.sun]) if (old) { this.camera.remove(old); old.geometry.dispose(); old.material.dispose(); }
+        const points = new THREE.BufferGeometry(), all = (f, n) => new THREE.Float32BufferAttribute(stars.flatMap(f), n);
+        points.setAttribute('position', all(s => [s.x * SKY_AT, s.y * SKY_AT, s.z * SKY_AT], 3));
+        points.setAttribute('colour', all(s => [...s.colour], 3));
+        points.setAttribute('size', all(s => s.size, 1));
+        const look = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
+        this.stars = new THREE.Points(points, new THREE.ShaderMaterial({
+            ...look, uniforms: { ratio: { value: this.renderer.getPixelRatio() } },
+            vertexShader: 'attribute vec3 colour; attribute float size; uniform float ratio; varying vec3 c; void main() { c = colour; gl_PointSize = size * ratio; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+            fragmentShader: 'varying vec3 c; void main() { float r = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(c, 1.0 - smoothstep(0.4, 1.0, r)); }',
+        }));
+        this.sun = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+            ...look, uniforms: { c: { value: new THREE.Vector3(...sun.colour) }, disc: { value: 0 } },
+            vertexShader: 'varying vec2 p; void main() { p = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+            fragmentShader: `uniform vec3 c; uniform float disc; varying vec2 p;
+                void main() {
+                    float r = length(p), face = 1.0 - smoothstep(disc * 0.92, disc * 1.08, r);
+                    float glow = 0.55 * pow(max(0.0, 1.0 - r), 3.0);
+                    gl_FragColor = vec4(mix(c, vec3(1.0), 0.5 * face), max(face, glow));
+                }`,
+        }));
+        this.sun.angle = sun.angle;
+        this.stars.frustumCulled = this.sun.frustumCulled = false;
+        this.camera.add(this.stars, this.sun);
+        this.placeSun();
+        this._dirty = true;
+    }
+
+    /** The star, in the open area's upper left corner whatever the canvas's shape, at the size it has in the world's sky. */
+    placeSun() {
+        if (!this.sun || !this._h) return;
+        const high = SKY_AT * Math.tan(this.camera.fov * Math.PI / 360), px = 2 * high / this._h;
+        const left = (this.openLeft || 0) - (this.openShift || 0) - this._w / 2;
+        const disc = SKY_AT * Math.tan(this.sun.angle), glow = Math.max(0.2 * high, 4 * disc);
+        this.sun.position.set((left + 0.1 * (this._w - (this.openLeft || 0))) * px, 0.78 * high, -SKY_AT);
+        this.sun.scale.setScalar(glow);
+        this.sun.material.uniforms.disc.value = disc / glow;
     }
 
     /**

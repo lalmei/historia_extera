@@ -1174,6 +1174,7 @@ function mountHistoria() {
         drawn,
         played,
         globe,
+        sky: seen => pv.globe.setSky(seen),
         // Only playback waits. The history goes on arriving, so it plays without stalls once let go.
         hold(on) {
             held = on;

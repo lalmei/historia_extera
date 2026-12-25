@@ -25,7 +25,7 @@ import { FARMING_LAYERS, finishedFarmingColor, farmingLegendHTML, farmingLines, 
 import { initViewStrip, initProjectionPicker } from '../../../js/view-strip.js';
 import { LayerBar } from './layer-bar.js';
 import { createGraticuleFrame } from '../../../js/graticule-frame.js';
-import { inSpace } from '../../../js/stage.js';
+import { inSpace, enterSpace } from '../../../js/stage.js';
 import { openLeft, openShift, onOpenArea, planetWidthFrom, planetChanged } from '../../../js/open-area.js';
 import { createMapBand, navHeight } from '../../../js/map-band.js';
 
@@ -67,9 +67,11 @@ export class PlanetView {
         this.tex = { lo: texture(this.MAP_WIDTH), sharp: null };
         // (V1's space around the globe — stars, atmosphere, its light, the sun glinting off the sea: developer: "I do like the
         // starry background and the sunlight/reflection of V1")
+        enterSpace();
         this.globe = new GlobeView(this.ui.canvas, this.tex.lo.canvas, { space: true });
         this.globe.setSmooth(true);
         this.globe.controls.autoRotateSpeed = 0.6;
+        this.still = matchMedia('(prefers-reduced-motion: reduce)');
         // (the globe and the map placed beside the panel: centred on the window with room to spare, on the open area when
         // room is short, js/open-area.js)
         this.globe.setOpenArea(openLeft(), openShift());
@@ -483,9 +485,9 @@ export class PlanetView {
         return { heightM: Math.round(1000 * data.h[i]), ocean: data.sea[i], water: data.wat[i] };
     }
 
-    /** The globe drawn: turning if asked, sized to its canvas, only when something changed. */
+    /** The globe drawn: always turning, unless the system asks for less motion, sized to its canvas, only when something changed. */
     render(now = performance.now()) {
-        this.globe.controls.autoRotate = $('chkRotate').checked && this.view.mode === 'globe';
+        this.globe.controls.autoRotate = !this.still.matches && this.view.mode === 'globe';
         this.globe.resize();
         if (this.band.tick(now)) { this.layoutMap(); planetChanged(); }  // (the map's band gliding: the tabs' rows changed)
         this.globe.renderIfNeeded();                         // (the globe, or the map: the same renderer draws both)

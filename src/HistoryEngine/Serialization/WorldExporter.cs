@@ -139,6 +139,7 @@ public static class WorldExporter
             new ExportBirth(
                 flavour.Name, flavour.Kind, flavour.Designation, flavour.ParentName,
                 WorldFormation.From(seed, system),
+                BuildGalaxy(system.Galaxy),
                 new(system.StarClass, system.StarRadiusSolar, system.LuminositySolar),
                 new(system.OrbitalDistanceAu, system.ParentGiantMassEarth ?? system.WorldMassEarth),
                 neighbours,

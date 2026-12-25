@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { SharedGlobe } from '../components/globeSession';
 import { Evolution } from '../evolution/Evolution';
 import { evolutionText } from '../evolution/labels';
 import { archiveParams } from '../evolution/planet';
 import { SavedPlanet } from '../evolution/SavedPlanet';
+import { systemSky } from '../evolution/systemSky';
 import type { StoneInheritance } from '../evolution/stoneInheritance';
 import type { PlanetTerrain } from '../evolution/terrain';
 import { useLanguage } from '../i18n/LanguageProvider';
@@ -26,6 +27,14 @@ export function MapPage({ era: asked, ...map }: Props) {
   const kind = era === 'history' ? 'history' : 'planet';
   const showing = { ...opened, [kind]: true };
   useEffect(() => setOpened(was => was[kind] ? was : { ...was, [kind]: true }), [kind]);
+  const { world, meta } = map.world.export;
+  const sky = useMemo(() => {
+    // Exports from before the cosmology have no sky to show.
+    const c = showing.planet ? world.cosmology : undefined;
+    return c && systemSky(c.galaxy, meta.seed, {
+      class: c.starClass, radiusSolar: c.starRadiusSolar, luminositySolar: c.luminositySolar,
+    }, c.orbitalDistanceAu);
+  }, [world, meta, showing.planet]);
   const [start, setStart] = useState<{ snapshot: StoneInheritance; terrain: PlanetTerrain }>();
 
   if (!archive || !recipe) return <WorldMap {...map} active />;
@@ -47,6 +56,7 @@ export function MapPage({ era: asked, ...map }: Props) {
         <SavedPlanet
           archive={archive}
           recipe={recipe}
+          sky={sky}
           show={era === 'history' ? undefined : era}
           note={prehistoryNote(map.world, language)}
           paused={Boolean(start)}
