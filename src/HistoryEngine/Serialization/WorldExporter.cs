@@ -132,12 +132,16 @@ public static class WorldExporter
             if (body.Role != CompanionRole.HostGiant) neighbours.Add(new(body.SemiMajorAxisAu, body.MassEarth));
         }
 
+        var moons = new List<ExportBirthMoon>();
+        foreach (SystemMoon moon in system.HomeMoons) moons.Add(new(moon.OrbitalDistanceEarthRadii, moon.MassEarth));
+
         return JsonSerializer.Serialize(
             new ExportBirth(
                 flavour.Name, flavour.Kind, flavour.Designation, flavour.ParentName,
                 WorldFormation.From(seed, system),
                 new(system.OrbitalDistanceAu, system.ParentGiantMassEarth ?? system.WorldMassEarth),
-                neighbours),
+                neighbours,
+                moons),
             Json.Compact);
     }
 

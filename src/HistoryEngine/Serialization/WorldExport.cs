@@ -294,10 +294,14 @@ public sealed record ExportBirth(
     string? ParentName,
     IReadOnlyList<FormationStage> Formation,
     ExportOrbit Home,
-    IReadOnlyList<ExportOrbit> Neighbours);
+    IReadOnlyList<ExportOrbit> Neighbours,
+    IReadOnlyList<ExportBirthMoon> Moons);
 
 /// <summary>A body on its way round the star. For a moon, home is the giant it circles.</summary>
 public sealed record ExportOrbit(double SemiMajorAxisAu, double MassEarth);
+
+/// <summary>A moon of the world itself.</summary>
+public sealed record ExportBirthMoon(double OrbitalDistanceEarthRadii, double MassEarth);
 
 /// <summary>
 /// Star-system physics for a habitable planet or exomoon, rolled from the seed,

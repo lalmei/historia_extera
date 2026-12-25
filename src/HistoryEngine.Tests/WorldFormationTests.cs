@@ -56,6 +56,9 @@ public sealed class WorldFormationTests
                 export.World.Cosmology.Companions
                     .Where(body => body.Role != CompanionRole.HostGiant)
                     .Select(body => new ExportOrbit(body.SemiMajorAxisAu, body.MassEarth))
+                    .ToList(),
+                export.World.Cosmology.HomeMoons
+                    .Select(moon => new ExportBirthMoon(moon.OrbitalDistanceEarthRadii, moon.MassEarth))
                     .ToList()),
             Json.Compact);
 
