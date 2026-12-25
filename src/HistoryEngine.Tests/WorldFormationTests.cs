@@ -49,7 +49,14 @@ public sealed class WorldFormationTests
         string exported = System.Text.Json.JsonSerializer.Serialize(
             new ExportBirth(
                 export.World.Name, export.World.Kind, export.World.Designation, export.World.ParentName,
-                export.World.Formation!),
+                export.World.Formation!,
+                new(
+                    export.World.Cosmology.OrbitalDistanceAu,
+                    export.World.Cosmology.ParentGiantMassEarth ?? export.World.Cosmology.WorldMassEarth),
+                export.World.Cosmology.Companions
+                    .Where(body => body.Role != CompanionRole.HostGiant)
+                    .Select(body => new ExportOrbit(body.SemiMajorAxisAu, body.MassEarth))
+                    .ToList()),
             Json.Compact);
 
         Assert.Equal(announced, exported);

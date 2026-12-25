@@ -292,7 +292,12 @@ public sealed record ExportBirth(
     WorldKind Kind,
     string Designation,
     string? ParentName,
-    IReadOnlyList<FormationStage> Formation);
+    IReadOnlyList<FormationStage> Formation,
+    ExportOrbit Home,
+    IReadOnlyList<ExportOrbit> Neighbours);
+
+/// <summary>A body on its way round the star. For a moon, home is the giant it circles.</summary>
+public sealed record ExportOrbit(double SemiMajorAxisAu, double MassEarth);
 
 /// <summary>
 /// Star-system physics for a habitable planet or exomoon, rolled from the seed,

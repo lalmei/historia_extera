@@ -125,10 +125,19 @@ public static class WorldExporter
     public static string BirthJson(ulong seed)
     {
         WorldFlavour flavour = WorldFlavour.From(seed, new MarkovNameGenerator(seed));
+        WorldCosmology system = flavour.Cosmology;
+        var neighbours = new List<ExportOrbit>();
+        foreach (CompanionPlanet body in system.Companions)
+        {
+            if (body.Role != CompanionRole.HostGiant) neighbours.Add(new(body.SemiMajorAxisAu, body.MassEarth));
+        }
+
         return JsonSerializer.Serialize(
             new ExportBirth(
                 flavour.Name, flavour.Kind, flavour.Designation, flavour.ParentName,
-                WorldFormation.From(seed, flavour.Cosmology)),
+                WorldFormation.From(seed, system),
+                new(system.OrbitalDistanceAu, system.ParentGiantMassEarth ?? system.WorldMassEarth),
+                neighbours),
             Json.Compact);
     }
 
