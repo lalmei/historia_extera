@@ -392,6 +392,9 @@ people's page gives its line of descent and its kin. See [What came before](peop
 **Adopt**, above any chronicle, lets you tick events to hold true in later worlds. See
 [Keeping what you like](peoples.md#keeping-what-you-like).
 
+In a world made with `--with climate`, the overview shows the warmth and the rain of every year above its wars and famines,
+with the periods people named. On the map, a line under the year says what its climate was like.
+
 ## Entity pages and lists
 
 The page of a settlement has a plan of its streets. Move the year or press play to see it grow, be walled, sacked or
@@ -403,6 +406,9 @@ each had. They follow the plan as you move the year, and trades that have gone a
 numbers mark a house for the best known ones. These people are estimated from the town's size, land, routes and
 crafts: the chronicle does not name them. A named craftsman may have a specialty, shown beside the craft.
 A pack can [rename, forbid or add trades](peoples.md#trades-of-your-own).
+
+In a world made with `--with herds`, the page also says which beasts the town keeps, how its herd and the fish in its water
+fared, and which sicknesses reached them. The page of the plagues lists the sicknesses of beasts too.
 
 The left index opens lists and pages for realms, settlements, regions, people, houses, wars,
 battles, routes, cultures, faiths, holy sites, libraries, artifacts, plagues, and disasters. Links use

@@ -93,6 +93,15 @@ public sealed class WorldState
     public FeatureStates Features { get; } = new();
 
     /// <summary>
+    /// The harvest of a region in a year, as the weather made it and as the climate of the century bent it.
+    /// </summary>
+    public double HarvestIn(Region region, int year)
+    {
+        double quality = Harvest.QualityAt(region, year);
+        return Features.Climate is { } climate ? climate.Bend(region, year, quality) : quality;
+    }
+
+    /// <summary>
     /// Finds the ways travellers take, in a world with <see cref="WorldConfig.RealWays"/>. Built on
     /// first use, from the same grid as <see cref="Roadbed"/>.
     /// </summary>

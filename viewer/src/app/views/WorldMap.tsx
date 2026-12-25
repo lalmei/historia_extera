@@ -28,6 +28,7 @@ import { labelFill, type MapNames } from '../mapLabels';
 import { realmPlaces, type RealmName } from '../realmLabels';
 import { wallsByTown } from '../walls';
 import { useYearPlayback, YearScrubber } from '../components/YearScrubber';
+import { ClimateOfYear } from './Climate';
 import {
   housesOnMap,
   landmarkMarks,
@@ -653,7 +654,7 @@ export function WorldMap({
               </>
             )}
             yearControls={
-              <YearScrubber
+              <><YearScrubber
                 year={year}
                 startYear={startYear}
                 endYear={endYear}
@@ -666,7 +667,7 @@ export function WorldMap({
                   if (year >= endYear) setYear(startYear);
                   setPlaying(!playing);
                 }}
-              />
+              /><ClimateOfYear world={world} year={year} /></>
             }
             ground={lines => (
               <>

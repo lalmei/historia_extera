@@ -441,6 +441,8 @@ public sealed class SpecializationSystem : ISystem
         IRng jitter = world.Root.Fork(Stream, settlement.Id.ToDiscriminator());
         bool noMine = world.History?.Forbids(settlement.CivilizationId, Prohibition.Mine, world.Year) == true;
 
+        bool noFish = world.Features.Herds?.IsFishedOut(settlement.Id) == true;
+
         SettlementSpecialization best = SettlementSpecialization.Farming;
         double bestScore = double.NegativeInfinity;
         double bestGround = double.NegativeInfinity;
@@ -452,6 +454,7 @@ public sealed class SpecializationSystem : ISystem
                  (candidate == SettlementSpecialization.Farming && source.Crops == 0))) continue;
             double ground = Score(candidate, culture, region, site, onRiver, onCoast, shelter, onJunction, settlement);
             if (noMine && candidate == SettlementSpecialization.Mining) ground = -1.0;
+            if (noFish && candidate == SettlementSpecialization.Fishing) ground = -1.0;
             double score = ground + jitter.NextDouble(0.0, 0.18);
 
             // Strictly greater, so the fixed candidate order breaks exact ties.

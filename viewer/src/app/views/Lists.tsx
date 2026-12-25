@@ -55,6 +55,8 @@ import {
   WarTable,
   warsOf,
 } from './EntityPages';
+import { ClimatePanel } from './Climate';
+import { Murrains } from './Herds';
 
 function useListsTranslations() {
   const { language } = useLanguage();
@@ -407,6 +409,8 @@ export function PlagueList({ world }: { world: World }) {
           emptyMessage={tr('noPlagues')}
         />
       </Panel>
+
+      <Murrains world={world} />
 
       <Panel title={tr('plagueChronicle')}>
         <EventList world={world} events={events} emptyMessage={tr('noPlagueEvent')} />
@@ -1712,6 +1716,8 @@ export function Overview({ world }: { world: World }) {
         </Panel>
 
       </div>
+
+      <ClimatePanel world={world} />
 
       {centralFigures.length > 0 && (
         <Panel title={tr('centralFigures')}>

@@ -259,6 +259,7 @@ public sealed class DisasterSystem : ISystem
             location: region.Id,
             extra: courtDead.Count == 0 ? null : courtDead.Select(figure => figure.Id).ToArray(),
             data: data);
+        if (kind == DisasterKind.Eruption) ClimateSystem.Erupted(world, settlement, severity, year);
 
         // The cause precedes its named casualties in the append-only chronicle.
         foreach (Figure figure in courtDead)

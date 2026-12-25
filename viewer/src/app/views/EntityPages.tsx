@@ -12,6 +12,7 @@ import { HistoryPanels } from '../components/History';
 import { QuestTrail } from '../components/QuestTrail';
 import { CraftSupplyHistory } from './CraftSupplyHistory';
 import { TownThroughTheYears } from './TownTrades';
+import { TownHerds } from './Herds';
 import { ManualTeaching, RealmPractices, TownPractices } from './Practices';
 import { HouseOfLettersTable } from './HouseOfLetters';
 import { housesIn } from '../houseOfLetters';
@@ -512,6 +513,8 @@ export function SettlementPage({ world, settlement }: { world: World; settlement
         <CraftSupplyHistory settlement={settlement} />
 
         <TownPractices world={world} settlement={settlement} />
+
+        <TownHerds world={world} settlement={settlement} />
 
         <Panel title="What it has lately been through">
           <Dials dials={fortuneDials(settlement.fortunes)} />
