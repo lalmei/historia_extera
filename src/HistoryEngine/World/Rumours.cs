@@ -184,7 +184,7 @@ internal static class Rumours
     }
 
     /// <summary>The realm this one thinks worst of, when it dislikes any.</summary>
-    private static Civilization? Disliked(WorldState world, Civilization teller, EntityId victim, int year)
+    internal static Civilization? Disliked(WorldState world, Civilization teller, EntityId victim, int year)
     {
         Civilization? worst = null;
         double least = -0.05;

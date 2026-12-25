@@ -349,6 +349,15 @@ export function IconHex(props: IconProps) {
 }
 
 /** Two broken columns. */
+export function IconFlame(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 3.5c.6 3.2 5 5 5 9.6a5 5 0 0 1-10 0c0-1.9.9-3.2 2-4.3.2 1.6.9 2.4 1.7 2.7-.4-3 .1-5.8 1.3-8Z" />
+      <path d="M6 20.5h12" />
+    </Icon>
+  );
+}
+
 export function IconRuin(props: IconProps) {
   return (
     <Icon {...props}>

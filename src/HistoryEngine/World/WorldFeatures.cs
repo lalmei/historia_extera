@@ -6,7 +6,7 @@ namespace HistoryEngine.World;
 /// <remarks>
 /// <para>Each is off unless asked for, and a world without it stays byte for byte what it was: no system
 /// runs, no state is kept, nothing enters <see cref="WorldConfig.ConfigHash"/> or the export.</para>
-/// <para><see cref="Omens"/>, <see cref="Ruins"/>, <see cref="Reclaim"/> and <see cref="Rumours"/> only read
+/// <para><see cref="Omens"/>, <see cref="Ruins"/>, <see cref="Reclaim"/>, <see cref="Rumours"/> and <see cref="Legends"/> only read
 /// the history. The others change it.</para>
 /// </remarks>
 [Flags]
@@ -55,6 +55,12 @@ public enum WorldFeatures
 
     /// <summary>The signs of <see cref="Omens"/> begin a hundred years before the ending, not thirty.</summary>
     OldOmens = 1 << 13,
+
+    /// <summary>What is still told of the dead, the ruins and the lost, and how it changes from town to town.</summary>
+    Legends = 1 << 14,
+
+    /// <summary>The <see cref="Legends"/> may also be about the people, the towns and the things an author wrote.</summary>
+    FreeLegends = 1 << 15,
 }
 
 /// <summary>The names the command line and the export use, and the event kinds that belong to each feature.</summary>
@@ -79,11 +85,14 @@ public static class FeatureNames
         new(WorldFeatures.Reclaim, "reclaim", 860, 869),
         new(WorldFeatures.Rumours, "rumours", 870, 879),
         new(WorldFeatures.OldOmens, "old-omens", 0, -1),
+        new(WorldFeatures.Legends, "legends", 0, -1),
+        new(WorldFeatures.FreeLegends, "free-legends", 0, -1),
     };
 
     /// <summary>Those that read the history and never change it.</summary>
     public const WorldFeatures ReadOnly =
-        WorldFeatures.Omens | WorldFeatures.OldOmens | WorldFeatures.Ruins | WorldFeatures.Reclaim | WorldFeatures.Rumours;
+        WorldFeatures.Omens | WorldFeatures.OldOmens | WorldFeatures.Ruins | WorldFeatures.Reclaim | WorldFeatures.Rumours
+        | WorldFeatures.Legends | WorldFeatures.FreeLegends;
 
     /// <summary>Every name, in order.</summary>
     public static IReadOnlyList<string> All { get; } = Rows.Select(row => row.Name).ToArray();
@@ -92,7 +101,7 @@ public static class FeatureNames
     public static IReadOnlyList<string> Of(WorldFeatures features) =>
         Rows.Where(row => features.HasFlag(row.Feature)).Select(row => row.Name).ToArray();
 
-    /// <summary>Reads "land,mines", or "all".</summary>
+    /// <summary>Reads "land,mines", or "all", which is every feature but the leave to retell what an author wrote.</summary>
     /// <exception cref="FormatException">A name is not one of <see cref="All"/>.</exception>
     public static WorldFeatures Parse(string names)
     {
@@ -102,6 +111,7 @@ public static class FeatureNames
             if (name == "all")
             {
                 foreach (Row row in Rows) features |= row.Feature;
+                features &= ~WorldFeatures.FreeLegends;
                 continue;
             }
 
@@ -114,8 +124,9 @@ public static class FeatureNames
             features |= found.Feature;
         }
 
-        // How far back the signs go says nothing without the signs.
-        return features.HasFlag(WorldFeatures.OldOmens) ? features | WorldFeatures.Omens : features;
+        // How far back the signs go says nothing without the signs, and the same goes for the legends.
+        if (features.HasFlag(WorldFeatures.OldOmens)) features |= WorldFeatures.Omens;
+        return features.HasFlag(WorldFeatures.FreeLegends) ? features | WorldFeatures.Legends : features;
     }
 
     /// <summary>The feature an event kind belongs to, or none for the history every world gets.</summary>

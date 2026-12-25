@@ -8817,3 +8817,43 @@ misfortune that took 30% or more of the fall is the cause, and otherwise it is a
 
 **A town is not buried while its walls stand.** Its state follows its houses, but is broken at worst while a wall, a keep,
 a temple or a house of letters is still up.
+
+## A changing climate, herds and fisheries (25 December 2026)
+
+**One hook each.** The climate acts on the harvest and nothing else, and the towns' own rules do the rest.
+
+**It opens in the climate of the map.** The first year of a world is the one its map shows, so no town starts on ground that
+the climate has already spoiled.
+
+**Names are rare on purpose.** The chronicle speaks of the few periods that stood out, not of every cold spell.
+
+**Water is shared.** Towns on one sea or lake empty the same fishing ground.
+
+## Tired land and emptied mines (25 December 2026)
+
+**Kept per inhabited region.** The two shares are of the country its people live from. Spreading the pressure over the whole
+region was rejected: a region is ten days' walk across, and no town ploughs that.
+
+**They act through rules that exist.** Each changes one number that another system reads. No rule says that a town declines when
+its fields are worn or its mine is empty. Fresh ground gives a seventh more than its plain fertility.
+
+## Markets and vassals (25 December 2026)
+
+**An index per place.** A price says how dear a thing is there against its usual price. There is no stock
+and no treasury. Coin is a share of silver.
+
+**Homage is one step deep.** A vassal has no vassals of its own. A people of a pack swears no oath and
+receives none.
+
+## Legends (25 December 2026)
+
+**A fact first, then what people say.** Each legend rests on events of the chronicle, which are shown beside it. The world never
+confirms a marvel.
+
+**Read from a finished history.** Legends move nothing, so they can be added to a written world without touching it.
+
+**What an author wrote is left alone.** Its people, towns and things are in no legend unless `free-legends` is asked for by name. `all`
+does not ask for it.
+
+**Whole sentences, not a grammar.** A few hundred lines written by hand in each language read better than sentences built from parts.
+The cost is that lines come back in a long history.

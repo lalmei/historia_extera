@@ -375,6 +375,14 @@
       "old-omens": {
         "label": "… for a whole century",
         "description": "The signs begin a hundred years before, not thirty."
+      },
+      "legends": {
+        "label": "Legends",
+        "description": "What is still told of the dead, the ruins and the lost, and how it changes from town to town. The history stays the same."
+      },
+      "free-legends": {
+        "label": "Legends about your own people too",
+        "description": "Without this, the peoples, people and towns you wrote are left out of every legend."
       }
     },
     "source": {
@@ -2852,5 +2860,390 @@
     "left": "{share} left",
     "nothingLeft": "nothing left",
     "note": "Only what has been found. A seam gives less as it empties, and miners look for another when little is left."
+  },
+  "folklore": {
+    "title": {
+      "Person": {
+        "Hill": "Who sleeps under the hill",
+        "Twice": "{who}, seen twice",
+        "Shadow": "The shadow of {who}",
+        "Iron": "{who} and the iron",
+        "Horse": "The horse of {who}",
+        "Drowned": "{who} and the drowned",
+        "Walked": "The night {who} walked out",
+        "Voice": "The voice of {who}",
+        "Birds": "{who} and the birds"
+      },
+      "Ruin": {
+        "Counting": "The counting at {place}",
+        "Lamps": "The lamps of {place}",
+        "Dogs": "Where dogs will not go",
+        "Gatekeeper": "The gatekeeper of {place}",
+        "Nests": "No nests at {place}",
+        "Table": "The laid table of {place}",
+        "Names": "The names on the wall",
+        "Bells": "The bells of {place}",
+        "UnderSteps": "The steps under {who}",
+        "UnderKnock": "Somebody knocks back",
+        "UnderWell": "What the old well gives",
+        "UnderSmoke": "Smoke between the stones",
+        "UnderFog": "The streets of {place}",
+        "UnderDoor": "The door with a wall behind it"
+      },
+      "Disaster": {
+        "Before": "The dream before",
+        "Child": "The child who knew",
+        "Animals": "The day the beasts left {place}",
+        "Spared": "The one house left",
+        "Again": "What comes back to {place}",
+        "Silence": "The silence at {place}",
+        "Rider": "The rider at the gate"
+      },
+      "Beast": {
+        "Speaks": "{cap:beast} that speaks",
+        "Print": "The print by the water",
+        "Old": "Older than the road",
+        "White": "The one that leaves no blood",
+        "Follows": "What walks behind",
+        "Dead": "{cap:beast} of {place}"
+      },
+      "LostThing": {
+        "Dreams": "Whoever sleeps near it",
+        "Warm": "Still warm",
+        "Returns": "It will come home",
+        "Weeps": "The thing that weeps",
+        "Heavy": "Too heavy for thieves",
+        "Weather": "The thing that knows the weather"
+      },
+      "Origin": {
+        "Stone": "The first stone of {place}",
+        "Fire": "The fire that was carried",
+        "Language": "The first word",
+        "Guest": "The guest at the first table",
+        "Tree": "The tree of {place}"
+      }
+    },
+    "opening": {
+      "near": {
+        "0": "Old people at {teller} still tell it.",
+        "1": "It is told at {teller}, by people who had it from somebody who was there.",
+        "2": "Ask at {teller}. Somebody will sigh, and pull up a chair."
+      },
+      "far": {
+        "0": "At {teller} it is told on winter nights.",
+        "1": "At {teller} it is told to children who will not sleep, and they sleep less.",
+        "2": "It came to {teller} with a carter, and stayed when he left.",
+        "3": "At {teller} they tell it as if it had happened two streets away."
+      },
+      "old": {
+        "0": "At {teller} everybody knows it, and nobody knows from whom.",
+        "1": "At {teller} it is told so often that the listeners finish it.",
+        "2": "At {teller} two families tell it, and each says the other has it wrong.",
+        "3": "Nobody at {teller} believes it. Everybody at {teller} tells it."
+      },
+      "gone": {
+        "0": "At {teller} they told it, as long as there was somebody at {teller}.",
+        "1": "It was told at {teller}, and the last who told it left with it."
+      },
+      "book": "It is written in a book made at {teller}."
+    },
+    "core": {
+      "Person": {
+        "Battle": {
+          "0": "{who} fell in battle, and the fight stopped for as long as it takes to draw a breath.",
+          "1": "{who} went into the fight in front, and is still in front, people say.",
+          "2": "Of all who fell that day, only {who} is asked for by name."
+        },
+        "Murder": "{who} died by a hand {he} had shaken the day before.",
+        "Executed": "They made {who} kneel, and {he} asked for the sun to be out of the headsman’s eyes.",
+        "Sea": "{who} went to sea on a calm day, and the sea kept the day and {who} with it.",
+        "Road": "{who} took the road one morning, and the road came back alone.",
+        "Duel": "{who} went to settle a quarrel, and it was settled.",
+        "Old": {
+          "0": "{who} grew so old that {his} grandchildren’s children thought {him} part of the house.",
+          "1": "{who} had seen everything twice, and complained only the second time.",
+          "2": "{who} buried three physicians, and thanked each of them."
+        },
+        "Reign": {
+          "0": "In the time of {who}, they say, a gate could be left open.",
+          "1": "When {who} ruled, they say, bread was heavier and winters were shorter.",
+          "2": "{who} ruled, and three old men still argue about which year was the best.",
+          "3": "People counted the years by {who}, and lost count afterwards.",
+          "4": "{who} sat in judgment under a tree, they say, and both sides went home ashamed."
+        },
+        "Life": {
+          "0": "There was {who}, and there was everybody else.",
+          "1": "Nobody at {place} was much like {who}, and some said it was just as well."
+        }
+      },
+      "Ruin": {
+        "Decline": {
+          "0": "Every year one more house of {place} kept its shutters closed.",
+          "1": "The young left {place} for a season, then for good. The old said they would follow.",
+          "2": "One autumn the market of {place} had more sellers than buyers. The next, it had neither.",
+          "3": "Nobody decided to leave {place}. One day there was nobody left to ask."
+        },
+        "Famine": {
+          "0": "The fields of {place} gave nothing, and its lord locked the granary.",
+          "1": "At {place} they ate the seed corn, and then they looked at one another."
+        },
+        "Plague": "A stranger slept one night at {place}, and in the morning the first child was ill.",
+        "Sack": {
+          "0": "The gate of {place} was opened from the inside.",
+          "1": "Soldiers came to {place} at supper time, and finished the supper."
+        },
+        "Fire": "One lamp was left burning at {place}.",
+        "Fields": "{place} asked too much of its ground, and one spring the ground did not answer.",
+        "Mine": "The miners of {place} dug until something knocked back."
+      },
+      "Disaster": {
+        "Fire": "{place} burned from the bakers’ street to the river, and the sky was red two valleys away.",
+        "Plague": "The sickness came into {place} by the front door, like a cousin.",
+        "Murrain": "The beasts of {place} lay down in one night, all turned the same way.",
+        "Earthquake": "The ground under {place} turned over in its sleep.",
+        "Eruption": "The mountain opened above {place}, and noon was as dark as a cellar.",
+        "Flood": "The water climbed the stairs of {place} one by one.",
+        "Storm": "The sea came to {place} and knocked on doors that had never seen it.",
+        "Wildfire": "The fire crossed the hills faster than a horse and found {place} asleep.",
+        "Winter": "That winter at {place} the ink froze, then the well, then the talk."
+      },
+      "Beast": {
+        "NeverCame": {
+          "0": "{who} was expected at {place}. The soup was hot, then it was cold. It was {beast}, they say.",
+          "1": "{who} left for {place} with a lantern. The lantern was found, still lit. It was {beast}, they say.",
+          "2": "{who} was one bend away from {place}. People heard a song stop in the middle. It was {beast}, they say.",
+          "3": "A bed was made for {who} at {place}, and stayed made. It was {beast}, they say."
+        }
+      },
+      "LostThing": {
+        "Destroyed": "They say {le:thing} was destroyed. Somebody always adds that no one saw it done.",
+        "LeftBehind": {
+          "0": "When the last cart left {place}, nobody remembered {le:thing} until the second hill.",
+          "1": "They went back to {place} for the cat, and forgot {le:thing}."
+        },
+        "Taken": "{cap:le:thing} went out of {place} under somebody’s coat.",
+        "BookDestroyed": "They say {le:thing} burned with one page still being written.",
+        "BookLeftBehind": {
+          "0": "{cap:le:thing} was left on its shelf at {place}, open, as if somebody would be back after supper.",
+          "1": "Everybody at {place} took what they could carry. Nobody could say afterwards who had left {le:thing}.",
+          "2": "The last cart out of {place} was too full for {le:thing}, or so said the driver."
+        },
+        "BookTaken": "{cap:le:thing} left {place} under somebody’s coat, and has been read since by nobody who says so."
+      },
+      "Origin": {
+        "Founded": {
+          "0": "Before {realm} there was only {who}, and a place to put down what {he} carried.",
+          "1": "{who} stopped at {place} because of a stone in one shoe, and {realm} began there.",
+          "2": "Three times {who} told them to go on, and three times nobody got up. That is how {realm} began."
+        }
+      }
+    },
+    "reason": {
+      "Person": {
+        "Rich": "All {he} ever wanted was to stop counting coins.",
+        "Name": "{He} had promised {his} mother a name that would outlast stone.",
+        "Alone": "{He} wanted the great to forget where {he} lived.",
+        "Know": "{He} had asked one question too many, and wanted the answer all the same.",
+        "Love": "It was for somebody whose name the tale has lost, and says it has lost.",
+        "Debt": "{He} was paying a debt that was not {his}.",
+        "Bargain": "{He} had made a bargain at a crossroads, and read it badly.",
+        "Home": "{He} only wanted to go home, and everybody took it for ambition."
+      },
+      "Town": {
+        "Stranger": "They had turned an old woman from the gate in the snow.",
+        "Graves": "They had built over graves that were not theirs.",
+        "Nobody": "Nobody had done anything wrong, and that is the part that frightens people.",
+        "Proud": "They had grown so proud that they greeted no one first.",
+        "Rites": "They had let the altar lamp go out, and lit it again without telling anybody.",
+        "Bread": "They had weighed the bread with a thumb on the scale.",
+        "Oath": "They had broken an oath sworn on iron.",
+        "Book": "Somebody had read aloud from a book that should have stayed shut.",
+        "Foe": "It was {foe}, they say, who paid somebody there."
+      },
+      "Beast": {
+        "Young": "Its young had been taken for their skins.",
+        "Woods": "People had cut the wood where it slept.",
+        "Oath": "It keeps the road for somebody who asked it to, long ago.",
+        "Man": "It was a man once, and still knows the way to his house.",
+        "Older": "It was there first. That is all the reason it needs."
+      },
+      "LostThing": {
+        "Stolen": "It had been stolen long before, from the people who made it.",
+        "Unworthy": "It had passed to somebody who did not deserve it, and would not stay.",
+        "Hidden": "A servant hid it to keep it safe, and died with the place on the tip of the tongue.",
+        "Price": "Somebody had set a price on it, and there are things that hear their price.",
+        "Asked": "The one who made it had asked for it back."
+      },
+      "Origin": {
+        "Sea": "They came out of the sea, says the tale, with salt in their pockets and no boat.",
+        "Hunger": "They were walking away from hunger, and hunger got tired first.",
+        "Brothers": "There were two children of one mother, and only one of them could stay.",
+        "Star": "They followed a light that everybody else took for a lamp.",
+        "Beast": "An animal walked ahead of them, and where it lay down they stopped.",
+        "Flight": "They were running from a king whose name nobody will say."
+      }
+    },
+    "said": "They say {said} died.",
+    "marvel": {
+      "Person": {
+        "Hill": "{He} is not dead but asleep under a hill, and will wake when it is worth it.",
+        "Twice": "On the same day two towns saw {him} pass, each at noon.",
+        "Shadow": "{His} shadow stayed on the wall one evening longer than {he} did.",
+        "Iron": "No iron would cut {him}. It had to be asked nicely.",
+        "Horse": "Every year {his} horse comes back to the door, saddled, and no older.",
+        "Drowned": "{He} could speak with the drowned, who are said to be good company and poor judges of time.",
+        "Walked": "The grave is empty. One night {he} got up and walked out, and shut the door after {him}.",
+        "Voice": "Some still hear {him} call the hour, one hour late.",
+        "Birds": "Birds went silent when {he} spoke, and some say they were taking notes."
+      },
+      "Ruin": {
+        "Counting": "At night you can hear somebody counting grain under the hill, always starting again.",
+        "Lamps": "There are lamps in the windows some evenings, in houses that have no walls.",
+        "Dogs": "Dogs stop where the gate was. They lie down, and look at something.",
+        "Gatekeeper": "A man still keeps the gate. He asks what year it is, and does not like the answer.",
+        "Nests": "No bird has nested there since, and the ivy grows around it and not on it.",
+        "Table": "There is a table laid in one of the cellars. The bread on it is fresh.",
+        "Names": "The names of all who lived there are on one wall, and now and then there is a new one.",
+        "Bells": "Its bells ring under the water when somebody is about to die far from home.",
+        "UnderSteps": "{who} is built on it. In its deepest cellar there are three steps more than the mason made, and they go down.",
+        "UnderKnock": "{who} stands on it now. Knock on a floor there at night, and wait. Somebody knocks back.",
+        "UnderWell": "The old well still serves {who}. Now and then the bucket comes up with a child’s shoe in it, never worn.",
+        "UnderSmoke": "On mornings without wind, smoke comes up between the paving stones of {who}. It smells of somebody else’s supper.",
+        "UnderFog": "In a fog, people born in {who} lose their way at their own door. The fog remembers the older streets.",
+        "UnderDoor": "One house of {who} has a door with a wall behind it. Some nights there is light under it."
+      },
+      "Disaster": {
+        "Before": "The night before, half the town had the same dream, and nobody spoke of it at breakfast.",
+        "Child": "A child had told them the day and the hour, and was sent to bed.",
+        "Animals": "Three days before, the rats, the cats and the swallows had gone, in that order.",
+        "Spared": "One house was not touched. Whoever lived there had never been seen before, nor was again.",
+        "Again": "It will come back on the same day, in a year that nobody has worked out.",
+        "Silence": "For seven days after, no sound carried there. People saw each other weep.",
+        "Rider": "A rider had come to the gate that evening and asked for {place} by a name it had not had for a hundred years."
+      },
+      "Beast": {
+        "Speaks": "{cap:beast} speaks. It says your name, and gets it nearly right.",
+        "Print": "Its print is still there by the water, and it is always fresh.",
+        "Old": "Great-grandparents had seen it, with the same torn ear.",
+        "White": "It leaves neither blood nor bones. It leaves the shoes, side by side.",
+        "Follows": "It walks behind you exactly as fast as you do. Those who ran have not said what happens then.",
+        "Dead": "It has been killed four times, and buried by people who can show you where."
+      },
+      "LostThing": {
+        "Dreams": "Whoever sleeps near it dreams what its last owner was afraid of.",
+        "Warm": "Those who claim to have touched it say it was warm, like something just put down.",
+        "Returns": "It is on its way home, by itself, a little every year.",
+        "Weeps": "It weeps on the day it was lost. The water tastes of nothing.",
+        "Heavy": "A thief can lift it. No thief has been able to carry it out of the door.",
+        "Weather": "Wherever it lies, it rains there first."
+      },
+      "Origin": {
+        "Stone": "The first stone was already lying there, with a warm place on it, as if somebody had just got up.",
+        "Fire": "The fire they brought has never gone out. It has only been moved.",
+        "Language": "They had no language of their own. They found it there, and it fitted.",
+        "Guest": "There was one more at the first table than had walked there, and nobody asked.",
+        "Tree": "A walking stick stuck in the ground that night had leaves in the morning."
+      }
+    },
+    "custom": {
+      "Person": {
+        "Cup": "So a cup is left at the end of the table, and nobody says for whom.",
+        "Firstborn": "Firstborn children are given the name, and told to be careful with it.",
+        "Swear": "People swear by {him}, but only when they mean it.",
+        "Game": "Children play at it. Nobody wants to be {who}, and somebody always has to.",
+        "Door": "The door is left on the latch that night.",
+        "Stone": "Travellers put a stone on the heap as they pass, and do not count them.",
+        "Song": "There is a song about it with a verse that is hummed, not sung."
+      },
+      "Ruin": {
+        "Sleep": "Nobody sleeps there. Shepherds walk another hour in the dark sooner than do it.",
+        "Bread": "People who pass leave bread on the wall. It is always gone, and nobody has seen a bird.",
+        "Name": "The name is not spoken after dark. They say “the other town”.",
+        "Coat": "Those who must cross it turn their coat inside out, and turn it back on the far side.",
+        "Stones": "Its stones are good and cut, and nobody builds with them. One man did.",
+        "Children": "Children dare each other to touch the gatepost. They grow up, and forbid their own to do it.",
+        "UnderCrust": "No house is built in {who} without a crust of bread under the doorstep, for those below.",
+        "UnderDig": "In {who} nobody digs after sunset, not even a grave.",
+        "UnderGreet": "Old people in {who} greet their cellar before they go down.",
+        "UnderKey": "A key found in the ground goes back into the ground.",
+        "UnderToast": "At the spring feast they drink to {place} first, and to {who} second."
+      },
+      "Disaster": {
+        "Night": "On that night every house keeps one lamp lit until dawn.",
+        "Water": "A bucket of water stands by the door that day, and nobody drinks from it.",
+        "Knock": "There you knock twice. Once is how it knocked.",
+        "Fast": "They eat cold food that day, and the oldest eats first.",
+        "Seat": "One seat stays empty at every wedding.",
+        "Ash": "Brides carry a pinch of ash from that year. There is far more of it than there can be."
+      },
+      "Beast": {
+        "Portion": "Hunters leave the first piece on a stone, and thank nobody aloud.",
+        "Whistle": "Nobody whistles on that road.",
+        "Back": "On that road you do not look back, not even for your hat.",
+        "Bell": "A bell is tied to the last in line, and to every child.",
+        "Skin": "Three inns show its skin. The three are not the same colour."
+      },
+      "LostThing": {
+        "False": "Several are for sale. The sellers are never from there.",
+        "Seekers": "Every few years somebody sets out for it with a good map.",
+        "Oath": "“When it is found” is what they say there for “never”.",
+        "Empty": "Its place has been kept empty, and is dusted.",
+        "Speak": "Anybody who finds it is to say so before touching it."
+      },
+      "Origin": {
+        "Step": "That is why they enter a new house backwards.",
+        "Marriage": "At weddings the two families still pretend to have met by chance.",
+        "Feast": "Once a year they eat standing, with their coats on.",
+        "Stranger": "A stranger is served first there, and asked nothing before the third dish.",
+        "Grave": "Every town of theirs shows the grave of {who}."
+      }
+    },
+    "beast": {
+      "WhiteBear": "the white bear",
+      "Wolf": "the wolf",
+      "Boar": "the boar",
+      "Hound": "the hound",
+      "Serpent": "the serpent",
+      "Cat": "the great cat",
+      "Ape": "the grey ape",
+      "Eel": "the old pike",
+      "Goat": "the black goat"
+    },
+    "kind": {
+      "Person": "People",
+      "Ruin": "Ruins",
+      "Disaster": "Bad years",
+      "Beast": "Beasts",
+      "LostThing": "Lost things",
+      "Origin": "Beginnings"
+    },
+    "one": {
+      "Person": "A person",
+      "Ruin": "A ruin",
+      "Disaster": "A bad year",
+      "Beast": "A beast",
+      "LostThing": "A lost thing",
+      "Origin": "A beginning"
+    },
+    "page": {
+      "title": "Legends",
+      "nav": "Legends",
+      "intro": "What is still told in {year}, or was, long after anybody saw it. The fact under each legend is given with it. The rest is only what people say.",
+      "none": "No legend matches.",
+      "without": "This world was made without its legends.",
+      "all": "All",
+      "search": "Search…",
+      "more": "Show {n} more",
+      "about": "What is told of it",
+      "here": "What is told here",
+      "bookOf": "The tale, as it is still told",
+      "badge": "Legend",
+      "fact": "What the chronicle says",
+      "noFact": "The chronicle says no more of it.",
+      "others": "How it changed ({n})",
+      "telling": "{teller}, {year}",
+      "forgotten": "Forgotten",
+      "told": "Told from {year}"
+    }
   }
 }

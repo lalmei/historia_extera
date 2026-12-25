@@ -10,6 +10,7 @@ import type { ExportTownFires } from './townFires.ts';
 import type { ExportOmens } from './omens.ts';
 import type { ExportRuins } from './ruins.ts';
 import type { ExportReclaim } from './reclaim.ts';
+import type { ExportLegends } from './legends.ts';
 import type { ExportRumours } from './rumours.ts';
 
 /** What a world made with optional features has beyond the others (schema 78). */
@@ -27,4 +28,5 @@ export interface ExportFeatures {
   ruins?: ExportRuins;
   reclaim?: ExportReclaim;
   rumours?: ExportRumours;
+  legends?: ExportLegends;
 }

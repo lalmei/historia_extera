@@ -1,4 +1,4 @@
-# Design: fires, heresies, techniques, signs and rumours
+# Design: fires, heresies, techniques, signs, rumours and legends
 
 Status: **coded, 2026-12-25**. Five optional features about what people do, know and say. Each is off unless asked for
 with `--with`, and a world without them stays byte for byte what it was.
@@ -10,6 +10,7 @@ with `--with`, and a world without them stays byte for byte what it was.
 | `learning` | yes | `Systems/LearningSystem.cs`, `World/Techniques.cs`, `World/LearningState.cs` |
 | `omens`, `old-omens` | no | `World/Omens.cs` |
 | `rumours` | no | `World/Rumours.cs` |
+| `legends`, `free-legends` | no | `World/Folklore.cs` |
 
 ## Fires and foul water
 
@@ -80,3 +81,19 @@ slightly (finding a technique and starting a heresy).
 | Seasons of bad water | | 66 | | 149 |
 | Heresies | | 3 | | 20 |
 | Techniques found | | 7 of 12 | | 7 of 12 |
+
+## Legends
+
+A legend is told 50 years or more after the fact it starts from, when nobody who saw it is left. There are six kinds: people, ruins,
+bad years, beasts blamed for travellers who never came, lost things, and the first days of a realm.
+
+A telling has a town, a year, a reason, a marvel and a custom. The next town, 60 to 150 years later, is one of the five nearest that does
+not tell it yet. It changes one of the three at least, and the number of dead grows. There are at most four tellings, and at most 142
+legends in a world, spread over its whole history. The line told least so far is drawn first, so that legends do not all share one ghost.
+
+A ruin that a later town was built on has lines of its own, and nobody tells it before that town exists.
+
+A `Legend` book written during the history starts a legend about the same person, with the book as its first telling.
+
+The engine picks names such as `Lamps`. The sentences are in `en.json` and `fr.json`, under `folklore`, and a test checks that every name
+has its sentence in both.

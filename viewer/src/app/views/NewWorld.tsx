@@ -7,7 +7,7 @@ import { Evolution } from '../evolution/Evolution';
 import { evolutionText } from '../evolution/labels';
 import { ContinueForm, type ContinueChoice } from '../components/ContinueForm';
 import { IconClock, IconKey, IconPeople, IconSettings, IconShuffle } from '../components/icons';
-import { FEATURES, readFeatures } from '../rerun.mjs';
+import { FEATURES, PART_OF, readFeatures } from '../rerun.mjs';
 import { RunDialog } from '../components/RunProgress';
 import {
   BOUNDS,
@@ -483,7 +483,7 @@ function SwitchRow({
 const GROUPS = [
   ['nature', ['land', 'mines', 'climate', 'herds']],
   ['people', ['markets', 'vassals', 'learning', 'heresies', 'fires']],
-  ['after', ['omens', 'old-omens', 'ruins', 'reclaim', 'rumours']],
+  ['after', ['omens', 'old-omens', 'ruins', 'reclaim', 'rumours', 'legends', 'free-legends']],
 ] as const;
 
 /** What a world may have beyond the usual history. Closed at first: most worlds are made without. */
@@ -505,7 +505,7 @@ function FeatureChoice({
       </summary>
       <p className="mt-2 text-xs text-[var(--ink-faint)]">{tr('features.description')}</p>
       <div className="mt-3 flex gap-3 text-xs">
-        <button type="button" className="he-btn-secondary" disabled={disabled} onClick={() => onChange([...FEATURES])}>
+        <button type="button" className="he-btn-secondary" disabled={disabled} onClick={() => onChange(FEATURES.filter((name) => name !== 'free-legends'))}>
           {tr('features.all')}
         </button>
         <button type="button" className="he-btn-secondary" disabled={disabled} onClick={() => onChange([])}>
@@ -525,8 +525,7 @@ function FeatureChoice({
                 onChange={(e) =>
                   onChange(readFeatures(e.target.checked
                     ? [...chosen, name]
-                    // Signs that begin a century before cannot be without the signs.
-                    : chosen.filter((one) => one !== name && !(name === 'omens' && one === 'old-omens'))))
+                    : chosen.filter((one) => one !== name && PART_OF[one] !== name)))
                 }
               />
               <span>

@@ -292,6 +292,14 @@
       "old-omens": {
         "label": "… pendant un siècle",
         "description": "Les signes commencent cent ans avant la fin, et non trente."
+      },
+      "legends": {
+        "label": "Légendes",
+        "description": "Ce qu’on raconte encore des morts, des ruines et des choses perdues, et comment cela change de ville en ville. L’histoire reste la même."
+      },
+      "free-legends": {
+        "label": "Des légendes sur tes peuples aussi",
+        "description": "Sans ce réglage, les peuples, les personnages et les villes que tu as écrits n’apparaissent dans aucune légende."
       }
     },
     "source": {
@@ -3836,7 +3844,8 @@
     "schema": "schéma",
     "Written history": "Histoire écrite",
     "Libraries": "Bibliothèques",
-    "Ruins": "Ruines"
+    "Ruins": "Ruines",
+    "Legends": "Légendes"
   },
   "skyCaptions": {
     "Galactic longitude −180° to +180° · nucleus at 0° · latitude +90° (top) to −90°": "Longitude galactique de −180° à +180° · noyau à 0° · latitude de +90° (en haut) à −90°",
@@ -7545,5 +7554,390 @@
     "left": "reste {share}",
     "nothingLeft": "épuisé",
     "note": "Seulement ce qui a été découvert. Un filon donne moins à mesure qu’il se vide, et les mineurs en cherchent un autre quand il en reste peu."
+  },
+  "folklore": {
+    "title": {
+      "Person": {
+        "Hill": "Qui dort sous la colline",
+        "Twice": "{who} en deux endroits",
+        "Shadow": "L’ombre {de:who}",
+        "Iron": "{who} et le fer",
+        "Horse": "Le cheval {de:who}",
+        "Drowned": "{who} et les noyés",
+        "Walked": "La nuit où {who} s’en alla",
+        "Voice": "La voix {de:who}",
+        "Birds": "{who} et les oiseaux"
+      },
+      "Ruin": {
+        "Counting": "Celui qui compte {a:place}",
+        "Lamps": "Les lampes {de:place}",
+        "Dogs": "Là où les chiens n’entrent pas",
+        "Gatekeeper": "Le portier {de:place}",
+        "Nests": "Pas un nid {a:place}",
+        "Table": "La table mise {de:place}",
+        "Names": "Les noms sur le mur",
+        "Bells": "Les cloches {de:place}",
+        "UnderSteps": "Les marches sous {who}",
+        "UnderKnock": "Quelqu’un répond",
+        "UnderWell": "Ce que rend le vieux puits",
+        "UnderSmoke": "La fumée entre les pavés",
+        "UnderFog": "Les rues {de:place}",
+        "UnderDoor": "La porte et le mur derrière"
+      },
+      "Disaster": {
+        "Before": "Le rêve d’avant",
+        "Child": "L’enfant qui savait",
+        "Animals": "Le jour où les bêtes quittèrent {place}",
+        "Spared": "La seule maison debout",
+        "Again": "Ce qui revient {a:place}",
+        "Silence": "Le silence {de:place}",
+        "Rider": "Le cavalier à la porte"
+      },
+      "Beast": {
+        "Speaks": "{cap:beast} qui parle",
+        "Print": "L’empreinte au bord de l’eau",
+        "Old": "Plus vieux que la route",
+        "White": "Celui qui ne laisse pas de sang",
+        "Follows": "Ce qui marche derrière",
+        "Dead": "{cap:beast} {de:place}"
+      },
+      "LostThing": {
+        "Dreams": "Qui dort à côté",
+        "Warm": "Encore tiède",
+        "Returns": "Le chemin du retour",
+        "Weeps": "Ce qui pleure",
+        "Heavy": "Trop lourd pour les voleurs",
+        "Weather": "Ce qui sait le temps"
+      },
+      "Origin": {
+        "Stone": "La première pierre {de:place}",
+        "Fire": "Le feu porté",
+        "Language": "Le premier mot",
+        "Guest": "L’invité de la première table",
+        "Tree": "L’arbre {de:place}"
+      }
+    },
+    "opening": {
+      "near": {
+        "0": "Les vieilles gens {de:teller} le racontent encore.",
+        "1": "On le raconte {a:teller}, chez ceux qui le tiennent de quelqu’un qui y était.",
+        "2": "Demandez {a:teller}. Quelqu’un soupirera, puis approchera une chaise."
+      },
+      "far": {
+        "0": "{cap:a:teller}, on le raconte les soirs d’hiver.",
+        "1": "{cap:a:teller}, on le raconte aux enfants qui ne veulent pas dormir, et ils dorment encore moins.",
+        "2": "Le récit est arrivé {a:teller} avec un charretier, et il est resté après lui.",
+        "3": "{cap:a:teller}, on le raconte comme si c’était arrivé deux rues plus loin."
+      },
+      "old": {
+        "0": "{cap:a:teller}, tout le monde le sait, et personne ne sait de qui.",
+        "1": "{cap:a:teller}, on le raconte si souvent que ceux qui écoutent disent la fin.",
+        "2": "{cap:a:teller}, deux familles le racontent, et chacune dit que l’autre se trompe.",
+        "3": "Personne n’y croit {a:teller}. Tout le monde le raconte {a:teller}."
+      },
+      "gone": {
+        "0": "On le racontait {a:teller}, du temps où il y avait encore quelqu’un {a:teller}.",
+        "1": "On le racontait {a:teller}, et les derniers à le raconter l’ont emporté avec eux."
+      },
+      "book": "C’est écrit dans un livre fait {a:teller}."
+    },
+    "core": {
+      "Person": {
+        "Battle": {
+          "0": "{who} tomba au combat, et la mêlée s’arrêta le temps d’un souffle.",
+          "1": "{who} entra dans la mêlée au premier rang, et y est encore, dit-on.",
+          "2": "De tous ceux qui tombèrent ce jour-là, on ne demande plus que {who}."
+        },
+        "Murder": "{who} mourut d’une main serrée la veille.",
+        "Executed": "On fit mettre {who} à genoux, et {il} demanda que le bourreau n’ait pas le soleil dans les yeux.",
+        "Sea": "{who} prit la mer un jour calme, et la mer garda le jour et {who} avec.",
+        "Road": "{who} prit la route un matin, et la route revint seule.",
+        "Duel": "{who} alla vider une querelle, et la querelle fut vidée.",
+        "Old": {
+          "0": "{who} vécut si vieux que les enfants de ses petits-enfants {le} croyaient faire partie de la maison.",
+          "1": "{who} avait tout vu deux fois, et ne s’en plaignait qu’à la seconde.",
+          "2": "{who} enterra trois médecins, et les remercia tous les trois."
+        },
+        "Reign": {
+          "0": "Du temps {de:who}, dit-on, une porte pouvait rester ouverte.",
+          "1": "Sous {who}, dit-on, le pain pesait plus lourd et les hivers étaient plus courts.",
+          "2": "{who} régna, et trois vieux se disputent encore pour savoir quelle année fut la meilleure.",
+          "3": "On comptait les années par {who}, et ensuite on a perdu le compte.",
+          "4": "{who} rendait la justice sous un arbre, dit-on, et les deux parties rentraient honteuses."
+        },
+        "Life": {
+          "0": "Il y avait {who}, et il y avait les autres.",
+          "1": "Personne, {a:place}, ne ressemblait à {who}, et certains disaient que c’était aussi bien."
+        }
+      },
+      "Ruin": {
+        "Decline": {
+          "0": "Chaque année, une maison de plus gardait ses volets clos {a:place}.",
+          "1": "Les jeunes quittèrent {place} pour une saison, puis pour de bon. Les vieux dirent qu’ils suivraient.",
+          "2": "Un automne, le marché {de:place} eut plus de vendeurs que d’acheteurs. Le suivant, il n’eut ni les uns ni les autres.",
+          "3": "Personne n’a décidé de quitter {place}. Un jour, il n’y eut plus personne à qui le demander."
+        },
+        "Famine": {
+          "0": "Les champs {de:place} ne donnaient plus rien, et son seigneur ferma le grenier.",
+          "1": "{cap:a:place}, on mangea les semences, puis on se regarda."
+        },
+        "Plague": "Un étranger dormit une nuit {a:place}, et au matin le premier enfant était malade.",
+        "Sack": {
+          "0": "La porte {de:place} fut ouverte de l’intérieur.",
+          "1": "Les soldats arrivèrent {a:place} à l’heure du souper, et finirent le souper."
+        },
+        "Fire": "Une seule lampe resta allumée {a:place}.",
+        "Fields": "{place} demanda trop à sa terre, et un printemps la terre ne répondit pas.",
+        "Mine": "Les mineurs {de:place} creusèrent jusqu’à ce que quelque chose réponde."
+      },
+      "Disaster": {
+        "Fire": "{place} brûla de la rue des boulangers jusqu’à l’eau, et le ciel fut rouge à deux vallées de là.",
+        "Plague": "Le mal entra {a:place} par la grande porte, comme un cousin.",
+        "Murrain": "Les bêtes {de:place} se couchèrent en une nuit, toutes tournées du même côté.",
+        "Earthquake": "La terre, sous {place}, se retourna dans son sommeil.",
+        "Eruption": "La montagne s’ouvrit au-dessus {de:place}, et midi fut noir comme une cave.",
+        "Flood": "L’eau monta l’escalier {de:place}, marche après marche.",
+        "Storm": "La mer vint jusqu’{a:place} et frappa à des portes qui ne l’avaient jamais vue.",
+        "Wildfire": "Le feu passa les collines plus vite qu’un cheval et trouva {place} endormie.",
+        "Winter": "Cet hiver-là, {a:place}, l’encre gela, puis le puits, puis les conversations."
+      },
+      "Beast": {
+        "NeverCame": {
+          "0": "On attendait {who} {a:place}. La soupe était chaude, puis elle fut froide. C’était {beast}, dit-on.",
+          "1": "{who} partit pour {place} avec une lanterne. On retrouva la lanterne, encore allumée. C’était {beast}, dit-on.",
+          "2": "{who} était à un tournant {de:place}. On entendit une chanson s’arrêter au milieu. C’était {beast}, dit-on.",
+          "3": "On avait fait un lit pour {who} {a:place}, et le lit est resté fait. C’était {beast}, dit-on."
+        }
+      },
+      "LostThing": {
+        "Destroyed": "On dit que rien ne reste {de:thing}. Il y a toujours quelqu’un pour ajouter que personne ne l’a vu de ses yeux.",
+        "LeftBehind": {
+          "0": "Quand la dernière charrette quitta {place}, personne ne pensa {a:thing} avant la deuxième colline.",
+          "1": "On retourna chercher le chat {a:place}, et l’on oublia {le:thing}."
+        },
+        "Taken": "{cap:le:thing} sortit {de:place} sous le manteau de quelqu’un.",
+        "BookDestroyed": "On dit que {le:thing} brûla alors qu’une page s’écrivait encore.",
+        "BookLeftBehind": {
+          "0": "{cap:le:thing} resta sur son étagère {a:place}, pages ouvertes, comme si quelqu’un allait revenir après le souper.",
+          "1": "{cap:a:place}, chacun prit ce qu’il pouvait porter. Personne ensuite ne sut dire qui avait oublié {le:thing}.",
+          "2": "La dernière charrette {de:place} partit trop chargée pour {le:thing}, du moins d’après le charretier."
+        },
+        "BookTaken": "{cap:le:thing} quitta {place} sous un manteau, et personne depuis n’avoue l’avoir lu."
+      },
+      "Origin": {
+        "Founded": {
+          "0": "Avant {realm}, il n’y avait que {who}, et un endroit où poser ce qu’{il} portait.",
+          "1": "{who} s’arrêta {a:place} pour un caillou dans sa chaussure, et {realm} commença là.",
+          "2": "Trois fois {who} leur dit de repartir, et trois fois personne ne se leva. {realm} commença ainsi."
+        }
+      }
+    },
+    "reason": {
+      "Person": {
+        "Rich": "Tout ce qu’{il} voulait, c’était ne plus compter ses pièces.",
+        "Name": "{Il} avait promis à sa mère un nom plus durable que la pierre.",
+        "Alone": "{Il} voulait que les grands oublient où {il} habitait.",
+        "Know": "{Il} avait posé une question de trop, et voulait tout de même la réponse.",
+        "Love": "C’était pour quelqu’un dont le récit a perdu le nom, et il le dit.",
+        "Debt": "{Il} payait une dette qui n’était pas la sienne.",
+        "Bargain": "{Il} avait conclu un marché à un carrefour, et l’avait mal lu.",
+        "Home": "{Il} voulait seulement rentrer, et tout le monde prit cela pour de l’ambition."
+      },
+      "Town": {
+        "Stranger": "On avait chassé une vieille femme de la porte, sous la neige.",
+        "Graves": "On avait bâti sur des tombes qui n’étaient pas les leurs.",
+        "Nobody": "Personne n’avait rien fait de mal, et c’est cela qui fait peur.",
+        "Proud": "Ils étaient devenus si fiers qu’ils ne saluaient plus les premiers.",
+        "Rites": "On avait laissé mourir la lampe de l’autel, et on l’avait rallumée sans le dire.",
+        "Bread": "On y pesait le pain avec le pouce sur la balance.",
+        "Oath": "On y avait rompu un serment juré sur le fer.",
+        "Book": "Quelqu’un avait lu à voix haute un livre qui devait rester fermé.",
+        "Foe": "C’est {foe}, dit-on, qui avait payé quelqu’un sur place."
+      },
+      "Beast": {
+        "Young": "On lui avait pris ses petits pour leur peau.",
+        "Woods": "On avait coupé le bois où il dormait.",
+        "Oath": "Il garde la route pour quelqu’un qui le lui a demandé, il y a longtemps.",
+        "Man": "C’était un homme autrefois, et il sait encore le chemin de sa maison.",
+        "Older": "Il était là le premier. Il ne lui faut pas d’autre raison."
+      },
+      "LostThing": {
+        "Stolen": "C’était volé depuis longtemps à ceux qui l’avaient fait.",
+        "Unworthy": "C’était passé à quelqu’un qui ne le méritait pas, et cela ne voulut pas rester.",
+        "Hidden": "Un serviteur l’avait caché pour le sauver, et mourut avec l’endroit sur le bout de la langue.",
+        "Price": "Quelqu’un y avait mis un prix, et il y a des choses qui entendent leur prix.",
+        "Asked": "La personne qui l’avait fait l’avait réclamé."
+      },
+      "Origin": {
+        "Sea": "Ils sortirent de la mer, dit le récit, du sel plein les poches et sans bateau.",
+        "Hunger": "Ils marchaient pour fuir la faim, et la faim se fatigua la première.",
+        "Brothers": "Ils étaient deux, d’une même mère, et un seul pouvait rester.",
+        "Star": "Ils suivaient une lumière que tous les autres prenaient pour une lampe.",
+        "Beast": "Une bête marchait devant eux, et là où elle se coucha, ils s’arrêtèrent.",
+        "Flight": "Ils fuyaient un roi dont personne ne veut dire le nom."
+      }
+    },
+    "said": "On dit qu’il y eut {said} morts.",
+    "marvel": {
+      "Person": {
+        "Hill": "{Il} n’est pas mort{e}, mais dort sous une colline, et se réveillera quand cela en vaudra la peine.",
+        "Twice": "Le même jour, deux villes {le} virent passer, chacune à midi.",
+        "Shadow": "Son ombre resta sur le mur un soir de plus que {lui}.",
+        "Iron": "Aucun fer ne {le} coupait. Il fallait le lui demander gentiment.",
+        "Horse": "Chaque année, son cheval revient devant la porte, sellé, et pas plus vieux.",
+        "Drowned": "{Il} parlait avec les noyés, qui sont, dit-on, de bonne compagnie, mais n’ont pas la notion de l’heure.",
+        "Walked": "La tombe est vide. Une nuit, {il} se leva, sortit, et referma la porte derrière {lui}.",
+        "Voice": "Certains l’entendent encore crier l’heure, avec une heure de retard.",
+        "Birds": "Les oiseaux se taisaient quand {il} parlait, et l’on dit qu’ils retenaient tout."
+      },
+      "Ruin": {
+        "Counting": "La nuit, on entend quelqu’un compter du grain sous la colline, et toujours recommencer.",
+        "Lamps": "Certains soirs, il y a des lampes aux fenêtres de maisons qui n’ont plus de murs.",
+        "Dogs": "Les chiens s’arrêtent là où était la porte. Ils se couchent et regardent quelque chose.",
+        "Gatekeeper": "Un homme garde toujours la porte. Il demande en quelle année on est, et la réponse ne lui plaît pas.",
+        "Nests": "Aucun oiseau n’y a niché depuis, et le lierre pousse autour, jamais dessus.",
+        "Table": "Dans une des caves, il y a une table mise. Le pain y est frais.",
+        "Names": "Les noms de tous ceux qui y vivaient sont sur un mur, et de temps en temps il y en a un nouveau.",
+        "Bells": "Ses cloches sonnent sous l’eau quand quelqu’un va mourir loin de chez lui.",
+        "UnderSteps": "{who} est bâtie dessus. Dans sa cave la plus profonde, il y a trois marches de plus que le maçon n’en a fait, et elles descendent.",
+        "UnderKnock": "{who} se tient dessus à présent. Frappez au plancher, la nuit, et attendez. Quelqu’un répond.",
+        "UnderWell": "Le vieux puits sert encore {a:who}. De temps en temps, le seau remonte avec un soulier d’enfant, jamais porté.",
+        "UnderSmoke": "Les matins sans vent, une fumée monte entre les pavés {de:who}. Elle sent le souper de quelqu’un d’autre.",
+        "UnderFog": "Par temps de brouillard, les gens nés {a:who} se perdent devant leur porte. Le brouillard se souvient des rues d’avant.",
+        "UnderDoor": "Une maison {de:who} a une porte avec un mur derrière. Certaines nuits, il y a de la lumière dessous."
+      },
+      "Disaster": {
+        "Before": "La nuit d’avant, la moitié de la ville fit le même rêve, et personne n’en parla au matin.",
+        "Child": "Un enfant avait dit le jour et l’heure, et on l’avait envoyé au lit.",
+        "Animals": "Trois jours avant, les rats, les chats et les hirondelles étaient partis, dans cet ordre.",
+        "Spared": "Une seule maison n’eut rien. Celui qui l’habitait, personne ne l’avait vu avant, ni ne le revit.",
+        "Again": "Cela reviendra le même jour, une année que personne n’a su calculer.",
+        "Silence": "Pendant sept jours, aucun bruit n’y porta. On se voyait pleurer.",
+        "Rider": "Un cavalier était venu à la porte ce soir-là, et avait demandé la ville par un nom qu’elle ne portait plus depuis cent ans."
+      },
+      "Beast": {
+        "Speaks": "{cap:beast} parle. Il dit votre nom, presque sans faute.",
+        "Print": "Son empreinte est toujours là, au bord de l’eau, et toujours fraîche.",
+        "Old": "Les arrière-grands-parents l’avaient vu, avec la même oreille déchirée.",
+        "White": "Il ne laisse ni sang ni os. Il laisse les souliers, l’un à côté de l’autre.",
+        "Follows": "Il marche derrière vous, exactement à votre allure. Ceux qui ont couru n’ont pas dit la suite.",
+        "Dead": "On l’a tué quatre fois, et ceux qui l’ont enterré peuvent montrer l’endroit."
+      },
+      "LostThing": {
+        "Dreams": "Qui dort à côté rêve de ce qui faisait peur à la dernière main qui l’a tenu.",
+        "Warm": "Ceux qui disent l’avoir touché disent que c’était tiède, comme une chose qu’on vient de poser.",
+        "Returns": "Cela rentre à la maison tout seul, un peu chaque année.",
+        "Weeps": "Cela pleure le jour où on l’a perdu. L’eau n’a aucun goût.",
+        "Heavy": "Un voleur peut le soulever. Aucun n’a pu passer la porte avec.",
+        "Weather": "Où que cela se trouve, c’est là qu’il pleut en premier."
+      },
+      "Origin": {
+        "Stone": "La première pierre était déjà là, tiède à un endroit, comme si quelqu’un venait de se lever.",
+        "Fire": "Le feu qu’ils apportaient ne s’est jamais éteint. On l’a seulement déplacé.",
+        "Language": "Ils n’avaient pas de langue à eux. Ils la trouvèrent sur place, et elle leur allait.",
+        "Guest": "À la première table, il y avait une personne de plus que sur la route, et personne ne posa la question.",
+        "Tree": "Un bâton planté en terre ce soir-là avait des feuilles au matin."
+      }
+    },
+    "custom": {
+      "Person": {
+        "Cup": "Alors on laisse une coupe au bout de la table, et l’on ne dit pas pour qui.",
+        "Firstborn": "On donne ce nom aux premiers-nés, en leur disant d’y faire attention.",
+        "Swear": "On jure par ce nom, mais seulement quand on le pense.",
+        "Game": "Les enfants y jouent. Personne ne veut faire {who}, et il faut toujours quelqu’un.",
+        "Door": "Cette nuit-là, on ne ferme pas la porte à clé.",
+        "Stone": "En passant, les voyageurs ajoutent une pierre au tas, et ne les comptent pas.",
+        "Song": "Il y a une chanson là-dessus, avec un couplet qu’on fredonne sans le chanter."
+      },
+      "Ruin": {
+        "Sleep": "Personne n’y dort. Les bergers préfèrent marcher encore une heure dans le noir.",
+        "Bread": "Qui passe laisse du pain sur le mur. Il disparaît toujours, et personne n’a vu d’oiseau.",
+        "Name": "On ne dit pas son nom après la nuit tombée. On dit « l’autre ville ».",
+        "Coat": "Qui doit la traverser retourne son manteau, et le remet à l’endroit de l’autre côté.",
+        "Stones": "Ses pierres sont bonnes et bien taillées, et personne ne bâtit avec. Un homme l’a fait.",
+        "Children": "Les enfants se défient d’aller toucher le montant de la porte. Ils grandissent, et l’interdisent aux leurs.",
+        "UnderCrust": "{cap:a:who}, on ne bâtit pas une maison sans glisser une croûte de pain sous le seuil, pour ceux d’en dessous.",
+        "UnderDig": "{cap:a:who}, personne ne creuse après le coucher du soleil, pas même une tombe.",
+        "UnderGreet": "Les vieux {de:who} saluent leur cave avant d’y descendre.",
+        "UnderKey": "Une clé trouvée dans la terre retourne à la terre.",
+        "UnderToast": "À la fête du printemps, on boit d’abord {a:place}, et ensuite {a:who}."
+      },
+      "Disaster": {
+        "Night": "Cette nuit-là, chaque maison garde une lampe allumée jusqu’à l’aube.",
+        "Water": "Ce jour-là, un seau d’eau attend près de la porte, et personne n’y boit.",
+        "Knock": "Là-bas, on frappe deux coups. Un seul, c’est ainsi que cela avait frappé.",
+        "Fast": "Ce jour-là, on mange froid, et la personne la plus âgée commence.",
+        "Seat": "À chaque mariage, une place reste vide.",
+        "Ash": "Les mariées portent une pincée de cendre de cette année-là. Il y en a bien plus qu’il ne peut y en avoir."
+      },
+      "Beast": {
+        "Portion": "Les chasseurs laissent le premier morceau sur une pierre, sans remercier à voix haute.",
+        "Whistle": "Personne ne siffle sur cette route.",
+        "Back": "Sur cette route, on ne se retourne pas, même pour son chapeau.",
+        "Bell": "On attache une clochette à qui marche en dernier, et à tous les enfants.",
+        "Skin": "Trois auberges montrent sa peau. Les trois ne sont pas de la même couleur."
+      },
+      "LostThing": {
+        "False": "Il y en a plusieurs à vendre. Les vendeurs ne sont jamais du pays.",
+        "Seekers": "Tous les quelques ans, quelqu’un part à sa recherche avec une bonne carte.",
+        "Oath": "« Quand on le retrouvera », dit-on là-bas pour dire « jamais ».",
+        "Empty": "Sa place est restée vide, et on y fait la poussière.",
+        "Speak": "Qui le trouvera doit le dire avant d’y toucher."
+      },
+      "Origin": {
+        "Step": "C’est pourquoi ils entrent à reculons dans une maison neuve.",
+        "Marriage": "Aux mariages, les deux familles font encore semblant de s’être rencontrées par hasard.",
+        "Feast": "Une fois par an, ils mangent debout, le manteau sur le dos.",
+        "Stranger": "Là-bas, on sert d’abord l’étranger, et on ne lui demande rien avant le troisième plat.",
+        "Grave": "Chacune de leurs villes montre la tombe {de:who}."
+      }
+    },
+    "beast": {
+      "WhiteBear": "l’ours blanc",
+      "Wolf": "le loup",
+      "Boar": "le sanglier",
+      "Hound": "le chien noir",
+      "Serpent": "le serpent",
+      "Cat": "le grand chat",
+      "Ape": "le singe gris",
+      "Eel": "le vieux brochet",
+      "Goat": "le bouc noir"
+    },
+    "kind": {
+      "Person": "Personnes",
+      "Ruin": "Ruines",
+      "Disaster": "Mauvaises années",
+      "Beast": "Bêtes",
+      "LostThing": "Objets perdus",
+      "Origin": "Origines"
+    },
+    "one": {
+      "Person": "Une personne",
+      "Ruin": "Une ruine",
+      "Disaster": "Une mauvaise année",
+      "Beast": "Une bête",
+      "LostThing": "Un objet perdu",
+      "Origin": "Une origine"
+    },
+    "page": {
+      "title": "Légendes",
+      "nav": "Légendes",
+      "intro": "Ce qu’on raconte encore en {year}, ou qu’on a raconté, longtemps après les faits. Chaque légende donne le fait dont elle est partie. Le reste n’est que ce qu’en disent les gens.",
+      "none": "Aucune légende ne correspond.",
+      "without": "Ce monde a été créé sans ses légendes.",
+      "all": "Toutes",
+      "search": "Rechercher…",
+      "more": "Afficher {n} de plus",
+      "about": "Ce qu’on en raconte",
+      "here": "Ce qu’on raconte ici",
+      "bookOf": "Le récit, tel qu’on le raconte encore",
+      "badge": "Légende",
+      "fact": "Ce que dit la chronique",
+      "noFact": "La chronique n’en dit pas plus.",
+      "others": "Comment le récit a changé ({n})",
+      "telling": "{teller}, en {year}",
+      "forgotten": "Oubliée",
+      "told": "Racontée depuis {year}"
+    }
   }
 }

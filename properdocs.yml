@@ -77,6 +77,6 @@ nav:
       - "Design: land and mines": dev/design-land-and-mines.md
       - "Design: climate and herds": dev/design-climate-and-herds.md
       - Prices, coin and vassals: dev/design-markets-and-vassals.md
-      - "Design: fires, heresies, techniques, signs and rumours": dev/design-living-peoples.md
+      - "Design: fires, heresies, techniques, signs, rumours and legends": dev/design-living-peoples.md
       - Decision log: dev/decision-log.md
       - Documentation audit: dev/documentation-audit.md

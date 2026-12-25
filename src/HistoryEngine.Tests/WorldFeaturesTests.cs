@@ -8,7 +8,7 @@ namespace HistoryEngine.Tests;
 /// <summary>What every optional feature has to keep, whatever it does.</summary>
 public sealed class WorldFeaturesTests
 {
-    private const WorldFeatures Everything = (WorldFeatures)((1 << 14) - 1);
+    private const WorldFeatures Everything = (WorldFeatures)((1 << 16) - 1);
 
     private static WorldConfig Small(WorldFeatures features) =>
         new() { Seed = 7, Years = 120, WorldSize = 2048, InitialCivilizations = 5, MapRasterResolution = 32, Features = features };
@@ -16,7 +16,7 @@ public sealed class WorldFeaturesTests
     [Fact]
     public void NamesReadBackAndUnknownOnesAreRefused()
     {
-        Assert.Equal(Everything, FeatureNames.Parse("all"));
+        Assert.Equal(Everything & ~WorldFeatures.FreeLegends, FeatureNames.Parse("all"));
         Assert.Equal(FeatureNames.All, FeatureNames.Of(Everything));
         Assert.Equal(WorldFeatures.Land | WorldFeatures.Ruins, FeatureNames.Parse("ruins, land"));
         Assert.Throws<FormatException>(() => FeatureNames.Parse("dragons"));

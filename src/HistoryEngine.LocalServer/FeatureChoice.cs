@@ -13,7 +13,7 @@ public static class FeatureChoice
     public static readonly string[] Names =
     [
         "land", "mines", "climate", "herds", "markets", "vassals", "learning", "heresies", "fires", "omens", "ruins",
-        "reclaim", "rumours", "old-omens",
+        "reclaim", "rumours", "old-omens", "legends", "free-legends",
     ];
 
     /// <summary>The names that are features, each once and in order, from a list or from text. The rest is ignored.</summary>
@@ -27,6 +27,7 @@ public static class FeatureChoice
         };
         var wanted = asked.ToHashSet(StringComparer.Ordinal);
         if (wanted.Contains("old-omens")) wanted.Add("omens");
+        if (wanted.Contains("free-legends")) wanted.Add("legends");
         return string.Join(',', Names.Where(wanted.Contains));
     }
 

@@ -31,6 +31,8 @@ public sealed record ExportFeatures
 
     public ExportRumours? Rumours { get; init; }
 
+    public ExportLegends? Legends { get; init; }
+
     internal static ExportFeatures? Of(WorldState world)
     {
         WorldFeatures on = world.Config.Features;
@@ -50,6 +52,7 @@ public sealed record ExportFeatures
             Ruins = on.HasFlag(WorldFeatures.Ruins) ? ExportRuins.Of(world) : null,
             Reclaim = on.HasFlag(WorldFeatures.Reclaim) ? ExportReclaim.Of(world) : null,
             Rumours = on.HasFlag(WorldFeatures.Rumours) ? ExportRumours.Of(world) : null,
+            Legends = on.HasFlag(WorldFeatures.Legends) ? ExportLegends.Of(world) : null,
         };
     }
 }

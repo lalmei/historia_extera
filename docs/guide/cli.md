@@ -20,6 +20,7 @@ Use `--help` for the usage text compiled into the current checkout.
 | `--east-west-periodic` | off | Join east and west while leaving north and south bounded. |
 | `--real-ways` | off | Charge journeys and marches for the way the ground offers instead of the straight line. The same seed gives another history. See [Real ways](#real-ways). |
 | `--early-centuries` | off | Follow the groups of people who live outside the realms, year by year. Needs a pack of peoples with `origins`. See [Early centuries](#early-centuries). |
+| `--with <names>` | none | Optional features, separated by commas, or `all`: `land`, `mines`, `climate`, `herds`, `markets`, `vassals`, `learning`, `heresies`, `fires`, `omens`, `old-omens`, `ruins`, `reclaim`, `rumours`, `legends`, `free-legends`. `all` leaves out `free-legends`. |
 | `--raster <n>` | `256` | Resolution per axis of the map raster in the export. |
 | `--out <path>` | `viewer/public/worlds/world.json` | Output JSON path. Parent directories are created. A path ending `.gz` is written gzipped. |
 | `--pretty` | off | Indent JSON. Pretty output is not the canonical byte form. |
@@ -84,6 +85,15 @@ lose. All three change the history.
 
 `--with omens` adds signs in the thirty years before an ending a pack of peoples has written, and `--with old-omens` in the
 hundred years before. `--with rumours` adds how each people tells an event. Both only read the history.
+
+## Legends
+
+`--with legends` adds what is still told of the dead, the ruins, the bad years, the beasts on the road, the lost things and the
+beginnings of peoples. Each legend starts from something the chronicle says and changes as it goes from town to town. It only
+reads the history.
+
+In a world made from a [pack of peoples](peoples.md), no legend is about the peoples, the towns and the people an author wrote,
+blames them, or is told by them. `--with free-legends` lifts that. `--with all` does not include it.
 
 ## Early centuries
 

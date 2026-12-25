@@ -790,6 +790,20 @@ The events are `HeresyArose`, `HeresyAccepted` and `HeresyEnded` (a faith), `Her
 
 The events are `TechniqueFound`, `TechniqueWritten`, `TechniqueLost` and `TechniqueRestored` (a town), and `TechniqueReached` (a realm).
 
+## Legends (schema 78, `features.legends`)
+
+`all[]` is what people tell, and **not what happened**. The sentences are in the viewer's language files, under `folklore`, by the
+names given here.
+
+| Field | Meaning |
+|---|---|
+| `kind`, `fact` | `Person`, `Ruin`, `Disaster`, `Beast`, `LostThing` or `Origin`, and the kind of fact it grew from, such as `Battle` or `Flood`. |
+| `subjectId`, `placeId`, `whoId` | What it is about, where, and somebody else named in it. For a `Beast` the subject is the region. For a `Ruin`, `whoId` is the town that stands on it now. |
+| `aboutYear`, `eventIds` | When it happened, and the events the chronicle has of it. |
+| `beast` | Which beast is blamed. |
+| `tellings[]` | One for each town, the first to tell it first: `tellerId`, `year`, `reason`, `marvel`, `custom`. |
+| `tellings[].foeId`, `said`, `bookId` | The realm it blames, how many died as they tell it, and the book it is written in. |
+
 ## Signs and rumours (schema 78, `features.omens` and `features.rumours`)
 
 `features.omens` has `from`, the first year a sign could be seen, and `count`. The signs are events, `OmenSeen` and

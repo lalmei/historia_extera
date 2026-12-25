@@ -113,6 +113,7 @@ import {
   type FaithCanon,
 } from '../types';
 import { endedWithWorld, endingOf, stoodAtTheEnd } from '../ending';
+import { LegendOfBook, LegendsAbout, LegendsToldHere } from './Legends';
 import { RuinPanel } from './Ruins';
 
 /**
@@ -285,6 +286,8 @@ export function CivilizationPage({ world, civ }: { world: World; civ: Civilizati
         <RealmPractices world={world} civ={civ} />
 
         <RealmRumoursPanel world={world} civ={civ} />
+
+        <LegendsAbout world={world} id={civ.id} />
       </EntityColumns>
     </div>
   );
@@ -540,6 +543,10 @@ export function SettlementPage({ world, settlement }: { world: World; settlement
         <TownFirePanel world={world} settlement={settlement} />
 
         <TownRumoursPanel world={world} settlement={settlement} />
+
+        <LegendsAbout world={world} id={settlement.id} />
+
+        <LegendsToldHere world={world} id={settlement.id} />
 
         <Panel title="What it has lately been through">
           <Dials dials={fortuneDials(settlement.fortunes)} />
@@ -1026,6 +1033,8 @@ export function RegionPage({ world, region }: { world: World; region: Region }) 
         </Panel>
 
         <LandPanel world={world} regionId={region.id} />
+
+        <LegendsAbout world={world} id={region.id} />
         <MinesPanel world={world} regionId={region.id} />
 
         <Panel title={t('Held by [region]')}>
@@ -1745,6 +1754,10 @@ export function ArtifactPage({ world, artifact }: { world: World; artifact: Arti
             <ManualTeaching world={world} teaches={artifact.tomeContents.teaches} />
           </Panel>
         )}
+
+        <LegendOfBook world={world} id={artifact.id} />
+
+        <LegendsAbout world={world} id={artifact.id} />
 
         {artifact.kind === 'Tome' && (
           <Panel title="Contents">

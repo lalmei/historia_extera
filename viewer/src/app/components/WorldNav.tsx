@@ -25,6 +25,7 @@ import {
   IconPerson,
   IconPlanet,
   IconRoute,
+  IconFlame,
   IconRuin,
   IconStar,
   IconSwords,
@@ -104,6 +105,7 @@ const NAV_GROUPS = [
     items: [
       { path: '/rel', label: 'Faiths', Icon: IconFaith },
       { path: '/art', label: 'Artifacts', Icon: IconGem },
+      { path: '/legends', label: 'Legends', Icon: IconFlame },
     ],
   },
 ];
@@ -217,7 +219,8 @@ export function WorldNav({ world, activePath }: { world: World; activePath: stri
             {!collapsed && <div className="he-label px-2 pt-3 pb-1">{tr(group.label)}</div>}
             <ul className="space-y-0.5">
               {group.items.filter((item) => (item.path !== '/authored' || world.export.authored)
-                && (item.path !== '/ruins' || world.export.features?.ruins)).map((item) => {
+                && (item.path !== '/ruins' || world.export.features?.ruins)
+                && (item.path !== '/legends' || world.export.features?.legends)).map((item) => {
                 const active = navIsActive(item.path, activePath);
                 return (
                   <li key={item.path}>
