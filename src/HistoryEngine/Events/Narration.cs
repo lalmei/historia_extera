@@ -651,6 +651,25 @@ public static class Narration
         SetKeyed(EventKind.EarlyPeopleLost, "tradition",
             "A small group of {data:who} died out in {subject}, and an old tradition ended with it.");
 
+        Set(EventKind.ClimatePeriodBegan, "{the}{data:name} set in.");
+        SetKeyed(EventKind.ClimatePeriodBegan, "cold",
+            "The summers had grown short and the winters long, and people began to speak of {the}{data:name}.");
+        SetKeyed(EventKind.ClimatePeriodBegan, "warm",
+            "Winter after winter had been mild, and people began to speak of {the}{data:name}.");
+        SetKeyed(EventKind.ClimatePeriodBegan, "dry",
+            "Year after year the rains had come late or not at all, and people began to speak of {the}{data:name}.");
+        SetKeyed(EventKind.ClimatePeriodBegan, "wet",
+            "Year after year the rain had not let up, and people began to speak of {the}{data:name}.");
+        Set(EventKind.ClimatePeriodEnded, "{the}{data:name} was over[ after {data:years}].");
+        Set(EventKind.AshDimmedSun,
+            "The ash of the eruption at {subject} dimmed the sun, and the next summers were cold everywhere.");
+
+        Set(EventKind.MurrainBegan, "{the}{data:name} broke out among the {data:beasts} of {subject}.");
+        Set(EventKind.MurrainEnded,
+            "{the}{data:name} was over[ after {data:years}][, having reached the herds of {data:reached} towns].");
+        Set(EventKind.FisheryFailed, "The nets of {subject} came up empty: its waters had been fished out.");
+        Set(EventKind.FisheryReturned, "The fish came back to the waters of {subject}[ after {data:years}].");
+
         Set(EventKind.DearYear,
             "A dear year in {subject}: {data:good} cost {data:times} its usual price[, {data:cause}].");
         Set(EventKind.CoinDebased,

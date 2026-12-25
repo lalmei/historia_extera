@@ -74,6 +74,7 @@ nav:
       - Ruins and the land years after: dev/design-ruins.md
       - Makefile: guide/makefile.md
       - Terrain trial: dev/terrain-trial.md
+      - "Design: climate and herds": dev/design-climate-and-herds.md
       - Prices, coin and vassals: dev/design-markets-and-vassals.md
       - "Design: fires, heresies, techniques, signs and rumours": dev/design-living-peoples.md
       - Decision log: dev/decision-log.md

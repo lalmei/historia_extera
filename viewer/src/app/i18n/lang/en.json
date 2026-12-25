@@ -1001,7 +1001,18 @@
     "CompanyRaised.self": "[{self:object}{cap}raised {data:company} at {subject}.]",
     "CompanyHired.self": "[{self:extra}{cap}led {data:company} into the pay of {subject}, in {the}{object}.]",
     "CompanyTurnedRobber.self": "[{self:extra}{cap}took {data:company} to robbing the roads around {subject}.]",
-    "CompanyDisbanded.self": "[{self:extra}{cap}saw {data:company} break up at {subject}, {data:cause}.]"
+    "CompanyDisbanded.self": "[{self:extra}{cap}saw {data:company} break up at {subject}, {data:cause}.]",
+    "ClimatePeriodBegan": "{the}{data:name} set in.",
+    "ClimatePeriodBegan.cold": "The summers had grown short and the winters long, and people began to speak of {the}{data:name}.",
+    "ClimatePeriodBegan.warm": "Winter after winter had been mild, and people began to speak of {the}{data:name}.",
+    "ClimatePeriodBegan.dry": "Year after year the rains had come late or not at all, and people began to speak of {the}{data:name}.",
+    "ClimatePeriodBegan.wet": "Year after year the rain had not let up, and people began to speak of {the}{data:name}.",
+    "ClimatePeriodEnded": "{the}{data:name} was over[ after {data:years}].",
+    "AshDimmedSun": "The ash of the eruption at {subject} dimmed the sun, and the next summers were cold everywhere.",
+    "MurrainBegan": "{the}{data:name} broke out among the {data:beasts} of {subject}.",
+    "MurrainEnded": "{the}{data:name} was over[ after {data:years}][, having reached the herds of {data:reached} towns].",
+    "FisheryFailed": "The nets of {subject} came up empty: its waters had been fished out.",
+    "FisheryReturned": "The fish came back to the waters of {subject}[ after {data:years}]."
   },
   "groupTitles": {
     "": "Over time",
@@ -2708,6 +2719,61 @@
       "reindeer": "reindeer",
       "goat": "wild goats",
       "eagle": "eagles"
+    }
+  },
+  "climate": {
+    "title": "The climate",
+    "warmth": "Warmth",
+    "rain": "Rain",
+    "wars": "Wars begun, every {count} years",
+    "famines": "Famines, every {count} years",
+    "kind": {
+      "Cold": "cold",
+      "Warm": "warm",
+      "Dry": "dry",
+      "Wet": "wet"
+    },
+    "ash": "Sun dimmed by the ash of",
+    "colder": "colder than at first",
+    "warmer": "warmer than at first",
+    "drier": "drier than at first",
+    "wetter": "wetter than at first",
+    "ordinary": "Ordinary climate",
+    "note": "Warmth and rain are compared with the first year of the record. A cold time hurts far from the equator and high up, and can help hot lowlands. A dry one hurts dry country most."
+  },
+  "herds": {
+    "title": "Herds and catch",
+    "keeps": "Keeps",
+    "fishes": "Fishes",
+    "sea": "The sea",
+    "lake": "A lake",
+    "water": {
+      "empty": "almost empty of fish",
+      "poor": "few fish left",
+      "fair": "fewer fish than before",
+      "full": "full of fish"
+    },
+    "shared": "With",
+    "herd": "Herd, against an ordinary year",
+    "fish": "Fish left in the water",
+    "cameFrom": "from",
+    "lost": "{share}% of the herd died",
+    "note": "The herd follows the grass, so it falls after bad harvests. Water fished by too many people empties, and takes many years to fill again.",
+    "murrains": "Sicknesses of beasts",
+    "name": "Name",
+    "beasts": "Began among",
+    "beganIn": "Began in",
+    "years": "Years",
+    "reached": "Towns reached",
+    "beast": {
+      "Cattle": "Cattle",
+      "Sheep": "Sheep",
+      "Goats": "Goats",
+      "Swine": "Pigs",
+      "Horses": "Horses",
+      "Camels": "Camels",
+      "Reindeer": "Reindeer",
+      "Buffalo": "Buffalo"
     }
   }
 }

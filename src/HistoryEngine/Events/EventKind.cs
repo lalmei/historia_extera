@@ -424,6 +424,23 @@ public enum EventKind
     /// <summary>A group died out.</summary>
     EarlyPeopleLost = 736,
 
+    // ---- The climate (760) ----
+    // Only in worlds with WorldFeatures.Climate. A period has no subject: it is everybody's.
+    ClimatePeriodBegan = 760,
+    ClimatePeriodEnded = 761,
+
+    /// <summary>An eruption bad enough to spoil the summers after it, everywhere.</summary>
+    AshDimmedSun = 762,
+
+    // ---- Herds and fisheries (770) ----
+    // Only in worlds with WorldFeatures.Herds.
+    MurrainBegan = 770,
+    MurrainEnded = 771,
+
+    /// <summary>A town took more fish than its water could give.</summary>
+    FisheryFailed = 772,
+    FisheryReturned = 773,
+
     // ---- Markets and coin (780), only with WorldFeatures.Markets ----
     /// <summary>A year in which something everybody needs cost far more than it used to.</summary>
     DearYear = 780,

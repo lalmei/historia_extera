@@ -12,6 +12,7 @@ import { HistoryPanels } from '../components/History';
 import { QuestTrail } from '../components/QuestTrail';
 import { CraftSupplyHistory } from './CraftSupplyHistory';
 import { TownThroughTheYears } from './TownTrades';
+import { TownHerds } from './Herds';
 import { FaithHeresiesPanel, RealmRumoursPanel, TownFirePanel, TownRumoursPanel, TownTechniquesPanel } from './Living';
 import { ManualTeaching, RealmPractices, TownPractices } from './Practices';
 import { HouseOfLettersTable } from './HouseOfLetters';
@@ -529,6 +530,7 @@ export function SettlementPage({ world, settlement }: { world: World; settlement
 
         <TownPractices world={world} settlement={settlement} />
 
+        <TownHerds world={world} settlement={settlement} />
         <TownTechniquesPanel world={world} settlement={settlement} />
 
         <TownFirePanel world={world} settlement={settlement} />

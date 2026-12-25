@@ -285,6 +285,37 @@ in `meta.generation`. Other worlds have none of these.
 - The events are `EarlyMeetingBegan`, `EarlyMeetingEnded`, `EarlyMonumentRaised`, `EarlyQuarrel`, `EarlyMigration`,
   `EarlyHardship` and `EarlyPeopleLost`. Their `subject` is the region; `EarlyMigration` has the region left as `object`.
 
+## The climate (schema 78)
+
+A world made with `--with climate` has `features.climate`.
+
+| Field | Meaning |
+|---|---|
+| `from` | The year of the first entry of `warmth` and `rain`, which have one entry a year. |
+| `warmth` | Degrees warmer than in the opening year, with the ash of eruptions counted. |
+| `rain` | Rain beyond that of the opening year, in hundredths of it. |
+| `periods[]` | `name`, `kind` (`Cold`, `Warm`, `Dry` or `Wet`), `startYear`, and `endYear` once it is over. |
+| `ash[]` | `settlementId` and `year` of each eruption that cooled the summers after it. |
+
+`ClimatePeriodBegan` and `ClimatePeriodEnded` have no `subject`. Their data has `name`, then `voice` (the kind in small
+letters) or `years`. `AshDimmedSun` has the town as `subject`. Empty lists are omitted, here and below.
+
+## Herds and fisheries (schema 78)
+
+A world made with `--with herds` has `features.herds`.
+
+| Field | Meaning |
+|---|---|
+| `sampleYears` | Years between two entries of `levels` and `stocks`. |
+| `towns[]` | `settlementId`, `beast`, `from`, and `levels`: the herd in hundredths of what its pastures carry in an ordinary year. |
+| `towns[].ground` | The `id` of the water it fishes, omitted for a town with none. |
+| `grounds[]` | `id`, `lake` (omitted for the sea), `from`, and `stocks`: the fish in hundredths of untouched water. |
+| `murrains[]` | `name`, `beast`, `originId`, `startYear`, `endYear` once it is over, and `towns`. |
+| `murrains[].towns[]` | `settlementId`, `year`, `fromId` (omitted where it began), and `lost`: the part of the herd that died, in hundredths. |
+
+`MurrainBegan` has `name` and `beasts`; `MurrainEnded` has `name`, `years`, and `reached` when it went beyond one town.
+`FisheryFailed` and `FisheryReturned` (with `years`) are written only for a town known for fishing.
+
 ## The trades of a town (schema 77)
 
 `settlements[].trades` lists what a settlement’s people lived by, beyond the craftsmen the chronicle names.

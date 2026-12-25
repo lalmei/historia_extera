@@ -185,7 +185,7 @@ public sealed class MarketSystem : ISystem
         double crowd = town.Tier switch { SettlementTier.City => 1.12, SettlementTier.Town => 1.04, _ => 1.0 };
 
         // The harvest the population system fed this place with.
-        double harvest = world.Harvest.QualityAt(region, year);
+        double harvest = world.HarvestIn(region, year);
         double yield = harvest < 0.5
             ? 1.0 + (1.7 * (0.5 - harvest))
             : 1.0 - (0.5 * (harvest - 0.5));

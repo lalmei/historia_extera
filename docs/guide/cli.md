@@ -96,6 +96,20 @@ a stone circle, a painted cave, a mound or carved rocks.
 Everything else stays as it was: the same towns, wars, people and books as without the option. Only the numbers of the
 events shift, and `configHash` differs. Without a pack that has `origins` the command stops with an error.
 
+## A climate that changes
+
+With `--with climate` the world grows colder and warmer, drier and wetter, over decades and centuries. It opens in the
+climate of its map. A cold century hurts places far from the equator and high up, and can help hot lowlands; a dry one
+hurts dry country. Famines and empty villages follow. The chronicle names the few periods that stood out.
+
+## Herds and fisheries
+
+With `--with herds` every town keeps the beasts its land suits, and towns on the sea or a lake share its fish. Herds shrink
+after bad harvests and in a sickness of beasts, which travels with trade and with armies. Water fished by too many people
+empties for some fifteen years, and a town that lived from it may turn to other work.
+
+Both change the history, so `configHash` differs. They can be combined: `--with climate,herds`.
+
 ## Continuing a world
 
 Every run writes a state file beside its world: `world.json` gets `world.state.gz`. With it, the

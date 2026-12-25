@@ -29,6 +29,7 @@ import { realmPlaces, type RealmName } from '../realmLabels';
 import { wallsByTown } from '../walls';
 import { YearsAfter } from '../components/YearsAfter';
 import { useYearPlayback, YearScrubber } from '../components/YearScrubber';
+import { ClimateOfYear } from './Climate';
 import { endingOf } from '../ending.ts';
 import { decayOf } from '../features/decay.ts';
 import { landLine, stateName } from '../features/ruinText.ts';
@@ -681,7 +682,8 @@ export function WorldMap({
                   setPlaying(!playing);
                 }}
               />
-              {wild && <YearsAfter after={after} most={decay.mostYears} onAfter={setAfter} />}</>
+              {wild && <YearsAfter after={after} most={decay.mostYears} onAfter={setAfter} />}
+              <ClimateOfYear world={world} year={year} /></>
             }
             ground={lines => (
               <>

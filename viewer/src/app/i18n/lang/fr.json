@@ -1132,7 +1132,18 @@
     "CompanyRaised.self": "[{self:object}{cap}forme {frdata:company} à {subject}.]",
     "CompanyHired.self": "[{self:extra}{cap}mène {frdata:company} à la solde {de}{subject}, dans {le}{object}.]",
     "CompanyTurnedRobber.self": "[{self:extra}{cap}conduit {frdata:company} au pillage des routes autour {de}{subject}.]",
-    "CompanyDisbanded.self": "[{self:extra}{cap}voit {frdata:company} se disperser à {subject}, {frdata:cause}.]"
+    "CompanyDisbanded.self": "[{self:extra}{cap}voit {frdata:company} se disperser à {subject}, {frdata:cause}.]",
+    "ClimatePeriodBegan": "{cap}{le}{frdata:name} s’installe.",
+    "ClimatePeriodBegan.cold": "Les étés raccourcissent et les hivers s’allongent : on commence à parler {de}{frdata:name}.",
+    "ClimatePeriodBegan.warm": "Les hivers se suivent et restent doux : on commence à parler {de}{frdata:name}.",
+    "ClimatePeriodBegan.dry": "Année après année, les pluies tardent ou ne viennent pas : on commence à parler {de}{frdata:name}.",
+    "ClimatePeriodBegan.wet": "Année après année, la pluie ne cesse pas : on commence à parler {de}{frdata:name}.",
+    "ClimatePeriodEnded": "{cap}{le}{frdata:name} prend fin[ après {frdata:years}].",
+    "AshDimmedSun": "Les cendres de l’éruption de {subject} voilent le soleil, et les étés suivants sont froids partout.",
+    "MurrainBegan": "{cap}{le}{frdata:name} se déclare parmi les {frdata:beasts} {de}{subject}.",
+    "MurrainEnded": "{cap}{le}{frdata:name} prend fin[ après {frdata:years}][ et a touché les troupeaux de {frdata:reached} localités].",
+    "FisheryFailed": "À {subject}, les filets remontent vides : trop de pêche a vidé les eaux.",
+    "FisheryReturned": "Le poisson revient dans les eaux {de}{subject}[ après {frdata:years}]."
   },
   "eventLabels": {
     "WorldCreated": "Début des archives",
@@ -1289,7 +1300,14 @@
     "CompanyRaised": "Compagnie formée",
     "CompanyHired": "Compagnie engagée",
     "CompanyTurnedRobber": "Compagnie passée au pillage",
-    "CompanyDisbanded": "Compagnie dispersée"
+    "CompanyDisbanded": "Compagnie dispersée",
+    "ClimatePeriodBegan": "Début d’une époque du climat",
+    "ClimatePeriodEnded": "Fin d’une époque du climat",
+    "AshDimmedSun": "Soleil voilé par les cendres",
+    "MurrainBegan": "Début d’une maladie des bêtes",
+    "MurrainEnded": "Fin d’une maladie des bêtes",
+    "FisheryFailed": "Eaux vidées par la pêche",
+    "FisheryReturned": "Retour du poisson"
   },
   "recordLabels": {
     "voice": "Variante",
@@ -5311,6 +5329,16 @@
       "the Old Company of {name}": "la Vieille Compagnie {de:name}",
       "the Lost Banner of {name}": "la Bannière perdue {de:name}",
       "the Winter Company of {name}": "la Compagnie d’hiver {de:name}"
+    },
+    "beasts": {
+      "cattle": "bovins",
+      "sheep": "moutons",
+      "goats": "chèvres",
+      "swine": "porcs",
+      "horses": "chevaux",
+      "camels": "chameaux",
+      "reindeer": "rennes",
+      "buffalo": "buffles"
     }
   },
   "inline": {
@@ -5732,7 +5760,37 @@
     "Mortality": "Mortalité|f",
     "Plague": "Peste|f",
     "Contagion": "Contagion|f",
+    "Cold": "Froidure|f",
+    "Frost": "Gelée|f",
+    "Warmth": "Douceur|f",
+    "Bounty": "Abondance|f",
+    "Drought": "Sécheresse|f",
+    "Thirst": "Soif|f",
+    "Rain": "Pluie|f",
+    "Deluge": "Crue|f",
+    "Murrain": "Épizootie|f",
+    "Rot": "Pourriture|f",
+    "Languor": "Langueur|f",
     "adjective": {
+      "Long": "longue",
+      "White": "blanche",
+      "Iron": "de fer",
+      "Hungry": "de la faim",
+      "Pale": "pâle",
+      "Golden": "dorée",
+      "Green": "verte",
+      "Gentle": "clémente",
+      "Bright": "lumineuse",
+      "Dusty": "de poussière",
+      "Hard": "rude",
+      "Heavy": "battante",
+      "Endless": "sans fin",
+      "Foaming": "écumante",
+      "Lame": "boiteuse",
+      "Hollow": "creuse",
+      "Staggering": "titubante",
+      "Blistered": "à cloques",
+      "Lean": "maigre",
       "Speckled": "tachetée",
       "Grey": "grise",
       "Red": "rouge",
@@ -7326,6 +7384,61 @@
       "reindeer": "rennes",
       "goat": "chèvres sauvages",
       "eagle": "aigles"
+    }
+  },
+  "climate": {
+    "title": "Le climat",
+    "warmth": "Chaleur",
+    "rain": "Pluie",
+    "wars": "Guerres déclarées, par tranche de {count} ans",
+    "famines": "Famines, par tranche de {count} ans",
+    "kind": {
+      "Cold": "froid",
+      "Warm": "chaud",
+      "Dry": "sec",
+      "Wet": "humide"
+    },
+    "ash": "Soleil voilé par les cendres venues de",
+    "colder": "plus froid qu’au début",
+    "warmer": "plus chaud qu’au début",
+    "drier": "plus sec qu’au début",
+    "wetter": "plus humide qu’au début",
+    "ordinary": "Climat ordinaire",
+    "note": "La chaleur et la pluie sont comparées à la première année du registre. Un temps froid pèse loin de l’équateur et en altitude, et peut aider les plaines chaudes. Un temps sec pèse surtout sur les pays secs."
+  },
+  "herds": {
+    "title": "Troupeaux et pêche",
+    "keeps": "Élève",
+    "fishes": "Pêche",
+    "sea": "En mer",
+    "lake": "Dans un lac",
+    "water": {
+      "empty": "presque plus de poisson",
+      "poor": "peu de poisson",
+      "fair": "moins de poisson qu’avant",
+      "full": "poisson en abondance"
+    },
+    "shared": "Avec",
+    "herd": "Troupeau, par rapport à une année ordinaire",
+    "fish": "Poisson restant",
+    "cameFrom": "venue de",
+    "lost": "{share} % du troupeau meurt",
+    "note": "Le troupeau dépend de l’herbe et baisse donc après les mauvaises récoltes. Une eau pêchée par trop de monde se vide, et il faut bien des années pour qu’elle se repeuple.",
+    "murrains": "Maladies des bêtes",
+    "name": "Nom",
+    "beasts": "Premières bêtes touchées",
+    "beganIn": "Début à",
+    "years": "Années",
+    "reached": "Localités touchées",
+    "beast": {
+      "Cattle": "Bovins",
+      "Sheep": "Moutons",
+      "Goats": "Chèvres",
+      "Swine": "Porcs",
+      "Horses": "Chevaux",
+      "Camels": "Chameaux",
+      "Reindeer": "Rennes",
+      "Buffalo": "Buffles"
     }
   }
 }

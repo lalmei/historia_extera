@@ -140,7 +140,7 @@ public sealed class PopulationSystem : ISystem
             foreach (Settlement settlement in world.ActiveSettlementsOf(civilization))
             {
                 Region region = world.Regions[settlement.RegionId];
-                double harvest = world.Harvest.QualityAt(region, year);
+                double harvest = world.HarvestIn(region, year);
 
                 CraftAvailability crafts = Crafts.RequiredAvailability(world, settlement, routes);
                 SettlementSupport support = SupportFor(
@@ -258,6 +258,14 @@ public sealed class PopulationSystem : ISystem
         if (settlement.Inherited is { } source)
             fromLand = source.Land + source.Water + source.Crops;
 
+        // WorldFeatures.Herds: beasts that died and water that was fished out are missed at table.
+        double fromCatch = 1.0;
+        if (world.Features.Herds?.Find(settlement.Id) is { } kept)
+        {
+            fromLand *= kept.LandYield(settlement);
+            fromCatch = kept.CatchYield(settlement);
+        }
+
         // What the roads bring in. A settlement no route reaches gets nothing here and lives on its
         // fields alone, which is what keeps the great majority of settlements villages.
         double fromTrade = routeTraffic * Specializations.ImportReliance(specialization);
@@ -267,8 +275,8 @@ public sealed class PopulationSystem : ISystem
         // A trade nobody can practise does not yield in full (#253). The two terms the trade earns
         // take the drag; the land does not, because the fields feed a place whatever it is known for.
         double practised = Crafts.YieldFromCraftSupply(craftShortfall);
-        fromTrade *= practised;
-        fromSite *= practised;
+        fromTrade *= practised * fromCatch;
+        fromSite *= practised * fromCatch;
 
         if (world.Features.Learning is { } learned)
         {
