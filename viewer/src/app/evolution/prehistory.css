@@ -400,9 +400,11 @@
 .he-prehistory .he-prehistory-layers button {
   font-size: 0.8rem;
 }
+/* The slider's handle stops half its width, 8px, short of each end. */
 .he-ice {
   display: block;
-  width: 100%;
+  width: calc(100% - 16px);
+  margin: 0 8px;
   height: 1.1rem;
 }
 .he-ice path {
@@ -438,4 +440,13 @@
 .he-ice-track {
   flex: 1;
   min-width: 0;
+}
+/* A phone leaves too little beside the date to pick a century, so the slider takes its own row. */
+@media (max-width: 639px) {
+  .he-prehistory .he-map-scrubber {
+    flex-wrap: wrap;
+  }
+  .he-ice-track {
+    flex-basis: 100%;
+  }
 }

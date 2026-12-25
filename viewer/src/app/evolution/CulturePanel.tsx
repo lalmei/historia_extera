@@ -1,5 +1,5 @@
 import { describe, type Frame, type Memory, type Motive, type Shock } from './stoneAgeModel.ts';
-import { CHARACTER, characters } from './stoneCharacter.ts';
+import { CHARACTER, characters, type Trait } from './stoneCharacter.ts';
 import { SKILLS, techniques } from './stoneSkills.ts';
 import { STRAIT_KM } from './stoneRoutes.ts';
 import './culture-panel.css';
@@ -15,6 +15,8 @@ interface Props {
   colour: (id: number) => string;
 }
 
+// French agreement: « fort partage », but « forte piété ».
+const MASCULINE = new Set<Trait>(['wanderlust', 'trade', 'learning', 'sharing']);
 const motives: Record<Motive, [string, string]> = {
   growth: ['Growing numbers', 'Croissance'],
   depletion: ['Depleted land', 'Terres épuisées'],
@@ -88,7 +90,8 @@ export function CulturePanel({ frame, foundations, span, selected, fr, focus, mo
         .slice(0, 2)
         .map(({ key, value }) => {
           const name = characters[key].name[fr ? 1 : 0].toLowerCase();
-          return (value > 0.5 ? (fr ? 'forte ' : 'high ') : fr ? 'faible ' : 'low ') + name;
+          const high = !fr ? 'high ' : MASCULINE.has(key) ? 'fort ' : 'forte ';
+          return (value > 0.5 ? high : fr ? 'faible ' : 'low ') + name;
         })
         .join(', ');
     const nature = (character: ArrayLike<number>) =>

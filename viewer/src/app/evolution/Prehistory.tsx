@@ -706,8 +706,8 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, note, onStartHisto
                     <summary>{l.model}</summary>
                     <p>
                       {fr
-                        ? `Chaque siècle, les groupes migrent et échangent leurs savoirs. Sous ${MIN_BAND} personnes, la région se vide. Une tradition peut se diviser si les échanges restent faibles et les pratiques divergent. Chaque communauté survivante devient un établissement dans l’histoire écrite.`
-                        : `Each century, groups move and share skills. Below ${MIN_BAND} people, a region empties. Hunted land recovers slowly. Traditions can branch when contact stays weak and practices diverge. Each surviving community becomes a settlement in recorded history.`}
+                        ? `Chaque siècle, les groupes migrent et échangent leurs savoirs. Sous ${MIN_BAND} personnes, la région se vide. Les terres trop chassées se reconstituent lentement. Une tradition peut se diviser si les échanges restent faibles et les pratiques divergent. L’histoire écrite commence avec six cités-États au plus, choisies parmi les plus grandes communautés agricoles.`
+                        : `Each century, groups move and share skills. Below ${MIN_BAND} people, a region empties. Hunted land recovers slowly. Traditions can branch when contact stays weak and practices diverge. Recorded history opens with up to six city-states, chosen from the largest farming communities.`}
                     </p>
                     <p>
                       {fr

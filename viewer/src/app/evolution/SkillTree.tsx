@@ -20,7 +20,7 @@ export function SkillTree({ fr, skills, cell, previous, focus, chosen, choose }:
   const name = (k: Skill) => (fr ? techniques[k].fr : techniques[k].en);
   const technique = techniques[chosen],
     current = skills[index[chosen]];
-  const pct = (n: number) => Math.round(n * 100) + '%';
+  const pct = (n: number) => Math.round(n * 100) + (fr ? '\u202f%' : '%');
   const missing = technique.requires.filter((k) => skills[index[k]] < PREREQUISITE);
   const trend = previous ? Math.round((current - previous[index[chosen]]) * 100) : 0;
   const use = cell ? technique.practice(cell) : 0;
@@ -80,7 +80,7 @@ export function SkillTree({ fr, skills, cell, previous, focus, chosen, choose }:
       </div>
       {focus && (
         <small>
-          {fr ? 'Excelle dans ' : 'Focuses on '}
+          {fr ? 'Points forts : ' : 'Focuses on '}
           {SKILLS.filter((_, i) => focus[i] >= 0.5)
             .map(name)
             .join(', ')
@@ -109,7 +109,7 @@ export function SkillTree({ fr, skills, cell, previous, focus, chosen, choose }:
                     {pct(value)}
                   </span>
                   <span className="bar">
-                    <span style={{ width: pct(value) }} />
+                    <span style={{ width: value * 100 + '%' }} />
                   </span>
                 </button>
               );
