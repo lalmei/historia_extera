@@ -27,6 +27,44 @@ set out falls by a factor of e for every 120 km beyond a strait. Both figures ar
 assumptions. The second largely decides whether a distant continent is reached
 at all, so compare several values of `trial` before reading meaning into one.
 
+## Limits to skill
+
+No source found gives a number of skills that a foraging group can keep up. The simulation's two to four, and
+up to six with farming, are assumptions. The published abstracts support the shape. Full texts were not read.
+
+[Ben-Oren, Kolodny and Creanza](https://doi.org/10.1098/rstb.2021.0418) modelled peoples who divide
+knowledge among specialists. Small populations kept more when everyone shared the same knowledge. Large ones
+gained from specialists, but lost skills more easily in a crisis.
+[Collard and colleagues](https://doi.org/10.1371/journal.pone.0072628) found larger and more complex toolkits
+in more populous farming and herding groups. Studies of hunter-gatherers disagree about that link.
+
+[Koster and colleagues](https://pure.psu.edu/en/publications/the-life-history-of-human-foraging-cross-cultural-and-individual-/)
+found that hunters peak in their early thirties and stay skilled for decades. Neglected skills therefore fall
+to basic competence here instead of vanishing. Foragers are generalists who excel at a few things.
+
+## Ice, herds and character
+
+Six degrees of cooling at a full ice age is close to common estimates for Earth. The dates and depths vary by
+planet and imitate no real record. Falling seas are not modelled. Overhunting follows logistic growth, in which
+herds recover from what is left. The eight character traits are a game device, not a finding about real
+societies. Every trait costs something. In 16 runs with varied starting characters no trait shifted by
+more than 0.04 on average.
+
+On planet seed 199485411, over eight trials each:
+
+| Run | People | Regions emptied | First farming |
+| --- | --- | --- | --- |
+| Everything on | 325,000 | 212 | year 60,000 |
+| No ice ages | 807,000 | 147 | year 44,000 |
+| No depletion | 236,000 | 78 | none |
+| Neither | 441,000 | 61 | year 84,000 |
+| No focus limit | 886,000 | 194 | year 41,000 |
+
+Farming dates average the first cultivation, counting a run without any as year 100,000. Depletion
+empties the most land, and the ice adds to it. The number of people on the move does not rise: about
+1.05 million per run with everything on, and 1.3 million with neither. Depletion also hastens farming, because people here experiment with
+plants mostly when wild food runs short.
+
 ## Food and population
 
 [Zhu and colleagues](https://www.nature.com/articles/s41559-021-01548-3)
@@ -73,6 +111,13 @@ For renamed files specify `"periodic":true` or `"periodic":false` in the options
 node --expose-gc dev/stone-replay.mjs "$WORLD" "$OUTPUT/complete"
 node --expose-gc dev/stone-replay.mjs "$WORLD" "$OUTPUT/foragers" '{"agriculture":false}'
 node --expose-gc dev/stone-replay.mjs "$WORLD" "$OUTPUT/trial" '{"trial":1,"exploration":0.5}'
+```
+
+To compare causes over several trials, without writing any files:
+
+```sh
+node dev/stone-compare.mjs "$WORLD" 4
+node dev/stone-compare.mjs "$WORLD" 4 '{"mild ice":{"iceAges":0.5},"fast skills":{"pace":3}}'
 ```
 
 Set `STONE_VIEWER` to another checkout's viewer directory for a comparison

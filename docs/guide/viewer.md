@@ -43,6 +43,21 @@ A new planet opens on **Emergence**. A saved one opens on **Stone Age**. Each ke
 you switch. While it plays, choose **Density** to watch people spread, **Culture** and **Mixing** to
 see traditions divide and meet, or **Skills** and **Farming** to follow what they learn.
 
+### Ice ages
+
+Three ice ages pass in 100,000 years. The strip above the time slider shows when, and the line under the
+date says how much colder the planet is. At their depth it averages up to 6 °C colder: about 3 °C at the
+equator and 12 °C at the poles. Rain falls by up to 30%. Cold land feeds far fewer people, while hot
+lowlands can feed more. White marks regions too cold to live in. The last ice melts by year 95,000, so
+recorded history opens in the planet's present climate. Sea level stays the same.
+
+### Running only prehistory
+
+Nothing here needs a recorded history. Open **Prehistory** on a saved planet, or make a new planet and stop
+before **Start Historia**. Under **Experimental model** you can switch off ice ages, depletion, character,
+limited focus or farming, change the speed of learning, or draw new chance events. The same planet runs again
+at once. Change one thing at a time to see what it does.
+
 ### Reading the population
 
 **People** counts the whole planet. **Cultures** groups people by traditions that
@@ -63,8 +78,9 @@ regions. It uses Orogen's gathering estimates, excluding crop and livestock yiel
 If those estimates are missing, the viewer approximates food from habitat quality
 and proximity to coasts and lakes. **Living** estimates how many people that food can
 support at the selected date, allowing for local skills, stocks, climate and net
-crop gains. Plants, game and fish recover at different rates between harvests,
-including during vacancies. An empty region shows an estimate without local
+crop gains. **What is left of the wild** compares plants, game and fish with land nobody uses.
+Skilled hunters take more than herds can replace. Herds grow back from the survivors, so a
+ruined one recovers slowest, including during vacancies. The **Food** map darkens as land is used up. An empty region shows an estimate without local
 skills. This snapshot estimate can differ from the food available during the
 last century, before harvesting and learning.
 
@@ -79,6 +95,10 @@ participants, temporary stops, distance, highest elevation and outcome. The
 settlement total includes repeat foundations and excludes the original homeland.
 Event years identify the century in which a journey resolved. Stops along the
 path take place within that century.
+
+**Events** adds up why people left: growing numbers, depleted land, the ice age, disaster or exploration.
+Hungry communities send several camps at once, and can move away altogether if a place has room for all.
+The fiercest may take land from another people.
 
 As crowding increases, growth slows and more groups leave. Most moves favor
 nearby land with spare food. Expeditions can follow coastal strips and mountain
@@ -95,7 +115,32 @@ estimated 2.8–5.1 people per 100 km² in inhabited areas. A
 reported an average of 28.2 adults sharing a residential band. The game uses
 these as points of comparison. It does not reconstruct a particular society.
 
+### Character
+
+Each people has a character of eight traits. **Character** on the map shows one of them, and **Cultures**
+lists them for a people or a region.
+
+| Trait | Helps | Costs |
+| --- | --- | --- |
+| Aggression | Takes land from other peoples and holds its own | Fewer visitors to learn from |
+| Wanderlust | Leaves sooner and sails further | More people lost on the way |
+| Piety | Keeps distant groups one people | Hard to leave sacred ground |
+| Tradition | Forgets little and resists absorption | Discovers little |
+| Trade | More visits, and help in a drought | Illness travels too |
+| Learning | Discovers and masters skills sooner | Some food |
+| Stewardship | Herds and plants last | Feeds fewer people today |
+| Sharing | Disasters kill fewer | Gathers a little less |
+
+Migrants carry their character with them. Small founding groups are unusual samples of their people, and a
+new people exaggerates some of its parents' traits. Hunger, disasters and visitors shift a community slowly.
+Character does not pass into recorded history yet.
+
 ### Skills and forgetting
+
+Skills take tens of thousands of years to accumulate. Each community excels at only a few, marked ◆: two to
+four for foragers, depending on numbers, and up to six once crops take a quarter of the work and feed specialists, who also learn faster. The land decides which
+are worth it, so hunters turn to plants when game runs out. Any other useful skill stays at a basic 35%, and a
+neglected one slips back to that level.
 
 Choose a technique in **Skills** to see its prerequisites, map its proficiency and
 track change over the last millennium. The global value is a population-weighted mean.

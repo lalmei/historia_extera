@@ -1,4 +1,5 @@
 import { areaKm2, camps, CAMP_SIZE, foodSupply, type Frame, type Habitat } from './stoneAgeModel.ts';
+import { recover } from './stoneEcology.ts';
 import { canoeFishing, SKILLS } from './stoneSkills.ts';
 
 interface Props {
@@ -21,6 +22,7 @@ export function Subsistence({ frame, cells, selected, seed, fr }: Props) {
     water = 0,
     crops = 0,
     boats = 0;
+  const left = { plants: 0, game: 0, fish: 0, water: 0 };
   for (const i of selected === null ? frame.bands.keys() : [selected]) {
     const b = frame.bands.get(i);
     const cell = cells[i];
@@ -33,6 +35,13 @@ export function Subsistence({ frame, cells, selected, seed, fr }: Props) {
       b?.farm,
     );
     area += areaKm2(cell);
+    const stock = recover(cell, frame.year, frame.stocks.get(i));
+    left.plants += stock.plants * areaKm2(cell);
+    left.game += stock.game * areaKm2(cell);
+    if (supply.water) {
+      left.fish += stock.fish * areaKm2(cell);
+      left.water += areaKm2(cell);
+    }
     land += supply.land;
     water += supply.water;
     crops += supply.crops;
@@ -45,6 +54,7 @@ export function Subsistence({ frame, cells, selected, seed, fr }: Props) {
   if (!area) return <small>{fr ? 'Aucune région habitée.' : 'No occupied regions.'}</small>;
   const capacity = land + water + crops;
   const pct = new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits: 1 }).format;
+  const share = new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits: 0 }).format;
   const resources = [
     { label: fr ? 'Plantes et gibier' : 'Plants & game', value: land, color: '#b0e489' },
     { label: fr ? 'Poisson' : 'Fish', value: water, color: '#70d9ff' },
@@ -102,6 +112,31 @@ export function Subsistence({ frame, cells, selected, seed, fr }: Props) {
             </small>
           )
         )}
+      </div>
+      <div>
+        <strong>{fr ? 'Ce qu’il reste sur place' : 'What is left of the wild'}</strong>
+        <div className="he-food-key">
+          <span style={{ color: '#b0e489' }}>
+            {fr ? 'Plantes' : 'Plants'} {share(left.plants / area)}
+          </span>
+          <span style={{ color: '#f0b27a' }}>
+            {fr ? 'Gibier' : 'Game'} {share(left.game / area)}
+          </span>
+          {left.water > 0 && (
+            <span style={{ color: '#70d9ff' }}>
+              {fr ? 'Poisson' : 'Fish'} {share(left.fish / left.water)}
+            </span>
+          )}
+        </div>
+        <small>
+          {left.game / area < 0.25
+            ? fr
+              ? 'Le gibier est épuisé. Il revient lentement, à partir des rares bêtes restantes.'
+              : 'Game is hunted out. Herds rebuild slowly from the few that remain.'
+            : fr
+              ? 'Comparé à une terre que personne n’exploite.'
+              : 'Compared with land nobody uses.'}
+        </small>
       </div>
       {!vacant && (
         <div>

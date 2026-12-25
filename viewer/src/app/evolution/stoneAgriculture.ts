@@ -92,7 +92,7 @@ export function cultivate(
       // Gathering and managing stands build knowledge but add no crop yield.
       // Independent experiments require some local wild plant potential.
       const plants = unit(((c.wild ?? c.quality * 0.26) - (c.game ?? 0)) / 0.12);
-      const chance = experimentation * 0.14 * plants * craft * labour * benefit * (0.2 + 0.8 * pressure);
+      const chance = experimentation * 0.42 * plants * craft * labour * benefit * (0.2 + 0.8 * pressure);
       const trial = random() < chance;
       const known = old?.knowledge ?? 0;
       const knowledge = trial ? known + (1 - known) * (0.04 + 0.06 * random()) : known * 0.999;

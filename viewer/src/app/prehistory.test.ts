@@ -64,10 +64,10 @@ test('a move inland erases net making, which can be rediscovered after fishing i
     for (let i = 0; i < centuries; i++) practice(cell, skills, 100, 0, index.foraging, () => 0);
   }
   cell.coast = true;
-  liveHere(100);
+  liveHere(1000);
   assert.ok(skills[index.nets] > PREREQUISITE);
   cell.coast = false;
-  liveHere(100);
+  liveHere(1000);
   assert.equal(skills[index.nets], 0);
   assert.equal(skills[index.fishing], 0);
   assert.ok(skills[index.toolmaking] > PREREQUISITE);
@@ -75,7 +75,7 @@ test('a move inland erases net making, which can be rediscovered after fishing i
   liveHere(1);
   assert.ok(skills[index.fishing] > 0);
   assert.equal(skills[index.nets], 0);
-  liveHere(100);
+  liveHere(1000);
   assert.ok(skills[index.nets] > PREREQUISITE);
 });
 
@@ -109,11 +109,12 @@ test('one founder in the same habitat as the species, then only reachable land i
   assert.deepEqual(life, emergence(cells, 199485411));
   assert.equal(life.learning.at(-1), 1);
   assert.ok(life.learning.at(-2)! < 1);
-  const age = stoneAge(cells, life);
+  // The first founders on this terrain die out by chance, so draw again.
+  const age = stoneAge(cells, life, { trial: 1 });
   assert.deepEqual([...age(0).bands.keys()], [life.origin]);
   assert.equal(age(0).cultures[0].region, life.origin);
-  assert.ok(age(10).bands.size > 1);
-  for (const i of age(10).bands.keys()) assert.equal(cells[i].x < 0.5, cells[life.origin].x < 0.5);
+  assert.ok(age(30).bands.size > 1);
+  for (const i of age(30).bands.keys()) assert.equal(cells[i].x < 0.5, cells[life.origin].x < 0.5);
 });
 
 test('100 centuries match a 10,000 year jump, with stable snapshots and bounded skills', () => {
@@ -216,9 +217,9 @@ test('a fishing canoe can develop on an inland river without navigation and fade
   function live(n: number, draw: number) {
     for (let t = 0; t < n; t++) practice(c, s, 100, 0, index.foraging, () => draw);
   }
-  live(40, 1);
+  live(400, 1);
   assert.equal(s[index.watercraft], 0);
-  live(40, 0);
+  live(400, 0);
   assert.ok(canoeFishing(c, s));
   assert.equal(s[index.navigation], 0);
   const shore = s.slice();
@@ -228,7 +229,7 @@ test('a fishing canoe can develop on an inland river without navigation and fade
   assert.equal(boats.land, bank.land);
   assert.ok(boats.water > bank.water);
   c.fish = 0;
-  live(90, 0);
+  live(400, 0);
   assert.equal(s[index.watercraft], 0);
   assert.equal(foodSupply(c, s, 0, 1).water, 0);
 });

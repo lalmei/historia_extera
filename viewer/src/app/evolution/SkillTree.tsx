@@ -6,6 +6,8 @@ type Props = {
   skills: ArrayLike<number>;
   cell?: Habitat;
   previous?: ArrayLike<number>;
+  /** Attention per skill, for one community. */
+  focus?: number[];
   chosen: Skill;
   choose: (skill: Skill) => void;
 };
@@ -14,7 +16,7 @@ const tiers: Skill[][] = [];
 const depth = (s: Skill): number => 1 + Math.max(-1, ...techniques[s].requires.map(depth));
 for (const skill of SKILLS) (tiers[depth(skill)] ??= []).push(skill);
 
-export function SkillTree({ fr, skills, cell, previous, chosen, choose }: Props) {
+export function SkillTree({ fr, skills, cell, previous, focus, chosen, choose }: Props) {
   const name = (k: Skill) => (fr ? techniques[k].fr : techniques[k].en);
   const technique = techniques[chosen],
     current = skills[index[chosen]];
@@ -76,6 +78,19 @@ export function SkillTree({ fr, skills, cell, previous, chosen, choose }: Props)
           <small>{fr ? 'Savoir de base' : 'Foundational skill'}</small>
         )}
       </div>
+      {focus && (
+        <small>
+          {fr ? 'Excelle dans ' : 'Focuses on '}
+          {SKILLS.filter((_, i) => focus[i] >= 0.5)
+            .map(name)
+            .join(', ')
+            .toLowerCase()}
+          .{' '}
+          {fr
+            ? 'Le reste revient peu à peu au niveau de base.'
+            : 'Everything else slips back to a basic level.'}
+        </small>
+      )}
       <div className="he-skill-scroll" tabIndex={0} aria-label={fr ? 'Tous les savoirs' : 'All skills'}>
         {tiers.map((keys, i) => (
           <section key={i}>
@@ -85,7 +100,10 @@ export function SkillTree({ fr, skills, cell, previous, chosen, choose }: Props)
                 prior = previous?.[index[k]] ?? value;
               return (
                 <button key={k} type="button" aria-pressed={chosen === k} onClick={() => choose(k)}>
-                  <span>{name(k)}</span>
+                  <span>
+                    {(focus?.[index[k]] ?? 0) >= 0.5 && '◆ '}
+                    {name(k)}
+                  </span>
                   <span>
                     {prior - value > 0.01 ? '↓ ' : value - prior > 0.01 ? '↑ ' : ''}
                     {pct(value)}

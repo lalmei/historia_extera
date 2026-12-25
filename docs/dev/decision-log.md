@@ -7712,3 +7712,33 @@ kept, so that the crossing is neither certain nor negligible.
 
 **Not solved.** The largest landmass, about 1,300 km off, stays empty. Prehistory replayed on a saved planet
 can differ from the one its history began with. The recorded history does not change.
+
+## Ice ages, depletion, character and limited skills (24 December 2026)
+
+Every Stone Age skill but navigation was invented within 5,000 years, farming began by year 30,000, and
+almost no region ever emptied. Once people had spread, nothing moved them.
+
+**Herds recover from what is left.** Stocks used to regain a fixed share of their loss, so the worst-ruined
+land recovered fastest and depletion settled into a constant. Growth is now logistic.
+
+**Ice ages end before history begins.** The planet's rasters are the climate recorded history uses. The census
+passed on still counts food in that climate.
+
+**The first six traits are the engine's own.** Aggression, wanderlust, piety, tradition, trade and learning
+match `CultureValues`, which every people from a Stone Age still starts at 0.5. They can be joined later.
+Stewardship and sharing are prehistoric only. The importer checks for exactly four `traits`, so character is a
+separate field.
+
+**Experience must push both ways.** The first version only ever raised piety, trade, stewardship and sharing.
+All four rose in all 16 test runs whatever the start.
+
+**A focus, not a fixed list.** Foragers excel at two to four skills and farmers at up to six. The numbers are
+assumptions, as no published figure was found. Neglected skills rust to 35%, above the 28% prerequisite, or the
+whole tree would collapse. Attention follows what the land has left, or farming never begins.
+
+**Crops must free attention early.** Tied to full farming, the two extra skills never came, because fields
+themselves need three mastered crafts. In seven of eight trials nobody became a farmer. A quarter of the work
+now suffices, growers practise storage daily, and specialists learn up to four times faster.
+
+**Voyages became rarer.** Slower skills and limited focus leave crews less time at full range. The second
+continent was reached in five of ten trials before, and one of ten now.

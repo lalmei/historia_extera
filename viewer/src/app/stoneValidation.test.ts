@@ -105,10 +105,10 @@ test('late jumps, rewind and incremental playback retain identical states, inclu
   const cells = coast(),
     jump = stoneAge(cells, life),
     stepped = stoneAge(cells, life);
-  const early = structuredClone(jump(45));
+  const early = structuredClone(jump(99));
   assert.ok(early.origins.length && early.contacts.length);
   jump(100);
-  assert.deepEqual(jump(45), early);
+  assert.deepEqual(jump(99), early);
   for (let t = 0; t <= 100; t++) assert.deepEqual(stepped(t), jump(t));
   const control = stoneAge(cells, life, { agriculture: false })(100);
   assert.equal(control.origins.length, 0);

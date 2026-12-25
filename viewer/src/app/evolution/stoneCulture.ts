@@ -1,6 +1,7 @@
 import { CAMP_SIZE, culture, type Band, type Contact, type Frame, type Habitat } from './stoneAgeModel.ts';
+import { CHARACTER, lean, mutate } from './stoneCharacter.ts';
 import { accessible, connections } from './stoneMigration.ts';
-import { canPractice, hasFish, index, PREREQUISITE, SKILLS } from './stoneSkills.ts';
+import { BASIC, canPractice, hasFish, index, PREREQUISITE, SKILLS } from './stoneSkills.ts';
 
 // Traits are learned emphases (gathering, hunting, fishing, cold-weather craft),
 // distinct from proficiency. Neighbours can know how to fish equally well but
@@ -52,7 +53,9 @@ function network(cells: Habitat[], frame: Frame, moves: Contact[], random: () =>
     const from = Math.floor(id / cells.length),
       to = id % cells.length;
     const size = Math.min(frame.bands.get(from)!.people, frame.bands.get(to)!.people);
-    const visit = random() < rate * Math.exp(-cost / 540) * Math.min(1, Math.sqrt(size / 100));
+    const hosts = [frame.bands.get(from)!.character, frame.bands.get(to)!.character];
+    const welcome = hosts.reduce((n, h) => n + lean(h, 'trade') - 0.6 * lean(h, 'aggression'), 1);
+    const visit = random() < rate * Math.max(0, welcome) * Math.exp(-cost / 540) * Math.min(1, Math.sqrt(size / 100));
     const strength = 0.78 * (past.get(id) ?? 0) + (visit ? 0.22 : 0);
     if (strength > 0.025) edges.set(id, { from, to, strength, migrants: 0 });
   }
@@ -65,6 +68,7 @@ interface Circle {
   weight: number;
   lessons: Float32Array;
   traits: number[];
+  character: number[];
 }
 
 function exchange(frame: Frame) {
@@ -76,6 +80,7 @@ function exchange(frame: Frame) {
       weight: 0,
       lessons: new Float32Array(SKILLS.length),
       traits: [0, 0, 0, 0],
+      character: CHARACTER.map(() => 0),
     });
   }
   function visit(i: number, j: number, weight: number) {
@@ -87,10 +92,17 @@ function exchange(frame: Frame) {
       circle.outside.set(guest.culture, (circle.outside.get(guest.culture) ?? 0) + weight);
     } else if (weight >= 0.32) circle.kin.push(j);
     for (let k = 0; k < circle.lessons.length; k++)
-      if (guest.skills[k] >= PREREQUISITE && guest.skills[k] > host.skills[k] && canPractice(host.skills, k))
-        circle.lessons[k] += weight * (guest.skills[k] - host.skills[k]);
+      if (guest.skills[k] >= PREREQUISITE && canPractice(host.skills, k)) {
+        // A master can only teach a passing interest as far as the basics.
+        const reach = BASIC + (1 - BASIC) * (host.focus?.[k] ?? 1);
+        circle.lessons[k] += weight * Math.max(0, Math.min(reach, guest.skills[k]) - host.skills[k]);
+      }
     for (let k = 0; k < circle.traits.length; k++)
       circle.traits[k] += weight * (guest.traits![k] - host.traits![k]);
+    // Manners rub off within a people far more than between peoples.
+    const close = host.culture === guest.culture ? weight : 0.2 * weight;
+    for (let k = 0; k < circle.character.length; k++)
+      circle.character[k] += close * (guest.character[k] - host.character[k]);
   }
   for (const e of frame.contacts) {
     visit(e.from, e.to, e.strength);
@@ -104,6 +116,7 @@ function exchange(frame: Frame) {
     const norm = 1 / (1 + circle.weight);
     for (let k = 0; k < circle.lessons.length; k++) b.skills[k] += 0.12 * norm * circle.lessons[k];
     for (let k = 0; k < circle.traits.length; k++) b.traits![k] += 0.08 * norm * circle.traits[k];
+    b.character = b.character.map((x, k) => x + 0.04 * norm * circle.character[k]);
     let partner: number | undefined,
       weight = 0;
     for (const [id, w] of circle.outside) {
@@ -140,6 +153,7 @@ interface Region {
   mass: number;
   skills: Float32Array;
   traits: number[];
+  character: number[];
 }
 
 // Find communities connected by sustained ties within each tradition.
@@ -158,6 +172,7 @@ function territories(frame: Frame, circles: Map<number, Circle>) {
       mass: 0,
       skills: new Float32Array(SKILLS.length),
       traits: [0, 0, 0, 0],
+      character: CHARACTER.map(() => 0),
     };
     seen.add(start);
     for (const i of part.members) {
@@ -166,6 +181,7 @@ function territories(frame: Frame, circles: Map<number, Circle>) {
       part.mass += b.people;
       for (let k = 0; k < part.skills.length; k++) part.skills[k] += b.people * b.skills[k];
       for (let k = 0; k < part.traits.length; k++) part.traits[k] += b.people * b.traits![k];
+      for (let k = 0; k < part.character.length; k++) part.character[k] += b.people * b.character[k];
       for (const j of circles.get(i)!.kin) {
         if (seen.has(j)) continue;
         seen.add(j);
@@ -174,13 +190,17 @@ function territories(frame: Frame, circles: Map<number, Circle>) {
     }
     for (let k = 0; k < part.skills.length; k++) part.skills[k] /= part.mass;
     for (let k = 0; k < part.traits.length; k++) part.traits[k] /= part.mass;
+    for (let k = 0; k < part.character.length; k++) part.character[k] /= part.mass;
     parts.push(part);
     if (part.mass > (cores.get(parent)?.mass ?? 0)) cores.set(parent, part);
   }
   return { cores, parts };
 }
 
-function diverge(frame: Frame, circles: Map<number, Circle>) {
+// How far apart detached groups must live before they are different peoples.
+const SEPARATE = 0.12;
+
+function diverge(frame: Frame, circles: Map<number, Circle>, random: () => number, characterful: boolean) {
   const { cores, parts } = territories(frame, circles);
   for (const part of parts) {
     const core = cores.get(part.parent)!;
@@ -195,14 +215,19 @@ function diverge(frame: Frame, circles: Map<number, Circle>) {
     // Dissent in one residential camp is weaker evidence of a shared regional
     // tradition than independent practice in several camps. Pool the evidence
     // with one camp-equivalent of prior continuity, without a size cutoff.
-    const distinct = ((difference + emphasis) * part.mass) / (part.mass + CAMP_SIZE);
+    let temper = 0;
+    for (let k = 0; k < part.character.length; k++)
+      temper += Math.abs(part.character[k] - core.character[k]) / part.character.length;
+    const distinct =
+      (((difference + emphasis + temper) * part.mass) / (part.mass + CAMP_SIZE)) *
+      Math.exp(-0.8 * lean(part.character, 'piety'));
     let evidence = 0;
     for (const i of part.members) {
       const b = frame.bands.get(i)!;
       b.isolated = part === core ? 0.6 * b.isolated : 0.965 * b.isolated + 0.035 * distinct;
       evidence += b.isolated * b.people;
     }
-    if (part === core || evidence / part.mass < 0.32) continue;
+    if (part === core || evidence / part.mass < SEPARATE) continue;
     const child = culture(
       frame.cultures.length,
       part.parent,
@@ -210,6 +235,7 @@ function diverge(frame: Frame, circles: Map<number, Circle>) {
       part.centre,
       part.skills,
       frame.cultures[part.parent],
+      characterful ? mutate(part.character, random) : part.character,
     );
     frame.cultures.push(child);
     frame.events.push({
@@ -244,7 +270,7 @@ function assimilate(frame: Frame) {
   const absorbed = new Map<number, number>();
   for (const [id, targets] of pressure) {
     const mass = totals.get(id)!;
-    let strongest = 0.4 * mass;
+    let strongest = 0.4 * mass * (1 + 0.6 * lean(frame.cultures[id].character, 'tradition'));
     for (const [target, weight] of targets) {
       if (weight > strongest && (totals.get(target) ?? 0) > mass) {
         absorbed.set(id, target);
@@ -279,10 +305,11 @@ export function evolveCultures(
   moves: Contact[],
   random: () => number,
   exchangeRate = 1,
+  characterful = true,
 ) {
   for (const [i, b] of frame.bands) adapt(cells[i], b, random);
   network(cells, frame, moves, random, exchangeRate);
   const circles = exchange(frame);
-  diverge(frame, circles);
+  diverge(frame, circles, random, characterful);
   assimilate(frame);
 }

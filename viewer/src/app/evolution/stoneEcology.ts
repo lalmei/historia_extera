@@ -1,5 +1,6 @@
 import { areaKm2, camps, type Band, type Habitat, type Shock } from './stoneAgeModel.ts';
 import { canoeFishing, hasFish, index as skill } from './stoneSkills.ts';
+import { lean } from './stoneCharacter.ts';
 import { cropYield, type Farm } from './stoneAgriculture.ts';
 
 // Fractions of the accessible resource base left after the last century of use.
@@ -17,16 +18,22 @@ export function foodPotential(c: Habitat) {
   return { wild: c.wild ?? 0.26 * c.quality, fish: c.fish ?? (hasFish(c) ? 0.06 : 0) };
 }
 
-// Recover a fraction of the deficit each century, even across a long vacancy.
-// This models the return of productive habitat, not individual animal lifespans.
-function recover(c: Habitat, year: number, stocks?: Stocks) {
+// Herds and plants grow back from what is left, so a ruined resource recovers
+// slowest. A few always survive in places nobody hunts, and restock the rest.
+const REFUGE = 0.04;
+const regrow = (left: number, rate: number) => {
+  const growth = Math.exp(rate);
+  return (left * growth) / (1 + left * (growth - 1));
+};
+/** Shares of each resource left today, counting the years since anyone used it. */
+export function recover(c: Habitat, year: number, stocks?: Stocks) {
   if (!stocks) return { plants: 1, game: 1, fish: 1 };
   const elapsed = Math.max(0, year - stocks.year) / 100;
   const moisture = unit(c.rain / 1100);
   return {
-    plants: 1 - (1 - stocks.plants) * (0.48 - 0.32 * moisture) ** elapsed,
-    game: 1 - (1 - stocks.game) * (0.79 - 0.17 * moisture) ** elapsed,
-    fish: 1 - (1 - stocks.fish) * (c.coast ? 0.35 : 0.55) ** elapsed,
+    plants: regrow(stocks.plants, (0.6 + 0.5 * moisture) * elapsed),
+    game: regrow(stocks.game, (0.22 + 0.16 * moisture) * elapsed),
+    fish: regrow(stocks.fish, (c.coast ? 1 : 0.6) * elapsed),
   };
 }
 
@@ -51,7 +58,10 @@ export function foodSupply(
   // the recurring lean season, whose effects storage and insulation buffer.
   const cycle = Math.sin(year / 2350 + c.y * 9 + (seed % 67)) * Math.cos(2 * Math.PI * c.x + year / 5300);
   const storage = s[skill.preservation];
-  const winter = 1 - cold * (0.42 - 0.2 * s[skill.sewing] - 0.15 * s[skill.shelter]);
+  // Nobody forages through a deep frost without fire, a roof and warm clothes.
+  const dressed = (s[skill.fire] + s[skill.shelter] + s[skill.sewing]) / 3;
+  const frost = 1 - 0.9 * unit(-c.temperature / 8) * (1 - dressed);
+  const winter = frost * (1 - cold * (0.6 - 0.32 * s[skill.sewing] - 0.21 * s[skill.shelter]));
   const lean = 1 - (0.16 + 0.35 * Math.max(cold, dry)) * (1 - 0.65 * storage);
   const wet = Math.max(0, 1 + 0.32 * cycle + dry * Math.min(0, cycle));
   const gathering = 0.10 + 0.07 * s[skill.foraging] + 0.02 * s[skill.toolmaking];
@@ -66,8 +76,8 @@ export function foodSupply(
   return { plants, game, land, water, crops, total: land + water + crops };
 }
 
-// Pressure measures demand per accessible ration. Saturating take keeps refuges
-// intact when a group greatly overshoots local capacity. Game recovers slowly.
+// Pressure measures demand per accessible ration. Better hunters and fishers
+// can take more of a herd or shoal than it can replace.
 export function harvest(
   c: Habitat,
   b: Band,
@@ -76,20 +86,30 @@ export function harvest(
   stocks?: Stocks,
 ): Stocks {
   const base = recover(c, year, stocks);
-  const pressure = b.people / Math.max(1, supply.total);
+  const s = b.skills;
+  const pressure = (b.people / Math.max(1, supply.total)) * (1 - 0.8 * lean(b.character, 'stewardship'));
+  const take = (left: number, used: number, rate: number) =>
+    used ? Math.max(Math.min(left, REFUGE), left / (1 + rate * pressure)) : left;
   return {
     year,
-    plants: base.plants * (supply.plants ? 1 / (1 + 0.15 * pressure) : 1),
-    game: base.game * (supply.game ? 1 / (1 + 0.32 * pressure) : 1),
-    fish: base.fish * (supply.water ? 1 / (1 + 0.22 * pressure) : 1),
+    plants: take(base.plants, supply.plants, 0.2),
+    game: take(base.game, supply.game, 0.18 + 0.2 * s[skill.hunting] + 0.06 * s[skill.tracking]),
+    fish: take(base.fish, supply.water, 0.16 + 0.12 * s[skill.fishing] + 0.1 * s[skill.nets]),
   };
 }
 
 // Beverton–Holt density dependence gives a smooth transition from low-density
 // expansion to net decline when food falls short. Net century rates summarize
 // many generations. Small, isolated residential groups face higher variance.
-export function survival(c: Habitat, b: Band, room: number, random: () => number) {
+export function survival(c: Habitat, b: Band, supply: number, random: () => number) {
   const s = b.skills;
+  // Restraint, teaching and pooling all take food or time from today's meals.
+  const room =
+    supply *
+    (1 -
+      0.16 * lean(b.character, 'stewardship') -
+      0.08 * lean(b.character, 'learning') -
+      0.06 * lean(b.character, 'sharing'));
   const crowding = b.people / Math.max(1, room);
   const volatility = 1 / Math.sqrt(Math.max(1, camps(b.people)));
   const growth = 0.12;
@@ -100,17 +120,20 @@ export function survival(c: Habitat, b: Band, room: number, random: () => number
   let protection = 0;
   if (risk < 0.014 * Math.min(2, 1000 / c.rain)) {
     cause = 'drought';
-    protection = 0.3 * s[skill.preservation] + 0.23 * (hasFish(c) ? s[skill.fishing] : 0);
+    protection = 0.3 * s[skill.preservation] + 0.23 * (hasFish(c) ? s[skill.fishing] : 0) + 0.3 * lean(b.character, 'trade');
   } else if (risk > 0.98 && c.temperature < 13) {
     cause = 'cold';
     protection = 0.2 * s[skill.shelter] + 0.19 * s[skill.fire] + 0.17 * s[skill.sewing];
-  } else if (risk > 0.48 && risk < 0.48 + 0.012 * Math.min(2, crowding)) {
+  } else if (risk > 0.48 && risk < 0.48 + 0.012 * Math.min(2, crowding) * (1 + lean(b.character, 'trade'))) {
     cause = 'illness';
     protection = 0.4 * s[skill.herbalism];
   } else if (risk > 0.19 && risk < 0.204 && (c.game ?? foodPotential(c).wild) > 0) {
     cause = 'prey';
     protection = 0.3 * s[skill.preservation] + 0.23 * s[skill.foraging];
   }
-  if (cause) people *= 1 - (0.45 + 0.55 * random()) * (1 - protection) * (0.3 + 0.7 * volatility);
+  protection += 0.4 * lean(b.character, 'sharing');
+  // A careless people can lose everyone, but never more than everyone.
+  const toll = (0.45 + 0.55 * random()) * (1 - protection) * (0.3 + 0.7 * volatility);
+  if (cause) people *= Math.max(0, 1 - toll);
   return { people: Math.round(people), cause, crowding };
 }

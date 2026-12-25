@@ -114,3 +114,35 @@
   border-bottom: 1px solid var(--outline-variant);
   margin-bottom: 0.55rem;
 }
+.he-natures {
+  margin: 0.4rem 0 0.8rem;
+}
+.he-nature {
+  display: grid;
+  grid-template-columns: 6.6rem 1fr 2.4rem;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.8rem;
+}
+.he-nature > span:last-child {
+  text-align: right;
+}
+/* Bars grow from the middle, because neutral is a half and not an empty bar. */
+.he-nature-bar {
+  position: relative;
+  height: 0.3rem;
+  background: linear-gradient(var(--ink-soft), var(--ink-soft)) center / 1px 100% no-repeat
+    var(--surface-container-highest);
+}
+.he-nature-bar > span {
+  position: absolute;
+  height: 100%;
+  background: #7cd4bc;
+}
+.he-lineage-motives {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.12rem 0.6rem;
+  font-size: 0.78rem;
+  margin: 0.35rem 0;
+}
