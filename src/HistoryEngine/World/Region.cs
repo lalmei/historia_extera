@@ -75,6 +75,18 @@ public sealed class Region
 
     public bool IsLand { get; internal set; }
 
+    /// <summary>
+    /// Corrects a region the coarse lattice took for land, once a close look finds none in it.
+    /// </summary>
+    /// <remarks>
+    /// Nobody will be sent here again: water has no habitability and expansion does not cross it.
+    /// </remarks>
+    internal void FoundUnderWater(TerrainAtlas terrain)
+    {
+        IsLand = false;
+        Biome = terrain.SampleExact(CenterX, CenterZ).Water == WaterKind.Lake ? Biome.Lake : Biome.Ocean;
+    }
+
     public bool HasRiver { get; }
 
     public bool IsCoastal { get; }

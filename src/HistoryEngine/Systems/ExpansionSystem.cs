@@ -179,6 +179,13 @@ public sealed class ExpansionSystem : ISystem
     {
         Region target = frontier.Region;
 
+        // Before anything is claimed: the party may arrive and find open water.
+        if (SiteSelection.Best(world, target, SitesPerAxis, frontier.Need) is not { } site)
+        {
+            target.FoundUnderWater(world.Terrain);
+            return;
+        }
+
         target.Owner = civilization.Id;
         civilization.TerritoryRegionIds.Add(target.Id);
 
@@ -197,8 +204,6 @@ public sealed class ExpansionSystem : ISystem
             extra: named ? new[] { civilization.CurrentRulerId } : null,
             data: claim.Count == 0 ? null : claim,
             significance: Significance.Routine);
-
-        SiteChoice site = SiteSelection.Best(world, target, SitesPerAxis, frontier.Need);
 
         // Settlers come out of somewhere. Conjuring them made expansion free, so a realm could
         // seed a continent without ever feeling it; taking them from the nearest town means a

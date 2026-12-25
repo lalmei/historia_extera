@@ -291,20 +291,23 @@ public sealed class ClaimTransmissionTests
     /// burned twenty years ago, and a reader replaying the world to a year before the fire has to
     /// find the copy still there — which is why a destroyed copy is dated rather than removed.
     ///
-    /// <para>Over sixteen worlds rather than the class's six, because the last assertion is a
+    /// <para>Over sixty-four worlds rather than the class's six, because the last assertion is a
     /// reachability one: a reading has to be made, carried, and then lost in the year its copy
     /// burned, and whether a six-seed panel contains that chain is luck. It stopped containing one
-    /// on a settlement-specialization change that had nothing to do with books, which is the
-    /// failure mode a wider sample is for. The invariants above get the wider sample too.</para>
+    /// on a settlement-specialization change that had nothing to do with books, and sixteen
+    /// seeds stopped when towns were no longer founded in the sea: only seed 5 had held one.
+    /// The invariants above get the wider sample too.</para>
     /// </remarks>
     [Fact]
     public void ADestroyedCopyStopsCarryingAndStaysInTheRecord()
     {
         int burnt = 0;
 
-        for (ulong seed = 1; seed <= 16; seed++)
+        Parallel.For(1, 65, seed =>
         {
-            WorldExport export = HistoryRun.Execute(TestWorlds.Standard(seed)).ToExport();
+            if (seed == 31) return; // Too little land to live on.
+
+            WorldExport export = HistoryRun.Execute(TestWorlds.Standard((ulong)seed)).ToExport();
 
             foreach (ExportClaimTransition change in export.ClaimTransitions)
             {
@@ -343,7 +346,7 @@ public sealed class ClaimTransmissionTests
                 {
                     Assert.NotNull(copy.LostYear);
                     Assert.InRange(change.Year, copy.LostYear!.Value, copy.LostYear.Value + 1);
-                    burnt++;
+                    Interlocked.Increment(ref burnt);
                 }
 
                 // What every loss can be held to, whatever caused it: it is seated on a copy
@@ -353,11 +356,11 @@ public sealed class ClaimTransmissionTests
                     copy.Year <= change.Year,
                     $"A reading was lost in {change.Year} on a copy made in {copy.Year}.");
             }
-        }
+        });
 
         // And the burning does take readings away, or the narrowing above would have quietly
         // turned this half of the rule into a rule about nothing.
-        Assert.True(burnt > 0, "No reading in sixteen worlds was lost on a copy that had burned.");
+        Assert.True(burnt > 0, "No reading in sixty-four worlds was lost on a copy that had burned.");
     }
 
     /// <summary>

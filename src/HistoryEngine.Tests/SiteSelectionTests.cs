@@ -325,4 +325,50 @@ public sealed class SiteSelectionTests
             Assert.True(passes > 0, $"Seed {seed} is mountainous and produced no passes at all.");
         }
     }
+
+    /// <summary>
+    /// Nobody settles, or claims, sea that only a closer look can find.
+    /// </summary>
+    /// <remarks>
+    /// Regions are called land from the interpolated lattice, which steps over anything narrower
+    /// than itself. Towns used to be put in the middle of such a region when no candidate was dry.
+    /// </remarks>
+    [Theory]
+    [InlineData(WaterKind.Ocean)]
+    [InlineData(WaterKind.Lake)]
+    public void NobodySettlesWaterTheLatticeCannotSee(WaterKind water)
+    {
+        WorldConfig config = TestWorlds.Standard() with
+        {
+            RegionSize = 64, Years = 300, InitialCivilizations = 4, TerrainSource = "straits",
+        };
+        WorldState world = HistoryRun.Execute(config, new Straits(config.Bounds, water)).World;
+
+        Assert.True(world.Settlements.Count > config.InitialCivilizations, "Nobody expanded.");
+        Assert.All(world.Settlements, s =>
+            Assert.Equal(WaterKind.None, world.Terrain.SampleExact(s.X, s.Z).Water));
+        Assert.All(world.Regions, r => Assert.True(r.Owner.IsNone || r.IsLand));
+        Assert.Contains(world.Regions, r => !r.IsLand); // Somebody did go and look.
+    }
+
+    /// <summary>Good land at every lattice node, cut by water into patches a realm soon fills.</summary>
+    private sealed class Straits(TerrainBounds bounds, WaterKind water) : ITerrainSampler
+    {
+        public TerrainBounds Bounds { get; } = bounds;
+
+        public TerrainCapabilities Capabilities => TerrainCapabilities.Standard;
+
+        public TerrainSample Sample(int x, int z)
+        {
+            bool wet = (x & 255) is >= 64 and < 192 || (z & 511) is >= 320 and < 448;
+            return new TerrainSample(
+                Height: wet && water == WaterKind.Ocean ? -200f : 100f,
+                Temperature: 15f,
+                Rainfall: .6f,
+                GeologicActivity: 0f,
+                ForestDensity: .2f,
+                ShrubDensity: .2f,
+                Water: wet ? water : WaterKind.None);
+        }
+    }
 }

@@ -104,7 +104,12 @@ public static class SiteSelection
     /// What the party was sent for. <see cref="FoundingNeed.Land"/> is the ordinary case and the
     /// default — the score below is the one the engine has always used.
     /// </param>
-    public static SiteChoice Best(
+    /// <returns>
+    /// Null when every candidate is under water. A region is called land from the interpolated
+    /// lattice, which can miss a whole strait, so this is where that is found out. The caller
+    /// must not build, and should tell the region with <see cref="Region.FoundUnderWater"/>.
+    /// </returns>
+    public static SiteChoice? Best(
         WorldState world, Region region, int sitesPerAxis, FoundingNeed need = FoundingNeed.Land)
     {
         int stride = Math.Max(8, region.Bounds.Width / Math.Max(1, sitesPerAxis));
@@ -129,9 +134,8 @@ public static class SiteSelection
             if (candidates.TryAdd(candidate.Key, candidate.Value)) ordered.Add(candidate.Key);
         }
 
-        Point2 best = new(region.CenterX, region.CenterZ);
+        SiteChoice? best = null;
         double bestScore = double.NegativeInfinity;
-        SiteCharacter bestCharacter = SiteCharacter.Plain;
 
         foreach (Point2 at in ordered)
         {
@@ -145,12 +149,11 @@ public static class SiteSelection
             if (score > bestScore)
             {
                 bestScore = score;
-                best = at;
-                bestCharacter = Characterise(at, sample, hydrology, landform, need);
+                best = new SiteChoice(at, Characterise(at, sample, hydrology, landform, need));
             }
         }
 
-        return new SiteChoice(best, bestCharacter);
+        return best;
     }
 
     /// <summary>
