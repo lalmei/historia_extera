@@ -404,6 +404,13 @@ numbers mark a house for the best known ones. These people are estimated from th
 crafts: the chronicle does not name them. A named craftsman may have a specialty, shown beside the craft.
 A pack can [rename, forbid or add trades](peoples.md#trades-of-your-own).
 
+In a world made with the feature `land`, the page of a town or a region has **Fields and woods**: how much of the soil's
+fertility is left, how much of the woods still stands, and both through the years. **Worn land**, in the overlays of the
+map, colours the regions whose fields are tired or whose woods are cut in the year you are at.
+
+With the feature `mines`, a mining town has **Seams**: each one's metal and quality, since when it is worked, what is
+left of it, and when it gave out. The page of a region shows them too, with those found but never worked.
+
 The left index opens lists and pages for realms, settlements, regions, people, houses, wars,
 battles, routes, cultures, faiths, holy sites, libraries, artifacts, plagues, and disasters. Links use
 typed ids, so a name in a war, journey, succession, dedication, or relationship returns to
