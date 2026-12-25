@@ -4,10 +4,11 @@ import { mkdtemp, open, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { inflateRawSync } from 'node:zlib';
 
-// The client sends an optional bounded census, four little-endian planes, then an untouched Orogen
-// Evolution archive. Only the census and fixed-size prefix live in RAM. No client-supplied
+// The client sends an optional bounded census, optional bounded rivers, four little-endian planes, then
+// an untouched Orogen Evolution archive. Only what comes before the archive lives in RAM. No client-supplied
 // filenames or archive entries ever reach the filesystem or the CLI.
 const PIXELS = 1024 * 512;
+const MAX_RIVER_BYTES = 8 * 1024 * 1024;
 const PREFIX = PIXELS * (2 + 4 + 4 + 1);
 export const MAX_UPLOAD_BYTES = PREFIX + 512 * 1024 * 1024;
 
@@ -79,8 +80,9 @@ async function checkArchive(file, size) {
  * @param {string} worldDir
  * @param {number} size
  * @param {{bytes:number, year:number, seed:number, civs:number, eastWestPeriodic:boolean}} [handoff]
+ * @param {number} [riverBytes]
  */
-export async function stageTerrain(req, worldDir, size, handoff) {
+export async function stageTerrain(req, worldDir, size, handoff, riverBytes = 0) {
   const dir = await mkdtemp(path.join(worldDir, '.terrain-'));
   const planet = path.join(dir, 'planet.orogen');
   const terrain = path.join(dir, 'terrain.json');
@@ -90,8 +92,10 @@ export async function stageTerrain(req, worldDir, size, handoff) {
     const bytes = handoff?.bytes ?? 0;
     if (!Number.isSafeInteger(bytes) || bytes < 0 || bytes > 16 * 1024 * 1024)
       throw new Error('invalid census length');
-    const packet = Buffer.allocUnsafe(PREFIX + bytes);
-    const prefix = packet.subarray(bytes);
+    if (!Number.isSafeInteger(riverBytes) || riverBytes < 0 || riverBytes > MAX_RIVER_BYTES)
+      throw new Error('invalid river length');
+    const packet = Buffer.allocUnsafe(bytes + riverBytes + PREFIX);
+    const prefix = packet.subarray(bytes + riverBytes);
     const prehistory = handoff && path.join(dir, 'prehistory.json');
     const archive = await open(planet, 'wx+');
     try {
@@ -118,6 +122,12 @@ export async function stageTerrain(req, worldDir, size, handoff) {
       await archive.close();
     }
 
+    if (riverBytes) {
+      const data = packet.subarray(bytes, bytes + riverBytes);
+      // The engine checks every point. This only catches a body cut in the wrong place.
+      if (!Array.isArray(JSON.parse(data.toString('utf8')).reaches)) throw new Error('invalid Orogen rivers');
+      await writeFile(path.join(dir, 'rivers.json'), data);
+    }
     // File names, units and byte ordering are fixed so the engine's terrain
     // digest is stable across random staging directories and native/dev runs.
     await writeFile(path.join(dir, 'height.pgm'), pgm(prefix, 0, 'height', -12000, 12000));
@@ -130,6 +140,7 @@ export async function stageTerrain(req, worldDir, size, handoff) {
       temperature: { file: 'temperature.pgm', min: -80, max: 60 },
       rainfall: { file: 'rainfall.pgm' },
       water: { file: 'water.pgm' },
+      ...(riverBytes ? { rivers: { file: 'rivers.json' } } : {}),
     }));
     return { dir, planet, terrain, output, cleanup, prehistory };
   } catch (error) {

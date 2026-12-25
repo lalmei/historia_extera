@@ -120,11 +120,12 @@ public sealed class TerrainAtlas
     /// Rivers and drainage, derived from the height lattice.
     /// </summary>
     /// <remarks>
-    /// Never asked of the sampler. A point sampler fundamentally cannot answer "is there a
-    /// river here" — the answer depends on the whole upstream catchment — and Vintage
+    /// Never asked of the sampler point by point. A point sampler fundamentally cannot answer "is
+    /// there a river here" — the answer depends on the whole upstream catchment — and Vintage
     /// Story's sampler does not report rivers at all unless the Watersheds sampler is
     /// installed. Deriving them from height means rivers exist in all three phases and are
-    /// always consistent with the terrain they run over.
+    /// always consistent with the terrain they run over. A backend that knows its whole network
+    /// can hand that over instead, once, as an <see cref="IRiverSource"/>.
     ///
     /// <para>Built on its own grid at <see cref="HydrologyStride"/> rather than the simulation
     /// lattice, so unlike the rest of this class it does cost samples: one bulk batch at world

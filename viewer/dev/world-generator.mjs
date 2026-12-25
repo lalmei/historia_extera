@@ -425,7 +425,7 @@ function generatorEndpoint() {
         let upload;
         if (query) {
           try {
-            staged = upload = await stageTerrain(req, worldDir, params.size, handoff);
+            staged = upload = await stageTerrain(req, worldDir, params.size, handoff, Number(query.get('riverBytes') ?? 0));
           } catch (cause) {
             req.resume();
             return send(res, cause instanceof RangeError ? 413 : 400, { error: message(cause) });

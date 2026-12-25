@@ -18,6 +18,7 @@ import { IconChevronLeft, IconChevronRight } from '../components/icons';
 import {
   housesOnMap,
   landmarkMarks,
+  riverPaths,
   fortifiedFromYear,
   waterMarks,
   wallsStanding,
@@ -138,6 +139,7 @@ export function WorldMap({
   }, [setGlobe]);
   useEffect(() => setHovered(null), [year, globe]);
 
+  const rivers = useMemo(() => riverPaths(data.world), [data.world]);
   const grid = useMemo(() => buildGrid(data.world, data.regions), [data.world, data.regions]);
   const order = useMemo(() => data.civilizations.map((civ) => civ.id), [data.civilizations]);
 
@@ -561,15 +563,13 @@ export function WorldMap({
                     ))}
 
                   {showRivers &&
-                    data.world.rivers.map((reach, index) => (
-                      <line
-                        key={index}
-                        x1={toWorld(reach.x1, 'x')}
-                        y1={toWorld(reach.z1, 'z')}
-                        x2={toWorld(reach.x2, 'x')}
-                        y2={toWorld(reach.z2, 'z')}
+                    rivers.map(({ strength, d }) => (
+                      <path
+                        key={strength}
+                        d={d}
+                        fill="none"
                         stroke="rgb(96 148 196)"
-                        strokeWidth={(0.22 + Math.sqrt(reach.strength) * 1.1) * lines}
+                        strokeWidth={(0.22 + Math.sqrt(strength) * 1.1) * lines}
                         strokeLinecap="round"
                         strokeOpacity={0.9}
                       />

@@ -102,10 +102,16 @@ export async function startPlanetRun(
   signal: AbortSignal,
   confirmReplace: () => boolean,
   snapshot?: StoneInheritance,
+  rivers?: PlanetTerrain['rivers'],
 ): Promise<Run | null> {
   const query = new URLSearchParams();
   for (const key of ['seed', 'years', 'civs', 'size', 'eastWestPeriodic'] as const)
     query.set(key, String(params[key]));
+  if (rivers) {
+    const lines = new Blob([JSON.stringify({ reaches: rivers })]);
+    query.set('riverBytes', String(lines.size));
+    body = new Blob([lines, body], { type: 'application/octet-stream' });
+  }
   if (snapshot) {
     const census = new Blob([JSON.stringify(snapshot)]);
     query.set('civs', String(new Set(snapshot.communities.map(c => c.culture)).size));

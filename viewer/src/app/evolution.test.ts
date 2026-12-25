@@ -76,6 +76,32 @@ test('replacement requires an explicit decision and an unrelated busy run never 
   );
 });
 
+test('a planet hands its larger rivers to history, running downstream', async (t) => {
+  const { riversOf } = await import(new URL('../../public/orogen/historia.js', import.meta.url).href);
+  // A stream too small to pass on, a river that dries up on its way, and one from edge to edge.
+  const lines = riversOf({ rivers: {
+    start: [0, 2, 7],
+    lat: [0, 1, 45, 45, 45, 45, 45, -90, 90],
+    lon: [0, 1, 0, 18, 36, 54, 72, -180, 180],
+    q: [20, 30, 600, 700, 100, 800, 900.4, 5000, 6000],
+  } });
+  assert.deepEqual(lines, [
+    [0.5, 0.25, 600, 0.55, 0.25, 700], [0.65, 0.25, 800, 0.7, 0.25, 900], [0, 1, 5000, 1, 0, 6000],
+  ]);
+  assert.equal(riversOf({}), undefined);
+
+  let sent: { path: string; body: Blob } | undefined;
+  t.mock.method(globalThis, 'fetch', async (path: string, options: RequestInit) => {
+    sent = { path, body: options.body as Blob };
+    return Response.json({ id: 'created' });
+  });
+  const params = { seed: 42, civs: 5, size: 4096, years: 300, eastWestPeriodic: true };
+  await startPlanetRun(params, new Blob(['planes']), new AbortController().signal, () => true, undefined, lines);
+  const size = Number(new URLSearchParams(sent!.path.split('?')[1]).get('riverBytes'));
+  assert.deepEqual(JSON.parse(await sent!.body.slice(0, size).text()), { reaches: lines });
+  assert.equal(await sent!.body.slice(size).text(), 'planes');
+});
+
 test('the evolution workflow has matching English and French labels', () => {
   const labels = (lang: string) => Object.keys(translationsIn(lang, 'evolution')).sort();
   assert.ok(labels('en').includes('layers'));

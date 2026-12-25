@@ -414,6 +414,24 @@ function rasterWater(
   return best;
 }
 
+/** Every reach of a like width in one SVG path, in percent. A planet can have thousands of them. */
+export function riverPaths({ rivers, minX, minZ, width, height }: ExportWorld) {
+  const STEPS = 20;
+  const paths = new Map<number, string>();
+  let last: ExportRiver | undefined, lastStep: number | undefined;
+  for (const reach of rivers) {
+    const step = Math.round(Math.sqrt(reach.strength) * STEPS);
+    const at = (x: number, z: number) =>
+      +((100 * (x - minX)) / width).toFixed(3) + ' ' + +((100 * (z - minZ)) / height).toFixed(3);
+    const joined = last && step === lastStep && last.x2 === reach.x1 && last.z2 === reach.z1;
+    paths.set(step, (paths.get(step) ?? '') +
+      (joined ? '' : 'M' + at(reach.x1, reach.z1)) + 'L' + at(reach.x2, reach.z2));
+    last = reach;
+    lastStep = step;
+  }
+  return [...paths].map(([step, d]) => ({ strength: (step / STEPS) ** 2, d }));
+}
+
 function wrapCol(col: number, resolution: number, periodic: boolean): number | null {
   if (col >= 0 && col < resolution) return col;
   if (!periodic) return null;
