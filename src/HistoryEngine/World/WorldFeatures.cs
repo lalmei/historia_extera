@@ -52,6 +52,9 @@ public enum WorldFeatures
 
     /// <summary>How each people tells an event, and how the telling strays.</summary>
     Rumours = 1 << 12,
+
+    /// <summary>The signs of <see cref="Omens"/> begin a hundred years before the ending, not thirty.</summary>
+    OldOmens = 1 << 13,
 }
 
 /// <summary>The names the command line and the export use, and the event kinds that belong to each feature.</summary>
@@ -75,11 +78,12 @@ public static class FeatureNames
         new(WorldFeatures.Ruins, "ruins", 850, 859),
         new(WorldFeatures.Reclaim, "reclaim", 860, 869),
         new(WorldFeatures.Rumours, "rumours", 870, 879),
+        new(WorldFeatures.OldOmens, "old-omens", 0, -1),
     };
 
     /// <summary>Those that read the history and never change it.</summary>
     public const WorldFeatures ReadOnly =
-        WorldFeatures.Omens | WorldFeatures.Ruins | WorldFeatures.Reclaim | WorldFeatures.Rumours;
+        WorldFeatures.Omens | WorldFeatures.OldOmens | WorldFeatures.Ruins | WorldFeatures.Reclaim | WorldFeatures.Rumours;
 
     /// <summary>Every name, in order.</summary>
     public static IReadOnlyList<string> All { get; } = Rows.Select(row => row.Name).ToArray();
@@ -110,7 +114,8 @@ public static class FeatureNames
             features |= found.Feature;
         }
 
-        return features;
+        // How far back the signs go says nothing without the signs.
+        return features.HasFlag(WorldFeatures.OldOmens) ? features | WorldFeatures.Omens : features;
     }
 
     /// <summary>The feature an event kind belongs to, or none for the history every world gets.</summary>

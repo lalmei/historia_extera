@@ -73,5 +73,6 @@ nav:
       - Testing: dev/testing.md
       - Makefile: guide/makefile.md
       - Terrain trial: dev/terrain-trial.md
+      - "Design: fires, heresies, techniques, signs and rumours": dev/design-living-peoples.md
       - Decision log: dev/decision-log.md
       - Documentation audit: dev/documentation-audit.md

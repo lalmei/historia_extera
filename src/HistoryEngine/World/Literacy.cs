@@ -94,6 +94,8 @@ public static class Literacy
         share += Math.Min(scribes, ScribesThatCount) * 0.01;
         share += Math.Min(books, BooksThatCount) * 0.005;
 
+        if (world.Features.Learning is { } learned) share += learned.Reading(town);
+
         double learning = world.ValuesFor(world.Civilizations[town.CivilizationId]).Learning;
         return DetMath.Clamp01(share * (0.5 + learning));
     }

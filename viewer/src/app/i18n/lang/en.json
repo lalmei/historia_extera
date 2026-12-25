@@ -371,6 +371,10 @@
       "rumours": {
         "label": "Rumours",
         "description": "How each people tells the same event."
+      },
+      "old-omens": {
+        "label": "… for a whole century",
+        "description": "The signs begin a hundred years before, not thirty."
       }
     },
     "source": {
@@ -946,7 +950,37 @@
     "DisasterStruck.self": "[{self:extra}{cap}was caught in {data:kind} at {subject}[, which lost {data:lost} people].]",
     "RevoltBroke.self": "[{as:leader}{cap}led {subject} in revolt against {object}[, {data:cause}].]",
     "RevoltSeceded.self": "[{as:ruler}{cap}broke {subject} from {object} and rose as {location}[, {data:cause}].]",
-    "RevoltUsurped.self": "Took the throne of {object} after the rising in {subject}[, {data:how}][, at a cost of {data:lost} dead]."
+    "RevoltUsurped.self": "Took the throne of {object} after the rising in {subject}[, {data:how}][, at a cost of {data:lost} dead].",
+    "TechniqueFound": "{cap}{data:technique} was first worked out in {subject}[, by {object}].",
+    "TechniqueFound.again": "{cap}{data:technique}, which the world had forgotten, was worked out anew in {subject}[, by {object}].",
+    "TechniqueReached": "{cap}{data:technique} reached {subject}, at {location}, from {object}.",
+    "TechniqueWritten": "A treatise on {data:technique} was written in {subject}.",
+    "TechniqueLost": "Nobody was left who knew {data:technique}, last practised in {subject}[, {data:years} after it was learned].",
+    "TechniqueLost.written": "Nobody was left who practised {data:technique}, last seen in {subject}, and only a treatise remembered it.",
+    "TechniqueRestored": "{cap}{data:technique} was learned again in {subject}, out of a treatise[, {data:years} after it was lost].",
+    "HeresyArose": "At {location}, some of those who followed {the}{subject} began to teach that {data:claim}[, {object} first among them].",
+    "TechniqueFound.self": "[{self:object}{cap}worked out {data:technique} in {subject}.]",
+    "HeresyArose.self": "[{self:object}{cap}began to teach at {location} that {data:claim}, against {the}{subject}.]",
+    "HeresyTried.self": "[{self:object}{cap}was tried at {location} for teaching against the faith.]",
+    "HeresyForbidden": "{subject} forbade anybody to teach that {data:claim}[, as some did at {location}].",
+    "HeresyTried": "{subject} tried the heretics of {location}, and {data:dead} died[, {object} among them].",
+    "HeresyAccepted": "After {data:years} of quarrel, {the}{subject} took in the teaching that {data:claim}.",
+    "HeresyEnded": "Nobody taught any more that {data:claim}, {data:years} after it was first said at {location}.",
+    "HeresyEnded.putdown": "The trials had done their work: {data:years} after it was first said at {location}, nobody taught any more that {data:claim}.",
+    "TownBurned": "A great fire took {data:part} in {subject}[, and {data:lost} people with them][. The homeless made for {object}].",
+    "TownRebuilt": "{subject} rebuilt what the fire had taken, {data:how}[, after {data:since}].",
+    "WaterSickened": "{cap}{data:water} sickened {subject}, and {data:lost} people died.",
+    "WaterBrought": "{subject} gave itself clean water: {data:work}.",
+    "OmenSeen": "At {subject}, {data:sign}.",
+    "OmenRemembered": "At {subject}, {data:what} would later be told as a warning.",
+    "RumourGrown": "In {subject}, they say that {data:said} people died at {location}. There were {data:true}.",
+    "RumourBlamed": "In {subject}, they say that {object} had a hand in what befell {location}.",
+    "RumourPunished": "In {subject}, they say that {location} paid for not following {the}{extra:rel}.",
+    "RumourMisplaced": "In {subject}, they tell it of {object}. It was {location}.",
+    "RumourDenied": "In {subject}, nobody will say what was done at {location}.",
+    "RumourWon": "In {subject}, they say that they won {the}{location} against {object}.",
+    "RumourBetrayed": "In {subject}, they say that {the}{location} was lost by treason, and never to {object}.",
+    "RumourSurvivors": "In {subject}, they say that the last of {object} still live somewhere, and will come back."
   },
   "groupTitles": {
     "": "Over time",
@@ -2476,6 +2510,73 @@
       "wolf": "wolf's head|a|wolves' heads",
       "bird": "bird|a|birds",
       "ship": "ship|a|ships"
+    }
+  },
+  "living": {
+    "more": "Show {n} more",
+    "fire": {
+      "title": "Fire and water",
+      "burnt": "Fire took {share} of the houses and {lost} people.",
+      "sickened": "Bad water killed {lost} people.",
+      "never": "It was never built again.",
+      "stone": "Built again in stone in {year}.",
+      "wood": "Built again in wood in {year}.",
+      "water": "Clean water came in {year}.",
+      "fabric": "Built of",
+      "fabricShare": "stone, brick or earth for {share} of its houses",
+      "drinking": "Drinks from",
+      "wells": "its wells and streams",
+      "clean": "clean water, since {year}"
+    },
+    "learning": {
+      "town": "Techniques it knows",
+      "world": "Techniques of the world",
+      "about": "Each was found in one town and carried from there along the roads. One that no town practises any more is lost, unless a treatise kept it.",
+      "none": "Nobody has found any technique yet.",
+      "lost": "Lost",
+      "treatise": "a treatise is kept here",
+      "reach": "Known in {towns} towns · reached {realms} realms · treatises in {books} towns",
+      "turn": {
+        "Found": "found in {year}",
+        "Lost": "lost in {year}",
+        "Restored": "learned again from a treatise in {year}",
+        "FoundAgain": "found a second time in {year}"
+      }
+    },
+    "technique": {
+      "FieldRotation": "Rotation of fields",
+      "HeavyPlough": "Heavy plough",
+      "Irrigation": "Irrigation by canals",
+      "HorseCollar": "Horse collar",
+      "WaterMill": "Water mill",
+      "Windmill": "Windmill",
+      "Compass": "Compass",
+      "Accounts": "Double-entry accounts",
+      "Paper": "Paper",
+      "Lenses": "Ground lenses",
+      "BlastFurnace": "Blast furnace",
+      "Printing": "Printing"
+    },
+    "heresy": {
+      "title": "Heresies",
+      "reach": "heard in {towns} towns",
+      "forbidden": "forbidden by",
+      "trials": "{trials} trials, {dead} dead",
+      "end": {
+        "None": "still taught",
+        "DiedOut": "forgotten",
+        "PutDown": "put down",
+        "Accepted": "taken in by the faith",
+        "BecameFaith": "became a faith:"
+      }
+    },
+    "rumour": {
+      "town": "What others say happened here",
+      "realm": "What is told here of the others"
+    },
+    "omen": {
+      "title": "Signs before the end",
+      "about": "Nobody understood them then. The first could have been seen in {year}."
     }
   }
 }

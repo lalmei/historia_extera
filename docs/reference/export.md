@@ -626,3 +626,47 @@ year can therefore first restrict travel the following year. Older exports omit 
 An injury’s optional `delayedDepartures` identifies the year, undertaking ID, destination
 and via ID for each departure that was due while the traveller was recovering. The biography
 uses a later journey step from that same undertaking to identify the eventual trip.
+
+## Fires and foul water (schema 78, `features.townFires`)
+
+| Field | Meaning |
+|---|---|
+| `towns[].settlementId`, `stone`, `cleanWaterSince` | Share of its houses not of wood in the last year, and when clean water came. |
+| `calamities[].settlementId`, `year`, `kind` | `Fire` or `FoulWater`. |
+| `calamities[].share`, `lost` | Share of the houses burnt, or of the people the water killed, and how many died. |
+| `calamities[].answeredYear`, `inStone` | When it was built again or clean water came, and `true` when it was built in stone. |
+
+The events are `TownBurned`, `TownRebuilt`, `WaterSickened` and `WaterBrought`, all about a town. Empty lists are omitted, here and
+below.
+
+## Heresies (schema 78, `features.heresies`)
+
+| Field | Meaning |
+|---|---|
+| `all[].faithId`, `originId`, `leaderId`, `year` | The faith it is against, where it began, and who taught it first when the record knows. |
+| `all[].claim` | What it says, to be read after "that". |
+| `all[].endedYear`, `end`, `becameId` | `DiedOut`, `PutDown`, `Accepted` or `BecameFaith`, and the faith it became. Omitted while it is taught. |
+| `all[].reached`, `peakTowns` | Every town that heard it, and the most that held it in one year. |
+| `all[].condemnedBy`, `trials`, `dead` | The realms that forbade it, and what the trials cost. |
+| `all[].following` | Its share of the faithful in each town, in the last year. |
+
+The events are `HeresyArose`, `HeresyAccepted` and `HeresyEnded` (a faith), `HeresyForbidden` and `HeresyTried` (a realm).
+
+## Techniques (schema 78, `features.learning`)
+
+| Field | Meaning |
+|---|---|
+| `techniques[].technique` | Its name, such as `HorseCollar`. Only those somebody has found. |
+| `techniques[].turns` | `Found`, `Lost`, `Restored` or `FoundAgain`, with `year`, `settlementId` and `figureId`. |
+| `techniques[].realms` | When it first reached each realm. |
+| `techniques[].heldBy`, `writtenAt` | The towns that know it, and those that keep a treatise on it, in the last year. |
+
+The events are `TechniqueFound`, `TechniqueWritten`, `TechniqueLost` and `TechniqueRestored` (a town), and `TechniqueReached` (a realm).
+
+## Signs and rumours (schema 78, `features.omens` and `features.rumours`)
+
+`features.omens` has `from`, the first year a sign could be seen, and `count`. The signs are events, `OmenSeen` and
+`OmenRemembered`.
+
+`features.rumours.all[]` has the shape of an event told by the realm that is its `subject`: `kind`, `object`, `location`, `extra` and
+`data`, with a template of its own in `narration`. `about` is the id of the event it tells, and `year` when the news came.

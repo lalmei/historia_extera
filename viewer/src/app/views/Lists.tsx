@@ -1,6 +1,7 @@
 import { DisasterEpisode } from '../components/DisasterEpisode';
 import { LastDay } from '../components/LastDay';
 import { endingOf, stoodAtTheEnd } from '../ending';
+import { OmensPanel } from './Living';
 import { DisasterAftermathPanel } from '../components/DisasterAftermathPanel';
 import { href, yearHref } from '../router';
 import { useMemo, useState } from 'react';
@@ -1732,6 +1733,8 @@ export function Overview({ world }: { world: World }) {
           <a href="#/fig" className="mt-3 inline-block text-sm text-[var(--accent)]">{tr('exploreFigures')} →</a>
         </Panel>
       )}
+
+      <OmensPanel world={world} />
 
       <Panel title={tr('whatHappened')}>
         {/* Two columns: dynasties roughly tripled the number of distinct event kinds. */}

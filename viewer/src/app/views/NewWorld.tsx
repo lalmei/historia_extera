@@ -483,7 +483,7 @@ function SwitchRow({
 const GROUPS = [
   ['nature', ['land', 'mines', 'climate', 'herds']],
   ['people', ['markets', 'vassals', 'learning', 'heresies', 'fires']],
-  ['after', ['omens', 'ruins', 'reclaim', 'rumours']],
+  ['after', ['omens', 'old-omens', 'ruins', 'reclaim', 'rumours']],
 ] as const;
 
 /** What a world may have beyond the usual history. Closed at first: most worlds are made without. */
@@ -523,7 +523,10 @@ function FeatureChoice({
                 checked={chosen.includes(name)}
                 disabled={disabled}
                 onChange={(e) =>
-                  onChange(readFeatures(e.target.checked ? [...chosen, name] : chosen.filter((one) => one !== name)))
+                  onChange(readFeatures(e.target.checked
+                    ? [...chosen, name]
+                    // Signs that begin a century before cannot be without the signs.
+                    : chosen.filter((one) => one !== name && !(name === 'omens' && one === 'old-omens'))))
                 }
               />
               <span>

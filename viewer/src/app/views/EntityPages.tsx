@@ -12,6 +12,7 @@ import { HistoryPanels } from '../components/History';
 import { QuestTrail } from '../components/QuestTrail';
 import { CraftSupplyHistory } from './CraftSupplyHistory';
 import { TownThroughTheYears } from './TownTrades';
+import { FaithHeresiesPanel, RealmRumoursPanel, TownFirePanel, TownRumoursPanel, TownTechniquesPanel } from './Living';
 import { ManualTeaching, RealmPractices, TownPractices } from './Practices';
 import { HouseOfLettersTable } from './HouseOfLetters';
 import { housesIn } from '../houseOfLetters';
@@ -270,6 +271,8 @@ export function CivilizationPage({ world, civ }: { world: World; civ: Civilizati
         </Panel>
 
         <RealmPractices world={world} civ={civ} />
+
+        <RealmRumoursPanel world={world} civ={civ} />
       </EntityColumns>
     </div>
   );
@@ -512,6 +515,12 @@ export function SettlementPage({ world, settlement }: { world: World; settlement
         <CraftSupplyHistory settlement={settlement} />
 
         <TownPractices world={world} settlement={settlement} />
+
+        <TownTechniquesPanel world={world} settlement={settlement} />
+
+        <TownFirePanel world={world} settlement={settlement} />
+
+        <TownRumoursPanel world={world} settlement={settlement} />
 
         <Panel title="What it has lately been through">
           <Dials dials={fortuneDials(settlement.fortunes)} />
@@ -1270,6 +1279,8 @@ export function ReligionPage({ world, religion }: { world: World; religion: Reli
             )}
           </dl>
         </Panel>
+
+        <FaithHeresiesPanel world={world} religion={religion} />
 
         {relics.length > 0 && (
           <Panel title="Sacred to it">

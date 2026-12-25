@@ -8,7 +8,7 @@ namespace HistoryEngine.Tests;
 /// <summary>What every optional feature has to keep, whatever it does.</summary>
 public sealed class WorldFeaturesTests
 {
-    private const WorldFeatures Everything = (WorldFeatures)((1 << 13) - 1);
+    private const WorldFeatures Everything = (WorldFeatures)((1 << 14) - 1);
 
     private static WorldConfig Small(WorldFeatures features) =>
         new() { Seed = 7, Years = 120, WorldSize = 2048, InitialCivilizations = 5, MapRasterResolution = 32, Features = features };

@@ -651,6 +651,52 @@ public static class Narration
         SetKeyed(EventKind.EarlyPeopleLost, "tradition",
             "A small group of {data:who} died out in {subject}, and an old tradition ended with it.");
 
+        Set(EventKind.TechniqueFound, "{cap}{data:technique} was first worked out in {subject}[, by {object}].");
+        SetKeyed(EventKind.TechniqueFound, "again",
+            "{cap}{data:technique}, which the world had forgotten, was worked out anew in {subject}[, by {object}].");
+        Set(EventKind.TechniqueReached, "{cap}{data:technique} reached {subject}, at {location}, from {object}.");
+        Set(EventKind.TechniqueWritten, "A treatise on {data:technique} was written in {subject}.");
+        Set(EventKind.TechniqueLost,
+            "Nobody was left who knew {data:technique}, last practised in {subject}[, {data:years} after it was learned].");
+        SetKeyed(EventKind.TechniqueLost, "written",
+            "Nobody was left who practised {data:technique}, last seen in {subject}, and only a treatise remembered it.");
+        Set(EventKind.TechniqueRestored,
+            "{cap}{data:technique} was learned again in {subject}, out of a treatise[, {data:years} after it was lost].");
+
+        Set(EventKind.HeresyArose,
+            "At {location}, some of those who followed {the}{subject} began to teach that {data:claim}[, {object} first among them].");
+        SetSelf(EventKind.TechniqueFound, "[{self:object}{cap}worked out {data:technique} in {subject}.]");
+        SetSelf(EventKind.HeresyArose,
+            "[{self:object}{cap}began to teach at {location} that {data:claim}, against {the}{subject}.]");
+        SetSelf(EventKind.HeresyTried, "[{self:object}{cap}was tried at {location} for teaching against the faith.]");
+        Set(EventKind.HeresyForbidden,
+            "{subject} forbade anybody to teach that {data:claim}[, as some did at {location}].");
+        Set(EventKind.HeresyTried,
+            "{subject} tried the heretics of {location}, and {data:dead} died[, {object} among them].");
+        Set(EventKind.HeresyAccepted,
+            "After {data:years} of quarrel, {the}{subject} took in the teaching that {data:claim}.");
+        Set(EventKind.HeresyEnded, "Nobody taught any more that {data:claim}, {data:years} after it was first said at {location}.");
+        SetKeyed(EventKind.HeresyEnded, "putdown",
+            "The trials had done their work: {data:years} after it was first said at {location}, nobody taught any more that {data:claim}.");
+
+        Set(EventKind.TownBurned,
+            "A great fire took {data:part} in {subject}[, and {data:lost} people with them][. The homeless made for {object}].");
+        Set(EventKind.TownRebuilt, "{subject} rebuilt what the fire had taken, {data:how}[, after {data:since}].");
+        Set(EventKind.WaterSickened, "{cap}{data:water} sickened {subject}, and {data:lost} people died.");
+        Set(EventKind.WaterBrought, "{subject} gave itself clean water: {data:work}.");
+
+        Set(EventKind.OmenSeen, "At {subject}, {data:sign}.");
+        Set(EventKind.OmenRemembered, "At {subject}, {data:what} would later be told as a warning.");
+
+        Set(EventKind.RumourGrown, "In {subject}, they say that {data:said} people died at {location}. There were {data:true}.");
+        Set(EventKind.RumourBlamed, "In {subject}, they say that {object} had a hand in what befell {location}.");
+        Set(EventKind.RumourPunished, "In {subject}, they say that {location} paid for not following {the}{extra:rel}.");
+        Set(EventKind.RumourMisplaced, "In {subject}, they tell it of {object}. It was {location}.");
+        Set(EventKind.RumourDenied, "In {subject}, nobody will say what was done at {location}.");
+        Set(EventKind.RumourWon, "In {subject}, they say that they won {the}{location} against {object}.");
+        Set(EventKind.RumourBetrayed, "In {subject}, they say that {the}{location} was lost by treason, and never to {object}.");
+        Set(EventKind.RumourSurvivors, "In {subject}, they say that the last of {object} still live somewhere, and will come back.");
+
         Set(EventKind.Unknown, "Something happened.");
 
         // The person is the implied subject. Nested role-gates wrap the optional clauses so a

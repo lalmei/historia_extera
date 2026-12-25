@@ -288,6 +288,10 @@
       "rumours": {
         "label": "Rumeurs",
         "description": "Comment chaque peuple raconte un même événement."
+      },
+      "old-omens": {
+        "label": "… pendant un siècle",
+        "description": "Les signes commencent cent ans avant la fin, et non trente."
       }
     },
     "source": {
@@ -1077,7 +1081,37 @@
     "LettersPostGranted": "{subject} devient {frdata:post} {de}{object}.",
     "LettersPostLost": "{subject} n’est plus {frdata:post} {de}{object}[ ; cause : {frdata:cause}].",
     "LettersPostGranted.self": "[{self:subject}{cap}devient {frdata:post} {de}{object}.]",
-    "LettersPostLost.self": "[{self:subject}{cap}n’est plus {frdata:post} {de}{object}[ ; cause : {frdata:cause}].]"
+    "LettersPostLost.self": "[{self:subject}{cap}n’est plus {frdata:post} {de}{object}[ ; cause : {frdata:cause}].]",
+    "TechniqueFound": "On met au point {frdata:technique} à {subject}[, grâce à {object}].",
+    "TechniqueFound.again": "On réinvente à {subject} ce que le monde avait oublié[, grâce à {object}] : {frdata:technique}.",
+    "TechniqueFound.self": "[{self:object}{cap}met au point {frdata:technique} à {subject}.]",
+    "TechniqueReached": "{cap}{frdata:technique} gagne {subject}, à {location}, depuis {object}.",
+    "TechniqueWritten": "Un traité sur {frdata:technique} est écrit à {subject}.",
+    "TechniqueLost": "Plus personne ne connaît {frdata:technique}, dont {subject} gardait seule l’usage[, {frdata:years} après sa découverte].",
+    "TechniqueLost.written": "Plus personne ne pratique {frdata:technique}, dont {subject} gardait seule l’usage ; un traité en conserve le souvenir.",
+    "TechniqueRestored": "{subject} retrouve {frdata:technique} dans un vieux traité[, {frdata:years} après l’avoir perdu].",
+    "HeresyArose": "À {location}, des fidèles {de}{subject} se mettent à enseigner que {frdata:claim:heresy}[, {object} en tête].",
+    "HeresyArose.self": "[{self:object}{cap}se met à enseigner à {location} que {frdata:claim:heresy}, contre la foi {subject}.]",
+    "HeresyForbidden": "{subject} interdit d’enseigner que {frdata:claim:heresy}[, comme on le fait à {location}].",
+    "HeresyTried": "{subject} juge les hérétiques {de}{location} : {frdata:dead:heresy}[, dont {object}].",
+    "HeresyTried.self": "[{self:object}{cap}est jugé à {location} pour avoir enseigné contre la foi.]",
+    "HeresyAccepted": "Après {frdata:years} de querelle, la foi {subject} admet que {frdata:claim:heresy}.",
+    "HeresyEnded": "Plus personne n’enseigne que {frdata:claim:heresy}, {frdata:years} après les premiers mots dits à {location}.",
+    "HeresyEnded.putdown": "Les procès ont fait leur œuvre : {frdata:years} après les premiers mots dits à {location}, plus personne n’enseigne que {frdata:claim:heresy}.",
+    "TownBurned": "Un grand incendie emporte {frdata:part:fire} {de}{subject}[ et fait {data:lost} morts][. Les sans-abri partent pour {object}].",
+    "TownRebuilt": "{subject} rebâtit ce que le feu a pris, {frdata:how:fire}[, après {frdata:since:years}].",
+    "WaterSickened": "{cap}{frdata:water:fire} rend malade {subject} : {data:lost} morts.",
+    "WaterBrought": "{subject} se donne une eau propre : {frdata:work:fire}.",
+    "OmenSeen": "À {subject}, {frdata:sign:omen}.",
+    "OmenRemembered": "À {subject}, on dira plus tard que {frdata:what:omen} était un avertissement.",
+    "RumourGrown": "{cap}chez {subject}, on raconte que {data:said} personnes sont mortes à {location}. Il y en eut {data:true}.",
+    "RumourBlamed": "{cap}chez {subject}, on raconte que {object} est pour quelque chose dans le malheur {de}{location}.",
+    "RumourPunished": "{cap}chez {subject}, on raconte que {location} a payé pour n’avoir pas suivi la foi {extra:rel}.",
+    "RumourMisplaced": "{cap}chez {subject}, on raconte cela {de}{object}. C’était {location}.",
+    "RumourDenied": "{cap}chez {subject}, personne ne veut dire ce qui s’est fait à {location}.",
+    "RumourWon": "{cap}chez {subject}, on raconte qu’on a gagné la {location} contre {object}.",
+    "RumourBetrayed": "{cap}chez {subject}, on raconte que la {location} fut perdue par trahison, et non face à {object}.",
+    "RumourSurvivors": "{cap}chez {subject}, on raconte que les derniers {de}{object} vivent encore quelque part, et qu’ils reviendront."
   },
   "eventLabels": {
     "WorldCreated": "Début des archives",
@@ -1206,7 +1240,23 @@
     "EarlyHardship": "Année dure",
     "EarlyPeopleLost": "Extinction d’un groupe",
     "LettersPostGranted": "Nomination dans les lettres",
-    "LettersPostLost": "Fonction perdue dans les lettres"
+    "LettersPostLost": "Fonction perdue dans les lettres",
+    "TechniqueFound": "Technique découverte",
+    "TechniqueReached": "Technique arrivée",
+    "TechniqueWritten": "Traité écrit",
+    "TechniqueLost": "Technique perdue",
+    "TechniqueRestored": "Technique retrouvée",
+    "HeresyArose": "Naissance d’une hérésie",
+    "HeresyForbidden": "Hérésie interdite",
+    "HeresyTried": "Procès d’hérétiques",
+    "HeresyAccepted": "Enseignement admis",
+    "HeresyEnded": "Fin d’une hérésie",
+    "TownBurned": "Grand incendie",
+    "TownRebuilt": "Reconstruction",
+    "WaterSickened": "Eau malsaine",
+    "WaterBrought": "Eau propre",
+    "OmenSeen": "Signe",
+    "OmenRemembered": "Mauvaise année, avertissement"
   },
   "recordLabels": {
     "voice": "Variante",
@@ -4237,7 +4287,8 @@
       "on moving away": "déménagement",
       "when the town changed hands": "passage de la ville sous une autre autorité",
       "when its town was abandoned": "abandon de la ville",
-      "when it was destroyed": "destruction du bâtiment"
+      "when it was destroyed": "destruction du bâtiment",
+      "a great fire": "un grand incendie"
     },
     "season": {
       "spring": "au printemps",
@@ -4304,7 +4355,8 @@
       "for {n} years holding to the old ways": "pour {n} ans de fidélité aux anciennes coutumes",
       "for {n} wars won and none lost": "pour {n} guerres gagnées sans aucune perdue",
       "for {n} wars lost and none won": "pour {n} guerres perdues sans aucune gagnée",
-      "for {n} pilgrimages made": "pour {n} pèlerinages accomplis"
+      "for {n} pilgrimages made": "pour {n} pèlerinages accomplis",
+      "for teaching against the faith": "pour avoir enseigné contre la foi"
     },
     "number": {
       "two": "deux",
@@ -5038,6 +5090,79 @@
       "Master": "maître",
       "Chancellor": "chancelier|chancelière",
       "Armarian": "armarius"
+    },
+    "technique": {
+      "the rotation of fields": "la rotation des cultures",
+      "the heavy plough": "la charrue lourde",
+      "irrigation by canals": "l’irrigation par canaux",
+      "the horse collar": "le collier d’épaule",
+      "the water mill": "le moulin à eau",
+      "the windmill": "le moulin à vent",
+      "the compass": "la boussole",
+      "double-entry accounts": "la comptabilité en partie double",
+      "the making of paper": "la fabrication du papier",
+      "the grinding of lenses": "la taille des lentilles",
+      "the blast furnace": "le haut fourneau",
+      "printing": "l’imprimerie"
+    },
+    "heresy": {
+      "nobody owes the priests a tithe": "personne ne doit la dîme aux prêtres",
+      "those who serve the holy should own no land": "ceux qui servent le sacré ne devraient posséder aucune terre",
+      "those who only beg have nothing to teach": "ceux qui ne font que mendier n’ont rien à enseigner",
+      "no priest stands above another": "nul prêtre n’est au-dessus d’un autre",
+      "a life behind walls pleases nobody": "vivre derrière des murs ne plaît à personne",
+      "the faithful need one voice above them all": "les fidèles ont besoin d’une seule voix au-dessus de toutes",
+      "a prayer said by habit is not heard": "la prière dite par habitude n’est pas entendue",
+      "every day is as holy as another": "tous les jours sont aussi saints les uns que les autres",
+      "those who pray only at the feasts do not pray": "ceux qui ne prient qu’aux fêtes ne prient pas",
+      "anybody may lead the prayers": "n’importe qui peut conduire les prières",
+      "those who serve the holy may marry": "ceux qui servent le sacré peuvent se marier",
+      "nothing that is eaten makes a person unclean": "rien de ce qu’on mange ne rend impur",
+      "the holy looks at no one's clothes": "le sacré ne regarde les habits de personne",
+      "something waits for the dead": "quelque chose attend les morts",
+      "no one is judged after death": "personne n’est jugé après la mort",
+      "nobody comes back": "personne ne revient",
+      "the dead hear nothing": "les morts n’entendent rien",
+      "each of the dead stays who they were": "chacun reste après la mort celui qu’il était",
+      "no war is holy": "nulle guerre n’est sainte",
+      "one person": "un mort",
+      "{n} people": "{n} morts"
+    },
+    "fire": {
+      "a whole quarter": "tout un quartier",
+      "a third of its houses": "un tiers des maisons",
+      "half of its houses": "la moitié des maisons",
+      "most of its houses": "presque toutes les maisons",
+      "in stone": "en pierre",
+      "in wood, as before": "en bois, comme avant",
+      "the river water": "l’eau de la rivière",
+      "the water of its wells": "l’eau des puits",
+      "a covered conduit from the hills": "une conduite couverte depuis les collines",
+      "great cisterns for the rain": "de grandes citernes pour la pluie",
+      "deep wells lined with stone": "des puits profonds maçonnés"
+    },
+    "omen": {
+      "the dogs howled for three nights and would not go in": "les chiens hurlent trois nuits de suite et refusent de rentrer",
+      "the same dream came to people who had never spoken to each other": "des gens qui ne se sont jamais parlé font le même rêve",
+      "the bees left their hives in one day": "les abeilles quittent toutes leurs ruches le même jour",
+      "the milk turned as it was drawn": "le lait tourne pendant la traite",
+      "a grave was found open, with nothing taken": "on trouve une tombe ouverte, sans que rien n’y manque",
+      "the sea drew back for a whole day and came in again without a wave": "la mer se retire tout un jour, puis revient sans une vague",
+      "dead fish covered the shore": "des poissons morts couvrent le rivage",
+      "the river stood still for an hour": "la rivière s’arrête de couler pendant une heure",
+      "the ice sang all night": "la glace chante toute la nuit",
+      "no bird was heard in the woods all summer": "on n’entend aucun oiseau dans les bois de tout l’été",
+      "the wind wrote the same line in the dust each morning": "le vent trace chaque matin la même ligne dans la poussière",
+      "the mountain groaned under a clear sky": "la montagne gronde sous un ciel clair",
+      "no child was born all year": "aucun enfant ne naît de toute l’année",
+      "the wells tasted of iron": "l’eau des puits prend un goût de fer",
+      "the stars were counted, and some were missing": "on compte les étoiles, et il en manque",
+      "shadows fell the wrong way at noon": "à midi, les ombres tombent du mauvais côté",
+      "the bells rang with nobody near them": "les cloches sonnent sans personne auprès d’elles",
+      "the old people packed their things and could not say why": "les vieilles gens font leurs bagages sans savoir dire pourquoi",
+      "the hunger of that year": "la faim de cette année-là",
+      "the calamity of that year": "la catastrophe de cette année-là",
+      "the sickness of that year": "la maladie de cette année-là"
     }
   },
   "inline": {
@@ -6877,6 +7002,73 @@
       "wolf": "tête de loup|f|têtes de loup",
       "bird": "oiseau|m|oiseaux",
       "ship": "nef|f|nefs"
+    }
+  },
+  "living": {
+    "more": "Afficher la suite ({n})",
+    "fire": {
+      "title": "Le feu et l’eau",
+      "burnt": "Le feu prend {share} des maisons et fait {lost} morts.",
+      "sickened": "L’eau malsaine fait {lost} morts.",
+      "never": "Rien n’a été rebâti.",
+      "stone": "Rebâti en pierre en {year}.",
+      "wood": "Rebâti en bois en {year}.",
+      "water": "L’eau propre arrive en {year}.",
+      "fabric": "Bâti en",
+      "fabricShare": "pierre, brique ou terre pour {share} des maisons",
+      "drinking": "On y boit",
+      "wells": "l’eau des puits et des ruisseaux",
+      "clean": "une eau propre, depuis {year}"
+    },
+    "learning": {
+      "town": "Techniques connues ici",
+      "world": "Les techniques du monde",
+      "about": "Chacune est née dans une ville, puis a voyagé par les routes. Celle que plus aucune ville ne pratique est perdue, sauf si un traité l’a gardée.",
+      "none": "Personne n’a encore découvert de technique.",
+      "lost": "Perdue",
+      "treatise": "un traité est conservé ici",
+      "reach": "Localités qui la connaissent : {towns} · États atteints : {realms} · villes qui en gardent un traité : {books}",
+      "turn": {
+        "Found": "découverte en {year}",
+        "Lost": "perdue en {year}",
+        "Restored": "retrouvée dans un traité en {year}",
+        "FoundAgain": "réinventée en {year}"
+      }
+    },
+    "technique": {
+      "FieldRotation": "Rotation des cultures",
+      "HeavyPlough": "Charrue lourde",
+      "Irrigation": "Irrigation par canaux",
+      "HorseCollar": "Collier d’épaule",
+      "WaterMill": "Moulin à eau",
+      "Windmill": "Moulin à vent",
+      "Compass": "Boussole",
+      "Accounts": "Comptabilité en partie double",
+      "Paper": "Papier",
+      "Lenses": "Lentilles taillées",
+      "BlastFurnace": "Haut fourneau",
+      "Printing": "Imprimerie"
+    },
+    "heresy": {
+      "title": "Hérésies",
+      "reach": "localités touchées : {towns}",
+      "forbidden": "interdite par",
+      "trials": "procès : {trials}, morts : {dead}",
+      "end": {
+        "None": "encore enseignée",
+        "DiedOut": "oubliée",
+        "PutDown": "étouffée",
+        "Accepted": "admise par la foi",
+        "BecameFaith": "devenue une foi :"
+      }
+    },
+    "rumour": {
+      "town": "Ce que les autres en racontent",
+      "realm": "Ce qu’on raconte ici des autres"
+    },
+    "omen": {
+      "title": "Les signes avant la fin",
+      "about": "Personne ne les a compris sur le moment. Le premier a pu être vu en {year}."
     }
   }
 }

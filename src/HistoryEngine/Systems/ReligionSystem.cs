@@ -389,6 +389,24 @@ public sealed class ReligionSystem : ISystem
         }
     }
 
+    /// <summary>Lets towns that hold a teaching against their faith leave it for one of their own.</summary>
+    /// <param name="leaving">The towns that go, the one that leads them first.</param>
+    internal static Religion BreakAway(
+        WorldState world, Religion parent, IReadOnlyList<Settlement> leaving, EntityId founder, int year, IRng rng)
+    {
+        Settlement seat = leaving[0];
+        Culture culture = world.CultureOf(world.Civilizations[seat.CivilizationId]);
+        Religion faith = Establish(world, seat, culture, founder, parent.Id, year, rng);
+        world.Chronicle.Record(year, EventKind.ReligionSchism, faith.Id, obj: parent.Id, location: seat.Id);
+        for (int i = 0; i < leaving.Count; i++)
+        {
+            Culture own = world.CultureOf(world.Civilizations[leaving[i].CivilizationId]);
+            Adopt(world, leaving[i], faith, own, year, founding: i == 0);
+        }
+
+        return faith;
+    }
+
     // -----------------------------------------------------------------------
     // Sacred places
     // -----------------------------------------------------------------------

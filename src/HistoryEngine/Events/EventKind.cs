@@ -423,4 +423,51 @@ public enum EventKind
 
     /// <summary>A group died out.</summary>
     EarlyPeopleLost = 736,
+
+    // ---- Learning (810) ----
+    TechniqueFound = 810,
+
+    /// <summary>The first town of a realm to know it, which it learned from another.</summary>
+    TechniqueReached = 811,
+
+    TechniqueWritten = 812,
+
+    /// <summary>The last town in the world that knew it knows it no more.</summary>
+    TechniqueLost = 813,
+
+    /// <summary>Learned again from a treatise.</summary>
+    TechniqueRestored = 814,
+
+    // ---- Heresies (820) ----
+    HeresyArose = 820,
+    HeresyForbidden = 821,
+    HeresyTried = 822,
+
+    /// <summary>The faith took the teaching in.</summary>
+    HeresyAccepted = 823,
+
+    HeresyEnded = 824,
+
+    // ---- Town fires and foul water (830) ----
+    TownBurned = 830,
+    TownRebuilt = 831,
+    WaterSickened = 832,
+    WaterBrought = 833,
+
+    // ---- Omens (840) ----
+    OmenSeen = 840,
+
+    /// <summary>A bad year that really was, remembered as a warning.</summary>
+    OmenRemembered = 841,
+
+    // ---- Rumours (870) ----
+    // Never in the chronicle. Each names the telling of one of its events in one realm, the subject.
+    RumourGrown = 870,
+    RumourBlamed = 871,
+    RumourPunished = 872,
+    RumourMisplaced = 873,
+    RumourDenied = 874,
+    RumourWon = 875,
+    RumourBetrayed = 876,
+    RumourSurvivors = 877,
 }

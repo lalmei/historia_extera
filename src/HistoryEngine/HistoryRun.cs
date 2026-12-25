@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using HistoryEngine.Core;
+using HistoryEngine.Events;
 using HistoryEngine.Peoples;
 using HistoryEngine.Serialization;
 using HistoryEngine.Systems;
@@ -29,7 +31,7 @@ public sealed class HistoryRun
         long simulationSamples,
         TimeSpan elapsed)
     {
-        world.Peoples?.Early?.Tell();
+        CompleteChronicle(world);
         World = world;
         Simulator = simulator;
         Counter = counter;
@@ -46,6 +48,18 @@ public sealed class HistoryRun
     /// history would find its map already paid for and report a different cost from the
     /// uninterrupted one.
     /// </remarks>
+    /// <summary>Adds what was kept apart from the run: the early centuries, and the signs before a written ending.</summary>
+    private static void CompleteChronicle(WorldState world)
+    {
+        List<HistoryEvent> apart = world.Peoples?.Early?.Told() ?? new List<HistoryEvent>();
+        List<HistoryEvent> omens = Omens.Of(world);
+        for (int i = 0; i < omens.Count; i++) apart.Add(omens[i] with { Id = apart.Count });
+
+        // Id is still the order they were told in, which settles two of one day.
+        apart.Sort((one, other) => one.At.CompareTo(other.At) is var order and not 0 ? order : one.Id.CompareTo(other.Id));
+        world.Chronicle.Weave(apart);
+    }
+
     private readonly long[] _sampledPlaces;
 
     public WorldState World { get; }

@@ -349,13 +349,12 @@ public sealed class EarlyCenturies
         Meet(year, rng);
     }
 
-    /// <summary>Completes the chronicle with everything that happened. Once, when the run is over.</summary>
-    internal void Tell()
+    /// <summary>Hands over everything that happened, for the chronicle to be completed with. Once, when the run is over.</summary>
+    internal List<HistoryEvent> Told()
     {
-        // Id is still the order they were told in, which settles two of one day.
-        _told.Sort((one, other) => one.At.CompareTo(other.At) is var order and not 0 ? order : one.Id.CompareTo(other.Id));
-        _world.Chronicle.Weave(_told);
+        var told = new List<HistoryEvent>(_told);
         _told.Clear();
+        return told;
     }
 
     /// <summary>Droughts, winters and sickness, which strike a whole country at once.</summary>

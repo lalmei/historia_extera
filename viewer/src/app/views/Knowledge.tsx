@@ -49,6 +49,7 @@ import {
   type Column,
   type Facet,
 } from '../components/common';
+import { TechniquesPanel } from './Living';
 import { PracticeCell, PracticeSilence } from './Practices';
 
 /** Route prefix for the section, so a claim is linkable without knowing whose life to open. */
@@ -88,6 +89,7 @@ export function KnowledgePage({ world }: { world: World }) {
             </p>
           )}
         </Panel>
+        <TechniquesPanel world={world} />
       </div>
     );
   }
@@ -135,6 +137,8 @@ export function KnowledgePage({ world }: { world: World }) {
       )}
 
       <Coverage world={world} />
+
+      <TechniquesPanel world={world} />
 
       <Panel title={tr('readings')}>
         <ClaimTable world={world} records={index.claims} travels={index.hasTransitions} />

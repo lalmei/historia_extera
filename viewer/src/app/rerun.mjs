@@ -5,13 +5,14 @@ export const UNSAFE_SEED = 'This seed exceeds the viewer’s safe integer range 
 /** The optional features, by the names the engine's `--with` takes and in its order (World/WorldFeatures.cs). */
 export const FEATURES = [
   'land', 'mines', 'climate', 'herds', 'markets', 'vassals', 'learning', 'heresies', 'fires', 'omens', 'ruins', 'reclaim',
-  'rumours',
+  'rumours', 'old-omens',
 ];
 
 /** The features among these names, each once and in the engine's order. @param {unknown} given @returns {string[]} */
 export function readFeatures(given) {
   const names = Array.isArray(given) ? given : typeof given === 'string' ? given.split(',') : [];
-  return FEATURES.filter((name) => names.includes(name));
+  // How far back the signs go says nothing without the signs.
+  return FEATURES.filter((name) => names.includes(name) || (name === 'omens' && names.includes('old-omens')));
 }
 
 /** The part of a file name that says which features a world has: their bits, in hexadecimal. @param {string[]} [features] */

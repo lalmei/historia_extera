@@ -270,6 +270,13 @@ public sealed class PopulationSystem : ISystem
         fromTrade *= practised;
         fromSite *= practised;
 
+        if (world.Features.Learning is { } learned)
+        {
+            fromLand *= learned.Land(settlement);
+            fromTrade *= learned.Trade(settlement);
+            fromSite *= learned.Site(settlement);
+        }
+
         // A poor year bites in proportion to how exposed the settlement's trade is to it.
         double sensitivity = Specializations.HarvestSensitivity(specialization);
         if (settlement.Inherited is { } local && 0.18 + 1.04 * harvest < 1)

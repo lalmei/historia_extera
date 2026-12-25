@@ -76,6 +76,15 @@ By default a journey or a march is charged the straight distance between two tow
 A built road still counts for its own length. Trade, plague and settlement keep the straight distance. The option is part
 of the world: a continued world keeps it, and its `configHash` differs. The `/new` form has the same switch.
 
+## Fires, heresies, techniques, signs and rumours
+
+`--with fires` lets towns burn, sicken from their water and build again. `--with heresies` lets teachings spread inside a faith,
+be forbidden and tried, and sometimes become a faith. `--with learning` gives the world twelve techniques to find, teach and
+lose. All three change the history.
+
+`--with omens` adds signs in the thirty years before an ending a pack of peoples has written, and `--with old-omens` in the
+hundred years before. `--with rumours` adds how each people tells an event. Both only read the history.
+
 ## Early centuries
 
 A history made from a [pack with origins](peoples.md#what-came-before) starts in a country full of people, yet the
