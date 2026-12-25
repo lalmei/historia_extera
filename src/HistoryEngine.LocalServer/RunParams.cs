@@ -23,6 +23,9 @@ public sealed record RunParams(long Seed, long Years, long Civs, long Size, bool
     private const int RegionSize = 128;
     private const int RegionsPerCiv = 16;
 
+    /// <summary>The optional features, as the engine's <c>--with</c> takes them. Empty for none.</summary>
+    public string Features { get; init; } = "";
+
     public bool Orogen { get; init; }
 
     public long? PrehistoryYear { get; init; }
@@ -34,6 +37,7 @@ public sealed record RunParams(long Seed, long Years, long Civs, long Size, bool
             ["seed"] = Seed, ["years"] = Years, ["civs"] = Civs, ["size"] = Size, ["eastWestPeriodic"] = EastWestPeriodic,
         };
         if (RealWays) json["realWays"] = true;
+        if (Features.Length > 0) json["features"] = new JsonArray([.. Features.Split(',').Select(name => (JsonNode)name)]);
         if (Orogen) json["orogen"] = true;
         if (PrehistoryYear is long year) json["prehistoryYear"] = year;
         return json;
@@ -66,7 +70,7 @@ public sealed record RunParams(long Seed, long Years, long Civs, long Size, bool
             civs,
             size,
             Flag("eastWestPeriodic", field("eastWestPeriodic"), false),
-            Flag("realWays", field("realWays"), false));
+            Flag("realWays", field("realWays"), false)) { Features = FeatureChoice.Read(field("features")) };
     }
 
     public static long Regions(long size) => size / RegionSize * (size / RegionSize);

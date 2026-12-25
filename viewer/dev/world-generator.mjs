@@ -7,7 +7,7 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import { createGunzip } from 'node:zlib';
 import { MAX_UPLOAD_BYTES, planetName, publishTerrain, stageTerrain } from './orogen-terrain.mjs';
-import { rerunSettings, MISSING_RECIPE } from '../src/app/rerun.mjs';
+import { featureTag, readFeatures, rerunSettings, MISSING_RECIPE } from '../src/app/rerun.mjs';
 
 /**
  * Runs the generator CLI on request, for the dev server only.
@@ -132,6 +132,7 @@ const RUN_HISTORY = 20;
  *   size: number,
  *   eastWestPeriodic: boolean,
  *   realWays?: boolean,
+ *   features?: string[],
  *   orogen?: boolean,
  *   prehistoryYear?: number,
  * }} RunParams
@@ -467,6 +468,7 @@ function generatorEndpoint() {
                 String(params.size),
                 ...(params.eastWestPeriodic ? ['--east-west-periodic'] : []),
                 ...(params.realWays ? ['--real-ways'] : []),
+                ...(params.features ? ['--with', params.features.join(',')] : []),
                 ...(staged.terrain ? ['--terrain', staged.terrain] : []),
               ]),
           '--out',
@@ -885,7 +887,7 @@ function stateName(name) {
  */
 function worldNameFor(params, years) {
   const boundary = params.eastWestPeriodic ? '-ewp' : '';
-  const ways = params.realWays ? '-ways' : '';
+  const ways = (params.realWays ? '-ways' : '') + featureTag(params.features);
   const inherited = params.prehistoryYear === undefined ? '' : `-p${params.prehistoryYear}`;
   const planet = params.orogen ? '-orogen' : '';
   return `world-s${params.seed}-y${years}-c${params.civs}-z${params.size}${boundary}${ways}${inherited}${planet}.json.gz`;
@@ -1341,6 +1343,7 @@ function readParams(body, inherited = false) {
     size,
     eastWestPeriodic: readBoolean('eastWestPeriodic', given.eastWestPeriodic, false),
     ...(readBoolean('realWays', given.realWays, false) ? { realWays: true } : {}),
+    ...(readFeatures(given.features).length ? { features: readFeatures(given.features) } : {}),
   };
 }
 

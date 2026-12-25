@@ -1,5 +1,6 @@
 import type { SteeredGlobe } from '../components/globeSession.tsx';
 import type { Run, RunParams } from '../generate.ts';
+import { featuresOfTag } from '../rerun.mjs';
 import type { StoneInheritance } from './stoneInheritance.ts';
 import type { SystemSky } from './systemSky.ts';
 import type { PlanetTerrain } from './terrain.ts';
@@ -46,10 +47,11 @@ export const planetURL = (name: string) => '/api/worlds/planet/' + encodeURIComp
 
 /** The settings a saved planet's history was run with, which its file name records. */
 export function archiveParams(name: string): RunParams | undefined {
-  const saved = /^world-s(\d+)-y(\d+)-c(\d+)-z(\d+)(-ewp)?(-ways)?(?:-p\d+)?-orogen\.json\.gz$/.exec(name);
+  const saved = /^world-s(\d+)-y(\d+)-c(\d+)-z(\d+)(-ewp)?(-ways)?(?:-f([0-9a-f]+))?(?:-p\d+)?-orogen\.json\.gz$/.exec(name);
   if (!saved) return;
   const [seed, years, civs, size] = saved.slice(1, 5).map(Number);
-  return { seed, years, civs, size, eastWestPeriodic: Boolean(saved[5]), ...(saved[6] ? { realWays: true } : {}) };
+  return { seed, years, civs, size, eastWestPeriodic: Boolean(saved[5]), ...(saved[6] ? { realWays: true } : {}),
+    ...(saved[7] ? { features: featuresOfTag(saved[7]) } : {}) };
 }
 
 /** What every planet's plates start from, besides its seed. The formation story shows the same land. */
@@ -118,6 +120,7 @@ export async function startPlanetRun(
   for (const key of ['seed', 'years', 'civs', 'size', 'eastWestPeriodic'] as const)
     query.set(key, String(params[key]));
   if (params.realWays) query.set('realWays', 'true');
+  if (params.features?.length) query.set('features', params.features.join(','));
   for (const [key, value] of Object.entries(layers)) query.set(key, value);
   if (snapshot) {
     const census = new Blob([JSON.stringify(snapshot)]);

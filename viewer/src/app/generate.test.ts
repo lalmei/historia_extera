@@ -37,6 +37,11 @@ test('real ways are asked for, named and rerun only where a world has them', () 
   assert.equal(worldFileName(params), 'world-s42-y300-c3-z4096-ways.json.gz');
   assert.deepEqual(paramsFromSearch(generatorSearch(params)), params);
   assert.ok(!('realWays' in paramsFromSearch('seed=1')!));
+
+  const more = { ...params, features: ['land', 'ruins'] };
+  assert.equal(worldFileName(more), 'world-s42-y300-c3-z4096-ways-f401.json.gz');
+  assert.deepEqual(paramsFromSearch(generatorSearch(more)), more);
+  assert.deepEqual(paramsFromSearch('seed=1&with=ruins,dragons,land')!.features, ['land', 'ruins']);
 });
 
 test('filename-only bookmarks cannot silently substitute defaults', () => {

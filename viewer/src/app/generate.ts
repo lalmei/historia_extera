@@ -9,7 +9,7 @@
  */
 
 import type { HistoryEvent, WorldExport } from './types.ts';
-import { rerunSettings } from './rerun.mjs';
+import { featureTag, readFeatures, rerunSettings } from './rerun.mjs';
 import { isWorldFileName } from './worldBody.ts';
 
 export const CAN_GENERATE: boolean = (import.meta.env?.DEV || import.meta.env?.HISTORIA_APP) ?? false;
@@ -28,6 +28,8 @@ export interface RunParams {
   eastWestPeriodic: boolean;
   /** Journeys and marches follow the ground. Absent is off. */
   realWays?: boolean;
+  /** Optional features, by the names the engine's `--with` takes. */
+  features?: string[];
 }
 
 export type RunStatus = 'running' | 'done' | 'failed' | 'cancelled';
@@ -243,7 +245,7 @@ export function randomSeed(): number {
  */
 export function worldFileName(params: RunParams): string {
   const boundary = params.eastWestPeriodic ? '-ewp' : '';
-  const ways = params.realWays ? '-ways' : '';
+  const ways = (params.realWays ? '-ways' : '') + featureTag(params.features);
   return `world-s${params.seed}-y${params.years}-c${params.civs}-z${params.size}${boundary}${ways}.json.gz`;
 }
 
@@ -266,6 +268,7 @@ export function generatorSearch(params: RunParams, from?: string): string {
   query.set('size', String(params.size));
   if (params.eastWestPeriodic) query.set('ewp', '1');
   if (params.realWays) query.set('ways', '1');
+  if (params.features?.length) query.set('with', params.features.join(','));
   if (from) query.set('from', from);
   return query.toString();
 }
@@ -291,6 +294,7 @@ export function paramsFromSearch(search: string | URLSearchParams): RunParams | 
       ? query.get('ewp') !== '0'
       : DEFAULT_PARAMS.eastWestPeriodic,
     ...(query.get('ways') === '1' ? { realWays: true } : {}),
+    ...(query.get('with') ? { features: readFeatures(query.get('with')) } : {}),
   };
 }
 

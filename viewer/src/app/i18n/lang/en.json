@@ -308,6 +308,71 @@
     "realWays": {
       "description": "Journeys and armies follow valleys, passes, rivers and coasts instead of straight lines. The same seed gives another history."
     },
+    "features": {
+      "label": "More to live through",
+      "none": "none",
+      "chosen": "{n} chosen",
+      "all": "Choose all",
+      "clear": "Clear",
+      "description": "Each one adds to the history. The first two groups change its course, so the same seed gives another world. The last only reads it.",
+      "group": {
+        "nature": "Land and sky",
+        "people": "Peoples and towns",
+        "after": "Memory and ruins"
+      },
+      "land": {
+        "label": "Fields and woods",
+        "description": "Soil tires and rests. Woods are cut and grow back."
+      },
+      "mines": {
+        "label": "Seams that run out",
+        "description": "Mines empty, and prospectors find new ones."
+      },
+      "climate": {
+        "label": "Changing climate",
+        "description": "Some centuries are colder, wetter or drier."
+      },
+      "herds": {
+        "label": "Herds and fisheries",
+        "description": "Beasts fall sick, and waters are fished out."
+      },
+      "markets": {
+        "label": "Prices and coin",
+        "description": "Dear years, shortages and debased money."
+      },
+      "vassals": {
+        "label": "Vassals and hired soldiers",
+        "description": "Realms bow to others, and companies fight for pay."
+      },
+      "learning": {
+        "label": "Lost and found techniques",
+        "description": "What people know how to do spreads, and can be forgotten."
+      },
+      "heresies": {
+        "label": "Heresies",
+        "description": "Forbidden teachings, hidden circles and trials."
+      },
+      "fires": {
+        "label": "Fires and foul water",
+        "description": "Towns burn, sicken and build again."
+      },
+      "omens": {
+        "label": "Signs before the end",
+        "description": "Signs in the last years before an ending its author wrote."
+      },
+      "ruins": {
+        "label": "Ruins with a past",
+        "description": "What each ruin was, how it ended and what still stands."
+      },
+      "reclaim": {
+        "label": "The wild returns",
+        "description": "The land as it would be found long after."
+      },
+      "rumours": {
+        "label": "Rumours",
+        "description": "How each people tells the same event."
+      }
+    },
     "source": {
       "settings": "Settings taken from",
       "description": "Change a number and generate, or run them unchanged through the engine as it stands now. The first {years} years of a longer run are the same history — the seed is deterministic."

@@ -7,6 +7,16 @@ namespace HistoryEngine.LocalServer.Tests;
 /// <summary>The rules this server shares with <c>viewer/dev</c> and <c>viewer/src/app/rerun.mjs</c>.</summary>
 public sealed class PartsTests
 {
+    [Fact]
+    public void TheFeaturesAreTheEnginesOwnAndNameTheFile()
+    {
+        Assert.Equal(HistoryEngine.World.FeatureNames.All, FeatureChoice.Names);
+        var asked = RunParams.Read(name => name == "features" ? new JsonArray("ruins", "dragons", "land") : null);
+        Assert.Equal("land,ruins", asked.Features);
+        Assert.Equal("world-s42-y300-c8-z4096-f401.json.gz", WorldFiles.NameFor(asked, 300));
+        Assert.Equal("land,ruins", RunParams.Read(name => asked.ToJson()[name]).Features);
+    }
+
     private const string Orogen = "world-s42-y12-c2-z4096-ewp-orogen.json.gz";
 
     [Fact]

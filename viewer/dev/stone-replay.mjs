@@ -16,7 +16,7 @@ const { surfaceOf } = await import(new URL('public/orogen/historia.js', base));
 const { decodeTree } = await import(new URL('public/orogen/v2/js/save/tree-codec.js', base));
 const M = await import(new URL('src/app/evolution/stoneAgeModel.ts', base));
 const options = JSON.parse(json);
-const periodic = options.periodic ?? /-ewp(?:-ways)?(?:-p\d+)?\.orogen$/.test(archive);
+const periodic = options.periodic ?? /-ewp(?:-ways)?(?:-f[0-9a-f]+)?(?:-p\d+)?\.orogen$/.test(archive);
 const read = (name) =>
   execFileSync('unzip', ['-p', resolve(archive), name], { maxBuffer: 512 * 1024 * 1024 });
 const {

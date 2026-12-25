@@ -105,6 +105,7 @@ test('a saved planet can be simulated again with the settings in its name', () =
   assert.equal(archiveParams('world-s7-y300-c5-z4096-orogen.json.gz')?.eastWestPeriodic, false);
   assert.equal(archiveParams('world-s7-y300-c5-z4096-ewp.json.gz'), undefined);
   assert.deepEqual(archiveParams('world-s7-y300-c5-z4096-ewp-ways-p60000-orogen.json.gz'), { ...settings, realWays: true });
+  assert.deepEqual(archiveParams('world-s7-y300-c5-z4096-ewp-f401-orogen.json.gz'), { ...settings, features: ['land', 'ruins'] });
 });
 
 test('changing era keeps the year the map was opened on', () => {

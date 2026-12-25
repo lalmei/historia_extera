@@ -7,6 +7,7 @@ import { Evolution } from '../evolution/Evolution';
 import { evolutionText } from '../evolution/labels';
 import { ContinueForm, type ContinueChoice } from '../components/ContinueForm';
 import { IconClock, IconKey, IconPeople, IconSettings, IconShuffle } from '../components/icons';
+import { FEATURES, readFeatures } from '../rerun.mjs';
 import { RunDialog } from '../components/RunProgress';
 import {
   BOUNDS,
@@ -220,7 +221,8 @@ export function NewWorld({
     params.civs === baseline.civs &&
     params.size === baseline.size &&
     params.eastWestPeriodic === baseline.eastWestPeriodic &&
-    Boolean(params.realWays) === Boolean(baseline.realWays);
+    Boolean(params.realWays) === Boolean(baseline.realWays) &&
+    String(params.features ?? '') === String(baseline.features ?? '');
   const submitLabel = inherited ? label('begin')
     : source && unchanged ? tr('submit.rerun') : tr('submit.generate');
   const canContinue = Boolean(source) && baseline.years < BOUNDS.years.max;
@@ -368,6 +370,12 @@ export function NewWorld({
             disabled={busy}
             onChange={(realWays) => setForm({ ...form, realWays })}
           />
+          <FeatureChoice
+            tr={tr}
+            chosen={form.features}
+            disabled={busy}
+            onChange={(features) => setForm({ ...form, features })}
+          />
         </div>
 
         {tooSmall && (
@@ -472,6 +480,64 @@ function SwitchRow({
   );
 }
 
+const GROUPS = [
+  ['nature', ['land', 'mines', 'climate', 'herds']],
+  ['people', ['markets', 'vassals', 'learning', 'heresies', 'fires']],
+  ['after', ['omens', 'ruins', 'reclaim', 'rumours']],
+] as const;
+
+/** What a world may have beyond the usual history. Closed at first: most worlds are made without. */
+function FeatureChoice({
+  tr,
+  chosen,
+  disabled,
+  onChange,
+}: {
+  tr: (key: string, values?: Record<string, string | number>) => string;
+  chosen: string[];
+  disabled: boolean;
+  onChange: (features: string[]) => void;
+}) {
+  return (
+    <details className="border-t border-[var(--rule)] pt-5">
+      <summary className="cursor-pointer text-sm font-medium">
+        {tr('features.label')} · {chosen.length ? tr('features.chosen', { n: chosen.length }) : tr('features.none')}
+      </summary>
+      <p className="mt-2 text-xs text-[var(--ink-faint)]">{tr('features.description')}</p>
+      <div className="mt-3 flex gap-3 text-xs">
+        <button type="button" className="he-btn-secondary" disabled={disabled} onClick={() => onChange([...FEATURES])}>
+          {tr('features.all')}
+        </button>
+        <button type="button" className="he-btn-secondary" disabled={disabled} onClick={() => onChange([])}>
+          {tr('features.clear')}
+        </button>
+      </div>
+      {GROUPS.map(([group, names]) => (
+        <fieldset key={group} className="mt-4 space-y-3">
+          <legend className="text-xs font-medium text-[var(--ink-soft)]">{tr(`features.group.${group}`)}</legend>
+          {names.map((name) => (
+            <label key={name} className="flex items-start gap-3 text-sm">
+              <input
+                type="checkbox"
+                className="mt-1"
+                checked={chosen.includes(name)}
+                disabled={disabled}
+                onChange={(e) =>
+                  onChange(readFeatures(e.target.checked ? [...chosen, name] : chosen.filter((one) => one !== name)))
+                }
+              />
+              <span>
+                {tr(`features.${name}.label`)}
+                <span className="block text-xs text-[var(--ink-faint)]">{tr(`features.${name}.description`)}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      ))}
+    </details>
+  );
+}
+
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
@@ -535,6 +601,7 @@ function toForm(params: RunParams) {
     size: String(params.size),
     eastWestPeriodic: params.eastWestPeriodic,
     realWays: Boolean(params.realWays),
+    features: params.features ?? [],
   };
 }
 
@@ -546,6 +613,7 @@ function fromForm(form: ReturnType<typeof toForm>): RunParams {
     size: Number(form.size),
     eastWestPeriodic: form.eastWestPeriodic,
     ...(form.realWays ? { realWays: true } : {}),
+    ...(form.features.length ? { features: form.features } : {}),
   };
 }
 

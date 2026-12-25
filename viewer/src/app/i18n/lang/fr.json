@@ -225,6 +225,71 @@
     "realWays": {
       "description": "Les voyageurs et les armées suivent les vallées, les cols, les rivières et les côtes au lieu de la ligne droite. La même graine donne une autre histoire."
     },
+    "features": {
+      "label": "Pour aller plus loin",
+      "none": "aucun",
+      "chosen": "{n} choisis",
+      "all": "Tout choisir",
+      "clear": "Effacer",
+      "description": "Chaque choix enrichit l’histoire. Les deux premiers groupes en changent le cours : la même graine donne un autre monde. Le dernier ne fait que la lire.",
+      "group": {
+        "nature": "Terre et ciel",
+        "people": "Peuples et villes",
+        "after": "Mémoire et ruines"
+      },
+      "land": {
+        "label": "Champs et forêts",
+        "description": "La terre se fatigue et se repose. Les bois sont coupés et repoussent."
+      },
+      "mines": {
+        "label": "Filons qui s’épuisent",
+        "description": "Les mines se vident, et l’on en découvre d’autres."
+      },
+      "climate": {
+        "label": "Climat changeant",
+        "description": "Certains siècles sont plus froids, plus humides ou plus secs."
+      },
+      "herds": {
+        "label": "Troupeaux et pêche",
+        "description": "Les bêtes tombent malades, et les eaux se vident."
+      },
+      "markets": {
+        "label": "Prix et monnaie",
+        "description": "Années chères, pénuries et monnaie affaiblie."
+      },
+      "vassals": {
+        "label": "Vassaux et mercenaires",
+        "description": "Des États se soumettent à d’autres, et des compagnies se battent pour une solde."
+      },
+      "learning": {
+        "label": "Savoirs perdus et retrouvés",
+        "description": "Les techniques se transmettent et peuvent s’oublier."
+      },
+      "heresies": {
+        "label": "Hérésies",
+        "description": "Enseignements interdits, cercles cachés et procès."
+      },
+      "fires": {
+        "label": "Incendies et eau sale",
+        "description": "Les villes brûlent, tombent malades et se reconstruisent."
+      },
+      "omens": {
+        "label": "Signes avant la fin",
+        "description": "Des signes dans les dernières années avant une fin voulue par l’auteur."
+      },
+      "ruins": {
+        "label": "Ruines qui racontent",
+        "description": "Ce que fut chaque ruine, sa fin et ce qui tient encore debout."
+      },
+      "reclaim": {
+        "label": "Le retour du sauvage",
+        "description": "Le pays tel qu’on le trouverait longtemps après."
+      },
+      "rumours": {
+        "label": "Rumeurs",
+        "description": "Comment chaque peuple raconte un même événement."
+      }
+    },
     "source": {
       "settings": "Paramètres provenant de",
       "description": "Modifiez un nombre avant de générer, ou relancez ces paramètres tels quels avec le moteur actuel. Les {years} premières années d’une simulation plus longue resteront identiques : la graine est déterministe."

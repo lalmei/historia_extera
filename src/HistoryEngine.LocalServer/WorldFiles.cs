@@ -41,7 +41,7 @@ public static partial class WorldFiles
     /// <summary>What a new world is called. <c>worldFileName</c> in the page says the same.</summary>
     public static string NameFor(RunParams p, long years) =>
         $"world-s{p.Seed}-y{years}-c{p.Civs}-z{p.Size}{(p.EastWestPeriodic ? "-ewp" : "")}" +
-        $"{(p.RealWays ? "-ways" : "")}{(p.PrehistoryYear is long y ? $"-p{y}" : "")}{(p.Orogen ? "-orogen" : "")}.json.gz";
+        $"{(p.RealWays ? "-ways" : "")}{FeatureChoice.Tag(p.Features)}{(p.PrehistoryYear is long y ? $"-p{y}" : "")}{(p.Orogen ? "-orogen" : "")}.json.gz";
 
     /// <summary>
     /// What a continued world is called: its own name with the new length in it, or simply its
@@ -226,7 +226,7 @@ public static partial class WorldFiles
         return recovery;
     }
 
-    [GeneratedRegex(@"^world-s\d+-y\d+-c\d+-z\d+(?:-ewp)?(?:-ways)?(?:-p\d+)?-orogen\.json\.gz\z", RegexOptions.ECMAScript)]
+    [GeneratedRegex(@"^world-s\d+-y\d+-c\d+-z\d+(?:-ewp)?(?:-ways)?(?:-f[0-9a-f]+)?(?:-p\d+)?-orogen\.json\.gz\z", RegexOptions.ECMAScript)]
     private static partial Regex PlanetWorld();
 
     [GeneratedRegex(@"-y\d+(?=[-.])", RegexOptions.ECMAScript)]
