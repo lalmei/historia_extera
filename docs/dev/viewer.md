@@ -117,6 +117,8 @@ adds:
 - the `/new` page;
 - endpoints for starting, continuing, polling, finishing early, and cancelling one CLI run at a
   time;
+- `GET /api/worlds/birth?seed=`, which asks the CLI's `--birth` what world a seed makes and how it
+  formed;
 - saved-world listing, header reads, streamed previews, and file management;
 - no-store responses where an overwritten export would otherwise remain cached.
 

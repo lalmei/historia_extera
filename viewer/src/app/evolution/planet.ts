@@ -2,6 +2,7 @@ import type { SteeredGlobe } from '../components/globeSession.tsx';
 import type { Run, RunParams } from '../generate.ts';
 import type { StoneInheritance } from './stoneInheritance.ts';
 import type { PlanetTerrain } from './terrain.ts';
+import type { WorldBirth } from '../types.ts';
 
 /** The bridge lives in our same-origin Orogen document. Keep the full planet in
  * that realm until the user wants a saved history, not in React or local storage. */
@@ -13,6 +14,12 @@ export interface PlanetBridge {
   /** `href` is where the file itself can be downloaded. */
   load(file: Blob, href?: string): Promise<void>;
   save(): Promise<Blob>;
+  /** When a new planet's first moment is on screen. */
+  drawn: Promise<void>;
+  /** When its plates have been played to the end, or stopped. */
+  played: Promise<void>;
+  /** Keep playback at its start while something else is on screen. The plates go on being simulated. */
+  hold(on: boolean): void;
 }
 
 export function bridgeFor(frame: HTMLIFrameElement): PlanetBridge {
@@ -45,7 +52,14 @@ export function archiveParams(name: string): RunParams | undefined {
 export function evolutionURL(seed?: number) {
   const path = '/orogen/evolution.html?historia=';
   if (seed === undefined) return path + 'load';
+  // The length matches `WorldFormation.PlateHistoryMyr` in the engine, which dates the supercontinent.
   return path + '1&seed=' + seed + '&cont=30&len=1200&end=none&sim=40000&terrain=160000';
+}
+
+/** The world this seed will make, or undefined when the generator cannot say. */
+export async function readBirth(seed: number, signal: AbortSignal): Promise<WorldBirth | undefined> {
+  const res = await fetch('/api/worlds/birth?seed=' + seed, { signal });
+  return res.ok ? res.json() : undefined;
 }
 
 export async function openPlanet(bridge: PlanetBridge, name: string, signal: AbortSignal) {

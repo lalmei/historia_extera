@@ -39,11 +39,12 @@ function releasePool() {
 
 export class TerrainPlayer {
     /**
-     * @param {{simMesh, tMesh, cfg, seed: number, shading: {exaggeration, seaLevelKm}, workers?: number|null, onBuilt?: () => void}} o
+     * @param {{simMesh, tMesh, cfg, seed: number, shading: {exaggeration, seaLevelKm}, workers?: number|null, ahead?: number, onBuilt?: () => void}} o
+     *        ahead: how many frames to build before they are asked for (Infinity: every one, as it arrives)
      *        onBuilt: a frame's build (or its carving) has finished — repaint if it is on screen
      */
-    constructor({ simMesh, tMesh, cfg, seed, shading, workers = null, onBuilt = () => {} }) {
-        Object.assign(this, { simMesh, tMesh, cfg, seed, shading, onBuilt });
+    constructor({ simMesh, tMesh, cfg, seed, shading, workers = null, ahead = AHEAD, onBuilt = () => {} }) {
+        Object.assign(this, { simMesh, tMesh, cfg, seed, shading, ahead, onBuilt });
         this.frames = [];
         this.index = new Map();
         this.disposed = false;
@@ -66,7 +67,7 @@ export class TerrainPlayer {
     get pool() { return usePool && !this.resting ? poolFor(this.simMesh, this.workers) : null; }
 
     /** A frame arrived from the history. */
-    addFrame(frame) { this.index.set(frame, this.frames.length); this.frames.push(frame); }
+    addFrame(frame) { this.index.set(frame, this.frames.length); this.frames.push(frame); if (this.ahead === Infinity) this.finish(); }
 
     /** Build the frames near the one shown (the history has finished arriving, or the terrain is new). */
     finish() { this.pool?.then(p => this.prefetch(p)); }
@@ -203,7 +204,7 @@ export class TerrainPlayer {
             for (;;) {
                 if (this.disposed || this.resting) return;
                 const room = Math.max(4, Math.floor(BUDGET / (2 * this.tMesh.numCells)));
-                const next = this.frames.map((_, i) => i).filter(i => this.distance(i) <= AHEAD).sort((a, b) => this.distance(a) - this.distance(b) || a - b)
+                const next = this.frames.map((_, i) => i).filter(i => this.distance(i) <= this.ahead).sort((a, b) => this.distance(a) - this.distance(b) || a - b)
                     .slice(0, room).find(i => !this.built(this.frames[i]) && !this.carving.has(this.frames[i]));
                 if (next === undefined) break;
                 const frame = this.frames[next];

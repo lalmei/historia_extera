@@ -7648,3 +7648,22 @@ planet. The licence, copyright and source links stay in the planet's panel, and 
 still credit it, because the GPL and fairness both ask for it.
 
 **Not solved.** Planet's flat map keeps its own projections, so it is not the square the other two show.
+
+## Telling how the world formed (24 December 2026)
+
+A world's page had its physics and its cosmic dates but nothing between the dust and the plates. Making a
+world opened on a spinner.
+
+**The engine writes the account and the viewer words it.** The viewer must not infer facts the export
+does not state, and both the page and the generator have to tell the same story. `--birth` prints it from
+the seed alone, before there is a world.
+
+**It is worked out at export, not stored on the world.** Saved states are untouched and can still be
+continued. The golden moved because the export has a new field. With the field blanked the old digest
+came back, so no history changed. The field is optional and the schema stays at 69.
+
+**The story buys time for the plates.** The simulation runs behind it, and the terrain of every moment is
+built as it arrives instead of only the next ten, so playback starts with moments in hand.
+
+**Playback is no longer cut short.** It used to jump to the final moment when the simulation ended. The
+final detail is now added while the plates play on, and Prehistory opens when they end.

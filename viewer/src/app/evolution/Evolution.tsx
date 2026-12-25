@@ -6,13 +6,16 @@ import { evolutionText } from './labels';
 import {
   evolutionURL,
   planetBody,
+  readBirth,
   planetURL,
   startPlanetRun,
   type PlanetBridge,
 } from './planet';
 import { PlanetFrame } from './PlanetFrame';
 import { Prehistory } from './Prehistory.tsx';
+import { FormationStory } from '../components/Formation';
 import { SharedGlobe } from '../components/globeSession';
+import type { WorldBirth } from '../types';
 import type { StoneInheritance } from './stoneInheritance';
 import type { PlanetTerrain } from './terrain';
 import './evolution.css';
@@ -47,6 +50,12 @@ function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [loaded, setLoaded] = useState(Boolean(archive));
+  /** How the planet formed, told until its first plates are on screen. */
+  const [forming, setForming] = useState(!archive);
+  const [birth, setBirth] = useState<WorldBirth>();
+  /** Whether the reader has picked an era, which nothing should then undo. */
+  const chosen = useRef(false);
+  const [drawn, setDrawn] = useState(false);
   const lifetime = useRef(new AbortController());
   const pending = useRef<string | undefined>(undefined);
   const [attempt, setAttempt] = useState(0);
@@ -60,6 +69,12 @@ function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
     document.body.style.overflow = 'hidden';
     modal.showModal();
     if (snapshot) void simulate(snapshot);
+    // Only a story. Without it the planet simply starts.
+    if (!archive) readBirth(params.seed, ctl.signal).catch(() => undefined).then(world => {
+      if (ctl.signal.aborted) return;
+      if (world) setBirth(world);
+      else setForming(false);
+    });
     return () => {
       ctl.abort();
       if (pending.current) void cancelRun(pending.current).catch(() => {});
@@ -72,15 +87,23 @@ function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
     const { signal } = lifetime.current;
     bridge.current = session;
     setLoaded(true);
+    session.hold(forming);
+    void session.drawn.then(() => {
+      if (!signal.aborted && bridge.current === session) setDrawn(true);
+    });
     try {
       const surface = await session.ready;
       if (signal.aborted || bridge.current !== session) return;
       setTerrain(surface);
-      setLayers(false);
+      // The planet stays up until its plates have been watched, unless the reader goes on first.
+      await session.played;
+      if (!signal.aborted && !chosen.current) setLayers(false);
     } catch (cause) {
       if (!signal.aborted) setError(reason(cause));
     }
   }
+
+  useEffect(() => { if (!forming) bridge.current?.hold(false); }, [forming]);
 
   async function simulate(snapshot: StoneInheritance) {
     if (!terrain || active || file) return;
@@ -142,6 +165,10 @@ function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
     window.location.reload();
   }, [file]);
 
+  function pick(planet: boolean) {
+    chosen.current = true;
+    setLayers(planet);
+  }
   function close() {
     if ((!archive || active) && !file && !error && !window.confirm(tr(active ? 'stop' : 'discard'))) return;
     onClose();
@@ -159,6 +186,7 @@ function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
     if (run?.status === 'running') setRun({ ...run });
     else if (!terrain) {
       setLoaded(false);
+      setDrawn(false);
       bridge.current = null;
       setAttempt((n) => n + 1);
     } else if (archive) onClose();
@@ -166,6 +194,7 @@ function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
   }
 
   const showFrame = !archive && (layers || !terrain);
+  const story = forming && !error;
   return (
     <dialog
       className="he-evolution"
@@ -180,12 +209,12 @@ function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
         <span className="he-label">
           {tr('seed', { seed: params.seed })}
         </span>
-        {terrain && !archive && !run && (
+        {terrain && !archive && !run && !story && (
           <>
-            <button aria-pressed={layers} onClick={() => setLayers(true)}>
+            <button aria-pressed={layers} onClick={() => pick(true)}>
               {tr('planet')}
             </button>
-            <button aria-pressed={!layers} onClick={() => setLayers(false)}>
+            <button aria-pressed={!layers} onClick={() => pick(false)}>
               {tr('prehistory')}
             </button>
           </>
@@ -200,9 +229,11 @@ function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
           title={tr('planet')}
           src={frameURL}
           show={showFrame}
+          covered={story}
           onOpen={session => void connect(session)}
           onFailure={cause => setError(reason(cause))}
         />}
+        {story && birth && <FormationStory world={birth} ready={drawn} onDone={() => setForming(false)} />}
         {terrain && !archive && (
           <div
             className="he-evolution-content"
@@ -226,7 +257,7 @@ function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
             </button>
           </div>
         ) : (
-          (!loaded || (!showFrame && (active || file))) && (
+          ((story ? !birth : !loaded) || (!showFrame && (active || file))) && (
             <div className="he-evolution-status">
               {run && !saving && loaded ? (
                 <div className="w-full max-w-6xl space-y-5">
@@ -236,7 +267,7 @@ function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
               ) : (
                 <>
                   <p role="status">
-                    {tr(!loaded ? 'start' : saving ? 'compress' : 'ready')}
+                    {tr(!loaded || story ? 'start' : saving ? 'compress' : 'ready')}
                   </p>
                   <progress aria-label={tr('planet')} />
                 </>

@@ -1,0 +1,26 @@
+.he-formation-ring { fill: none; stroke: #b89a74; stroke-width: 3; stroke-dasharray: 5 1.5 2 1; opacity: 0.8; }
+.he-formation-veil { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; opacity: 0.45; }
+.he-formation-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 1.25rem 1.75rem; }
+.he-formation-list li { display: flex; align-items: flex-start; gap: 0.85rem; }
+.he-formation-list .he-formation-picture { flex: none; width: 3.25rem; }
+.he-formation-list h3 { margin-top: 0.2rem; font-size: 0.875rem; font-weight: 600; color: var(--ink); }
+.he-formation-list p { margin-top: 0.15rem; font-size: 0.8125rem; line-height: 1.5; color: var(--ink-soft); }
+
+.he-formation-story > .he-formation-picture { width: min(15rem, 32vh); flex: none; animation: he-formation-in 0.8s ease-out; }
+.he-formation-story .he-formation-orbit { transform-origin: 32px 32px; animation: he-formation-turn 40s linear infinite; }
+.he-formation-story .he-formation-ring { animation: he-formation-flow 3s linear infinite; }
+/* Room for the longest stage, so nothing below it moves. */
+.he-formation-words { width: min(34rem, 100%); min-height: 9rem; }
+.he-formation-words h2 { margin: 0.4rem 0 0.5rem; font-size: 1.5rem; line-height: 1.25; }
+.he-formation-words p { color: var(--ink-soft); line-height: 1.55; }
+.he-formation-note { font-size: 0.8rem; color: var(--ink-faint); }
+@keyframes he-formation-in { from { opacity: 0; transform: scale(0.94); } }
+@keyframes he-formation-turn { to { transform: rotate(360deg); } }
+@keyframes he-formation-flow { to { stroke-dashoffset: -9.5; } }
+@media (prefers-reduced-motion: reduce) {
+  .he-formation-story :is(.he-formation-picture, .he-formation-orbit, .he-formation-ring) { animation: none; }
+}
+.he-formation-story progress { appearance: none; height: 4px; border: 0; background: var(--outline-variant); }
+.he-formation-story progress::-webkit-progress-bar { background: var(--outline-variant); }
+.he-formation-story progress::-webkit-progress-value { background: var(--primary); transition: width 0.6s; }
+.he-formation-story progress::-moz-progress-bar { background: var(--primary); }

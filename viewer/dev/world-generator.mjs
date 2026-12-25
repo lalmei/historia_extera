@@ -1,9 +1,10 @@
 // @ts-check
-import { spawn } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { createReadStream, existsSync, renameSync, rmSync } from 'node:fs';
 import { copyFile, link, lstat, mkdir, mkdtemp, open, readdir, rename, rm, stat, unlink } from 'node:fs/promises';
 import path from 'node:path';
+import { promisify } from 'node:util';
 import { createGunzip } from 'node:zlib';
 import { MAX_UPLOAD_BYTES, planetName, publishTerrain, stageTerrain } from './orogen-terrain.mjs';
 import { rerunSettings, MISSING_RECIPE } from '../src/app/rerun.mjs';
@@ -36,6 +37,9 @@ const WORLD_CATALOG = '/api/worlds';
 /** Exact world files that can be moved out of the catalog. */
 const WORLD_FILES = `${WORLD_CATALOG}/files/`;
 const PLANETS = `${WORLD_CATALOG}/planet/`;
+
+/** The world a seed will make and how it formed, for telling while its plates are simulated. */
+const BIRTH = `${WORLD_CATALOG}/birth`;
 
 /** Where the viewer asks for a world file, and what `?world=` points at. */
 const WORLDS = '/worlds/';
@@ -101,6 +105,9 @@ const PARAMS = {
  */
 const REGION_SIZE = 128;
 const REGIONS_PER_CIV = 16;
+
+/** A birth is instant once the CLI is built. The planet does not wait longer than this for one. */
+const BIRTH_TIMEOUT_MS = 60_000;
 
 /** Lines of CLI output kept per run. Enough for the summary, bounded against a runaway build log. */
 const LOG_LINES = 200;
@@ -188,6 +195,9 @@ function generatorEndpoint() {
   let active = null;
   let starting = false;
   let closing = false;
+  /** The last birth asked for. A run waits for it, since both may build the CLI. */
+  /** @type {Promise<unknown>} */
+  let births = Promise.resolve();
 
   return {
     name: 'historia:world-generator-endpoint',
@@ -264,6 +274,24 @@ function generatorEndpoint() {
                 error: message(cause),
               }),
             );
+          return;
+        }
+
+        if (req.method === 'GET' && url.pathname === BIRTH) {
+          let seed;
+          try {
+            seed = readNumber('seed', url.searchParams.get('seed') ?? undefined);
+          } catch (cause) {
+            return send(res, 400, { error: message(cause) });
+          }
+          if (starting || active?.status === 'running') {
+            return send(res, 409, { error: 'a world is already being generated' });
+          }
+          const reading = births.then(() => readBirth(root, seed));
+          births = reading.catch(() => {});
+          reading
+            .then((birth) => send(res, 200, birth))
+            .catch((cause) => send(res, 500, { error: message(cause) }));
           return;
         }
 
@@ -431,10 +459,8 @@ function generatorEndpoint() {
           '0',
           '--controlled',
         ];
-        const command = NATIVE_CLI || 'dotnet';
-        const commandArgs = NATIVE_CLI
-          ? generatorArgs
-          : ['run', '--project', CLI_PROJECT, '--', ...generatorArgs];
+        const [command, commandArgs] = generatorCommand(generatorArgs);
+        await births;
 
         /** @type {Run} */
         const run = {
@@ -624,6 +650,26 @@ function generatorEndpoint() {
       }
     },
   };
+}
+
+/**
+ * @param {string[]} args
+ * @returns {[string, string[]]}
+ */
+function generatorCommand(args) {
+  return NATIVE_CLI ? [NATIVE_CLI, args] : ['dotnet', ['run', '--project', CLI_PROJECT, '--', ...args]];
+}
+
+/**
+ * @param {string} root
+ * @param {number} seed
+ * @returns {Promise<unknown>}
+ */
+async function readBirth(root, seed) {
+  const [command, args] = generatorCommand(['--seed', String(seed), '--birth']);
+  const { stdout } = await promisify(execFile)(command, args, { cwd: root, timeout: BIRTH_TIMEOUT_MS });
+  // Building the CLI may print ahead of it.
+  return JSON.parse(stdout.trim().split('\n').at(-1) ?? '');
 }
 
 /**

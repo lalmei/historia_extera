@@ -188,6 +188,8 @@ const setLayer = layer => pv.setLayer(layer);
 // (the loading screen, for the waits with nothing to watch: loading.js; the first world's over nothing yet)
 const loading = createLoading($('buildOverlay'));
 let firstWorld = true;
+let playedOut = () => {};                                  // (Historia: the plates have been played to their end)
+let firstDrawn = () => {};                                 // (Historia: a new planet's first moment is on screen)
 // (Add detail's stages, as the loading screen and the card say them)
 const STAGE_WORDS = { starting: 'Starting', mesh: 'Laying out the fine mesh', surface: 'Shaping the surface', climate: 'Working out the climate',
     bedrock: 'Reading the bedrock', rivers: 'Carving the rivers', sediment: 'Settling the sediment', hillslopes: 'Wearing down the hillslopes',
@@ -293,7 +295,8 @@ async function build() {
         updateCard();
         if (embedded) {
             b.moreTo = 0;
-            showFinalFrame();
+            // (the plates still to be watched play on over the detail being added: coverDetail)
+            if (SMALL_DEVICE) showFinalFrame();
             await finishMoment(b.frames.at(-1));
         } else if (b.moreTo > b.simMyr) keepGoing(b, b.moreTo);                  // (a link to a history that was kept going)
         else b.moreTo = 0;
@@ -433,7 +436,9 @@ function useTerrain(b, tMesh, cells) {
     const old = b.player;
     b.tMesh = tMesh; b.terrainCells = cells;             // (the setting: a mesh has about that many cells)
     if (gpu) gpu.setMesh(tMesh); else b.raster = pv.tableOf(tMesh);       // (the GPU's triangles, or the CPU's pixel table)
-    b.player = new TerrainPlayer({ simMesh: b.simMesh, tMesh, cfg: terrainConfig(), seed: b.seed, shading: pv.SHADING, workers: WORKERS, onBuilt: () => { dirty = true; } });
+    b.player = new TerrainPlayer({ simMesh: b.simMesh, tMesh, cfg: terrainConfig(), seed: b.seed, shading: pv.SHADING, workers: WORKERS,
+        // (Historia tells how the world formed first: the terrain is built meanwhile, so the plates then play smoothly)
+        ahead: embedded && !SMALL_DEVICE ? Infinity : undefined, onBuilt: () => { dirty = true; } });
     for (const f of b.frames) b.player.addFrame(f);
     old?.dispose();
     preparing = null; dirty = true;
@@ -612,7 +617,7 @@ function paint(frame, sharpTable = null, sharp = !!sharpTable) {
                 }
                 return true;
             } });
-        if (!B.firstDrawn) { B.firstDrawn = true; console.info(`[evolution] first frame drawn at ${((performance.now() - B.started) / 1000).toFixed(1)} s`); }
+        if (!B.firstDrawn) { B.firstDrawn = true; firstDrawn(); console.info(`[evolution] first frame drawn at ${((performance.now() - B.started) / 1000).toFixed(1)} s`); }
     }
     loading.hide('start'); loading.hide('open');
     painted = frame; paintedT = T; paintedMesh = B.tMesh; paintedSharp = sharp;
@@ -637,6 +642,11 @@ function terrainDrawn() {
 
 // ── the Finish step: on request, for the moment shown — kept per moment while the history is open ──
 const CANCEL_GRACE_MS = 600;
+/** The loading screen for the detail being added. Historia's waits until the plates have been played to their end. */
+function coverDetail() {
+    const { frame, stage, share } = B.finishJob;
+    loading.show('detail', { title: `Adding detail to ${frame.time.toFixed(0)} Myr`, label: `${stageWords(stage)}…`, share });
+}
 async function finishMoment(again = null) {
     if (embedded && !again) return;
     const b = B, frame = again ?? painted;
@@ -644,12 +654,12 @@ async function finishMoment(again = null) {
     // (the button cancels a finish under way — but not in its first moments: it turns into Cancel where Add detail was,
     // so a double click would otherwise start a finish and stop it at once)
     if (b.finishJob) { if (performance.now() - b.finishJob.startedAt >= CANCEL_GRACE_MS) finisher.cancel(); return; }
-    setPlaying(false);
+    if (!embedded) setPlaying(false);
     const cells = Number($('finishCells').value), width = embedded || IS_TOUCH ? 2048 : cells >= 5e6 ? 8192 : 4096;
     const started = performance.now(), done = new Map(FINISH_STAGES);
     b.finishNote = null; b.finishOk = false;
     b.finishJob = { frame, cells, stage: 'starting', share: 0, startedAt: performance.now() };
-    loading.show('detail', { title: `Adding detail to ${frame.time.toFixed(0)} Myr`, label: 'Starting…', share: 0 });
+    if (!embedded || playTime >= builtTo()) coverDetail();
     updateClimateUi();
     // (the terrain's fields, and the geological record for the rocks: geology/rocks.js — none from a history saved before
     // it was kept: its frames read the record as zeros, and the finish then makes no geology)
@@ -935,7 +945,7 @@ function tick(now) {
         if (playing && B.player.isReady(frameAt(playTime))) {
             playTime += dt * Number(ui.rate.value);
             const end = builtTo();
-            if (playTime >= end) { playTime = end; if (!B.live) setPlaying(false); }
+            if (playTime >= end) { playTime = end; if (!B.live) { setPlaying(false); playedOut(); if (B.finishJob) coverDetail(); } }
             ui.time.value = playTime;
         }
         const frame = frameAt(Number(ui.time.value));
@@ -1145,7 +1155,8 @@ function mountHistoria() {
             const fin = B.finishes.get(B.frames.at(-1));
             if (!fin) throw new Error(B.finishNote || B.loadNote || 'The final planet could not be detailed.');
             const surface = surfaceOf(fin);
-            showFinalFrame();
+            // Leave plates that are still playing, or waiting to, to reach the final moment themselves.
+            if (!playing && !held) { showFinalFrame(); playedOut(); }
             if (href) offerDownload(href);
             completed = true;
             accept(surface);
@@ -1155,9 +1166,20 @@ function mountHistoria() {
         }
     }
     const mode = $('viewMode');
+    const drawn = new Promise(done => { firstDrawn = done; });
+    const played = new Promise(done => { playedOut = done; });
+    let held = false;
     window.historiaPlanet = {
         ready,
+        drawn,
+        played,
         globe,
+        // Only playback waits. The history goes on arriving, so it plays without stalls once let go.
+        hold(on) {
+            held = on;
+            if (on || playTime < builtTo()) setPlaying(!on);
+            else if (completed) playedOut();
+        },
         get flat() { return mode.value === 'map'; },
         set flat(on) {
             if (on === this.flat) return;

@@ -17,6 +17,7 @@ import type {
 } from '../types';
 import { bandMotion, COMPANION_ROLE_LABELS } from '../types';
 import { PageTitle, Panel } from './common';
+import { FormationSection } from './Formation';
 import type { World } from '../store';
 import { NightSky } from './NightSky';
 
@@ -32,7 +33,7 @@ import { NightSky } from './NightSky';
 export function CosmologyPage({ world }: { world: World }) {
   const { language } = useLanguage();
   const tr = (value: string) => cosmologyText(language, value);
-  const { designation, name, kind, cosmology } = world.export.world;
+  const { designation, name, kind, parentName, formation, cosmology } = world.export.world;
   const beginning = world.export.events.find((event) => event.kind === 'WorldCreated');
   const seed = world.export.meta.seed;
 
@@ -66,6 +67,8 @@ export function CosmologyPage({ world }: { world: World }) {
       <VitalSigns cosmology={c} kind={kind} starAgeGyr={beginning?.data?.starAgeGyr} />
 
       <SystemSection cosmology={c} kind={kind} name={name} systemName={systemName} />
+
+      {formation && <FormationSection name={name} parentName={parentName} formation={formation} />}
 
       {c.galaxy && (
         <div className="grid gap-5 lg:grid-cols-5">

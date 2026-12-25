@@ -62,6 +62,86 @@
   },
   "name": "French",
   "nativeName": "Français",
+  "formation": {
+    "title": "La formation de {name}",
+    "about": "Les durées sont comptées depuis la naissance de l’étoile. Les premiers océans et le refroidissement sont calculés d’après la taille et l’ensoleillement de ce monde. Le reste est typique des mondes rocheux.",
+    "start": "Naissance de l’étoile",
+    "after": "{span} après l’étoile",
+    "during": "pendant {span}",
+    "years": "{n} ans",
+    "million": {
+      "one": "{n} million d’années",
+      "other": "{n} millions d’années"
+    },
+    "billion": {
+      "one": "{n} milliard d’années",
+      "other": "{n} milliards d’années"
+    },
+    "skip": "Passer aux plaques",
+    "waiting": "Mise en place des premières plaques…",
+    "behind": "Pendant ce temps, la simulation des plaques avance.",
+    "stage": {
+      "Disk": {
+        "title": "Un nuage de gaz et de poussière",
+        "text": "Un disque de gaz et de poussière entoure la jeune étoile. Le gaz aura disparu en {span}."
+      },
+      "Planetesimals": {
+        "title": "La poussière devient roche",
+        "text": "Les grains s’agglomèrent en cailloux, puis les cailloux s’effondrent en corps de plusieurs kilomètres."
+      },
+      "Embryos": {
+        "title": "Des mondes rivaux",
+        "text": "Environ {count} petites planètes grandissent près de cette orbite. Elles se croisent, se heurtent et fusionnent."
+      },
+      "HostGiant": {
+        "title": "{parent} prend forme",
+        "text": "Un noyau attire le gaz du disque jusqu’à ce que {parent} atteigne {mass} fois la masse de la Terre."
+      },
+      "MoonCloud": {
+        "title": "Un nuage autour de {parent}",
+        "text": "La roche et la poussière restées en orbite autour de {parent} s’assemblent en lunes. {name} met {span} à réunir presque toute sa masse, soit {mass} fois celle de la Terre."
+      },
+      "GiantImpact": {
+        "title": "La dernière grande collision",
+        "text": "Un corps de {percent} % de la masse terrestre percute {name}. La surface fond d’un pôle à l’autre et le fer coule pour former le noyau."
+      },
+      "HomeMoons": {
+        "title": "Des lunes nées des débris",
+        "text": {
+          "one": "Les débris mis en orbite s’assemblent en une lune de {percent} % de la masse terrestre.",
+          "other": "Les débris mis en orbite s’assemblent en {count} lunes. La plus grande a {percent} % de la masse terrestre."
+        }
+      },
+      "MagmaOcean": {
+        "title": "Un océan de magma",
+        "text": "{name} rougeoie sous un ciel de vapeur. La roche fondue met {span} à refroidir et à durcir en croûte."
+      },
+      "FirstRain": {
+        "title": "La première pluie",
+        "text": "La vapeur refroidit et retombe en pluie. Il pleut pendant {span}, jusqu’à ce que la mer recouvre les terres basses."
+      },
+      "Bombardment": {
+        "title": "Une pluie de roches",
+        "text": "Les roches restantes frappent encore la jeune croûte. Les impacts se raréfient en {span}."
+      },
+      "Continents": {
+        "title": "Les premiers continents",
+        "text": "La croûte humide s’enfonce et fond de nouveau en un granite plus léger. Il émerge et ne disparaît plus."
+      },
+      "Life": {
+        "title": "La vie dans l’eau",
+        "text": "Des cellules isolées se répandent dans les mers peu profondes. Rien de plus grand ne vivra ici avant très longtemps."
+      },
+      "Oxygen": {
+        "title": "Un air respirable",
+        "text": "Des cellules nourries de lumière libèrent de l’oxygène. Il rouille d’abord la mer, puis s’accumule dans l’air pendant {span}."
+      },
+      "Supercontinent": {
+        "title": "Un supercontinent",
+        "text": "Les terres sont réunies en une seule masse, et la chaleur monte sous elles. Bientôt, les plaques vont la déchirer."
+      }
+    }
+  },
   "evolution": {
     "source": "Générateur de terrain",
     "fast": "Terrain rapide",

@@ -23,6 +23,11 @@ Allow several minutes for 1,200 million years of plate motion at 40,000 cells an
 final terrain at 160,000 cells. The years field controls the length of recorded history.
 Quick generation skips both this process and prehistory.
 
+While the first plates are being simulated, the page tells how the world formed: the dust, the last great
+collision, the magma ocean, the first rain. **Skip to the plates** goes on as soon as there are plates to
+show. The plates then play from the beginning, and the page moves on to Prehistory when they end. Choose
+**Prehistory** to go sooner. A saved world keeps the same account under **Cosmology**.
+
 ### A single homeland
 
 A seeded model chooses one habitat for the species, favoring suitable temperature,
@@ -340,6 +345,9 @@ it, and the page says so rather than reading arrival as adoption.
 The **Cosmology** page shows a deterministic host galaxy, star, habitable planet or moon,
 companion bodies, comets, and deep-time chronology derived from the seed. The civic
 calendar starts at year 1, with an opening census in year 0 for inherited histories.
+
+**How it formed** lists the stages of the world's formation, from the dust around its star to its first
+supercontinent. Worlds exported before this was added leave it out.
 
 The night-sky panel is an all-sky galactic view. Longitude runs from −180° to +180° and
 latitude from +90° to −90°. It combines an analytic galactic glow and dust model with a

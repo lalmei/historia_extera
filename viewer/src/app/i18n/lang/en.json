@@ -62,6 +62,86 @@
   },
   "name": "English",
   "nativeName": "English",
+  "formation": {
+    "title": "How {name} formed",
+    "about": "Times are counted from the birth of the star. The first oceans and the cooling are worked out from this world's size and sunlight. The rest is typical of rocky worlds.",
+    "start": "The star is born",
+    "after": "{span} after the star",
+    "during": "over {span}",
+    "years": "{n} years",
+    "million": {
+      "one": "{n} million years",
+      "other": "{n} million years"
+    },
+    "billion": {
+      "one": "{n} billion years",
+      "other": "{n} billion years"
+    },
+    "skip": "Skip to the plates",
+    "waiting": "Laying out the first plates…",
+    "behind": "The plates are being simulated in the meantime.",
+    "stage": {
+      "Disk": {
+        "title": "A cloud of gas and dust",
+        "text": "A disk of gas and dust circles the young star. The gas will be gone within {span}."
+      },
+      "Planetesimals": {
+        "title": "Dust becomes rock",
+        "text": "Grains stick into pebbles, and pebbles collapse into bodies kilometres across."
+      },
+      "Embryos": {
+        "title": "Rival worlds",
+        "text": "About {count} small planets grow near this orbit. They cross paths, collide and merge."
+      },
+      "HostGiant": {
+        "title": "{parent} takes shape",
+        "text": "A core pulls in gas from the disk until {parent} has {mass} times the mass of Earth."
+      },
+      "MoonCloud": {
+        "title": "A cloud around {parent}",
+        "text": "Rock and dust left circling {parent} gather into moons. {name} takes {span} to reach nearly all of its {mass} Earth masses."
+      },
+      "GiantImpact": {
+        "title": "The last great collision",
+        "text": "A body with {percent}% of Earth's mass strikes {name}. The surface melts from pole to pole, and iron sinks to form the core."
+      },
+      "HomeMoons": {
+        "title": "Moons from the wreckage",
+        "text": {
+          "one": "Debris thrown into orbit gathers into a moon with {percent}% of Earth's mass.",
+          "other": "Debris thrown into orbit gathers into {count} moons. The largest has {percent}% of Earth's mass."
+        }
+      },
+      "MagmaOcean": {
+        "title": "An ocean of magma",
+        "text": "{name} glows under a sky of steam. The molten rock takes {span} to cool and harden into a crust."
+      },
+      "FirstRain": {
+        "title": "The first rain",
+        "text": "The steam cools and falls as rain. It rains for {span}, until the low ground is sea."
+      },
+      "Bombardment": {
+        "title": "Falling rock",
+        "text": "Leftover rock keeps striking the young crust. The impacts grow rarer over {span}."
+      },
+      "Continents": {
+        "title": "The first continents",
+        "text": "Wet crust sinks and melts again into lighter granite. It rises above the sea and stays there."
+      },
+      "Life": {
+        "title": "Life in the water",
+        "text": "Single cells spread through the shallow seas. Nothing larger will live here for a very long time."
+      },
+      "Oxygen": {
+        "title": "Air to breathe",
+        "text": "Cells living on sunlight release oxygen. First it rusts the sea, then it builds up in the air over {span}."
+      },
+      "Supercontinent": {
+        "title": "One supercontinent",
+        "text": "The land has gathered into a single mass, and heat is building beneath it. Soon its plates will pull it apart."
+      }
+    }
+  },
   "evolution": {
     "source": "Terrain generator",
     "fast": "Quick terrain",

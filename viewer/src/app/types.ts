@@ -341,6 +341,41 @@ export interface ExportCosmology {
   checks: ExportCosmologyCheck[];
 }
 
+export type FormationStageKind =
+  | 'Disk'
+  | 'Planetesimals'
+  | 'Embryos'
+  | 'HostGiant'
+  | 'MoonCloud'
+  | 'GiantImpact'
+  | 'HomeMoons'
+  | 'MagmaOcean'
+  | 'FirstRain'
+  | 'Bombardment'
+  | 'Continents'
+  | 'Life'
+  | 'Oxygen'
+  | 'Supercontinent';
+
+/** One stage of how the world formed, dated in millions of years from the birth of its star. */
+export interface FormationStage {
+  kind: FormationStageKind;
+  startMyr: number;
+  durationMyr: number;
+  /** The body the stage is about, where it is about one. */
+  massEarth?: number;
+  count?: number;
+}
+
+/** What a seed says about its world before anything is simulated. */
+export interface WorldBirth {
+  name: string;
+  kind: WorldKind;
+  designation: string;
+  parentName?: string;
+  formation: FormationStage[];
+}
+
 export interface ExportWorld {
   /** The world's own proper name: the planet, or the moon this history is set on. */
   name: string;
@@ -376,6 +411,8 @@ export interface ExportWorld {
   rivers: ExportRiver[];
   /** Only on a world built on a whole planet, by an engine that exports it. */
   relief?: ExportRelief;
+  /** Absent from exports older than the formation account. */
+  formation?: FormationStage[];
 }
 
 /**

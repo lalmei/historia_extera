@@ -18,6 +18,8 @@ Any upstream update should include the workers, their transitive imports, and th
 
 On 2026-12-23 Historia Extera adapted `evolution.html`, `js/support-check.js`, `v2/js/evolution/evolution-main.js` and `v2/js/view/projections.js`, and added `historia.js` and `historia.css`. The embedded page skips onboarding and world replacement. It still lets the user inspect any moment, then return to the detailed final moment for export.
 
+On 2026-12-24 the embedded page also gained `drawn` and `hold()` in `evolution-main.js`, so that Historia can tell how the world formed while the first plates are simulated. The final moment's detail is now added while the plates play on, and its loading screen waits until they have been played.
+
 On 2026-12-24 `historia.css` gave the embedded page the reader's colours, type and docked inspector by redefining Orogen's own design tokens, and `dockPanels()` in `historia.js` gathers its layer bar, legend and planet card into that inspector. On a phone the page keeps Orogen's bottom sheet. The upstream stylesheets are unchanged, so an update only needs the two calls in `mountHistoria()` kept.
 
 The same day Historia added `historia-globe.js`, which steers every globe in the reader, and rewrote `historia-map.html` and `historia-map.js` to give Prehistory and History this page's globe, grid and degree ring. `evolution-main.js` uses it and adds `globe` and `flat` to the bridge below. Visible uses of the upstream name were reworded in `evolution.html`, `js/support-check.js`, `v2/js/evolution/evolution-main.js`, `v2/js/save/migrations.js` and `v2/js/save/planet-file.js`, and "Map" became "Flat map" in `v2/js/view/layer-bar.js`. Keep the licence, copyright and source links in the panel.
