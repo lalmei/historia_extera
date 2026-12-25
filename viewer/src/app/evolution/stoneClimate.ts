@@ -18,7 +18,7 @@ export function glaciations(seed: number): Glaciation[] {
       start: peak - 13000 - 5000 * random(),
       peak,
       end: peak + 4000 + 4000 * random(),
-      depth: 0.55 + 0.45 * random(),
+      depth: 0.8 + 0.2 * random(),
     };
   });
 }
@@ -39,9 +39,30 @@ export function glacialDepth(ages: Glaciation[], year: number) {
   return depth;
 }
 
-// Six degrees colder on average at full depth: three at the equator, twelve
-// at the poles.
-export const cooling = (y: number, depth: number) => depth * (3 + 9 * Math.cos(Math.PI * y) ** 2);
+/** Degrees colder on average at full depth. */
+export const GLOBAL_COOLING = 7;
+/** Zero at the equator, one at the poles. */
+const polar = (y: number) => Math.cos(Math.PI * y) ** 2;
+// Three degrees at the equator and fifteen at the poles. `polar` averages a third over a sphere.
+export const cooling = (y: number, depth: number) => depth * (3 + 12 * polar(y));
+
+// Land about this cold carries ice sheets on Orogen's planets today.
+const ICE_SHEET_C = -15;
+/**
+ * The glacial depth at which an ice sheet reaches land with this present climate.
+ *
+ * Ice flows far past the cold land that feeds it, most of all from the great polar sheets. The reach was
+ * set by area: planets with polar land go from a tenth of it under ice to a quarter, as Earth did.
+ * Dry cold land, like Siberia's, has too little snow to feed much.
+ */
+export function iceOnset(temperature: number, rain: number, y: number) {
+  const snow = 0.55 + 0.45 * Math.min(1, Math.max(0, rain) / 500);
+  return Math.max(0, (temperature - ICE_SHEET_C) / ((4 + 32 * polar(y)) * snow));
+}
+/** The same for open water, which freezes over at around −1 °C. */
+export const seaIceOnset = (temperature: number, y: number) => Math.max(0, (temperature + 1) / (1 + 9 * polar(y)));
+/** How much of a place is under ice, from none to all. Always none in a warm period like the present. */
+export const iceCover = (onset: number, depth: number) => smooth((depth - onset) / 0.1);
 
 // Food people can gather falls away steeply below about 12 °C, and extreme
 // heat costs a little of it too.
@@ -53,9 +74,11 @@ const open = (t: number) => Math.max(0, Math.min(1, (t + 10) / 6));
 export function climate(cells: Habitat[], depth: number): Habitat[] {
   if (!depth) return cells;
   return cells.map((c) => {
-    const temperature = c.temperature - cooling(c.y, depth);
+    const sheet = iceCover(iceOnset(c.temperature, c.rain, c.y), depth);
+    // The top of an ice sheet is high and white, so far colder than the land around it.
+    const temperature = c.temperature - cooling(c.y, depth) - 15 * sheet;
     const rain = c.rain * (1 - 0.3 * depth);
-    const ice = open(temperature) / Math.max(0.01, open(c.temperature));
+    const ice = ((1 - sheet) * open(temperature)) / Math.max(0.01, open(c.temperature));
     // Hot lowlands gain from the cooling that ruins high latitudes.
     const growth = Math.min(1.4, warmth(temperature) / warmth(c.temperature)) * Math.sqrt(1 - 0.3 * depth);
     // Open steppe keeps its herds long after the plants people eat are gone.
