@@ -403,6 +403,33 @@ people's page gives its line of descent and its kin. See [What came before](peop
 In a world made with `--with climate`, the overview shows the warmth and the rain of every year above its wars and famines,
 with the periods people named. On the map, a line under the year says what its climate was like.
 
+## Summary sheets
+
+The page of a realm, a town or a person has a link **Summary sheet**. It opens the essentials on one page, for whoever
+writes a story or runs a game in this world. A people's page and its culture's page lead to the sheet of its realm.
+The address is `#/summary/` and the id, for example `#/summary/civ:3`, and can be opened directly.
+
+A sheet says who or what it is, how things stand in the last year, up to seven dates that mattered, who matters around
+it, and what is told of it, kept apart from the facts. A heading with nothing under it is left out.
+
+**Story hooks** are up to five situations the last year leaves open: a war or a truce, land one realm lost and another
+still holds, a throne somebody disputed, a vassal's debt of homage, a sickness with no recorded end, a book left behind in a
+ruin, somebody who seeks it, a plan or a quarrel not finished. Each rests on what the file records and links to it. None
+says how it will end. A quiet place or an ordinary life may have none.
+
+**Print** gives the sheet alone, black on white. **Copy as text** gives the same sheet as Markdown.
+
+### Levels of truth
+
+A badge says how far to rely on something. Point at it for a line of explanation.
+
+- **Canon**, **Scheduled** and **Generated** are the three labels of [Written history](#written-history).
+- **Rumour**: told in one realm about what happened elsewhere, in a world made with `rumours`.
+- **Legend**: a tale written down long after, in a book of that kind.
+
+On a town or a person you named, **Canon** covers the name and that it exists. The dates below have labels of their own.
+In a world with no author, entity pages have no badge, except the book of a legend.
+
 ## Entity pages and lists
 
 The page of a settlement has a plan of its streets. Move the year or press play to see it grow, be walled, sacked or
