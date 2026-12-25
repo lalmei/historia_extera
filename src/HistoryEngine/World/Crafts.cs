@@ -489,7 +489,7 @@ public static class Crafts
         bool ore = IsOreGround(world, settlement)
                    || Reaches(world, settlement, other => IsOreGround(world, other), routes);
 
-        bool timber = HasTimber(region);
+        bool timber = HasTimber(world, region);
 
         // Salt is made where the ground allows and carried from there (#272): the town's own pans
         // or springs, or a salt town one route away. The pans stay put; the salt travels.
@@ -502,7 +502,7 @@ public static class Crafts
         // road decides who else gets it.
         Fuel fuel = timber
             ? Fuel.Local
-            : Reaches(world, settlement, other => HasTimber(world.Regions[other.RegionId]), routes)
+            : Reaches(world, settlement, other => HasTimber(world, world.Regions[other.RegionId]), routes)
                 ? Fuel.Carried
                 : Fuel.None;
 
@@ -1033,8 +1033,9 @@ public static class Crafts
     /// its ends produces it, which is all a route without cargo can say (#254).
     /// </remarks>
     private static bool IsOreGround(WorldState world, Settlement settlement) =>
-        settlement.Specialization == SettlementSpecialization.Mining
-        || world.Regions[settlement.RegionId].OreRichness >= Specializations.OreThreshold;
+        (settlement.Specialization == SettlementSpecialization.Mining
+            || world.Regions[settlement.RegionId].OreRichness >= Specializations.OreThreshold)
+        && world.Features.Mines?.WorkedOut(settlement.RegionId) != true;
 
     /// <summary>Mean temperature, in °C, at which a coast's sun works a salt pan (#272).</summary>
     /// <remarks>
@@ -1094,6 +1095,10 @@ public static class Crafts
     internal static bool HasSaltGround(Region region) =>
         (region.IsCoastal && region.Temperature > PanWarmth && region.Rainfall < 0.40)
         || (region.GeologicActivity > 0.55 && region.Rainfall < 0.35);
+
+    /// <summary>Whether a region has timber now: it grows it, and nobody has felled the last of it.</summary>
+    internal static bool HasTimber(WorldState world, Region region) =>
+        HasTimber(region) && world.Features.Land?.Felled(region.Id) != true;
 
     /// <summary>Whether this settlement's own region grows wood worth working or burning.</summary>
     /// <remarks>

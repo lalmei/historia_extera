@@ -439,7 +439,8 @@ public sealed class SpecializationSystem : ISystem
                           || hydrology.IsEstuary(settlement.X, settlement.Z);
 
         IRng jitter = world.Root.Fork(Stream, settlement.Id.ToDiscriminator());
-        bool noMine = world.History?.Forbids(settlement.CivilizationId, Prohibition.Mine, world.Year) == true;
+        bool noMine = world.History?.Forbids(settlement.CivilizationId, Prohibition.Mine, world.Year) == true
+            || world.Features.Mines?.WorkedOut(region.Id) == true;
 
         SettlementSpecialization best = SettlementSpecialization.Farming;
         double bestScore = double.NegativeInfinity;

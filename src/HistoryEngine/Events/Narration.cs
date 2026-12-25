@@ -651,6 +651,18 @@ public static class Narration
         SetKeyed(EventKind.EarlyPeopleLost, "tradition",
             "A small group of {data:who} died out in {subject}, and an old tradition ended with it.");
 
+        Set(EventKind.FieldsWornOut, "After {data:years} under the plough, the fields around {subject} were worn out.");
+        Set(EventKind.LastWoodFelled, "The last great wood of {subject} was felled for {data:use}[ at {location}].");
+        Set(EventKind.CountryGrownOver,
+            "The country of {subject} had gone back to {data:over}, {data:years} after its people left.");
+
+        Set(EventKind.SeamGaveOut, "A seam of {data:metal} gave out at {subject}.");
+        Set(EventKind.MineWorkedOut,
+            "The last {data:metal} came out of the mines of {subject}[, after {data:years} of digging].");
+        Set(EventKind.SeamFound, "The miners of {subject} struck a new seam of {data:metal}[ {data:deep}].");
+        Set(EventKind.OreFoundAfar, "Prospectors from {location} found {data:metal} in {subject}, where nobody mined.");
+        Set(EventKind.MiningRush, "Word of the {data:metal} at {subject} spread, and some {data:people} people came for it.");
+
         Set(EventKind.Unknown, "Something happened.");
 
         // The person is the implied subject. Nested role-gates wrap the optional clauses so a

@@ -87,7 +87,7 @@ public sealed class PopulationSystem : ISystem
     /// seeds, against three things at once: a world that stays populated, a median settlement that
     /// is not a town, and a size distribution with a tail rather than a hump.</para>
     /// </remarks>
-    private const double CapacityFromFertility = 26000.0;
+    internal const double CapacityFromFertility = 26000.0;
     private const double CapitalCapacityBonus = 1.4;
     private const double FortificationBonus = 1.12;
 
@@ -257,6 +257,7 @@ public sealed class PopulationSystem : ISystem
         // erase both fishing economies and the distinction between gatherers and growers.
         if (settlement.Inherited is { } source)
             fromLand = source.Land + source.Water + source.Crops;
+        if (world.Features.Land is { } soils) fromLand *= soils.Yield(settlement);
 
         // What the roads bring in. A settlement no route reaches gets nothing here and lives on its
         // fields alone, which is what keeps the great majority of settlements villages.
@@ -267,6 +268,7 @@ public sealed class PopulationSystem : ISystem
         // A trade nobody can practise does not yield in full (#253). The two terms the trade earns
         // take the drag; the land does not, because the fields feed a place whatever it is known for.
         double practised = Crafts.YieldFromCraftSupply(craftShortfall);
+        if (world.Features.Mines is { } mines) practised *= mines.Yield(settlement);
         fromTrade *= practised;
         fromSite *= practised;
 
