@@ -5,7 +5,7 @@ import { MapStage } from '../components/MapStage';
 import { usePlanetSurface } from '../components/useMapSurface';
 import { MapLayer, MapViewport, type OverlayScale } from '../components/MapViewport';
 import { markerDistanceSquared, type Point } from '../mapView';
-import { pathRuns } from '../planetMap';
+import { pathRuns, type Surface } from '../planetMap';
 import type { PlanetTerrain } from './terrain.ts';
 import './planet-globe.css';
 
@@ -32,6 +32,8 @@ interface GlobeProps {
   initialFocus?: Point;
   focus?: Point;
   overlay?: ImageData;
+  /** Shown in place of the planet's usual colors. */
+  surface?: Surface;
   /** Playback, in the corner where the history has its years. */
   timeControls?: ReactNode;
   /** False while another era is shown in its place. */
@@ -44,10 +46,11 @@ const nobody = () => {};
 
 /** A planet with places marked on it, on the globe or flat map every era uses. */
 export function PlanetGlobe({
-  terrain, markers, onPick, initialFocus, focus, overlay, paths, timeControls, active = true,
+  terrain, markers, onPick, initialFocus, focus, overlay, surface, paths, timeControls, active = true,
 }: GlobeProps) {
   const { round, setRound } = useGlobeSession();
-  const base = usePlanetSurface(terrain, overlay);
+  const usual = usePlanetSurface(terrain, overlay);
+  const base = surface ?? usual;
   const [home] = useState(() => percent(initialFocus ?? markers[0] ?? { x: 0.5, y: 0.5 }));
   const target = useMemo(() => focus && percent(focus), [focus]);
   const flatten = useCallback(() => setRound(false), [setRound]);
