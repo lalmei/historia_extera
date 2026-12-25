@@ -46,7 +46,7 @@ const counts = {},
   snapshots = [],
   series = [],
   events = [];
-const losses = ['scarcity', 'illness', 'cold', 'drought', 'prey'];
+const losses = ['scarcity', 'illness', 'cold', 'drought', 'prey', 'moved', 'ice'];
 let founding = 0;
 for (let t = 0; t <= M.MILLENNIA; t++) {
   const f = age(t),
