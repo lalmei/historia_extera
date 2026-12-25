@@ -164,6 +164,7 @@ public sealed class UnrestSystem : ISystem
         }
 
         pressure += DistancePressure * DistanceFactor(world, realm, settlement);
+        pressure += Markets.Want(world, settlement);
 
         // A garrisoned town is calmed by nothing it holds: an occupied capital's court has fled and
         // an occupied town's walls are manned against its own people, so the two reducers that

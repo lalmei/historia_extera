@@ -18,6 +18,8 @@ import { HouseOfLettersTable } from './HouseOfLetters';
 import { housesIn } from '../houseOfLetters';
 import { readersOf } from '../readers';
 import { LegendNote } from '../components/Legends';
+import { RealmPrices, RoutePrices, TownPrices } from '../components/Prices';
+import { RealmCompanies, RealmOaths, WarHelpers } from '../components/Vassals';
 import {
   Badge,
   type Column,
@@ -223,11 +225,17 @@ export function CivilizationPage({ world, civ }: { world: World; civ: Civilizati
           <DiplomacyPanel world={world} civ={civ} />
         </Panel>
 
+        <RealmOaths world={world} civ={civ} />
+
         <WarGraphPanel world={world} wars={wars} realm={civ.id} />
 
         <Panel title="Wars">
           <WarTable world={world} wars={wars} />
         </Panel>
+
+        <RealmCompanies world={world} civ={civ} />
+
+        <RealmPrices world={world} realm={civ.id} />
 
         <div className="grid gap-5 lg:grid-cols-2">
           <Panel title="The values it is governed by">
@@ -517,6 +525,8 @@ export function SettlementPage({ world, settlement }: { world: World; settlement
 
         <CraftSupplyHistory settlement={settlement} />
 
+        <TownPrices world={world} town={settlement.id} />
+
         <TownPractices world={world} settlement={settlement} />
 
         <TownTechniquesPanel world={world} settlement={settlement} />
@@ -627,6 +637,8 @@ export function TradeRoutePage({ world, route }: { world: World; route: TradeRou
             </Field>
           </dl>
         </Panel>
+
+        <RoutePrices world={world} route={route} />
 
         <HistoryPanels world={world} id={route.id} />
       </EntityColumns>
@@ -2740,6 +2752,7 @@ export function WarPage({ world, war }: { world: World; war: War }) {
                 <Coalition world={world} ids={war.defenders} />
               </Field>
             )}
+            <WarHelpers world={world} war={war} />
             <Field label="Outcome">
               {t(OUTCOME_LABELS[war.outcome] ?? war.outcome)}
               {victor && (

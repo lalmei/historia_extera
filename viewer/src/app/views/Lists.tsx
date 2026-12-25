@@ -29,6 +29,7 @@ import {
 } from '../components/common';
 import { WithArms } from '../components/CoatOfArms';
 import { WarGraphPanel } from '../components/WarGraph';
+import { AllCompanies } from '../components/Vassals';
 import { cultureOf, figures, type World } from '../store';
 import {
   AUTHORITY_LABELS,
@@ -127,6 +128,8 @@ export function WarList({ world }: { world: World }) {
       <Panel title={tr('battles')}>
         <BattleTable world={world} battles={battles} />
       </Panel>
+
+      <AllCompanies world={world} />
     </div>
   );
 }

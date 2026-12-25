@@ -218,6 +218,40 @@ A world generated with `--real-ways` has `ways` on its trade routes, oldest firs
 - `HighSea` is recorded only where leaving the coast makes the way shorter.
 - A route without `ways` in such a world had no way its ships could take. The straight distance was charged.
 
+## Prices and coin (schema 78)
+
+A world generated with `--with markets` has `features.markets`. Prices are whole numbers against a usual price of 100.
+
+| Field | Meaning |
+|---|---|
+| `goods` | `Grain`, `Metal`, `Cloth`, `Salt`, `Timber`: the order of the rows of every `prices`. |
+| `realms[].realmId`, `fromYear` | The realm, and the year of the first value of every row. The others follow year by year. |
+| `realms[].prices` | One row a good, one price a year, in the realm's own coin. It is the average of its towns, weighed by people. |
+| `realms[].shortages` | `good`, `from` and `to`. `to` is omitted while it lasts. Counted in good silver, so bad coin alone makes no shortage. |
+| `realms[].coin` | Omitted for a realm that never struck coin. `since`, then the state at the end: `silver` (the share left of the first silver), `level` (how far bad coin has raised prices) and `trust`. |
+| `realms[].coin.changes` | Every debasement and reform: `year`, `silver` afterwards, `reform`, and `rulerId`. |
+| `towns[].townId`, `years`, `prices` | One row a good, one price for each of `years`, in good silver. Written down in years that divide by five, and in the first one. |
+| `towns[].ruined` | The years its market fell apart. Omitted if it never did. |
+
+## Vassals and hired companies (schema 78)
+
+A world generated with `--with vassals` has `features.vassals`.
+
+| Field | Meaning |
+|---|---|
+| `homages[]` | `vassalId`, `overlordId`, `since` and `until`, which is omitted while the oath holds. |
+| `homages[].cause` | `Beaten` in a war, `Afraid` of the overlord, or `Sheltered` by it from another realm. |
+| `homages[].end` | `Freed`, `Defied` (its overlord went to war over it), `Annexed`, `Wrested` by another realm, `OverlordGone` (the overlord fell or became a vassal) or `VassalGone`. |
+| `homages[].warId`, `defianceWarId` | The war it was sworn after, and the one fought when it was refused. |
+| `calls[]` | A realm that came to a war out of duty: `warId`, `realmId`, `forId`, and `asVassal`, false for an overlord that came for its vassal. |
+| `companies[]` | `name`, `originId` (the realm it was raised in), `raisedAtId`, `baseId` (its last town), `raisedYear`, `endedYear`, `ending`, `peakMen`, `men`, and `standing`: `Idle`, `Hired`, `Robbing` or `Gone`. |
+| `companies[].captains` | `figureId` and `from`, oldest first. |
+| `companies[].contracts` | `employerId`, `warId`, `from`, `to`, and `unpaid` when it left without its pay. |
+
+- An overlord is nobody's vassal, and a vassal has one overlord. No two open oaths make a chain.
+- Realms that came to a war out of duty are also in the war's `attackers` or `defenders`. Hired companies are not.
+- `CasusBelli` has one more value, `Homage`: a war over tribute that was no longer paid.
+
 ## The groups of the early centuries (schema 77)
 
 A world generated with `--early-centuries` has `groups` and `meetings` in `authored.origins`, and `earlyCenturies: true`

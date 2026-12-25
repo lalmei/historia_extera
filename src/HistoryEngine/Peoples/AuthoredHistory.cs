@@ -467,7 +467,7 @@ public sealed record AuthoredHistory
             return;
         }
 
-        if (fact.Over is CasusBelli.Unknown or CasusBelli.RelicClaim)
+        if (fact.Over is CasusBelli.Unknown or CasusBelli.RelicClaim or CasusBelli.Homage)
         {
             throw Fault(file, fact, $"'over' cannot be {fact.Over}: nothing written says which relic, or why");
         }

@@ -980,7 +980,28 @@
     "RumourDenied": "In {subject}, nobody will say what was done at {location}.",
     "RumourWon": "In {subject}, they say that they won {the}{location} against {object}.",
     "RumourBetrayed": "In {subject}, they say that {the}{location} was lost by treason, and never to {object}.",
-    "RumourSurvivors": "In {subject}, they say that the last of {object} still live somewhere, and will come back."
+    "RumourSurvivors": "In {subject}, they say that the last of {object} still live somewhere, and will come back.",
+    "DearYear": "A dear year in {subject}: {data:good} cost {data:times} its usual price[, {data:cause}].",
+    "CoinDebased": "[{data:ruler} of ]{subject} put less silver in the coin, and it was soon worth {data:worth}[, {data:cause}].",
+    "CoinReformed": "[{data:ruler} of ]{subject} called in the bad coin and struck good silver again[, after {data:years}].",
+    "MarketRuined": "The market of {subject} was ruined[, {data:cause}][, and {object} lost everything with it].",
+    "HomageSworn": "[{data:ruler} of ]{subject} swore homage to {object}[ after {the}{extra:war}][, {data:cause}], and owed it tribute from then on.",
+    "TributeRefused": "[{data:ruler} of ]{subject} refused {object} its tribute[, after {data:years}][, {data:cause}].",
+    "VassalFreed": "{subject} was no longer the vassal of {object}[, after {data:years}][, {data:cause}].",
+    "VassalAnnexed": "{object} took {subject}, its vassal for {data:years}, into its own realm[, {data:cause}].",
+    "CompanyRaised": "{cap}{data:company} was raised at {subject}[ under {object}], {data:men} soldiers left over from {the}{extra:war}.",
+    "CompanyHired": "{subject} took {data:company} into its pay[ under {extra:fig}] in {the}{object}.",
+    "CompanyTurnedRobber": "{cap}{data:company} took to robbing the roads around {subject}[, left unpaid by {object}].",
+    "CompanyDisbanded": "{cap}{data:company} broke up at {subject} after {data:years}, {data:cause}.",
+    "MarketRuined.self": "[{self:object}{cap}lost everything with the market of {subject}[, {data:cause}].]",
+    "CoinDebased.self": "[{as:ruler}{cap}put less silver in the coin of {subject}[, {data:cause}].]",
+    "CoinReformed.self": "[{as:ruler}{cap}struck good silver again for {subject}.]",
+    "HomageSworn.self": "[{as:ruler}{cap}swore homage to {object} for {subject}[ after {the}{extra:war}][, {data:cause}].]",
+    "TributeRefused.self": "[{as:ruler}{cap}refused {object} the tribute of {subject}[, {data:cause}].]",
+    "CompanyRaised.self": "[{self:object}{cap}raised {data:company} at {subject}.]",
+    "CompanyHired.self": "[{self:extra}{cap}led {data:company} into the pay of {subject}, in {the}{object}.]",
+    "CompanyTurnedRobber.self": "[{self:extra}{cap}took {data:company} to robbing the roads around {subject}.]",
+    "CompanyDisbanded.self": "[{self:extra}{cap}saw {data:company} break up at {subject}, {data:cause}.]"
   },
   "groupTitles": {
     "": "Over time",
@@ -1294,7 +1315,8 @@
     "people": "people",
     "independentSite": "independent site",
     "unclaimed": "unclaimed",
-    "ruinTitle": "{name} · abandoned in {year}"
+    "ruinTitle": "{name} · abandoned in {year}",
+    "vassalOf": "vassal of {name}"
   },
   "knowledge": {
     "copiedFrom": "from",

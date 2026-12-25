@@ -444,6 +444,24 @@ selected year with an open book.
 A scribe's page shows their career in letters, under the words their realm used: the posts they had in a library or
 a university, and how they lost one. A book's page says what its author was in the year it was written.
 
+### Prices and coin
+
+In a world made with `--with markets`, the page of a realm shows the price of grain, iron, cloth, salt and timber through
+the years, against a usual price of 100. Shaded years are those a good was hard to find, and dotted lines the years a ruler
+put less silver in the coin. Below them is the state of the coin and who changed it. The page of a town shows the prices at its
+market, and that of a trade route the prices at both ends, with the good that was worth carrying.
+
+A bad harvest, a war, robbers on the roads or a closed route make things dear. People grow restless when bread is.
+
+### Vassals and hired soldiers
+
+In a world made with `--with vassals`, a beaten or frightened realm can swear to a stronger one instead of losing its land. It
+keeps its ruler, pays tribute, and comes to its overlord's wars. The page of a realm lists its overlords and its vassals, and on the
+map a vassal's border has the colour of its overlord threaded through it.
+
+Soldiers left over from a long war may stay together as a company, with a captain, and fight for whoever pays. The page of a war
+says who came as a vassal and who came for pay. All companies are listed under **Wars**, and those of one realm on its page.
+
 ## Figure pages and historical knowledge
 
 A figure page combines exported facts with the event ledger. Its year control is also a

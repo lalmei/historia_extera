@@ -142,7 +142,7 @@ public sealed record AuthoredInstruction
 
         if (kind == InstructionKind.Opinion && !(Level is >= -1.0 and <= 1.0)) throw Fault("needs a 'level' from -1 to 1");
 
-        if (Over is CasusBelli.Unknown or CasusBelli.RelicClaim)
+        if (Over is CasusBelli.Unknown or CasusBelli.RelicClaim or CasusBelli.Homage)
         {
             throw Fault($"'over' cannot be {Over}: nothing written says which relic, or why");
         }

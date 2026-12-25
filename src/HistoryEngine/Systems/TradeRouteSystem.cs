@@ -403,6 +403,8 @@ public sealed class TradeRouteSystem : ISystem
         // unrest system exists to make the world feel — trade is where discontent is paid for. The
         // penalty rides the settlement's banditry and recovers with it, so a route through a
         // quieted country climbs back on its own rather than needing to be re-established.
+        worth = DetMath.Clamp01(worth * Markets.Worth(world, a, b));
+
         double security = Math.Min(Security(a), Security(b));
         return worth * security;
     }

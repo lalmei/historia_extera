@@ -298,6 +298,7 @@ public sealed class PopulationSystem : ISystem
         if (settlement.IsCapital) modifier *= CapitalCapacityBonus;
         if (settlement.IsFortified) modifier *= FortificationBonus;
         if (world.History is { } history) modifier *= history.Prosperity(settlement, world.Year);
+        modifier *= Vassalage.Purse(world, civilization.Id);
 
         return new SettlementSupport(
             FromSite: fromSite * modifier,

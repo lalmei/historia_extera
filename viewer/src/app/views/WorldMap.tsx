@@ -52,6 +52,7 @@ import { settlementOf, type World } from '../store';
 import { seenAt } from '../mooring.ts';
 import { SEASONED } from '../ways.ts';
 import { provinceAt, realmShapes, squaresOf } from '../borders';
+import { overlordsAt } from '../vassals';
 import { riverPaths } from '../mapDetail';
 import { buildGrid, buildRealms } from '../territory';
 import type { Standing } from '../timeline';
@@ -214,6 +215,7 @@ export function WorldMap({
   const owners = useMemo(() => timeline.ownersAt(year), [timeline, year]);
   const realms = useMemo(() => buildRealms(grid, owners, order), [grid, owners, order]);
   // The squares themselves only show when the ground cannot be drawn.
+  const overlords = useMemo(() => overlordsAt(world, year), [world, year]);
   const shapes = useMemo(() => borders ? realmShapes(borders, grid, owners, order) : borders === null ? realms : [],
     [borders, realms, grid, owners, order]);
   const places = useMemo(() => realmPlaces(grid, owners), [grid, owners]);
@@ -723,6 +725,20 @@ export function WorldMap({
                         strokeOpacity={(dimmed(realm.civilizationId) ? 0.35 : 1) * claim}
                         strokeLinecap="round"
                         strokeLinejoin="round"
+                      />
+                    ))}
+
+                  {/* A vassal keeps its own colour, with its overlord's threaded through the border. */}
+                  {showTerritory && colouring === 'realm' &&
+                    shapes.map((realm) => overlords.has(realm.civilizationId) && (
+                      <path
+                        key={`oath-${realm.civilizationId}`}
+                        d={realm.border}
+                        fill="none"
+                        stroke={world.colourOf(overlords.get(realm.civilizationId)!)}
+                        strokeWidth={0.34 * lines}
+                        strokeOpacity={dimmed(realm.civilizationId) ? 0.35 : 1}
+                        strokeDasharray={`${1.1 * lines} ${1.1 * lines}`}
                       />
                     ))}
 
@@ -1820,6 +1836,7 @@ function RealmKey({
   const tr = (key: string, values?: Readonly<Record<string, string | number | undefined>>) =>
     translateIn(language, 'worldMap', key, values);
   const { timeline } = world;
+  const overlords = useMemo(() => overlordsAt(world, year), [world, year]);
 
   return (
     <section>
@@ -1841,6 +1858,7 @@ function RealmKey({
           const extent = timeline.extentAt(civ.id, year);
           const yet = civ.foundedYear > year;
           const gone = civ.endedYear !== undefined && civ.endedYear < year;
+          const overlord = overlords.get(civ.id);
 
           return (
             <button
@@ -1855,7 +1873,7 @@ function RealmKey({
                     : tr(extent === 1 ? 'regionInYear.one' : 'regionInYear.other', {
                       count: extent,
                       year,
-                    })
+                    }) + (overlord ? ` · ${tr('vassalOf', { name: world.nameOf(overlord) })}` : '')
               }
               className={`inline-flex items-center gap-1.5 text-left ${
                 focus && focus !== civ.id ? 'opacity-45' : ''
@@ -1865,7 +1883,8 @@ function RealmKey({
                 className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
                 style={{
                   background: yet || gone ? 'transparent' : world.colourOf(civ.id),
-                  border: yet || gone ? `1px solid ${world.colourOf(civ.id)}` : undefined,
+                  border: yet || gone ? `1px solid ${world.colourOf(civ.id)}`
+                    : overlord ? `2px dashed ${world.colourOf(overlord)}` : undefined,
                 }}
               />
               <span className={`min-w-0 truncate ${gone ? 'line-through' : ''}`}>{civ.name}</span>

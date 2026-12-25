@@ -77,4 +77,5 @@ run the full suite before changing determinism, export, time, terrain, or system
 - [Ruins, and the land years after](design-ruins.md): what is left of abandoned places
 - [Configuration](../reference/configuration.md): every `WorldConfig` default
 - [Export format](../reference/export.md): the C#/TypeScript boundary
+- [Prices, coin and vassals](design-markets-and-vassals.md): two optional features, with their figures
 - [Determinism](determinism.md) and [Testing](testing.md): rules that protect that boundary

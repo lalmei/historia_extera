@@ -492,6 +492,7 @@ public static class Realms
     {
         civilization.EndedYear = year;
         civilization.Population = 0;
+        Vassalage.Fallen(world, civilization, year);
 
         // A ruler without a realm stops ruling, but does not die of it.
         if (!civilization.CurrentRulerId.IsNone)
