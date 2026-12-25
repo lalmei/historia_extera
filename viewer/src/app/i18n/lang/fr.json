@@ -62,6 +62,10 @@
   },
   "name": "French",
   "nativeName": "Français",
+  "formationPage": {
+    "asking": "Le générateur retrouve la formation de ce monde…",
+    "absent": "Cet export ne dit pas comment son monde s’est formé, et le générateur ne peut pas le dire. Relancez la simulation de ce monde pour la voir."
+  },
   "formation": {
     "title": "La formation de {name}",
     "about": "Les durées sont comptées depuis la naissance de l’étoile. Les premiers océans et le refroidissement sont calculés d’après la taille et l’ensoleillement de ce monde. Le reste est typique des mondes rocheux.",
@@ -2273,6 +2277,7 @@
   "worldNav": {
     "System": "Système",
     "Cosmology": "Cosmologie",
+    "Formation": "Formation",
     "Chronicle": "Chronique",
     "Overview": "Vue d’ensemble",
     "Map": "Carte",

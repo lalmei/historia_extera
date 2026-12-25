@@ -62,6 +62,10 @@
   },
   "name": "English",
   "nativeName": "English",
+  "formationPage": {
+    "asking": "Asking the generator how this world formed…",
+    "absent": "This export does not say how its world formed, and the generator cannot tell. Simulate the world again to watch it."
+  },
   "formation": {
     "title": "How {name} formed",
     "about": "Times are counted from the birth of the star. The first oceans and the cooling are worked out from this world's size and sunlight. The rest is typical of rocky worlds.",

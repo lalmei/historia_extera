@@ -11,9 +11,10 @@ import { useEffect, useState } from 'react';
  *
  * Routes:
  *   #/                  overview
- *   #/map               map, with ?era=planet or ?era=prehistory for a World Orogen world
+ *   #/map               map, with ?era=birth, planet or prehistory for a World Orogen world
  *   #/timeline          timeline
  *   #/cosmology         host galaxy, star and system physics
+ *   #/formation         how the world formed, to watch
  *   #/knowledge         what people claimed about the world, and what became of it
  *   #/knowledge/fig:203/0                one claim, its evidence and its travels
  *   #/plague  #/disaster                   event-derived histories

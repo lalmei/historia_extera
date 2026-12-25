@@ -356,6 +356,10 @@ calendar starts at year 1, with an opening census in year 0 for inherited histor
 **How it formed** lists the stages of the world's formation, from the dust around its star to its first
 supercontinent. Worlds exported before this was added leave it out.
 
+**Formation**, below Cosmology in the world index, plays the same stages as an animation. **Previous** and
+**Next** move between them. For an older world the local viewer asks the generator, and plays the answer
+only if its seed still makes the same world.
+
 The night-sky panel is an all-sky galactic view. Longitude runs from −180° to +180° and
 latitude from +90° to −90°. It combines an analytic galactic glow and dust model with a
 deterministic sample of resolved stars.

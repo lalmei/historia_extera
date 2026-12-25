@@ -312,6 +312,15 @@ export function IconStar(props: IconProps) {
   );
 }
 
+export function IconPlanet(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="12" r="5" />
+      <path d="M7.4 14.2C4.6 16.3 3 18.2 3.5 19c.7 1.1 5.2-1 10-4.2s7.7-7 7-8.1c-.5-.8-2.8-.3-5.7 1" />
+    </Icon>
+  );
+}
+
 export function IconIdea(props: IconProps) {
   return (
     <Icon {...props}>
