@@ -46,7 +46,7 @@ export default function TownPlan({ world, settlement, onYear }: Props) {
   const decay = decayOf(world.export);
   const [chosen, setAfter] = useState(0);
   const land = decay?.landOf(settlement.regionId);
-  const wild = !!decay?.reclaim && facts.ended !== undefined && year >= facts.lastYear;
+  const wild = !!decay?.left(settlement.id) && year >= facts.lastYear;
   const after = wild ? chosen : 0;
   const state = useMemo(() => stateAt(layout, year + after, decay), [layout, year, after, decay]);
   const shops = useMemo(() => shopsOf(layout, state, tradesAt(settlement, year).here), [layout, state, settlement, year]);
@@ -149,7 +149,7 @@ export default function TownPlan({ world, settlement, onYear }: Props) {
           }}
         />
       )}
-      {wild && <YearsAfter after={after} most={decay.mostYears} onAfter={setAfter} />}
+      {wild && decay && <YearsAfter after={after} most={decay.mostYears} onAfter={setAfter} />}
       <p className="min-h-5 text-sm text-[var(--ink-soft)]" aria-live={playing ? 'off' : 'polite'}>
         {[people, ...(after > 0 ? [
           land && landLine(land, year + after - facts.ended!, language),

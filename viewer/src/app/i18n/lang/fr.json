@@ -6885,7 +6885,6 @@
   "reclaim": {
     "yearsAfter": "Années après",
     "note": "Ce qui est abandonné, tant d’années après la fin de l’histoire, si personne ne revient.",
-    "mapNote": "{years} ans après la fin de l’histoire, si personne ne revient.",
     "back": "de retour : {beasts}",
     "silted": "le port s’est ensablé",
     "wild": "retourné à l’état sauvage",

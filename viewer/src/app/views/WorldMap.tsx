@@ -2030,7 +2030,7 @@ function RuinLine({ world, town, year, land }: { world: World; town: Settlement;
       {[
         `${translateIn(language, 'ruins', 'partHouses')} ${stateName(state.houses, language)}`,
         state.walls && `${translateIn(language, 'ruins', 'partWalls')} ${stateName(state.walls, language)}`,
-        land && wild && landLine(wild, year - town.abandonedYear!, language),
+        land && wild && decay!.left(town.id) && landLine(wild, year - town.abandonedYear!, language),
         decay!.silted(town.id, year) && translateIn(language, 'reclaim', 'silted'),
       ].filter(Boolean).join(' · ')}
     </div>

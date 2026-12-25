@@ -2483,7 +2483,6 @@
   "reclaim": {
     "yearsAfter": "Years after",
     "note": "What is abandoned, so many years after the history ends, if nobody comes back.",
-    "mapNote": "{years} years after the history ends, if nobody comes back.",
     "back": "back again: {beasts}",
     "silted": "the harbour has silted up",
     "wild": "wild again",

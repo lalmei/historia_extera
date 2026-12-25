@@ -64,6 +64,7 @@ test('only what is abandoned wears, and only after its end', () => {
   assert.equal(decay.townIn('set:0', 200)!.fields, 0);
   assert.equal(decay.waySeen(['rte:0'], 410), 0.5);
   assert.equal(decay.waySeen(['rte:0', 'rte:9'], 900), 1, 'a route still in use keeps its road');
+  assert.deepEqual(['set:0', 'set:1'].map((id) => decay.left(id)), [true, false]);
   assert.deepEqual([299, 300].map((year) => decay.silted('set:0', year)), [false, true]);
   assert.equal(decayOf(world({ reclaim: { ...reclaim, towns: [{ id: 'set:0', since: 200, remains }] } }))!.townIn('set:0', 300)!.houses, 'Mound');
 });

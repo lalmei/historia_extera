@@ -60,6 +60,8 @@ export interface Decay {
   way: (route: EntityId) => EmptyWay | undefined;
   /** How much is left of a road these routes ran along, from 1 to 0. */
   waySeen: (routes: readonly EntityId[], year: number) => number;
+  /** Whether the wild has an abandoned town to itself: nobody has built over it. */
+  left: (town: EntityId) => boolean;
   silted: (town: EntityId, year: number) => boolean;
 }
 
@@ -119,6 +121,7 @@ function findDecay({ features, settlements, regions, meta }: Data): Decay | null
       const way = ways.get(route);
       return way ? wayLeft(way, year) : 1;
     })) : 1,
+    left: (id) => empty.has(id),
     silted: (id, year) => {
       const town = empty.get(id);
       return town?.siltsAfter !== undefined && year - town.since >= town.siltsAfter;
