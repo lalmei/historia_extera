@@ -5,6 +5,7 @@ import {
   angleBetween, fallAt, hitsOf, landAt, landsOf, joinedAt, spinAt, surfaceAt, surfaceTimes, turned, POLE, type Surface, type Vec3,
 } from './components/surfaceScene.ts';
 import type { FormationStageKind } from './types.ts';
+import { landLongitude } from '../../public/orogen/historia-globe.js';
 import { startLand } from '../../public/orogen/historia-start.js';
 import { PLATE_START } from './evolution/planet.ts';
 
@@ -97,4 +98,17 @@ test('the continents rise apart and end as the land the plates start from, facin
   const facing = turned([0, 0, 1], -spinAt(end, at)), right = turned([1, 0, 0], -spinAt(end, at));
   const lon = (v: Vec3) => Math.atan2(dot(axes[1], v), dot(axes[0], v));
   assert.ok(Math.sin(lon(right) - lon(facing)) > 0.5);
+
+  // The plates' globe opens on the same meridian. A cell for each pixel, thinned out towards the poles.
+  const xyz: number[] = [], type: number[] = [];
+  for (let row = 0; row < start.height; row += 8) {
+    const lat = Math.PI * (0.5 - (row + 0.5) / start.height), step = 8 / Math.max(0.02, Math.cos(lat));
+    for (let col = 0; col < start.width; col += step) {
+      const along = 2 * Math.PI * ((col + 0.5) / start.width - 0.5);
+      xyz.push(Math.cos(lat) * Math.cos(along), Math.cos(lat) * Math.sin(along), Math.sin(lat));
+      type.push(Number(dry(lat, along)));
+    }
+  }
+  const opened = landLongitude({ owner: type, type }, { numCells: type.length, xyz }) * Math.PI / 180;
+  assert.ok(Math.cos(opened - lon(facing)) > Math.cos(0.05), `${opened} and ${lon(facing)}`);
 });

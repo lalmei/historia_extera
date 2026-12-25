@@ -97,6 +97,8 @@ The story's supercontinent comes from `public/orogen/historia-start.js`, a worke
 first moment from the seed and `PLATE_START`, the settings `evolutionURL` uses too. It takes about three
 seconds and needs no planet file. `landsOf` cuts that map into seven pieces, and each carries its part of it
 from where it rises to where it belongs. A world made on quick terrain shows the land its seed would start from.
+When the story lets go of a new planet, `faceLand` in `evolution-main.js` turns its globe to the same meridian,
+which is also where reset returns to.
 
 Every globe is steered by `public/orogen/historia-globe.js`, in the planet page and in
 `historia-map.html`, which draws the other eras. `SharedGlobe` in `globeSession.tsx` keeps one camera

@@ -28,7 +28,7 @@ import { STAGES as FINISH_STAGES } from '../finish/finish.js';
 // Historia Extera, 2026-12-23: same-origin generator and archive integration.
 import { CATALOGUE, initEvolutionExport } from './export.js';
 import { surfaceOf, plateMap, platesRow, dockPanels, offerDownload } from '../../../historia.js';
-import { steer } from '../../../historia-globe.js';
+import { steer, landLongitude } from '../../../historia-globe.js';
 import { createLoading } from './loading.js';
 import { savePlanet, planetBytes, openPlanet } from '../save/planet-file.js';
 import { PackedFrame } from '../tectonics/frame-pack.js';
@@ -1168,7 +1168,15 @@ function mountHistoria() {
     const mode = $('viewMode');
     const drawn = new Promise(done => { firstDrawn = done; });
     const played = new Promise(done => { playedOut = done; });
-    let held = false;
+    let held = false, faced = opening;
+    // Open on the side the story of its birth ends on. The globe has been turning underneath it.
+    const faceLand = () => {
+        if (faced || held || !B?.frames.length) return;
+        faced = true;
+        globe.home = { x: (landLongitude(B.frames[0], B.simMesh) + 180) / 3.6, y: globe.home.y };
+        globe.show({ ...globe.home, distance: globe.view().distance });
+    };
+    drawn.then(faceLand);
     window.historiaPlanet = {
         ready,
         drawn,
@@ -1178,6 +1186,7 @@ function mountHistoria() {
         // Only playback waits. The history goes on arriving, so it plays without stalls once let go.
         hold(on) {
             held = on;
+            faceLand();
             if (on || playTime < builtTo()) setPlaying(!on);
             else if (completed) playedOut();
         },

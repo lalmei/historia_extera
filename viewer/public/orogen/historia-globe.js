@@ -5,6 +5,13 @@
 const ASIDE = 1.18;       // how much farther out home is than GlobeView's own, leaving room for the degree ring
 const GLIDE_MS = 450;
 
+/** The meridian, in degrees, through the middle of a frame's land. */
+export function landLongitude({ owner, type }, { numCells, xyz }) {
+    let x = 0, y = 0;
+    for (let i = 0; i < numCells; i++) if (owner[i] >= 0 && type[i]) { x += xyz[3 * i]; y += xyz[3 * i + 1]; }
+    return Math.atan2(y, x) * 180 / Math.PI;
+}
+
 /** @param {import('./v2/js/app/globe-view.js').GlobeView} globe */
 export function steer(globe, canvas) {
     const still = matchMedia('(prefers-reduced-motion: reduce)');
