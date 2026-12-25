@@ -20,6 +20,8 @@ function mount() {
     globe.setSmooth(true);
     const ring = createGraticuleFrame(canvas);
 
+    let seen = '';
+
     window.historiaMap = Object.assign(steer(globe, canvas), {
         draw(base, lines, sea) {
             ctx.drawImage(base, 0, 0, texture.width, texture.height);
@@ -27,6 +29,11 @@ function mount() {
             if (lines) ctx.drawImage(lines, 0, 0, texture.width, texture.height);
             globe.setSeaMask(sea);
             globe.textureChanged();
+        },
+        /** The clouds of a planet's own climate, drifting, or none. */
+        clouds(cover) {
+            const touch = matchMedia('(pointer: coarse)').matches, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+            globe.setClouds({ on: !!cover, fields: cover?.fields, storms: cover?.storms, drift: !still, lit: !touch, shadow: !touch });
         },
         /** The place under a point of this document, or null off the globe. */
         point(x, y) {
@@ -39,8 +46,12 @@ function mount() {
             if (!innerWidth || !innerHeight) return null;
             globe.resize();
             if (!globe.renderIfNeeded()) return null;
-            const seen = globe.frameView(), { cam, local, toScreen, d } = seen;
-            ring.globe({ ...seen, spacing: GRID });
+            // Clouds drift many times a second. What is laid over the globe only moves with the camera.
+            const now = [innerWidth, innerHeight, ...globe.camera.position.toArray()].join();
+            if (now === seen) return null;
+            seen = now;
+            const view = globe.frameView(), { cam, local, toScreen, d } = view;
+            ring.globe({ ...view, spacing: GRID });
             return {
                 width: innerWidth,
                 height: innerHeight,

@@ -21,7 +21,9 @@ import {
   type Options,
 } from './stoneAgeModel.ts';
 import { CHARACTER, characters, trait as traitIndex, type Trait } from './stoneCharacter.ts';
-import { climate, cooling, glacialDepth, glaciations } from './stoneClimate.ts';
+import { climate, cooling, GLOBAL_COOLING, glacialDepth, glaciations } from './stoneClimate.ts';
+import { iceShare } from './satellite.ts';
+import { useSatellite } from './useSatellite.ts';
 import { recover } from './stoneEcology.ts';
 import { techniques, index, type Skill } from './stoneSkills.ts';
 import { Farming } from './Farming';
@@ -31,7 +33,7 @@ import { CulturePanel, lossName } from './CulturePanel';
 import type { PlanetTerrain } from './terrain.ts';
 import './prehistory.css';
 
-const layers = ['density', 'routes', 'culture', 'character', 'mixing', 'food', 'farming', 'skills'] as const;
+const layers = ['density', 'routes', 'culture', 'character', 'mixing', 'food', 'farming', 'skills', 'satellite'] as const;
 type Layer = (typeof layers)[number];
 type Panel = 'farming' | 'food' | 'skills' | 'culture' | 'events';
 function rgb(id: number) {
@@ -154,6 +156,11 @@ const en = {
   'character-hint': 'Gold leans toward it, blue leans away, white is neutral.',
   'culture-hint': 'Each color represents a tradition.',
   'skills-hint': 'Gold marks greater proficiency.',
+  satellite: 'Satellite',
+  'satellite-hint': 'The planet from space. Ice sheets and sea ice spread and melt with each ice age.',
+  clouds: 'Clouds',
+  drawing: 'Drawing the planet from space…',
+  'no-picture': 'The picture from space could not be drawn.',
   'mixing-hint': 'White marks mixed regions.',
   mixed: 'In a mixed region, at least two traditions each account for 10% or more.',
   play: 'Play',
@@ -215,6 +222,12 @@ const french: typeof en = {
   'character-hint': 'L’or indique une forte tendance, le bleu une faible, le blanc un juste milieu.',
   'culture-hint': 'Chaque couleur représente une tradition.',
   'skills-hint': 'L’or marque une meilleure maîtrise.',
+  satellite: 'Satellite',
+  'satellite-hint':
+    'La planète vue de l’espace. Les calottes et la banquise s’étendent puis fondent à chaque glaciation.',
+  clouds: 'Nuages',
+  drawing: 'La planète vue de l’espace se dessine…',
+  'no-picture': 'L’image vue de l’espace n’a pas pu être dessinée.',
   'mixing-hint': 'Le blanc marque les régions mixtes.',
   mixed: 'Dans une région mixte, au moins deux traditions représentent chacune 10 % ou plus.',
   play: 'Lire',
@@ -266,6 +279,7 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, note, onStartHisto
   const [speed, setSpeed] = useState(1);
   const [step, setStep] = useState(1);
   const [layer, setLayer] = useState<Layer>('density');
+  const [clouds, setClouds] = useState(false);
   const fr = language === 'fr';
   const [panel, setPanel] = useState<Panel>('food');
   const [skill, setSkill] = useState<Skill>('foraging');
@@ -317,9 +331,12 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, note, onStartHisto
   const previous = stone && time > 0 ? age(time - 1) : null;
   const prevSummary = useMemo(() => previous && describe(previous), [previous]);
   const overlay = useMemo(
-    () => (stone ? distribution(now, frame, layer, skill, trait, ceiling) : undefined),
+    () => (stone && layer !== 'satellite' ? distribution(now, frame, layer, skill, trait, ceiling) : undefined),
     [frame, now, stone, layer, skill, trait, ceiling],
   );
+  const fromSpace = stone && layer === 'satellite';
+  const space = useSatellite(terrain, fromSpace && visible, frame.cold, clouds, round);
+  const underIce = useMemo(() => iceShare(terrain, frame.cold), [terrain, frame.cold]);
   const initialFocus = cells[life.origin];
   const show = selected === null ? null : cells[selected];
   const local = selected === null ? null : frame.bands.get(selected);
@@ -486,6 +503,7 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, note, onStartHisto
           initialFocus={initialFocus}
           focus={focus}
           overlay={overlay}
+          surface={fromSpace ? space.surface : undefined}
           active={visible}
           timeControls={playback}
           onPick={(i) => {
@@ -518,7 +536,7 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, note, onStartHisto
                         if (k === 'food' || k === 'density') setPanel('food');
                         else if (k === 'routes') setPanel('events');
                         else if (k === 'mixing' || k === 'character') setPanel('culture');
-                        else setPanel(k);
+                        else if (k !== 'satellite') setPanel(k);
                       }}
                     >
                       {l[k]}
@@ -553,6 +571,15 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, note, onStartHisto
               ))}
             </select>
           )}
+          {fromSpace && (
+            <div className="he-switches">
+              <label>
+                <input type="checkbox" checked={clouds} onChange={(e) => setClouds(e.target.checked)} />
+                {l.clouds}
+              </label>
+              {!space.surface && <span role="status">{space.failed ? l['no-picture'] : l.drawing}</span>}
+            </div>
+          )}
           {hint && <p className="he-prehistory-hint">{hint}</p>}
           {markers.length > 0 && (
             <select
@@ -583,8 +610,10 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, note, onStartHisto
                   ? 'Période chaude'
                   : 'Warm period'
                 : (fr ? 'Glaciation · ' : 'Ice age · ') +
-                  new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(6 * frame.cold) +
+                  new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(GLOBAL_COOLING * frame.cold) +
                   (fr ? ' °C de moins en moyenne' : ' °C colder on average')}
+              {' · '}
+              {(fr ? 'glace sur ' : 'ice on ') + percent(underIce) + (fr ? ' des terres' : ' of land')}
             </p>
           )}
           {note && <p className="he-prehistory-note">{note}</p>}

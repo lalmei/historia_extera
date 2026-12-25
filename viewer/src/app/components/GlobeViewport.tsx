@@ -4,6 +4,7 @@ import { translateIn } from '../i18n/translations';
 import { contains, labelFont, layoutNames } from '../mapLabels';
 import { mapScale, type Point } from '../mapView';
 import type { Projection } from '../planetMap';
+import type { CloudCover } from '../evolution/terrain.ts';
 import { useSharedView, type SteeredGlobe } from './globeSession';
 import { MapControls, MapLabels, type ViewportProps } from './MapViewport';
 
@@ -17,6 +18,7 @@ interface Camera {
 
 interface Globe extends SteeredGlobe {
   draw(base: HTMLCanvasElement, lines: HTMLImageElement | null, sea?: HTMLCanvasElement): void;
+  clouds(cover?: CloudCover): void;
   point(x: number, y: number): Point | null;
   render(): Camera | null;
 }
@@ -75,6 +77,8 @@ export function GlobeViewport({
     paint();
     return () => { pending = undefined; observer.disconnect(); };
   }, [base, globe, onFailure]);
+
+  useEffect(() => { globe?.clouds(base.clouds); }, [globe, base.clouds]);
 
   const labels = useMemo(() => {
     if (!names || !camera || !scale.projection || !side) return [];

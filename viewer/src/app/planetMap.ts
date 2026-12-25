@@ -1,10 +1,11 @@
 import type { DecodedRaster } from './store.ts';
 import type { Point } from './mapView.ts';
-import type { PlanetTerrain } from './evolution/terrain.ts';
+import type { CloudCover, PlanetTerrain } from './evolution/terrain.ts';
 
 export interface Surface {
   surface: HTMLCanvasElement;
   sea?: HTMLCanvasElement;
+  clouds?: CloudCover;
 }
 
 export interface Projection {
