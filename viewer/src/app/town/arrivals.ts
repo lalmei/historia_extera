@@ -1,3 +1,4 @@
+import type { Decay } from '../features/decay.ts';
 import type { World } from '../store.ts';
 import { stretchAt, type Stretch } from '../ways.ts';
 import type { WayState } from './facts.ts';
@@ -37,8 +38,12 @@ export function waysBeside(world: World, ways: readonly Stretch[], at: Point, km
   return found;
 }
 
-export const statesOf = (beside: readonly Beside[], year: number): (WayState | null)[] =>
-  beside.map(({ stretch }) => stretchAt(stretch, year, () => undefined)?.state ?? null);
+/** `later` is the year in which its abandoned roads are looked at, when it lies after the one of the history. */
+export const statesOf = (beside: readonly Beside[], year: number, decay?: Decay | null, later = year): (WayState | null)[] =>
+  beside.map(({ stretch }) => {
+    const now = stretchAt(stretch, year, () => undefined);
+    return !now || (now.state === 'disused' && decay?.waySeen(now.routes.map(({ id }) => id), later) === 0) ? null : now.state;
+  });
 
 /** Those roads as the plan sees them, which is turned by so many degrees and has `scale` units to the kilometre. */
 export function arrivalsOf(beside: readonly Beside[], states: readonly (WayState | null)[], reach: number, scale: number, turn: number): Arrival[] {

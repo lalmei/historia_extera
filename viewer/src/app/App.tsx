@@ -66,6 +66,7 @@ import {
 } from './views/Lists';
 import { FigurePage } from './views/FigurePage';
 import { HouseOfLettersList, HouseOfLettersPage } from './views/HouseOfLetters';
+import { RuinsPage } from './views/Ruins';
 import { ClaimPage, KnowledgePage } from './views/Knowledge';
 import { MapPage } from './views/MapPage';
 import { WorldsLibrary } from './views/WorldsLibrary';
@@ -284,6 +285,8 @@ function renderRoute(world: World, { path, params }: Route) {
       return <HolySiteList world={world} />;
     case 'lib':
       return <HouseOfLettersList world={world} />;
+    case 'ruins':
+      return <RuinsPage world={world} />;
     case 'art':
       return <ArtifactList world={world} />;
     case 'plague':

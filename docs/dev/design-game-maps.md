@@ -107,10 +107,26 @@ the great rivers and away from other towns, on the flattest ground close by.
 | `azgaar.json` | Cells, heights, temperature, rain, biomes, rivers, realms and towns, in the layout of version 1.110 and with the latitudes of `settings.txt` |
 | `preview.jpg` | Shaded relief with rivers and towns, to look at |
 | `towns.csv` | Name, realm, inhabitants, years, and the block it stands on |
+| `ruins.json` | The abandoned places, with `--ruins`: see below |
 | `settings.txt` | What to type in the converter, under the names of its own options |
 
 JPEG is used for the preview only: it has 256 heights, and it blurs the colours of biomes. Rain and biomes are at most 8,192
 pixels wide.
+
+### Ruins
+
+`--ruins` needs a history made with `--with ruins,reclaim`. `--years-after 200` implies it, and shows what is abandoned 200 years
+after the end of the history, up to 500. Other files do not change: the biomes are those of the wild country already.
+
+`ruins.json` has `lastYear`, `yearsAfter` and two lists, with places in blocks as in `towns.csv`.
+
+- `ruins[]`: `x`, `z`, `name`, `kind`, `leftIn`, `yearsEmpty`, `cause`, `height`, `state` of the houses, `stands` (each part with its
+  material and state), `traces`, `leftBehind`, `lastToLeave`, and with `--years-after` the `land`: what it becomes, how far the
+  fields have closed over, whether the harbour has silted up, and which animals are back. `builtOverBy` names a town that
+  stands on the same spot, so nothing of that ruin should be built there. Words are given in English and French.
+- `roads[]`: abandoned made roads of which something is left, with `surface`, how much is `left` from 1 to 0, `bridgesStand`, and
+  the `line` in blocks. The recorded line is coarse, and ends at the place the history has for a town: a town moved to its
+  river's bank can be some hundred blocks from it.
 
 ## 7. Same place in the history and in the game
 

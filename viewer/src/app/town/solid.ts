@@ -2,11 +2,12 @@ import type { Tree } from './countryside.ts';
 import type { Climate } from './facts.ts';
 import { seedOf, type Layout } from './layout.ts';
 import { paintOf, type Paint } from './painted.ts';
-import type { TownState } from './state.ts';
+import { keepStands, outOfFive, roofed, templesStand, type TownState } from './state.ts';
 import { reachOf } from './svg.ts';
 import { add, between, distance, isInside, middle, norm, rotate90, scale, subtract, type Point, type Polygon } from './watabou/geometry.ts';
 import { riverWidth, type Wall, type WardKind } from './watabou/plan.ts';
 import { randomFrom } from './watabou/random.ts';
+import { fromLine, overgrown } from './wild.ts';
 
 /**
  * A town with its heights, in units of its plan: x to the east, y to the north, z up from the ground at 0.
@@ -232,11 +233,13 @@ export function solidTown(layout: Layout, state: TownState, detail: 'whole' | 's
   const walls = plaster[facts.land.climate];
   const near = (v: Point) => v.x * v.x + v.y * v.y < reach * reach;
 
+  const living = roofed(state);
+  const low = state.decay?.houses === 'Footings' ? 0.35 : 1;
   houses.forEach((house, i) => {
     if (i >= state.most || !near(house.shape[0])) return;
     const colour = shaded(walls[Math.floor(chance(i, 1) * walls.length)], 0.92 + 0.14 * chance(i, 2));
-    if (i >= state.homes) {
-      if (!state.ruins || (i - state.homes) % 5 < 3) broken(shape, house.shape, mixed(colour, stony, 0.4), i);
+    if (i >= living) {
+      if ((i - living) % 5 < outOfFive(state)) broken(shape, house.shape, mixed(colour, stony, 0.4), i, low);
       return;
     }
     const high = heights.wall + heights.more * chance(i, 3) + (rich.has(plan.wards[house.ward]?.kind) ? heights.rich : 0);
@@ -254,18 +257,18 @@ export function solidTown(layout: Layout, state: TownState, detail: 'whole' | 's
   });
 
   temples.slice(0, state.temples).forEach((parts, k) => {
-    if (state.ruins) return parts.forEach((part, i) => broken(shape, part, stone, 9000 + 10 * k + i));
+    if (!templesStand(state)) return parts.forEach((part, i) => broken(shape, part, stone, 9000 + 10 * k + i, state.decay?.temples === 'Footings' ? 0.35 : 1));
     temple(shape, parts, paint, roofs[0]);
   });
   if (state.citadel) {
     castle.forEach((part, i) => {
-      if (state.ruins) broken(shape, part, stone, 9500 + i);
+      if (!keepStands(state)) broken(shape, part, stone, 9500 + i, state.decay?.keep === 'Footings' ? 0.35 : 1);
       else keep(shape, part, stone, i ? heights.keep * 0.72 : heights.keep, whole);
     });
   }
   const thick = Math.min(1.7, Math.max(1.05, layout.radius / 45));
   if (plan.wall && state.walls !== 'none') rampart(shape, plan.wall, thick, state.walls === 'stand', paint, whole);
-  if (plan.castle && state.citadel) rampart(shape, plan.castle, thick, !state.ruins, paint, whole, 1.3);
+  if (plan.castle && state.citadel) rampart(shape, plan.castle, thick, keepStands(state), paint, whole, 1.3);
 
   if (state.market && !state.ruins && whole) {
     shape.block(round(layout.heart, 0.95, 8), 0, 0.55, stone, parse(paint.water));
@@ -281,11 +284,13 @@ export function solidTown(layout: Layout, state: TownState, detail: 'whole' | 's
   ];
   const wood = mixed(timber, stone, paint.flat ? 0.3 : 0.75);
   for (const { from, to } of plan.bridges) {
-    if (walked.some((line) => line.includes(from) && line.includes(to))) bridge(shape, from, to, wood, whole);
+    if (state.decay?.bridges !== false && walked.some((line) => line.includes(from) && line.includes(to))) bridge(shape, from, to, wood, whole);
   }
   if (!state.ruins) for (const [from, to] of country.piers) shape.block(ringOf(bar(from, to, 0.95)), 0, 0.35, timber);
 
-  plant(shape, layout, paint, whole);
+  plant(shape, treesOf(layout), paint, whole);
+  const wild = overgrown(layout, state);
+  if (wild) plant(shape, wild.plants, paint, whole);
   return shape.done();
 }
 
@@ -328,13 +333,13 @@ function flatRoof(out: Shape, ring: readonly Vec2[], high: number, wall: Colour,
 }
 
 /** What is left of a building without its roof: pieces of its walls. */
-function broken(out: Shape, plot: Polygon, colour: Colour, seed: number): void {
+function broken(out: Shape, plot: Polygon, colour: Colour, seed: number, low = 1): void {
   plot.forEach((a, i) => {
     const b = plot[(i + 1) % plot.length];
     const long = distance(a, b);
     if (chance(seed, 20 + i) < 0.2 || long < 0.6) return;
     const [from, to] = [0.14 * chance(seed, 30 + i), 1 - 0.55 * chance(seed, 40 + i)];
-    out.block(ringOf(bar(between(a, b, from), between(a, b, to), 0.32)), 0, 0.35 + 0.9 * chance(seed, 50 + i), colour);
+    out.block(ringOf(bar(between(a, b, from), between(a, b, to), 0.32)), 0, (0.35 + 0.9 * chance(seed, 50 + i)) * low, colour);
   });
 }
 
@@ -501,9 +506,8 @@ function treesOf(layout: Layout): Tree[] {
   return all;
 }
 
-function plant(out: Shape, layout: Layout, paint: Paint, whole: boolean): void {
+function plant(out: Shape, all: readonly Tree[], paint: Paint, whole: boolean): void {
   const colours = paint.trees.map(parse);
-  const all = treesOf(layout);
   const every = Math.max(whole ? 1 : 3, all.length / mostTrees);
   const larger = Math.min(1.7, Math.sqrt(every));
   for (let k = 0; k < all.length; k += every) {
@@ -534,10 +538,4 @@ export function cone(out: Shape, x: number, y: number, low: number, r: number, t
     out.vertex(x, y, low + tall, Math.cos(m) * flat, Math.sin(m) * flat, high, colour);
     out.triangle(at, at + 1, at + 2);
   }
-}
-
-function fromLine(a: Point, b: Point, v: Point): number {
-  const [dx, dy] = [b.x - a.x, b.y - a.y];
-  const t = Math.max(0, Math.min(1, ((v.x - a.x) * dx + (v.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
-  return Math.hypot(v.x - a.x - t * dx, v.y - a.y - t * dy);
 }

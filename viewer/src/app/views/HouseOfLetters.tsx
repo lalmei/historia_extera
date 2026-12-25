@@ -15,6 +15,7 @@ import {
 import {
   HOUSE_END_LABELS, HOUSE_KIND_LABELS, HOUSES_SINCE, shelfOf, successorOf,
 } from '../houseOfLetters';
+import { RuinPanel } from './Ruins';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { translateIn } from '../i18n/translations';
 import { FATE_WORDS } from '../lost';
@@ -75,6 +76,8 @@ export function HouseOfLettersPage({ world, house }: { world: World; house: Hous
             <Passage heading={t('The air of it')} text={translateIn(language, 'housePassages', description.atmosphere)} />
           </div>
         </Panel>
+
+        <RuinPanel world={world} id={house.id} />
 
         <Panel title="Details">
           <dl>

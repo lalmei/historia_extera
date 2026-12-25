@@ -1,3 +1,4 @@
+import type { Decay, TownDecay } from '../features/decay.ts';
 import { hasWalls, type WallSpan } from '../walls.ts';
 import { wayState, type TownFacts, type WayState } from './facts.ts';
 import { homesFor } from './houses.ts';
@@ -17,11 +18,27 @@ export interface TownState {
   temples: number;
   ways: WayState[];
   ruins: boolean;
+  /** How far a ruin has worn away, in a world that says so. */
+  decay?: TownDecay;
 }
 
-export function stateAt(layout: Layout, year: number): TownState {
+/** How many houses have their roofs on: those with people in them, and all of them just after everybody left. */
+export const roofed = (state: TownState): number => (state.decay?.houses === 'Whole' ? state.most : state.homes);
+
+/** How many of five houses have left something to see. */
+export const outOfFive = ({ ruins, decay }: TownState): number =>
+  !ruins ? 5 : decay?.houses === 'Footings' ? 2 : decay?.houses === 'Mound' ? 0 : 3;
+
+export const templesStand = ({ ruins, decay }: TownState): boolean => !ruins || decay?.temples === 'Whole';
+export const keepStands = ({ ruins, decay }: TownState): boolean => !ruins || decay?.keep === 'Whole';
+
+/** `decay` tells what a ruin has come to by then. With it the year may lie after the history. */
+export function stateAt(layout: Layout, asked: number, wearing?: Decay | null): TownState {
   const { facts, houses } = layout;
-  const ruins = facts.ended !== undefined && year >= facts.ended;
+  const ruins = facts.ended !== undefined && asked >= facts.ended;
+  // Of a town that lives on nobody knows more than the history tells.
+  const year = Math.min(asked, facts.lastYear);
+  const decay = ruins ? wearing?.townIn(facts.id, asked) : undefined;
   const lastAlive = ruins ? facts.ended! - 1 : year;
 
   let most = 0;
@@ -34,12 +51,14 @@ export function stateAt(layout: Layout, year: number): TownState {
     population: ruins ? 0 : facts.population(year),
     homes,
     most: Math.min(houses.length, Math.max(most, homes)),
-    walls: !raised ? 'none' : hasWalls(facts.walls, year) && !ruins ? 'stand' : 'fallen',
-    citadel: facts.citadelYear !== undefined && facts.citadelYear <= year,
+    walls: !raised || decay?.walls === 'Mound' ? 'none' : ruins ? decay?.walls === 'Whole' ? 'stand' : 'fallen'
+      : hasWalls(facts.walls, year) ? 'stand' : 'fallen',
+    citadel: decay?.keep !== 'Mound' && facts.citadelYear !== undefined && facts.citadelYear <= year,
     market: facts.marketYear !== undefined && facts.marketYear <= year,
-    temples: facts.temples.filter((built) => built <= year).length,
-    ways: facts.ways.map((way) => wayState(way, year)),
+    temples: (decay?.temples ?? decay?.houses) === 'Mound' ? 0 : facts.temples.filter((built) => built <= year).length,
+    ways: facts.ways.map((way) => (wearing?.waySeen(way.routes.map(({ id }) => id), asked) === 0 ? 'none' : wayState(way, year))),
     ruins,
+    ...(decay && { decay }),
   };
 }
 

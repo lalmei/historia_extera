@@ -529,9 +529,7 @@ public static class Crafts
             // (see Fired).
             Ore: ore,
             Fuel: fuel,
-            Stone: region.Ruggedness >= StoneRuggedness
-                   || region.GeologicActivity >= 0.35
-                   || region.MeanHeight > 500.0,
+            Stone: HasStone(region),
             Timber: timber,
 
             // Not herding country alone. Sheep were kept on mixed farms everywhere, and flax grows
@@ -1094,6 +1092,12 @@ public static class Crafts
     internal static bool HasSaltGround(Region region) =>
         (region.IsCoastal && region.Temperature > PanWarmth && region.Rainfall < 0.40)
         || (region.GeologicActivity > 0.55 && region.Rainfall < 0.35);
+
+    /// <summary>Whether a region has building stone within reach of a cart. See <see cref="StoneRuggedness"/>.</summary>
+    internal static bool HasStone(Region region) =>
+        region.Ruggedness >= StoneRuggedness
+        || region.GeologicActivity >= 0.35
+        || region.MeanHeight > 500.0;
 
     /// <summary>Whether this settlement's own region grows wood worth working or burning.</summary>
     /// <remarks>

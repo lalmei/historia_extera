@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { whenCalm } from '../calm.ts';
+import { decayOf, type Decay } from '../features/decay.ts';
 import type { Land } from '../planetMap';
 import type { World } from '../store';
 import type { Stretch } from '../ways.ts';
@@ -58,17 +59,17 @@ interface Wanted { town: MapTown & { width: number }; detail: ReliefDetail; layo
   beside?: ReturnType<typeof waysBeside>; roads?: ReturnType<typeof statesOf> }
 interface Kept extends Made { key: string }
 const built = new WeakMap<Layout, Map<ReliefDetail, Kept>>();
-const states = new WeakMap<Layout, { state: TownState; key: string }>();
+const states = new WeakMap<Layout, { asked: number; state: TownState; key: string }>();
 const broken = new WeakSet<Layout>();
 const failed = new WeakSet<Settlement>();
 
 /** What stands in a year, and a name for it that changes only with what is to be seen. */
-function standing(layout: Layout, year: number) {
+function standing(layout: Layout, year: number, decay: Decay | null) {
   let known = states.get(layout);
-  if (known?.state.year !== year) {
-    const state = stateAt(layout, year);
+  if (known?.asked !== year) {
+    const state = stateAt(layout, year, decay);
     const { year: _, population: __, ...seen } = state;
-    states.set(layout, known = { state, key: JSON.stringify(seen) });
+    states.set(layout, known = { asked: year, state, key: JSON.stringify(seen) });
   }
   return known;
 }
@@ -80,17 +81,20 @@ function turnOf({ facts: { water: { sea } } }: Layout, shore: number | undefined
 }
 
 /** Towns in three dimensions, on level ground of their own, for as long as they are wide enough to be seen. */
-export default function TownsInRelief({ world, towns, ways, widths, year, view, onShown }: {
+export default function TownsInRelief({ world, towns, ways, widths, year, after = 0, view, onShown }: {
   world: World;
   towns: readonly MapTown[];
   ways: readonly Stretch[];
   /** Of every town there ever was, in kilometres, so that the ground stays as it is while the years go by. */
   widths: ReadonlyMap<string, number>;
   year: number;
+  /** How many years after the history its abandoned places are looked at. */
+  after?: number;
   view: ReliefView;
   onShown: (shown: Shown) => void;
 }) {
   const { land } = view;
+  const decay = decayOf(world.export);
   const places = useMemo(() => (land ? world.export.settlements.flatMap((town) => {
     const width = widths.get(town.id);
     return width ? [{ ...groundAt.place(world, town), reach: width / 2, level: () => groundAt(world, land, town, width).then(({ level }) => level) }] : [];
@@ -108,9 +112,9 @@ export default function TownsInRelief({ world, towns, ways, widths, year, view, 
   const wanted = chosen.flatMap(({ town, detail }): Wanted[] => {
     const layout = knownLayout(world, town.settlement.id);
     if (!layout) return failed.has(town.settlement) ? [] : [{ town, detail }];
-    const { state, key: seen } = standing(layout, year);
+    const { state, key: seen } = standing(layout, year + after, decay);
     const beside = waysBeside(world, ways, town, town.width * 0.75);
-    const roads = statesOf(beside, year);
+    const roads = statesOf(beside, year, decay, year + after);
     const now = { state, beside, roads, key: [seen, town.x, town.y, roads].join() };
     return broken.has(layout) || built.get(layout)?.get(detail)?.key === now.key ? [] : [{ town, detail, layout, ...now }];
   });

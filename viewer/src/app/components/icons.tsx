@@ -347,3 +347,14 @@ export function IconHex(props: IconProps) {
     </Icon>
   );
 }
+
+/** Two broken columns. */
+export function IconRuin(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3.5 20h17" />
+      <path d="M6 20V9l1.6 1.4L9.4 7.6 11 9.2V20" />
+      <path d="M14.5 20v-5l1.8-1.2 1.7 1.7V20" />
+    </Icon>
+  );
+}

@@ -44,6 +44,32 @@ The terrain timing fields are estimates, calculated from sample counts at a fixe
 sample. They are planning figures for the future game adapter, not measured runtime in a
 current Vintage Story integration.
 
+## Ruins and the land years after (schema 78)
+
+Two optional parts of `features`, made with `--with ruins` and `--with reclaim`. Empty lists are left out.
+How the figures are found is in [Ruins, and the land years after](../dev/design-ruins.md).
+
+`features.ruins.places[]` has one entry for each abandoned town, forsaken holy site and lost house of letters:
+
+| Field | Contents |
+|---|---|
+| `id` | The town, holy site or house of letters. |
+| `cause`, `year`, `causeEventIds` | `Decline`, `Famine`, `Plague`, `Sack`, `Disaster`, `Ending` or `FaithFaded`, the year it was left, and the events that say so. |
+| `heightYear`, `heightPeople`, `endPeople` | A town at its largest and at its end. |
+| `lastToLeave`, `refugeId`, `builtOverBy` | Known people who left last, the town most went to, and the town that stands there now. Absent when not recorded. |
+| `state` | `Whole`, `Broken`, `Footings` or `Mound`: the houses of a town, or the building, in the last year. |
+| `remains[]` | `kind`, `material`, `of` (a holy site or library), `eventId`, `since`, `worn`, `lasts` and `state`. |
+| `leftBehind[]` | `workId`, `copy` and `year` of recorded things that still lie there. |
+| `traces[]` | `kind` and `eventId`, with `until` for a run of years. |
+
+The state of a part in any year follows from `gone = worn + max(0, year - since) / lasts`: whole below 0.2, broken below 0.55,
+footings below 1, then a mound.
+
+`features.reclaim` has `mostYears` and four lists. `lands[]` gives, for each `biome` of the world, what it `becomes`,
+`scrubAfter`, `grownAfter` and `beasts` with the years `after` which each returns. `regions[]` are those with nobody left, `since`
+a year. `towns[]` are abandoned towns nobody has built over, with `siltsAfter` for a harbour and `remains` when the world has no
+`ruins`. `ways[]` are closed routes by land, by route `id`, with `since`, `surface`, `fadesAfter` and `bridgesFallAfter`.
+
 ## Written faiths and the last day (schema 76)
 
 `religions[].canon` holds what an author wrote of a faith: `gods` (`name`, `title`, `text`), `beliefs` (`title`,

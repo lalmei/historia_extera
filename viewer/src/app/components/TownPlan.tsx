@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { decayOf } from '../features/decay.ts';
+import { landLine } from '../features/ruinText.ts';
 import { endedWithWorld, endingOf } from '../ending.ts';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { translateIn } from '../i18n/translations.ts';
@@ -14,6 +16,7 @@ import { escapeXml, reachOf, type Look } from '../town/svg.ts';
 import { tradeName, tradesAt } from '../trades.ts';
 import type { Settlement } from '../types';
 import { usePageText } from '../i18n/pageText';
+import { YearsAfter } from './YearsAfter';
 import { useYearPlayback, YearScrubber } from './YearScrubber';
 
 const LOOK_KEY = 'historia-town-plan-look';
@@ -39,7 +42,13 @@ export default function TownPlan({ world, settlement, onYear }: Props) {
   // On the last day of a world every town is a ruin, so its last living year says more.
   const opensOn = endedWithWorld(world, settlement) ? facts.lastYear - 1 : facts.lastYear;
   const { year, setYear, playing, setPlaying } = useYearPlayback(opensOn, facts.lastYear);
-  const state = useMemo(() => stateAt(layout, year), [layout, year]);
+  // Years after the history are for a place that nobody lives in, once its last year is reached.
+  const decay = decayOf(world.export);
+  const [chosen, setAfter] = useState(0);
+  const land = decay?.landOf(settlement.regionId);
+  const wild = !!decay?.left(settlement.id) && year >= facts.lastYear;
+  const after = wild ? chosen : 0;
+  const state = useMemo(() => stateAt(layout, year + after, decay), [layout, year, after, decay]);
   const shops = useMemo(() => shopsOf(layout, state, tradesAt(settlement, year).here), [layout, state, settlement, year]);
   useEffect(() => onYear?.(year), [onYear, year]);
 
@@ -75,12 +84,12 @@ export default function TownPlan({ world, settlement, onYear }: Props) {
     return endedWithWorld(world, settlement) ? tr('Destroyed', { name: endingOf(world)!.name }) : tr('Abandoned');
   });
   const people = state.ruins ? tr('nobody') : tr('inhabitants', { count: t.num(state.population), houses: t.num(homesFor(state.population)) });
-  const title = `${settlement.name}, ${year}`;
+  const title = `${settlement.name}, ${year + after}`;
   const words = useMemo<Words>(() => ({
     title: settlement.name,
-    below: `${year} · ${people}`,
+    below: `${year + after} · ${people}`,
     name: (word) => translateIn(language, 'townPlan', word),
-  }), [settlement, year, people, language]);
+  }), [settlement, year, after, people, language]);
   const { ground, shapes } = useMemo(() => drawPlan(layout, state, look, 'page', words), [layout, state, look, words]);
   const label = tr(settlement.tier === 'Town' || settlement.tier === 'City' ? 'Town plan' : 'Village plan');
 
@@ -104,7 +113,7 @@ export default function TownPlan({ world, settlement, onYear }: Props) {
           type="button"
           className="rounded border border-[var(--rule)] px-2.5 py-1.5 text-xs text-[var(--ink-soft)] hover:text-[var(--ink)]"
           onClick={() => saveText(
-            fileName(settlement.name, year),
+            fileName(settlement.name, year + after),
             planFile(layout, state, look, title, words, language),
             'image/svg+xml',
           )}
@@ -140,8 +149,12 @@ export default function TownPlan({ world, settlement, onYear }: Props) {
           }}
         />
       )}
+      {wild && decay && <YearsAfter after={after} most={decay.mostYears} onAfter={setAfter} />}
       <p className="min-h-5 text-sm text-[var(--ink-soft)]" aria-live={playing ? 'off' : 'polite'}>
-        {[people, ...changes].join(' · ')}
+        {[people, ...(after > 0 ? [
+          land && landLine(land, year + after - facts.ended!, language),
+          decay!.silted(settlement.id, year + after) && translateIn(language, 'reclaim', 'silted'),
+        ].filter(Boolean) : changes)].join(' · ')}
       </p>
 
       <p className="text-xs leading-relaxed text-[var(--ink-faint)]">{tr('note')}</p>
