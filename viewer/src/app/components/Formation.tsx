@@ -39,12 +39,13 @@ export function FormationSection(world: Told) {
   );
 }
 
-/** The same account a stage at a time, over a planet whose plates are still being laid out. */
-export function FormationStory({ world, ready, onDone }: {
+/** The same account a stage at a time, over a planet whose plates are still being laid out, or told again. */
+export function FormationStory({ world, ready = false, onDone }: {
   world: WorldBirth;
   /** Whether there are plates to show yet. */
-  ready: boolean;
-  onDone: () => void;
+  ready?: boolean;
+  /** Goes on to the plates. When absent the story stays at its end. */
+  onDone?: () => void;
 }) {
   const { language } = useLanguage();
   const tr = (key: string) => translateIn(language, 'formation', key);
@@ -67,7 +68,13 @@ export function FormationStory({ world, ready, onDone }: {
     }, STAGE_MS);
     return () => clearTimeout(timer);
   }, [at, stages.length]);
-  useEffect(() => { if (told && ready) onDone(); }, [told, ready]);
+  useEffect(() => { if (told && ready) onDone?.(); }, [told, ready]);
+
+  function turn(to: number) {
+    // Someone looking back is not taken to the plates before the end comes round again.
+    setTold(false);
+    setAt(to);
+  }
 
   return (
     <div className="he-evolution-status he-formation-story">
@@ -85,8 +92,14 @@ export function FormationStory({ world, ready, onDone }: {
         <p>{stage.text}</p>
       </div>
       <progress max={stages.length} value={at + 1} aria-label={translateIn(language, 'formation', 'title', { name: world.name })} />
-      <p className="he-formation-note">{tr(ready ? 'behind' : 'waiting')}</p>
-      <button type="button" disabled={!ready} onClick={onDone}>{tr('skip')}</button>
+      <div className="he-formation-steps">
+        <button type="button" disabled={at === 0} onClick={() => turn(at - 1)}>{tr('previous')}</button>
+        {at < stages.length - 1
+          ? <button type="button" onClick={() => turn(at + 1)}>{tr('next')}</button>
+          : <button type="button" onClick={() => turn(0)}>{tr('again')}</button>}
+        {onDone && <button type="button" disabled={!ready} onClick={onDone}>{tr('skip')}</button>}
+      </div>
+      {onDone && <p className="he-formation-note">{tr(ready ? 'behind' : 'waiting')}</p>}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { grainsOf, layOut, viewAt, MOON_ANGLE, MOON_RADIUS, MOON_TURN, STRIDE } from './components/dustScene.ts';
+import { follow, grainsOf, layOut, viewAt, MOON_ANGLE, MOON_RADIUS, MOON_TURN, STAGE_SECONDS, STRIDE } from './components/dustScene.ts';
 import type { FormationStageKind } from './types.ts';
 import { debrisOf, impactorAt, placeMoons, widthOf, CONTACT, DEBRIS_STRIDE, HIT, SPREAD } from './components/impactScene.ts';
 
@@ -22,6 +22,16 @@ const planet = {
   moons: [{ orbitalDistanceEarthRadii: 90, massEarth: 0.001 }, { orbitalDistanceEarthRadii: 40, massEarth: 0.01 }],
 };
 const turns = (angle: number) => Math.abs(angle / (2 * Math.PI) - Math.round(angle / (2 * Math.PI)));
+
+test('the scene keeps up with the words, and goes straight to a stage the reader turns to', () => {
+  for (const drift of [-0.5, 0, 1]) {
+    const next = follow(10, 10 + drift, 0.02);
+    assert.ok(next > 10 && next <= 10.04);
+  }
+  assert.equal(follow(3 * STAGE_SECONDS, 2 * STAGE_SECONDS, 0.02), 2 * STAGE_SECONDS);
+  assert.equal(follow(50, 0, 0.02), 0);
+  assert.equal(follow(0, STAGE_SECONDS, 0.02), STAGE_SECONDS);
+});
 
 test('the dust keeps the system’s own order and stays inside its disk', () => {
   const [home, inner, outer] = layOut(system);

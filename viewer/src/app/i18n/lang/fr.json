@@ -77,6 +77,9 @@
       "one": "{n} milliard d’années",
       "other": "{n} milliards d’années"
     },
+    "previous": "Précédent",
+    "next": "Suivant",
+    "again": "Revoir",
     "skip": "Passer aux plaques",
     "waiting": "Mise en place des premières plaques…",
     "behind": "Pendant ce temps, la simulation des plaques avance.",
@@ -169,6 +172,7 @@
     "retry": "Réessayer",
     "handoff": "L’histoire écrite reprend les populations, les établissements, les cultures et les savoirs de la date choisie.",
     "eras": "Époques de ce monde",
+    "birth": "Naissance",
     "planet": "Planète",
     "prehistory": "Préhistoire",
     "history": "Histoire",

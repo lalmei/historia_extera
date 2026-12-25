@@ -95,6 +95,6 @@ test('changing era keeps the year the map was opened on', () => {
   assert.equal(eraHref('planet', opened), '#/map?year=120&episode=4&era=planet');
   assert.equal(eraHref('history', new URLSearchParams('year=120&era=planet')), '#/map?year=120');
   assert.equal(eraHref('history', new URLSearchParams()), '#/map');
-  assert.deepEqual(['planet', 'prehistory', 'elsewhere', null].map(linkedEra),
-    ['planet', 'prehistory', 'history', 'history']);
+  assert.deepEqual(['birth', 'planet', 'prehistory', 'elsewhere', null].map(linkedEra),
+    ['birth', 'planet', 'prehistory', 'history', 'history']);
 });

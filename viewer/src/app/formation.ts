@@ -1,5 +1,5 @@
 import { translateIn } from './i18n/translations.ts';
-import type { FormationStage, WorldBirth } from './types.ts';
+import type { ExportWorld, FormationStage, WorldBirth } from './types.ts';
 
 export interface ToldStage {
   kind: FormationStage['kind'];
@@ -8,6 +8,20 @@ export interface ToldStage {
   when: string;
   /** Absent for a moment rather than a stretch of time. */
   lasting?: string;
+}
+
+/** A finished world's birth, from its own export. Undefined for exports older than the account. */
+export function birthOf(world: ExportWorld): WorldBirth | undefined {
+  const { name, kind, designation, parentName, formation, cosmology: c } = world;
+  if (!formation?.length) return;
+  return {
+    name, kind, designation, parentName, formation,
+    galaxy: c.galaxy,
+    star: { class: c.starClass, radiusSolar: c.starRadiusSolar, luminositySolar: c.luminositySolar },
+    home: { semiMajorAxisAu: c.orbitalDistanceAu, massEarth: c.parentGiantMassEarth ?? c.worldMassEarth },
+    neighbours: c.companions.filter((body) => body.role !== 'HostGiant'),
+    moons: c.homeMoons,
+  };
 }
 
 /** Two figures are all these ages are good for. */

@@ -16,6 +16,7 @@ import { Prehistory } from './Prehistory.tsx';
 import { systemSky } from './systemSky';
 import { FormationStory } from '../components/Formation';
 import { SharedGlobe } from '../components/globeSession';
+import type { Era } from '../router';
 import type { WorldBirth } from '../types';
 import type { StoneInheritance } from './stoneInheritance';
 import type { PlanetTerrain } from './terrain';
@@ -48,7 +49,7 @@ function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const bridge = useRef<PlanetBridge | null>(null);
   const [terrain, setTerrain] = useState<PlanetTerrain | undefined>(saved);
-  const [layers, setLayers] = useState(!archive);
+  const [view, setView] = useState<Exclude<Era, 'history'>>(archive ? 'prehistory' : 'planet');
   const [file, setFile] = useState<string>();
   const [run, setRun] = useState<Run>();
   const [saving, setSaving] = useState(false);
@@ -63,6 +64,9 @@ function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
   /** Whether the reader has picked an era, which nothing should then undo. */
   const chosen = useRef(false);
   const [drawn, setDrawn] = useState(false);
+  const [watched, setWatched] = useState(false);
+  /** Looking back at the birth holds the plates too, until they have been seen once. */
+  const held = forming || (view === 'birth' && !watched);
   const lifetime = useRef(new AbortController());
   const pending = useRef<string | undefined>(undefined);
   const [attempt, setAttempt] = useState(0);
@@ -97,7 +101,7 @@ function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
     const { signal } = lifetime.current;
     bridge.current = session;
     setLoaded(true);
-    session.hold(forming);
+    session.hold(held);
     void session.drawn.then(() => {
       if (!signal.aborted && bridge.current === session) setDrawn(true);
     });
@@ -107,13 +111,15 @@ function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
       setTerrain(surface);
       // The planet stays up until its plates have been watched, unless the reader goes on first.
       await session.played;
-      if (!signal.aborted && !chosen.current) setLayers(false);
+      if (signal.aborted || bridge.current !== session) return;
+      setWatched(true);
+      if (!chosen.current) setView('prehistory');
     } catch (cause) {
       if (!signal.aborted) setError(reason(cause));
     }
   }
 
-  useEffect(() => { if (!forming) bridge.current?.hold(false); }, [forming]);
+  useEffect(() => { bridge.current?.hold(held); }, [held]);
 
   async function simulate(snapshot: StoneInheritance) {
     if (!terrain || active || file) return;
@@ -175,9 +181,9 @@ function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
     window.location.reload();
   }, [file]);
 
-  function pick(planet: boolean) {
+  function pick(era: typeof view) {
     chosen.current = true;
-    setLayers(planet);
+    setView(era);
   }
   function close() {
     if ((!archive || active) && !file && !error && !window.confirm(tr(active ? 'stop' : 'discard'))) return;
@@ -203,8 +209,9 @@ function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
     else setRun(undefined);
   }
 
-  const showFrame = !archive && (layers || !terrain);
+  const showFrame = !archive && (view !== 'prehistory' || !terrain);
   const story = forming && !error;
+  const retold = view === 'birth' && !error;
   return (
     <dialog
       className="he-evolution"
@@ -219,14 +226,17 @@ function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
         <span className="he-label">
           {tr('seed', { seed: params.seed })}
         </span>
-        {terrain && !archive && !run && !story && (
+        {(terrain || (birth && !error)) && !archive && !saving && !run && !story && (
           <>
-            <button aria-pressed={layers} onClick={() => pick(true)}>
+            {birth && <button aria-pressed={view === 'birth'} onClick={() => pick('birth')}>
+              {tr('birth')}
+            </button>}
+            <button aria-pressed={view === 'planet'} onClick={() => pick('planet')}>
               {tr('planet')}
             </button>
-            <button aria-pressed={!layers} onClick={() => pick(false)}>
+            {terrain && <button aria-pressed={view === 'prehistory'} onClick={() => pick('prehistory')}>
               {tr('prehistory')}
-            </button>
+            </button>}
           </>
         )}
         <button className="ml-auto" onClick={close}>
@@ -240,11 +250,13 @@ function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
           src={frameURL}
           sky={sky}
           show={showFrame}
-          covered={story}
+          covered={story || retold}
           onOpen={session => void connect(session)}
           onFailure={cause => setError(reason(cause))}
         />}
-        {story && birth && <FormationStory world={birth} ready={drawn} onDone={() => setForming(false)} />}
+        {(story || retold) && birth && (
+          <FormationStory world={birth} ready={drawn} onDone={story ? () => setForming(false) : undefined} />
+        )}
         {terrain && !archive && (
           <div
             className="he-evolution-content"

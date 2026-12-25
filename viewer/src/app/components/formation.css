@@ -23,6 +23,8 @@
 .he-formation-words { width: min(34rem, 100%); min-height: 9rem; }
 .he-formation-words h2 { margin: 0.4rem 0 0.5rem; font-size: 1.5rem; line-height: 1.25; }
 .he-formation-words p { color: var(--ink-soft); line-height: 1.55; }
+.he-formation-steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.he-formation-steps :disabled { opacity: 0.5; cursor: default; }
 .he-formation-note { font-size: 0.8rem; color: var(--ink-faint); }
 @keyframes he-formation-in { from { opacity: 0; transform: scale(0.94); } }
 @keyframes he-formation-turn { to { transform: rotate(360deg); } }

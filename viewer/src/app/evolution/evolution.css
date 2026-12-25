@@ -25,7 +25,8 @@
   margin-right: 1rem;
 }
 .he-evolution > header button,
-.he-evolution-status > button {
+.he-evolution-status > button,
+.he-formation-steps > button {
   font-size: 0.87rem;
   line-height: 1.35;
   padding: 0.5rem 0.8rem;
@@ -35,6 +36,7 @@
 }
 .he-evolution > header button:hover,
 .he-evolution-status > button:hover,
+.he-formation-steps > button:not(:disabled):hover,
 .he-evolution button[aria-pressed='true'] {
   background: var(--primary);
   color: var(--on-primary);
@@ -96,7 +98,8 @@
     display: none;
   }
   .he-evolution > header button,
-  .he-evolution-status > button {
+  .he-evolution-status > button,
+  .he-formation-steps > button {
     padding: 0.42rem 0.5rem;
     font-size: 0.8rem;
   }

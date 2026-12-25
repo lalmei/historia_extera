@@ -1,4 +1,4 @@
-import { ease, grainsOf, layOut, moonAngleAt, viewAt, MOON_RADIUS, STAGE_SECONDS, STRIDE, type DustSystem } from './dustScene.ts';
+import { ease, follow, grainsOf, layOut, moonAngleAt, viewAt, MOON_RADIUS, STAGE_SECONDS, STRIDE, type DustSystem } from './dustScene.ts';
 import { BODY, BODY_INK, DEBRIS, GRAIN, GRAIN_INK } from './dustShaders.ts';
 import {
   backAt, debrisOf, driftAt, grownAt, impactorAt, meltAt, orbitedAt, placeMoons, widthOf, CONTACT, DEBRIS_STRIDE, HIT,
@@ -65,10 +65,10 @@ function run() {
     if (s && performance.now() - before < 15) return;
     const now = performance.now(), dt = Math.min(0.1, (now - before) / 1000);
     before = now;
-    // Follow the words, which the page may turn late, by running a little fast or slow.
+    // The page may turn the words late.
     // The last stage goes on turning until the plates are ready.
     const told = stage * STAGE_SECONDS + Math.min(stage < last ? STAGE_SECONDS : Infinity, (now - heard) / 1000);
-    s += dt * Math.min(2, Math.max(0.25, 1 + 0.6 * (told - s)));
+    s = follow(s, told, dt);
     draw!(s);
   };
   step();

@@ -77,6 +77,9 @@
       "one": "{n} billion years",
       "other": "{n} billion years"
     },
+    "previous": "Previous",
+    "next": "Next",
+    "again": "Watch again",
     "skip": "Skip to the plates",
     "waiting": "Laying out the first plates…",
     "behind": "The plates are being simulated in the meantime.",
@@ -169,6 +172,7 @@
     "retry": "Retry",
     "handoff": "Recorded history begins with the people, settlements, cultures and skills at the selected date.",
     "eras": "Eras of this world",
+    "birth": "Birth",
     "planet": "Planet",
     "prehistory": "Prehistory",
     "history": "History",

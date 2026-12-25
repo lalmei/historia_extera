@@ -10,6 +10,14 @@ import type { BirthMoon, BirthStar, FormationStageKind, Orbit, WorldBirth } from
 
 export const STAGE_SECONDS = 4.5;
 
+/** The scene's next moment. It follows the words by running a little fast or slow, and goes straight
+ * to them when the reader has turned to another stage. */
+export function follow(s: number, told: number, dt: number): number {
+  const behind = told - s;
+  if (behind < -1 || behind > STAGE_SECONDS / 2) return told;
+  return s + dt * Math.min(2, Math.max(0.25, 1 + 0.6 * behind));
+}
+
 export interface DustSystem {
   star: BirthStar;
   home: Orbit;

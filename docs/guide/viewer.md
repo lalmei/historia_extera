@@ -31,7 +31,8 @@ supercontinent. Behind it are its own star, in its true colour and as large as i
 system's other planets. The land here is an illustration, not the map the plates start from.
 
 **Skip to the plates** goes on as soon as there are plates to show. The plates then play from the beginning, and the page moves on to Prehistory when they end. Choose
-**Prehistory** to go sooner. A saved world keeps the same account under **Cosmology**.
+**Prehistory** to go sooner, or **Birth** to watch the formation again. **Previous** and **Next** move
+between its stages. A saved world keeps the same account under **Cosmology**.
 
 ### A single homeland
 
@@ -236,11 +237,12 @@ trade routes, roads, walls, and other dated overlays. The right inspector contai
 keys, and that year's chronicle. An episode link marks the recorded site in that year.
 Use the inspector to open the same year in the timeline or return to the disaster record.
 
-Worlds made on an evolving planet have three eras above the map. **Planet** shows how the land formed,
+Worlds made on an evolving planet have four eras above the map. **Birth** tells how the world
+formed, as it was told while the world was being made. **Planet** shows how the land formed,
 with its climate, geology and exports. **Prehistory** replays the Stone Age on it, and **History**
 is the recorded one. The planet file is large, so Planet and Prehistory take a few seconds to open.
 
-The globe is the same in all three. Drag to turn it, scroll or use the corner buttons to zoom, and
+The globe is the same in the other three. Drag to turn it, scroll or use the corner buttons to zoom, and
 press the middle button to go back to the start. With the globe selected, the arrow keys turn it,
 **+** and **−** zoom, and **0** resets it. The ring around it marks latitude and longitude. Changing
 era keeps the view you were at, and your choice of **Globe** or **Flat map**.

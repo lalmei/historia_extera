@@ -85,8 +85,10 @@ The map consumes the exported raster and vector rivers, then overlays event-repl
 territory and dated entities. East/west-periodic metadata controls seam-aware lines and
 geometry. Logical trade routes and physical road polylines remain separate layers.
 
-`MapPage.tsx` holds the map's three eras. `?era=` in the hash picks one, and each mounts when first
-opened and stays mounted. `WorldMap.tsx` is the history. `SavedPlanet.tsx` opens the planet file in one
+`MapPage.tsx` holds the map's four eras. `?era=` in the hash picks one, and each mounts when first
+opened and stays mounted, except the birth, which `FormationStory` tells from its start every time.
+`birthOf` reads it from the export, so it needs no planet file, and an export without `formation` has no
+such era. `WorldMap.tsx` is the history. `SavedPlanet.tsx` opens the planet file in one
 Orogen iframe and gives its terrain to `Prehistory.tsx`. `companionName` decides whether a world has a
 planet at all. `Evolution.tsx` is the full-screen view for making a world, and hands the finished history
 to Reading.

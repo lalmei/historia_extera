@@ -92,7 +92,7 @@ export function yearHref(view: 'map' | 'timeline', year: number, episodeId?: num
   return href(`/${view}?${params}`);
 }
 
-export const ERAS = ['planet', 'prehistory', 'history'] as const;
+export const ERAS = ['birth', 'planet', 'prehistory', 'history'] as const;
 export type Era = (typeof ERAS)[number];
 
 export function linkedEra(raw: string | null): Era {
