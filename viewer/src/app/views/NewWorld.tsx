@@ -7,7 +7,7 @@ import { Evolution } from '../evolution/Evolution';
 import { evolutionText } from '../evolution/labels';
 import { ContinueForm, type ContinueChoice } from '../components/ContinueForm';
 import { IconClock, IconKey, IconPeople, IconSettings, IconShuffle } from '../components/icons';
-import { FEATURES, PART_OF, readFeatures } from '../rerun.mjs';
+import { ABOUT_YOURS, FEATURES, PART_OF, readFeatures } from '../rerun.mjs';
 import { RunDialog } from '../components/RunProgress';
 import {
   BOUNDS,
@@ -484,6 +484,7 @@ const GROUPS = [
   ['nature', ['land', 'mines', 'climate', 'herds']],
   ['people', ['markets', 'vassals', 'learning', 'heresies', 'fires']],
   ['after', ['omens', 'old-omens', 'ruins', 'reclaim', 'rumours', 'legends', 'free-legends']],
+  ['stories', ['secrets', 'plots', 'customs', 'nature', 'travel', 'papers', 'free-peoples']],
 ] as const;
 
 /** What a world may have beyond the usual history. Closed at first: most worlds are made without. */
@@ -505,7 +506,7 @@ function FeatureChoice({
       </summary>
       <p className="mt-2 text-xs text-[var(--ink-faint)]">{tr('features.description')}</p>
       <div className="mt-3 flex gap-3 text-xs">
-        <button type="button" className="he-btn-secondary" disabled={disabled} onClick={() => onChange(FEATURES.filter((name) => name !== 'free-legends'))}>
+        <button type="button" className="he-btn-secondary" disabled={disabled} onClick={() => onChange(FEATURES.filter((name) => !ABOUT_YOURS.includes(name)))}>
           {tr('features.all')}
         </button>
         <button type="button" className="he-btn-secondary" disabled={disabled} onClick={() => onChange([])}>

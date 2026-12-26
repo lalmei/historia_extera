@@ -318,7 +318,8 @@
       "group": {
         "nature": "Land and sky",
         "people": "Peoples and towns",
-        "after": "Memory and ruins"
+        "after": "Memory and ruins",
+        "stories": "For stories"
       },
       "land": {
         "label": "Fields and woods",
@@ -383,6 +384,34 @@
       "free-legends": {
         "label": "Legends about your own people too",
         "description": "Without this, the peoples, people and towns you wrote are left out of every legend."
+      },
+      "secrets": {
+        "label": "Secrets and open conflicts",
+        "description": "Hidden groups behind real events, what is kept from others with the clues that lead to it, and what the last year leaves unsettled."
+      },
+      "plots": {
+        "label": "Hidden groups that act",
+        "description": "They also strike, steal and smuggle on their own account. This changes the history."
+      },
+      "customs": {
+        "label": "Laws, feasts and sayings",
+        "description": "Each grew from something that happened. The history stays the same."
+      },
+      "nature": {
+        "label": "Beasts, plants and daily life",
+        "description": "What lives and grows in each country, its remedies, and how people eat, dress and build there."
+      },
+      "travel": {
+        "label": "Travel",
+        "description": "Days on the road, inns, tolls and dangers, on the real roads of the world."
+      },
+      "papers": {
+        "label": "Papers of the time",
+        "description": "Letters, treaties, trials, notices and travel notes, each as its author saw things."
+      },
+      "free-peoples": {
+        "label": "For your own peoples too",
+        "description": "Without this, no secret, custom, saying or paper is made up for the peoples you wrote."
       }
     },
     "source": {

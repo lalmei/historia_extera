@@ -235,7 +235,8 @@
       "group": {
         "nature": "Terre et ciel",
         "people": "Peuples et villes",
-        "after": "Mémoire et ruines"
+        "after": "Mémoire et ruines",
+        "stories": "Pour écrire des histoires"
       },
       "land": {
         "label": "Champs et forêts",
@@ -300,6 +301,34 @@
       "free-legends": {
         "label": "Des légendes sur tes peuples aussi",
         "description": "Sans ce réglage, les peuples, les personnages et les villes que tu as écrits n’apparaissent dans aucune légende."
+      },
+      "secrets": {
+        "label": "Secrets et conflits ouverts",
+        "description": "Des groupes cachés derrière de vrais événements, ce qu’on tait aux autres avec les indices qui y mènent, et ce que la dernière année laisse en suspens."
+      },
+      "plots": {
+        "label": "Des groupes cachés qui agissent",
+        "description": "Ils frappent, volent et passent aussi des marchandises pour leur compte. Cela change l’histoire."
+      },
+      "customs": {
+        "label": "Lois, fêtes et dictons",
+        "description": "Chacun est né de quelque chose qui s’est passé. L’histoire reste la même."
+      },
+      "nature": {
+        "label": "Bêtes, plantes et vie quotidienne",
+        "description": "Ce qui vit et pousse dans chaque pays, ses remèdes, et comment on y mange, s’habille et bâtit."
+      },
+      "travel": {
+        "label": "Voyages",
+        "description": "Jours de route, auberges, péages et dangers, sur les vraies routes du monde."
+      },
+      "papers": {
+        "label": "Documents d’époque",
+        "description": "Lettres, traités, procès, avis et notes de voyage, chacun du point de vue de son auteur."
+      },
+      "free-peoples": {
+        "label": "Pour tes peuples aussi",
+        "description": "Sans ce réglage, aucun secret, coutume, dicton ou document n’est inventé pour les peuples que tu as écrits."
       }
     },
     "source": {

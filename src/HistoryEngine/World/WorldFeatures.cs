@@ -61,6 +61,27 @@ public enum WorldFeatures
 
     /// <summary>The <see cref="Legends"/> may also be about the people, the towns and the things an author wrote.</summary>
     FreeLegends = 1 << 15,
+
+    /// <summary>Hidden groups, what is kept from others, the clues that lead to it, and what the last year leaves open.</summary>
+    Secrets = 1 << 16,
+
+    /// <summary>The hidden groups of <see cref="Secrets"/> act: they strike, steal and smuggle.</summary>
+    Plots = 1 << 17,
+
+    /// <summary>Laws, feasts, customs and sayings that grew from what happened.</summary>
+    Customs = 1 << 18,
+
+    /// <summary>The beasts, plants and remedies of each country, and how people eat, dress and build there.</summary>
+    Nature = 1 << 19,
+
+    /// <summary>How long the roads take, what is met on them, and where to sleep.</summary>
+    Travel = 1 << 20,
+
+    /// <summary>Letters, treaties, trials, notices and travel notes, each from where its author stood.</summary>
+    Papers = 1 << 21,
+
+    /// <summary>Secrets, customs, sayings and papers may also be made up for the peoples an author wrote.</summary>
+    FreePeoples = 1 << 22,
 }
 
 /// <summary>The names the command line and the export use, and the event kinds that belong to each feature.</summary>
@@ -87,12 +108,20 @@ public static class FeatureNames
         new(WorldFeatures.OldOmens, "old-omens", 0, -1),
         new(WorldFeatures.Legends, "legends", 0, -1),
         new(WorldFeatures.FreeLegends, "free-legends", 0, -1),
+        new(WorldFeatures.Secrets, "secrets", 0, -1),
+        new(WorldFeatures.Plots, "plots", 880, 899),
+        new(WorldFeatures.Customs, "customs", 0, -1),
+        new(WorldFeatures.Nature, "nature", 0, -1),
+        new(WorldFeatures.Travel, "travel", 0, -1),
+        new(WorldFeatures.Papers, "papers", 0, -1),
+        new(WorldFeatures.FreePeoples, "free-peoples", 0, -1),
     };
 
     /// <summary>Those that read the history and never change it.</summary>
     public const WorldFeatures ReadOnly =
         WorldFeatures.Omens | WorldFeatures.OldOmens | WorldFeatures.Ruins | WorldFeatures.Reclaim | WorldFeatures.Rumours
-        | WorldFeatures.Legends | WorldFeatures.FreeLegends;
+        | WorldFeatures.Legends | WorldFeatures.FreeLegends | WorldFeatures.Secrets | WorldFeatures.Customs | WorldFeatures.Nature
+        | WorldFeatures.Travel | WorldFeatures.Papers | WorldFeatures.FreePeoples;
 
     /// <summary>Every name, in order.</summary>
     public static IReadOnlyList<string> All { get; } = Rows.Select(row => row.Name).ToArray();
@@ -101,7 +130,7 @@ public static class FeatureNames
     public static IReadOnlyList<string> Of(WorldFeatures features) =>
         Rows.Where(row => features.HasFlag(row.Feature)).Select(row => row.Name).ToArray();
 
-    /// <summary>Reads "land,mines", or "all", which is every feature but the leave to retell what an author wrote.</summary>
+    /// <summary>Reads "land,mines", or "all", which is every feature but the two that make things up about an author's own peoples.</summary>
     /// <exception cref="FormatException">A name is not one of <see cref="All"/>.</exception>
     public static WorldFeatures Parse(string names)
     {
@@ -111,7 +140,7 @@ public static class FeatureNames
             if (name == "all")
             {
                 foreach (Row row in Rows) features |= row.Feature;
-                features &= ~WorldFeatures.FreeLegends;
+                features &= ~(WorldFeatures.FreeLegends | WorldFeatures.FreePeoples);
                 continue;
             }
 
@@ -124,8 +153,9 @@ public static class FeatureNames
             features |= found.Feature;
         }
 
-        // How far back the signs go says nothing without the signs, and the same goes for the legends.
+        // How far back the signs go says nothing without the signs, and the same goes for the legends and the hidden groups.
         if (features.HasFlag(WorldFeatures.OldOmens)) features |= WorldFeatures.Omens;
+        if (features.HasFlag(WorldFeatures.Plots)) features |= WorldFeatures.Secrets;
         return features.HasFlag(WorldFeatures.FreeLegends) ? features | WorldFeatures.Legends : features;
     }
 

@@ -33,6 +33,16 @@ public sealed record ExportFeatures
 
     public ExportLegends? Legends { get; init; }
 
+    public ExportSecrets? Secrets { get; init; }
+
+    public ExportCustoms? Customs { get; init; }
+
+    public ExportNature? Nature { get; init; }
+
+    public ExportTravel? Travel { get; init; }
+
+    public ExportPapers? Papers { get; init; }
+
     internal static ExportFeatures? Of(WorldState world)
     {
         WorldFeatures on = world.Config.Features;
@@ -53,6 +63,11 @@ public sealed record ExportFeatures
             Reclaim = on.HasFlag(WorldFeatures.Reclaim) ? ExportReclaim.Of(world) : null,
             Rumours = on.HasFlag(WorldFeatures.Rumours) ? ExportRumours.Of(world) : null,
             Legends = on.HasFlag(WorldFeatures.Legends) ? ExportLegends.Of(world) : null,
+            Secrets = on.HasFlag(WorldFeatures.Secrets) ? ExportSecrets.Of(world) : null,
+            Customs = on.HasFlag(WorldFeatures.Customs) ? ExportCustoms.Of(world) : null,
+            Nature = on.HasFlag(WorldFeatures.Nature) ? ExportNature.Of(world) : null,
+            Travel = on.HasFlag(WorldFeatures.Travel) ? ExportTravel.Of(world) : null,
+            Papers = on.HasFlag(WorldFeatures.Papers) ? ExportPapers.Of(world) : null,
         };
     }
 }

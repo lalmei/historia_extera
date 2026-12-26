@@ -20,7 +20,7 @@ Use `--help` for the usage text compiled into the current checkout.
 | `--east-west-periodic` | off | Join east and west while leaving north and south bounded. |
 | `--real-ways` | off | Charge journeys and marches for the way the ground offers instead of the straight line. The same seed gives another history. See [Real ways](#real-ways). |
 | `--early-centuries` | off | Follow the groups of people who live outside the realms, year by year. Needs a pack of peoples with `origins`. See [Early centuries](#early-centuries). |
-| `--with <names>` | none | Optional features, separated by commas, or `all`: `land`, `mines`, `climate`, `herds`, `markets`, `vassals`, `learning`, `heresies`, `fires`, `omens`, `old-omens`, `ruins`, `reclaim`, `rumours`, `legends`, `free-legends`. `all` leaves out `free-legends`. |
+| `--with <names>` | none | Optional features, separated by commas, or `all`: `land`, `mines`, `climate`, `herds`, `markets`, `vassals`, `learning`, `heresies`, `fires`, `omens`, `old-omens`, `ruins`, `reclaim`, `rumours`, `legends`, `free-legends`, `secrets`, `plots`, `customs`, `nature`, `travel`, `papers`, `free-peoples`. `all` leaves out the two that begin with `free`. |
 | `--raster <n>` | `256` | Resolution per axis of the map raster in the export. |
 | `--out <path>` | `viewer/public/worlds/world.json` | Output JSON path. Parent directories are created. A path ending `.gz` is written gzipped. |
 | `--pretty` | off | Indent JSON. Pretty output is not the canonical byte form. |

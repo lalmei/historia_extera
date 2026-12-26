@@ -5,11 +5,14 @@ export const UNSAFE_SEED = 'This seed exceeds the viewer’s safe integer range 
 /** The optional features, by the names the engine's `--with` takes and in its order (World/WorldFeatures.cs). */
 export const FEATURES = [
   'land', 'mines', 'climate', 'herds', 'markets', 'vassals', 'learning', 'heresies', 'fires', 'omens', 'ruins', 'reclaim',
-  'rumours', 'old-omens', 'legends', 'free-legends',
+  'rumours', 'old-omens', 'legends', 'free-legends', 'secrets', 'plots', 'customs', 'nature', 'travel', 'papers', 'free-peoples',
 ];
 
 /** Features that only say more about another one, and nothing without it. @type {Record<string, string>} */
-export const PART_OF = { 'old-omens': 'omens', 'free-legends': 'legends' };
+export const PART_OF = { 'old-omens': 'omens', 'free-legends': 'legends', plots: 'secrets' };
+
+/** Leave to make things up about an author's own peoples. Never part of "all". */
+export const ABOUT_YOURS = ['free-legends', 'free-peoples'];
 
 /** The features among these names, each once and in the engine's order. @param {unknown} given @returns {string[]} */
 export function readFeatures(given) {
