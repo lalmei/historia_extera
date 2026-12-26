@@ -80,7 +80,7 @@ import { MapPage } from './views/MapPage';
 import { WorldsLibrary } from './views/WorldsLibrary';
 
 /** Where the CLI writes by default. */
-const DEFAULT_WORLD = `${import.meta.env.BASE_URL}worlds/world.json`.replace('//', '/');
+const DEFAULT_WORLD = `${import.meta.env.BASE_URL}/worlds/${import.meta.env.HISTORIA_SITE_WORLD || 'world.json'}`.replace(/\/{2,}/g, '/');
 
 /**
  * A different export can be selected without rebuilding the static viewer.

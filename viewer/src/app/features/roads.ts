@@ -39,6 +39,14 @@ export function roadsOf(world: World): Roads | null {
 const wrap = (world: World, dx: number) => (world.export.world.eastWestPeriodic
   ? dx - world.export.world.width * Math.round(dx / world.export.world.width) : dx);
 
+const SIDES = ['East', 'SouthEast', 'South', 'SouthWest', 'West', 'NorthWest', 'North', 'NorthEast'] as const;
+
+/** On which side of a place another lies, as the crow flies. The south of the map has the greater `z`. */
+export function sideOf(world: World, from: { x: number; z: number }, to: { x: number; z: number }): typeof SIDES[number] {
+  const turn = Math.atan2(to.z - from.z, wrap(world, to.x - from.x)) / (Math.PI / 4);
+  return SIDES[(Math.round(turn) + 8) % 8];
+}
+
 /** The way a road had in the last year, in cells of the map, where it is a way over land. */
 function cellsOf(world: World, id: EntityId): number[] | undefined {
   const { endYear } = world.export.meta;

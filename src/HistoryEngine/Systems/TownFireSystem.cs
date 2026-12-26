@@ -45,7 +45,7 @@ public sealed class TownFireSystem : ISystem
             if (!town.IsActive || town.Tier < SettlementTier.Town) continue;
 
             Region region = world.Regions[town.RegionId];
-            if (!state.Towns.TryGetValue(town.Id, out TownFabric? fabric))
+            if (!state.Towns.TryGetValue(town.Id, out TownFabric? fabric) || fabric is null)
             {
                 fabric = new TownFabric { Stone = StoneAtFirst(region) };
                 state.Towns[town.Id] = fabric;

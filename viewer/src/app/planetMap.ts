@@ -40,10 +40,11 @@ export interface Projection {
 
 // Only library URLs can refer to a companion on the local server. A copied export
 // from another origin must never pick up a local planet with the same basename.
-export function companionName(source: string, base: string) {
+export function companionName(source: string, base: string, root = import.meta.env?.BASE_URL ?? '/') {
   const url = new URL(source, base);
-  if (url.origin !== new URL(base).origin) return;
-  return /^\/worlds\/(world-s\d+-y\d+-c\d+-z\d+(?:-ewp)?(?:-ways)?(?:-f[0-9a-f]+)?(?:-d[0-9a-f]{8})?(?:-p\d+)?-orogen\.json\.gz)$/.exec(url.pathname)?.[1];
+  const home = root.replace(/\/?$/, '/');
+  if (url.origin !== new URL(base).origin || !url.pathname.startsWith(home)) return;
+  return /^worlds\/(world-s\d+-y\d+-c\d+-z\d+(?:-ewp)?(?:-ways)?(?:-f[0-9a-f]+)?(?:-d[0-9a-f]{8})?(?:-p\d+)?-orogen\.json\.gz)$/.exec(url.pathname.slice(home.length))?.[1];
 }
 
 /** What a planet's surface is painted from: two columns per row of latitude, from the north-west. */

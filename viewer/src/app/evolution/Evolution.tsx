@@ -9,7 +9,7 @@ import {
   planetBody,
   planetLayers,
   readBirth,
-  planetURL,
+  planetFile,
   startPlanetRun,
   type PlanetBridge,
 } from './planet';
@@ -132,9 +132,7 @@ function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
     try {
       let blob: Blob;
       if (archive) {
-        const response = await fetch(planetURL(archive), { signal });
-        if (!response.ok) throw new Error('Planet · HTTP ' + response.status);
-        blob = await response.blob();
+        blob = (await planetFile(archive, signal)).file;
       } else blob = await bridge.current!.save();
       if (signal.aborted) return;
       const body = planetBody(terrain, blob);

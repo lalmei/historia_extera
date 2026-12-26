@@ -67,7 +67,7 @@ export function settingsText({ frame, scale, greys, towns, legend = false }) {
   ];
   return [
     `${width} x ${height} pixels, ${Math.round(width * blocksPerPixel)} x ${Math.round(height * blocksPerPixel)} blocks${round ? ', the whole planet: its east edge continues at its west edge' : ''}.`,
-    'The option names are those of WorldWeaver. Everything not listed can stay as it is.', '',
+    'The option names are those of the converter. Everything not listed can stay as it is.', '',
     ...lines.map((line) => (line ? `${line[0]}: ${line[1]}` : '')), '',
     'Rivers, lakes, rocks and ores are left to the converter: height.tif is dry land and sea floor only.',
     ...(towns ? [`towns.csv has the block of each of the ${towns} towns, counted from the north-west corner.`] : []), '',

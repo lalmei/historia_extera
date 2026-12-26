@@ -269,6 +269,21 @@ has the page, expects the app to answer the endpoints, and never contains `world
 Restart Astro after changing the integration module itself. Config reload can retain an
 already-imported copy.
 
+## Publishing one world
+
+A static build can show a world to somebody who installs nothing, on any host that serves files:
+
+```sh
+cd viewer
+HISTORIA_SITE_WORLD=world-s1-y300-c8-z4096-orogen.json.gz npm run build -- --base /my-site/ --outDir ../build/site
+```
+
+Put the world in `build/site/worlds/`, under the name given, with its `.orogen` planet beside it if it has one. It opens
+by itself, and **Birth**, **Planet** and **Prehistory** read the planet file. The planet has the name of the world without
+`-orogen.json.gz`. Where the host refuses files that large, cut it with `split -b 90m -a 1 --numeric-suffixes=1 world.orogen
+world.orogen.` and put only the parts there. `HISTORIA_SITE_SOURCE` sets the address
+of the source link at the bottom of the page. The license asks that it be the source of that very site.
+
 ## Native macOS shell
 
 `macos/HistoriaExteraApp` is a SwiftUI process supervisor around the same Astro development

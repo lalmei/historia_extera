@@ -4,7 +4,7 @@ import { byLatitude, LEGEND } from '../../public/orogen/v2/js/climate/legend.js'
 import { noise } from './noise.mjs';
 
 /**
- * The biomes of WorldWeaver with the colours it gives them, as its paint tool shows them.
+ * The biomes of the converter with the colours it gives them, as its paint tool shows them.
  * It has two more: Volcanic wastes #372d32 and Devastation #782832. A planet does not say where those belong.
  */
 export const BIOMES = /** @type {const} */ ([

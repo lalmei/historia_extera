@@ -6624,7 +6624,7 @@
   "travel": {
     "page": {
       "title": "Travel",
-      "intro": "Choose where to leave from and where to go. The roads, the days and the dangers are those of {year}.",
+      "intro": "Choose where to leave from and where to go, in the list or by name. The roads, the days and the dangers are those of {year}.",
       "without": "This world was made without travel. Choose “Travel” when you make one.",
       "from": "From",
       "to": "To",
@@ -6669,7 +6669,33 @@
         "road": "Way"
       },
       "neighbour": "Go",
-      "crossing": "A crossing"
+      "crossing": "A crossing",
+      "list": {
+        "town": "Town",
+        "days": "Days",
+        "none": "no way",
+        "side": "Towards",
+        "stages": "Stages",
+        "by": "Way",
+        "water": "partly by water",
+        "land": "by land",
+        "realm": "Realm",
+        "size": "Size",
+        "start": "Where do you leave from?",
+        "search": "Search a town or a realm",
+        "from": "How far everything is from {name}",
+        "sides": {
+          "North": "the north",
+          "NorthEast": "the northeast",
+          "East": "the east",
+          "SouthEast": "the southeast",
+          "South": "the south",
+          "SouthWest": "the southwest",
+          "West": "the west",
+          "NorthWest": "the northwest"
+        },
+        "other": "Leave from somewhere else"
+      }
     },
     "means": {
       "Foot": "on foot",

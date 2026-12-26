@@ -3,7 +3,7 @@ import { countryPalette } from '../countries.ts';
 import type { Borders, Squares } from '../borders.ts';
 import { biomeOf, landCover, riverStretches, type Cover } from '../mapDetail.ts';
 import { companionName, planetRaster, reliefOf, terrainRaster, type Land, type PlanetRaster, type Surface } from '../planetMap';
-import { planetURL } from '../evolution/planet';
+import { planetFile } from '../evolution/planet';
 import type { PlanetTerrain } from '../evolution/terrain';
 import type { DecodedRaster, World } from '../store';
 import { alongGround, linesOf, waysOf, type Stretch } from '../ways.ts';
@@ -73,9 +73,7 @@ export function useMapSurface(world: World, source: string, layer: GroundLayer, 
       // samples, so the relief is read from the planet's archive, over a hundred megabytes.
       const name = raster.relief ? undefined : companionName(source, location.href);
       if (name) {
-        const response = await fetch(planetURL(name), { signal });
-        if (!response.ok) throw new Error('Planet unavailable');
-        native = await savedRaster(await response.blob(), signal);
+        native = await savedRaster((await planetFile(name, signal)).file, signal);
         if (signal.aborted) return;
         setPreview(relief(native));
       }
