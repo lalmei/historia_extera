@@ -23,6 +23,9 @@ public sealed class TownFireSystem : ISystem
     private const double TownSickness = 0.0012;
     private const double CitySickness = 0.0045;
 
+    /// <summary>What a work or a library lost in one is said to have been lost to.</summary>
+    internal const string GreatFire = "a great fire";
+
     /// <summary>Years after a great fire in which there is little left to burn.</summary>
     private const int Quiet = 25;
 
@@ -102,7 +105,7 @@ public sealed class TownFireSystem : ISystem
         Bury(world, town, lost);
 
         // Most of a library outlives a fire that did not reach it.
-        if (share >= 0.3) Tomes.LoseCopies(world, town, year, "a great fire", LossFate.Destroyed, 0.7, rng);
+        if (share >= 0.3) Tomes.LoseCopies(world, town, year, GreatFire, LossFate.Destroyed, 0.7, rng);
 
         var calamity = new TownCalamity(town.Id, year, TownCalamityKind.Fire, share, lost);
         state.Calamities.Add(calamity);

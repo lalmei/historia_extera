@@ -89,6 +89,10 @@ internal sealed class Remains
                 case EventKind.PlagueSpread:
                 case EventKind.DisasterStruck:
                 case EventKind.PracticeLost:
+                case EventKind.TownBurned:
+                case EventKind.FieldsWornOut:
+                case EventKind.MineWorkedOut:
+                case EventKind.SeamFound:
                     Keep(entry.Subject, entry);
                     break;
                 case EventKind.CapitalMoved:
