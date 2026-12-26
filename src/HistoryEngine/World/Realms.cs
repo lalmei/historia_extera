@@ -57,7 +57,7 @@ public static class Realms
     {
         // An occupied town already carried this at the storming. An unoccupied one learns it here,
         // when the treaty takes it without a garrison ever having sat on the walls.
-        (List<Settlement> moving, EntityId taken) = MoveRegion(
+        (List<Settlement> moving, EntityId taken, EntityId seat) = MoveRegion(
             world,
             region,
             from,
@@ -95,6 +95,7 @@ public static class Realms
             location: taken,
             extra: new[] { war.Id, from.Id },
             data: Chronicle.Data(("war", war.Name), ("from", from.Name)));
+        TellSeat(world, from, seat, year);
     }
 
     /// <summary>
@@ -109,7 +110,7 @@ public static class Realms
     public static void TransferRegion(
         WorldState world, Region region, Civilization from, Civilization to, int year)
     {
-        (List<Settlement> moving, EntityId taken) = MoveRegion(
+        (List<Settlement> moving, EntityId taken, EntityId seat) = MoveRegion(
             world,
             region,
             from,
@@ -137,6 +138,7 @@ public static class Realms
             location: taken,
             extra: new[] { from.Id },
             data: Chronicle.Data(("from", from.Name)));
+        TellSeat(world, from, seat, year);
     }
 
     /// <summary>
@@ -149,7 +151,7 @@ public static class Realms
     /// the two callers do differently. Collected first, because transferring while walking the list
     /// it is read from would skip entries.
     /// </remarks>
-    private static (List<Settlement> Moving, EntityId Taken) MoveRegion(
+    private static (List<Settlement> Moving, EntityId Taken, EntityId Seat) MoveRegion(
         WorldState world,
         Region region,
         Civilization from,
@@ -194,13 +196,24 @@ public static class Realms
         // has already passed leaves the realm with no address until the following spring — and a
         // seat lost in the final year leaves it with none at all, which is a realm whose living
         // people are exported as living nowhere.
-        if (from.CapitalId.IsNone) Reseat(world, from, year);
+        EntityId seat = from.CapitalId.IsNone ? Reseat(world, from, year) : EntityId.None;
 
-        return (moving, taken);
+        return (moving, taken, seat);
     }
 
-    /// <summary>Gives a realm that has just lost its seat the largest one it still holds.</summary>
-    private static void Reseat(WorldState world, Civilization civilization, int year)
+    /// <summary>Records where a realm governs from now, after the loss that made it move.</summary>
+    private static void TellSeat(WorldState world, Civilization realm, EntityId seat, int year)
+    {
+        if (seat.IsNone) return;
+
+        world.Chronicle.Record(year, EventKind.CapitalMoved, realm.Id, location: seat);
+    }
+
+    /// <summary>
+    /// Gives a realm that has just lost its seat the largest one it still holds, and returns it, or
+    /// none if nothing is left.
+    /// </summary>
+    private static EntityId Reseat(WorldState world, Civilization civilization, int year)
     {
         Settlement? replacement = null;
         foreach (Settlement candidate in world.ActiveSettlementsOf(civilization))
@@ -216,7 +229,7 @@ public static class Realms
             }
         }
 
-        if (replacement is null) return;
+        if (replacement is null) return EntityId.None;
 
         replacement.IsCapital = true;
         civilization.CapitalId = replacement.Id;
@@ -238,6 +251,8 @@ public static class Realms
         {
             Offices.Lapse(world, governor, OfficeKind.Governor, year);
         }
+
+        return replacement.Id;
     }
 
     /// <summary>
