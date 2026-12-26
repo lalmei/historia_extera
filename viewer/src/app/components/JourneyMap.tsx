@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { translateIn } from '../i18n/translations.ts';
 import { drawnAt } from '../ashore.ts';
-import { journeyLegs, journeyMapPoints, type RecordedItinerary } from '../journey';
+import { journeyLegs, journeyMapPoints, type DrawnItinerary } from '../journey';
 import type { World } from '../store';
 import { terrainCanvas } from '../terrainCanvas';
 import type { TradeRouteMode } from '../types';
@@ -13,18 +13,18 @@ export function JourneyMap({
   world, itinerary, selected, traversed, year,
 }: {
   world: World;
-  itinerary: RecordedItinerary;
+  itinerary: DrawnItinerary;
   selected: number;
   traversed: number;
   year: number;
 }) {
   const { language } = useLanguage();
   const canvas = useRef<HTMLCanvasElement>(null);
-  const { stops, modes } = itinerary;
+  const { stops, modes, roads } = itinerary;
   const map = world.export.world;
   const period = map.eastWestPeriodic ? map.width : undefined;
   const points = useMemo(() => journeyMapPoints(stops.map((stop) => drawnAt(world, stop)), period), [world, stops, period]);
-  const legs = useMemo(() => journeyLegs(world, stops, points, year), [world, stops, points, year]);
+  const legs = useMemo(() => journeyLegs(world, stops, points, year, roads), [world, stops, points, year, roads]);
   const terrain = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {

@@ -8921,7 +8921,8 @@ export keeps the truth in a file of its own, whatever the size of the realm.
 
 **Open conflicts are read in the viewer**, from the facts the story hooks of a summary sheet use. Nothing is stored for them.
 
-**Journeys over several roads are worked out in the viewer**, so the file has no table of pairs. The pace of carts and horses is a viewer
+**Journeys over several roads are worked out in the viewer**, so the file has no table of pairs. The page may
+change road where two land roads meet; the engine's travellers still change only in towns, and the page says so. The pace of carts and horses is a viewer
 rule, because the chronicle has neither.
 
 **Written peoples get nothing invented** unless `free-peoples` is on. `all` leaves it off.
