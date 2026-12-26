@@ -465,6 +465,19 @@ A badge says how far to rely on something. Point at it for a line of explanation
 On a town or a person you named, **Canon** covers the name and that it exists. The dates below have labels of their own.
 In a world with no author, entity pages have no badge, except the book of a legend.
 
+## Secrets
+
+In a world made with `--with secrets`, **Secrets** in the navigation has three parts.
+
+- **Trails**: what the chronicle says of an event, what is said about it, and three to five clues. The truth is covered. One click
+  shows it, with who knows, who lies and which group was behind it. It says whether the history itself holds that truth or it was
+  made up to fit.
+- **Hidden groups**: name, sign, town and end. What they want, who they were and what they did is covered in the same way.
+- **Open conflicts**: who wants what in the last year, against whom, since when, what each has to press with, and what may happen.
+
+The page of a person, a place or an object shows the clue it holds, with a link to its trail, and the conflicts it is part of. A page
+never says by itself that somebody belonged to a group or did a deed.
+
 ## Entity pages and lists
 
 The page of a settlement has a plan of its streets. Move the year or press play to see it grow, be walled, sacked or

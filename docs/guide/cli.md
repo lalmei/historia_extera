@@ -95,6 +95,17 @@ reads the history.
 In a world made from a [pack of peoples](peoples.md), no legend is about the peoples, the towns and the people an author wrote,
 blames them, or is told by them. `--with free-legends` lifts that. `--with all` does not include it.
 
+## Secrets and hidden groups
+
+`--with secrets` adds what was behind some of the events: who knows, who lies, and a trail of clues that leads there. It also
+names a few hidden groups that would explain them. It only reads the history.
+
+`--with plots` lets hidden groups act: they kill, steal, smuggle and stir up towns, and some are found out and tried. This changes
+the history. It brings `secrets` with it.
+
+In a world made from a [pack of peoples](peoples.md), neither touches the peoples, the towns and the people an author wrote.
+`--with free-peoples` lifts that. `--with all` does not include it.
+
 ## Early centuries
 
 A history made from a [pack with origins](peoples.md#what-came-before) starts in a country full of people, yet the

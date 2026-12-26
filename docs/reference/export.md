@@ -804,6 +804,27 @@ names given here.
 | `tellings[]` | One for each town, the first to tell it first: `tellerId`, `year`, `reason`, `marvel`, `custom`. |
 | `tellings[].foeId`, `said`, `bookId` | The realm it blames, how many died as they tell it, and the book it is written in. |
 
+## Secrets (schema 78, `features.secrets`)
+
+What was behind some of the events. **Only what is `recorded` is held by the history**; the rest was made up to fit it. The sentences
+are in the viewer's language files, under `secrets`, by the names given here.
+
+| Field | Meaning |
+|---|---|
+| `groups[].kind`, `key`, `name` | `Brotherhood`, `Smugglers`, `Cult` or `Cabal`, the key of its sign, and its name in English. |
+| `groups[].townId`, `aim`, `year`, `endedYear`, `end` | Where it met, which aim of its kind it has, and when it began and ended: `DiedOut`, `Uncovered` or `Scattered`. |
+| `groups[].acted` | It acted in the run, with `plots`. The others only explain what happened. |
+| `groups[].members`, `eventIds` | `figureId`, `role` (`Founder`, `Purse`, `Hand` or `Ear`) and `year`, and the events laid at its door. |
+| `all[].kind`, `year`, `placeId`, `subjectId`, `eventIds` | What kind of event it is behind, such as `Murder` or `Hunger`, and the event itself. |
+| `all[].truth`, `whoId`, `otherId`, `group` | The line that says what happened, who did it, a foreign court, and an index in `groups`. |
+| `all[].recorded` | Whether the history holds it. |
+| `all[].knows`, `liarId`, `cover` | Who knows, who lies, and which line they say instead. |
+| `all[].clues[]` | The trail: `kind`, `line`, `atId` (who or what holds it), `whoId`, `aboutId`, `year`, `eventId`. The last is a `Tell` or a `Sign`. |
+| `all[].next` | Index in `all` of the secret its trail goes on to. |
+
+With `plots`, the events are `NightKilling` (a person), `ThingStolen` (an artifact), and `GoodsSmuggled`, `RisingStirred`,
+`GroupUncovered` and `GroupTried` (a town).
+
 ## Signs and rumours (schema 78, `features.omens` and `features.rumours`)
 
 `features.omens` has `from`, the first year a sign could be seen, and `count`. The signs are events, `OmenSeen` and
