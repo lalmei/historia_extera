@@ -527,6 +527,20 @@ market, and that of a trade route the prices at both ends, with the good that wa
 
 A bad harvest, a war, robbers on the roads or a closed route make things dear. People grow restless when bread is.
 
+### Laws, feasts and sayings
+
+In a world made with `--with customs`, the page of a realm has its laws, its feasts and what it says, and so has the page of
+its culture. Each law has who breaks it and what that costs. Under each custom is the entry of the chronicle it grew from, and
+the one that changed it, if any did. **Generated** means that the custom is the simulator's own invention; the event is not.
+
+The year of a realm is drawn from its first day to its last, in the seasons of its capital, with a mark for each feast. A hollow
+mark is a feast no longer kept. The page says when two feasts fall within five days of each other, and in which season the great
+gathering of the faith is held. The day of a feast is the chronicle's where the chronicle gives one. Often it gives only the
+year; the text under the pointer says which.
+
+The page of a town has what the town keeps alone, what grew from something that happened there, and the feasts of its realm.
+**Customs**, in the menu under **Faith**, lists all of them, by type, kind, realm or word.
+
 ### Vassals and hired soldiers
 
 In a world made with `--with vassals`, a beaten or frightened realm can swear to a stronger one instead of losing its land. It
