@@ -20,6 +20,7 @@ test('new planets use the selected Historia seed and the 1.2 billion year recipe
   }
   assert.equal(evolutionURL(), '/orogen/evolution.html?historia=load');
   assert.equal(planetURL('one world.json.gz'), '/api/worlds/planet/one%20world.json.gz');
+  assert.equal(planetURL('one world.json.gz', false), '/worlds/one%20world.orogen', 'a site without a server has the file itself');
 });
 
 test('the Historia sampler receives four numerical planes followed by the whole original archive', async () => {

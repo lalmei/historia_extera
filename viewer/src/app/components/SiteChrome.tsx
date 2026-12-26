@@ -5,12 +5,12 @@ import { useLanguage } from '../i18n/LanguageProvider';
 import { LanguageSelector } from '../i18n/LanguageSelector';
 
 /** Matches `WorldExporter.EngineVersion` — the number the footer is for. */
-export const ENGINE_VERSION = '0.9.2';
+export const ENGINE_VERSION = '0.12.2';
 
 const DOCS = 'https://github.com/lalmei/historia_extera/blob/main/docs/guide/viewer.md';
 const CLI = 'https://github.com/lalmei/historia_extera/blob/main/docs/guide/cli.md';
 const SUPPORT = 'https://github.com/lalmei/historia_extera/issues';
-const SOURCE = 'https://github.com/lalmei/historia_extera';
+const SOURCE = import.meta.env.HISTORIA_SITE_SOURCE || 'https://github.com/lalmei/historia_extera';
 
 export function worldsHref(): string {
   return import.meta.env.BASE_URL;

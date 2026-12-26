@@ -1,5 +1,5 @@
 import type { SteeredGlobe } from '../components/globeSession.tsx';
-import type { Run, RunParams } from '../generate.ts';
+import { CAN_GENERATE, type Run, type RunParams } from '../generate.ts';
 import { featuresOfTag } from '../rerun.mjs';
 import type { StoneInheritance } from './stoneInheritance.ts';
 import type { SystemSky } from './systemSky.ts';
@@ -43,7 +43,13 @@ export function bridgeFor(frame: HTMLIFrameElement): PlanetBridge {
   return child.historiaPlanet;
 }
 
-export const planetURL = (name: string) => '/api/worlds/planet/' + encodeURIComponent(name);
+// Undefined outside the viewer's own build, where the address is the root.
+const BASE = (import.meta.env?.BASE_URL ?? '/').replace(/\/?$/, '/');
+
+/** The planet beside a history. A published site has no server to ask, only the two files. */
+export const planetURL = (name: string, server = CAN_GENERATE || !import.meta.env) => (server
+  ? '/api/worlds/planet/' + encodeURIComponent(name)
+  : BASE + 'worlds/' + encodeURIComponent(name.replace(/\.json(\.gz)?$/, '.orogen')));
 
 /** The settings a saved planet's history was run with, which its file name records. */
 export function archiveParams(name: string): RunParams | undefined {
@@ -58,7 +64,7 @@ export function archiveParams(name: string): RunParams | undefined {
 export const PLATE_START = { continentPercent: 30, simCells: 40000, terrainCells: 160000 };
 
 export function evolutionURL(seed?: number) {
-  const path = '/orogen/evolution.html?historia=';
+  const path = BASE + 'orogen/evolution.html?historia=';
   if (seed === undefined) return path + 'load';
   // The length matches `WorldFormation.PlateHistoryMyr` in the engine, which dates the supercontinent.
   const { continentPercent, simCells, terrainCells } = PLATE_START;
