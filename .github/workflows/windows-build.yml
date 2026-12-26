@@ -36,6 +36,17 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      # The runner also has newer SDKs, and dotnet takes the newest unless told otherwise.
+      # The file goes beside the checkout, not in it: the packaging script reports a
+      # checkout with extra files as uncommitted changes.
+      - name: Use the .NET 10 SDK
+        shell: bash
+        run: |
+          echo '{"sdk":{"version":"10.0.100","rollForward":"latestFeature"}}' > ../global.json
+          version="$(dotnet --version)"
+          echo "Building with .NET SDK $version"
+          [[ "$version" == 10.* ]]
+
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
