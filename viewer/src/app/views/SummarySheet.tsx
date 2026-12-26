@@ -94,7 +94,7 @@ function Told({ world, parts }: { world: World; parts: NarrationPart[] }) {
 }
 
 /** The clipboard is only open to pages served securely, and the viewer may be read off a disk. */
-async function copyText(text: string): Promise<boolean> {
+export async function copyText(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
     return true;

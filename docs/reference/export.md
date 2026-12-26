@@ -845,6 +845,26 @@ names are not.
 | `fate` | On laws and feasts, in the last year: `state` (`Kept`, `Bent`, `Forgotten` or `Reversed`) and `why`. Where an event changed it, also `year`, `eventId`, `byId` (a ruler or a faith) and `placeId`. |
 | `taken` | On what came from another people: `fromId`, `through` (`Secession`, `Annexed`, `Homage` or `Ally`), `year` and `eventId`. |
 
+## Papers (schema 78, `features.papers`)
+
+`all[]` is what people of the time wrote, in order of date, and **not what happened**. It is absent if there are none. The passages are in the
+viewer's language files, under `papers.lines`, by the names given here.
+
+| Field | Meaning |
+|---|---|
+| `kind`, `case` | `Letter`, `Treaty`, `Trial`, `Notice`, `Travel`, `Will`, `Report`, `Petition` or `Account`, and the situation, such as `Report.Lost`. |
+| `year`, `season`, `day` | When. `day` counts from 1, in the season, or in the year where the place has no seasons. |
+| `dating`, `datingCount` | How the author counts years: `Reign`, `Founding`, `Faith`, or since a `Fire`, `Sack`, `Hunger` or `Sickness`. |
+| `authorId`, `toId`, `placeId`, `realmId` | Who wrote it, to whom, where, and the author's realm. The author may be a town. |
+| `lines[]` | Its passages in reading order. |
+| `names`, `numbers`, `words` | What fills the passages: ids, whole numbers, and titles or names of things. |
+| `eventIds` | What it rests on in the chronicle. |
+| `bend` | What the author leaves out, bends or could not know, by name. `None` if the chronicle holds nothing against it. |
+| `answersTo` | The place in `all` of the paper on the other side of the same matter. |
+| `keeper`, `keptAt`, `keptBy` | `House`, `Family`, `Town` or `Ruin`, the town, and the house of letters or the person. |
+| `damage`, `damageEventId` | `Damp`, `Burnt`, `Torn`, or `Copied` with the number of the copyist's note, and the event that did it. Absent if it is whole. |
+| `goods[]` | Lines of an account: `good`, `count` and `price`, below zero for what was paid. |
+
 ## Signs and rumours (schema 78, `features.omens` and `features.rumours`)
 
 `features.omens` has `from`, the first year a sign could be seen, and `count`. The signs are events, `OmenSeen` and

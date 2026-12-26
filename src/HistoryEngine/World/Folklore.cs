@@ -343,7 +343,7 @@ internal static class Folklore
         _ => false,
     };
 
-    private static bool IsWritten(WorldState world, EntityId realm) => world.Peoples?.IsWritten(realm) == true;
+    internal static bool IsWritten(WorldState world, EntityId realm) => world.Peoples?.IsWritten(realm) == true;
 
     // -----------------------------------------------------------------------
     // The telling

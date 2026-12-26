@@ -72,7 +72,7 @@ export function frenchArticle(mark: ArticleMark, text: string): { prefix: string
 
   const [first = '', second = ''] = text.split(/\s+/, 2);
   const gender = genders.get(first) ??
-    (/^(?:\d+e|\p{Lu}\p{L}+ième)$/u.test(first) ? genders.get(capital(second)) : undefined);
+    (/^(?:\d+e|\p{Lu}\p{L}+ième|Nouve(?:au|l|lle))$/u.test(first) ? genders.get(capital(second)) : undefined);
   const elided = vowel.test(text);
 
   if (gender) {
@@ -85,6 +85,11 @@ export function frenchArticle(mark: ArticleMark, text: string): { prefix: string
   if (mark === 'le') return { prefix: '', drop: 0 };
   if (mark === 'au') return { prefix: 'à ', drop: 0 };
   return { prefix: elided ? 'd’' : 'de ', drop: 0 };
+}
+
+/** Whether the noun that heads a translated name is feminine: "Lame de Volus", not "Livre de Tobbin". */
+export function isFeminineName(name: string): boolean {
+  return genders.get(name.split(' ', 1)[0]) === 'f';
 }
 
 export function withArticle(mark: ArticleMark, text: string): string {

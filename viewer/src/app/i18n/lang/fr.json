@@ -4133,7 +4133,8 @@
     "Legends": "Légendes",
     "Customs": "Coutumes",
     "Beasts and plants": "Bêtes et plantes",
-    "Travel": "Voyages"
+    "Travel": "Voyages",
+    "Papers": "Papiers"
   },
   "skyCaptions": {
     "Galactic longitude −180° to +180° · nucleus at 0° · latitude +90° (top) to −90°": "Longitude galactique de −180° à +180° · noyau à 0° · latitude de +90° (en haut) à −90°",
@@ -11646,6 +11647,1464 @@
         "1": "Ici, on ne sort pas seul au crépuscule, à cause {du:beast}.",
         "2": "Avant de partir, les voyageurs se renseignent surtout sur {le:beast}."
       }
+    }
+  },
+  "papers": {
+    "lines": {
+      "open": {
+        "report": {
+          "Rider": "{cap:a:toFull}, par le cavalier qui part ce soir. Il ne sait rien : inutile de l’interroger.",
+          "Short": "{cap:a:toFull}. Vous aimez les lettres courtes. J’ai essayé, et vous verrez où j’ai échoué.",
+          "Hand": "{cap:a:toFull}. Pardonnez l’écriture. Ma blessure s’est mal refermée, et j’écris moins vite que je ne monte à cheval.",
+          "Pray": "{cap:a:toFull}. J’ai prié avant de prendre la plume, pour que ce qui suit soit vrai et pas seulement en colère.",
+          "Saw": "{cap:a:toFull}. J’écris ce que j’ai vu. Là où je n’ai pas vu, je dis qui me l’a raconté, et ce qu’il avait bu.",
+          "Angry": "{cap:a:toFull}. Voici la deuxième lettre que j’écris sur cette affaire. J’ai brûlé la première, qui était moins polie.",
+          "Council": "{cap:a:toFull}. Lisez ceci portes fermées, et décidez ensemble de ce que le marché doit en apprendre."
+        },
+        "close": {
+          "Ink": "{to}, l’encre est claire ici, et les nouvelles aussi, mais tu as demandé des deux.",
+          "Owe": "{to}, je te dois une lettre. J’ai réglé mes autres dettes d’abord, tu sais donc où je te place.",
+          "Slow": "{to}, l’homme qui t’apporte ceci est honnête et lent. Compte les jours, et donne-lui à manger.",
+          "Pray": "{to}, j’ai prié pour toi chaque jour où j’y ai pensé, c’est-à-dire presque tous.",
+          "Clerk": "{to}, tu diras que j’écris comme un clerc. Je vis {author|assis|assise} parmi des clercs, et cela s’attrape.",
+          "Sheet": "{to}, une feuille de cette taille coûte cher : je compte la remplir jusqu’aux bords, et tu liras aussi les bords.",
+          "Grief": "{to}, depuis la mort {de:mourned} je commence des lettres et je les laisse sur la table. Celle-ci, je veux la finir.",
+          "Eyes": "{to}, mes yeux ne valent plus rien et les lignes montent. Suis-les, elles arrivent quelque part.",
+          "Snow": "{to}, cette lettre était prête il y a une semaine et je n’avais personne pour la porter. Je l’ai corrigée chaque soir, et elle n’est pas meilleure.",
+          "Quiet": "{to}, la maison dort, je peux donc écrire ceci sans qu’on me demande ce que j’écris."
+        },
+        "equal": {
+          "Speaks": "{cap:authorFull}, qui parle pour {realm}, {a:toFull}, qui parle pour {toRealm}.",
+          "Cold": "{cap:toCall}, nous n’avons jamais partagé une table, et ce n’est pas cette lettre qui la mettra.",
+          "Aloud": "{cap:a:toFull}, {de:place}. Faites lire ceci à voix haute devant les vôtres, et que personne ne vous l’adoucisse.",
+          "Holy": "{cap:a:toFull}. J’ai posé cette lettre là où je prie et je l’y ai laissée une nuit. Au matin, je n’en ai rien retiré.",
+          "Plain": "{cap:a:toFull}. Mes clercs avaient préparé une page de salutations. J’ai gardé la page et je vous envoie le reste."
+        },
+        "petition": {
+          "Kneel": "{cap:a:toFull}. La ville {de:place} se met à genoux devant vous, autant que ses genoux le permettent cette année.",
+          "Council": "{cap:a:toFull}, le conseil {de:place}, réuni au complet, sauf les malades et un membre qui boude.",
+          "Cross": "{cap:a:toFull}. Nous qui signons sommes les chefs de famille {de:place}. Beaucoup signent d’une croix, et n’en pensent pas moins.",
+          "Seldom": "{cap:a:toFull}. {place} ne vous écrit pas souvent. Nous en étions plutôt fiers.",
+          "Whole": "{cap:a:toFull}. Ceci a été lu au marché {de:place}, et personne n’a demandé qu’on y change un mot, ce qui n’était jamais arrivé."
+        },
+        "notice": {
+          "Gate": "Écoutez, vous tous qui passez la porte {de:place}, pour entrer ou pour sortir.",
+          "Board": "Par le conseil {de:place}. À clouer sur la porte, et à lire à haute voix les jours de marché par quelqu’un qui a du coffre.",
+          "Cry": "À crier trois fois dans {place}, et une fois encore au puits pour ceux qui n’ont pas voulu entendre.",
+          "Order": "Par ordre {de:authorFull}, dans toutes les villes où l’on sait lire ceci, et dans les autres aussi.",
+          "Name": "{cap:authorFull} fait savoir ce qui suit. Cela tient en une page, pour que personne ne dise que c’était long.",
+          "Walls": "Qu’on affiche ceci là où les gens attendent debout, car c’est là qu’ils lisent."
+        },
+        "trial": {
+          "Clerk": "Consigné à {place} par le greffier, présent du début à la fin, et à qui l’on n’a pas demandé son avis.",
+          "Present": "Tribunal {de:place}. Présents : les juges, deux greffiers, les gardes, et autant de gens que la porte en a laissé entrer.",
+          "Shouting": "Ce qui suit fut dit à {place} devant les juges. On a omis les cris.",
+          "Bench": "{cap:a:place}, le tribunal siégeant dans la halle, son propre toit laissant passer la pluie."
+        },
+        "will": {
+          "Sound": "Moi, {authorFull}, {de:place}, {author|sain|saine} d’esprit et {author|las|lasse} de tout le reste, j’écris ceci tant qu’on peut encore me demander ce que j’ai voulu dire.",
+          "Pray": "Devant ce que je tiens pour sacré, et qui m’a {author|vu|vue} dans mes mauvais jours, moi, {authorFull}, {de:place}, je dis ce qu’il faudra faire après moi.",
+          "Books": "Moi, {authorFull}, {de:place}, je ferme mes comptes. Ce qui est à gauche, je le dois. Ce qui est à droite, vous pouvez vous le disputer.",
+          "Home": "Moi, {authorFull}, {de:place}, je suis {author|revenu|revenue} de champs où de meilleurs que moi sont restés. Je ne pensais pas avoir besoin d’un testament, et me voici.",
+          "Plain": "Voici le testament {de:author}, fait à {place} devant des voisins capables de se taire jusqu’à sa lecture.",
+          "Ruled": "Moi, {authorFull}, j’ai signé beaucoup de papiers qui déplaçaient les autres. Celui-ci parle de ma maison, et je le trouve plus difficile."
+        },
+        "travel": {
+          "Book": "Ce livre est {a:author}, {de:place}. Qui le trouve, qu’il le renvoie. Qui le lit, qu’il garde son avis.",
+          "Reckon": "{cap:de:place} à {dest}, {days} jours à l’aller, d’après mon compte. D’autres en ont compté moins. D’autres dormaient dans la charrette.",
+          "Feet": "Je note la route {de:place} à {dest} telle que mes pieds s’en souviennent, car eux n’ont rien manqué."
+        },
+        "account": {
+          "Kept": "Tenu par {author}, {de:place}, pour le voyage à {dest}. Aucune autre main n’a touché à ces chiffres.",
+          "Partners": "Compte du voyage à {dest}, pour ceux qui y ont mis de l’argent, et non pour ceux qui ne font qu’en parler.",
+          "Clean": "Mis au propre à {place}, sur une table sèche. Les premières feuilles ont fait le voyage {de:dest} et en gardent l’odeur."
+        }
+      },
+      "aside": {
+        "close": {
+          "Dead": "Je coupe encore une part pour {mourned} au souper. Personne ici ne dit rien, et quelqu’un la mange.",
+          "Dead2": "Je n’ai pas touché au bâton que {mourned} a laissé derrière la porte. C’est devenu une chose qu’on contourne.",
+          "Rival": "{rival} se porte bien, me dit-on. Je n’ai rien demandé. On me le dit quand même, en regardant ma tête.",
+          "Old": "J’ai {age} ans. On commence à dire du bien de moi, et je prends cela pour un mauvais signe.",
+          "Young": "J’ai {age} ans, et tous ceux que je rencontre gardent un conseil prêt depuis avant ma naissance.",
+          "Pray": "Je vais prier tôt maintenant, avant ceux qui viennent pour être vus. Il fait froid et j’entends chaque mot.",
+          "Coin": "Dis-moi ce que coûte un sac de grain chez toi. Je le demande à tout le monde, et on ne me répond jamais deux fois la même chose.",
+          "Book": "J’ai emprunté un livre et j’en ai copié la moitié. Son propriétaire le réclame : je ne saurai donc jamais la fin.",
+          "Temper": "J’ai perdu patience deux fois cette semaine. La première, c’était une erreur.",
+          "Custom": "On fait tout un peu autrement que du temps où nous étions petits, et un peu moins bien.",
+          "Child": "{child} demande à quoi tu ressembles. J’ai répondu : grand. Ne déçois personne.",
+          "Wound": "Ma vieille blessure m’annonce le temps un jour d’avance. Les voisins viennent maintenant la consulter avant la lessive."
+        },
+        "report": {
+          "Old": "J’ai {age} ans, et assez de service pour savoir quelle partie d’un rapport est lue. J’ai mis le reste ici.",
+          "Harsh": "J’ai fait fouetter deux hommes qui avaient vendu leurs couvertures. Je le signale, car leurs familles le feront.",
+          "Mild": "Je n’ai puni personne. Si c’est une faute, elle est à moi, et la page a encore de la place pour une.",
+          "Pray": "Nous avons fait dire des prières pour tous, y compris pour ceux qui auraient refusé.",
+          "Wound": "J’ai passé une partie de tout cela {author|assis|assise}, à cause de ma vieille blessure. On vous le dira. Je le dis avant.",
+          "Rival": "Vous recevrez aussi une lettre {de:rival}. Posez les deux côte à côte, et demandez qui de nous était là.",
+          "Coin": "J’envoie les dépenses sur une feuille à part. Celle-là, je vous conseille de la lire en position assise."
+        }
+      },
+      "close": {
+        "report": {
+          "Orders": "J’attends vos ordres à {place}. J’espère qu’ils seront peu nombreux, et d’accord entre eux.",
+          "Sleep": "À vos ordres, dès que j’aurai dormi.",
+          "Men": "Envoyez des hommes, ou envoyez dire qu’il n’y en a pas. Dans les deux cas nous cesserons de regarder la route.",
+          "Pray": "Puissiez-vous avoir une journée calme pour lire ceci.",
+          "Dry": "C’est tout. Si cela paraît peu pour tant de jours, je suis d’accord."
+        },
+        "close": {
+          "Write": "Réponds-moi. Mens s’il le faut, mais écris.",
+          "Keep": "Porte-toi bien, et garde ceci. J’aurai peut-être besoin qu’on me rappelle que je l’ai dit.",
+          "Burn": "Brûle ceci après lecture. Je sais que tu n’en feras rien.",
+          "Door": "Ma porte est toujours au même endroit, et elle coince toujours. Pousse.",
+          "Watch": "Que l’on veille sur toi, puisque tu ne t’en charges pas toi-même.",
+          "Hand": "Ceci est écrit par un scribe, qui se fait payer à la ligne et m’a demandé deux fois si c’était tout. C’est tout.",
+          "Well": "Je t’embrasse, avec tous ceux qui seront à ta table à l’arrivée de ceci, sauf si je les connais."
+        },
+        "equal": {
+          "Wait": "Votre réponse me trouvera à {place}. Votre silence aussi.",
+          "Read": "S’il y a ici un mot que vous ne comprenez pas, mon messager a l’ordre de le répéter, et non de l’expliquer.",
+          "Seal": "J’y ai mis mon sceau de ma propre main, et j’ai appuyé.",
+          "Holy": "Soyez {to|jugé|jugée} sur ce que vous ferez à présent, et moi de même."
+        },
+        "petition": {
+          "Remain": "Nous restons votre ville, et nous restons ici, tant que les deux seront possibles.",
+          "Table": "Si l’on vous lit ceci à table, nous demandons seulement que vous finissiez votre repas, et qu’ensuite vous pensiez à nous.",
+          "Patience": "Nous sommes une ville patiente. Nous avons mis une bonne part de cette patience dans cette lettre.",
+          "Bearer": "Le porteur est l’un des nôtres et peut répondre aux questions. On lui a dit de ne pas pleurer ; il n’est pas sûr qu’il y arrive."
+        },
+        "notice": {
+          "Stands": "Ceci reste en place jusqu’à ce que l’enlèvent ceux qui l’ont mis. Pour tout autre, c’est le fouet.",
+          "Told": "Que personne ne dise qu’il ne sait pas lire. On vient de le lui lire.",
+          "Council": "Arrêté par le conseil {de:place}, avec plus de mains pour que de mains contre.",
+          "Seal": "Donné à {place}, sous notre sceau. Le sceau est la chose ronde, en bas. Défense de le gratter."
+        },
+        "trial": {
+          "Read": "Relu, jugé conforme par ceux qui pouvaient suivre, et scellé.",
+          "Rose": "La séance fut levée avant la nuit. Le greffier resta pour compter les feuilles.",
+          "Leaves": "Quatre feuillets, recto et verso. Le cinquième porte le dessin d’un juge et a été retiré."
+        },
+        "will": {
+          "Witness": "En présence de deux voisins, dont aucun ne reçoit rien, ce qui est la raison de leur choix.",
+          "Earlier": "Ceci annule tout testament antérieur, y compris celui dont j’ai parlé à certains d’entre vous.",
+          "Pray": "Là où je vais, on me demandera ce que j’ai fait de tout cela. Je vous l’ai dit, pour que nos réponses concordent.",
+          "Keys": "Les clés sont là où elles ont toujours été. Si vous l’ignorez, demandez à qui fait la poussière."
+        },
+        "travel": {
+          "End": "Ici finissent les feuilles. Pas la route.",
+          "Shoes": "Chaussures usées : deux paires. Regrets : un seul, et je ne l’écrirai pas ici.",
+          "Again": "J’ai dit que je ne recommencerais jamais. Je le dis après chaque voyage, et le sac est toujours prêt."
+        },
+        "account": {
+          "Twice": "Compté deux fois. C’est le second compte qui est bon.",
+          "Rest": "Ce qui manque au total est dans la marge, et ce qui manque à la marge, je le dirai en face.",
+          "Wind": "Arrêté à {place}, à la chandelle. Un bout, non compté."
+        },
+        "treaty": {
+          "Sheets": "Deux feuilles, un seul texte. Chaque partie garde celle que l’autre a copiée.",
+          "Hands": "Signé à {place}, les deux mains sur la table, à la vue de tous.",
+          "Bread": "On a rompu le pain par-dessus, et chacun a regardé l’autre avaler."
+        }
+      },
+      "Treaty": {
+        "Peace": {
+          "open": {
+            "Met": "{cap:authorFull}, pour {realm}, et {toFull}, pour {toRealm}, se sont rencontrés pour que finisse {le:war}, et sont convenus de ce qui suit.",
+            "Weary": "{realm} et {toRealm}, après avoir tout essayé dans {le:war}, ont essayé de se parler. Voici ce qui fut dit et sera tenu.",
+            "Rulers": "Entre {authorFull} et {toFull}, en leur nom et au nom de tous ceux qu’on n’a pas consultés : la paix, à ces conditions."
+          },
+          "quiet": {
+            "Blow": "Les combats cessent au coucher du soleil, le jour où ceci est lu. Qui frappera après frappera en brigand, et c’est son propre camp qui le pendra.",
+            "Robber": "Aucune armée de l’une ou l’autre partie ne passera la frontière, ni aucun morceau d’armée qui prétendrait s’être égaré."
+          },
+          "cede": {
+            "Land": "{toRealm} cède {land}, avec ce qui s’y dresse et ce qui y pousse, et ne le dira volé dans aucune lettre, chanson ou prière.",
+            "Marker": "{land} passe à {realm}. Ses gens peuvent rester, ou partir avant la prochaine récolte. La terre, elle, n’a pas le choix."
+          },
+          "more": {
+            "Also": "{land2} suit le même chemin, le même jour. Les clercs {de:toRealm} ont demandé que ce soit une ligne à part, pour que cela n’ait pas l’air d’une seule perte."
+          },
+          "back": {
+            "Town": "{back} est {back|rendu|rendue} à {owner} en l’état, qui n’est plus l’état d’avant. Personne n’enverra la note de la différence."
+          },
+          "homage": {
+            "Knee": "{cap:toFull} plie le genou devant {authorFull} pour tout {toRealm}, une fois, devant témoins, et paie ce que paie un vassal."
+          },
+          "even": {
+            "Line": "Aucune partie n’a gagné, et aucune ne dira le contraire. Chacune garde ce qu’elle tenait au premier jour de la guerre.",
+            "Keep": "Aucune terre ne change de main. La frontière reste où elle était, et ceux qui sont morts pour elle ne seront pas nommés dans ce papier."
+          },
+          "truce": {
+            "Years": "Cette paix est jurée pour {truce} ans. Il n’est pas question ici de l’année suivante, bien que les deux parties aient regardé le mur à la lecture.",
+            "Count": "Cette paix tiendra {truce} ans, comptés par les deux parties, chacune vérifiant le compte de l’autre."
+          },
+          "oath": {
+            "Curse": "Qui rompra ceci priera sans être entendu, et mangera sans être rassasié. Les deux l’ont dit à voix haute.",
+            "Shame": "Qui rompra ceci se le fera lire chaque année à sa propre table, par un hôte qu’il ne pourra renvoyer.",
+            "Heirs": "Cette paix lie ceux qui signent, et ceux qui viendront après eux, qui auraient aimé qu’on les consulte."
+          }
+        },
+        "Alliance": {
+          "open": {
+            "Friends": "{cap:authorFull}, pour {realm}, et {toFull}, pour {toRealm}, se déclarent amis, et mettent par écrit ce qu’ils entendent par là.",
+            "Need": "{realm} et {toRealm} ont compté leurs voisins et jugé plus sage d’être deux."
+          },
+          "aid": {
+            "Bell": "Si l’un est attaqué, l’autre vient, sans demander d’abord qui a commencé. On pourra le demander après, longuement.",
+            "Third": "L’ennemi de l’un n’aura de l’autre ni pain, ni passage, ni parole aimable. S’il a soif, on pourra lui indiquer un chemin."
+          },
+          "trade": {
+            "Roads": "Les charretiers des deux parties passent librement. On leur demandera leurs affaires une fois, et non à chaque pont.",
+            "Gates": "Qui viendra {de:toRealm} à {place} avec des marchandises sera logé comme l’un des nôtres, et pas plus volé que l’un des nôtres."
+          },
+          "quarrel": {
+            "Third": "Si nous nous querellons, nous écrirons trois lettres avant d’envoyer un soldat.",
+            "Judges": "Les petites querelles iront à deux vieilles personnes de chaque partie, nourries jusqu’à ce qu’elles s’accordent, et pas au-delà."
+          },
+          "oath": {
+            "Curse": "Qui rompra ceci aura appelé sur sa maison ce qu’il demandait pour la nôtre. La prière fut dite dans les deux langues.",
+            "Shame": "Qui quittera cette amitié le dira par écrit, signera, et portera la lettre en personne jusqu’à la frontière.",
+            "Heirs": "Que nos enfants apprennent les noms les uns des autres. Ce n’est pas un ordre. C’est la seule clause pour laquelle nous craignons."
+          }
+        }
+      },
+      "Letter": {
+        "Defiance": {
+          "cause": {
+            "Border": "Vos troupeaux boivent de notre côté, vos garçons coupent notre bois, et vos bornes marchent la nuit. J’ai fait mesurer la frontière. Elle n’est pas là où vous la gardez.",
+            "Faith": "Vous raillez en public ce que nous tenons pour sacré, et vous laissez vos prêtres en faire commerce. On m’a dit d’attendre. J’ai attendu, et j’ai fini.",
+            "Relic": "Vous détenez {le:relic}, qui est à nous. On vous l’a demandé, et vous avez répondu qu’on en prenait soin. On prend soin aussi d’un cheval volé.",
+            "Revanche": "Vous vous rappelez la dernière fois. Nous aussi. Nous avons élevé des enfants avec, et ils sont en âge de monter à cheval.",
+            "Throne": "Vous êtes {to|assis|assise} dans un siège qui revient à mon sang. J’ai ici les noms des aïeux, dans l’ordre, et je les apporterai.",
+            "Take": "Vous tenez plus de terre que vous ne pouvez en soigner. Je la regarde depuis des années, comme on regarde le toit d’un voisin, et je viens m’en occuper.",
+            "Free": "Nous avons plié le genou devant vous une fois, et on ne nous a plus laissés nous relever. Je vous écris debout. Cela se voit peut-être à l’écriture."
+          },
+          "pride": {
+            "Patience": "Je vous ai écrit des lettres plus douces, et j’en ai gardé copie. Personne ne dira que j’y ai pris plaisir.",
+            "Fathers": "Ceux qui ont tenu ce siège avant moi seraient venus sans écrire. J’écris, parce que les choses doivent se faire dans l’ordre.",
+            "Iron": "On me dit que vous êtes un voisin raisonnable. Moi non, et il m’a semblé honnête de vous le dire.",
+            "Asked": "Mon conseil fut consulté et répondit d’une seule voix. C’était la mienne, mais ils étaient tous là.",
+            "Plain": "Entre {place} et votre porte, il y a beaucoup de gens qui n’ont rien fait ni à vous ni à moi. J’y ai pensé. Je viens quand même."
+          },
+          "threat": {
+            "Spring": "Vous avez jusqu’à ce que les chemins sèchent. Ensuite, guettez-moi, et ne dites pas que vous dormiez.",
+            "Pasture": "Retirez vos gens des champs proches de la frontière. Je ne fais pas la guerre aux navets, mais les chevaux, si.",
+            "Door": "Je frapperai une fois à la porte. Cette lettre, c’est cette fois."
+          }
+        },
+        "Defied": {
+          "open": {
+            "Got": "{cap:toCall}, votre lettre est arrivée. Je l’ai lue deux fois, l’une pour le fond et l’autre pour l’orthographe.",
+            "Read": "{cap:toCall}, j’ai fait lire votre lettre dans la grande salle, puisqu’elle semblait vouloir un public.",
+            "Hall": "{cap:toCall}, votre messager a mangé, dormi, et reçu un meilleur cheval. Lui n’a fait que porter la chose."
+          },
+          "cause": {
+            "Map": "Vous parlez de la frontière comme si vous l’aviez trouvée dans un champ. Elle fut convenue. Si vos bornes ont bougé, voyez vos autres voisins, ou votre gel.",
+            "Gods": "Vous dites que nous raillons le sacré. Nous prions comme nos grands-mères. Si les vôtres priaient autrement, qu’elles en discutent là où elles sont.",
+            "Box": "{cap:le:relic} reste où {relic|il|elle} est. On en prenait soin ici pendant que les vôtres en oubliaient le nom. Vous vous en êtes {to|souvenu|souvenue} quand on vous en a dit la valeur.",
+            "Old": "Vous avez élevé des enfants avec une vieille défaite. Je plains les enfants. Aux nôtres, nous avons donné du pain.",
+            "Blood": "Vous m’envoyez une liste d’aïeux. J’en ai aussi. Je ne les fais pas sortir à cheval par ce temps.",
+            "Honest": "Vous voulez ce que nous avons, et vous le dites. Mon conseil fut choqué. Moi, j’y ai vu la seule ligne propre de la lettre.",
+            "Oath": "Vous avez juré. On m’a remis la coupe où vous avez bu. Je l’ai regardée ce matin : elle a toujours un fond."
+          },
+          "stand": {
+            "Walls": "{place} a des murs. Ils ne sont pas beaux, et j’aurais aimé employer cet argent autrement, mais ils sont là, et nous serons derrière.",
+            "Grain": "Les granges sont pleines et la route pour y venir est mauvaise. Vous découvrirez la seconde chose avant la première.",
+            "Few": "Nous ne sommes pas nombreux. Nous nous connaissons tous par notre nom, et nous saurons lequel des vôtres a fait quoi.",
+            "Pray": "Nous avons fait ce qui se fait : nous avons avoué nos fautes, réparé les harnais, et nous vous avons pardonné d’avance, pour avoir les mains libres."
+          }
+        },
+        "Break": {
+          "fact": {
+            "Ends": "Ce qui fut juré entre {realm} et {toRealm} s’achève avec cette lettre. Nous ne viendrons pas si vous appelez, et ne demandons rien si nous appelons.",
+            "Oath": "Je vous rends votre serment et je reprends le mien. Le vôtre est comme neuf. Il a peu servi."
+          },
+          "why": {
+            "Silent": "Mes envoyés ont attendu dans votre salle, avec du vin et sans réponse. L’un d’eux connaît maintenant chaque poutre du plafond.",
+            "Weight": "Une amitié doit peser des deux côtés. J’ai fait soulever la nôtre, et c’est nous qui la portions.",
+            "Coin": "J’ai fait dresser les comptes. Sur notre page, il y a des chevaux, des escortes, des cadeaux. Sur la vôtre, il y a un compliment.",
+            "Pray": "J’ai prié là-dessus et attendu un signe contraire. Il n’y en eut aucun, à moins que ce ne fût votre dernière lettre, que je n’ai pas su lire non plus."
+          },
+          "after": {
+            "Roads": "Les routes restent ouvertes aux charretiers et aux noces. Je ne veux pas que des gens pâtissent de ce que nous n’avons plus rien à nous dire.",
+            "Guests": "Ceux des vôtres qui vivent chez nous peuvent rester. Ceux des nôtres qui vivent chez vous m’écriront, et je lirai ce qu’ils écrivent."
+          }
+        },
+        "After": {
+          "fact": {
+            "Signed": "C’est signé. {foe} fut d’une politesse parfaite. J’aurais préféré tout le reste.",
+            "Pen": "On m’a donné une bonne plume et une mauvaise chaise. J’ai mis mon nom sous celui {de:foe}, et il m’a paru plus petit qu’à la maison.",
+            "Table": "{cap:le:war} s’est finie à une table pas plus grande que la nôtre. {foe} a poussé l’encrier vers moi, comme on fait pour un enfant."
+          },
+          "land": {
+            "Names": "On te parlera de la terre. Je veux que tu l’apprennes de moi : une partie n’est plus à nous, et je connaissais le nom des fermes.",
+            "River": "Nous sommes rentrés avec moins de terre qu’au départ. J’ai longé la nouvelle frontière cette semaine. Elle passe dans un verger. Ils ont déjà cueilli leur moitié.",
+            "Same": "Rien n’a bougé. Nous avons les mêmes champs, et eux aussi. J’ai essayé de l’expliquer à des gens qui ont un lit vide chez eux.",
+            "Knee": "J’ai dû m’agenouiller. Le sol était propre, au moins. J’ai gardé les yeux sur un clou, et ce clou, je pourrais te le dessiner."
+          },
+          "blame": {
+            "Captains": "Mes capitaines me disent tous qu’eux n’ont rien perdu, que ce sont les autres. J’ai fait l’addition : personne n’a perdu, et nous en sommes là.",
+            "Self": "Je pourrais te citer des noms. Je les passe en revue la nuit, et je reviens toujours à qui donnait les ordres, et qui porte mes bottes.",
+            "Wait": "Ils croient que c’est fini parce qu’il y a de la cire dessus. J’ai bonne mémoire et l’estomac solide.",
+            "Purse": "Ne laisse personne te dire que {enemy} nous a battus. C’est notre bourse qui nous a battus, et ils se tenaient à côté."
+          },
+          "ask": {
+            "Teach": "Montre de la bonne humeur à table pendant quelques semaines. Ils regardent nos visages pour savoir à quel prix acheter la farine.",
+            "Hide": "Fais décrocher les bannières avant mon retour. Dis que c’est à cause des mites.",
+            "Learn": "Apprends qui est rentré et qui ne l’est pas, rue par rue. Je ferai le tour. Je veux savoir à quelles portes ne pas sourire."
+          }
+        },
+        "Answer": {
+          "open": {
+            "Read": "Au conseil {de:to}. On m’a lu votre lettre, puis je l’ai lue moi-même, car le lecteur l’avait rendue plus belle qu’elle n’était.",
+            "Late": "Au conseil {de:to}. Je réponds vite, car une réponse lente est aussi une réponse, et je sais laquelle.",
+            "Secretary": "Au conseil {de:to}. Mon secrétaire vous a préparé trois réponses : un oui, un non, et une qui n’est ni l’un ni l’autre. En voici une quatrième."
+          },
+          "feel": {
+            "Harsh": "Toutes les villes m’écrivent, et chacune est la plus pauvre. J’ai un tiroir pour cela. La vôtre, je l’ai laissée sur la table, et vous devriez savoir ce que cela veut dire.",
+            "Mild": "J’ai mal dormi après. Cela ne vous sert à rien, mais je ne voudrais pas que vous croyiez votre lettre lue puis rangée.",
+            "Pray": "J’ai fait nommer votre ville dans les prières. Je sais bien que c’est à moi que vous aviez écrit.",
+            "Coin": "J’ai fait vérifier vos chiffres. Ils sont faux de peu et à votre avantage, ce que j’aurais fait à votre place.",
+            "Plain": "Je vous crois. Je le dis d’abord, car le reste de cette lettre parle de ce qu’on peut faire, et c’est moins.",
+            "Fathers": "On a toujours tenu ici qu’une ville peut demander une fois par règne sans honte. Vous avez demandé une fois. Je l’ai fait noter."
+          },
+          "famine": {
+            "Carts": "On enverra du grain dès qu’il y aura du grain et une route. Ne mangez pas la semence. Si vous l’avez mangée, ne me l’écrivez pas.",
+            "Year": "Je ne vous demanderai rien avant la prochaine récolte. Après, je demanderai tout à la fois, et vous pourrez me maudire la bouche pleine."
+          },
+          "mine": {
+            "Tax": "Votre impôt sera calculé sur ce qui sort de terre, et non plus sur ce qui en sortait. Rien sur rien : même mon trésorier a su le faire.",
+            "Dig": "Quelqu’un viendra chercher une autre veine {de:metal}. Donnez-lui un guide et un bon lit, et ne lui dites pas ce que vous espérez. Ils trouvent toujours ce qu’on espère."
+          },
+          "sacked": {
+            "Wall": "Vous aurez votre mur. Je sais qu’il vient après le besoin. C’est le cas de la plupart des murs.",
+            "Asked": "Vous écrivez que vous aviez déjà demandé. J’ai fait chercher la lettre, et on l’a trouvée. Celui qui l’avait rangée ne travaille plus ici."
+          },
+          "road": {
+            "Guard": "Je ne peux pas rouvrir la route {de:partner} en vous écrivant. Il faudrait écrire à l’autre camp, et nous n’en sommes pas là.",
+            "Bridge": "Je ferai examiner la route {de:partner} par quelqu’un qui n’a pas de cheval, afin qu’il la voie de près."
+          },
+          "fire": {
+            "Timber": "Prenez le bois dans la plus proche de mes forêts. Laissez le grand chêne près du gué. Je n’ai pas de raison à vous donner.",
+            "Tile": "Bâtissez en pierre là où vous pouvez, et à distance là où vous ne pouvez pas. Si je vois chaume contre chaume en passant, je ne repasserai plus."
+          },
+          "end": {
+            "Shortly": "Mes clercs vous écriront la suite, avec des mots plus longs et moins de choses dedans.",
+            "Thank": "Vous avez bien fait d’écrire. N’en prenez pas l’habitude.",
+            "Bearer": "Votre porteur s’est très bien conduit. Il m’a demandé si j’étais jamais {author|venu|venue} à {to}. Je viendrai corriger cela."
+          }
+        },
+        "Grief": {
+          "fact": {
+            "Young": "{gone} est {gone|mort|morte}. Vous ne vous étiez jamais vus. À cet âge il n’y a encore rien à décrire, et je m’aperçois que je pourrais en parler toute la nuit.",
+            "Small": "Nous avons enterré {gone}. Le menuisier n’a pas voulu d’argent. Il a dit qu’il y avait à peine de bois.",
+            "Grown": "{gone} est {gone|mort|morte}, à {years} ans. On se prépare pour les petits. Personne ne vous dit que faire des bottes d’un enfant adulte.",
+            "Blood": "{gone} est {gone|mort|morte}, et pas dans son lit. D’autres te diront comment. Ils le racontent bien, paraît-il, avec les mains.",
+            "Fever": "{gone} est {gone|mort|morte}. Cela a duré neuf jours. Le septième, l’appétit était revenu, et je t’avais déjà écrit que tout allait bien. N’ouvre pas cette lettre-là.",
+            "Empty": "{gone} est {gone|mort|morte}. Voilà, je l’ai écrit, et c’est une ligne comme une autre. Je m’attendais à ce que la page fasse quelque chose.",
+            "Spouse": "{gone} est {gone|mort|morte}. Je parle du prix de l’huile à l’autre côté du lit, je m’arrête, et je finis la phrase quand même.",
+            "Sea": "{gone} s’est {gone|perdu|perdue} en mer. On ne m’a rien rapporté, pas même un chapeau. Je mets la table les jours où le vent vient de là."
+          },
+          "house": {
+            "Shoes": "J’avais commandé des chaussures neuves pour l’hiver. Le cordonnier les a apportées le lendemain. Nous les avons regardées tous les deux, et il les a remportées.",
+            "Bed": "Je n’ai pas refait le lit. On me dit que je devrais. On a tout à fait raison, et j’ai fermé la porte à clé.",
+            "Dog": "Le chien attend à la porte à l’heure habituelle. Je suis {author|le seul|la seule} à ne pas en rire, et depuis il me suit.",
+            "Neighbours": "Les voisins ont apporté tant de soupe que j’ai dû emprunter des marmites pour leur rendre leurs marmites."
+          },
+          "faith": {
+            "Pray": "Je prie. Ce sont les mêmes mots qu’avant, mais je m’arrête à présent sur ceux que je disais trop vite.",
+            "Angry": "Le prêtre a dit que c’était voulu. J’ai demandé par qui, il a regardé le plafond, alors j’ai regardé aussi. Il faudrait le replâtrer.",
+            "Quiet": "Les gens baissent la voix quand j’entre. J’aimerais que quelqu’un continue à crier à cause des poules."
+          },
+          "ask": {
+            "Come": "Viens si tu peux. N’apporte rien. S’il faut absolument apporter quelque chose, apporte du bruit.",
+            "Dates": "Écris-moi ce dont tu te souviens. N’importe quoi, même de mauvais. Je n’ai que mes souvenirs à moi, et je les use.",
+            "Nothing": "Il n’y a rien à faire, et je ne te demande pas de le faire. Je voulais seulement que le sache une personne qui n’apporterait pas de soupe."
+          }
+        },
+        "Comfort": {
+          "open": {
+            "Read": "{to}, ta lettre est arrivée. Je l’ai lue debout, puis je me suis {author|assis|assise} sur ce qu’il y avait de plus près, et c’était la marche.",
+            "Three": "{to}, j’ai commencé ceci trois fois. Deux étaient pleines de sagesse. J’ai gardé la troisième.",
+            "Rode": "{to}, j’aurais mieux aimé venir qu’écrire. On me dit que la route est mauvaise, et je cherche quelqu’un qui dise le contraire."
+          },
+          "word": {
+            "Useless": "Je n’ai rien d’utile à dire {de:gone}. Je remarque que j’avais beaucoup de conseils quand il n’était rien arrivé.",
+            "Cradle": "On te dira que {gone} était trop {gone|petit|petite} pour manquer longtemps. À ces gens-là, il faut indiquer le mauvais chemin.",
+            "Name": "J’ai dit le nom {de:gone} à voix haute, ici, dans une ville où personne ne le connaissait. Il sonnait bien. J’ai pensé que tu voudrais le savoir.",
+            "Spouse": "Je ne te l’ai jamais dit, mais j’ai eu un temps du mal à aimer {gone}. J’avais tort, et l’on m’a pardonné sans un mot. Je n’ai pas fini de payer.",
+            "Years": "À mon âge, on a enterré la plupart de ceux à qui l’on pouvait se plaindre. Ce n’est pas plus léger. On trouve seulement une meilleure prise."
+          },
+          "pray": {
+            "Pray": "J’ai fait dire les prières, et je suis {author|resté|restée} jusqu’au bout, ce qui, tu le sais, n’est pas mon habitude.",
+            "Bread": "Mange. Je sais de quoi cela a l’air. Je ne te dis pas d’y prendre plaisir.",
+            "Work": "Si tes mains veulent de l’occupation, il y a toujours une clôture à faire. J’en ai posé des longueurs dans ma vie, et pas une seule pour le bétail."
+          }
+        },
+        "Love": {
+          "open": {
+            "Folded": "{to}, j’ai plié ceci très petit, pour que tu puisses dire que c’est une quittance.",
+            "Knows": "{to}, tu auras deviné de quoi il s’agit. Tous les autres l’ont fait.",
+            "Walked": "{to}, je suis {author|passé|passée} quatre fois devant ta porte aujourd’hui, avec une course à l’autre bout de la ville. Je n’ai plus de courses à faire."
+          },
+          "fact": {
+            "Years": "Je te connais depuis {years} ans et j’ai été {author|lent|lente}. Je ne le suis pour rien d’autre. Demande à ceux qui m’ont vendu quelque chose.",
+            "Window": "Pendant {years} ans, tu fus une personne que j’étais {author|content|contente} de croiser. À présent je suis en colère les jours où je ne te vois pas, et je ne sais contre qui.",
+            "Neighbours": "Après {years} ans, les voisins ne regardent plus quand je te salue. J’aimerais leur donner une raison de recommencer."
+          },
+          "self": {
+            "Soldier": "Tu sais ce que je fais, et ce que cela fait aux gens. Je rentre plus propre que je ne suis {author|parti|partie}, s’il y a quelqu’un pour regarder.",
+            "Coin": "J’ai fait la liste de ce que je possède ; tu la trouveras ci-jointe. Je n’y ai pas mis ce que je dois, mais c’est moins long, et je te le dirai en face.",
+            "Book": "J’ai cherché dans quatre livres comment cela se dit. Dans tous, quelqu’un en meurt. J’aimerais mieux réparer le toit avec toi.",
+            "Hands": "Je suis plus habile de mes mains qu’avec ceci. Je t’ai fabriqué quelque chose. C’est derrière le tonneau de pluie, dans un linge.",
+            "Pray": "Je voulais demander conseil à plus grand que moi. Le moment venu, je n’ai demandé que toi, et par ton nom, pour qu’il n’y ait pas d’erreur.",
+            "Plain": "Je ronfle. J’aime mieux que tu l’apprennes par moi."
+          },
+          "ask": {
+            "Yes": "Si c’est oui, laisse le volet du bas ouvert. Si c’est non, laisse-le ouvert aussi, et je l’apprendrai autrement, petit à petit.",
+            "Father": "Je parlerai aux tiens quand tu le diras. Je me suis {author|exercé|exercée} devant le cheval. Il n’a pas fait d’objection.",
+            "Door": "Tu n’as pas à répondre par écrit. Il suffit que tu sois au puits quand j’y serai, sans avoir l’air {to|surpris|surprise}."
+          }
+        },
+        "Posting": {
+          "town": {
+            "Farming": "{town}, ce sont des champs, puis d’autres champs, puis une porte qui n’enferme rien. On y parle de la pluie comme nous parlons de la famille.",
+            "Mining": "{town} vit sous {town|lui-même|elle-même}. Le jour, les rues sont vides, et l’on sent des gens travailler sous ses pieds.",
+            "Fishing": "Tout, à {town}, a été près d’un poisson : les chaises, le pain, les lois. On me dit qu’on finit par ne plus le remarquer. Je le remarque.",
+            "Trade": "{town} achète et vend. Dès le premier matin, on m’a demandé mon prix pour mon cheval, mon chapeau, et mon avis sur le pont.",
+            "Crafts": "{town} martèle dès l’aube. Je sais l’heure d’après l’atelier qui se dispute avec un autre.",
+            "Shrine": "{town} vit de ses pèlerins. Ils viennent prier et repartent avec un cierge, une ampoule et une indigestion. Tout est taxé, sauf l’indigestion.",
+            "Hamlet": "{town} est {town|neuf|neuve}. Il y a plus de piquets que de maisons, et chaque piquet est une dispute. Le puits est bon. Je dors dans la remise, avec mon sceau.",
+            "Plain": "{town} a une rue qui mène quelque part, et plusieurs qui y ont renoncé. On me les a toutes montrées deux fois.",
+            "Wall": "{town} est un mur avec des gens derrière. Ils sont polis, ils se lèvent tôt, et ils savent au cheveu près jusqu’où va une flèche."
+          },
+          "people": {
+            "Council": "Le conseil m’a {author|reçu|reçue} avec du pain, du sel, et la liste de ce qu’avait promis mon prédécesseur. Elle est longue, et il l’a signée.",
+            "Hate": "On ne me déteste pas encore. Ils ont demandé à mon porteur quelle sorte de personne je suis, il le leur a dit, et ils n’ont plus rien demandé.",
+            "Honest": "On m’a offert trois oies et l’amitié d’un notable avant que j’aie trouvé mon lit. J’ai pris une oie. Il faut bien commencer quelque part."
+          },
+          "wish": {
+            "Send": "Envoie mon autre manteau, et des nouvelles. Si le sac est trop petit pour les deux, laisse les nouvelles.",
+            "Wine": "J’avais toujours cru que j’aimerais donner des ordres. On les donne, et ensuite il faut regarder ce qu’il en advient. Personne ne le dit.",
+            "Visit": "Il faut que tu viennes voir. Dis que tu viens pour affaires, sinon ils se demanderont ce qui ne va pas chez moi."
+          }
+        },
+        "Protest": {
+          "fact": {
+            "Told": "J’ai appris que je n’exerçais plus la charge {de:office} par l’homme venu mesurer mes appartements.",
+            "Seal": "J’ai rendu le sceau. Je l’ai porté si longtemps qu’il a laissé une marque, et l’on me dit que la marque aussi est à vous.",
+            "Road": "Vous m’avez retiré la charge {de:office}. Je l’ai appris en route, de gens qui ne savaient pas à qui ils parlaient. Ils trouvaient qu’il était temps."
+          },
+          "plea": {
+            "War": "La guerre a mal tourné. J’étais de ceux qui la faisaient. Je remarque que ceux qui l’ont conçue ont gardé leur siège.",
+            "Emptied": "Des gens ont quitté la ville, c’est vrai. Ils sont partis quand les champs ont manqué, puis les routes. Je ne les ai pas emportés sur mon dos.",
+            "Counted": "On me reproche des maisons vides. Je vous ai écrit quand on a cloué la première porte. J’ai la date. Vous avez la lettre, à moins qu’elle ne soit sous autre chose.",
+            "Raised": "On dit que j’ai soulevé la ville. La ville s’est soulevée. J’étais devant, et il fallait bien quelqu’un devant, sinon elle serait partie du mauvais côté.",
+            "Served": "J’ai cherché ma faute dans tous mes papiers, comme on cherche une bague. J’en ai trouvé d’autres, que je garde pour plus tard."
+          },
+          "tone": {
+            "Proud": "Je ne supplie pas. J’ai vu faire, dans ma propre salle, et je donnais toujours moins à ceux qui le faisaient bien.",
+            "Meek": "Vous aurez eu vos raisons. Je n’en demande qu’une, n’importe laquelle, pour cesser d’en inventer la nuit.",
+            "Pray": "On me dit que ces épreuves sont envoyées pour nous instruire. Je suis {author|instruit|instruite}. Je demande si on pourrait maintenant les envoyer à un autre.",
+            "Plain": "On a déjà déplacé les meubles après moi. Je le dis sans amertume. La table était mieux où elle était."
+          },
+          "ask": {
+            "Hear": "Qu’on m’entende, une fois, la porte ouverte. Après, vous pourrez la fermer.",
+            "Name": "Gardez la charge. Rendez-moi le mot qu’on a dit de moi en la retirant. J’aimerais savoir lequel c’était.",
+            "Land": "Je demande un petit champ et pas de voisins. J’ai gouverné assez de gens pour savoir combien j’en veux."
+          }
+        },
+        "Passed": {
+          "fact": {
+            "Heard": "On a donné {a:winner} la charge {de:office}. On m’avait dit que mon tour viendrait. Il est venu, il a regardé autour de lui, et il s’est assis sur {winner}.",
+            "Bow": "J’étais dans la salle, dans mon bon habit, quand on a lu le nom {de:winner}. Je m’inclinais déjà. J’ai continué, pour que cela ait l’air voulu.",
+            "Name": "La charge {de:office} est allée {a:winner}. Tu es la seule personne à qui je dirai que je la voulais. Aux autres je dis que je suis {author|soulagé|soulagée}, et ils répondent que cela se voit."
+          },
+          "rival": {
+            "Horse": "{winner} n’est pas {winner|sot|sotte}. J’ai vérifié. J’espérais trouver quelque chose, et j’ai trouvé quelqu’un qui se lève tôt.",
+            "Uncle": "Tout le monde dit que {winner} a de grands dons. Ils veulent parler de ceux qu’on a fait porter chez eux avant le choix.",
+            "Teeth": "{winner} m’a souri, après, de toutes ses dents. C’était par gentillesse, et je ne le pardonnerai jamais."
+          },
+          "plan": {
+            "Smile": "J’irai au banquet et je louerai la soupe. Regarde bien. Je serai d’une telle grâce que les gens demanderont qu’on ouvre une fenêtre.",
+            "Wait": "Ici, les charges sont comme les pommes. Inutile de grimper. Il suffit de rester dessous quelques hivers, et de se baisser avant les autres.",
+            "Speak": "Je dirai ce que j’en pense, et là où cela s’entend. Je me tiens bien depuis des années, et voilà ce que j’y ai gagné.",
+            "Fields": "C’est peut-être mieux ainsi. Je me le dis chaque matin. À midi j’y suis presque, et puis quelqu’un félicite {winner} sous ma fenêtre."
+          }
+        },
+        "Plot": {
+          "open": {
+            "Mill": "Tu voulais connaître le prix du moulin. Le voici, et il ne s’agit pas d’un moulin.",
+            "Fish": "Celui qui ouvre ceci par erreur y trouvera une lettre sur le poisson, et devrait s’arrêter ici, où finit le poisson.",
+            "Unsigned": "Je n’écris pas ton nom, et tu ne trouveras pas le mien. Nous savons tous deux qui doit à l’autre un manteau gris."
+          },
+          "why": {
+            "Throne": "{target} est {target|assis|assise} là où un autre devait s’asseoir. Tu étais là. Tu as vu comme on a vite changé les cierges.",
+            "Office": "{target} m’a pris en une matinée ce que j’avais mis une demi-vie à bâtir, et m’a {author|prié|priée} de rester déjeuner.",
+            "Kin": "Il y a dans ma famille une tombe sur laquelle personne n’a jamais interrogé {target}. Je vais poser la question.",
+            "Quarrel": "{target} peut m’insulter et moi, je ne peux pas répondre. C’est la loi. Je l’ai lue de près : elle ne dit pas combien de temps je dois continuer à me taire."
+          },
+          "plan": {
+            "Kill": "Je ne veux ni procès ni discours. Je veux un soir, un escalier, et personne dessus. Il n’est pas nécessaire que cela fasse mal.",
+            "Depose": "Personne n’a besoin de saigner. {target} peut partir dans une maison avec un jardin, où les nouvelles arrivent tard. J’ai même réfléchi au jardin.",
+            "Guard": "Apprends qui tient les clés les soirs de fête, ce qu’il gagne, et ce qu’il croit mériter. Notre affaire se tient entre ces deux nombres."
+          },
+          "fear": {
+            "Dogs": "Ne viens plus chez moi. Les chiens commencent à te faire fête, et un domestique l’a remarqué avant moi.",
+            "Third": "Nous sommes assez. Chaque ami de plus est une bouche de plus, et j’ai vu ce que le vin fait aux braves.",
+            "Sleep": "Je dors bien, et cela m’inquiète. Je croyais qu’il serait plus difficile de devenir cela."
+          },
+          "end": {
+            "Eat": "Mange ceci, ou brûle-le. Le dernier avait un goût de colle : à ta place, je le brûlerais.",
+            "River": "Si l’on t’interroge, nous avons parlé de la rivière. Décide dès maintenant de ce que faisait la rivière.",
+            "Name": "Quand ce sera fait, nous ne nous connaîtrons plus pendant un an. Ta cuisinière me manquera."
+          }
+        },
+        "Heretic": {
+          "fact": {
+            "Said": "Je l’ai dit à voix haute. C’était au souper, quelqu’un a laissé tomber une cuillère, et il s’est fait un tel silence que je me suis {author|entendu|entendue} continuer.",
+            "Asked": "On m’a demandé ce que je crois. Ils attendaient sans doute la réponse habituelle, et moi aussi, jusqu’au moment où j’ai ouvert la bouche.",
+            "Kitchen": "Ce n’est plus une chose que je pense dans ma cuisine. On me la répète maintenant dans la rue, presque sans se tromper."
+          },
+          "claim": {
+            "Claim": "Ce n’est que ceci : {claim}. Dis-le lentement. Où est le mal ? J’ai cherché, et je ne trouve que des gens que cela dérangerait.",
+            "Plain": "Je dis que {claim}. Tu l’as pensé aussi. J’ai vu ta tête à la dernière fête, pendant la partie longue."
+          },
+          "fear": {
+            "Knock": "Quand on frappe, à présent, je finis d’abord ma bouchée. Jusqu’ici, c’était le boulanger.",
+            "Priests": "Deux prêtres sont venus, un aimable et un autre. L’aimable m’a fait plus peur. Il prenait des notes.",
+            "Few": "Nous sommes peu nombreux. Nous nous réunissons pour parler, et nous parlons surtout de ceux qui ne sont pas venus."
+          },
+          "ask": {
+            "Tell": "Dis-moi que j’ai tort, si tu le penses. Tu serais {to|le premier|la première} à le faire avec un argument.",
+            "Hide": "Je t’envoie un coffre. Il contient des habits d’hiver et, sous les habits d’hiver, des papiers. Ne l’ouvre pas devant du monde.",
+            "Sing": "Si l’on te demande si tu me connais, dis oui. Dis que je chante mal. Ils aiment commencer par une chose vraie."
+          }
+        },
+        "Mason": {
+          "open": {
+            "Council": "Au conseil {de:to}. On démonte l’échafaudage cette semaine. Levez les yeux maintenant, avant de vous y habituer.",
+            "Boots": "Au conseil {de:to}. J’écris ceci en bottes, sur une planche, de la chaux sur les mains. Vous trouverez un pouce en bas de la page.",
+            "Once": "Au conseil {de:to}. J’écris une fois dans la vie d’un ouvrage. Voici la lettre."
+          },
+          "fact": {
+            "Stand": "Vos murs tiennent. J’ai poussé. Vous pouvez pousser aussi : j’en ai vu parmi vous qui en avaient envie.",
+            "Foot": "Les murs {de:town} sont debout sur tout le tour. J’ai marché dessus les yeux fermés, dix pas. Je ne le conseille pas au conseil.",
+            "House": "L’ouvrage {de:town} est fini. Il est un peu plus haut que prévu, et un peu plus tard. Personne ne se souviendra du second point en voyant le premier."
+          },
+          "pride": {
+            "Quarry": "La pierre vient toute du même banc. Elle noircira partout ensemble. Vous ne vivrez pas assez pour le voir, moi non plus, mais je le sais et j’en suis {author|content|contente}.",
+            "Corner": "Allez au coin nord et passez la main sur le joint. Si vous y glissez un cheveu, je reviens le refaire pour rien. Prenez un cheveu épais.",
+            "Father": "On m’a appris qu’un mur est une dispute avec la pluie. Celui-ci a de bons arguments."
+          },
+          "money": {
+            "Lime": "Reste la question de la chaux. Vous disiez la chaux comprise. J’ai le papier ici. Il ne parle pas de chaux. Il en a un peu dessus.",
+            "Rope": "J’ai compté la corde, et non les deux hommes qu’elle a retenus. Ils vont bien. Ils sont devenus prudents, ce qui vaudrait un supplément."
+          },
+          "ask": {
+            "Name": "Je demande que personne n’y grave de nom. J’ai mis le mien là où seul un maçon ira regarder.",
+            "Rain": "Envoyez quelqu’un là-haut après la première forte gelée, quelqu’un de léger. Qu’il regarde et ne touche à rien."
+          },
+          "close": {
+            "Ladder": "Je vous laisse mon échelle jusqu’à l’arrivée de l’argent. C’est une bonne échelle. Il me tarde de la revoir.",
+            "Goats": "Tenez les chèvres à l’écart. C’est tout l’entretien qu’il faut, les cent premières années.",
+            "Sleep": "Je rentre dormir dans une maison que je n’ai pas bâtie. J’en entendrai tous les défauts."
+          }
+        },
+        "Keeper": {
+          "fact": {
+            "Left": "{cap:le:house} est {house|fermé|fermée}. J’y avais ma place près de la fenêtre. Quand une ville se vide, personne n’emporte les étagères.",
+            "Burned": "{cap:le:house} n’existe plus. Je suis {author|entré|entrée} jusqu’à la deuxième armoire. Après, l’air n’était plus fait pour qu’on le respire.",
+            "Key": "J’ai encore la clé {de:house}. C’est une bonne clé. Elle n’ouvre plus rien, et je n’arrive pas à la poser."
+          },
+          "books": {
+            "Named": "{cap:le:book} est parmi les pertes. Je l’avais lu trois fois sans l’aimer. Je donnerais cher aujourd’hui pour ne pas l’aimer une quatrième.",
+            "Cart": "Nous avons chargé ce que nous pouvions sur une charrette à choux. Le reste est une liste, et je suis {author|le seul|la seule} à pouvoir la lire.",
+            "Mice": "On me demande ce qu’il y avait dedans. Je réponds : tout ce que les souris n’avaient pas fini. Cela fait rire, et je peux quitter la pièce."
+          },
+          "self": {
+            "Know": "La nuit, je me récite des pages, pour voir ce qui reste. Les débuts sont saufs. C’est toujours la fin qui s’en va.",
+            "Old": "J’ai {age} ans. Je pensais qu’ils me survivraient. C’était même à cela qu’ils servaient.",
+            "Dust": "J’ai les mains propres pour la première fois depuis des années. Je les regarde comme si elles étaient à quelqu’un d’autre."
+          },
+          "ask": {
+            "Shelf": "Tu en as deux ou trois à nous, empruntés il y a longtemps. Je n’ai jamais rien dit. Ne les rends pas. Dis-moi seulement qu’ils sont au sec.",
+            "Copy": "Si tu as un jour copié une page chez nous, recopie-la et confie-la à quelqu’un d’étourdi. Les gens sages rangent tout au même endroit."
+          }
+        },
+        "Sky": {
+          "fact": {
+            "Hair": "Il y a une comète. On vous l’aura déjà dit, chacun, et chacun ce qu’elle veut dire. Moi, je l’ai observée avec une ficelle et une lampe.",
+            "Third": "Voici la troisième nuit que j’observe la comète. Elle avance parmi les étoiles d’une largeur de pouce. J’ai pris chaque fois le même pouce, le mien.",
+            "Shepherds": "Les bergers ont vu la comète deux nuits avant tout le monde à la cour. J’ai demandé pourquoi ils n’avaient rien dit. Ils ont répondu qu’on ne leur demandait rien, et que ce n’était pas un mouton."
+          },
+          "claim": {
+            "Reading": "Je dis {reading}. Je sais que ce n’est pas ce que vous espériez entendre. Ceux qui vous disent ce que vous espérez ne sont pas montés sur le toit.",
+            "Returns": "J’avance {reading}. Je ne l’ai pas senti, ni rêvé, ni entendu d’une voix. J’ai compté."
+          },
+          "doubt": {
+            "Books": "Les vieux livres me contredisent, et se contredisent entre eux. Je me suis {author|fié|fiée} à ceux qui ne se trompaient pas sur le temps qu’il faisait.",
+            "Crowd": "Il y a foule sous ma fenêtre chaque soir. Les gens ne regardent pas en l’air. Ils me regardent regarder en l’air.",
+            "Pray": "On m’a demandé si je prie encore. Oui, et ces temps-ci avec un meilleur éclairage."
+          },
+          "ask": {
+            "Record": "Faites noter ceci avec la date, et avec mon nom, même si je me trompe. Surtout si je me trompe, pour que personne n’en reprenne la peine.",
+            "Calm": "Je demande que personne ne soit puni à cause d’elle. Ce serait difficile à expliquer à la prochaine.",
+            "Lamp": "Je demande un toit plus haut, et qu’on éteigne la nuit les feux des cuisines. Le premier coûte de l’argent, le second sera plus difficile."
+          }
+        },
+        "Debt": {
+          "fact": {
+            "Lent": "L’an dernier, je t’ai prêté de l’argent. Tu l’as pris avec élégance, et moi aussi. Depuis, ni l’un ni l’autre n’en a parlé.",
+            "Purse": "Tu te souviens d’une bourse. Je m’en souviens bien : brune, avec un cordon réparé. La bourse, tu peux même la garder.",
+            "Year": "Cela fait un an. Je t’ai {to|vu|vue} à deux noces et à un enterrement, et chaque fois tu venais de te rappeler quelque chose à l’autre bout de la salle."
+          },
+          "polite": {
+            "Friend": "Tu es de mes amis et je veux te garder. J’ai calculé ce que cela coûte : un peu moins que ce que tu me dois.",
+            "Roof": "Je ne demanderais rien. Mais mon toit, lui, me demande, toujours la nuit, et toujours dans le même coin.",
+            "Forget": "Peut-être as-tu oublié. Je te le dis pour que tu puisses le dire aussi. Nous hocherons la tête tous les deux."
+          },
+          "ask": {
+            "Half": "Envoie la moitié. Nous dirons que c’est le tout, et je ne penserai à l’autre moitié que les jours de maladie.",
+            "Goat": "S’il n’y a pas d’argent, je prendrais bien la chèvre. Pas la vieille. Tu sais laquelle, et elle aussi.",
+            "Work": "Si tu ne peux pas payer, viens travailler. J’ai un fossé qui t’irait bien, et nous pourrions causer."
+          }
+        }
+      },
+      "Report": {
+        "Won": {
+          "fact": {
+            "Field": "Le terrain est à nous, à {land}. {enemy} l’a quitté dans l’après-midi, par tous les chemins à la fois.",
+            "Few": "Nous étions {ours} contre {foes}. Je l’écris une fois, pour qu’on n’ait pas à le chanter.",
+            "Gate": "{town} a ouvert sa porte. C’est la faim qui a tourné la clé. Nous n’avons fait qu’attendre dehors.",
+            "Pots": "Ils sont partis de sous les murs {de:town}. Ils ont laissé leurs marmites sur le feu, et nous avons mangé ce qu’il y avait dedans.",
+            "Morning": "Tout était fini avant le repas de midi. J’avais préparé beaucoup de choses à vous dire au cas où cela tournerait mal, et je n’en ai utilisé aucune."
+          },
+          "loss": {
+            "Count": "J’estime nos morts à {told}. Le compte fut fait à la tombée du jour, et je ne l’ai pas fait refaire.",
+            "Priest": "Nous avons mis {told} des nôtres en terre, alignés, les pieds vers la route. Le sol était dur, et la rangée n’est pas droite.",
+            "Names": "Nous en avons perdu {told}. J’envoie leurs noms sur l’autre feuille. Pour trois d’entre eux, je n’ai que le nom que leur donnaient leurs amis."
+          },
+          "foe": {
+            "Error": "{foe}, qui les menait, a commis une faute que je ne décrirai pas, au cas où l’on ouvrirait cette lettre en chemin.",
+            "Shoes": "Leurs gens étaient bien armés et mal chaussés. Quelqu’un, là-bas, mériterait la corde pour ces chaussures. Ne le leur dites pas.",
+            "Prisoners": "Nous avons des prisonniers. Ils mangent autant que nous et se plaignent moins. Dites-moi s’il faut les revendre, ou leur faire réparer la route."
+          },
+          "ask": {
+            "Pay": "Les hommes n’ont pas été payés depuis leur départ. Ils le prennent très bien, et cela ne me plaît pas.",
+            "Widows": "Que les veuves l’apprennent par quelqu’un qui connaissait les hommes, et avant les cloches. Les cloches peuvent attendre une heure.",
+            "Leave": "Je demande la permission de renvoyer les paysans chez eux. Ils venaient pour une bataille, ils l’ont eue, et personne n’a coupé leur foin.",
+            "Carts": "Il me faut des charrettes, et quelqu’un qui sache remettre une jambe. Des chansons, j’en ai assez."
+          }
+        },
+        "Lost": {
+          "fact": {
+            "Broke": "Nous avons rencontré {enemy} à {land}, et nous n’avons pas tenu. La gauche a cédé d’abord, puis le centre est allé voir ce que devenait la gauche.",
+            "Order": "Nous nous sommes retirés {de:land}. J’aimerais écrire que ce fut en bon ordre. Une partie le fut.",
+            "Bread": "{town} est {town|perdu|perdue}. Nous avons mangé les chevaux, puis les harnais, puis nous en avons parlé deux jours, puis nous avons ouvert.",
+            "Lifted": "Nous ne sommes plus devant {town}. Les murs sont comme avant. Je n’en dirais pas autant de ceux qui les ont escaladés.",
+            "Many": "Ils étaient {foesTold} au bas mot. J’ai compté les feux, et je me suis {author|arrêté|arrêtée} quand il devint mauvais pour les hommes de m’entendre compter."
+          },
+          "loss": {
+            "Count": "Je peux répondre de {told} morts. D’autres manquent, et pour l’instant je les laisse manquer.",
+            "Roll": "À l’appel, {told} n’ont pas répondu. J’ai fait appeler chaque nom deux fois, parce que la première fois personne n’y a cru.",
+            "Names": "Nous en avons enterré {told}, ceux que nous avons pu aller reprendre. {enemy} nous a laissés venir avec une charrette, et nous a aidés à la sortir de la boue."
+          },
+          "blame": {
+            "Rain": "Il pleuvait depuis trois jours, et je l’avais dit dès le premier. Vous le trouverez dans ma dernière lettre, vers la fin, là où l’on ne lit plus.",
+            "Guides": "Les guides qu’on nous a donnés connaissaient bien le pays. Assez bien pour avoir disparu au matin.",
+            "Foe": "{foe} les mène, et ne fait pas ce qu’on attend. Le contraire m’avait été affirmé par des gens qui dînaient à votre table en le disant.",
+            "Late": "Les renforts promis sont arrivés le lendemain. Ils étaient frais, leurs bottes étaient propres, et ils ont demandé où se mettre.",
+            "Mine": "Ne cherchez pas à qui la faute. J’ai donné l’ordre, il était mauvais, et il fut très bien suivi."
+          },
+          "ask": {
+            "Hold": "Je peux tenir là où je suis tant que personne n’apprend avec quoi je tiens.",
+            "Men": "N’envoyez pas de discours. Envoyez du pain, des bandages et quelqu’un qui sache compter, dans cet ordre.",
+            "Judge": "Si l’on doit me juger, que ce soit vite, et par quelqu’un qui a déjà eu froid.",
+            "Boats": "Ceux qui ont fui reviennent, quelques-uns chaque nuit. J’ai dit aux gardes de ne rien voir. Je vous le dis pour que vous ne voyiez rien non plus."
+          }
+        },
+        "Siege": {
+          "fact": {
+            "Around": "{enemy} entoure {town} depuis {days} jours. Ils ont creusé un fossé et planté des fèves tout du long, ce que je prends pour un message.",
+            "Ladders": "Voici le {days:ord} jour. Ils ont essayé les échelles deux matins. Il leur manquait la longueur d’un bras, et ils sont repartis réfléchir.",
+            "Fires": "Depuis {days} jours je compte leurs feux du haut de la tour. Il y en a plus ce soir qu’au début. Je dis à la ville qu’ils ont froid."
+          },
+          "store": {
+            "Horses": "Nous avons entamé les chevaux. Le mien y est passé hier. On m’a offert le foie, par égard.",
+            "Water": "Il y a de l’eau. Il n’y a plus de sel, peu de farine, et beaucoup de conseils.",
+            "Grain": "Le grain durera tant que personne ne demandera à le voir. Je garde le grenier fermé et je porte la clé bien en vue."
+          },
+          "mood": {
+            "Sing": "Le soir ils chantent de leur côté et nous du nôtre. Nous commençons à connaître leur deuxième couplet.",
+            "Priest": "Les prières se disent sur le mur, à présent, à la relève. L’ennemi se tait pendant ce temps, je dois le reconnaître.",
+            "Children": "Les enfants ramassent les flèches et nous les revendent. J’ai fixé un prix, car il montait."
+          },
+          "ask": {
+            "Relief": "Si vous venez, venez de nuit et par le moulin. Si vous ne venez pas, ne l’écrivez pas. Que la porte soit la dernière à l’apprendre.",
+            "Smoke": "Allumez trois feux sur la crête si ceci vous est parvenu. Nous regardons beaucoup la crête."
+          }
+        },
+        "Revolt": {
+          "fact": {
+            "Bell": "{town} a sonné sa cloche à la mauvaise heure et s’est {town|répandu|répandue} dans la rue. Le temps de mettre mes bottes, ils tenaient le pont.",
+            "Tax": "Cela a commencé à la table de l’impôt, pour une oie. Je vous donnerais un meilleur début s’il y en avait un.",
+            "Granary": "Ils ont visé d’abord le grenier, ensuite les archives. Ils ont mangé le premier et brûlé les secondes : j’écris donc en partie de mémoire."
+          },
+          "down": {
+            "Dawn": "C’est terminé. Nous sommes entrés à l’aube, à l’heure où le courage est bas et où les gens sont pieds nus. Je compte {told} morts.",
+            "Street": "Nous avons repris la ville rue par rue. Il y a {told} morts, et j’ai fait laver les pavés, parce que les enfants regardaient.",
+            "Speech": "J’ai fait un discours, et cela n’a pas suffi. Le reste a pris jusqu’au soir, et {told} vies."
+          },
+          "blame": {
+            "Strangers": "C’est l’œuvre d’étrangers. La ville est fidèle. Je n’ai pas trouvé les étrangers, ce qui montre bien leur ruse.",
+            "Few": "Quelques oisifs sont derrière tout cela. Ces quelques-uns étaient fort nombreux.",
+            "Captain": "{leader} les menait, et les menait bien, je regrette de le dire. Je demande qu’on ne lise pas cette ligne à voix haute.",
+            "Seat": "{leader} parlait du pays et de ses torts, et des gens qui n’avaient jamais pensé au pays se sont mis à y penser. Voilà ce qui ne doit pas se reproduire.",
+            "Yoke": "Ils n’étaient pas des nôtres avant la guerre, et personne ne leur a dit comment le devenir. C’est mon habit qu’ils regardent, pas moi."
+          },
+          "ask": {
+            "Mercy": "Je demande la permission de pardonner aux autres. Cela coûte moins cher qu’une garnison, et ils n’en reviendraient pas.",
+            "Rope": "Je demande les mains libres et de la corde. Je renverrai ce qui n’aura pas servi.",
+            "Bread": "Envoyez de la farine avant d’envoyer des juges. Dans l’autre sens, je vous écrirai de nouveau.",
+            "Garrison": "Laissez-moi les hommes jusqu’à la moisson. Une ville qui tient une faux n’a pas d’autre affaire en tête."
+          }
+        },
+        "Plague": {
+          "fact": {
+            "First": "Nous avons {le:plague} à {town}. Le premier fut un rétameur, à en croire tous ceux qui n’ont jamais aimé les rétameurs.",
+            "Doors": "{cap:le:plague} est à {town}. Je marche au milieu de la rue, et les gens me parlent à travers les portes.",
+            "Carts": "{town} a {le:plague}. Le mal ne respecte ni quartier ni rang. J’avais espéré pouvoir écrire qu’il ne touchait que les pauvres."
+          },
+          "loss": {
+            "Count": "J’ai {told} morts sur ma liste. Celui qui tenait la liste avant moi y figure.",
+            "Priest": "Nous en avons enterré {told} avec des prières. On me dit qu’il y en a d’autres, derrière des volets, dont les proches ont honte."
+          },
+          "done": {
+            "Gates": "J’ai fait fermer les portes. Les riches étaient déjà partis. Ils seront vos hôtes : à votre place, je les garderais quelque temps dans une grange.",
+            "Fires": "Nous brûlons la literie chaque soir. La fumée ne fait aucun bien aux malades, mais les bien portants sentent qu’on fait quelque chose.",
+            "Market": "Le marché se tient au champ, à présent, avec une corde entre l’acheteur et le vendeur, et les pièces passent dans le vinaigre. Personne ne marchande. C’est affreux à voir."
+          },
+          "ask": {
+            "Leave": "Je ne demande pas à partir. Je demande qu’on nomme quelqu’un pour me succéder, et qu’on lui dise où sont les choses.",
+            "Physician": "Si vous envoyez un médecin, envoyez-en un qui n’ait pas peur, ou qu’on paie bien. Le dernier n’était ni l’un ni l’autre, et il est parti.",
+            "Salt": "Il nous faut du vinaigre, du sel et des pelles. Pas celles que nous vous avons rendues l’an dernier."
+          }
+        }
+      },
+      "Petition": {
+        "Famine": {
+          "fact": {
+            "Seed": "La récolte a manqué. Nous avons mangé ce qui était à manger, et nous regardons ce qui était à semer.",
+            "Bark": "Nous moulons de l’écorce, avec un peu de farine pour en garder le souvenir. Les vieux montrent aux jeunes comment on fait. Nous espérions que personne n’aurait à le leur demander.",
+            "Mill": "Le moulin {de:place} ne tourne plus depuis des semaines. Le meunier est assis devant. Il a maigri, et cela effraie les gens plus que tout le reste."
+          },
+          "loss": {
+            "Count": "Nous en avons enterré {told}. Nous avons compté avec soin, pensant que vous demanderiez.",
+            "Cradles": "Il y a déjà {told} morts, la plupart très vieux ou très petits. Ceux du milieu les portent."
+          },
+          "ask": {
+            "Grain": "Nous demandons du grain à crédit. Nous le rendrons à la mesure, et nous ne dirons rien de la mesure que vous employez quand vous percevez.",
+            "Tax": "Nous demandons la remise de l’impôt de cette année. Si c’est impossible, que celui qui viendra le chercher apporte son dîner.",
+            "Herds": "Nous demandons à mener nos bêtes dans vos bois. C’est interdit, nous le savons. Elles y sont déjà."
+          },
+          "promise": {
+            "Return": "Aidez-nous à passer un hiver, et vous aurez des semeurs au printemps. Sinon, vous aurez des champs.",
+            "Sons": "Vous avez eu de nous des soldats chaque fois que vous en demandiez. Nous aimerions qu’ils trouvent quelqu’un en rentrant."
+          }
+        },
+        "Mine": {
+          "fact": {
+            "Sound": "La veine {de:metal} est épuisée. Les vieux mineurs l’avaient entendu au bruit, bien avant qu’on veuille les écouter.",
+            "Rock": "Sous la dernière galerie, il n’y a plus que du rocher. Nous avons suivi la veine {de:metal} comme on raccompagne un hôte à la porte, et elle est partie.",
+            "Last": "Le dernier panier {de:metal} est remonté cette année. Il est sur la table, devant nous. Personne ne veut être celui qui le vendra."
+          },
+          "loss": {
+            "Lamps": "Nous avons plus de lampes qu’il n’en faut à la surface, et des mains qui ne savent faire qu’une chose.",
+            "Young": "Les jeunes s’en vont, quelques-uns chaque semaine, à pied, avec leurs outils. Ils ne disent pas adieu. Ils demandent ce que creuse la ville suivante."
+          },
+          "ask": {
+            "Tax": "L’impôt {de:place} se compte toujours au panier, comme aux bonnes années. Nous demandons qu’on le compte d’après ce qu’il y a dedans.",
+            "Fields": "Nous demandons des terres à labourer, et quelqu’un pour nous montrer par quel bout on prend le bœuf. Nous ne plaisantons pas, ou pas tout à fait.",
+            "Search": "Envoyez-nous quelqu’un qui sache lire la pierre. S’il y a une autre veine, nous trouverons les bras. S’il n’y en a pas, que ce soit un étranger qui nous le dise."
+          },
+          "promise": {
+            "Know": "Une bonne part de ce que vous portez à la ceinture est sortie de notre puits. Nous ne demandons pas qu’on nous la rende. Nous demandons que vous la regardiez.",
+            "Stay": "Nous savons attendre dans le noir et étayer ce qui s’écroule. Cela doit bien servir quelque part sur vos terres."
+          }
+        },
+        "Sacked": {
+          "fact": {
+            "Gate": "{enemy} est passé par notre porte et n’est reparti que lorsqu’il n’y eut plus rien à porter. La porte aussi a été emportée.",
+            "Night": "Vous savez ce que {enemy} a fait ici. Nous n’écrivons que ce qu’on ne vous a pas dit : que ce fut lent, et qu’ils n’étaient même pas en colère.",
+            "Three": "Pendant trois jours, {place} fut à qui pouvait l’emporter. Le quatrième, nous sommes sortis des caves et n’avons pas reconnu notre rue."
+          },
+          "loss": {
+            "Count": "Nous avons compté {told} morts. Nous les recomptons chaque fois qu’on en retrouve un sous les poutres.",
+            "Bell": "Il y a {told} morts. Nous ne pouvons pas sonner pour eux. La cloche est partie avec le reste, et l’on dit que c’est à présent un chaudron, ou plusieurs."
+          },
+          "ask": {
+            "Wall": "Nous demandons un mur. Nous l’avions déjà demandé, et l’on nous avait répondu que personne ne viendrait si loin pour si peu. Ils sont venus, et n’ont pas trouvé que c’était peu.",
+            "Men": "Nous demandons des hommes qui dorment ici jusqu’à ce que les toits soient refaits. Inutile qu’ils soient braves. Il suffit qu’ils ronflent, pour qu’on entende quelqu’un.",
+            "Names": "Certains des nôtres furent emmenés vivants. Nous vous demandons de les racheter. Nous avons dressé la liste, avec ce que chacun sait faire, bien qu’ils aient eu du prix pour nous sans cela."
+          },
+          "promise": {
+            "Stones": "Nous porterons les pierres nous-mêmes. Il en traîne beaucoup par ici, ces temps-ci.",
+            "Shame": "On nous a dit qu’appartenir à un pays valait son prix. Nous aimerions pouvoir continuer à le dire à nos enfants."
+          }
+        },
+        "Road": {
+          "fact": {
+            "Grass": "Il y a de l’herbe sur la route {de:partner}, entre les ornières, et depuis peu dedans. Il passe moins de charrettes chaque saison, et elles ne s’arrêtent plus.",
+            "Inn": "L’aubergiste de la route {de:partner} loue la moitié de ses lits à des poules. Il dit qu’elles paient mieux. C’est ainsi que nous avons appris que le commerce s’en allait.",
+            "Closed": "La route {de:partner} est fermée par la guerre. De notre côté sont vos soldats, de l’autre les leurs, et entre les deux une charrette de fromages que personne n’ose aller chercher.",
+            "Carts": "Rien ne part plus vers {partner}, et rien n’en vient. Nous n’avons pas de querelle avec {partner}. Nous y avons des cousins, et trois factures impayées."
+          },
+          "loss": {
+            "Salt": "Le sel se vend à la cuillère. Une mariée, le mois dernier, en a demandé un sac et rien d’autre, et on l’a trouvée maligne.",
+            "Fair": "À la dernière foire, il y avait onze étals, et quatre vendaient les mêmes oignons."
+          },
+          "ask": {
+            "Guard": "Nous demandons un jour sûr par mois, avec un drapeau, où les charrettes puissent passer. Les deux armées mangent, et il faut bien que quelqu’un leur vende.",
+            "Bridge": "Nous demandons qu’on répare le pont. Le dernier homme envoyé l’examiner a écrit qu’il pouvait encore porter une charrette. Il pouvait. C’est fait.",
+            "Toll": "Nous vous demandons de baisser le péage. Sur une route vide, un péage ne rapporte rien, et il faut un homme à chapeau pour le garder."
+          },
+          "promise": {
+            "Wheels": "Rendez-nous les roues, et nous nous chargerons du reste, comme toujours, et nous paierons, comme toujours.",
+            "Count": "Nous joignons ce que la route vous rapportait une bonne année. C’est une ligne. Nous avons laissé vide celle du dessous, pour cette année."
+          }
+        },
+        "Fire": {
+          "fact": {
+            "Oven": "Un boulanger avait laissé son four allumé. Nous ne le nommerons pas, puisque tout le monde ici le nomme du matin au soir.",
+            "Candle": "Un locataire lisait au lit. Nous n’avons rien contre la lecture. Il est sorti par la fenêtre avec le livre, et la rue, elle, n’est pas sortie.",
+            "Hay": "Un charretier dormait dans le foin avec sa pipe, contre le règlement et contre l’avis de sa femme. Le vent a fait le reste."
+          },
+          "loss": {
+            "Part": "Le feu a pris {part}, et {told} personnes. Nous marchons de mémoire, et nous tournons à des coins qui n’existent plus.",
+            "Dead": "Il y a {told} morts, et nous avons perdu {part}. Le reste sent encore. Nous avons tout lavé deux fois, et nous nous levons encore la nuit pour regarder."
+          },
+          "ask": {
+            "Timber": "Nous demandons du bois de vos forêts, et le droit de le choisir, car la dernière fois on nous a envoyé ce dont les forêts ne voulaient plus.",
+            "Years": "Nous demandons à ne pas payer d’impôt tant que des gens dormiront dans la halle. Envoyez quelqu’un compter les dormeurs. Il devra y dormir aussi."
+          },
+          "promise": {
+            "Tile": "Nous rebâtirons avec des rues plus larges. Tout le monde est d’accord, du moment que c’est le voisin qui recule.",
+            "Buckets": "Nous avons acheté des seaux, et décidé qui court et qui verse. Il fallait le faire avant. Nous l’écrivons nous-mêmes, pour vous en éviter la peine."
+          }
+        }
+      },
+      "Trial": {
+        "Heresy": {
+          "charge": {
+            "Held": "Il leur fut reproché de tenir, et de dire là où d’autres pouvaient l’entendre, que {claim}.",
+            "Taught": "On lut l’accusation : avoir enseigné que {claim}, dans une grange, à des gens entrés là pour se réchauffer."
+          },
+          "said": {
+            "Laughed": "Interrogé, le premier d’entre eux se mit à rire. Averti que ce serait noté, il demanda comment cela s’écrit.",
+            "Repeat": "Prié de se dédire, l’un d’eux déclara : « Je peux dire que je ne le pense pas. Vous aurez alors un menteur en plus d’un hérétique. »",
+            "Bread": "L’un déclara qu’on s’était réuni pour partager le pain et que le reste était venu tout seul, comme toujours. À la question de savoir qui avait commencé, il répondit : « Le pain. »",
+            "Mother": "Une vieille femme dit qu’elle le tenait de sa mère, et sa mère d’un prêtre. On demanda le nom du prêtre. Elle regretta : elle l’aimait bien."
+          },
+          "judge": {
+            "Priest": "Un prêtre parla longuement du danger des petites erreurs. Les juges le prièrent d’en venir à la grande.",
+            "Offer": "Le tribunal offrit le pardon à qui signerait. La plume fit le tour du banc et revint."
+          },
+          "end": {
+            "Sentence": "Sentence : la mort, pour {dead:people}. Elle fut lue vite, par le plus jeune des juges, parce que les autres l’avaient regardé.",
+            "Ropes": "Condamnés : {dead}. La sentence fut exécutée avant midi. La foule était nombreuse, et rentra sans son bruit habituel."
+          }
+        },
+        "Plot": {
+          "charge": {
+            "Kill": "On exposa que {leader}, avec d’autres, voulait faire tuer {targetFull}, et en était déjà à choisir l’escalier.",
+            "Depose": "On exposa que {leader}, avec d’autres, voulait ôter {targetFull} de son siège et y mettre quelqu’un d’autre. Ce quelqu’un d’autre était absent, et s’en disait surpris."
+          },
+          "found": {
+            "Letter": "On produisit une lettre. {leader} la dit fausse, puis reprit le greffier qui en avait mal lu un mot.",
+            "Given": "L’un des leurs était venu trouver la garde, de nuit, et avait tout raconté dans l’ordre, comme quelqu’un qui a répété.",
+            "Servant": "Un domestique dit que les invités étaient venus un par un, par le jardin, par temps sec, tous sous un capuchon. Cela lui avait-il paru étrange ? « Pas dans cette maison. »"
+          },
+          "said": {
+            "Leader": "{leader} dit : « Si j’avais réussi, vous seriez tous au banquet, et vous, juge, vous auriez demandé une place près de moi. » Ordre fut donné au greffier de ne pas l’écrire.",
+            "Member": "{member} déclara qu’on avait parlé d’une rivière. {leader}, à qui l’on posa la question à part, parla aussi d’une rivière. Ce n’était pas la même.",
+            "Silent": "{leader} ne répondit ni à son nom, ni à l’accusation, ni à l’offre d’une chaise."
+          },
+          "end": {
+            "Sentence": "{leader|Déclaré|Déclarée} coupable. Ce qui fut dit ensuite de la peine le fut dans la petite salle, où je ne fus pas appelé.",
+            "Kept": "{leader|Déclaré|Déclarée} coupable et {leader|emmené|emmenée} par la porte de côté. Les biens de la maison seront comptés. On a commencé par les chevaux, comme toujours."
+          }
+        },
+        "Charge": {
+          "charge": {
+            "Brought": "{one} porte plainte contre {other}, et porte aussi une chaise, deux cousins et de quoi manger.",
+            "Swore": "{one} jura de dire la vérité sur {other}, et le tribunal vit bien que ce moment était attendu depuis longtemps."
+          },
+          "cause": {
+            "Post": "La cause est une charge que l’un des deux voulait et n’a pas eue. Le tribunal demanda si c’est un crime. On lui répondit : « C’est la manière. »",
+            "Office": "La cause est une charge retirée. {one} avait apporté l’ancien sceau dans un linge, et fut {one|prié|priée} de le remettre dans le linge.",
+            "Throne": "La cause est une succession. {one} exposa la famille sur la table avec des fèves. Une fève fut contestée.",
+            "Kin": "La cause est une mort dans la famille {de:one}. Quand on la nomma, l’assistance se découvrit, et {other} avant tout le monde.",
+            "Word": "La cause est un mot dit devant témoins. Le tribunal demanda à l’entendre. On le lui apporta sur un papier, qui passa de juge en juge, et qu’on garda.",
+            "Old": "La cause est si ancienne qu’il fallut la rappeler aux deux parties, qui ne s’entendirent pas alors sur celle dont c’était le tour.",
+            "Chair": "La cause est un siège que deux personnes voulaient, et il n’y en avait qu’un. Le tribunal a déjà entendu cette affaire, avec d’autres gens dedans."
+          },
+          "said": {
+            "Denied": "{other} nia tout, puis nia une partie, et demanda pour finir qui l’avait raconté.",
+            "Witness": "Un témoin avait tout vu. Il apparut qu’il l’avait vu de l’auberge, à travers un mur. Il demanda qu’on le remercie d’être venu.",
+            "Cousin": "Un cousin {de:one} parla en faveur {de:other}. Il y eut du mouvement sur le banc de la famille. Le cousin rentra par une autre rue."
+          },
+          "end": {
+            "Adjourned": "Affaire renvoyée, pour que chacun réfléchisse. Le tribunal attend peu de cette réflexion.",
+            "Costs": "Les frais seront partagés. Ce fut le seul point sur lequel les deux crièrent ensemble."
+          }
+        }
+      },
+      "Notice": {
+        "Robbers": {
+          "fact": {
+            "Crossing": "{who} fut {who|volé|volée} près {de:town} en plein jour, et en a fait au conseil un récit complet, avec les gestes.",
+            "Road": "Il y a des voleurs sur la route {de:town}. Ils ont dépouillé {who}, à qui l’on avait dit d’attendre de la compagnie, et qui n’avait pas voulu."
+          },
+          "look": {
+            "Voices": "Ils étaient plusieurs, un linge sur le visage. L’un est enrhumé. Un autre a dit « s’il vous plaît ».",
+            "Horse": "Cherchez un cheval gris à l’oreille blanche, et quiconque s’est mis à bien le nourrir.",
+            "Scar": "L’un est grand, et un autre a une cicatrice à la main, ou de la crasse. N’arrêtez pas un homme parce qu’il est grand. On l’a fait l’an dernier."
+          },
+          "pay": {
+            "Silver": "Vingt pièces d’argent à qui les amène, dix pour un nom qui se trouve juste. Pour le nom d’un voisin qu’on n’aime pas, rien.",
+            "Goods": "Qui rapportera les biens près du puits, de nuit, ne sera pas guetté. Après la nouvelle lune, on guettera."
+          }
+        },
+        "Lost": {
+          "fact": {
+            "Sack": "{thing|Perdu|Perdue} : {le:thing}. C’était ici, puis les troubles sont venus, puis ce n’était plus ici.",
+            "Taken": "{cap:le:thing} a disparu {de:place}. Nous ne disons pas : {thing|volé|volée}. Nous disons que cela ne marche pas tout seul."
+          },
+          "look": {
+            "Mark": "On ne peut pas s’y tromper. Si vous vous demandez si c’est bien cela, ce n’est pas cela.",
+            "Weight": "Trois personnes d’ici peuvent {thing|le|la} décrire. Elles s’accordent sur le poids et sur rien d’autre. Apportez-{thing|le|la}, et nous les laisserons se disputer.",
+            "Book": "C’est un livre. Pour qui n’en a pas vu : c’est plat, cela ne s’ouvre que d’un côté, et cela ne sert pas à allumer le feu."
+          },
+          "pay": {
+            "Silver": "La récompense est en argent, et déjà mise de côté. On peut la regarder, les jours de marché, derrière la vitre.",
+            "Quiet": "On ne posera aucune question à qui {thing|le|la} rapportera. Il a fallu trois séances au conseil pour s’accorder sur cette phrase. Profitez-en."
+          }
+        },
+        "Forbidden": {
+          "fact": {
+            "Say": "On dit dans certaines maisons que {claim}. Il n’en est rien, et il est défendu dès ce jour de le dire, à table, au travail, ou en dormant si quelqu’un écoute.",
+            "Kitchens": "Qui enseigne que {claim} enseigne contre ce qu’enseignent les prêtres. Cela vaut aussi pour les cuisines, où cela s’enseigne le plus."
+          },
+          "leader": {
+            "Shelter": "{leader}, par qui cela a commencé, ne doit recevoir ni lit, ni pain, ni coin où parler.",
+            "Hear": "Que personne n’aille écouter {leader}. Ceux qui n’y allaient que pour contredire resteront chez eux aussi."
+          },
+          "pain": {
+            "Fine": "La première fois, c’est une amende. La deuxième, une plus forte. Il est déconseillé de s’informer de la troisième.",
+            "House": "La maison où cela se dit perdra sa porte. On pourra la racheter, au prix d’une porte et d’excuses.",
+            "Gate": "Qui ne veut pas y renoncer peut partir, par la porte la plus proche, avant qu’on ne compte la récolte, et aller le penser ailleurs."
+          }
+        },
+        "Coin": {
+          "fact": {
+            "Same": "La nouvelle monnaie vaut ce que valait l’ancienne. C’est écrit dessus.",
+            "Weigh": "Voici une nouvelle monnaie. Elle est un peu plus légère, pour la commodité de ceux qui la portent. Elle achète ce qu’achetait l’ancienne, et il est inutile de la peser."
+          },
+          "pain": {
+            "Refuse": "Qui la refuse paiera une amende. L’amende se paie en ancienne monnaie.",
+            "Bakers": "On a entendu des boulangers demander avec quelle monnaie on compte payer, avant de dire le prix. Cela cesse aujourd’hui."
+          },
+          "why": {
+            "War": "Le pays a eu de grandes dépenses. Elles étaient pour votre bien, et seraient trop longues à énumérer. On peut voir la liste sur demande, et la demande sera notée.",
+            "Trust": "Une monnaie vaut ce que les gens en croient. Il vous est donc ordonné de croire."
+          }
+        },
+        "Water": {
+          "fact": {
+            "Draw": "{cap:water} a rendu des gens malades. Que personne n’en boive tant que cet avis est là. Qu’elle ait l’air propre ne prouve rien. Elle avait déjà l’air propre avant.",
+            "Boil": "Faites bouillir {water}. D’abord celle des enfants. À ceux qui disent que leur père n’a jamais rien fait bouillir, on demande comment va leur père."
+          },
+          "rule": {
+            "Beasts": "Les bêtes s’abreuvent en aval de la ville, et non en amont. On l’a déjà dit. On le dit maintenant avec une amende.",
+            "Tanners": "Que les tanneurs déplacent leurs cuves. Les tanneurs disent que ce sont les teinturiers. Que les teinturiers déplacent aussi les leurs.",
+            "Bucket": "Un seau servira pour l’eau, et un autre pour l’autre chose. On les peindra, puisqu’il paraît que c’est nécessaire."
+          },
+          "pain": {
+            "Fine": "Deux jours de pelle au nouveau fossé pour qui passera outre. On a besoin de bras : ne comptez pas sur notre indulgence.",
+            "Neighbour": "Si vous voyez un voisin puiser là où c’est défendu, dites-le-lui. S’il n’écoute pas, dites-le-nous. S’il tombe malade, ne dites rien."
+          }
+        },
+        "Plague": {
+          "fact": {
+            "Gates": "Les portes {de:place} sont fermées à cause {de:plague}. Ne frappez pas. La garde a l’ordre de vous plaindre et de ne rien faire.",
+            "Cloth": "{cap:le:plague} est à {place}. On n’entre pas dans une maison qui a un linge à sa porte, ni la famille, ni les créanciers."
+          },
+          "rule": {
+            "Bury": "Les morts sortent avant le jour, par la petite rue, avec deux porteurs et sans discours. Les discours se feront plus tard, tous ensemble.",
+            "Bells": "On ne sonnera plus les cloches pour chacun. Les gens comptaient.",
+            "Guests": "Ni fêtes, ni foires, ni plus de six personnes à une noce, mariés compris."
+          },
+          "pain": {
+            "Fine": "Qui cache un malade sera enfermé avec lui, et pourra alors le soigner comme il faut.",
+            "Wall": "Qui franchit le mur pour sortir, on le laissera partir, et il ne rentrera plus. Qui le franchit pour entrer, on lui demandera pourquoi."
+          }
+        },
+        "Missing": {
+          "fact": {
+            "Left": "{who} a quitté {place} pour {dest}, et n’est jamais {who|arrivé|arrivée} à {dest}. Sur cette route, quelqu’un a bien dû voir quelqu’un.",
+            "Wait": "Je cherche {who}, {years} ans, {who|vu|vue} pour la dernière fois sur la route {de:dest}. La soupe était encore chaude quand j’ai commencé à attendre."
+          },
+          "look": {
+            "Walk": "On {who|le|la} reconnaît à sa démarche, comme s’il y avait devant un petit chien à ne pas écraser.",
+            "Coat": "Portait un manteau deux fois retourné, et du pain pour trois jours, trop salé. C’est moi qui l’ai fait.",
+            "Song": "Fredonne sans le savoir, toujours les quatre mêmes notes. Si vous entendez quatre notes, écrivez-moi."
+          },
+          "pay": {
+            "Table": "Je n’ai pas d’argent à offrir. Il y a une place à ma table pour qui m’apportera des nouvelles, quelles qu’elles soient.",
+            "Bones": "S’il ne reste rien à ramener, dites-moi l’endroit. Je veux savoir de quel côté regarder."
+          }
+        }
+      },
+      "Travel": {
+        "Road": {
+          "why": {
+            "Trade": "Je suis {author|allé|allée} à {dest} pour vendre, et j’en reviens en ayant acheté. C’est l’usage, et je l’expliquerai encore une fois à ma famille.",
+            "Pray": "Je suis {author|allé|allée} à {dest} parce que je l’avais promis étant malade. Une fois {author|guéri|guérie}, j’ai cherché comment m’en tirer. Je n’ai pas trouvé.",
+            "Preach": "On m’a {author|envoyé|envoyée} à {dest} parler de choses saintes à des gens occupés. J’ai parlé. Quelques-uns ont levé la tête.",
+            "Visit": "Je suis {author|allé|allée} à {dest} voir des gens à moi. Mieux vaut y aller qu’écrire, et mieux vaut y être allé qu’y aller.",
+            "Look": "Je suis {author|allé|allée} à {dest} sans raison. On m’en a demandé une à chaque porte. J’ai fini par dire « fromage », et l’on m’a laissé passer.",
+            "Vow": "Je suis {author|allé|allée} à {dest} pour demander une grâce. Je ne dis pas laquelle. Le gardien m’a dit que personne ne le dit, et que d’ordinaire c’est une vache.",
+            "Cart": "J’avais de quoi vendre, et {dest} n’en avait jamais vu. À la troisième porte, j’ai compris pourquoi personne n’avait essayé."
+          },
+          "one": {
+            "Farming": "{town1} : des champs jusqu’au seuil des maisons. Ils ont regardé mes chaussures, puis mes mains, et m’ont donné moins de pain.",
+            "Mining": "{town1} creuse. Tout y est gris, le pain aussi, et les gens parlent fort jusque dans leur lit. Je le sais, les murs sont minces.",
+            "Fishing": "{town1} se sent de très loin, puis on ne sent plus rien, et c’est là qu’il faut s’inquiéter.",
+            "Trade": "{cap:a:town1}, j’ai acheté un couteau, je l’ai vendu et racheté avant le soir. Je ne sais toujours pas qui y a gagné. Pas moi.",
+            "Crafts": "{town1} fabrique. J’ai demandé à un potier depuis quand il faisait cela. Il m’a dit : « Celui-ci, depuis ce matin. »",
+            "Shrine": "{cap:a:town1}, tout est saint et porte un prix. J’ai touché une pierre, je me suis {author|senti|sentie} mieux, puis j’ai tâté ma bourse.",
+            "Military": "{town1} est pleine de soldats qui n’ont rien à faire. Ils ont repeint tous les seaux.",
+            "Plain": "{cap:de:town1}, je me rappelle un pont et une très bonne poire.",
+            "Hunger": "{cap:a:town1}, ils n’avaient rien. Une femme m’a vendu une racine bouillie et m’a {author|regardé|regardée} la manger. J’en ai laissé la moitié. Ce fut le repas le plus long du voyage.",
+            "Burnt": "{town1} a brûlé. On traçait des rues avec des ficelles entre les cheminées. Un homme balayait son plancher. Il n’avait plus que le plancher.",
+            "Sick": "{cap:a:town1}, il y avait la maladie, et la porte était close. On nous a descendu du pain au bout d’une corde, et nous avons remonté l’argent dans du vinaigre."
+          },
+          "two": {
+            "Farming": "{town2} : on rentrait les foins. Personne n’avait de temps pour moi, jusqu’à ce que je prenne une fourche. Après, on ne voulait plus me laisser partir.",
+            "Mining": "{cap:a:town2}, un mineur m’a demandé comment sont les collines vues de l’autre côté. Je le lui ai dit. Il a réfléchi, et dit que c’était bien ce qu’il pensait.",
+            "Fishing": "{cap:a:town2}, les barques étaient rentrées et tout le monde ravaudait. Ils ravaudent comme d’autres causent. Je me suis {author|assis|assise} avec eux, et l’on m’a tendu un filet.",
+            "Trade": "{town2} a un marché si grand que je me suis {author|perdu|perdue} dans les oignons. Tout y vient d’ailleurs, les gens aussi.",
+            "Crafts": "{cap:a:town2}, j’ai fait réparer mes bottes par un homme qui soupirait dessus comme un médecin. Elles ne prennent plus l’eau. J’aurais dû payer aussi le soupir.",
+            "Shrine": "{town2} était pleine de pèlerins qui se demandaient les uns aux autres s’ils sentaient quelque chose.",
+            "Military": "{cap:a:town2}, le garde a noté mon nom, mon métier et la couleur de mon cheval. Je n’ai pas de cheval. Il a noté : brun.",
+            "Plain": "J’ai traversé {town2} sous la pluie, et je n’ai rien à lui reprocher que la pluie.",
+            "Hunger": "On avait faim à {town2}. Les chiens avaient disparu, et personne ne disait où. J’ai dit que j’avais déjà mangé, ce qui était faux.",
+            "Burnt": "On sent {town2} avant de la voir. Elle a brûlé. Une fillette m’a montré sa maison, pièce par pièce, du bras, dans le vide.",
+            "Sick": "Nous avons contourné {town2} par les champs, car le mal y était. Quelqu’un nous a fait signe d’une fenêtre tant que nous avons pu la voir."
+          },
+          "road": {
+            "Robbers": "On nous a dévalisés. Ils furent polis et prirent leur temps. Ils m’ont laissé ce livre, après en avoir lu un peu.",
+            "Mud": "Deux jours de boue. Je ne la décris pas. Elle s’est décrite elle-même sur tout ce que je possède.",
+            "Dogs": "Les chiens de ce pays aboient d’abord et regardent ensuite. J’ai connu des conseils comme cela.",
+            "Ferry": "Le passeur a demandé son dû au milieu de la rivière. C’est le bon endroit.",
+            "Company": "J’ai marché trois jours avec un marchand de clous. Il m’a tout dit sur les clous. Je ne savais pas qu’il me manquerait."
+          },
+          "there": {
+            "Smaller": "{dest}, enfin. C’est plus petit que dans les récits, et la colline est de l’autre côté.",
+            "Asked": "{cap:a:dest}, ils m’ont demandé ce qu’on dit d’eux chez nous. On n’en dit rien. J’ai répondu qu’ils étaient connus pour leur honnêteté.",
+            "Bed": "{cap:a:dest}, j’ai dormi dans un vrai lit, c’est-à-dire que j’ai veillé : il n’y manquait que les pierres."
+          }
+        }
+      },
+      "Will": {
+        "Life": {
+          "heir": {
+            "House": "La maison va {a:heir}, avec l’humidité de la chambre du fond. Nous avons toujours su tous les deux qu’elle y était.",
+            "Tools": "Mes outils vont {a:heir}. Qu’on s’en serve. Si j’apprends, là où je vais, qu’ils pendent au mur, je trouverai moyen de me fâcher.",
+            "Sword": "{heir} aura mes armes, et peut les vendre. Elles n’ont jamais valu ce qu’on en disait, moi non plus. Nous étions à l’heure, voilà tout.",
+            "Shop": "La boutique va {a:heir}, avec ce qu’on lui doit. J’ai marqué les dettes qui seront payées. Inutile d’aller voir les autres, sauf pour se montrer.",
+            "Books": "Mes papiers vont {a:heir}, qui me demande depuis des années ce qu’il y a dedans. Il y a moins qu’on n’espérait, et il s’agit surtout du temps qu’il fait.",
+            "Nephews": "Je n’ai pas d’enfant à qui laisser la maison. Qu’elle aille à qui a été bon pour elle. Les voisins sauront. Ils regardent depuis longtemps."
+          },
+          "spouse": {
+            "Bed": "{spouse} garde le lit, la bonne couverture et le dernier mot.",
+            "Keys": "{spouse} aura les clés, et que personne ne les lui demande avant un an, même gentiment."
+          },
+          "thing": {
+            "Thing": "Qu’on ne vende pas {le:thing}, qu’on ne {thing|le|la} prête pas, qu’on ne {thing|le|la} montre pas à des invités qui ont bu. J’ai fait les trois."
+          },
+          "other": {
+            "Second": "{cap:a:second}, le champ et la mule. Je sais ce qu’on dira de la mule. Le champ est bon.",
+            "Even": "{second} aura autant en poids, sinon en nature. J’ai pesé deux fois. Ne pesez pas une troisième, vous vous feriez du mal."
+          },
+          "friend": {
+            "Friend": "{cap:a:friend}, mon fauteuil, déjà à moitié à toi. Assieds-toi dedans, et plains-toi de quelque chose de ma part."
+          },
+          "soul": {
+            "Bury": "Qu’on dise les prières, toutes, même les lentes. Je les ai attendues pour les autres.",
+            "Feast": "Qu’il y ait un repas, avec de la viande. Qui pleure sera resservi, et qui raconte l’histoire de l’échelle sera interrompu.",
+            "Debts": "Je dois un soulier au cordonnier. Pour l’autre, nous sommes en désaccord depuis des années, et je cède. Payez-lui les deux.",
+            "Stone": "Je veux une pierre avec mon nom, écrit correctement. Faites vérifier par quelqu’un qui ne m’aimait pas. Ce sont les plus soigneux.",
+            "Dog": "Qu’on laisse rentrer le chien la nuit. Je l’ai nié pendant des années, mais il est toujours rentré la nuit."
+          }
+        }
+      },
+      "Account": {
+        "Trade": {
+          "out": {
+            "Load": "{author|Parti|Partie} en bon ordre. Tout ce qui est sur cette liste était sur la charrette au départ. Cela au moins, je peux le jurer.",
+            "Weather": "Beau temps à l’aller, mauvais au retour. Marchandises emballées deux fois, moi une."
+          },
+          "margin": {
+            "Robbed": "En marge : {author|dévalisé|dévalisée} en route. Racheté au double, à un homme qui, je crois, se tenait derrière les autres.",
+            "Sick": "En marge : la maladie était à {dest}. J’ai traité depuis la charrette et brûlé mes gants. Les gants ne sont pas comptés. Ils devraient l’être.",
+            "Dear": "En marge : on avait faim à {dest}. J’aurais pu demander trois fois le prix. J’ai demandé deux fois. Je le note ici, faute de savoir où le mettre.",
+            "War": "En marge : à cause {de:war}, il y a un soldat à chaque pont, et chacun a une mère malade.",
+            "Toll": "En marge : le péager a demandé ce qu’il y avait dans le dernier tonneau. J’ai dit : du vinaigre. Il a voulu goûter. C’était du vinaigre. Nous fûmes déçus tous les deux.",
+            "Partner": "En marge : mon associé dit que j’aurais dû attendre une semaine pour de meilleurs prix. Mon associé n’y était pas. Mon associé a un poêle.",
+            "Mule": "En marge : la mule a mangé le chapeau de paille d’un client. Payé, non inscrit, faute de savoir sous quelle rubrique.",
+            "Measure": "En marge : à {dest}, ils mesurent avec un bâton plus court. Je l’ai vu le deuxième jour. Dès le troisième, j’ai vendu avec le leur."
+          },
+          "sum": {
+            "Gain": "Gagné : {gain}. Dites aux autres que c’était moins, ils seront contents.",
+            "Thin": "{gain} de bénéfice. Pour cela j’ai dormi dans onze lits, dont deux étaient secs.",
+            "Lesson": "Perdu : {gain}. Je l’inscris au chapitre de l’instruction.",
+            "Shame": "{gain} de perte. J’ai cherché l’erreur dans les comptes, et il y en a une. C’était de partir."
+          }
+        }
+      }
+    },
+    "bend": {
+      "None": "Rien. La chronique ne le contredit nulle part.",
+      "FewerDead": "Le rapport dit {told} morts. La chronique en compte {dead}.",
+      "MoreDead": "La lettre dit {told} morts. La chronique en compte {dead}. Qui demande de l’aide arrondit rarement vers le bas.",
+      "TownLeft": "{town} est déserte aujourd’hui. On l’a quittée {years:years} après cet écrit.",
+      "WarCause": "La chronique donne pour cause {casus}. Elle ne dit pas lequel des deux avait raison.",
+      "WarTaking": "Aucun tort n’est invoqué, et la chronique n’en connaît pas : c’était une guerre pour prendre des terres.",
+      "WarEven": "Aucun des deux ne pouvait savoir la fin : {years:years}, {dead} morts, et pas de vainqueur.",
+      "WarWon": "Le camp de l’auteur l’a emporté, après {years:years} et {dead} morts, les deux camps réunis.",
+      "WarLost": "Le camp de l’auteur a perdu, après {years:years} et {dead} morts, les deux camps réunis.",
+      "PeaceDead": "Personne n’a mis les morts de la guerre dans le traité. Il y en eut {dead}.",
+      "PeaceBroken": "Les deux étaient de nouveau en guerre {years:after} : {le:next}.",
+      "PeaceHeld": "Les deux ne se sont plus jamais battus l’un contre l’autre, jusqu’à la dernière année de la chronique.",
+      "AfterDead": "La lettre parle de terres et de meubles, et non des {dead} morts de ce camp.",
+      "AllyHeld": "L’alliance n’a jamais été rompue, jusqu’à la dernière année de la chronique.",
+      "AllyBroken": "L’alliance fut rompue {years:after}.",
+      "BreakYears": "La lettre ne dit pas que l’alliance avait tenu {years:years}.",
+      "MoreFoes": "Le rapport compte {foesTold} ennemis. La chronique en a {foes}, contre {ours}.",
+      "HidOdds": "Passé sous silence : les vainqueurs étaient {ours}, contre {foes}.",
+      "HidSack": "Passé sous silence : {town} fut mise à sac ensuite, et {killed} personnes y périrent.",
+      "SiegeSacked": "La ville tint encore {more} jours. Puis elle fut prise et mise à sac.",
+      "SiegeTaken": "La ville tint encore {more} jours, puis fut prise.",
+      "SiegeHeld": "Les assiégeants partirent au bout de {more} jours encore. La ville ne fut pas prise.",
+      "RevoltCause": "Le rapport ne dit pas la raison. La chronique, si : {cause}.",
+      "PlagueAll": "Le mal n’avait pas fini. Il tua {all} personnes en tout, ici et ailleurs.",
+      "PlagueYears": "Le mal dura jusqu’en l’an {until}, et tua {all} personnes en tout, ici et ailleurs.",
+      "NoticeDead": "L’avis ne donne pas de chiffre. Il y avait déjà {dead} morts.",
+      "FamineOften": "Ce n’était pas la première fois : {town} avait eu faim {times} fois dans les trente années précédentes.",
+      "MineYears": "La mine avait servi {years:years}. On ne peut pas dire que le temps manquait pour penser à la fin.",
+      "RoadShut": "La route fut fermée pour de bon cette année-là.",
+      "RoadThin": "La chronique note que le commerce s’est fait rare sur cette route. Elle ne dit pas à qui la faute.",
+      "FireCause": "Sur le départ du feu, c’est la ville qui parle. La chronique n’en sait rien.",
+      "AnswerSilent": "La chronique ne garde pas trace de ce qui est promis ici, ni de ce qui fut tenu.",
+      "GriefHow": "La lettre ne dit pas comment. La chronique, si : {death}.",
+      "GriefCount": "La lettre ne dit pas que c’était le {buried:ord} enfant que ce parent enterrait.",
+      "NeverAgain": "Aucune charge ne fut jamais rendue à l’auteur.",
+      "OfficeAgain": "L’auteur reçut de nouveau une charge {later:after} : {next}.",
+      "NeverChosen": "L’auteur n’exerça plus aucune charge ensuite.",
+      "ChosenLater": "Le tour de l’auteur vint bien, {later:after} : {next}.",
+      "PassedQuarrel": "Cela ne s’est pas arrêté à une lettre. La querelle entre les deux est dans la chronique.",
+      "TrialOne": "Une personne fut mise à mort.",
+      "TrialDead": "{dead} personnes furent mises à mort. Le procès-verbal ne donne aucun nom.",
+      "HereticFree": "Cet enseignement ne fut jamais interdit.",
+      "HereticForbidden": "Cet enseignement fut interdit {later:after}.",
+      "MasonAlone": "La lettre dit « je » d’un bout à l’autre. La chronique, elle non plus, ne donne aucun nom parmi ceux qui ont porté la pierre.",
+      "KeeperLost": "La chronique chiffre la perte à {lost} ouvrages.",
+      "SkyRight": "L’avenir a donné raison à l’auteur, {later:after}.",
+      "SkyWrong": "L’avenir a donné tort à l’auteur, {later:after}.",
+      "SkyOpen": "Personne n’a jamais tranché si l’auteur avait raison.",
+      "DebtOpen": "La chronique connaît le prêt. Elle ne dit pas s’il fut rendu.",
+      "ChargePeace": "Les deux ont fini par faire la paix.",
+      "ChargeBlood": "Le tribunal n’a rien réglé. L’affaire a fini par le fer.",
+      "ChargeOpen": "La chronique ne connaît pas de paix entre les deux.",
+      "RobbedOften": "Le conseil ne dit pas combien de fois cela arrive. La chronique en compte {times} au même endroit en quinze ans.",
+      "RobbersNever": "La chronique ne dit nulle part que quelqu’un fut pris.",
+      "MissingDead": "{who} était déjà {who|mort|morte} quand ceci fut affiché : {way}.",
+      "ThingFound": "On l’a {thing|retrouvé|retrouvée} {later:after}.",
+      "ThingNever": "On ne l’a pas {thing|retrouvé|retrouvée}, jusqu’à la dernière année de la chronique.",
+      "ForbiddenTried": "On n’en est pas resté aux amendes. Il y eut un procès {later:after}, et des gens furent mis à mort.",
+      "ForbiddenAccepted": "Ce même enseignement fut admis {later:after}.",
+      "CoinWorth": "La nouvelle monnaie n’avait gardé que {worth}.",
+      "LoveMarried": "La lettre ne dit pas que son auteur était {author|marié|mariée}, à {wed}.",
+      "LoveSoon": "Les deux se marièrent la même année.",
+      "LoveWed": "Les deux se marièrent {later:after}.",
+      "LoveNever": "Les deux ne se sont jamais mariés.",
+      "PlotFound": "Le complot fut découvert. Cette lettre était parmi les preuves.",
+      "PlotGiven": "L’un d’eux a parlé. Le complot fut livré de l’intérieur.",
+      "PlotDone": "Ce fut fait.",
+      "PlotFailed": "On l’a tenté, et ce fut un échec.",
+      "TrialHanged": "{leader} fut {leader|mis|mise} à mort.",
+      "TrialSpared": "{leader} ne fut pas {leader|mis|mise} à mort. Le procès-verbal ne dit pas pourquoi.",
+      "PostRevoked": "La charge fut retirée au bout de {years:years}.",
+      "PostStayed": "L’auteur resta {years:years} à ce poste.",
+      "MissedHunger": "Les notes ne disent rien de la famine à {missed}, que la chronique situe à ce moment même.",
+      "MissedBurnt": "Les notes ne disent pas que {missed} venait de brûler.",
+      "MissedSick": "Les notes ne disent pas que la maladie était alors à {missed}.",
+      "WillChildren": "Le testament nomme {named} des enfants. Il y en avait {living} en vie.",
+      "WillSoon": "L’auteur mourut l’année suivante.",
+      "AccountPlain": "La chronique connaît le voyage. Elle n’a jamais connu les prix.",
+      "AuthorDied": "L’auteur mourut {later:after}.",
+      "ReaderDied": "Son destinataire mourut {later:after}."
+    },
+    "casus": {
+      "Border": "une querelle de frontière",
+      "Faith": "la foi de chacun",
+      "Relic": "une relique que chacun réclamait",
+      "Revanche": "une défaite plus ancienne",
+      "Throne": "une prétention au trône",
+      "Take": "l’envie de terres",
+      "Homage": "un serment d’hommage renié"
+    },
+    "season": {
+      "Spring": "du printemps",
+      "Summer": "de l’été",
+      "Autumn": "de l’automne",
+      "Winter": "de l’hiver"
+    },
+    "dating": {
+      "Reign": "{count:ordf} année {de:byFull}",
+      "Founding": "{count:ordf} année {de:place}",
+      "Faith": "{count:ordf} année depuis l’enseignement {de:by}",
+      "Fire": "{count:years} après le grand feu",
+      "Sack": "{count:years} après le sac",
+      "Hunger": "{count:years} après l’année de la faim",
+      "Sickness": "{count:years} après la maladie"
+    },
+    "kind": {
+      "Letter": "Lettres",
+      "Treaty": "Traités",
+      "Trial": "Procès",
+      "Notice": "Avis",
+      "Travel": "Notes de voyage",
+      "Will": "Testaments",
+      "Report": "Rapports",
+      "Petition": "Suppliques",
+      "Account": "Comptes"
+    },
+    "one": {
+      "Letter": "Lettre",
+      "Treaty": "Traité",
+      "Trial": "Procès-verbal",
+      "Notice": "Avis",
+      "Travel": "Notes de voyage",
+      "Will": "Testament",
+      "Report": "Rapport",
+      "Petition": "Supplique",
+      "Account": "Comptes"
+    },
+    "title": {
+      "Treaty": {
+        "Peace": "La paix entre {realm} et {toRealm}",
+        "Alliance": "L’alliance {de:realm} et {toRealm}"
+      },
+      "Letter": {
+        "Defiance": "{author} déclare la guerre {a:to}",
+        "Defied": "{author} répond {a:to}",
+        "Break": "{author} rend un serment",
+        "After": "{author}, au retour de la signature",
+        "Answer": "Ce que {author} répondit à {to}",
+        "Grief": "{author}, après la mort {de:gone}",
+        "Comfort": "{author} {a:to}, en deuil",
+        "Love": "{author} {a:to}, plié très petit",
+        "Posting": "{author} arrive à {town}",
+        "Protest": "{author}, sans charge",
+        "Passed": "{author}, qu’on n’a pas {author|choisi|choisie}",
+        "Plot": "{author} parle d’une rivière",
+        "Heretic": "{author} l’a dit à voix haute",
+        "Mason": "{author} remet l’ouvrage",
+        "Keeper": "{author} pleure une maison de livres",
+        "Sky": "{author}, à propos de la comète",
+        "Debt": "{author} {a:to}, au sujet d’une bourse"
+      },
+      "Report": {
+        "Won": "{author} annonce une victoire",
+        "Lost": "{author} annonce une défaite",
+        "Siege": "{author}, du dedans {de:town}",
+        "Revolt": "{author}, sur la révolte {de:town}",
+        "Plague": "{author}, {de:town} malade"
+      },
+      "Petition": {
+        "Famine": "{town} demande du pain",
+        "Mine": "{town} a tout creusé",
+        "Sacked": "{town} demande un mur",
+        "Road": "{town} a de l’herbe sur sa route",
+        "Fire": "{town} après l’incendie"
+      },
+      "Trial": {
+        "Heresy": "Ce qui fut dit devant les juges {de:place}",
+        "Plot": "L’affaire {leader}",
+        "Charge": "{one} contre {other}"
+      },
+      "Notice": {
+        "Robbers": "Recherchés à {place}",
+        "Lost": "Perdu à {place}",
+        "Forbidden": "Défendu par {author}",
+        "Coin": "La nouvelle monnaie {de:author}",
+        "Water": "L’eau {de:place}",
+        "Plague": "{place} ferme ses portes",
+        "Missing": "{author} cherche {who}"
+      },
+      "Travel": {
+        "Road": "{author} sur la route {de:dest}"
+      },
+      "Will": {
+        "Life": "Le testament {de:author}"
+      },
+      "Account": {
+        "Trade": "{author} compte le voyage à {dest}"
+      }
+    },
+    "good": {
+      "Honey": "Miel, pots",
+      "Firewood": "Bois à brûler, fagots",
+      "Baskets": "Paniers",
+      "Grain": "Grain, sacs",
+      "Flax": "Lin, balles",
+      "Cheese": "Fromages",
+      "Apples": "Pommes, caisses",
+      "Wool": "Laine, toisons",
+      "Hides": "Peaux",
+      "Tallow": "Suif, baquets",
+      "SaltFish": "Poisson salé, tonneaux",
+      "LampOil": "Huile à brûler, jarres",
+      "Rope": "Corde, rouleaux",
+      "IronBars": "Fer, barres",
+      "Copper": "Cuivre, plaques",
+      "Whetstones": "Pierres à aiguiser",
+      "Cloth": "Drap, coupes",
+      "Pepper": "Poivre, sachets",
+      "Needles": "Aiguilles, étuis",
+      "Salt": "Sel, sacs",
+      "Pots": "Marmites",
+      "Knives": "Couteaux",
+      "Leather": "Cuir, pièces",
+      "Buckets": "Seaux",
+      "Candles": "Chandelles, douzaines",
+      "Beads": "Perles de prière, colliers",
+      "Wax": "Cire, pains",
+      "Straps": "Sangles",
+      "Boots": "Bottes, paires",
+      "Nails": "Clous, tonnelets",
+      "Toll": "Péages, fourrage et une nuit d’auberge"
+    },
+    "sign": {
+      "Seal": "Sceau {de:authorFull}",
+      "Town": "Pour le conseil {de:author} : un sceau, et {count} croix",
+      "TownSeal": "Sceau de la ville {de:author}",
+      "Hand": "{author}, de ma main",
+      "Mark": "{author} : une marque, tracée lentement",
+      "Clerk": "Le greffier du tribunal {de:author}",
+      "None": "Pas de signature. Le coin où elle devrait être a été coupé."
+    },
+    "keeper": {
+      "House": "Dans {le:by}, à {at}.",
+      "Family": "Chez {by}, à {at}, dans la famille.",
+      "Town": "Dans le coffre de la ville, à {at}.",
+      "Ruin": "Dans les ruines {de:at}."
+    },
+    "state": {
+      "Whole": "En bon état.",
+      "Burnt": "Le bas a brûlé.",
+      "Torn": "Une déchirure en travers. Il en manque un morceau.",
+      "Damp": "L’humidité a mangé une partie de l’encre.",
+      "Copied": "Une copie, faite en l’an {copied}. L’original est perdu."
+    },
+    "lost": {
+      "Burnt": "[la suite a brûlé]",
+      "Damp": "[illisible]"
+    },
+    "note": {
+      "1": "J’ai copié ceci comme je l’ai trouvé, fautes comprises. Les plus belles sont de moi.",
+      "2": "L’original porte ici une tache en forme de poule. Je n’ai pas pu la copier.",
+      "3": "Copié sur ordre. On ne m’a pas dit pour qui, et je n’ai pas demandé deux fois.",
+      "4": "Une ligne ne se lisait pas. J’ai préféré l’omettre que l’améliorer.",
+      "5": "J’ai copié ceci par grand froid, avec deux paires de gants. Toute lettre qui ressemble à une autre est cette autre.",
+      "6": "La personne qui a écrit ceci appuyait trop fort sur la plume. Cela non plus ne se copie pas, mais il fallait le dire.",
+      "7": "Les marges portaient des additions qui concernent les fromages de quelqu’un d’autre. Omises."
+    },
+    "office": {
+      "King": "roi|reine",
+      "Marshal": "maréchal|maréchale",
+      "Consul": "consul|consule",
+      "War-leader": "chef de guerre|cheffe de guerre",
+      "Chief": "chef|cheffe",
+      "Regent": "régent|régente",
+      "Governor": "gouverneur|gouverneure",
+      "High Priest": "grand prêtre|grande prêtresse",
+      "High priest": "grand prêtre|grande prêtresse",
+      "Ruler": "souverain|souveraine",
+      "Champion": "champion|championne",
+      "Praetor": "préteur|prétrice",
+      "Elder": "doyen|doyenne",
+      "Warden": "gardien|gardienne",
+      "Prefect": "préfet|préfète",
+      "Master": "maître|maîtresse",
+      "Steward": "intendant|intendante",
+      "Alderman": "échevin|échevine",
+      "Officer": "officier|officière"
+    },
+    "number": {
+      "people1": "une personne",
+      "peopleN": "{n} personnes",
+      "years0": "moins d’un an",
+      "years1": "un an",
+      "yearsN": "{n} ans",
+      "after0": "la même année",
+      "after1": "un an plus tard",
+      "afterN": "{n} ans plus tard",
+      "council": "le conseil de {name}"
+    },
+    "ui": {
+      "title": "Papiers",
+      "intro": "Lettres, traités, avis et comptes de l’époque. Chacun fut écrit par quelqu’un qui n’en savait pas plus, et qui voulait quelque chose. La chronique est à côté.",
+      "count": "{shown} papiers sur {all}",
+      "all": "Tous",
+      "search": "Chercher dans les papiers…",
+      "realm": "Royaume",
+      "allRealms": "Tous les royaumes",
+      "time": "Époque",
+      "allTimes": "Toutes les époques",
+      "years": "De l’an {from} à l’an {to}",
+      "empty": "Aucun papier ne correspond.",
+      "none": "On n’a rien retrouvé dans ce monde.",
+      "missing": "Ce papier n’existe pas.",
+      "back": "Tous les papiers",
+      "print": "Imprimer",
+      "copy": "Copier le texte",
+      "copied": "Copié",
+      "chronicle": "Ce que dit la chronique",
+      "bend": "Ce que le papier ne dit pas",
+      "kept": "Où il se trouve",
+      "pair": "L’autre version",
+      "answer": "Sa réponse, ou ce à quoi il répond",
+      "damagedBy": "Ce qui l’a abîmé",
+      "note": "Note de celui qui l’a copié",
+      "aboutTitle": "Papiers de l’époque",
+      "by": "de",
+      "about": "sur",
+      "year": "an {year}",
+      "clause": "{n}.",
+      "goods": "Marchandise",
+      "quantity": "Nombre",
+      "got": "Reçu",
+      "paid": "Payé",
+      "sum": "En tout",
+      "seasonDay": "le {day:ord} jour {season}",
+      "yearDay": "le {day:ord} jour de l’année",
+      "dated": "{when}, {dating} (an {year})",
+      "more": "Tout afficher ({n})"
     }
   }
 }

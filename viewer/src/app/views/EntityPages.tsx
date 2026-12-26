@@ -117,6 +117,7 @@ import { endedWithWorld, endingOf, stoodAtTheEnd } from '../ending';
 import { CultureCustomsPanel, RealmCustomsPanels, TownCustomsPanel } from './Customs';
 import { LegendOfBook, LegendsAbout, LegendsToldHere } from './Legends';
 import { RealmDailyLife, RegionNature, TownDailyLife } from './Nature';
+import { PapersAbout } from './Papers';
 import { RuinPanel } from './Ruins';
 import { RoadsFromHere } from './Travel';
 
@@ -298,6 +299,8 @@ export function CivilizationPage({ world, civ }: { world: World; civ: Civilizati
         <RealmCustomsPanels world={world} civ={civ} />
 
         <LegendsAbout world={world} id={civ.id} />
+
+        <PapersAbout key={civ.id} world={world} ids={[civ.id]} />
       </EntityColumns>
     </div>
   );
@@ -563,6 +566,8 @@ export function SettlementPage({ world, settlement }: { world: World; settlement
         <LegendsAbout world={world} id={settlement.id} />
 
         <LegendsToldHere world={world} id={settlement.id} />
+
+        <PapersAbout key={settlement.id} world={world} ids={[settlement.id]} />
 
         <Panel title="What it has lately been through">
           <Dials dials={fortuneDials(settlement.fortunes)} />
@@ -1775,6 +1780,8 @@ export function ArtifactPage({ world, artifact }: { world: World; artifact: Arti
 
         <LegendOfBook world={world} id={artifact.id} />
 
+        <PapersAbout key={artifact.id} world={world} ids={[artifact.id]} />
+
         <LegendsAbout world={world} id={artifact.id} />
 
         {artifact.kind === 'Tome' && (
@@ -2852,6 +2859,8 @@ export function WarPage({ world, war }: { world: World; war: War }) {
             />
           </div>
         </Panel>
+
+        <PapersAbout key={war.id} world={world} ids={[war.id, ...battles.map((battle) => battle.id)]} />
       </EntityColumns>
     </div>
   );
