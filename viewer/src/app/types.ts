@@ -1616,7 +1616,8 @@ export type SiteCharacter =
   | 'Harbour'
   | 'Coastal'
   | 'Pass'
-  | 'Mine';
+  | 'Mine'
+  | 'Strategic';
 
 export const SITE_LABELS: Record<SiteCharacter, string> = {
   Plain: 'Open ground',
@@ -1629,6 +1630,7 @@ export const SITE_LABELS: Record<SiteCharacter, string> = {
   // A noun phrase rather than a place, like the Plain case in EntityPages: the others answer
   // "built here for" with where the town stands, and this one answers it with what it came for.
   Mine: 'The ore under it',
+  Strategic: 'The country it commands',
 };
 
 export interface Settlement {

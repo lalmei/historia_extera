@@ -96,7 +96,7 @@ const tradeFigures: Record<Exclude<SettlementSpecialization, 'None'>, FigureName
   Shrine: 'flame',
   Military: 'sword',
 };
-const siteFigures: Record<Exclude<SiteCharacter, 'Plain'>, FigureName> = {
+const siteFigures: Partial<Record<Exclude<SiteCharacter, 'Plain'>, FigureName>> = {
   Riverside: 'wave',
   Confluence: 'twoWaves',
   Estuary: 'waveStar',
