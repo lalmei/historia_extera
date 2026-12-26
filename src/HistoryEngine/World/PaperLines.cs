@@ -81,7 +81,7 @@ internal static class PaperLines
         ("Letter.Passed", "@open.close / fact Heard Bow Name / rival Horse Uncle Teeth / plan Smile Wait Speak?Harsh Fields?Mild / ~@aside.close / @close.close"),
         ("Letter.Plot", "open Mill Fish Unsigned / why Throne?Lost Office?Office Kin?Kin Quarrel?Quarrel / plan Kill?Kill Depose?Depose Guard / fear Dogs Third Sleep / end Eat River Name"),
         ("Letter.Heretic", "@open.close / fact Said Asked Kitchen / claim Claim Plain / fear Knock Priests Few / ask Tell Hide Sing / @close.close"),
-        ("Letter.Mason", "open Council Boots Once / fact Stand?Walls Foot?Walls House?!Walls / pride Quarry Corner Father / money Lime Rope / ask Name Rain / @close.close"),
+        ("Letter.Mason", "open Council Boots Once / fact Stand?Walls Foot?Walls House?!Walls / pride Quarry Corner Father / money Lime Rope / ask Name Rain / close Ladder Goats Sleep"),
         ("Letter.Keeper", "@open.close / fact Left?Left Burned?!Left Key / books Named?Book Cart Mice / self Know?Learned Old?Old Dust / ask Shelf Copy / @close.close"),
         ("Letter.Sky", "@open.report / fact Hair Third Shepherds / claim Reading Returns?Measured / doubt Books Crowd Pray?Devout / ask Record Calm Lamp / @close.report"),
         ("Letter.Debt", "@open.close / fact Lent Purse Year / polite Friend Roof Forget / ask Half Goat Work / ~@aside.close / @close.close"),
@@ -89,7 +89,7 @@ internal static class PaperLines
         // Before judges
         ("Trial.Heresy", "@open.trial / charge Held Taught / said Laughed Repeat Bread Mother / judge Priest Offer / end Sentence Ropes / @close.trial"),
         ("Trial.Plot", "@open.trial / charge Kill?Kill Depose?Depose / found Letter Given?Given Servant / said Leader Member Silent / end Sentence Kept / @close.trial"),
-        ("Trial.Charge", "@open.trial / charge Brought Swore / cause Post?Post Office?Office Throne?Lost Kin?Kin Word?Word / said Denied Witness Cousin / end Adjourned Costs / @close.trial"),
+        ("Trial.Charge", "@open.trial / charge Brought Swore / cause Post?Post Office?Office Throne?Lost Kin?Kin Word?Word Old?!Post+!Office+!Lost+!Kin+!Word / said Denied Witness Cousin / end Adjourned Costs / @close.trial"),
 
         // Nailed to a gate
         ("Notice.Robbers", "@open.notice / fact Crossing Road / look Voices Horse Scar / pay Silver Goods / @close.notice"),
@@ -101,7 +101,7 @@ internal static class PaperLines
         ("Notice.Missing", "@open.notice / fact Left Wait / look Walk Coat Song / pay Table Bones / @close.notice"),
 
         // On the road, at the end, and in the margin
-        ("Travel.Road", "@open.travel / why Trade?TradeTrip Pray?Pilgrim Preach?Mission Visit?VisitTrip Look?Wander / one Farming?1Farming Mining?1Mining Fishing?1Fishing Trade?1Trade Crafts?1Crafts Shrine?1Shrine Military?1Military Plain?1None Hunger?1Hunger Burnt?1Burnt Sick?1Sick"
+        ("Travel.Road", "@open.travel / why Trade?TradeTrip Cart?TradeTrip Pray?Pilgrim Vow?Pilgrim Preach?Mission Visit?VisitTrip Look?Wander / one Farming?1Farming Mining?1Mining Fishing?1Fishing Trade?1Trade Crafts?1Crafts Shrine?1Shrine Military?1Military Plain?1None Hunger?1Hunger Burnt?1Burnt Sick?1Sick"
             + " / two Farming?2Farming Mining?2Mining Fishing?2Fishing Trade?2Trade Crafts?2Crafts Shrine?2Shrine Military?2Military Plain?2None Hunger?2Hunger Burnt?2Burnt Sick?2Sick"
             + " / road Robbers?Robbed Mud Dogs Ferry Company / there Smaller Asked Bed / @close.travel"),
         ("Will.Life", "@open.will / heir House?Heir Tools?Heir+Craft Sword?Heir+Soldier Shop?Heir+Mercantile Books?Heir+Learned Nephews?!Heir / spouse Bed?Married Keys?Married"

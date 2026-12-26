@@ -358,6 +358,15 @@ export function IconFlame(props: IconProps) {
   );
 }
 
+export function IconPaper(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M6 3.5h9l3.5 3.5v13.5H6z" />
+      <path d="M9 10h6M9 13.5h6M9 17h3" />
+    </Icon>
+  );
+}
+
 export function IconRuin(props: IconProps) {
   return (
     <Icon {...props}>

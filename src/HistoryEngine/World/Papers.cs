@@ -43,6 +43,7 @@ public enum PaperKeeper
 
 /// <summary>One paper: who wrote it, to whom, about what, and the names of its passages in reading order.</summary>
 /// <param name="Case">The situation it was written in, such as <c>Report.Lost</c>.</param>
+/// <param name="Day">Which day it is, of that season or else of the year, from 1.</param>
 /// <param name="Dating">How its author counts the years: <c>Reign</c>, <c>Founding</c>, <c>Faith</c>, or since a bad year of the town.</param>
 /// <param name="DatingCount">Which year that is.</param>
 /// <param name="AnswersTo">The place in the list of the paper on the other side of the same matter, or -1.</param>
@@ -52,7 +53,7 @@ public enum PaperKeeper
 /// <param name="Goods">For an account: what was sold, how many, and for how much.</param>
 public sealed record Paper(
     PaperKind Kind, string Case, int Year, int Day, string? Season, string Dating, int DatingCount,
-    EntityId AuthorId, EntityId ToId, EntityId PlaceId,
+    EntityId AuthorId, EntityId ToId, EntityId PlaceId, EntityId RealmId,
     IReadOnlyList<string> Lines, DetMap<string, EntityId> Names, DetMap<string, int> Numbers, DetMap<string, string> Words,
     IReadOnlyList<int> Events, string Bend, int AnswersTo,
     PaperKeeper Keeper, EntityId KeptAt, EntityId KeptBy, string? Damage, int DamageEvent,
@@ -76,6 +77,9 @@ public sealed record Paper(
 internal static partial class Papers
 {
     private const int MostPapers = 90;
+
+    /// <summary>What a copyist may write underneath: <c>note</c> in the language files.</summary>
+    private const int CopyistNotes = 7;
 
     /// <summary>Papers for each kind out of a hundred, in the order of <see cref="PaperKind"/>.</summary>
     private static readonly double[] Share = { 34, 9, 9, 13, 6, 6, 10, 8, 5 };
@@ -129,6 +133,9 @@ internal static partial class Papers
         internal EntityId SentTo { get; set; } = EntityId.None;
 
         internal List<(string Good, int Count, int Price)> Goods { get; } = new();
+
+        /// <summary>Whether too few died for anybody to write in such words.</summary>
+        internal bool Slight { get; set; }
 
         internal void Tag(bool when, string tag)
         {
@@ -209,6 +216,7 @@ internal static partial class Papers
             Seed taken = pool[best].Seed;
             pool.RemoveAt(best);
             if (taken.Make() is not { } group) continue;
+            if (Array.Exists(group, draft => draft.Slight)) continue;
             if (Array.Exists(group, draft => draft.Author.Kind == EntityKind.Figure && writers.Contains(draft.Author))) continue;
             if (Array.Exists(group, draft => draft.Events.Exists(told.Contains)) || Array.Exists(group, draft => Protected(world, draft))) continue;
 
@@ -288,12 +296,21 @@ internal static partial class Papers
 
         (string dating, int count) = Dating(world, facts, draft);
         string? season = SeasonOf(world, draft);
+        int day = 1 + (season is null ? draft.Day : draft.Day % world.Config.Calendar.DaysPerSeason);
         (PaperKeeper keeper, EntityId at, EntityId by) = Kept(world, facts, draft, rng.Fork("kept"));
         (string? damage, int cause) = DamageOf(world, facts, draft, keeper, at, by, lines.Count, rng.Fork("damage"));
 
-        // Only what the text can name is written to the file.
+        if (damage == "Copied")
+        {
+            // Each copyist adds a word of their own.
+            int note = Enumerable.Range(1, CopyistNotes).OrderBy(n => used.GetOrDefault("note." + n.ToString(CultureInfo.InvariantCulture), 0)).First();
+            damage += note.ToString(CultureInfo.InvariantCulture);
+            string name = "note." + note.ToString(CultureInfo.InvariantCulture);
+            used[name] = used.GetOrDefault(name, 0) + 1;
+        }
+
         return new Paper(
-            draft.Kind, draft.Case, draft.Year, draft.Day, season, dating, count, draft.Author, draft.To, draft.Place, lines,
+            draft.Kind, draft.Case, draft.Year, day, season, dating, count, draft.Author, draft.To, draft.Place, draft.Realm, lines,
             draft.Names, draft.Numbers, draft.Words, draft.Events, bend, other, keeper, at, by, damage, cause, draft.Goods);
     }
 
@@ -331,7 +348,7 @@ internal static partial class Papers
             if (memory.AboutId.Kind != EntityKind.Figure || memory.AboutId == draft.To || draft.Names.Values.Contains(memory.AboutId)) continue;
             bool near = who.SpouseIds.Contains(memory.AboutId) || who.ChildIds.Contains(memory.AboutId) || who.Parents().Contains(memory.AboutId);
             if (!near || About(world, memory.AboutId)) continue;
-            draft.Names["dead"] = memory.AboutId;
+            draft.Names["mourned"] = memory.AboutId;
             draft.Tag(true, "Grieving");
             break;
         }
@@ -497,7 +514,12 @@ internal static partial class Papers
         WorldState world, PaperFacts facts, Draft draft, PaperKeeper keeper, EntityId at, EntityId by, int lines, IRng rng)
     {
         draft.Numbers["cut"] = rng.Fork("where").NextInt(1, Math.Max(2, lines - 1));
-        if (keeper == PaperKeeper.Ruin) return rng.Chance(0.5) ? ("Damp", Last(EventKind.SettlementAbandoned)) : ("Torn", Last(EventKind.SettlementAbandoned));
+        if (keeper == PaperKeeper.Ruin)
+        {
+            double luck = rng.NextDouble();
+            return luck < 0.3 ? (null, -1) : (luck < 0.65 ? "Damp" : "Torn", Last(EventKind.SettlementAbandoned));
+        }
+
         if (keeper != PaperKeeper.Family)
         {
             foreach (HistoryEvent blow in facts.Blows(at))
@@ -510,14 +532,14 @@ internal static partial class Papers
                     EventKind.DisasterStruck when blow.DataValue("kind") is "a great flood" or "a storm off the sea" => "Damp",
                     _ => null,
                 };
-                if (name is not null && rng.Fork("blow", blow.Id).Chance(0.3)) return (name, blow.Id);
+                if (name is not null && rng.Fork("blow", blow.Id).Chance(0.15)) return (name, blow.Id);
             }
         }
 
         int from = keeper == PaperKeeper.House ? Math.Max(draft.Year + 60, world.HousesOfLetters[by].FoundedYear + 1) : world.EndYear;
         if (from >= world.EndYear || !rng.Fork("copy").Chance(0.45)) return (null, -1);
         draft.Numbers["copied"] = rng.Fork("copied").NextInt(from, world.EndYear);
-        return ("Copied" + rng.Fork("note").NextInt(1, 6).ToString(CultureInfo.InvariantCulture), -1);
+        return ("Copied", -1);
 
         int Last(EventKind kind)
         {

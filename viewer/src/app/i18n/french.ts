@@ -87,6 +87,11 @@ export function frenchArticle(mark: ArticleMark, text: string): { prefix: string
   return { prefix: elided ? 'd’' : 'de ', drop: 0 };
 }
 
+/** Whether the noun that heads a translated name is feminine: "Lame de Volus", not "Livre de Tobbin". */
+export function isFeminineName(name: string): boolean {
+  return genders.get(name.split(' ', 1)[0]) === 'f';
+}
+
 export function withArticle(mark: ArticleMark, text: string): string {
   const { prefix, drop } = frenchArticle(mark, text);
   return prefix + text.slice(drop);

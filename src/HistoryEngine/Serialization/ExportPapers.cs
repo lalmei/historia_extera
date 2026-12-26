@@ -17,6 +17,7 @@ public sealed record ExportPapers(IReadOnlyList<ExportPaper> All)
         one.AuthorId,
         Known(one.ToId),
         one.PlaceId,
+        Known(one.RealmId),
         one.Lines,
         Sorted(one.Names, name => name.ToString()),
         one.Numbers.Count == 0 ? null : Sorted(one.Numbers, number => number),
@@ -43,6 +44,7 @@ public sealed record ExportPapers(IReadOnlyList<ExportPaper> All)
 
 /// <summary>One paper. Its passages are named here and written in the viewer's language files, under <c>papers.lines</c>.</summary>
 /// <param name="Case">The situation it was written in, such as <c>Report.Lost</c>.</param>
+/// <param name="Day">Which day it is, of that season or else of the year, from 1.</param>
 /// <param name="Dating">How its author counts the years, with <paramref name="DatingCount"/>.</param>
 /// <param name="Lines">The passages, in reading order.</param>
 /// <param name="Names">Who and what the passages name.</param>
@@ -51,7 +53,7 @@ public sealed record ExportPapers(IReadOnlyList<ExportPaper> All)
 /// <param name="AnswersTo">The place in the list of the paper that goes with it.</param>
 public sealed record ExportPaper(
     PaperKind Kind, string Case, int Year, int Day, string? Season, string Dating, int DatingCount,
-    EntityId AuthorId, EntityId? ToId, EntityId PlaceId, IReadOnlyList<string> Lines,
+    EntityId AuthorId, EntityId? ToId, EntityId PlaceId, EntityId? RealmId, IReadOnlyList<string> Lines,
     IReadOnlyDictionary<string, string> Names, IReadOnlyDictionary<string, int>? Numbers, IReadOnlyDictionary<string, string>? Words,
     IReadOnlyList<int> EventIds, string Bend, int? AnswersTo,
     PaperKeeper Keeper, EntityId KeptAt, EntityId? KeptBy, string? Damage, int? DamageEventId, IReadOnlyList<ExportPaperGood>? Goods);

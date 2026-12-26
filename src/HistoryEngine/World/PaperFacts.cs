@@ -57,21 +57,21 @@ internal sealed class PaperFacts
     {
         if (key.IsNone) return;
         if (!map.TryGetValue(key, out List<T>? list)) map[key] = list = new List<T>();
-        list.Add(value);
+        list!.Add(value);
     }
 
     /// <summary>The bad years of a town, in order.</summary>
     internal IReadOnlyList<HistoryEvent> Blows(EntityId town) =>
-        _towns.TryGetValue(town, out List<HistoryEvent>? list) ? list : Array.Empty<HistoryEvent>();
+        _towns.TryGetValue(town, out List<HistoryEvent>? list) ? list! : Array.Empty<HistoryEvent>();
 
     /// <summary>The events of a battle, in order.</summary>
     internal IReadOnlyList<HistoryEvent> OfBattle(EntityId battle) =>
-        _battles.TryGetValue(battle, out List<HistoryEvent>? list) ? list : Array.Empty<HistoryEvent>();
+        _battles.TryGetValue(battle, out List<HistoryEvent>? list) ? list! : Array.Empty<HistoryEvent>();
 
     /// <summary>The event of a journey, or null.</summary>
     internal HistoryEvent? OfJourney(Figure figure, Journey journey) =>
         _journeys.TryGetValue(figure.Id, out List<HistoryEvent>? list)
-            ? list.Find(entry => entry.Year == journey.Year && entry.Location == journey.ToSettlementId) : null;
+            ? list!.Find(entry => entry.Year == journey.Year && entry.Location == journey.ToSettlementId) : null;
 
     /// <summary>Which realm held a town, as far as cessions tell.</summary>
     internal EntityId RealmOf(EntityId town, int year)
@@ -79,7 +79,7 @@ internal sealed class PaperFacts
         Settlement place = _world.Settlements[town];
         if (!_cessions.TryGetValue(place.RegionId, out List<HistoryEvent>? list)) return place.CivilizationId;
         EntityId realm = place.FoundedBy.IsNone ? place.CivilizationId : place.FoundedBy;
-        foreach (HistoryEvent entry in list)
+        foreach (HistoryEvent entry in list!)
             if (entry.Year <= year) realm = entry.Object;
         return realm;
     }
@@ -93,7 +93,7 @@ internal sealed class PaperFacts
     internal (Figure Who, OfficeHolding Office)? Holder(EntityId scope, OfficeKind kind, int year)
     {
         if (!_held.TryGetValue(scope, out List<(Figure Who, OfficeHolding Office)>? list)) return null;
-        for (int i = list.Count - 1; i >= 0; i--)
+        for (int i = list!.Count - 1; i >= 0; i--)
         {
             (Figure who, OfficeHolding office) = list[i];
             if (office.Kind == kind && Covers(office, year) && Lives(who, year)) return (who, office);
@@ -125,7 +125,7 @@ internal sealed class PaperFacts
         EntityId town = EntityId.None;
         if (_capitals.TryGetValue(realm, out List<(int Year, EntityId Town)>? list))
         {
-            foreach ((int from, EntityId seat) in list)
+            foreach ((int from, EntityId seat) in list!)
                 if (from <= year) town = seat;
         }
 
@@ -149,7 +149,7 @@ internal sealed class PaperFacts
     internal Figure? Spouse(Figure figure, int year)
     {
         if (!_weddings.TryGetValue(figure.Id, out List<(int Year, EntityId Spouse)>? list)) return null;
-        for (int i = list.Count - 1; i >= 0; i--)
+        for (int i = list!.Count - 1; i >= 0; i--)
         {
             Figure other = _world.Figures[list[i].Spouse];
             if (list[i].Year < year && Lives(other, year)) return other;
@@ -159,12 +159,12 @@ internal sealed class PaperFacts
     }
 
     internal bool WedBy(EntityId one, EntityId other, int year) =>
-        _weddings.TryGetValue(one, out List<(int Year, EntityId Spouse)>? list) && list.Exists(entry => entry.Spouse == other && entry.Year <= year);
+        _weddings.TryGetValue(one, out List<(int Year, EntityId Spouse)>? list) && list!.Exists(entry => entry.Spouse == other && entry.Year <= year);
 
     internal int? WeddingOf(EntityId one, EntityId other)
     {
         if (!_weddings.TryGetValue(one, out List<(int Year, EntityId Spouse)>? list)) return null;
-        foreach ((int year, EntityId spouse) in list)
+        foreach ((int year, EntityId spouse) in list!)
             if (spouse == other) return year;
         return null;
     }

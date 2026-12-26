@@ -69,6 +69,7 @@ import {
 import { FigurePage } from './views/FigurePage';
 import { HouseOfLettersList, HouseOfLettersPage } from './views/HouseOfLetters';
 import { LegendsPage } from './views/Legends';
+import { PaperPage, PapersPage } from './views/Papers';
 import { RuinsPage } from './views/Ruins';
 import { ClaimPage, KnowledgePage } from './views/Knowledge';
 import { MapPage } from './views/MapPage';
@@ -301,6 +302,8 @@ function renderRoute(world: World, { path, params }: Route) {
       return <RuinsPage world={world} />;
     case 'legends':
       return <LegendsPage world={world} />;
+    case 'papers':
+      return <PapersPage world={world} />;
     case 'art':
       return <ArtifactList world={world} />;
     case 'plague':
@@ -331,6 +334,12 @@ function renderRoute(world: World, { path, params }: Route) {
   if (target.startsWith('summary/')) {
     const about = target.slice('summary/'.length);
     return hasSummary(about) && world.byId.has(about) ? <SummaryPage key={about} world={world} id={about} /> : <NotFound id={target} />;
+  }
+
+  // Nor has a paper: it is addressed by its place in the list, which other papers name it by.
+  if (target.startsWith('papers/')) {
+    const index = Number(target.slice('papers/'.length));
+    return world.export.features?.papers?.all[index] ? <PaperPage key={index} world={world} index={index} /> : <NotFound id={target} />;
   }
 
   // A claim has no entity id of its own — it is numbered within the life that made it — so the

@@ -36,7 +36,7 @@ internal static partial class Papers
                     or EventKind.ArtifactRecovered or EventKind.CoinReformed or EventKind.ConspiracyExposed or EventKind.ConspiracyAttempted or EventKind.RulerDeposed
                     or EventKind.JourneyWaylaid or EventKind.OfficeRevoked or EventKind.DisputeOpened:
                     if (!later.TryGetValue((int)entry.Kind, out List<HistoryEvent>? list)) later[(int)entry.Kind] = list = new List<HistoryEvent>();
-                    list.Add(entry);
+                    list!.Add(entry);
                     break;
             }
         }
@@ -45,7 +45,7 @@ internal static partial class Papers
         foreach (Battle battle in world.Battles) FromBattle(battle);
         foreach (Figure figure in world.Figures) FromLife(figure);
 
-        IReadOnlyList<HistoryEvent> All(EventKind kind) => later.TryGetValue((int)kind, out List<HistoryEvent>? list) ? list : Array.Empty<HistoryEvent>();
+        IReadOnlyList<HistoryEvent> All(EventKind kind) => later.TryGetValue((int)kind, out List<HistoryEvent>? list) ? list! : Array.Empty<HistoryEvent>();
 
         HistoryEvent? Next(EventKind kind, HistoryEvent from, Func<HistoryEvent, bool> like) =>
             All(kind).FirstOrDefault(one => one.Id > from.Id && like(one));
@@ -77,6 +77,7 @@ internal static partial class Papers
         {
             double by = Dice("told", id).NextDouble(least, most);
             int told = dead < 6 ? dead : Round(dead * by);
+            draft.Slight = dead < 3;
             draft.Numbers["told"] = Math.Max(1, told);
             draft.Numbers["dead"] = dead;
             if (told < dead) draft.Bends.Add("FewerDead");
@@ -505,7 +506,7 @@ internal static partial class Papers
                 answer.Tag(true, about);
                 answer.Names["town"] = town;
                 answer.Bends.Add("AnswerSilent");
-                if (draft.Words.TryGetValue("metal", out string? metal)) answer.Words["metal"] = metal;
+                if (draft.Words.TryGetValue("metal", out string? metal)) answer.Words["metal"] = metal!;
                 if (draft.Names.TryGetValue("partner", out EntityId partner)) answer.Names["partner"] = partner;
                 return new[] { draft, answer };
             });
@@ -599,7 +600,7 @@ internal static partial class Papers
             HistoryEvent? quarrel = All(EventKind.DisputeOpened).FirstOrDefault(one => one.Year >= entry.Year && one.Subject == author.Id && one.Object == entry.Object);
             if (quarrel is not null) draft.Bends.Add("PassedQuarrel");
             OfficeHolding? next = author.Offices.FirstOrDefault(one => one.FromYear > entry.Year);
-            draft.Bends.Add(next is null ? "NeverAgain" : "OfficeAgain");
+            draft.Bends.Add(next is null ? "NeverChosen" : "ChosenLater");
             if (next is not null)
             {
                 draft.Numbers["later"] = next.FromYear - entry.Year;

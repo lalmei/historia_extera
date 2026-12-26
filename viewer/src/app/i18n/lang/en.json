@@ -3869,5 +3869,1462 @@
       "one": "Famine struck once in the last hundred years, in {last}, at {town}.",
       "other": "In the last hundred years, famine struck one town or another {n} times. The last was in {last}, at {town}."
     }
+  },
+  "papers": {
+    "lines": {
+      "open": {
+        "report": {
+          "Rider": "To {toFull}, by the rider who leaves tonight. He has been told nothing, so spare him your questions.",
+          "Short": "To {toFull}. You like your letters short. I have tried, and you will see where I failed.",
+          "Hand": "To {toFull}. Forgive the hand. My wound has closed badly, and I write more slowly than I ride.",
+          "Pray": "To {toFull}. I prayed before I took up the pen, so that what follows would be true and not merely angry.",
+          "Saw": "To {toFull}. I set down what I saw. Where I did not see, I say who told me, and what he had been drinking.",
+          "Angry": "To {toFull}. This is the second letter I have written on the matter. I burned the first, which was angrier.",
+          "Council": "To {toFull}. Read this with the doors shut, and choose together what the market is to hear of it."
+        },
+        "close": {
+          "Ink": "{to}, the ink is thin here and so is the news, but you asked for both.",
+          "Owe": "{to}, I owe you a letter. I have paid my other debts first, so you know where you stand.",
+          "Slow": "{to}, the man who brings you this is honest and slow. Count the days, and give him something to eat.",
+          "Pray": "{to}, I have prayed for you on every day that I remembered to, which is most of them.",
+          "Clerk": "{to}, you will say that I write like a clerk. I have been sitting among clerks, and it is catching.",
+          "Sheet": "{to}, a sheet of this size is not cheap, so I mean to fill it to the edges, and you will read the edges too.",
+          "Grief": "{to}, since {mourned} died I begin letters and leave them on the table. This one I mean to finish.",
+          "Eyes": "{to}, my eyes are no longer good and the lines climb. Follow them up, they arrive somewhere.",
+          "Snow": "{to}, I had this letter ready a week ago and nobody to carry it. I have corrected it every evening since, and it is no better.",
+          "Quiet": "{to}, the house is asleep, so I can say this without being asked what I am writing."
+        },
+        "equal": {
+          "Speaks": "{cap:authorFull}, who speaks for {realm}, to {toFull}, who speaks for {toRealm}.",
+          "Cold": "{toCall}, we have never sat at one table, and this letter will not lay it.",
+          "Aloud": "To {toFull}, from {place}. Have this read aloud before your people, and let nobody soften it for you.",
+          "Holy": "To {toFull}. I have laid this letter where I pray and left it there a night. I took back nothing in the morning.",
+          "Plain": "To {toFull}. My clerks prepared a page of greetings. I have kept the page and send you the rest."
+        },
+        "petition": {
+          "Kneel": "To {toFull}. The town of {place} kneels to you, as far as its knees allow this year.",
+          "Council": "To {toFull}, from the council of {place}, gathered in full, save for those who are ill and one who is sulking.",
+          "Cross": "To {toFull}. We who sign are the householders of {place}. Many of us sign with a cross, and mean it no less.",
+          "Seldom": "To {toFull}. {place} does not write to you often. We were rather proud of that.",
+          "Whole": "To {toFull}. This was read out in the market of {place}, and nobody asked to have a word changed, which has not happened before."
+        },
+        "notice": {
+          "Gate": "Hear this, all who pass the gate of {place}, going in or going out.",
+          "Board": "By the council of {place}. To be nailed to the gate, and read aloud on market days by somebody with a voice.",
+          "Cry": "To be cried three times in {place}, and once more at the well for those who did not wish to hear.",
+          "Order": "By order of {authorFull}, in every town where this can be read, and in the others too.",
+          "Name": "{cap:authorFull} makes known what follows. It is one page long so that nobody can say it was long.",
+          "Walls": "Let this be fixed where people stand and wait, for that is where they read."
+        },
+        "trial": {
+          "Clerk": "Set down at {place} by the clerk of the court, who was present from first to last and was not asked his opinion.",
+          "Present": "Court of {place}. Present: the judges, two clerks, the guards, and as many people as the door let in.",
+          "Shouting": "What follows was said at {place} before the judges. The shouting has been left out.",
+          "Bench": "At {place}, the court sitting in the hall because its own roof lets in the rain."
+        },
+        "will": {
+          "Sound": "I, {authorFull}, of {place}, sound of mind and tired of everything else, set this down while I can still be asked what I meant.",
+          "Pray": "Before what I hold holy, which has seen me at my worst, I, {authorFull}, of {place}, say what is to be done after me.",
+          "Books": "I, {authorFull}, of {place}, close my books. What stands on the left I owe. What stands on the right is yours to quarrel over.",
+          "Home": "I, {authorFull}, of {place}, have come home from fields where better people stayed. I did not think I would need a will, and here I am.",
+          "Plain": "This is the will of {author}, made at {place} before neighbours who can keep quiet until it is read.",
+          "Ruled": "I, {authorFull}, have signed many papers that moved other people about. This one is about my own house, and I find it harder."
+        },
+        "travel": {
+          "Book": "This book belongs to {author}, of {place}. Whoever finds it, send it back. Whoever reads it, keep your opinion.",
+          "Reckon": "From {place} to {dest}, {days} days on the way out, by my own count. Others counted fewer. Others slept in the cart.",
+          "Feet": "I set down the road from {place} to {dest} as my feet remember it, for they were there the whole time."
+        },
+        "account": {
+          "Kept": "Kept by {author}, of {place}, for the journey to {dest}. No other hand has touched these figures.",
+          "Partners": "Reckoning of the journey to {dest}, for those who put money in it, and not for those who only talk about it.",
+          "Clean": "Fair copy, made at {place} on a dry table. The first sheets went to {dest} and back and smell of it."
+        }
+      },
+      "aside": {
+        "close": {
+          "Dead": "I still cut a portion for {mourned} at supper. Nobody here says anything, and somebody eats it.",
+          "Dead2": "I have not moved the stick that {mourned} left behind the door. It has become a thing one walks round.",
+          "Rival": "{rival} is well, I am told. I did not ask. People tell me all the same, and watch my face.",
+          "Old": "I am {age}. People have begun to speak well of me, which I take for a bad sign.",
+          "Young": "I am {age}, and everybody I meet has kept a piece of advice ready since before I was born.",
+          "Pray": "I go to prayers early now, before the ones who come to be seen. It is cold and I hear every word.",
+          "Coin": "Tell me what a sack of grain costs where you are. I ask everybody, and I am never told the same thing twice.",
+          "Book": "I have borrowed a book and copied half of it. The owner wants it back, so I shall never learn how it ends.",
+          "Temper": "I lost my temper twice this week. The first time was a mistake.",
+          "Custom": "They do everything a little differently from how it was done when we were small, and a little worse.",
+          "Child": "{child} asks what you look like. I said tall. Do not disappoint anybody.",
+          "Wound": "The old wound tells me the weather a day ahead. The neighbours have begun to come and ask it about washing day."
+        },
+        "report": {
+          "Old": "I am {age}, and I have served long enough to know which part of a report is read. I have put the rest here.",
+          "Harsh": "I had two men flogged for selling their blankets. I mention it because their families will.",
+          "Mild": "I have punished nobody. If that is a fault, it is mine, and the page has room for one more.",
+          "Pray": "We had prayers said for all of them, including those who would have refused.",
+          "Wound": "I sat for part of this on account of my old wound. It will be said that I sat. I say it first.",
+          "Rival": "You will also have a letter from {rival}. Lay the two side by side, and ask which of us was there.",
+          "Coin": "I send the costs on a separate sheet. I would read that one sitting down."
+        }
+      },
+      "close": {
+        "report": {
+          "Orders": "I await your orders at {place}. I hope that they are few, and that they agree with one another.",
+          "Sleep": "Yours to command, once I have slept.",
+          "Men": "Send men, or send word that there are none. Either will let us stop looking at the road.",
+          "Pray": "May you be given a quiet day in which to read this.",
+          "Dry": "That is all. If it seems little for so many days, I agree."
+        },
+        "close": {
+          "Write": "Write back. Lie if you must, but write.",
+          "Keep": "Keep well, and keep this. I may need to be reminded that I said it.",
+          "Burn": "Burn this when you have read it. I know that you will not.",
+          "Door": "My door is where it was, and it still sticks. Push.",
+          "Watch": "May you be watched over, since you will not see to it yourself.",
+          "Hand": "This is written by a scribe, who charges by the line and has asked me twice whether that was all. That is all.",
+          "Well": "I embrace you, and whoever is at your table when this comes, unless it is somebody I know."
+        },
+        "equal": {
+          "Wait": "Your answer will find me at {place}. So will your silence.",
+          "Read": "If there is a word here that you do not understand, my messenger has orders to repeat it, and not to explain it.",
+          "Seal": "I have put my seal to this myself, and leaned on it.",
+          "Holy": "May you be judged by what you do now, and I also."
+        },
+        "petition": {
+          "Remain": "We remain your town, and we remain here, for as long as both are possible.",
+          "Table": "If this is read to you at table, we ask only that you finish the meal, and then think of us.",
+          "Patience": "We are a patient town. We have used a good part of it on this letter.",
+          "Bearer": "The bearer is one of us and can answer questions. He has been told not to weep, and may not manage it."
+        },
+        "notice": {
+          "Stands": "This stands until it is taken down by those who put it up. For anybody else it is a whipping.",
+          "Told": "Let nobody say that he cannot read. It has now been read to him.",
+          "Council": "Agreed by the council of {place}, by more hands than were against.",
+          "Seal": "Given at {place}, under seal. The seal is the round thing at the bottom, and it is not to be picked off."
+        },
+        "trial": {
+          "Read": "Read back, found correct by those able to follow, and sealed.",
+          "Rose": "The court rose before dark. The clerk stayed to count the sheets.",
+          "Leaves": "Four leaves, both sides. The fifth holds a drawing of a judge and has been removed."
+        },
+        "will": {
+          "Witness": "Witnessed by two neighbours, neither of whom gets anything, which is why I chose them.",
+          "Earlier": "This replaces every earlier will, including the one that I told some of you about.",
+          "Pray": "Where I go I shall be asked what I did with all this. I have told you, so that our answers agree.",
+          "Keys": "The keys are where the keys have always been. If you do not know, ask who dusts."
+        },
+        "travel": {
+          "End": "Here the sheets end. The road does not.",
+          "Shoes": "Shoes worn through: two pairs. Regrets: one, and I shall not write it here.",
+          "Again": "I said that I would never do it again. I have said so after every journey, and I have kept the bag packed."
+        },
+        "account": {
+          "Twice": "Counted twice. The second count is the right one.",
+          "Rest": "What is missing from the total is in the margin, and what is missing from the margin I shall say to your face.",
+          "Wind": "Closed at {place}, by candle. One stub, not charged."
+        },
+        "treaty": {
+          "Sheets": "Two sheets, one text. Each side keeps the one that the other side wrote out.",
+          "Hands": "Signed at {place}, both hands on the table where all could see them.",
+          "Bread": "Bread was broken over it, and each watched the other swallow."
+        }
+      },
+      "Treaty": {
+        "Peace": {
+          "open": {
+            "Met": "{cap:authorFull}, for {realm}, and {toFull}, for {toRealm}, have met so that {le:war} may end, and have agreed on what follows.",
+            "Weary": "{realm} and {toRealm}, having tried everything else in {le:war}, have now tried talking. This is what was said and will be kept.",
+            "Rulers": "Between {authorFull} and {toFull}, in their own names and in the names of all who were not asked: peace, on these terms."
+          },
+          "quiet": {
+            "Blow": "The fighting stops at sunset on the day this is read. Whoever strikes a blow after that strikes it as a robber, and his own side shall hang him.",
+            "Robber": "No army of either side shall cross the border, nor any part of an army that says it has lost its way."
+          },
+          "cede": {
+            "Land": "{toRealm} gives up {land}, with what stands on it and what grows on it, and shall not call it stolen in any letter, song or prayer.",
+            "Marker": "{land} passes to {realm}. Its people may stay or go before the next harvest. The land itself has no choice in the matter."
+          },
+          "more": {
+            "Also": "{land2} goes the same way and on the same day. The clerks of {toRealm} asked that this be a line apart, so that it would not look like one loss."
+          },
+          "back": {
+            "Town": "{back} is given back to {owner}, as it stands, which is not as it stood. Nobody shall send a bill for the difference."
+          },
+          "homage": {
+            "Knee": "{cap:toFull} bends the knee to {authorFull} for all of {toRealm}, once, before witnesses, and pays what a vassal pays."
+          },
+          "even": {
+            "Line": "Neither side has won, and neither shall say so. Each keeps what it held on the first day of the war.",
+            "Keep": "No land changes hands. The border stays where it was, and those who died for it are not to be named in this paper."
+          },
+          "truce": {
+            "Years": "This peace is sworn for {truce} years. The year after is not spoken of here, though both sides looked at the wall when it was read.",
+            "Count": "This peace shall hold for {truce} years, counted by both sides, each checking the count of the other."
+          },
+          "oath": {
+            "Curse": "Whoever breaks this shall pray and not be heard, and eat and not be filled. Both have said it aloud.",
+            "Shame": "Whoever breaks this shall have it read aloud at his own table every year, by a guest he cannot send away.",
+            "Heirs": "This peace binds those who sign, and those who come after them, who will wish they had been asked."
+          }
+        },
+        "Alliance": {
+          "open": {
+            "Friends": "{cap:authorFull}, for {realm}, and {toFull}, for {toRealm}, declare themselves friends, and write down what they mean by it.",
+            "Need": "{realm} and {toRealm} have counted their neighbours and found it wiser to be two."
+          },
+          "aid": {
+            "Bell": "If one is attacked, the other comes, and does not first ask who began it. That may be asked afterwards, at length.",
+            "Third": "The enemy of one gets neither bread nor road nor a kind word from the other. If he is thirsty, he may be given directions."
+          },
+          "trade": {
+            "Roads": "Carters of both sides pass freely. They are to be asked their business once, and not at every bridge.",
+            "Gates": "Whoever comes from {toRealm} with goods to {place} shall be lodged like one of ours, and overcharged no more than one of ours."
+          },
+          "quarrel": {
+            "Third": "If the two of us quarrel, we shall write three letters before we send one soldier.",
+            "Judges": "Small quarrels go to two old people from each side, who are to be fed until they agree and not after."
+          },
+          "oath": {
+            "Curse": "Whoever breaks this has called down on his own house what he asked for ours. It has been prayed in both tongues.",
+            "Shame": "Whoever leaves this friendship shall say so in writing, sign it, and carry the letter himself as far as the border.",
+            "Heirs": "Our children are to learn each other’s names. That is not an order. It is the only clause that we fear for."
+          }
+        }
+      },
+      "Letter": {
+        "Defiance": {
+          "cause": {
+            "Border": "Your herds drink on our side, your boys cut our wood, and your stones walk at night. I have had the border measured. It is not where you keep it.",
+            "Faith": "You mock in public what we hold holy, and you have let your priests make a trade of it. I was told to be patient. I have been, and I have finished.",
+            "Relic": "You have {relic}, which is ours. You have been asked, and you answered that it was well looked after. So is a stolen horse.",
+            "Revanche": "You will remember the last time. We do. We have raised children on it, and they are old enough to ride.",
+            "Throne": "You sit in a chair that belongs to my blood. I have the names of the grandparents here, in order, and I shall bring them.",
+            "Take": "You hold more land than you can look after. I have watched it for years, as one watches a neighbour’s roof, and I am coming to see to it.",
+            "Free": "We bent the knee to you once and it has not been let up since. I write to you standing. You may notice it in the hand."
+          },
+          "pride": {
+            "Patience": "I wrote you softer letters than this, and have kept the copies. Nobody will say that I liked it.",
+            "Fathers": "Those who held this seat before me would have come without writing. I write, because things ought to be done in order.",
+            "Iron": "I have been told that you are a reasonable neighbour. I am not, and I thought it fair to say so.",
+            "Asked": "My council was asked, and answered with one voice. It was my voice, but they were all there.",
+            "Plain": "Between {place} and your gate there are many people who have done nothing to either of us. I have thought of them. I am coming all the same."
+          },
+          "threat": {
+            "Spring": "You have until the roads dry. After that, look for me, and do not say that you were asleep.",
+            "Pasture": "Take your people out of the fields near the border. I do not make war on turnips, but horses do.",
+            "Door": "I shall knock once. This letter is the knock."
+          }
+        },
+        "Defied": {
+          "open": {
+            "Got": "{toCall}, your letter came. I read it twice, once for the matter and once for the spelling.",
+            "Read": "{toCall}, I had your letter read out in the hall, as it seemed to wish for an audience.",
+            "Hall": "{toCall}, your messenger has eaten, slept and been given a better horse. He did nothing but carry it."
+          },
+          "cause": {
+            "Map": "You speak of the border as if you had found it in a field. It was agreed. If your stones have moved, look at your own neighbours, or at your own frost.",
+            "Gods": "You say that we mock what is holy. We pray as our grandmothers did. If yours prayed otherwise, let them settle it where they are now.",
+            "Box": "{cap:le:relic} stays where it is. It was cared for here while your people forgot its name. You remembered when somebody told you its worth.",
+            "Old": "You have raised children on an old defeat. I am sorry for the children. We gave ours bread.",
+            "Blood": "You send me a list of grandparents. I have some too. I do not make them ride out in this weather.",
+            "Honest": "You want what we have and you say so. My council was shocked. I found it the one clean line in the letter.",
+            "Oath": "You swore. I was given the cup you drank from. I looked at it this morning, and it still has a bottom."
+          },
+          "stand": {
+            "Walls": "{place} has walls. They are not handsome, and I would have liked to spend the money otherwise, but there they are, and there we shall be.",
+            "Grain": "The barns are full and the road to them is bad. You will find the second out before the first.",
+            "Few": "There are not many of us. We know each other by name, and we shall know which of yours did what.",
+            "Pray": "We have done what one does: we have confessed, we have mended the harness, and we have forgiven you in advance, so as to have our hands free."
+          }
+        },
+        "Break": {
+          "fact": {
+            "Ends": "What was sworn between {realm} and {toRealm} ends with this letter. We shall not come when you call, and we ask nothing if we call.",
+            "Oath": "I give you back your oath and take back mine. Yours is as new. It was hardly used."
+          },
+          "why": {
+            "Silent": "My envoys have sat in your hall and been given wine and no answer. One of them now knows every beam of the ceiling.",
+            "Weight": "A friendship must weigh something on both sides. I have had ours lifted, and it was we who were lifting.",
+            "Coin": "I had the costs drawn up. On our page there are horses, escorts and gifts. On yours there is a compliment.",
+            "Pray": "I have prayed over this and waited for a sign to the contrary. There was none, unless it was your last letter, and I could not read that either."
+          },
+          "after": {
+            "Roads": "The roads stay open to carters and to weddings. I would not have people suffer because the two of us have run out of things to say.",
+            "Guests": "Those of yours who live among us may stay. Those of ours who live among you will write to me, and I shall read what they write."
+          }
+        },
+        "After": {
+          "fact": {
+            "Signed": "It is signed. {foe} was polite. I would have preferred anything else.",
+            "Pen": "They gave me a good pen and a bad chair. I put my name under {foe}’s, and it looked smaller than it does at home.",
+            "Table": "{cap:le:war} ended at a table no bigger than ours. {foe} moved the inkpot closer to me, as one does for a child."
+          },
+          "land": {
+            "Names": "You will hear about the land. I ask you to hear it from me: some of it is no longer ours, and I knew the names of the farms.",
+            "River": "We have come home with less land than we left with. I rode the new border this week. It goes through an orchard. They have already picked their half.",
+            "Same": "Nothing has moved. We hold the same fields and so do they. I have tried to explain this to people who have an empty bed at home.",
+            "Knee": "I had to kneel. The floor was clean, at least. I kept my eyes on a nail in it, and I could draw you that nail."
+          },
+          "blame": {
+            "Captains": "My captains tell me that they lost nothing, each of them, and that it was the others. I have added them up, and nobody lost, and here we are.",
+            "Self": "I could give you names. I have gone through them at night, and I always come back to the one who gave the orders, and that one is wearing my boots.",
+            "Wait": "They think that it is over because there is wax on it. I have a good memory and a strong stomach.",
+            "Purse": "Do not let anybody tell you that we were beaten by {enemy}. We were beaten by our own purse, and they were standing near it."
+          },
+          "ask": {
+            "Teach": "Be cheerful at table for a few weeks. They look at our faces to know what to pay for flour.",
+            "Hide": "Take down the banners before I am back. Say that it is for the moths.",
+            "Learn": "Learn who came home and who did not, street by street. I shall go round. I want to know at which doors not to smile."
+          }
+        },
+        "Answer": {
+          "open": {
+            "Read": "To the council of {to}. Your letter was read to me, and then I read it myself, for the reader had made it sound better than it was.",
+            "Late": "To the council of {to}. I answer quickly, because a slow answer is also an answer, and I know which one.",
+            "Secretary": "To the council of {to}. My secretary has drafted three replies to you: a yes, a no, and one that is neither. This is a fourth."
+          },
+          "feel": {
+            "Harsh": "Every town writes to me, and every town is the poorest. I have a drawer for it. Yours I left on the table, and you should know what that means.",
+            "Mild": "I slept badly after it. That is of no use to you, but I would not have you think that it was read and put away.",
+            "Pray": "I have had your town named in the prayers here. I am aware that you wrote to me and not to them.",
+            "Coin": "I had your figures checked. They are wrong by a little and in your favour, which I should have done in your place.",
+            "Plain": "I believe you. I say it first, because the rest of this letter is about what can be done, and that is less.",
+            "Fathers": "It was always held here that a town may ask once in a reign without shame. You have asked once. I have had it written down."
+          },
+          "famine": {
+            "Carts": "Grain will be sent as soon as there is grain and a road. Do not eat the seed. If you have eaten the seed, do not write it to me.",
+            "Year": "I shall ask nothing of you before the next harvest. After it I shall ask for all of it at once, and you may curse me then with your mouths full."
+          },
+          "mine": {
+            "Tax": "Your tax will be reckoned on what comes out of the ground and no longer on what used to. Nothing out of nothing: even my treasurer could do it.",
+            "Dig": "Somebody will come to look for more {metal}. Give him a guide and a good bed, and do not tell him what you hope. They always find what people hope."
+          },
+          "sacked": {
+            "Wall": "You will have your wall. I know that it comes after the need for it. Most walls do.",
+            "Asked": "You write that you had asked before. I have had the letter looked for, and it was found. The one who put it away no longer works here."
+          },
+          "road": {
+            "Guard": "I cannot open the road to {partner} by writing to you. I would have to write to the other side, and we are not on those terms.",
+            "Bridge": "I shall have the road to {partner} looked at by somebody who does not own a horse, so that he sees it from close by."
+          },
+          "fire": {
+            "Timber": "Take the timber from the nearest of my woods. Leave the big oak by the ford. I have no reason to give you for that.",
+            "Tile": "Build in stone where you can and apart where you cannot. If I see thatch against thatch when I pass, I shall not pass again."
+          },
+          "end": {
+            "Shortly": "More will follow from my clerks, in longer words and with less in it.",
+            "Thank": "You were right to write. Do not make a habit of it.",
+            "Bearer": "Your bearer did very well. He asked me whether I had ever been to {to}. I shall come and correct that."
+          }
+        },
+        "Grief": {
+          "fact": {
+            "Young": "{gone} is dead. You had not met. There is nothing to describe yet at that age, and I find that I could go on about it all night.",
+            "Small": "We buried {gone}. The carpenter would take no money. He said that it was hardly any wood.",
+            "Grown": "{gone} is dead, at {years}. One is prepared for the small ones. Nobody tells you what to do with a grown child’s boots.",
+            "Blood": "{gone} is dead, and not in bed. You will hear how from others. They tell it well, I am told, and with their hands.",
+            "Fever": "{gone} is dead. It took nine days. On the seventh there was an appetite, and I had already written to you to say that all was well. Do not open that one.",
+            "Empty": "{gone} is dead. I have now written it, and it looks like any other line. I expected the page to do something.",
+            "Spouse": "{gone} is dead. I talk to the other side of the bed about the price of oil, and I stop, and I finish the sentence all the same.",
+            "Sea": "{gone} is lost at sea. They have brought me nothing, not even a hat. I set the table on the days when the wind comes from there."
+          },
+          "house": {
+            "Shoes": "I had asked for new shoes for the winter. The shoemaker brought them the day after. We both looked at them, and he took them away again.",
+            "Bed": "I have not changed the bed. They tell me that I should. They are quite right, and I have locked the door.",
+            "Dog": "The dog waits at the gate at the usual hour. I am the only one who does not laugh at him, and so he has begun to follow me.",
+            "Neighbours": "The neighbours brought so much soup that I had to borrow pots to give them back their pots."
+          },
+          "faith": {
+            "Pray": "I pray. I use the same words as before, but I stop now at the ones that I used to hurry over.",
+            "Angry": "The priest said that it was meant. I asked by whom, and he looked at the ceiling, so I looked too. It needs plaster.",
+            "Quiet": "People lower their voices when I come in. I should like somebody to go on shouting about the hens."
+          },
+          "ask": {
+            "Come": "Come if you can. Do not bring anything. If you must bring something, bring a noise.",
+            "Dates": "Write me what you remember. Anything will do, even something bad. I have only my own and I am using them up.",
+            "Nothing": "There is nothing to be done, and I do not ask you to do it. I only wanted one person to know who would not bring soup."
+          }
+        },
+        "Comfort": {
+          "open": {
+            "Read": "{to}, your letter has come. I read it standing, and then I sat down on what was nearest, which was the step.",
+            "Three": "{to}, I have begun this three times. Two of them were wise. I have kept the third.",
+            "Rode": "{to}, I would sooner have come than written. They tell me that the road is bad, and I am looking for somebody who says otherwise."
+          },
+          "word": {
+            "Useless": "I have nothing useful to say about {gone}. I notice that I had a great deal of advice when nothing had happened.",
+            "Cradle": "They will tell you that {gone} was too small to be missed for long. Those people should be given the wrong directions.",
+            "Name": "I said {gone}’s name aloud here, in a town where nobody knew it. It sounded well. I thought you would want to know that.",
+            "Spouse": "I never told you, but I once found {gone} hard to like, and was wrong, and was forgiven without a word being said. I still owe for that.",
+            "Years": "At my age one has buried most of the people one could complain to. It does not get lighter. One gets a better grip on it."
+          },
+          "pray": {
+            "Pray": "I have had the prayers said, and I stayed to the end, which you know is not my habit.",
+            "Bread": "Eat. I know how that sounds. I am not telling you to enjoy it.",
+            "Work": "If your hands want something to do, there is always a fence. I have put up a good many yards of fence in my life, and not one of them for the sake of cattle."
+          }
+        },
+        "Love": {
+          "open": {
+            "Folded": "{to}, I have folded this small, so that you can say it is a receipt.",
+            "Knows": "{to}, you will have guessed what this is. Everybody else has.",
+            "Walked": "{to}, I walked past your door four times today with an errand at the other end of town. I have no errands left."
+          },
+          "fact": {
+            "Years": "I have known you for {years} years and have been slow. I am never slow about anything else. Ask those I have bought from.",
+            "Window": "For {years} years you were a person I was glad to meet. Now I am angry on the days when I do not, and I cannot say to whom.",
+            "Neighbours": "After {years} years the neighbours have stopped looking when I greet you. I should like to give them a reason to begin again."
+          },
+          "self": {
+            "Soldier": "You know what I do and what it does to people. I come home cleaner than I went, if somebody is there to look.",
+            "Coin": "I have made a list of what I own, and it is enclosed. I left off what I owe, but it is shorter, and I shall tell you to your face.",
+            "Book": "I looked in four books for how this is said. In all of them somebody dies of it. I would rather mend the roof with you.",
+            "Hands": "I am better with my hands than with this. I have made you something. It is behind the rain barrel, in a cloth.",
+            "Pray": "I had meant to ask for guidance. When it came to it, I only asked for you, and by name, so there can be no confusion.",
+            "Plain": "I snore. I would rather that you heard it from me."
+          },
+          "ask": {
+            "Yes": "If it is yes, leave the lower shutter open. If it is no, leave it open as well, and I shall find out some other way, slowly.",
+            "Father": "I shall speak to your people whenever you say. I have practised on the horse. He raised no objection.",
+            "Door": "You need not answer in writing. You need only be at the well when I am there, and not look surprised."
+          }
+        },
+        "Posting": {
+          "town": {
+            "Farming": "{town} is fields, and then more fields, and then a gate that keeps nothing in. They talk of rain as we talk of relations.",
+            "Mining": "{town} lives under itself. By day the streets are empty, and one feels people working below one’s feet.",
+            "Fishing": "Everything in {town} has been near a fish: the chairs, the bread, the laws. I am told that one stops noticing. I have not.",
+            "Trade": "{town} buys and sells. I was asked on my first morning what I would take for my horse, my hat, and my opinion of the bridge.",
+            "Crafts": "{town} hammers from first light. I know the hour by which workshop is quarrelling with which.",
+            "Shrine": "{town} lives on pilgrims. They come to pray and go home with a candle, a blister and a bad oyster. It is all taxed but the oyster.",
+            "Hamlet": "{town} is new. There are more stakes in the ground than houses, and each stake is an argument. The well is good. I sleep in the tool shed, with my seal.",
+            "Plain": "{town} has one street that goes somewhere, and several that have thought better of it. I have been shown all of them twice.",
+            "Wall": "{town} is a wall with people behind it. They are polite, they rise early, and they know to a hair how far an arrow goes."
+          },
+          "people": {
+            "Council": "The council received me with bread and salt, and a list of what was promised by the one before me. It is a long list, and he signed it.",
+            "Hate": "They do not dislike me yet. They have asked the bearer of my bags what sort of person I am, and he told them, and he has not been asked again.",
+            "Honest": "I was offered three geese and a cousin’s daughter before I had found my own bed. I took a goose. One must begin somewhere."
+          },
+          "wish": {
+            "Send": "Send my other coat, and the news. If the bag is too small for both, leave out the news.",
+            "Wine": "I had always thought that I would like to give orders. One gives them, and then one has to look at what comes of them. Nobody mentions this.",
+            "Visit": "You must come and see it. Say that you are here on business, or they will wonder what is wrong with me."
+          }
+        },
+        "Protest": {
+          "fact": {
+            "Told": "I learned that I was no longer {office} from the man who came to measure my rooms.",
+            "Seal": "I have given back the seal. I had carried it so long that it has left a mark, and I am told that the mark is also yours.",
+            "Road": "You have taken from me the office of {office}. I heard it on the road, from people who did not know to whom they were telling it. They thought it was about time."
+          },
+          "plea": {
+            "War": "The war went badly. I was one of those who were in it. I notice that those who planned it have kept their chairs.",
+            "Emptied": "People left the town, that is true. They left when the fields failed and the roads failed. I did not carry them out on my back.",
+            "Counted": "I am blamed for empty houses. I wrote to you when the first door was nailed shut. I have the date. You have the letter, unless it is under something.",
+            "Raised": "It is said that I raised the town. The town rose. I was in front of it, and somebody had to be, or it would have gone the wrong way.",
+            "Served": "I have looked for the fault through all my papers, as one looks for a ring. I found other faults, which I shall keep for later."
+          },
+          "tone": {
+            "Proud": "I do not beg. I have seen it done, in my own hall, and I always gave less to the ones who did it well.",
+            "Meek": "You will have had your reasons. I only ask for one of them, any one, so that I can stop inventing them at night.",
+            "Pray": "I am told that such things are sent to teach us. I have learned it. I ask whether it could now be sent to somebody else.",
+            "Plain": "My successor has already moved the furniture. I say it without bitterness. The table was better where it was."
+          },
+          "ask": {
+            "Hear": "Let me be heard, once, with the door open. After that you may shut it.",
+            "Name": "Keep the office. Give me back the word that was said about me when it was taken. I should like to know which word it was.",
+            "Land": "I ask for a small field and no neighbours. I have governed enough people to know how many I want."
+          }
+        },
+        "Passed": {
+          "fact": {
+            "Heard": "They have made {winner} {office}. I was told that my turn would come. It came, it looked round, and it sat down on {winner}.",
+            "Bow": "I stood in the hall in my good coat and heard them read out {winner}’s name. I was already bowing. I went on, so that it looked meant.",
+            "Name": "The office of {office} has gone to {winner}. You are the only one to whom I shall say that I wanted it. To the others I say that I am relieved, and they say that they can see it."
+          },
+          "rival": {
+            "Horse": "{winner} is not stupid. I looked into it. I had hoped to find something, and I found a person who gets up early.",
+            "Uncle": "Everybody says that {winner} has great gifts. They mean the ones that were sent round before the choice was made.",
+            "Teeth": "{winner} smiled at me afterwards with all of those teeth. It was meant kindly, and I shall never forgive it."
+          },
+          "plan": {
+            "Smile": "I shall go to the feast and praise the soup. Watch me. I shall be so gracious that people will ask for a window to be opened.",
+            "Wait": "Offices are like apples here. One need not climb. One need only stand underneath for a few winters and be the first to bend.",
+            "Speak": "I shall say what I think of it, and where it can be heard. I have been well behaved for years, and look what it has bought.",
+            "Fields": "Perhaps it is for the best. I say so every morning. By noon I nearly have it, and then somebody congratulates {winner} under my window."
+          }
+        },
+        "Plot": {
+          "open": {
+            "Mill": "You asked for the price of the mill. Here it is, and it is not a mill.",
+            "Fish": "Whoever opens this by mistake will find a letter about fish, and should stop reading here, where the fish end.",
+            "Unsigned": "I do not write your name, and you will not find mine. We both know who owes the other a grey cloak."
+          },
+          "why": {
+            "Throne": "{target} sits where another was meant to sit. You were there. You saw how quickly the candles were changed.",
+            "Office": "{target} took from me in one morning what I had built in half a life, and asked me to stay to lunch.",
+            "Kin": "There is a grave in my family that {target} has never been asked about. I am going to ask.",
+            "Quarrel": "{target} may insult me and I may not answer. That is the law. I have read it closely, and it does not say how long I must go on not answering."
+          },
+          "plan": {
+            "Kill": "I do not want a trial or a speech. I want one evening, one stair, and nobody on it. It need not hurt.",
+            "Depose": "Nobody needs to bleed. {target} can go to a house with a garden, and be brought the news late. I have even thought about the garden.",
+            "Guard": "Find out who holds the keys on feast nights, what he earns, and what he thinks he ought to earn. Our business lies between those two numbers."
+          },
+          "fear": {
+            "Dogs": "Do not come to my house again. The dogs have begun to greet you, and a servant noticed it before I did.",
+            "Third": "We are enough. Every further friend is a further mouth, and I have seen what wine does to the brave ones.",
+            "Sleep": "I sleep well, and that worries me. I had thought that it would be harder to become this."
+          },
+          "end": {
+            "Eat": "Eat this, or burn it. The last one tasted of glue, so I would burn it.",
+            "River": "If anybody asks, we spoke of the river. Settle with yourself now what the river was doing.",
+            "Name": "When it is done, we shall not know each other for a year. I shall miss your cook."
+          }
+        },
+        "Heretic": {
+          "fact": {
+            "Said": "I said it aloud. It was at supper, and somebody dropped a spoon, and then it was so quiet that I heard myself go on.",
+            "Asked": "They asked me what I believe. I think that they expected the usual answer, and so had I, until I opened my mouth.",
+            "Kitchen": "It is no longer a thing that I think in the kitchen. People repeat it to me now in the street, and get it nearly right."
+          },
+          "claim": {
+            "Claim": "It is only this: {claim}. Say it slowly. Where is the harm in it? I have looked, and I find only people it would inconvenience.",
+            "Plain": "I say that {claim}. You have thought it too. I saw your face at the last feast, during the long part."
+          },
+          "fear": {
+            "Knock": "When there is a knock now I finish my mouthful first. So far it has been the baker.",
+            "Priests": "Two priests came, one kind and one not. I was more afraid of the kind one. He wrote things down.",
+            "Few": "There are few of us. We meet to talk and mostly talk about who has not come."
+          },
+          "ask": {
+            "Tell": "Tell me that I am wrong, if you think so. You would be the first to do it with an argument.",
+            "Hide": "I am sending you a chest. It holds winter clothes, and papers under the winter clothes. Do not air it before company.",
+            "Sing": "If they ask whether you know me, say yes. Say that I sing badly. They like a true thing to begin with."
+          }
+        },
+        "Mason": {
+          "open": {
+            "Council": "To the council of {to}. The scaffolding comes down this week. Look up now, before you grow used to it.",
+            "Boots": "To the council of {to}. I write this in my boots, on a plank, with lime on my hands. You will find a thumb at the bottom of the page.",
+            "Once": "To the council of {to}. I write once in a building’s life. Here is the letter."
+          },
+          "fact": {
+            "Stand": "Your walls stand. I pushed. You may push too, I have seen some of you wanting to.",
+            "Foot": "The walls of {town} are up all the way round. I walked along the top with my eyes shut for ten paces. I do not recommend it to the council.",
+            "House": "The work at {town} is finished. It is a little higher than we said and a little later. Nobody will remember the second when they see the first."
+          },
+          "pride": {
+            "Quarry": "The stone is all from one bed. It will go dark evenly. You will not live to see that, nor shall I, but I know it and it pleases me.",
+            "Corner": "Go to the north corner and put your hand on the joint. If you can get a hair into it, I shall come back and do it again for nothing. Use a thick hair.",
+            "Father": "I was taught that a wall is an argument with the rain. This one is well argued."
+          },
+          "money": {
+            "Lime": "There remains the matter of the lime. You said that lime was included. I have the paper here. It does not mention lime. It has some on it.",
+            "Rope": "I have charged for the rope and not for the two men who fell on it. They are well. They have become careful, which is worth paying for."
+          },
+          "ask": {
+            "Name": "I ask that nobody cut a name into it. I have put mine where only a mason would look.",
+            "Rain": "Send somebody up after the first hard frost, somebody light. Let him look and touch nothing."
+          },
+          "close": {
+            "Ladder": "I leave you my ladder until the money comes. It is a good ladder. I look forward to seeing it again.",
+            "Goats": "Keep goats off it. That is all the care it needs, for the first hundred years.",
+            "Sleep": "I am going home to sleep in a house that I did not build. I shall hear every fault in it."
+          }
+        },
+        "Keeper": {
+          "fact": {
+            "Left": "The house is shut: {le:house}, where I had my place by the window. When a town empties, nobody carries the shelves.",
+            "Burned": "{cap:le:house} is gone. I went in as far as the second press. After that the air was not for breathing.",
+            "Key": "I still have the key of {le:house}. It is a good key. It opens nothing now, and I have not been able to put it down."
+          },
+          "books": {
+            "Named": "{cap:le:book} was among the lost. I had read it three times and never liked it. I would now give a great deal to dislike it again.",
+            "Cart": "We loaded what we could on a cart that had carried cabbages. The rest is a list, and I am the only one who can read the list.",
+            "Mice": "People ask what was in them. I say: everything the mice had not finished. It makes them laugh, and then I can leave the room."
+          },
+          "self": {
+            "Know": "I keep reciting things at night, to see what is still there. The beginnings are safe. It is always the end that goes.",
+            "Old": "I am {age}. I had thought that they would outlast me. That was the whole idea of them.",
+            "Dust": "My hands are clean for the first time in years. I keep looking at them as if they were somebody else’s."
+          },
+          "ask": {
+            "Shelf": "You have two or three of ours, borrowed long ago. I never said anything. Do not give them back. Only tell me that they are dry.",
+            "Copy": "If you ever copied a page here, copy it again and leave it with somebody foolish. The wise put things in one place."
+          }
+        },
+        "Sky": {
+          "fact": {
+            "Hair": "There is a comet. You will have been told already, by everybody, and each will have told you what it means. I have watched it with a cord and a lamp.",
+            "Third": "I have now watched the comet for a third night. It moves against the stars by the width of a thumb. I used my own thumb each time.",
+            "Shepherds": "The shepherds saw the comet two nights before anybody at court. I asked why they had not said so. They answered that nobody had asked, and that it was not a sheep."
+          },
+          "claim": {
+            "Reading": "I say {reading}. I know that it is not what you hoped to hear. Those who tell you what you hoped to hear have not been up on the roof.",
+            "Returns": "I put forward {reading}. I did not feel it, dream it or have it from a voice. I counted."
+          },
+          "doubt": {
+            "Books": "The old books contradict me, and one another. I have gone with the ones that got the weather right.",
+            "Crowd": "There is a crowd under my window each evening. They do not look up. They look at me looking up.",
+            "Pray": "I have been asked whether I still pray. I do, and lately with better light."
+          },
+          "ask": {
+            "Record": "Have this written down with the date, and with my name, even if I am wrong. If I am wrong, above all then, so that nobody takes the trouble twice.",
+            "Calm": "I ask that no one be punished on account of it. It would be hard to explain to the next comet.",
+            "Lamp": "I ask for a higher roof, and for the kitchen fires to be put out at night. The first costs money and the second will be harder."
+          }
+        },
+        "Debt": {
+          "fact": {
+            "Lent": "Last year I lent you money. You were good about it, and so was I. It is the last time that either of us mentioned it.",
+            "Purse": "You will remember a purse. I remember it well: brown, with a mended string. I do not even want the purse.",
+            "Year": "It has been a year. I have seen you at two weddings and a funeral, and each time you had just remembered something at the other end of the room."
+          },
+          "polite": {
+            "Friend": "You are my friend, and I want to keep you. I have worked out what that costs, and it is a little less than what you owe me.",
+            "Roof": "I would not ask. But my roof has begun to ask me, always at night, and always in the same corner.",
+            "Forget": "Perhaps you forgot. I say this so that you can say it too. We shall both nod."
+          },
+          "ask": {
+            "Half": "Send half. We shall call it the whole, and I shall think of the other half only when I am ill.",
+            "Goat": "If there is no money, I would take the goat. Not the old one. You know which one, and so does she.",
+            "Work": "If you cannot pay, come and work it off. I have a ditch that would suit you, and we could talk."
+          }
+        }
+      },
+      "Report": {
+        "Won": {
+          "fact": {
+            "Field": "The field is ours, at {land}. {enemy} left it in the afternoon, by every path at once.",
+            "Few": "We were {ours} against {foes}. I write it once, so that it need not be sung.",
+            "Gate": "{town} has opened its gate. It was hunger that turned the key. We only stood outside and waited for it.",
+            "Pots": "They have gone from under the walls of {town}. They left their pots on the fires, and we have eaten what was in them.",
+            "Morning": "It was over before the midday meal. I had thought of many things to say to you in case it went badly, and I have not used one."
+          },
+          "loss": {
+            "Count": "I put our dead at {told}. The count was made at dusk and I did not have it made again.",
+            "Priest": "We have laid {told} of ours in the ground, in a row, with their feet to the road. The ground was hard, and the row is not straight.",
+            "Names": "We lost {told}. I send their names on the other sheet. Three of them I have only by what their friends called them."
+          },
+          "foe": {
+            "Error": "{foe}, who led them, made a mistake that I shall not describe, in case this letter is opened on the way.",
+            "Shoes": "Their people were well armed and badly shod. Somebody over there should be hanged for those shoes. I do not ask that you tell them.",
+            "Prisoners": "We have prisoners. They eat as much as we do and complain less. Tell me whether they are to be sold back, or put to mending the road."
+          },
+          "ask": {
+            "Pay": "The men have not been paid since they left. They have been very nice about it, and I do not like it.",
+            "Widows": "Let the widows be told by somebody who knew the men, and before the bells. The bells can wait an hour.",
+            "Leave": "I ask leave to send the farmers home. They came for a battle, they have had it, and nobody has cut their hay.",
+            "Carts": "I need carts, and somebody who can set a leg. I have songs enough."
+          }
+        },
+        "Lost": {
+          "fact": {
+            "Broke": "We met {enemy} at {land}, and we did not hold. The left went first, then the middle went to see what had become of the left.",
+            "Order": "We have come away from {land}. I would like to write that it was in good order. Some of it was.",
+            "Bread": "{town} is lost. We ate the horses, then the harness, then we talked about it for two days, and then we opened.",
+            "Lifted": "We are no longer before {town}. The walls are as they were. I cannot say the same of those who climbed them.",
+            "Many": "They were {foesTold} if they were one. I counted fires, and I stopped when it became bad for the men to hear me count."
+          },
+          "loss": {
+            "Count": "I can answer for {told} dead. Others are missing, and I am leaving them missing for now.",
+            "Roll": "At roll call {told} did not answer. I had each name called twice, because the first time nobody believed it.",
+            "Names": "We have buried {told}, those that we could go back for. {enemy} let us come with a cart, and helped to push it out of the mud."
+          },
+          "blame": {
+            "Rain": "It had rained for three days, and I had said so on the first. You will find it in my last letter, near the end, where letters are not read.",
+            "Guides": "The guides that we were given knew the country well. They knew it well enough to be gone by morning.",
+            "Foe": "{foe} leads them, and does not do what one expects. I had been told the contrary by people who sat at your table when they said it.",
+            "Late": "The help that was promised came the day after. They were fresh, their boots were clean, and they asked where they should put themselves.",
+            "Mine": "Do not look for whose fault it was. I gave the order, it was a poor one, and it was obeyed very well."
+          },
+          "ask": {
+            "Hold": "I can hold where I am for as long as nobody finds out what I am holding it with.",
+            "Men": "Send no speeches. Send bread, bandage and somebody who can count, in that order.",
+            "Judge": "If I am to be judged, let it be done soon, and by somebody who has been cold.",
+            "Boats": "The ones who ran are coming back, a few each night. I have told the guards to see nothing. I tell you so that you may see nothing also."
+          }
+        },
+        "Siege": {
+          "fact": {
+            "Around": "{enemy} has been round {town} for {days} days. They have dug a ditch, and planted beans along it, which I take for a message.",
+            "Ladders": "This is the {days:ord} day. They tried ladders on two mornings. Their ladders were short by an arm, and they have gone away to think.",
+            "Fires": "For {days} days I have counted their fires from the tower. There are more tonight than there were at first. I tell the town that they are cold."
+          },
+          "store": {
+            "Horses": "We have begun on the horses. Mine went yesterday. I was given the liver, as an honour.",
+            "Water": "There is water. There is no salt, little flour, and a great deal of advice.",
+            "Grain": "The grain will last as long as nobody asks to see it. I keep the granary locked and wear the key where it shows."
+          },
+          "mood": {
+            "Sing": "In the evening they sing on their side and we sing on ours. We have begun to know their second verse.",
+            "Priest": "Prayers are said on the wall now, at the change of the guard. The enemy keeps quiet for them, I will say that.",
+            "Children": "The children collect the arrows and sell them back to us. I have fixed a price, for it was rising."
+          },
+          "ask": {
+            "Relief": "If you are coming, come by night and by the mill. If you are not coming, do not write to say so. Let the gate be the last to hear.",
+            "Smoke": "Light three fires on the ridge if this has reached you. We look at the ridge a good deal."
+          }
+        },
+        "Revolt": {
+          "fact": {
+            "Bell": "{town} rang its bell at the wrong hour and came out into the street. By the time I had my boots on they had the bridge.",
+            "Tax": "It began at the tax table, over a goose. I would give you a better beginning if there were one.",
+            "Granary": "They went for the granary first and the archive second. They ate the one and burned the other, so I write partly from memory."
+          },
+          "down": {
+            "Dawn": "It is finished. We went in at dawn, when courage is lowest and people have no shoes on. I count {told} dead.",
+            "Street": "We took it back street by street. There are {told} dead, and I have had the stones washed, because the children were looking.",
+            "Speech": "I made a speech, and it was not enough. The rest took until evening, and {told} people."
+          },
+          "blame": {
+            "Strangers": "It was the work of strangers. The town is loyal. I have not found the strangers, which shows how cunning they are.",
+            "Few": "A few idle people were behind it. There were a great many of the few.",
+            "Captain": "{leader} led them, and led them well, I am sorry to say. I ask that this line not be read aloud.",
+            "Seat": "{leader} spoke of the realm and its wrongs, and people who had never thought about the realm began to think about it. That is what must not happen again.",
+            "Yoke": "They were not ours before the war, and nobody told them how to become so. They look at my coat, not at me."
+          },
+          "ask": {
+            "Mercy": "I ask to be allowed to forgive the rest. It is cheaper than a garrison, and they would not know what to do with it.",
+            "Rope": "I ask for a free hand and some rope. I shall send back what I do not use.",
+            "Bread": "Send flour before you send judges. In the other order I shall be writing to you again.",
+            "Garrison": "Leave me the men until the harvest. A town with a scythe in its hand has no other business."
+          }
+        },
+        "Plague": {
+          "fact": {
+            "First": "We have {le:plague} in {town}. The first was a tinker, or so everybody says who has never liked tinkers.",
+            "Doors": "{cap:le:plague} is in {town}. I walk down the middle of the street, and people speak to me through doors.",
+            "Carts": "{town} has {le:plague}. It keeps to no quarter and no rank. I had hoped to write that it was only the harbour people, or only the poor."
+          },
+          "loss": {
+            "Count": "I have {told} dead on my list. The man who kept the list before me is on it.",
+            "Priest": "We have buried {told} with prayers. I am told that there are others, behind shutters, whose people are ashamed."
+          },
+          "done": {
+            "Gates": "I have shut the gates. The rich had left by then. They will be your guests, and I would keep them in a barn for a while.",
+            "Fires": "We burn bedding every evening. The smoke does the sick no good, but the healthy feel that something is being done.",
+            "Market": "The market is held in the field now, with a rope between buyer and seller, and the coins go through vinegar. Nobody haggles. It is dreadful to see."
+          },
+          "ask": {
+            "Leave": "I do not ask to leave. I ask that somebody be named who would come after me, and that they learn where things are.",
+            "Physician": "If you send a physician, send one who is not afraid, or one who is well paid. The last was neither, and he has gone.",
+            "Salt": "We need vinegar, salt, and spades. Do not send the ones we returned last year."
+          }
+        }
+      },
+      "Petition": {
+        "Famine": {
+          "fact": {
+            "Seed": "The harvest has failed. We have eaten what was meant for eating, and we are looking at what was meant for sowing.",
+            "Bark": "We grind bark now, with a little flour for the memory of it. The old show the young how it is done. We had hoped that nobody would ever need to ask them.",
+            "Mill": "The mill of {place} has not turned for weeks. The miller sits before it. He has grown thin, and that has frightened people more than the rest."
+          },
+          "loss": {
+            "Count": "We have buried {told}. We counted with care, since we thought you would ask.",
+            "Cradles": "It has killed {told} of us, most of them very old or very small. The ones in between carry them."
+          },
+          "ask": {
+            "Grain": "We ask for grain on loan. We shall give it back by measure, and we shall not say what sort of measure you use when you collect.",
+            "Tax": "We ask to be let off this year’s tax. If that cannot be, we ask that whoever comes for it bring his own dinner.",
+            "Herds": "We ask leave to drive our beasts into your woods. It is forbidden, we know. They are already there."
+          },
+          "promise": {
+            "Return": "Help us through one winter, and you will have sowers in spring. Otherwise you will have fields.",
+            "Sons": "You had soldiers from us each time you asked. We should like them to come home to somebody."
+          }
+        },
+        "Mine": {
+          "fact": {
+            "Sound": "The {metal} has run out. The old miners knew by the sound, some time before anybody would listen to them.",
+            "Rock": "Below the last gallery there is only rock. We have followed the {metal} down as one follows a guest to the door, and it has left.",
+            "Last": "The last basket of {metal} came up this year. It is on the table before us. Nobody wants to be the one who sells it."
+          },
+          "loss": {
+            "Lamps": "We have more lamps than anybody needs above ground, and hands that know one thing.",
+            "Young": "The young are leaving, a few each week, on foot, with their tools. They do not say goodbye. They ask what the next town digs for."
+          },
+          "ask": {
+            "Tax": "The tax on {place} is still reckoned by the basket, as in the good years. We ask that it be reckoned by what is in the basket.",
+            "Fields": "We ask for land that can be ploughed, and for somebody to show us which end of the ox goes first. We are not joking, or not entirely.",
+            "Search": "Send us somebody who can read stone. If there is another seam, we shall find the arms for it. If there is none, let us hear it from a stranger."
+          },
+          "promise": {
+            "Know": "A good part of what you wear on your belt came up our shaft. We do not ask for it back. We ask that you look at it.",
+            "Stay": "We know how to wait in the dark and how to prop up what is falling. There must be a use for that somewhere in your lands."
+          }
+        },
+        "Sacked": {
+          "fact": {
+            "Gate": "{enemy} came through our gate and stayed until there was nothing left to carry. They took the gate as well.",
+            "Night": "You know what was done here by {enemy}. We shall write only what was not told: that it was slow, and that they were not even angry.",
+            "Three": "For three days {place} belonged to anybody who could lift it. On the fourth we came out of the cellars and did not know our own street."
+          },
+          "loss": {
+            "Count": "We have counted {told} dead. We count them again each time somebody else is found under the beams.",
+            "Bell": "There are {told} dead. We cannot ring for them. The bell went with the rest, and we hear that it is a kettle now, or several."
+          },
+          "ask": {
+            "Wall": "We ask for a wall. We asked before, and were told that nobody would come so far for so little. They came, and they did not find it little.",
+            "Men": "We ask for men to sleep here until the roofs are on. They need not be brave. It is enough that they snore, so that we hear somebody.",
+            "Names": "Some of ours were taken away alive. We ask you to buy them back. We have made a list, with what each can do, though they were worth something to us without that."
+          },
+          "promise": {
+            "Stones": "We shall carry the stones ourselves. We have a good many of them lying about just now.",
+            "Shame": "We were told that belonging to a realm was worth its price. We should like to be able to go on saying so to our children."
+          }
+        },
+        "Road": {
+          "fact": {
+            "Grass": "There is grass on the road to {partner}, between the ruts and lately in them. Fewer carts come each season, and they do not stop.",
+            "Inn": "The innkeeper on the road to {partner} has let half his beds to hens. He says that they pay better. That is how we learned that the trade was leaving.",
+            "Closed": "The road to {partner} is shut by the war. On our side stand your soldiers, on the other side theirs, and between them a cart of cheese that nobody dares to fetch.",
+            "Carts": "Nothing goes to {partner} any more, and nothing comes. We have no quarrel with {partner}. We have cousins there, and three unpaid bills."
+          },
+          "loss": {
+            "Salt": "Salt is sold by the spoon. A bride last month asked for a sack of it and nothing else, and people thought her clever.",
+            "Fair": "At the last fair there were eleven stalls, and four of them sold the same onions."
+          },
+          "ask": {
+            "Guard": "We ask for one safe day a month, with a flag, on which carts may pass. Both armies eat, and somebody must be selling to them.",
+            "Bridge": "We ask that the bridge be mended. The last man sent to look at it wrote that it could still bear a cart. It could. It has.",
+            "Toll": "We ask you to lower the toll. A toll on an empty road brings in nothing, and has to be guarded by a man with a hat."
+          },
+          "promise": {
+            "Wheels": "Give us back the wheels, and we shall see to the rest, as we always have, and pay for it, as we always have.",
+            "Count": "We enclose what the road paid you in a good year. It is one line. We have left the line under it empty, for this year."
+          }
+        },
+        "Fire": {
+          "fact": {
+            "Oven": "A baker’s oven was left lit, by a baker whom we shall not name, since everybody here does so all day long.",
+            "Candle": "A lodger read in bed. We have nothing against reading. He got out by the window with the book, and the street did not.",
+            "Hay": "A carter slept in the hay with his pipe, against the rule and against his wife’s advice. The wind did the rest."
+          },
+          "loss": {
+            "Part": "The fire took {part}, and {told} people. We walk about by memory, and turn at corners that are not there.",
+            "Dead": "We have lost {told} people and {part}. The rest smells of it. We have washed everything twice, and we still wake up at night to look."
+          },
+          "ask": {
+            "Timber": "We ask for timber from your woods, and for the right to choose it, for last time we were sent what the woods did not want.",
+            "Years": "We ask to pay no tax for as long as people here sleep in the hall. You may send somebody to count who sleeps there. He would have to sleep there too."
+          },
+          "promise": {
+            "Tile": "We shall build with wider streets this time. Everybody agrees on it, as long as it is the neighbour who moves back.",
+            "Buckets": "We have bought buckets, and fixed who runs and who pours. It should have been done before. We write that ourselves, to save you the trouble."
+          }
+        }
+      },
+      "Trial": {
+        "Heresy": {
+          "charge": {
+            "Held": "They were charged with holding, and with saying where others could hear it, that {claim}.",
+            "Taught": "The charge was read: that they taught that {claim}, in a barn, to people who had come in for the warmth."
+          },
+          "said": {
+            "Laughed": "Asked whether it was true, the first of them laughed. Told that this would be written down, the same one asked how it is spelled.",
+            "Repeat": "Asked to take it back, one said: “I can say that I do not think it. You would then have a liar here, as well as a heretic.”",
+            "Bread": "One said that they had met to share bread, and that the rest had come up by itself, as it does. Asked who began it, this one said: “The bread.”",
+            "Mother": "An old woman said that she had it from her mother, and her mother from a priest. The priest’s name was asked for. She was sorry, she said, she had liked him."
+          },
+          "judge": {
+            "Priest": "A priest spoke for some time on the danger of small errors. The judges asked him to come to the large one.",
+            "Offer": "The court offered pardon to anybody who would sign. The pen went along the bench and came back."
+          },
+          "end": {
+            "Sentence": "Sentence: death, for {dead:people}. It was read quickly, by the youngest of the judges, because the others had looked at him.",
+            "Ropes": "Condemned: {dead}. The sentence was carried out before noon. The crowd was large, and went home without its usual noise."
+          }
+        },
+        "Plot": {
+          "charge": {
+            "Kill": "It was read out that {leader}, with others, meant to have {targetFull} killed, and had gone so far as to choose the stair.",
+            "Depose": "It was read out that {leader}, with others, meant to put {targetFull} out of the seat and somebody else into it. The somebody else was not in court, and was said to be surprised."
+          },
+          "found": {
+            "Letter": "A letter was shown. {leader} said that it was a forgery, and then corrected the clerk, who had misread a word of it.",
+            "Given": "One of their own had come to the guard at night and told everything, in order, like a person who has practised.",
+            "Servant": "A servant said that the guests had come one by one, by the garden, in dry weather, all in hoods. Asked whether that had seemed strange, the servant said: “Not in that house.”"
+          },
+          "said": {
+            "Leader": "{leader} said: “If I had done it, you would all have been at the feast, and you, judge, would have asked for a seat near me.” The clerk was told not to write this.",
+            "Member": "{member} said that the talk had been about a river. {leader}, asked apart, also said a river. They did not say the same river.",
+            "Silent": "{leader} did not answer, neither to the name, nor to the charge, nor to the offer of a chair."
+          },
+          "end": {
+            "Sentence": "Found guilty. What was then said about the sentence was said in the small room, and I was not called in.",
+            "Kept": "Found guilty, and led out by the side door. The goods of the house are to be counted. The counting has begun with the horses, as it always does."
+          }
+        },
+        "Charge": {
+          "charge": {
+            "Brought": "{one} brings a charge against {other}, and has brought also a chair, two cousins and something to eat.",
+            "Swore": "{one} swore to tell the truth about {other}, and it was plain to the court that this had been looked forward to."
+          },
+          "cause": {
+            "Post": "The cause is a post that one wanted and did not get. The court asked whether that is a crime. It was told: “It is the way it was done.”",
+            "Office": "The cause is an office taken away. {one} had brought the old seal in a cloth, and was asked to put it back in the cloth.",
+            "Throne": "The cause is a succession. {one} drew up the family on the table with beans. A bean was contested.",
+            "Kin": "The cause is a death in the family of {one}. When it was named, those standing took off their hats, and {other} was the first to do so.",
+            "Word": "The cause is a word said before witnesses. The court asked to hear the word. It was brought to the bench on paper, and passed along, and the paper was kept.",
+            "Old": "The cause goes back so far that both had to be reminded of it, and they then disagreed about whose turn it had been."
+          },
+          "said": {
+            "Denied": "{other} denied it all, and then denied some of it, and at the end asked who had told them.",
+            "Witness": "A witness had seen everything. It came out that he had seen it from the inn, through a wall. He asked to be thanked for coming.",
+            "Cousin": "A cousin of {one} spoke in favour of {other}. There was some movement on the bench of the family. The cousin went home by another street."
+          },
+          "end": {
+            "Adjourned": "Adjourned, so that both may think. The court has little hope of the thinking.",
+            "Costs": "Costs to be shared. It was the only point on which both cried out together."
+          }
+        }
+      },
+      "Notice": {
+        "Robbers": {
+          "fact": {
+            "Crossing": "{who} was robbed near {town} in broad daylight, and has given the court an account of it, with gestures.",
+            "Road": "There are thieves on the road by {town}. They have robbed {who}, who had been told to wait for company, and had not wished to."
+          },
+          "look": {
+            "Voices": "They were several, with cloth over their faces. One of them has a cold. Another said “if you please”.",
+            "Horse": "Look for a grey horse with one white ear, and for whoever has begun to feed it well.",
+            "Scar": "One is tall, and one has a scar on the hand, or dirt. Do not seize a man for being tall. It was tried last year."
+          },
+          "pay": {
+            "Silver": "Twenty in silver to whoever brings them in, ten for a name that proves true. For a name that proves to be a neighbour one dislikes, nothing.",
+            "Goods": "Whoever returns the goods to the well by night will not be watched for. After the new moon we shall watch."
+          }
+        },
+        "Lost": {
+          "fact": {
+            "Sack": "Lost: {le:thing}. It was here, and then the trouble came, and then it was not here.",
+            "Taken": "{cap:le:thing} is missing from {place}. We do not say stolen. We say that it did not walk."
+          },
+          "look": {
+            "Mark": "It cannot be mistaken for another. If you have to ask yourself whether it is the one, it is not.",
+            "Weight": "Three people here can describe it, and they agree on the weight and on nothing else. Bring it, and we shall let them argue.",
+            "Book": "It is a book. For those who have not seen one: it is flat, it opens on one side only, and it is not to be used to light anything."
+          },
+          "pay": {
+            "Silver": "The reward is in silver and has already been put aside. It may be looked at, on market days, through the glass.",
+            "Quiet": "No question will be asked of whoever brings it back. It has cost the council three sittings to agree on that sentence. Make use of it."
+          }
+        },
+        "Forbidden": {
+          "fact": {
+            "Say": "It is said in some houses that {claim}. It is not so, and from today it is forbidden to say it, at table, at work, or in one’s sleep if anybody is listening.",
+            "Kitchens": "Whoever teaches that {claim} teaches against what the priests teach. This applies to kitchens also, where most of it is taught."
+          },
+          "leader": {
+            "Shelter": "{leader}, who began it, is to be given neither bed, nor bread, nor a corner to talk in.",
+            "Hear": "Nobody is to go and hear {leader}. Those who went only to disagree are to stay at home as well."
+          },
+          "pain": {
+            "Fine": "The first time it is a fine. The second time it is a larger one. Nobody is advised to ask about the third.",
+            "House": "The house where it is said will lose its door. It may be bought back, at the price of a door and an apology.",
+            "Gate": "Whoever will not give it up may leave, by the nearest gate, before the harvest is counted, and may think it elsewhere."
+          }
+        },
+        "Coin": {
+          "fact": {
+            "Same": "The new coin is worth what the old one was worth. It says so on it.",
+            "Weigh": "There is a new coin. It is somewhat lighter, for the comfort of those who carry it. It buys what the old one bought, and nobody need weigh it."
+          },
+          "pain": {
+            "Refuse": "Whoever refuses it pays a fine. The fine is to be paid in the old coin.",
+            "Bakers": "Bakers have been heard to ask which coin one means to pay with, before saying the price. That is to stop today."
+          },
+          "why": {
+            "War": "The realm has had great costs. They were for your good, and are too long to list here. The list may be seen by asking, and the asking will be noted.",
+            "Trust": "A coin is worth what people believe of it. You are therefore ordered to believe."
+          }
+        },
+        "Water": {
+          "fact": {
+            "Draw": "{cap:water} has made people ill. Nobody is to drink of it until this notice is gone. That it looks clean is no argument. It looked clean before.",
+            "Boil": "Boil {water}. Boil it for the children first. Those who say that their fathers never boiled anything are asked how their fathers are."
+          },
+          "rule": {
+            "Beasts": "Beasts are to be watered below the town and not above it. It has been said before. It is now being said with a fine.",
+            "Tanners": "The tanners are to move their pits. The tanners say that it is the dyers. The dyers are to move theirs as well.",
+            "Bucket": "One bucket is to be used for water, and another for the other thing. They will be painted, since it appears that this is needed."
+          },
+          "pain": {
+            "Fine": "Two days of digging at the new ditch for whoever breaks this rule. The digging is needed, so do not count on our mercy.",
+            "Neighbour": "If you see a neighbour drawing water where it is forbidden, say so to him. If he does not listen, say so to us. If he falls ill, say nothing."
+          }
+        },
+        "Plague": {
+          "fact": {
+            "Gates": "The gates of {place} are shut because of {le:plague}. Do not knock. The guard is under orders to feel sorry and to do nothing.",
+            "Cloth": "There is {le:plague} in {place}. A house with a cloth on the door is not to be entered, not by family, not by creditors."
+          },
+          "rule": {
+            "Bury": "The dead go out before sunrise, by the small street, with two bearers and no speeches. The speeches will be held later, all of them together.",
+            "Bells": "The bells will not be rung for each one. People were counting.",
+            "Guests": "No feasts, no fairs, no more than six at a wedding, the couple included."
+          },
+          "pain": {
+            "Fine": "Whoever hides a sick person will be shut in with that person, and may then look after them properly.",
+            "Wall": "Whoever climbs the wall to get out will be let go, and will not be let in again. Whoever climbs it to get in will be asked why."
+          }
+        },
+        "Missing": {
+          "fact": {
+            "Left": "{who} left {place} for {dest}, and has not come to {dest}. Somebody on that road must have seen a person.",
+            "Wait": "I am looking for {who}, {years} years old, last seen on the road to {dest}. The soup was still warm when I began to wait."
+          },
+          "look": {
+            "Walk": "Known by a way of walking, as if there were a small dog in front that must not be trodden on.",
+            "Coat": "Wearing a coat turned twice, and carrying bread for three days, with too much salt in it. I made it.",
+            "Song": "Hums without knowing it, always the same four notes. If you have been hearing four notes, write to me."
+          },
+          "pay": {
+            "Table": "I have no silver to offer. There is a place at my table for whoever brings news, whatever news it is.",
+            "Bones": "If there is nothing left to bring back, tell me the place. I want to know which way to look."
+          }
+        }
+      },
+      "Travel": {
+        "Road": {
+          "why": {
+            "Trade": "I went to {dest} to sell, and came back having bought. It is the usual way, and I shall explain it to my family once more.",
+            "Pray": "I went to {dest} because I had promised to when I was ill. Once well, one looks for the small print. There was none.",
+            "Preach": "I was sent to {dest} to speak of holy things to people who were busy. I have spoken. Some of them looked up.",
+            "Visit": "I went to {dest} to see people of mine. It is better to go than to write, and better to have gone than to go.",
+            "Look": "I went to {dest} for no reason. I was asked for one at every gate, and in the end I said “cheese”, and was let through.",
+            "Vow": "I went to {dest} to ask for something. I shall not say what. The keeper said that they all say that, and that it is usually a cow.",
+            "Cart": "I had something to sell, and {dest} had not yet seen it. By the third gate I understood why nobody had tried."
+          },
+          "one": {
+            "Farming": "{town1}: fields up to the doorsteps. They looked at my shoes, and then at my hands, and gave me less bread.",
+            "Mining": "{town1} digs. Everything is grey there, the bread too, and people talk loudly even in bed. I know it, the walls are thin.",
+            "Fishing": "{town1} smells from a long way off, and then one cannot smell it any more, and that is when one should worry.",
+            "Trade": "In {town1} I bought a knife, sold it, and bought it again before evening. I still do not know who earned by it. It was not me.",
+            "Crafts": "{town1} makes things. I asked a potter how long he had been at it, and he said: “This one, since the morning.”",
+            "Shrine": "In {town1} everything is holy, and has a price on it. I touched a stone, and felt better, and then felt for my purse.",
+            "Military": "{town1} is full of soldiers with nothing to do. They have painted every bucket.",
+            "Plain": "Of {town1} I remember a bridge and a very good pear.",
+            "Hunger": "In {town1} they had nothing. A woman sold me a boiled root and watched me eat it. I left the half. It was the longest meal of the journey.",
+            "Burnt": "{town1} has burned. They were laying out streets with string between the chimneys. One man was sweeping his floor. He had only the floor.",
+            "Sick": "At {town1} there was sickness, and the gate was shut. They let bread down to us on a rope, and we sent up the money in vinegar."
+          },
+          "two": {
+            "Farming": "{town2}: they were getting the hay in. Nobody had time for me until I took a fork, and then nobody would let me leave.",
+            "Mining": "In {town2} a miner asked me what the hills look like from the other side. I told him. He thought about it, and said that it was what he had supposed.",
+            "Fishing": "In {town2} the boats were in and everybody was mending nets. They mend as others talk. I sat with them, and was handed a net.",
+            "Trade": "{town2} has a market so large that I got lost in the onions. Everything there comes from somewhere else, the people too.",
+            "Crafts": "In {town2} I had my boots mended by a man who sighed over them as a physician sighs. They have not leaked since. I should have paid him for the sigh.",
+            "Shrine": "{town2} was full of pilgrims, all asking one another whether they felt anything.",
+            "Military": "In {town2} the guard wrote down my name, my trade and the colour of my horse. I have no horse. He wrote down brown.",
+            "Plain": "I passed through {town2} in the rain and have nothing to say against it except the rain.",
+            "Hunger": "There was hunger in {town2}. The dogs had gone, and nobody spoke of where. I said that I had eaten, which was not true.",
+            "Burnt": "One smells {town2} before one sees it. It burned. A girl showed me her house, room by room, with her arm, in the air.",
+            "Sick": "We went round {town2} by the fields, for it was sick. Somebody waved to us from a window for as long as we could see it."
+          },
+          "road": {
+            "Robbers": "We were robbed. They were polite and took their time. They left me this book, after reading a little of it.",
+            "Mud": "Two days of mud. I do not describe it. It described itself on everything I own.",
+            "Dogs": "The dogs of this country bark first and look afterwards. I have met councils like that.",
+            "Ferry": "The ferryman asked for the fare in the middle of the river. It is the right place for it.",
+            "Company": "I walked three days beside a man who sold nails. He told me everything about nails. I did not know that I would miss him."
+          },
+          "there": {
+            "Smaller": "{dest} at last. It is smaller than it was in the telling, and the hill is on the other side.",
+            "Asked": "In {dest} they asked me what is said of them where I come from. Nothing is said of them. I told them that they are known for their honesty.",
+            "Bed": "I slept in {dest} in a real bed, and lay awake, because nothing in it was a stone."
+          }
+        }
+      },
+      "Will": {
+        "Life": {
+          "heir": {
+            "House": "The house goes to {heir}, with the damp in the back room. We have both always known that it is there.",
+            "Tools": "My tools go to {heir}. They are to be used. If I am told, where I am going, that they hang on a wall, I shall find a way of being angry.",
+            "Sword": "{heir} has my arms and may sell them. They were never as good as people said, and nor was I. We got by on being on time.",
+            "Shop": "The shop goes to {heir}, with the debts owed to it. I have marked the ones that will be paid. There is no need to visit the others, except to be seen.",
+            "Books": "My papers go to {heir}, who has asked me for years what is in them. There is less than was hoped, and it is mostly about the weather.",
+            "Nephews": "I have no child to leave the house to. It may go to whoever has been kind to it. The neighbours will know. They have been watching."
+          },
+          "spouse": {
+            "Bed": "{spouse} keeps the bed, the good blanket, and the last word.",
+            "Keys": "{spouse} is to have the keys, and nobody is to ask for them before a year is out, however kindly."
+          },
+          "thing": {
+            "Thing": "{cap:le:thing} is not to be sold, lent, or shown to guests who have been drinking. I have done all three."
+          },
+          "other": {
+            "Second": "To {second}, the field and the mule. I know what will be said about the mule. It is a good field.",
+            "Even": "{second} is to have the same in weight, though not in kind. I have used the scale twice. Do not use it a third time, it will only hurt you."
+          },
+          "friend": {
+            "Friend": "To {friend}, my chair, which was half yours as it was. Sit in it, and complain about something on my behalf."
+          },
+          "soul": {
+            "Bury": "Have the prayers said, all of them, even the slow ones. I have waited through them for others.",
+            "Feast": "There is to be a meal, with meat. Whoever weeps is to be given more, and whoever tells the story of the ladder is to be stopped.",
+            "Debts": "I owe the cobbler for one shoe. We have disagreed about the other for years, and I now give in. Pay him for two.",
+            "Stone": "I want a stone with my name on it, spelled correctly. Have it checked by somebody who did not like me. They are the careful ones.",
+            "Dog": "The dog is to be let in at night. I have denied it for years, but he was always let in at night."
+          }
+        }
+      },
+      "Account": {
+        "Trade": {
+          "out": {
+            "Load": "Set out in good order. Everything on this list was on the cart when it left. That much I can swear to.",
+            "Weather": "Weather fair out and foul back. Goods wrapped twice, myself once."
+          },
+          "margin": {
+            "Robbed": "In the margin: robbed on the way. Bought again at double, from a man who, I think, had been standing behind the others.",
+            "Sick": "In the margin: there was sickness in {dest}. I did my business from the cart, and I burned my gloves. The gloves are not charged. They ought to be.",
+            "Dear": "In the margin: they were hungry in {dest}. I could have asked three times the price. I asked twice. I put that here because I do not know where else to put it.",
+            "War": "In the margin: because of {le:war} there is a soldier at every bridge, and each of them has a mother who is ill.",
+            "Toll": "In the margin: the man at the toll asked what was in the last barrel. I said vinegar. He asked to taste it. It was vinegar. We were both disappointed.",
+            "Partner": "In the margin: my partner says that I ought to have waited a week for better prices. My partner was not there. My partner has a stove.",
+            "Mule": "In the margin: the mule ate a straw hat belonging to a customer. Paid, and not listed, since I do not know under what.",
+            "Measure": "In the margin: in {dest} they measure with a shorter stick. I noticed on the second day. I sold with theirs from the third."
+          },
+          "sum": {
+            "Gain": "Gained: {gain}. Tell the others that it was less, and they will be content.",
+            "Thin": "{gain} to the good. For that I have slept in eleven beds, of which two were dry.",
+            "Lesson": "Lost: {gain}. I enter it under learning.",
+            "Shame": "{gain} to the bad. I have gone over it for a mistake, and there is one. It was setting out."
+          }
+        }
+      }
+    },
+    "bend": {
+      "None": "Nothing: the chronicle nowhere speaks against it.",
+      "FewerDead": "The report says {told} dead. The chronicle counts {dead}.",
+      "MoreDead": "The letter says {told} dead. The chronicle counts {dead}. Those who ask for help seldom round down.",
+      "TownLeft": "{town} stands empty today. It was left {years:years} after this was written.",
+      "WarCause": "The chronicle gives the cause as {casus}. It does not say which of the two was right.",
+      "WarTaking": "No wrong is named, and the chronicle has none to add: it was a war to take land.",
+      "WarEven": "Neither could know how it would end: {years:years}, {dead} dead, and no winner.",
+      "WarWon": "The writer’s side won, after {years:years} and {dead} dead on both sides together.",
+      "WarLost": "The writer’s side lost, after {years:years} and {dead} dead on both sides together.",
+      "PeaceDead": "Nobody put the dead of the war in the treaty. There were {dead}.",
+      "PeaceBroken": "The two were at war again {years:after}, in {le:next}.",
+      "PeaceHeld": "The two never fought each other again, up to the last year of the chronicle.",
+      "AfterDead": "The letter speaks of land and of furniture, and not of the {dead} who died on that side.",
+      "AllyHeld": "The alliance was never broken, up to the last year of the chronicle.",
+      "AllyBroken": "The alliance was broken {years:after}.",
+      "BreakYears": "The letter does not say that the alliance had held for {years:years}.",
+      "MoreFoes": "The report puts the enemy at {foesTold}. The chronicle has {foes}, against {ours}.",
+      "HidOdds": "Left out: the victors were {ours}, against {foes}.",
+      "HidSack": "Left out: {town} was sacked afterwards, and {killed} people died in it.",
+      "SiegeSacked": "The town held out for {more} more days. It was then taken and sacked.",
+      "SiegeTaken": "The town held out for {more} more days, and was then taken.",
+      "SiegeHeld": "The besiegers left after {more} more days. The town was not taken.",
+      "RevoltCause": "The report does not give the reason. The chronicle does: {cause}.",
+      "PlagueAll": "The sickness had not finished. It killed {all} people in all, here and elsewhere.",
+      "PlagueYears": "The sickness lasted until the year {until}, and killed {all} people in all, here and elsewhere.",
+      "NoticeDead": "The notice gives no number. There were already {dead} dead.",
+      "FamineOften": "It was not the first time: {town} had gone hungry {times} times in the thirty years before.",
+      "MineYears": "The mine had been worked for {years:years}. Nobody can say that there had been no time to think of the end.",
+      "RoadShut": "The road was closed for good that year.",
+      "RoadThin": "The chronicle notes that trade thinned on that road. It says nothing of the innkeeper.",
+      "FireCause": "How the fire began is the town’s own story. The chronicle does not know.",
+      "AnswerSilent": "The chronicle keeps no trace of what was promised here, nor of whether it was done.",
+      "GriefHow": "The letter does not say how. The chronicle does: {death}.",
+      "GriefCount": "The letter does not say that it was the child number {buried} that this parent buried.",
+      "NeverAgain": "No office was ever given back to the author.",
+      "OfficeAgain": "The author held an office again {later:after}: {next}.",
+      "NeverChosen": "The author never held an office after that.",
+      "ChosenLater": "The author’s turn did come, {later:after}: {next}.",
+      "PassedQuarrel": "It did not end with a letter. The quarrel between the two is in the chronicle.",
+      "TrialOne": "One person was put to death.",
+      "TrialDead": "{dead} people were put to death. The record gives no names.",
+      "HereticFree": "The teaching was never forbidden.",
+      "HereticForbidden": "The teaching was forbidden {later:after}.",
+      "MasonAlone": "The letter says “I” throughout. The chronicle too gives only the master’s name, and none of those who carried the stone.",
+      "KeeperLost": "The chronicle puts the loss at {lost} works.",
+      "SkyRight": "The author was proved right, {later:after}.",
+      "SkyWrong": "The author was proved wrong, {later:after}.",
+      "SkyOpen": "Nobody ever settled whether the author was right.",
+      "DebtOpen": "The chronicle has the loan. It does not say whether it was paid back.",
+      "ChargePeace": "The two made their peace in the end.",
+      "ChargeBlood": "The court did not settle it. The two came to blows with steel.",
+      "ChargeOpen": "The chronicle knows of no peace between the two.",
+      "RobbedOften": "The council does not say how often it happens. The chronicle has {times} such cases there in fifteen years.",
+      "RobbersNever": "The chronicle never says that anybody was caught.",
+      "MissingDead": "{who} was already dead when this was put up: {way}.",
+      "ThingFound": "It was found again {later:after}.",
+      "ThingNever": "It has not been found, up to the last year of the chronicle.",
+      "ForbiddenTried": "It did not stop at fines. There was a trial {later:after}, and people were put to death.",
+      "ForbiddenAccepted": "The same teaching was accepted {later:after}.",
+      "CoinWorth": "The new coin was worth {worth}.",
+      "LoveMarried": "The letter does not mention that its author was married, to {wed}.",
+      "LoveSoon": "The two were married the same year.",
+      "LoveWed": "The two were married {later:after}.",
+      "LoveNever": "The two never married.",
+      "PlotFound": "The plot was found out. This letter was among the proofs.",
+      "PlotGiven": "One of them told. The plot was given away from the inside.",
+      "PlotDone": "It was done.",
+      "PlotFailed": "It was tried, and it failed.",
+      "TrialHanged": "{leader} was put to death.",
+      "TrialSpared": "{leader} was not put to death. The record does not say why.",
+      "PostRevoked": "The post was taken away again after {years:years}.",
+      "PostStayed": "The author stayed {years:years} in that post.",
+      "MissedHunger": "The notes say nothing of the famine in {missed}, which the chronicle has at that very time.",
+      "MissedBurnt": "The notes do not mention that {missed} had just burned.",
+      "MissedSick": "The notes do not mention that there was sickness in {missed} at the time.",
+      "WillChildren": "The will names {named} of the children. {living} were living.",
+      "WillSoon": "The author died the year after.",
+      "AccountPlain": "The chronicle has the journey. It never knew the prices.",
+      "AuthorDied": "The author died {later:after}.",
+      "ReaderDied": "The one it was written to died {later:after}."
+    },
+    "casus": {
+      "Border": "a quarrel over the border",
+      "Faith": "their faiths",
+      "Relic": "a relic that each side claimed",
+      "Revanche": "an older defeat",
+      "Throne": "a claim to the throne",
+      "Take": "the wish for more land",
+      "Homage": "an oath of homage given up"
+    },
+    "season": {
+      "Spring": "of spring",
+      "Summer": "of summer",
+      "Autumn": "of autumn",
+      "Winter": "of winter"
+    },
+    "dating": {
+      "Reign": "the {count:ord} year of {byFull}",
+      "Founding": "the {count:ord} year of {place}",
+      "Faith": "the {count:ord} year since {by} taught",
+      "Fire": "{count:years} after the great fire",
+      "Sack": "{count:years} after the sack",
+      "Hunger": "{count:years} after the hungry year",
+      "Sickness": "{count:years} after the sickness"
+    },
+    "kind": {
+      "Letter": "Letters",
+      "Treaty": "Treaties",
+      "Trial": "Trials",
+      "Notice": "Notices",
+      "Travel": "Travel notes",
+      "Will": "Wills",
+      "Report": "Reports",
+      "Petition": "Petitions",
+      "Account": "Accounts"
+    },
+    "one": {
+      "Letter": "Letter",
+      "Treaty": "Treaty",
+      "Trial": "Record of a trial",
+      "Notice": "Notice",
+      "Travel": "Travel notes",
+      "Will": "Will",
+      "Report": "Report",
+      "Petition": "Petition",
+      "Account": "Account"
+    },
+    "title": {
+      "Treaty": {
+        "Peace": "The peace between {realm} and {toRealm}",
+        "Alliance": "The alliance of {realm} and {toRealm}"
+      },
+      "Letter": {
+        "Defiance": "{author} declares war on {to}",
+        "Defied": "{author} answers {to}",
+        "Break": "{author} gives back an oath",
+        "After": "{author}, home from the signing",
+        "Answer": "What {author} answered {to}",
+        "Grief": "{author}, after the death of {gone}",
+        "Comfort": "{author} to {to}, who is in mourning",
+        "Love": "{author} to {to}, folded small",
+        "Posting": "{author} arrives in {town}",
+        "Protest": "{author}, out of office",
+        "Passed": "{author}, passed over",
+        "Plot": "{author} writes of a river",
+        "Heretic": "{author} said it aloud",
+        "Mason": "{author} hands over the work",
+        "Keeper": "{author} mourns a house of books",
+        "Sky": "{author} on the comet",
+        "Debt": "{author} to {to}, about a purse"
+      },
+      "Report": {
+        "Won": "{author} reports a victory",
+        "Lost": "{author} reports a defeat",
+        "Siege": "{author}, from inside {town}",
+        "Revolt": "{author} on the rising in {town}",
+        "Plague": "{author}, from sick {town}"
+      },
+      "Petition": {
+        "Famine": "{town} asks for bread",
+        "Mine": "{town} has dug everything out",
+        "Sacked": "{town} asks for a wall",
+        "Road": "{town} has grass on its road",
+        "Fire": "{town} after the fire"
+      },
+      "Trial": {
+        "Heresy": "What was said before the judges of {place}",
+        "Plot": "The case against {leader}",
+        "Charge": "{one} against {other}"
+      },
+      "Notice": {
+        "Robbers": "Wanted at {place}",
+        "Lost": "Lost at {place}",
+        "Forbidden": "Forbidden by {author}",
+        "Coin": "The new coin of {author}",
+        "Water": "The water of {place}",
+        "Plague": "{place} shuts its gates",
+        "Missing": "{author} is looking for {who}"
+      },
+      "Travel": {
+        "Road": "{author} on the road to {dest}"
+      },
+      "Will": {
+        "Life": "The will of {author}"
+      },
+      "Account": {
+        "Trade": "{author} counts the journey to {dest}"
+      }
+    },
+    "good": {
+      "Honey": "Honey, jars",
+      "Firewood": "Firewood, bundles",
+      "Baskets": "Baskets",
+      "Grain": "Grain, sacks",
+      "Flax": "Flax, bales",
+      "Cheese": "Cheeses",
+      "Apples": "Apples, crates",
+      "Wool": "Wool, fleeces",
+      "Hides": "Hides",
+      "Tallow": "Tallow, tubs",
+      "SaltFish": "Salt fish, barrels",
+      "LampOil": "Lamp oil, jars",
+      "Rope": "Rope, coils",
+      "IronBars": "Iron, bars",
+      "Copper": "Copper, plates",
+      "Whetstones": "Whetstones",
+      "Cloth": "Cloth, lengths",
+      "Pepper": "Pepper, small bags",
+      "Needles": "Needles, papers",
+      "Salt": "Salt, sacks",
+      "Pots": "Pots",
+      "Knives": "Knives",
+      "Leather": "Leather, sides",
+      "Buckets": "Buckets",
+      "Candles": "Candles, dozens",
+      "Beads": "Prayer beads, strings",
+      "Wax": "Wax, cakes",
+      "Straps": "Straps",
+      "Boots": "Boots, pairs",
+      "Nails": "Nails, kegs",
+      "Toll": "Tolls, fodder and one night at an inn"
+    },
+    "sign": {
+      "Seal": "Seal of {authorFull}",
+      "Town": "For the council of {author}: a seal, and {count} crosses",
+      "TownSeal": "Seal of the town of {author}",
+      "Hand": "{author}, by my own hand",
+      "Mark": "{author}: a mark, drawn slowly",
+      "Clerk": "The clerk of the court of {author}",
+      "None": "No signature. The corner where it should be has been cut off."
+    },
+    "keeper": {
+      "House": "In {le:by}, at {at}.",
+      "Family": "With {by}, at {at}, in the family.",
+      "Town": "In the town chest of {at}.",
+      "Ruin": "In the ruins of {at}."
+    },
+    "state": {
+      "Whole": "Whole.",
+      "Burnt": "The bottom is burned away.",
+      "Torn": "Torn across. A piece is missing.",
+      "Damp": "Damp has eaten part of the ink.",
+      "Copied": "A copy, made in the year {copied}. The first sheet is lost."
+    },
+    "lost": {
+      "Burnt": "[the rest is burned]",
+      "Damp": "[unreadable]"
+    },
+    "note": {
+      "1": "I have copied this as I found it, mistakes and all. The good ones are mine.",
+      "2": "Here the first sheet has a stain in the shape of a hen. I could not copy that.",
+      "3": "Copied by order. Nobody has said for whom, and I did not ask twice.",
+      "4": "One line could not be read. I have left it out rather than improve it.",
+      "5": "I copied this in the cold with two pairs of gloves. Any letter that looks like another is that other.",
+      "6": "The one who wrote this pressed too hard on the pen. I have not copied that either, but I thought it should be known.",
+      "7": "The margins held sums that belong to somebody else’s cheese. Left out."
+    },
+    "office": {
+      "King": "King",
+      "Marshal": "Marshal",
+      "Consul": "Consul",
+      "War-leader": "War-leader",
+      "Chief": "Chief",
+      "Regent": "Regent",
+      "Governor": "Governor",
+      "High Priest": "High Priest",
+      "High priest": "High priest",
+      "Ruler": "Ruler",
+      "Champion": "Champion",
+      "Praetor": "Praetor",
+      "Elder": "Elder",
+      "Warden": "Warden",
+      "Prefect": "Prefect",
+      "Master": "Master",
+      "Steward": "Steward",
+      "Alderman": "Alderman",
+      "Officer": "Officer"
+    },
+    "number": {
+      "people1": "one person",
+      "peopleN": "{n} people",
+      "years0": "less than a year",
+      "years1": "one year",
+      "yearsN": "{n} years",
+      "after0": "that same year",
+      "after1": "one year later",
+      "afterN": "{n} years later",
+      "council": "the council of {name}"
+    },
+    "ui": {
+      "title": "Papers",
+      "intro": "Letters, treaties, notices and accounts of the time. Each was written by somebody who knew only so much, and wanted something. The chronicle stands beside it.",
+      "count": "{shown} of {all} papers",
+      "all": "All",
+      "search": "Search the papers…",
+      "realm": "Realm",
+      "allRealms": "All realms",
+      "time": "Time",
+      "allTimes": "All times",
+      "years": "Years {from} to {to}",
+      "empty": "No paper matches.",
+      "none": "Nothing was found in this world.",
+      "missing": "There is no such paper.",
+      "back": "All papers",
+      "print": "Print",
+      "copy": "Copy as text",
+      "copied": "Copied",
+      "chronicle": "What the chronicle says",
+      "bend": "What the paper leaves out",
+      "kept": "Where it is",
+      "pair": "The other side",
+      "answer": "Its answer, or what it answers",
+      "damagedBy": "What was done to it",
+      "note": "Note of the one who copied it",
+      "aboutTitle": "Papers of the time",
+      "by": "by",
+      "about": "about",
+      "year": "year {year}",
+      "clause": "{n}.",
+      "goods": "Goods",
+      "quantity": "Count",
+      "got": "Got",
+      "paid": "Paid",
+      "sum": "In all",
+      "seasonDay": "the {day:ord} day {season}",
+      "yearDay": "the {day:ord} day of the year",
+      "dated": "{when}, {dating} (year {year})",
+      "more": "Show all {n}"
+    }
   }
 }
