@@ -123,6 +123,32 @@ public sealed class VassalTests
         }
     }
 
+    /// <summary>A throne has an heir when its own law would find one, not only when somebody was adopted.</summary>
+    [Fact]
+    public void AThroneIsHeirlessOnlyWhenNobodyCouldFollow()
+    {
+        WorldState world = Run(7, WorldFeatures.None, 60).World;
+        List<Civilization> born = world.ActiveCivilizations()
+            .Where(realm => !realm.CurrentRulerId.IsNone && world.CultureOf(realm).Succession != SuccessionLaw.Adoptive)
+            .ToList();
+        Assert.All(born, realm => Assert.True(realm.HeirId.IsNone));
+        Assert.Contains(born, realm => Succession.HasHeir(world, realm));
+
+        foreach (Figure figure in world.Figures)
+        {
+            if (figure.IsAlive && !Succession.HoldsAThrone(world, figure)) figure.DeathYear = world.EndYear;
+        }
+
+        Assert.All(born, realm => Assert.False(Succession.HasHeir(world, realm)));
+    }
+
+    /// <summary>Every annexation used to say that the throne had no heir.</summary>
+    [Fact]
+    public void ARealmWithAnHeirIsAnnexedForAnotherReason() =>
+        Assert.Contains(
+            Runs.SelectMany(run => run.World.Chronicle.Events),
+            entry => entry.Kind == EventKind.VassalAnnexed && entry.DataValue("cause") == "its people long used to it");
+
     [Fact]
     public void ItRepeatsItself() =>
         Assert.Equal(WorldExporter.Fingerprint(Runs[0].ToExport()), WorldExporter.Fingerprint(Run(7).ToExport()));

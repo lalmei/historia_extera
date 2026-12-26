@@ -198,6 +198,19 @@ public static class Succession
         return line;
     }
 
+    /// <summary>Whether anybody stands ready to follow the ruler a realm has now, under its own law.</summary>
+    /// <remarks>
+    /// Under <see cref="SuccessionLaw.Adoptive"/> only a named heir counts: anybody else would have to
+    /// fight for it. Draws nothing.
+    /// </remarks>
+    public static bool HasHeir(WorldState world, Civilization civilization)
+    {
+        Culture culture = world.CultureOf(civilization);
+        return culture.Succession == SuccessionLaw.Adoptive
+            ? Adoption.HeirOf(world, civilization) is not null
+            : Claimants(world, civilization, culture, civilization.CurrentRulerId).Count > 0;
+    }
+
     /// <summary>Keeps each house's strongest claimant and drops the rest of its line.</summary>
     private static List<Figure> OnePerHouse(List<Figure> line)
     {

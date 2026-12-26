@@ -74,6 +74,10 @@ public sealed class Civilization
     /// <summary>
     /// Whom the ruler has adopted to follow them, under <see cref="SuccessionLaw.Adoptive"/>.
     /// </summary>
+    /// <remarks>
+    /// Always none under any other law, so it does not say whether a throne has an heir. Ask
+    /// <see cref="World.Succession.HasHeir"/>.
+    /// </remarks>
     public EntityId HeirId { get; set; } = EntityId.None;
 
     /// <summary>Who governs while the ruler is a minor. <see cref="EntityId.None"/> otherwise.</summary>

@@ -126,7 +126,7 @@ public sealed class VassalSystem : ISystem
         if (busy || year - homage.Since < YearsBeforeAnnexing || share * AnnexationRatio > 1.0) return;
         if (overlord.CurrentRulerId.IsNone) return;
 
-        bool heirless = vassal.HeirId.IsNone;
+        bool heirless = !Succession.HasHeir(world, vassal);
         double joins = AnnexationChance
             * (vassal.CultureId == overlord.CultureId ? 1.6 : 0.7)
             * (Diplomacy.Relation(vassal, overlord) > 0.0 ? 1.4 : 0.7)
