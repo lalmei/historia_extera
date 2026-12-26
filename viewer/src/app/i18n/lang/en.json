@@ -267,8 +267,8 @@
     "unrelated": "This world's recorded history wasn't started from a Stone Age. This is a new simulation on its planet."
   },
   "generatorPage": {
-    "title": "Initialize Engine",
-    "description": "Choose how to form the land and how many years of history to record."
+    "title": "New world",
+    "description": "Choose what this world will have. Nothing starts before the last button."
   },
   "generator": {
     "error": {
@@ -293,125 +293,171 @@
       "size": "World dimensionality",
       "sizeUnits": "World size in units",
       "units": "units",
-      "wrapping": "Planetary wrapping",
-      "realWays": "Real ways"
+      "wrapping": "Planetary wrapping"
     },
     "seed": {
       "random": "Pick a seed at random"
     },
     "size": {
-      "range": "Multiples of {step}, from {min} to {max}."
+      "range": "Multiples of {step}, from {min} to {max}.",
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large"
     },
     "wrapping": {
       "description": "Connect east/west edges seamlessly"
     },
-    "realWays": {
-      "description": "Journeys and armies follow valleys, passes, rivers and coasts instead of straight lines. The same seed gives another history."
-    },
     "features": {
-      "label": "More to live through",
-      "none": "none",
-      "chosen": "{n} chosen",
-      "all": "Choose all",
-      "clear": "Clear",
-      "description": "Each one adds to the history. The first two groups change its course, so the same seed gives another world. The last only reads it.",
       "group": {
-        "nature": "Land and sky",
-        "people": "Peoples and towns",
-        "after": "Memory and ruins",
-        "stories": "For stories"
+        "land": "Nature",
+        "society": "Society",
+        "tales": "Mysteries and tales",
+        "after": "After the fall",
+        "ways": "Roads and travel"
       },
       "land": {
         "label": "Fields and woods",
-        "description": "Soil tires and rests. Woods are cut and grow back."
+        "description": "Soil tires and rests. Woods are cut and grow back.",
+        "example": "A town clears its forest for two centuries, its fields tire, and some of its people leave.",
+        "where": "Each region's page, and the map of worn land."
       },
       "mines": {
         "label": "Seams that run out",
-        "description": "Mines empty, and prospectors find new ones."
+        "description": "Mines empty, and prospectors find new ones.",
+        "example": "A town rich in silver declines when the seam stops, and another rises where a new one is found.",
+        "where": "The towns' pages and the list of mines."
       },
       "climate": {
         "label": "Changing climate",
-        "description": "Some centuries are colder, wetter or drier."
+        "description": "Some centuries are colder, wetter or drier.",
+        "example": "A cold century spoils the northern harvests and pushes a people south.",
+        "where": "The climate timeline and the regions' pages."
       },
       "herds": {
         "label": "Herds and fisheries",
-        "description": "Beasts fall sick, and waters are fished out."
+        "description": "Beasts fall sick, and waters are fished out.",
+        "example": "A cattle plague empties a realm's barns. A harbour stops fishing for want of fish.",
+        "where": "The towns' and regions' pages."
       },
       "markets": {
         "label": "Prices and coin",
-        "description": "Dear years, shortages and debased money."
+        "description": "Dear years, shortages and debased money.",
+        "example": "A war cuts a road: salt triples in price in three towns, and a king debases his coin to pay his soldiers.",
+        "where": "Each town's page, under prices."
       },
       "vassals": {
         "label": "Vassals and hired soldiers",
-        "description": "Realms bow to others, and companies fight for pay."
+        "description": "Realms bow to others, and companies fight for pay.",
+        "example": "A small realm pays tribute to avoid invasion, then rebels when its master weakens.",
+        "where": "The realms' pages and the list of wars."
       },
       "learning": {
         "label": "Lost and found techniques",
-        "description": "What people know how to do spreads, and can be forgotten."
+        "description": "What people know how to do spreads, and can be forgotten.",
+        "example": "One workshop knows how to cast great bells. A plague takes it, and the method is lost for a hundred years.",
+        "where": "The peoples' and towns' pages."
       },
       "heresies": {
         "label": "Heresies",
-        "description": "Forbidden teachings, hidden circles and trials."
+        "description": "Forbidden teachings, hidden circles and trials.",
+        "example": "A priest teaches that the god has no face. He is tried, and his circle goes on in secret.",
+        "where": "The religions' and figures' pages."
       },
       "fires": {
         "label": "Fires and foul water",
-        "description": "Towns burn, sicken and build again."
+        "description": "Towns burn, sicken and build again.",
+        "example": "A timber quarter burns in a night, and the town rebuilds it in stone.",
+        "where": "The towns' pages and their chronicle."
       },
       "omens": {
         "label": "Signs before the end",
-        "description": "Signs in the last years before an ending its author wrote."
+        "description": "Signs in the last years before an ending its author wrote.",
+        "example": "Thirty years before the end, beasts leave a valley and a well turns bitter.",
+        "where": "The chronicle of the last years."
       },
       "ruins": {
         "label": "Ruins with a past",
-        "description": "What each ruin was, how it ended and what still stands."
+        "description": "What each ruin was, how it ended and what still stands.",
+        "example": "A fort that fell in 412: who took it, what still stands and what may be found there.",
+        "where": "The ruins page and the map."
       },
       "reclaim": {
         "label": "The wild returns",
-        "description": "The land as it would be found long after."
+        "description": "The land as it would be found long after.",
+        "example": "Two hundred years on, the road is a forest and the harbour has silted up.",
+        "where": "The page of the land after the end, with a slider of years."
       },
       "rumours": {
         "label": "Rumours",
-        "description": "How each people tells the same event."
+        "description": "How each people tells the same event.",
+        "example": "A battle with two hundred dead has a thousand among the losers.",
+        "where": "Each event's page."
       },
       "old-omens": {
         "label": "… for a whole century",
-        "description": "The signs begin a hundred years before, not thirty."
+        "description": "The signs begin a hundred years before, not thirty.",
+        "example": "The first sign is a century old, and hardly anyone understood it.",
+        "where": "The chronicle of the last century."
       },
       "legends": {
         "label": "Legends",
-        "description": "What is still told of the dead, the ruins and the lost, and how it changes from town to town. The history stays the same."
+        "description": "What is still told of the dead, the ruins and the lost, and how it changes from town to town. The history stays the same.",
+        "example": "A captain who died at a bridge becomes, three towns on, a giant who still guards the crossing.",
+        "where": "The legends page, the ruins and the sheets."
       },
       "free-legends": {
         "label": "Legends about your own people too",
-        "description": "Without this, the peoples, people and towns you wrote are left out of every legend."
+        "description": "Without this, the peoples, people and towns you wrote are left out of every legend.",
+        "example": "A legend may grow around a king you wrote.",
+        "where": "The legends page."
       },
       "secrets": {
         "label": "Secrets and open conflicts",
-        "description": "Hidden groups behind real events, what is kept from others with the clues that lead to it, and what the last year leaves unsettled."
+        "description": "Hidden groups behind real events, what is kept from others with the clues that lead to it, and what the last year leaves unsettled.",
+        "example": "A fire passes for an accident. A letter, a witness and a debt lead to those who wanted it.",
+        "where": "The secrets page. The truth opens only at a click."
       },
       "plots": {
         "label": "Hidden groups that act",
-        "description": "They also strike, steal and smuggle on their own account. This changes the history."
+        "description": "They also strike, steal and smuggle on their own account. This changes the history.",
+        "example": "A circle has a minister killed, and the succession turns out otherwise.",
+        "where": "The secrets page and the chronicle."
       },
       "customs": {
         "label": "Laws, feasts and sayings",
-        "description": "Each grew from something that happened. The history stays the same."
+        "description": "Each grew from something that happened. The history stays the same.",
+        "example": "Since a siege, a town rings no bells one day a year. A traitor left his name to an insult.",
+        "where": "The customs page, with the calendar of feasts."
       },
       "nature": {
         "label": "Beasts, plants and daily life",
-        "description": "What lives and grows in each country, its remedies, and how people eat, dress and build there."
+        "description": "What lives and grows in each country, its remedies, and how people eat, dress and build there.",
+        "example": "The grey wolf of the hills, the root that brings a fever down, the bread one valley eats.",
+        "where": "The regions' and peoples' pages."
       },
       "travel": {
         "label": "Travel",
-        "description": "Days on the road, inns, tolls and dangers, on the real roads of the world."
+        "description": "Days on the road, inns, tolls and dangers, on the real roads of the world.",
+        "example": "Nine days on foot, an inn at the pass, two tolls, and wolves in winter.",
+        "where": "The travel page."
       },
       "papers": {
         "label": "Papers of the time",
-        "description": "Letters, treaties, trials, notices and travel notes, each as its author saw things."
+        "description": "Letters, treaties, trials, notices and travel notes, each as its author saw things.",
+        "example": "One treaty seen in the victor's letter and in the diary of the defeated.",
+        "where": "The papers page."
       },
       "free-peoples": {
-        "label": "For your own peoples too",
-        "description": "Without this, no secret, custom, saying or paper is made up for the peoples you wrote."
+        "label": "Make things up for your peoples too",
+        "description": "Without this, no secret, custom, saying or paper is made up for the peoples you wrote.",
+        "example": "A proverb or a letter may be made up for a people you wrote.",
+        "where": "The secrets, customs and papers pages."
+      },
+      "real-ways": {
+        "label": "Real ways",
+        "description": "Travellers and armies follow valleys, passes, rivers and coasts instead of a straight line.",
+        "example": "An army goes round a mountain by its pass and comes too late to lift the siege.",
+        "where": "The map, with its roads, and the view in relief."
       }
     },
     "source": {
@@ -490,7 +536,8 @@
     "finishAt": "Stop at year {year} and keep it",
     "discard": "Discard",
     "discardConfirm": "Discard this history? The years simulated so far, up to {year}, will be lost. To save them, stop and keep it instead.",
-    "back": "Back"
+    "back": "Back",
+    "attempt": "Seed {seed}, try {n} of {total}: the one before contradicted your data."
   },
   "library": {
     "title": "Worlds Library",
@@ -3868,6 +3915,171 @@
     "hunger": {
       "one": "Famine struck once in the last hundred years, in {last}, at {town}.",
       "other": "In the last hundred years, famine struck one town or another {n} times. The last was in {last}, at {town}."
+    }
+  },
+  "creation": {
+    "layout": {
+      "label": "Layout",
+      "page": "All on one page",
+      "steps": "Step by step"
+    },
+    "step": {
+      "start": "Start",
+      "world": "The world",
+      "data": "My data",
+      "review": "Summary",
+      "next": "Next",
+      "back": "Back",
+      "of": "Step {n} of {total}"
+    },
+    "mode": {
+      "label": "What kind of history?",
+      "simple": "Simple",
+      "simpleInfo": "The basic history, with no option.",
+      "rich": "Rich",
+      "richInfo": "Everything that tells more without changing the history.",
+      "full": "Full",
+      "fullInfo": "Every option. The same seed tells another history.",
+      "custom": "Your own",
+      "customInfo": "What you chose below."
+    },
+    "option": {
+      "on": "{n} of {total}",
+      "all": "All",
+      "none": "None",
+      "changes": "Changes the history",
+      "adds": "Only adds",
+      "example": "For example:",
+      "where": "See it on:",
+      "needs": "Goes with “{name}”.",
+      "ending": "Needs an ending written in your data.",
+      "yours": "Needs peoples of your own.",
+      "cost": {
+        "none": "Time: next to nothing",
+        "light": "Time: a little more",
+        "heavy": "Time: clearly more"
+      }
+    },
+    "worldInfo": "Seed, length, size and number of peoples.",
+    "data": {
+      "intro": "Your peoples, their histories and trades, your terrain and your planet. The files stay where they are and are never changed. Your corrections count from the next world on.",
+      "none": "none",
+      "used": "in use",
+      "folder": "Folder",
+      "placeholder": "Paste the path of a folder, or choose one",
+      "browse": "Choose…",
+      "look": "Check",
+      "looking": "Reading the folder…",
+      "forget": "Stop using it",
+      "peoples": "Peoples",
+      "terrain": "Terrain",
+      "planet": "Planet to explore in 3D",
+      "nothing": "Do not use",
+      "empty": "Nothing usable in this folder. Peoples need a pack.json, and a terrain needs its manifest with the images beside it.",
+      "cut": "This folder is very large, and only part of it was looked at. Choose a narrower one.",
+      "fault": "To correct",
+      "line": "line {n}",
+      "facts": "{n} facts",
+      "eras": "{n} eras",
+      "faith": "written faith",
+      "schedule": "{n} events asked for",
+      "trades": "trades",
+      "origins": "prehistory",
+      "ending": "ending: {name}",
+      "size": "{n} units a side",
+      "joined": "east and west edges joined",
+      "more": "Settings for your peoples",
+      "early": "Follow the first centuries",
+      "earlyInfo": "The other populations of the prehistory live their first centuries beside your peoples.",
+      "tries": "Seeds to try",
+      "triesInfo": "If a world contradicts what you wrote, the next seed is tried. Each try takes a whole history.",
+      "sky": "Seed of your sky",
+      "skyInfo": "Optional: the seed of the save whose sky this world should have.",
+      "skyWrong": "The sky seed is a whole number.",
+      "peoplesFrom": "{n}, from your data",
+      "sizeFrom": "{n} units, from your terrain",
+      "noPlanet": "The terrain comes from your data.",
+      "layer": {
+        "Height": "relief",
+        "Temperature": "temperatures",
+        "Rainfall": "rain",
+        "GeologicActivity": "geology",
+        "ForestDensity": "forests",
+        "ShrubDensity": "shrubs",
+        "Lakes": "lakes",
+        "Rivers": "rivers",
+        "Ore": "ore"
+      },
+      "fact": "1 fact",
+      "era": "1 era",
+      "bare": "nothing written of its past",
+      "short": "Your written history begins {oldest} years before the end, and this world lasts only {years}. What is older would not be in the chronicle.",
+      "lengthen": "Make it {n} years"
+    },
+    "browse": {
+      "title": "Choose a folder",
+      "up": "Folder above",
+      "places": "Shortcuts",
+      "empty": "No folder here.",
+      "use": "Use this folder",
+      "cancel": "Cancel"
+    },
+    "preset": {
+      "label": "My settings",
+      "none": "No saved settings.",
+      "name": "Name",
+      "namePlaceholder": "For example: my great world",
+      "save": "Save",
+      "saved": "“{name}” is saved.",
+      "replaced": "“{name}” was replaced.",
+      "unsaved": "This browser could keep nothing.",
+      "load": "Use",
+      "loaded": "“{name}” is in use.",
+      "rename": "Rename",
+      "remove": "Delete",
+      "removeConfirm": "Delete the settings “{name}”? No world is touched.",
+      "renamePrompt": "New name",
+      "taken": "That name is taken.",
+      "share": "Export",
+      "shareInfo": "The exported file holds neither your folders nor the seed of your sky.",
+      "import": "Import a file",
+      "bad": "That file holds no settings that can be read."
+    },
+    "sum": {
+      "title": "Your world",
+      "years": "{n} years",
+      "peoples": "{n} peoples",
+      "size": "{n} units a side",
+      "own": "Your data: {what}",
+      "ownPeoples": "peoples",
+      "ownTerrain": "terrain",
+      "ownPlanet": "planet",
+      "options": "{n} options of {total}",
+      "changes": "The same seed without these options would tell another history.",
+      "time": "Time",
+      "file": "File",
+      "about": "about {n}",
+      "seconds": "{n} s",
+      "minutes": "{n} min",
+      "hours": "{n} h",
+      "megabytes": "{n} MB",
+      "first": "A general estimate. It will fit this computer from your first world on.",
+      "learned": "Fitted to {n} worlds made on this computer.",
+      "learnedOne": "Fitted to the one world made on this computer.",
+      "heavy": {
+        "years": "What weighs most: the length of the history.",
+        "peoples": "What weighs most: the number of peoples.",
+        "size": "What weighs most: the size of the world."
+      },
+      "light": "Options weigh very little beside years and peoples.",
+      "tries": "Up to {n} times as long if every seed is tried.",
+      "planetTime": "Not counting the planet’s own making, which takes several minutes."
+    },
+    "contradictions": {
+      "title": "This world contradicts what you wrote. Nothing was saved.",
+      "advice": "Try more seeds under “My data”, or loosen one of these facts.",
+      "it did not happen": "it did not happen",
+      "it never appeared": "it never appeared"
     }
   }
 }

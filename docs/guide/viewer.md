@@ -704,3 +704,33 @@ Original sections and continuations keep separate labels and dates. A copy made 
 not update the account's original date, and the reader does not assume that later additions
 reached every copy. This comparison currently covers campaign tomes only. See the
 [scope and measured examples](../dev/historiography.md).
+
+## Making a world
+
+**New world**, in the app and the local viewer, sets everything a world can have. Read it on one page beside its summary, or
+one part at a time.
+
+- **Simple**, **Rich** and **Full** are ready-made choices. Rich turns on whatever tells more without changing the history. Full
+  turns everything on, and the same seed then tells another history. Neither makes anything up about peoples you wrote.
+- Each option says what it does, gives an example, names the page that shows it, and says whether it changes the history.
+- The summary estimates the time and the size of the file. It starts from typical worlds and is fitted to those made on
+  your computer. Years, peoples and size weigh far more than options.
+
+### My data
+
+Choose a folder, or paste its path. The engine looks through it, four folders deep, for:
+
+- peoples: a folder with a [`pack.json`](peoples.md), with its histories, trades, schedule and prehistory;
+- a terrain: a [raster manifest](cli.md#raster-terrain) with its images beside it;
+- a planet: an `.orogen` file, to explore the world in 3D. It goes with the terrain cut from it.
+
+What has a fault is listed with the reason and cannot be used. When there are several of a kind, you choose.
+
+Your files are read where they are and never written to. The folder is remembered and read again each time, so a correction
+counts from the next world on. A world made this way has a short code in its file name, which changes when your files do.
+
+If a world contradicts your histories, nothing is saved and the facts are listed. **Seeds to try** goes on with the next seeds.
+
+### My settings
+
+Save the form under a name to use it again. An exported file holds neither your folders nor the seed of your sky.

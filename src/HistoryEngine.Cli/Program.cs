@@ -31,6 +31,13 @@ internal static class Program
                 return 0;
             }
 
+            if (options.Inspect is not null)
+            {
+                Console.OutputEncoding = new System.Text.UTF8Encoding(false);
+                Console.WriteLine(DataFolder.Inspect(options.Inspect).ToJsonString());
+                return 0;
+            }
+
             return Generate(options);
         }
         catch (CliException ex)
@@ -711,6 +718,9 @@ internal sealed record CliOptions
     /// <summary>Print the world the seed makes and how it formed. Simulates nothing.</summary>
     public bool Birth { get; init; }
 
+    /// <summary>Folder to look through for data of one's own. Simulates nothing.</summary>
+    public string? Inspect { get; init; }
+
     /// <summary>Terrain manifest to run over, instead of Phase 1's noise sampler.</summary>
     public string? Terrain { get; init; }
     public string? Prehistory { get; init; }
@@ -816,6 +826,10 @@ internal sealed record CliOptions
 
                 case "--peoples":
                     options = options with { Peoples = Next(args, ref i) };
+                    break;
+
+                case "--inspect":
+                    options = options with { Inspect = Next(args, ref i) };
                     break;
 
                 case "--branch":

@@ -41,7 +41,7 @@ export interface Projection {
 export function companionName(source: string, base: string) {
   const url = new URL(source, base);
   if (url.origin !== new URL(base).origin) return;
-  return /^\/worlds\/(world-s\d+-y\d+-c\d+-z\d+(?:-ewp)?(?:-ways)?(?:-f[0-9a-f]+)?(?:-p\d+)?-orogen\.json\.gz)$/.exec(url.pathname)?.[1];
+  return /^\/worlds\/(world-s\d+-y\d+-c\d+-z\d+(?:-ewp)?(?:-ways)?(?:-f[0-9a-f]+)?(?:-d[0-9a-f]{8})?(?:-p\d+)?-orogen\.json\.gz)$/.exec(url.pathname)?.[1];
 }
 
 /** What a planet's surface is painted from: two columns per row of latitude, from the north-west. */

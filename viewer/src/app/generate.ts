@@ -30,6 +30,18 @@ export interface RunParams {
   realWays?: boolean;
   /** Optional features, by the names the engine's `--with` takes. */
   features?: string[];
+  /** Set by the generator when the reader's own files were used: that they were, never where they are. */
+  ownData?: { digest: string; peoples: boolean; terrain: boolean };
+}
+
+/** The reader's own files a world is made from, by their full paths. See `dev/own-data.mjs`. */
+export interface OwnDataRequest {
+  peoples?: string;
+  terrain?: string;
+  planet?: string;
+  earlyCenturies?: boolean;
+  tries?: number;
+  astraSeed?: number;
 }
 
 export type RunStatus = 'running' | 'done' | 'failed' | 'cancelled';
@@ -81,6 +93,8 @@ export interface Run {
   /** Asked to end early, and finishing the year it is on. */
   stopping?: boolean;
   remainingMs?: number;
+  /** Which seed of how many is being tried, once one was turned down. */
+  attempt?: { at: number; of: number };
   /** The world being carried on, as it was. */
   continues?: { name: string; years: number };
 }
@@ -140,8 +154,8 @@ export function minimumSizeFor(civs: number): number {
   return size;
 }
 
-export async function startRun(params: RunParams): Promise<Run> {
-  return request(RUNS, { method: 'POST', body: JSON.stringify(params) });
+export async function startRun(params: RunParams, data?: OwnDataRequest): Promise<Run> {
+  return request(RUNS, { method: 'POST', body: JSON.stringify(data ? { ...params, data } : params) });
 }
 
 /**

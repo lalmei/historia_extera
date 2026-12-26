@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 
 namespace HistoryEngine.LocalServer;
 
@@ -17,7 +18,7 @@ public enum RunStatus
 /// history: the latest census, a few headlines, and a curve that halves its detail as it fills up.
 /// </summary>
 /// <remarks>Every member locks: the engine's output arrives on other threads than the page's questions.</remarks>
-public sealed class Run(RunParams parameters, Continuation? continues, Func<long>? clock = null)
+public sealed partial class Run(RunParams parameters, Continuation? continues, Func<long>? clock = null)
 {
     private const int LogLines = 200;
     private const int MaxSamples = 160;
@@ -44,6 +45,7 @@ public sealed class Run(RunParams parameters, Continuation? continues, Func<long
     private long? _bytes;
     private string? _error;
     private bool _stopping;
+    private JsonObject? _attempt;
 
     public string Id { get; } = Guid.NewGuid().ToString();
 
@@ -59,6 +61,9 @@ public sealed class Run(RunParams parameters, Continuation? continues, Func<long
     /// <summary>Whether the engine carried a continued history on, rather than telling it again.</summary>
     public bool? Resumed { get; private set; }
 
+    /// <summary>The seed the engine went on to, when a pack turned the one it was given down.</summary>
+    public long? Seed { get; private set; }
+
     internal Process? Child { get; set; }
 
     /// <summary>A line of the engine's output: a progress report, or something to show as it is.</summary>
@@ -68,7 +73,7 @@ public sealed class Run(RunParams parameters, Continuation? continues, Func<long
         if (text.Length == 0) return;
         lock (_gate)
         {
-            if (Progress(text)) return;
+            if (Progress(text) || Attempt(text)) return;
             _log.Add(text);
             if (_log.Count > LogLines) _log.RemoveAt(0);
         }
@@ -140,10 +145,35 @@ public sealed class Run(RunParams parameters, Continuation? continues, Func<long
             Put("headlines", new JsonArray([.. _headlines.Select(h => h.DeepClone())]));
             Put("savingBytes", _savingBytes?.DeepClone());
             if (_stopping) Put("stopping", true);
+            Put("attempt", _attempt);
             Put("remainingMs", Remaining());
             Put("elapsedMs", (_finished ?? _clock()) - _started);
             return report.ToJsonString();
         }
+    }
+
+    [GeneratedRegex(@"^Trying seed (\d+) \((\d+) of (\d+)\)$")]
+    private static partial Regex Trying();
+
+    /// <summary>
+    /// The engine turned a seed down and tells the history again under the next. What the page shows
+    /// begins again with it.
+    /// </summary>
+    private bool Attempt(string line)
+    {
+        Match said = Trying().Match(line);
+        if (!said.Success) return false;
+        Seed = long.Parse(said.Groups[1].Value);
+        _attempt = new JsonObject { ["at"] = long.Parse(said.Groups[2].Value), ["of"] = long.Parse(said.Groups[3].Value) };
+        _samples.Clear();
+        _headlines.Clear();
+        _pace.Clear();
+        _census = null;
+        _towns = null;
+        _land = null;
+        _year = _from = null;
+        _phase = "starting";
+        return true;
     }
 
     private bool Progress(string line)

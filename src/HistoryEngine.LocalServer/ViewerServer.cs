@@ -55,6 +55,8 @@ public sealed class ViewerServer : IAsyncDisposable
     private const string Files = Catalog + "/files/";
     private const string Planets = Catalog + "/planet/";
     private const string Birth = Catalog + "/birth";
+    private const string Data = Catalog + "/data";
+    private const string Folders = Catalog + "/folders";
     private const string Runs = Catalog + "/runs";
     private const string Worlds = "/worlds/";
 
@@ -261,6 +263,16 @@ public sealed class ViewerServer : IAsyncDisposable
             if (_generator.Busy) throw new ConflictException("a world is already being generated");
             await SendAsync(context, 200, await _generator.BirthAsync(seed, context.RequestAborted));
         }
+        else if (path == Folders && method == "GET")
+        {
+            await SendAsync(context, 200, await Task.Run(() => OwnData.Folders(request.Query["path"])));
+        }
+        else if (path == Data && method == "GET")
+        {
+            string folder = OwnData.PathOf(request.Query["path"]);
+            if (_generator.Busy) throw new ConflictException("a world is already being generated");
+            await SendAsync(context, 200, await _generator.InspectAsync(folder, context.RequestAborted));
+        }
         else if (path == Runs || path.StartsWith(Runs + "/", StringComparison.Ordinal))
         {
             await RunsAsync(context, method, path[Runs.Length..].TrimStart('/'));
@@ -335,6 +347,7 @@ public sealed class ViewerServer : IAsyncDisposable
             RunParams p;
             Continuation? continues = null;
             bool replace = false;
+            OwnData? own = null;
             if (planet)
             {
                 (p, upload, replace) = await ReceivePlanetAsync(context, worlds);
@@ -353,7 +366,15 @@ public sealed class ViewerServer : IAsyncDisposable
                 }
                 else
                 {
-                    p = RunParams.Read(name => body[name]);
+                    own = OwnData.Read(body["data"]);
+                    // A terrain says how large its world is, and a pack how many peoples it has.
+                    p = RunParams.Read(name => name switch
+                    {
+                        "civs" when own?.Peoples is not null => 1,
+                        "size" when own?.Terrain is not null => 8192,
+                        _ => body[name],
+                    });
+                    if (own is not null) p = await own.SettleAsync(p, path => _generator.InspectAsync(path, context.RequestAborted));
                 }
             }
 
@@ -363,7 +384,7 @@ public sealed class ViewerServer : IAsyncDisposable
                 return;
             }
 
-            run = _generator.Begin(worlds, p, continues, upload, replace);
+            run = _generator.Begin(worlds, p, continues, upload, replace, own);
         }
         finally
         {

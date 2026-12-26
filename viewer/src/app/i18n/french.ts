@@ -251,3 +251,13 @@ export function phrase(
 export function errorMessage(language: string | undefined, message: string): string {
   return phrase(language, 'error', message);
 }
+
+/**
+ * What the engine found wrong in the reader's own files. English when it is a fault the catalog does
+ * not know, which is better than saying nothing of it.
+ */
+export function faultMessage(language: string | undefined, message: string): string {
+  const said = phrase(language, 'dataFault', message);
+  // A file is called what it is called, at the start of a sentence too.
+  return /^\S+\.\w+/.test(said) ? said : said.charAt(0).toUpperCase() + said.slice(1);
+}

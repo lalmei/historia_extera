@@ -6,6 +6,8 @@ You can write down your own peoples and let the engine seat them in a world.
 dotnet run --project src/HistoryEngine.Cli -- --seed 42 --years 200 --peoples examples/peoples
 ```
 
+Without a command, open **New world** in the app or the local viewer, then [My data](viewer.md#making-a-world).
+
 `examples/peoples` holds a small invented pack. Copy it and change it. The folder `peoples/` at the root
 of the repository is ignored by Git, so a pack kept there stays yours.
 

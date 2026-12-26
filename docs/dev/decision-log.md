@@ -8881,3 +8881,18 @@ belongs to nobody has a folder of its own.
 **Routine events are left out**, and a century keeps 35, so that a page stays under about 30 KB.
 
 **A small ZIP writer of our own**, without compression, to avoid a dependency.
+
+## Making a world without commands (26 December 2026)
+
+**One catalogue.** `newWorld/options.ts` holds the categories and what changes the history. A test fails when a feature is missing
+from it or has no example in one of the languages.
+
+**The engine checks the reader's files.** `--inspect` loads them with the code a run uses, so what the page calls sound is what a
+run accepts.
+
+**Folders are chosen inside the page.** A browser gives a page the files it was handed, never where they lie, and these are read in
+place. Both servers list folders to their own page only.
+
+**No path leaves the request.** The run report says that own data was used, and the file name carries a digest of it.
+
+**Estimates are learned.** The shape comes from measured worlds, the speed from the middle of the last twelve made on the computer.

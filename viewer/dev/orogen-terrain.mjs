@@ -15,7 +15,7 @@ export const MAX_UPLOAD_BYTES = PREFIX + PIXELS + MAX_RIVER_BYTES + 512 * 1024 *
 
 /** @param {string} name */
 export function planetName(name) {
-  return /^world-s\d+-y\d+-c\d+-z\d+(?:-ewp)?(?:-ways)?(?:-f[0-9a-f]+)?(?:-p\d+)?-orogen\.json\.gz$/.test(name)
+  return /^world-s\d+-y\d+-c\d+-z\d+(?:-ewp)?(?:-ways)?(?:-f[0-9a-f]+)?(?:-d[0-9a-f]{8})?(?:-p\d+)?-orogen\.json\.gz$/.test(name)
     ? name.replace(/-orogen\.json\.gz$/, '.orogen')
     : null;
 }

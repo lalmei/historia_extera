@@ -184,8 +184,8 @@
     "unrelated": "L’histoire écrite de ce monde n’est pas issue d’un âge de pierre. Ceci est une nouvelle simulation sur sa planète."
   },
   "generatorPage": {
-    "title": "Initialiser le moteur",
-    "description": "Choisissez comment former le terrain et combien d’années d’histoire enregistrer."
+    "title": "Nouveau monde",
+    "description": "Choisissez ce que ce monde aura. Rien n’est lancé avant le dernier bouton."
   },
   "generator": {
     "error": {
@@ -210,125 +210,171 @@
       "size": "Dimensions du monde",
       "sizeUnits": "Taille du monde en unités",
       "units": "unités",
-      "wrapping": "Bouclage planétaire",
-      "realWays": "Chemins réels"
+      "wrapping": "Bouclage planétaire"
     },
     "seed": {
       "random": "Choisir une graine au hasard"
     },
     "size": {
-      "range": "Par multiples de {step}, de {min} à {max}."
+      "range": "Par multiples de {step}, de {min} à {max}.",
+      "small": "Petit",
+      "medium": "Moyen",
+      "large": "Grand"
     },
     "wrapping": {
       "description": "Relie sans rupture les bords est et ouest"
     },
-    "realWays": {
-      "description": "Les voyageurs et les armées suivent les vallées, les cols, les rivières et les côtes au lieu de la ligne droite. La même graine donne une autre histoire."
-    },
     "features": {
-      "label": "Pour aller plus loin",
-      "none": "aucun",
-      "chosen": "{n} choisis",
-      "all": "Tout choisir",
-      "clear": "Effacer",
-      "description": "Chaque choix enrichit l’histoire. Les deux premiers groupes en changent le cours : la même graine donne un autre monde. Le dernier ne fait que la lire.",
       "group": {
-        "nature": "Terre et ciel",
-        "people": "Peuples et villes",
-        "after": "Mémoire et ruines",
-        "stories": "Pour écrire des histoires"
+        "land": "Nature",
+        "society": "Société",
+        "tales": "Mystères et récits",
+        "after": "Après la chute",
+        "ways": "Routes et voyages"
       },
       "land": {
         "label": "Champs et forêts",
-        "description": "La terre se fatigue et se repose. Les bois sont coupés et repoussent."
+        "description": "La terre se fatigue et se repose. Les bois sont coupés et repoussent.",
+        "example": "Un bourg défriche sa forêt pendant deux siècles, ses champs s’épuisent et une partie des habitants s’en va.",
+        "where": "La page de chaque région et la carte des terres usées."
       },
       "mines": {
         "label": "Filons qui s’épuisent",
-        "description": "Les mines se vident, et l’on en découvre d’autres."
+        "description": "Les mines se vident, et l’on en découvre d’autres.",
+        "example": "Une ville riche de son argent décline quand le filon s’arrête, et une autre naît où l’on en trouve un nouveau.",
+        "where": "Les pages des villes et la liste des mines."
       },
       "climate": {
         "label": "Climat changeant",
-        "description": "Certains siècles sont plus froids, plus humides ou plus secs."
+        "description": "Certains siècles sont plus froids, plus humides ou plus secs.",
+        "example": "Un siècle froid gâche les récoltes du nord et pousse un peuple vers le sud.",
+        "where": "La frise du climat et les pages des régions."
       },
       "herds": {
         "label": "Troupeaux et pêche",
-        "description": "Les bêtes tombent malades, et les eaux se vident."
+        "description": "Les bêtes tombent malades, et les eaux se vident.",
+        "example": "Une peste du bétail vide les étables d’un royaume. Un port cesse de pêcher faute de poisson.",
+        "where": "Les pages des villes et des régions."
       },
       "markets": {
         "label": "Prix et monnaie",
-        "description": "Années chères, pénuries et monnaie affaiblie."
+        "description": "Années chères, pénuries et monnaie affaiblie.",
+        "example": "Une guerre coupe une route : le sel triple de prix dans trois villes, et un roi affaiblit sa monnaie pour payer ses soldats.",
+        "where": "La page de chaque ville, au tableau des prix."
       },
       "vassals": {
         "label": "Vassaux et mercenaires",
-        "description": "Des États se soumettent à d’autres, et des compagnies se battent pour une solde."
+        "description": "Des États se soumettent à d’autres, et des compagnies se battent pour une solde.",
+        "example": "Un petit royaume paie tribut pour ne pas être envahi, puis se révolte quand son maître faiblit.",
+        "where": "Les pages des royaumes et la liste des guerres."
       },
       "learning": {
         "label": "Savoirs perdus et retrouvés",
-        "description": "Les techniques se transmettent et peuvent s’oublier."
+        "description": "Les techniques se transmettent et peuvent s’oublier.",
+        "example": "Un seul atelier sait couler de grandes cloches. Une épidémie l’emporte, et l’on met cent ans à retrouver le procédé.",
+        "where": "Les pages des peuples et des villes."
       },
       "heresies": {
         "label": "Hérésies",
-        "description": "Enseignements interdits, cercles cachés et procès."
+        "description": "Enseignements interdits, cercles cachés et procès.",
+        "example": "Un prêtre enseigne que le dieu n’a pas de visage. On le juge, et son cercle continue en secret.",
+        "where": "Les pages des religions et des personnages."
       },
       "fires": {
         "label": "Incendies et eau sale",
-        "description": "Les villes brûlent, tombent malades et se reconstruisent."
+        "description": "Les villes brûlent, tombent malades et se reconstruisent.",
+        "example": "Un quartier de bois brûle en une nuit, et la ville le rebâtit en pierre.",
+        "where": "Les pages des villes et leur chronique."
       },
       "omens": {
         "label": "Signes avant la fin",
-        "description": "Des signes dans les dernières années avant une fin voulue par l’auteur."
+        "description": "Des signes dans les dernières années avant une fin voulue par l’auteur.",
+        "example": "Trente ans avant la fin, des bêtes quittent une vallée et un puits devient amer.",
+        "where": "La chronique des dernières années."
       },
       "ruins": {
         "label": "Ruines qui racontent",
-        "description": "Ce que fut chaque ruine, sa fin et ce qui tient encore debout."
+        "description": "Ce que fut chaque ruine, sa fin et ce qui tient encore debout.",
+        "example": "Un fort tombé en 412 : qui l’a pris, ce qui tient debout et ce que l’on peut y trouver.",
+        "where": "La page des ruines et la carte."
       },
       "reclaim": {
         "label": "Le retour du sauvage",
-        "description": "Le pays tel qu’on le trouverait longtemps après."
+        "description": "Le pays tel qu’on le trouverait longtemps après.",
+        "example": "Deux cents ans plus tard, la route est une forêt et le port est ensablé.",
+        "where": "La page du pays après la fin, avec un curseur d’années."
       },
       "rumours": {
         "label": "Rumeurs",
-        "description": "Comment chaque peuple raconte un même événement."
+        "description": "Comment chaque peuple raconte un même événement.",
+        "example": "Une bataille de deux cents morts en compte mille chez les vaincus.",
+        "where": "La page de chaque événement."
       },
       "old-omens": {
         "label": "… pendant un siècle",
-        "description": "Les signes commencent cent ans avant la fin, et non trente."
+        "description": "Les signes commencent cent ans avant la fin, et non trente.",
+        "example": "Le premier signe a un siècle, et presque personne ne l’a compris.",
+        "where": "La chronique du dernier siècle."
       },
       "legends": {
         "label": "Légendes",
-        "description": "Ce qu’on raconte encore des morts, des ruines et des choses perdues, et comment cela change de ville en ville. L’histoire reste la même."
+        "description": "Ce qu’on raconte encore des morts, des ruines et des choses perdues, et comment cela change de ville en ville. L’histoire reste la même.",
+        "example": "Un capitaine mort au pont devient, trois villes plus loin, un géant qui garde encore le passage.",
+        "where": "La page des légendes, les ruines et les fiches."
       },
       "free-legends": {
-        "label": "Des légendes sur tes peuples aussi",
-        "description": "Sans ce réglage, les peuples, les personnages et les villes que tu as écrits n’apparaissent dans aucune légende."
+        "label": "Des légendes sur vos peuples aussi",
+        "description": "Sans ce réglage, les peuples, les personnages et les villes que vous avez écrits n’apparaissent dans aucune légende.",
+        "example": "Une légende peut naître autour d’un roi que vous avez écrit.",
+        "where": "La page des légendes."
       },
       "secrets": {
         "label": "Secrets et conflits ouverts",
-        "description": "Des groupes cachés derrière de vrais événements, ce qu’on tait aux autres avec les indices qui y mènent, et ce que la dernière année laisse en suspens."
+        "description": "Des groupes cachés derrière de vrais événements, ce qu’on tait aux autres avec les indices qui y mènent, et ce que la dernière année laisse en suspens.",
+        "example": "Un incendie passe pour un accident. Une lettre, un témoin et une dette mènent à ceux qui l’ont voulu.",
+        "where": "La page des secrets. La vérité ne s’ouvre que d’un clic."
       },
       "plots": {
         "label": "Des groupes cachés qui agissent",
-        "description": "Ils frappent, volent et passent aussi des marchandises pour leur compte. Cela change l’histoire."
+        "description": "Ils frappent, volent et passent aussi des marchandises pour leur compte. Cela change l’histoire.",
+        "example": "Un cercle fait tuer un ministre, et la succession tourne autrement.",
+        "where": "La page des secrets et la chronique."
       },
       "customs": {
         "label": "Lois, fêtes et dictons",
-        "description": "Chacun est né de quelque chose qui s’est passé. L’histoire reste la même."
+        "description": "Chacun est né de quelque chose qui s’est passé. L’histoire reste la même.",
+        "example": "Depuis un siège, une ville ne sonne plus ses cloches un jour par an. Un traître a laissé son nom à une insulte.",
+        "where": "La page des coutumes, avec le calendrier des fêtes."
       },
       "nature": {
         "label": "Bêtes, plantes et vie quotidienne",
-        "description": "Ce qui vit et pousse dans chaque pays, ses remèdes, et comment on y mange, s’habille et bâtit."
+        "description": "Ce qui vit et pousse dans chaque pays, ses remèdes, et comment on y mange, s’habille et bâtit.",
+        "example": "Le loup gris des collines, la racine qui fait tomber la fièvre, le pain que l’on mange dans telle vallée.",
+        "where": "Les pages des régions et des peuples."
       },
       "travel": {
         "label": "Voyages",
-        "description": "Jours de route, auberges, péages et dangers, sur les vraies routes du monde."
+        "description": "Jours de route, auberges, péages et dangers, sur les vraies routes du monde.",
+        "example": "Neuf jours de marche, une auberge au col, deux péages, et des loups en hiver.",
+        "where": "La page des voyages."
       },
       "papers": {
         "label": "Documents d’époque",
-        "description": "Lettres, traités, procès, avis et notes de voyage, chacun du point de vue de son auteur."
+        "description": "Lettres, traités, procès, avis et notes de voyage, chacun du point de vue de son auteur.",
+        "example": "Le même traité vu par une lettre du vainqueur et par le journal d’un vaincu.",
+        "where": "La page des documents."
       },
       "free-peoples": {
-        "label": "Pour tes peuples aussi",
-        "description": "Sans ce réglage, aucun secret, coutume, dicton ou document n’est inventé pour les peuples que tu as écrits."
+        "label": "Inventer aussi pour vos peuples",
+        "description": "Sans ce réglage, aucun secret, coutume, dicton ou document n’est inventé pour les peuples que vous avez écrits.",
+        "example": "Un proverbe ou une lettre peut être inventé pour un peuple que vous avez écrit.",
+        "where": "Les pages des secrets, des coutumes et des documents."
+      },
+      "real-ways": {
+        "label": "Chemins réels",
+        "description": "Les voyageurs et les armées suivent les vallées, les cols, les rivières et les côtes au lieu de la ligne droite.",
+        "example": "Une armée contourne une montagne par le col et arrive trop tard pour lever le siège.",
+        "where": "La carte, avec ses routes, et la vue en relief."
       }
     },
     "source": {
@@ -407,7 +453,8 @@
     "finishAt": "Arrêter à l’année {year} et garder",
     "discard": "Abandonner",
     "discardConfirm": "Abandonner cette histoire ? Les années simulées jusqu’à {year} seront perdues. Pour les enregistrer, choisissez plutôt d’arrêter et de garder.",
-    "back": "Retour"
+    "back": "Retour",
+    "attempt": "Graine {seed}, essai {n} sur {total} : la précédente contredisait vos données."
   },
   "library.rerunReasons": {
     "This export has no supported generation recipe. Rerun the original CLI command or library invocation to create a new export.": "Cet export ne contient pas de paramètres de génération compatibles. Pour créer un nouvel export, reprenez la commande ou l’appel de bibliothèque d’origine.",
@@ -5437,7 +5484,21 @@
       "The terrain {raw} has no land: all {n} of its regions are under water. Check the raster set's heights against its sea level.": "Le relief {raw} n’a aucune terre : ses {n} régions sont sous l’eau. Vérifiez les altitudes par rapport au niveau de la mer.",
       "Seed {raw} raised {n} land regions of {rawAll}, and none is habitable enough to found a civilization on. Try another seed or a larger world.": "La graine {raw} compte {n} régions de terre ferme sur {rawAll}, mais aucune n’est assez habitable pour y fonder un État. Essayez une autre graine ou un monde plus grand.",
       "Seed {raw} raised {n} land region of {rawAll}, and none is habitable enough to found a civilization on. Try another seed or a larger world.": "La graine {raw} compte {n} région de terre ferme sur {rawAll}, mais elle n’est pas assez habitable pour y fonder un État. Essayez une autre graine ou un monde plus grand.",
-      "The terrain {raw} raised {n} land regions of {rawAll}, and none is habitable enough to found a civilization on. Check the raster set's heights against its sea level.": "Le relief {raw} compte {n} régions de terre ferme sur {rawAll}, mais aucune n’est assez habitable pour y fonder un État. Vérifiez les altitudes par rapport au niveau de la mer."
+      "The terrain {raw} raised {n} land regions of {rawAll}, and none is habitable enough to found a civilization on. Check the raster set's heights against its sea level.": "Le relief {raw} compte {n} régions de terre ferme sur {rawAll}, mais aucune n’est assez habitable pour y fonder un État. Vérifiez les altitudes par rapport au niveau de la mer.",
+      "a planet needs the terrain that was cut from it": "Une planète demande le terrain qui en vient.",
+      "a planet is an .orogen file": "Une planète est un fichier .orogen.",
+      "that planet is no longer there": "Cette planète n’est plus à sa place.",
+      "that terrain is no longer there": "Ce terrain n’est plus à sa place.",
+      "there are no peoples in that folder any more": "Il n’y a plus de peuples dans ce dossier.",
+      "that needs peoples of your own": "Ce réglage demande vos propres peuples.",
+      "the early centuries need a pack with a prehistory": "Les premiers siècles demandent des données avec une préhistoire.",
+      "expected the full path of a folder or file": "Donnez le chemin complet du dossier, comme C:\\Mes documents\\Mon monde.",
+      "that folder cannot be opened": "Ce dossier ne peut pas être ouvert.",
+      "there is no folder at '{raw}'": "Il n’y a pas de dossier à cet endroit : {raw}",
+      "folders are shown on this computer only": "Les dossiers ne se consultent que depuis cet ordinateur.",
+      "folders are read on this computer only": "Les dossiers ne se lisent que depuis cet ordinateur.",
+      "no world agreed with the histories in '{raw}'; nothing was written.": "Aucun monde ne respecte tout ce qui est écrit dans « {raw} ». Rien n’a été enregistré.",
+      "tries must be between 1 and {n}": "Le nombre de graines à essayer va de 1 à {n}."
     },
     "check": {
       "{raw1} Gyr (need ≥ {raw2} Gyr)": "{raw1} Ga (minimum {raw2} Ga)",
@@ -5622,6 +5683,120 @@
       "silver": "argent",
       "gold": "or",
       "deeper down": "plus en profondeur"
+    },
+    "dataFault": {
+      "{rawFile}, {rawAt}: The JSON value could not be converted to {rawType}. Path: {rawPath} | LineNumber: {rawLine} | BytePositionInLine: {rawByte}.": "{rawFile} : la valeur de « {rawAt} » n’est pas du genre attendu",
+      "{rawFile}, {rawAt}: {rawWhy} LineNumber: {rawLine} | BytePositionInLine: {rawByte}.": "{rawFile} : ce n’est pas un JSON lisible. Une virgule, un guillemet ou une accolade manque ou est de trop",
+      "no pack.json in '{rawFolder}'": "il n’y a pas de fichier pack.json dans ce dossier",
+      "no file '{rawFile}'": "le fichier « {rawFile} » est introuvable",
+      "no branch file '{rawFile}'": "le fichier « {rawFile} » est introuvable",
+      "'{rawFile}' is outside the pack": "« {rawFile} » se trouve hors du dossier des peuples",
+      "{rawFile} is empty": "{rawFile} est vide",
+      "{rawFile}: no people '{rawId}' in the pack": "{rawFile} : aucun peuple « {rawId} » dans pack.json",
+      "{rawFile}: 'id' must be '{rawId}'": "{rawFile} : « id » doit être « {rawId} », comme le nom du fichier",
+      "{rawFile}: 'people' must be '{rawId}'": "{rawFile} : « people » doit être « {rawId} », comme le nom du fichier",
+      "{rawFile}: needs at least one instruction": "{rawFile} : il faut au moins un événement",
+      "format: expected {n}, found {rawFound}": "pack.json : « format » doit être {n}, et non {rawFound}",
+      "others: cannot be negative": "pack.json : « others » ne peut pas être négatif",
+      "peoples: at least one is needed": "pack.json : il faut au moins un peuple",
+      "ending: needs a 'name' and a 'text'": "la fin : il faut un nom (« name ») et un texte (« text »)",
+      "ending: 'atSea' and 'atSeaFromCoast' must be from 0 to 1": "la fin : « atSea » et « atSeaFromCoast » vont de 0 à 1",
+      "origins: needs a 'file'": "la préhistoire : il manque « file », le nom du fichier",
+      "origins.realms: cannot be negative": "la préhistoire : « realms » ne peut pas être négatif",
+      "relations: '{rawFrom}' to '{rawTo}' must join two different peoples of the pack": "relations : « {rawFrom} » et « {rawTo} » doivent être deux peuples différents de vos données",
+      "relations: opinion of '{rawFrom}' about '{rawTo}' must be from -1 to 1": "relations : l’avis de « {rawFrom} » sur « {rawTo} » va de -1 à 1",
+      "history/{rawPeople}.json, fact '{rawFact}': more reigns are dated before it than its 'rank' leaves room for": "histoire de « {rawPeople} », fait « {rawFact} » : plus de règnes sont datés avant lui que son « rank » ne le permet",
+      "'{rawFile}' is named by {rawManifest} and is not next to it.": "l’image « {rawFile} » est citée par le terrain et n’est pas à côté de lui",
+      "{rawFile}: manifest is empty.": "le fichier du terrain est vide",
+      "{rawFile}: 'worldSize' must be positive{rawRest}": "il manque « worldSize », la largeur du terrain en unités",
+      "{rawFile}: a 'height' layer is required.{rawRest}": "il manque la couche « height », le relief",
+      "{rawFile}: the height layer needs 'seaLevel'{rawRest}": "la couche « height » doit donner « seaLevel », le niveau de la mer entre 0 et 1",
+      "{rawFile}: 'seaLevel' is a normalised raster value in 0..1, got {rawValue}.": "« seaLevel » va de 0 à 1, et non {rawValue}",
+      "{rawFile}: the height layer's 'min' ({rawMin}) must be below its 'max' ({rawMax}).": "dans « height », « min » ({rawMin}) doit être plus petit que « max » ({rawMax})",
+      "{rawFile}: 'latitudes' is {rawRest}": "« latitudes » donne le bord nord puis le bord sud, en degrés, de 90 à -90",
+      "{rawFile}: the '{rawLayer}' layer needs '{rawField}'{rawRest}": "la couche « {rawLayer} » doit donner « {rawField} »",
+      "Expected a greyscale PGM{rawRest}": "une image du terrain n’est pas en niveaux de gris au format PGM",
+      "{faultPlace}: {faultProblem}": "{faultPlace} : {faultProblem}",
+      "{faultPlace}: {rawProblem}": "{faultPlace}, le moteur répond en anglais : {rawProblem}"
+    },
+    "faultPlace": {
+      "history/{rawPeople}.json, fact '{rawFact}'": "histoire de « {rawPeople} », fait « {rawFact} »",
+      "history/{rawPeople}.json, era '{rawEra}'": "histoire de « {rawPeople} », époque « {rawEra} »",
+      "history/{rawPeople}.json, facts[{rawIndex}]": "histoire de « {rawPeople} », fait de rang {rawIndex}",
+      "history/{rawPeople}.json, eras[{rawIndex}]": "histoire de « {rawPeople} », époque de rang {rawIndex}",
+      "history/{rawPeople}.json": "histoire de « {rawPeople} »",
+      "{rawFile}, fact '{rawFact}'": "{rawFile}, fait « {rawFact} »",
+      "people '{rawPeople}', {rawField}": "peuple « {rawPeople} », champ « {rawField} »",
+      "people '{rawPeople}'": "peuple « {rawPeople} »",
+      "peoples[{rawIndex}]": "peuple de rang {rawIndex}",
+      "schedule '{rawId}', values": "calendrier, événement « {rawId} », valeurs",
+      "schedule '{rawId}'": "calendrier, événement « {rawId} »",
+      "schedule[{rawIndex}]": "calendrier, événement de rang {rawIndex}",
+      "the pack": "pack.json",
+      "ending": "la fin",
+      "trades.{rawPart}": "métiers, « {rawPart} »",
+      "origins.file": "la préhistoire"
+    },
+    "faultProblem": {
+      "unknown key '{rawKeys}'": "« {rawKeys} » n’est pas un champ connu. Vérifiez l’orthographe",
+      "needs an 'id'": "il manque « id »",
+      "needs a 'title'": "il manque « title », le titre",
+      "needs a 'text'": "il manque « text »",
+      "needs a 'kind'": "il manque « kind », le genre",
+      "needs 'from' before 'to', counted back from the end (-300 to -200)": "« from » doit venir avant « to », comptés depuis la fin (-300 à -200)",
+      "needs a date: 'at', or 'from' and 'to'": "il manque une date : « at », ou « from » et « to »",
+      "takes 'at' or 'from' and 'to', not both": "donnez « at », ou bien « from » et « to », pas les deux",
+      "needs both 'from' and 'to'": "il faut « from » et « to »",
+      "'from' must come before 'to'": "« from » doit venir avant « to »",
+      "dates count back from the end: -230, or 0 for the last year": "les dates se comptent depuis la fin : -230, ou 0 pour la dernière année",
+      "happens in one year: use 'at'": "cela tient en une année : utilisez « at »",
+      "lasts: use 'from' and 'to'": "cela dure : utilisez « from » et « to »",
+      "id used twice": "cet « id » sert deux fois",
+      "used twice": "utilisé deux fois",
+      "is needed": "ce champ est obligatoire",
+      "overlaps era '{rawEra}'": "elle empiète sur l’époque « {rawEra} »",
+      "overlaps the reign of fact '{rawFact}'": "ce règne empiète sur celui du fait « {rawFact} »",
+      "overlaps the reign of fact '{rawFact}', under another name": "ce règne empiète sur celui du fait « {rawFact} », sous un autre nom",
+      "contradicts fact '{rawFact}' of '{rawPeople}'": "contredit le fait « {rawFact} » de « {rawPeople} »",
+      "contradicts fact '{rawFact}': the two have no contact": "contredit le fait « {rawFact} » : ces deux peuples ne se connaissent pas",
+      "contradicts fact '{rawFact}'": "contredit le fait « {rawFact} »",
+      "contradicts schedule '{rawFact}'": "contredit l’événement « {rawFact} » du calendrier",
+      "'{rawId}' is forbidden as well": "« {rawId} » est aussi interdit",
+      "needs 'with', another people of the pack": "il manque « with », un autre de vos peuples",
+      "needs 'with' to be another people of the pack": "« with » doit être un autre de vos peuples",
+      "needs 'people', the id of a people of the pack": "il manque « people », l’« id » d’un de vos peuples",
+      "needs the 'name' of the town": "il manque « name », le nom de la ville",
+      "'{rawTown}' is neither the capital nor a town founded by then": "« {rawTown} » n’est ni la capitale, ni une ville déjà fondée à cette date",
+      "'{rawTown}' is lost by then (fact '{rawFact}')": "« {rawTown} » est déjà perdue à cette date (fait « {rawFact} »)",
+      "'{rawField}' means nothing for {rawKind}": "« {rawField} » ne veut rien dire pour {rawKind}",
+      "is dated before the people appears ({rawYear}); only what is told can be that old": "ce fait est daté d’avant l’apparition du peuple ({rawYear}). Seul un récit peut être aussi ancien",
+      "is dated before '{rawPeople}' appears ({rawYear})": "ce fait est daté d’avant l’apparition de « {rawPeople} » ({rawYear})",
+      "ends no written war between '{rawA}' and '{rawB}'": "aucune guerre écrite entre « {rawA} » et « {rawB} » ne se termine là",
+      "its 'rank' does not follow the one of fact '{rawFact}'": "son « rank » ne suit pas celui du fait « {rawFact} »",
+      "'rank' counts from 1": "« rank » se compte à partir de 1",
+      "must be from 0 to 1": "la valeur va de 0 à 1",
+      "'values' must be from 0 to 1": "les valeurs vont de 0 à 1",
+      "'age' must be from 16 to 95": "« age » va de 16 à 95",
+      "'loss' must be above 0 and at most 0.9": "« loss » va de 0 à 0,9",
+      "'dies' must not come before the fact, nor after 0": "« dies » ne peut venir ni avant le fait, ni après 0",
+      "takes 'dies' or 'fate', not both": "donnez « dies » ou « fate », pas les deux",
+      "'fate' needs a pack with an 'ending'": "« fate » demande une fin (« ending ») dans pack.json",
+      "needs 'names' or 'blend'": "il manque « names » ou « blend »",
+      "takes 'names' or 'blend', not both": "donnez « names » ou « blend », pas les deux",
+      "no family '{rawFamily}'; known: {rawKnown}": "aucune famille de noms « {rawFamily} ». Il existe : {rawKnown}",
+      "no trade '{rawTrade}'": "aucun métier « {rawTrade} »",
+      "no file '{rawFile}'": "le fichier « {rawFile} » est introuvable",
+      "no {rawWhat} '{rawWord}'; known: {rawKnown}": "« {rawWord} » n’existe pas. Il existe : {rawKnown}",
+      "needs a '{rawWhat}'; known: {rawKnown}": "il manque « {rawWhat} ». Au choix : {rawKnown}",
+      "needs 'what': {rawKnown}": "il manque « what ». Au choix : {rawKnown}",
+      "needs 'do': {rawKnown}": "il manque « do ». Au choix : {rawKnown}",
+      "each needs a 'name'": "il manque un nom (« name ») à l’un d’eux",
+      "each needs a 'title' and a 'text'": "il manque un titre ou un texte à l’un d’eux",
+      "nobody can live in {rawBiome}": "personne ne peut vivre dans ce milieu : {rawBiome}",
+      "needs both 'x' and 'z'": "il faut « x » et « z » ensemble",
+      "is [from, to], from 0 at the north edge to 1 at the south": "deux nombres, de 0 au bord nord à 1 au bord sud",
+      "counts years before the end, from 1": "se compte en années avant la fin, à partir de 1",
+      "cannot be negative; 0 is for life": "ne peut pas être négatif ; 0 veut dire à vie"
     }
   },
   "inline": {
@@ -8565,6 +8740,171 @@
     "hunger": {
       "one": "Une seule famine en cent ans, en {last}, à {town}.",
       "other": "En cent ans, la famine a frappé {n} fois une localité ou une autre. La dernière remonte à {last}, à {town}."
+    }
+  },
+  "creation": {
+    "layout": {
+      "label": "Présentation",
+      "page": "Tout sur une page",
+      "steps": "Pas à pas"
+    },
+    "step": {
+      "start": "Départ",
+      "world": "Le monde",
+      "data": "Mes données",
+      "review": "Résumé",
+      "next": "Suivant",
+      "back": "Précédent",
+      "of": "Étape {n} sur {total}"
+    },
+    "mode": {
+      "label": "Quelle histoire ?",
+      "simple": "Simple",
+      "simpleInfo": "L’histoire de base, sans option.",
+      "rich": "Riche",
+      "richInfo": "Tout ce qui raconte davantage sans changer l’histoire.",
+      "full": "Complet",
+      "fullInfo": "Toutes les options. La même graine donne une autre histoire.",
+      "custom": "Personnalisé",
+      "customInfo": "Votre propre choix, plus bas."
+    },
+    "option": {
+      "on": "{n} sur {total}",
+      "all": "Tout",
+      "none": "Aucun",
+      "changes": "Change l’histoire",
+      "adds": "Ajoute seulement",
+      "example": "Par exemple :",
+      "where": "À voir :",
+      "needs": "Va avec « {name} ».",
+      "ending": "Demande une fin écrite dans vos données.",
+      "yours": "Demande vos propres peuples.",
+      "cost": {
+        "none": "Durée : presque rien",
+        "light": "Durée : un peu plus",
+        "heavy": "Durée : nettement plus"
+      }
+    },
+    "worldInfo": "Graine, durée, taille et nombre de peuples.",
+    "data": {
+      "intro": "Vos peuples, leurs histoires, leurs métiers, votre terrain et votre planète. Les fichiers restent où ils sont et ne sont jamais modifiés. Vos corrections comptent au monde suivant.",
+      "none": "aucune",
+      "used": "utilisées",
+      "folder": "Dossier",
+      "placeholder": "Collez le chemin d’un dossier, ou choisissez-le",
+      "browse": "Choisir…",
+      "look": "Vérifier",
+      "looking": "Lecture du dossier…",
+      "forget": "Ne plus utiliser",
+      "peoples": "Peuples",
+      "terrain": "Terrain",
+      "planet": "Planète à explorer en 3D",
+      "nothing": "Ne pas utiliser",
+      "empty": "Rien d’utilisable dans ce dossier. Il faut un fichier pack.json pour des peuples, ou un fichier de terrain avec ses images à côté.",
+      "cut": "Ce dossier est très grand : seule une partie a été regardée. Choisissez un dossier plus précis.",
+      "fault": "À corriger",
+      "line": "ligne {n}",
+      "facts": "{n} faits",
+      "eras": "{n} époques",
+      "faith": "religion écrite",
+      "schedule": "{n} événements demandés",
+      "trades": "métiers",
+      "origins": "préhistoire",
+      "ending": "fin : {name}",
+      "size": "{n} unités de côté",
+      "joined": "bords est et ouest reliés",
+      "more": "Réglages de vos peuples",
+      "early": "Suivre les premiers siècles",
+      "earlyInfo": "Les autres populations de la préhistoire vivent leurs premiers siècles à côté de vos peuples.",
+      "tries": "Graines à essayer",
+      "triesInfo": "Si un monde contredit ce que vous avez écrit, la graine suivante est essayée. Chaque essai dure une histoire entière.",
+      "sky": "Graine de votre ciel",
+      "skyInfo": "Facultatif : la graine de la partie dont ce monde doit avoir le ciel.",
+      "skyWrong": "La graine du ciel est un nombre entier.",
+      "peoplesFrom": "{n}, d’après vos données",
+      "sizeFrom": "{n} unités, d’après votre terrain",
+      "noPlanet": "Le terrain vient de vos données.",
+      "layer": {
+        "Height": "relief",
+        "Temperature": "températures",
+        "Rainfall": "pluies",
+        "GeologicActivity": "géologie",
+        "ForestDensity": "forêts",
+        "ShrubDensity": "broussailles",
+        "Lakes": "lacs",
+        "Rivers": "rivières",
+        "Ore": "minerais"
+      },
+      "fact": "1 fait",
+      "era": "1 époque",
+      "bare": "rien d’écrit sur son passé",
+      "short": "Votre histoire écrite commence {oldest} ans avant la fin, et ce monde ne dure que {years} ans. Ce qui est plus ancien ne serait pas dans la chronique.",
+      "lengthen": "Passer à {n} ans"
+    },
+    "browse": {
+      "title": "Choisir un dossier",
+      "up": "Dossier du dessus",
+      "places": "Raccourcis",
+      "empty": "Aucun dossier ici.",
+      "use": "Utiliser ce dossier",
+      "cancel": "Annuler"
+    },
+    "preset": {
+      "label": "Mes réglages",
+      "none": "Aucun réglage enregistré.",
+      "name": "Nom",
+      "namePlaceholder": "Par exemple : mon grand monde",
+      "save": "Enregistrer",
+      "saved": "« {name} » est enregistré.",
+      "replaced": "« {name} » a été remplacé.",
+      "unsaved": "Ce navigateur n’a rien pu garder.",
+      "load": "Reprendre",
+      "loaded": "« {name} » est repris.",
+      "rename": "Renommer",
+      "remove": "Supprimer",
+      "removeConfirm": "Supprimer les réglages « {name} » ? Aucun monde n’est touché.",
+      "renamePrompt": "Nouveau nom",
+      "taken": "Ce nom est déjà pris.",
+      "share": "Exporter",
+      "shareInfo": "Le fichier exporté ne contient ni vos dossiers ni la graine de votre ciel.",
+      "import": "Importer un fichier",
+      "bad": "Ce fichier ne contient pas de réglages lisibles."
+    },
+    "sum": {
+      "title": "Votre monde",
+      "years": "{n} ans",
+      "peoples": "{n} peuples",
+      "size": "{n} unités de côté",
+      "own": "Vos données : {what}",
+      "ownPeoples": "peuples",
+      "ownTerrain": "terrain",
+      "ownPlanet": "planète",
+      "options": "{n} options sur {total}",
+      "changes": "La même graine sans ces options donnerait une autre histoire.",
+      "time": "Durée",
+      "file": "Fichier",
+      "about": "environ {n}",
+      "seconds": "{n} s",
+      "minutes": "{n} min",
+      "hours": "{n} h",
+      "megabytes": "{n} Mo",
+      "first": "Estimation générale. Elle s’ajustera à cet ordinateur dès votre premier monde.",
+      "learned": "Ajustée d’après {n} mondes faits sur cet ordinateur.",
+      "learnedOne": "Ajustée d’après le monde déjà fait sur cet ordinateur.",
+      "heavy": {
+        "years": "Ce qui pèse le plus : la durée de l’histoire.",
+        "peoples": "Ce qui pèse le plus : le nombre de peuples.",
+        "size": "Ce qui pèse le plus : la taille du monde."
+      },
+      "light": "Les options pèsent très peu à côté des années et des peuples.",
+      "tries": "Jusqu’à {n} fois plus si toutes les graines sont essayées.",
+      "planetTime": "Sans compter la formation de la planète, qui prend plusieurs minutes."
+    },
+    "contradictions": {
+      "title": "Ce monde contredit ce que vous avez écrit. Rien n’a été enregistré.",
+      "advice": "Essayez plus de graines dans « Mes données », ou assouplissez un de ces faits.",
+      "it did not happen": "cela ne s’est pas produit",
+      "it never appeared": "n’est jamais apparu"
     }
   }
 }

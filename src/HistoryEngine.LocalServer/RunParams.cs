@@ -30,6 +30,9 @@ public sealed record RunParams(long Seed, long Years, long Civs, long Size, bool
 
     public long? PrehistoryYear { get; init; }
 
+    /// <summary>Set when the reader's own files were used.</summary>
+    public OwnMark? Own { get; init; }
+
     public JsonObject ToJson()
     {
         var json = new JsonObject
@@ -39,6 +42,7 @@ public sealed record RunParams(long Seed, long Years, long Civs, long Size, bool
         if (RealWays) json["realWays"] = true;
         if (Features.Length > 0) json["features"] = new JsonArray([.. Features.Split(',').Select(name => (JsonNode)name)]);
         if (Orogen) json["orogen"] = true;
+        if (Own is not null) json["ownData"] = new JsonObject { ["digest"] = Own.Digest, ["peoples"] = Own.Peoples, ["terrain"] = Own.Terrain };
         if (PrehistoryYear is long year) json["prehistoryYear"] = year;
         return json;
     }
@@ -53,16 +57,7 @@ public sealed record RunParams(long Seed, long Years, long Civs, long Size, bool
         long size = Number("size", field("size"));
         if (size % 256 != 0) throw new BadRequestException("size must be a multiple of 256");
 
-        // The engine refuses this too. Checking here as well means the form says so straight away.
-        long regions = Regions(size);
-        if (!inherited && regions < RegionsPerCiv * civs)
-        {
-            long enough = 512;
-            while (Regions(enough) < RegionsPerCiv * civs) enough += 256;
-            throw new BadRequestException(
-                $"a {size}-unit world holds {regions} regions, too few to seat {civs} " +
-                $"civilizations — raise the world size to at least {enough} or ask for fewer");
-        }
+        if (!inherited) CheckRoom(size, civs);
 
         return new RunParams(
             Number("seed", field("seed")),
@@ -71,6 +66,18 @@ public sealed record RunParams(long Seed, long Years, long Civs, long Size, bool
             size,
             Flag("eastWestPeriodic", field("eastWestPeriodic"), false),
             Flag("realWays", field("realWays"), false)) { Features = FeatureChoice.Read(field("features")) };
+    }
+
+    /// <summary>The engine refuses this too. Checking here as well means the form says so straight away.</summary>
+    public static void CheckRoom(long size, long civs)
+    {
+        long regions = Regions(size);
+        if (regions >= RegionsPerCiv * civs) return;
+        long enough = 512;
+        while (Regions(enough) < RegionsPerCiv * civs) enough += 256;
+        throw new BadRequestException(
+            $"a {size}-unit world holds {regions} regions, too few to seat {civs} " +
+            $"civilizations — raise the world size to at least {enough} or ask for fewer");
     }
 
     public static long Regions(long size) => size / RegionSize * (size / RegionSize);

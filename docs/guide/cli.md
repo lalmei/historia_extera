@@ -28,6 +28,7 @@ Use `--help` for the usage text compiled into the current checkout.
 | `--continue <path>` | none | Carry a saved world on to `--years`, its new total length. See [Continuing a world](#continuing-a-world). |
 | `--no-state` | off | Do not write the state file that `--continue` needs. |
 | `--controlled` | off | For programs: report progress as JSON lines and accept `stop` on standard input. |
+| `--inspect <path>` | none | Print what lies in a folder of your own data as JSON, faults included, and simulate nothing. |
 | `--birth` | off | Print the seed's world and how it formed as JSON and simulate nothing. |
 | `--fingerprint` | off | Print only the export SHA-256 digest and write no world file. |
 | `--peoples <dir>` | none | Seat the peoples of a [pack](peoples.md). It sets the number of founding civilizations. |

@@ -73,22 +73,7 @@ public sealed class Generator(string[] engine, Action<Process>? adopt = null) : 
         await _births.WaitAsync(limit.Token);
         try
         {
-            using Process child = Start(["--seed", Text(seed), "--birth"]);
-            child.StandardInput.Close();
-            try
-            {
-                Task<string> errors = child.StandardError.ReadToEndAsync(limit.Token);
-                string said = await child.StandardOutput.ReadToEndAsync(limit.Token);
-                await child.WaitForExitAsync(limit.Token);
-                if (child.ExitCode != 0) throw new IOException((await errors).Trim());
-                string last = said.Trim().Split('\n')[^1];
-                return JsonNode.Parse(last)!.ToJsonString();
-            }
-            catch
-            {
-                Kill(child);
-                throw;
-            }
+            return await AskAsync(["--seed", Text(seed), "--birth"], limit.Token);
         }
         finally
         {
@@ -96,18 +81,55 @@ public sealed class Generator(string[] engine, Action<Process>? adopt = null) : 
         }
     }
 
+    /// <summary>What lies in a folder of the reader's own data. Reads, never writes.</summary>
+    public async Task<JsonNode> InspectAsync(string path, CancellationToken cancel)
+    {
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
+        limit.CancelAfter(BirthTimeout);
+        try
+        {
+            return JsonNode.Parse(await AskAsync(["--inspect", path], limit.Token))!;
+        }
+        catch (IOException cause)
+        {
+            string? said = cause.Message.Split('\n').FirstOrDefault(static line => line.StartsWith("error: ", StringComparison.Ordinal));
+            throw new BadRequestException((said?[7..] ?? cause.Message).Trim());
+        }
+    }
+
+    /// <summary>One answer in JSON from the engine, which simulates nothing for it.</summary>
+    private async Task<string> AskAsync(string[] args, CancellationToken cancel)
+    {
+        using Process child = Start(args);
+        child.StandardInput.Close();
+        try
+        {
+            Task<string> errors = child.StandardError.ReadToEndAsync(cancel);
+            string said = await child.StandardOutput.ReadToEndAsync(cancel);
+            await child.WaitForExitAsync(cancel);
+            if (child.ExitCode != 0) throw new IOException((await errors).Trim());
+            string last = said.Trim().Split('\n')[^1];
+            return JsonNode.Parse(last)!.ToJsonString();
+        }
+        catch
+        {
+            Kill(child);
+            throw;
+        }
+    }
+
     /// <summary>
     /// Starts a history. It writes into a folder the catalogue does not look in and takes its real
     /// name only once whole, so nothing that goes wrong can cost the reader the world it replaces.
     /// </summary>
-    public Run Begin(string worlds, RunParams p, Continuation? continues, PlanetUpload? upload, bool replace)
+    public Run Begin(string worlds, RunParams p, Continuation? continues, PlanetUpload? upload, bool replace, OwnData? own = null)
     {
         string dir = upload?.Folder ?? WorldFiles.Stage(worlds, ".run-");
         string output = upload?.Output ?? Path.Combine(dir, "history" + WorldFiles.ExtensionOf(continues?.Name ?? ".json.gz"));
         var run = new Run(p, continues);
         try
         {
-            Process child = Start(Arguments(worlds, p, continues, upload, output));
+            Process child = Start(Arguments(worlds, p, continues, upload, own, output));
             run.Child = child;
             lock (_gate)
             {
@@ -116,7 +138,7 @@ public sealed class Generator(string[] engine, Action<Process>? adopt = null) : 
                 foreach (Run old in finished.Take(finished.Count - KeptRuns)) _runs.Remove(old);
             }
 
-            _ = FollowAsync(run, child, dir, code => Save(run, worlds, output, upload, replace, code));
+            _ = FollowAsync(run, child, dir, code => Save(run, worlds, output, upload, own, replace, code));
             return run;
         }
         catch
@@ -154,7 +176,7 @@ public sealed class Generator(string[] engine, Action<Process>? adopt = null) : 
     }
 
     private static List<string> Arguments(
-        string worlds, RunParams p, Continuation? continues, PlanetUpload? upload, string output)
+        string worlds, RunParams p, Continuation? continues, PlanetUpload? upload, OwnData? own, string output)
     {
         List<string> args = [];
         if (continues is not null)
@@ -170,6 +192,7 @@ public sealed class Generator(string[] engine, Action<Process>? adopt = null) : 
             if (p.RealWays) args.Add("--real-ways");
             if (p.Features.Length > 0) args.AddRange(["--with", p.Features]);
             if (upload is not null) args.AddRange(["--terrain", upload.Terrain]);
+            if (own is not null) args.AddRange(own.Arguments());
         }
 
         args.AddRange(["--out", output, "--sample", "0", "--controlled"]);
@@ -219,7 +242,7 @@ public sealed class Generator(string[] engine, Action<Process>? adopt = null) : 
         }
     }
 
-    private static void Save(Run run, string worlds, string output, PlanetUpload? upload, bool replace, int code)
+    private static void Save(Run run, string worlds, string output, PlanetUpload? upload, OwnData? own, bool replace, int code)
     {
         if (code != 0)
         {
@@ -236,9 +259,15 @@ public sealed class Generator(string[] engine, Action<Process>? adopt = null) : 
         long bytes = new FileInfo(output).Length;
         // A run that was asked to finish early is named for the years it has.
         long years = run.SavedYears ?? run.Params.Years;
+        // Copied beside the world first, so a planet is never half there under its name.
+        string copied = Path.Combine(Path.GetDirectoryName(output)!, "planet.orogen");
+        if (own?.Planet is not null) File.Copy(own.Planet, copied);
+        // Only a pack can turn seeds down, and the world is named for the one it took.
+        RunParams p = run.Seed is long seed ? run.Params with { Seed = seed } : run.Params;
         string name = run.Continues is Continuation source
             ? WorldFiles.PublishContinuation(worlds, output, source, years, run.Resumed == true)
-            : PublishNew(worlds, output, run.Params, years, upload, replace);
+            : PublishNew(worlds, output, p, years, upload, replace);
+        if (own?.Planet is not null && WorldFiles.PlanetOf(name) is string planet) File.Move(copied, Path.Combine(worlds, planet), overwrite: true);
         run.Finish(RunStatus.Done, world: "worlds/" + name, bytes: bytes);
     }
 

@@ -131,6 +131,44 @@ public sealed class ServerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task AWorldIsMadeFromAFolderOfOnesOwn()
+    {
+        string data = Path.Combine(_root, "mine"), pack = Path.Combine(data, "peoples"), broken = Path.Combine(data, "broken");
+        Directory.CreateDirectory(pack);
+        Directory.CreateDirectory(broken);
+        const string text = """{ "format": 1, "name": "Mine", "peoples": [{ "id": "a", "name": "Lampfolk" }, { "id": "b", "name": "Reedmen" }] }""";
+        File.WriteAllText(Path.Combine(pack, "pack.json"), text);
+        File.WriteAllText(Path.Combine(broken, "pack.json"), """{ "format": 1, "peples": [] }""");
+
+        static string At(string path) => Uri.EscapeDataString(path);
+        JsonNode listed = await Json("/api/worlds/folders?path=" + At(data));
+        Assert.Equal(["broken", "peoples"], listed["folders"]!.AsArray().Select(one => (string?)one!["name"]));
+        Assert.Equal(_root, (string?)listed["parent"]);
+        Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync("/api/worlds/folders?path=" + At(Path.Combine(data, "none")))).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await _http.GetAsync("/api/worlds/data?path=mine")).StatusCode);
+
+        JsonNode found = await Json("/api/worlds/data?path=" + At(data));
+        Assert.Equal(2, found["packs"]!.AsArray().Count);
+        Assert.Contains("peples", (string?)found["packs"]![0]!["error"]);
+        Assert.Equal(2, (int)found["packs"]![1]!["realms"]!);
+
+        string Asked(string folder) => new JsonObject
+        {
+            ["seed"] = 7, ["years"] = 20, ["size"] = 2048, ["data"] = new JsonObject { ["peoples"] = folder, ["tries"] = 3 },
+        }.ToJsonString();
+        HttpResponseMessage refused = await Post("/api/worlds/runs", Asked(broken));
+        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+        Assert.Contains("peples", await refused.Content.ReadAsStringAsync());
+
+        JsonNode run = await Done(await Post("/api/worlds/runs", Asked(pack)));
+        Assert.Equal("done", (string?)run["status"]);
+        Assert.Matches("^worlds/world-s[789]-y20-c2-z2048-d[0-9a-f]{8}\\.json\\.gz$", (string?)run["world"]);
+        Assert.True((bool)run["params"]!["ownData"]!["peoples"]!);
+        Assert.DoesNotContain("mine", run["params"]!.ToJsonString());
+        Assert.Equal(text, File.ReadAllText(Path.Combine(pack, "pack.json")));
+    }
+
+    [Fact]
     public async Task APlanetIsStagedAndSavedBesideItsHistory()
     {
         const int pixels = 1024 * 512;
