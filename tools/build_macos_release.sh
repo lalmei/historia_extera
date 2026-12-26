@@ -206,7 +206,9 @@ rm -f "$archive" "$checksum" "$dmg" "$dmg_checksum"
 
 ditto "$staged_app" "$bundle"
 ditto -c -k --sequesterRsrc --keepParent "$bundle" "$archive"
-shasum -a 256 "$archive" > "$checksum"
+# Name the file alone: a full path would publish this computer's folders, and `shasum -c`
+# could not find the file anywhere else.
+(cd "$release_dir" && shasum -a 256 "${archive##*/}") > "$checksum"
 
 # The disk image is built from its own staging directory so the volume holds exactly the app
 # and the drag-to-install shortcut, and nothing that happens to sit next to the bundle.
@@ -227,7 +229,7 @@ hdiutil create \
 # Ad-hoc, for the same reason the bundle is: it lets macOS validate the image's structure,
 # while Developer ID signing and notarization stay a separate release gate.
 codesign --force --sign - "$dmg"
-shasum -a 256 "$dmg" > "$dmg_checksum"
+(cd "$release_dir" && shasum -a 256 "${dmg##*/}") > "$dmg_checksum"
 
 echo "Built release app: $bundle"
 echo "Release archive:   $archive"
