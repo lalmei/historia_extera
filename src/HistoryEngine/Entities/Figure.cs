@@ -125,6 +125,19 @@ public enum DeathCause
     WorldEnded = 13,
 }
 
+/// <summary>What somebody was accused of, which decides what an execution for it says.</summary>
+public enum Charge
+{
+    /// <summary>By the other side of a quarrel, who is alive to say it.</summary>
+    Quarrel = 0,
+
+    /// <summary>A plot that was found out, or that missed.</summary>
+    Plot = 1,
+
+    /// <summary>A plot that killed.</summary>
+    Murder = 2,
+}
+
 /// <summary>How somebody came out of the last day of a world. Explicit values — part of the export format.</summary>
 public enum FigureFate
 {
@@ -680,13 +693,25 @@ public sealed class Figure
     /// </remarks>
     public int? KinMurderedYear { get; set; }
 
-    /// <summary>The year this figure was named in a political murder, if they ever were.</summary>
-    public int? AccusedYear { get; set; }
+    /// <summary>The year this figure was last accused of something a court may kill for, if ever.</summary>
+    public int? AccusedYear { get; private set; }
 
     /// <summary>
-    /// Whoever they were named in the death of, or <see cref="EntityId.None"/>.
+    /// Whoever they are said to have wronged, or <see cref="EntityId.None"/>. Not always dead: see
+    /// <see cref="AccusedFor"/>.
     /// </summary>
-    public EntityId AccusedOfId { get; set; } = EntityId.None;
+    public EntityId AccusedOfId { get; private set; } = EntityId.None;
+
+    /// <summary>What they were accused of. Means nothing without <see cref="AccusedYear"/>.</summary>
+    public Charge AccusedFor { get; private set; }
+
+    /// <summary>Lays a charge against this figure. A later one replaces an earlier one.</summary>
+    internal void Accuse(Charge charge, EntityId wronged, int year)
+    {
+        AccusedYear = year;
+        AccusedOfId = wronged;
+        AccusedFor = charge;
+    }
 
     /// <summary>
     /// Where this figure actually lives, or <see cref="EntityId.None"/> for "wherever the court is".

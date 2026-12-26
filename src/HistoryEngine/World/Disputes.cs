@@ -265,8 +265,7 @@ public static class Disputes
 
         if (dispute.Stage == DisputeStage.Accusation)
         {
-            rival.AccusedYear = year;
-            rival.AccusedOfId = opener.Id;
+            rival.Accuse(Charge.Quarrel, opener.Id, year);
         }
 
         world.Chronicle.Record(

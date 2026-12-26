@@ -89,6 +89,9 @@ test('titles, acts and errors standing alone read as French', () => {
   assert.equal(loreLabel('fr', 'Elder of the Masons'), 'Doyen des maçons');
   assert.equal(loreLabel('en', 'Elder of the Masons'), 'Elder of the Masons');
   assert.equal(phrase('fr', 'act', 'spoke up for'), 'prend la défense');
+  assert.equal(phrase('fr', 'reason', 'for plotting against Ada'), 'pour avoir comploté contre Ada');
+  assert.equal(phrase('fr', 'reason', 'on the accusation of Ada'), 'sur l’accusation d’Ada');
+  assert.equal(phrase('fr', 'cause', 'on the accusation of Ilmart'), 'sur l’accusation d’Ilmart');
   assert.equal(phrase('fr', 'act', 'fell in love with', 'Female'), 'tombe amoureuse');
   assert.equal(errorMessage('fr', 'world has no Orogen planet'), 'ce monde n’a pas de planète Orogen');
   assert.equal(errorMessage('fr', 'EACCES: permission denied'), 'EACCES: permission denied');

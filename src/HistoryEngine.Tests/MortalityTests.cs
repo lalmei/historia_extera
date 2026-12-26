@@ -268,6 +268,48 @@ public sealed class MortalityTests
             "No named hand was later executed for the murder.");
     }
 
+    /// <summary>
+    /// The scaffold says what the charge was, and only a murder says that somebody is dead.
+    /// </summary>
+    /// <remarks>
+    /// A quarrel and a failed plot leave the same mark as a murder, and every one of them used to read
+    /// "for the death of" somebody who was often still alive.
+    /// </remarks>
+    [Fact]
+    public void AnExecutionNamesADeathOnlyWhereThereWasAMurder()
+    {
+        int murders = 0, others = 0;
+
+        foreach (ulong seed in Seeds)
+        {
+            WorldState world = HistoryRun.Execute(TestWorlds.Standard(seed)).World;
+
+            foreach (Figure figure in world.Figures)
+            {
+                if (figure.DeathCause != DeathCause.Execution || figure.DeathDetail is not { } detail) continue;
+
+                if (detail.StartsWith("for the death of ", StringComparison.Ordinal))
+                {
+                    Figure victim = world.Figures[figure.AccusedOfId];
+                    Assert.Equal("for the death of " + victim.FullName, detail);
+                    Assert.True(
+                        victim.DeathCause is DeathCause.Assassination or DeathCause.Poisoning
+                            && victim.DeathYear <= figure.DeathYear,
+                        $"seed {seed}: {figure.Id} was executed in {figure.DeathYear} {detail}, who was not murdered");
+                    murders++;
+                }
+                else if (detail.StartsWith("on the accusation of ", StringComparison.Ordinal)
+                    || detail.StartsWith("for plotting against ", StringComparison.Ordinal))
+                {
+                    others++;
+                }
+            }
+        }
+
+        Assert.True(murders > 0, "Nobody was executed for a murder.");
+        Assert.True(others > 0, "Nobody was executed over a quarrel or a failed plot.");
+    }
+
     private static bool SharesAParent(Figure a, Figure b)
     {
         foreach (EntityId parent in a.Parents())

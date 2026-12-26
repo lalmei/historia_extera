@@ -700,7 +700,7 @@ public static class Conspiracies
             betrayed ? "one of its own gave it up" : "the court found it",
             reveal: true);
 
-        Accuse(world, plot, leader, target, year);
+        Accuse(world, plot, leader, target, Charge.Plot, year);
 
         LifeStories.AddRivalry(
             leader, target, year, EventKind.ConspiracyExposed, plot.PlaceId, 0.72);
@@ -769,7 +769,7 @@ public static class Conspiracies
                 EventKind.ConspiracyAttempted,
                 "the attempt was made and missed",
                 reveal: true);
-            Accuse(world, plot, leader, target, year);
+            Accuse(world, plot, leader, target, Charge.Plot, year);
 
             LifeStories.Remember(
                 target,
@@ -857,7 +857,7 @@ public static class Conspiracies
 
         var data = new DetMap<string, string>();
         world.NamePerson(data, "suspect", leader.Id);
-        Accuse(world, plot, leader, target, year);
+        Accuse(world, plot, leader, target, Charge.Murder, year);
 
         Houses.Die(world, target, year, cause, detail, extra, data);
 
@@ -959,10 +959,9 @@ public static class Conspiracies
 
     /// <summary>The court names the plotters, which is what makes the scaffold reachable.</summary>
     private static void Accuse(
-        WorldState world, FigurePlot plot, Figure leader, Figure target, int year)
+        WorldState world, FigurePlot plot, Figure leader, Figure target, Charge charge, int year)
     {
-        leader.AccusedYear = year;
-        leader.AccusedOfId = target.Id;
+        leader.Accuse(charge, target.Id, year);
 
         foreach (PlotMember member in plot.Members)
         {
@@ -972,8 +971,7 @@ public static class Conspiracies
             Figure conspirator = world.Figures[member.FigureId];
             if (!conspirator.IsAlive) continue;
 
-            conspirator.AccusedYear = year;
-            conspirator.AccusedOfId = target.Id;
+            conspirator.Accuse(charge, target.Id, year);
         }
     }
 
