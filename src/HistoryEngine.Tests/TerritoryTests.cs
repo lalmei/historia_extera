@@ -1,4 +1,5 @@
 using HistoryEngine.Core;
+using HistoryEngine.Entities;
 using HistoryEngine.Events;
 using HistoryEngine.Serialization;
 using HistoryEngine.World;
@@ -39,6 +40,35 @@ public sealed class TerritoryTests
             EntityId? owner = replayed.TryGetValue(region.Id, out EntityId held) ? held : null;
 
             Assert.Equal(region.Owner, owner);
+        }
+    }
+
+    /// <summary>The seat of every realm is in the log too, also when it was lost with its region.</summary>
+    /// <remarks>
+    /// A seat that falls to an enemy is replaced on the spot, and that replacement was silent for a long
+    /// time: the viewer went on drawing the old capital, in a town that belonged to somebody else.
+    /// </remarks>
+    [Theory]
+    [InlineData(42UL)]
+    [InlineData(7UL)]
+    [InlineData(99UL)]
+    [InlineData(11UL)]
+    public void EventLogReplaysToTheFinalCapitals(ulong seed)
+    {
+        WorldState world = HistoryRun.Execute(TestWorlds.Standard(seed)).World;
+
+        var seats = new Dictionary<EntityId, EntityId>();
+        foreach (HistoryEvent entry in world.Chronicle.Events)
+        {
+            if (entry.Kind is EventKind.CivilizationFounded or EventKind.CapitalMoved)
+            {
+                seats[entry.Subject] = entry.Location;
+            }
+        }
+
+        foreach (Civilization realm in world.Civilizations)
+        {
+            if (realm.IsActive) Assert.Equal(realm.CapitalId, seats[realm.Id]);
         }
     }
 
