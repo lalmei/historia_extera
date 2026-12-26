@@ -545,4 +545,15 @@ public enum EventKind
     RumourWon = 875,
     RumourBetrayed = 876,
     RumourSurvivors = 877,
+
+    // ---- Hidden groups (880) ----
+    /// <summary>What was found in the morning. Who did it is not in the chronicle.</summary>
+    NightKilling = 880,
+    ThingStolen = 881,
+    GoodsSmuggled = 882,
+    RisingStirred = 883,
+
+    /// <summary>The first time the chronicle names the group.</summary>
+    GroupUncovered = 884,
+    GroupTried = 885,
 }

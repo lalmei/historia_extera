@@ -181,7 +181,7 @@ internal static class Folklore
                 case EventKind.FigureDied: deaths[entry.Subject] = entry.Id; break;
                 case EventKind.EpithetEarned: names[entry.Subject] = entry.Id; break;
                 case EventKind.SettlementAbandoned: ends[entry.Subject] = entry.Id; break;
-                case EventKind.ArtifactLost or EventKind.ArtifactDestroyed: lost[entry.Subject] = entry.Id; break;
+                case EventKind.ArtifactLost or EventKind.ArtifactDestroyed or EventKind.ThingStolen: lost[entry.Subject] = entry.Id; break;
                 case EventKind.CivilizationFounded when entry.Year <= last - LivingMemory
                     && world.Civilizations[entry.Subject] is { RulerIds.Count: > 0, SettlementIds.Count: > 0 } realm:
                     Add(FolktaleKind.Origin, "Founded", realm.Id, world.Settlements[realm.SettlementIds[0]], realm.RulerIds[0], entry, 0);
@@ -328,10 +328,10 @@ internal static class Folklore
         return Written(world, seed.SubjectId) || Written(world, seed.WhoId);
     }
 
-    private static bool Written(WorldState world, Settlement town) =>
+    internal static bool Written(WorldState world, Settlement town) =>
         IsWritten(world, town.CivilizationId) || IsWritten(world, town.FoundedBy);
 
-    private static bool Written(WorldState world, EntityId id) => id.Kind switch
+    internal static bool Written(WorldState world, EntityId id) => id.Kind switch
     {
         EntityKind.Figure when world.Figures.Contains(id) =>
             IsWritten(world, world.Figures[id].CivilizationId) || world.History?.Casting.IsCast(world.Figures[id]) == true,
