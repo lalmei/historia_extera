@@ -105,7 +105,7 @@ public static class Manuals
             return new Plan(
                 OnSieges,
                 last.Triumphant == true ? MemoryKind.Triumph : MemoryKind.Defeat,
-                EventKind.BattleFought,
+                LifeStories.RecordOf(world.Battles[last.BattleId]),
                 last.BattleId);
         }
 

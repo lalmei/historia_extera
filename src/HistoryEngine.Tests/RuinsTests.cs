@@ -134,7 +134,8 @@ public sealed class RuinsTests
         }
 
         WorldExport world = HistoryRun.Execute(
-            new WorldConfig { Seed = 42, Years = 150, WorldSize = 2048, MapRasterResolution = 32, Features = Both }.WithPeoples(pack), peoples: pack).ToExport();
+            // Seed 42 has only sea lanes here, which leave no road to grow over.
+            new WorldConfig { Seed = 7, Years = 150, WorldSize = 2048, MapRasterResolution = 32, Features = Both }.WithPeoples(pack), peoples: pack).ToExport();
         ExportFeatures features = world.Features!;
         int ended = world.Events.Single(e => e.Kind == EventKind.WorldEnded).Id;
         var last = features.Ruins!.Places.Where(place => place.Cause == RuinCause.Ending && place.Id.Kind == EntityKind.Settlement).ToList();

@@ -8976,3 +8976,11 @@ its own colours, because a chronicle has no climate layers. The one of Prehistor
 A homeland or a written town that turns out to be under water is struck off, and the nearest or best dry region is
 taken. A party too small to leave claims its region without looking at the ground, as before, because the look is what
 costs terrain samples. A region nobody has looked at may therefore still be held as land and be wet.
+
+---
+
+## A siege that was given up is no battle (26 December 2026)
+
+A weapon or a manual made in memory of a lifted siege said that it came from a battle, and the chronicle has none under
+that name. It now names the lifted siege. Seed 42 has one such work and the golden moves for that word alone. Seeds 2, 7,
+11 and 99 are unchanged.

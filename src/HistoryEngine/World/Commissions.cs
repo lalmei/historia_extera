@@ -434,7 +434,7 @@ public static class Commissions
                     arms,
                     Named(arms) + " for an officer of the realm",
                     fought.Triumphant == true ? MemoryKind.Triumph : MemoryKind.Defeat,
-                    EventKind.BattleFought,
+                    LifeStories.RecordOf(world.Battles[fought.BattleId]),
                     fought.BattleId));
             }
         }

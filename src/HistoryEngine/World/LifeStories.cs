@@ -611,13 +611,15 @@ public static class LifeStories
             leader.Id, intensity: 0.68);
     }
 
+    /// <summary>How the chronicle tells this engagement: a siege that was given up is no battle there.</summary>
+    internal static EventKind RecordOf(Battle battle) =>
+        battle.SiegeOutcome == SiegeOutcome.Lifted ? EventKind.SiegeLifted : EventKind.BattleFought;
+
     /// <summary>Turns one resolved engagement into pride, fear, comradeship and lasting wounds.</summary>
     public static void ResolveBattle(WorldState world, Battle battle, int year)
     {
         var participants = new List<(Figure Figure, CampaignMemory Memory)>();
-        EventKind source = battle.SiegeOutcome == SiegeOutcome.Lifted
-            ? EventKind.SiegeLifted
-            : EventKind.BattleFought;
+        EventKind source = RecordOf(battle);
 
         foreach (EntityId figureId in battle.WitnessIds)
         {

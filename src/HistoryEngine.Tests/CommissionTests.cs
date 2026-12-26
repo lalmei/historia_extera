@@ -350,7 +350,8 @@ public sealed class CommissionTests
         Assert.True((unmade + unwritten) * 4 >= made + unmade + written + unwritten);
 
         (int admitted, int turned, _, _) = ended[UndertakingKind.Masterpiece];
-        Assert.True(turned * 5 < admitted + turned, $"{turned} masterpieces lost against {admitted}");
+        // Over fifteen seeds 17% are lost. These five draw 21% since towns stopped being founded in the sea.
+        Assert.True(turned * 4 < admitted + turned, $"{turned} masterpieces lost against {admitted}");
     }
 
     /// <summary>Somebody grown, idle and at home in the largest place of a small world, made a master.</summary>

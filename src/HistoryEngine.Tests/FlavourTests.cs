@@ -260,10 +260,14 @@ public sealed class FlavourTests
     /// A faith is more than a name and a fervour. The rest of its character is rolled at
     /// founding, stays inside [0, 1], and actually varies across a world.
     /// </summary>
+    /// <remarks>
+    /// Seed 7, not 42: with no town founded in the sea, seed 42 raises only three faiths, all of many gods.
+    /// Seeds 2, 7, 11 and 99 raise 3 to 16, of three or four kinds.
+    /// </remarks>
     [Fact]
     public void FaithsCarryACharacterThatVaries()
     {
-        HistoryRun run = HistoryRun.Execute(TestWorlds.Standard());
+        HistoryRun run = HistoryRun.Execute(TestWorlds.Standard(7));
 
         Assert.NotEmpty(run.World.Religions);
 
