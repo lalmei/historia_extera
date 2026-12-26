@@ -19,7 +19,7 @@ namespace HistoryEngine.Serialization;
 public static class WorldExporter
 {
     /// <summary>Reported in the export so a world file records which engine produced it.</summary>
-    public const string EngineVersion = "0.12.2";
+    public const string EngineVersion = "0.13.0";
 
     public static WorldExport Build(
         WorldState world,
