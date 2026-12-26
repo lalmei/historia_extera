@@ -3092,7 +3092,7 @@
     "Along the coast, {length} units, from year {since}": "Le long de la côte, {length} unités, à partir de l’an {since}",
     "Across the high sea, {length} units, from year {since}": "Par la haute mer, {length} unités, à partir de l’an {since}",
     "By road, {length} units, from year {since}": "Par la route aménagée, {length} unités, à partir de l’an {since}",
-    "Not yet modelled — this route is the demand a future road network can serve": "Pas encore modélisé : cette route exprime un besoin auquel un futur réseau routier pourra répondre",
+    "No road was built, and this world does not record which way the traffic went": "Aucune route n’a été aménagée, et ce monde ne garde pas trace du chemin suivi par le trafic",
     "Overland trade route": "Route commerciale terrestre",
     "River trade route": "Route commerciale fluviale",
     "Coastal trade route": "Route commerciale côtière",

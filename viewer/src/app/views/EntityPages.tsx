@@ -108,12 +108,12 @@ import {
   type Relation,
   type Religion,
   type Settlement,
-  type RouteWay,
   type TradeRoute,
   type War,
   type FaithCanon,
 } from '../types';
 import { endedWithWorld, endingOf, stoodAtTheEnd } from '../ending';
+import { NO_PATH, pathLegs } from '../routePath';
 import { CultureCustomsPanel, RealmCustomsPanels, TownCustomsPanel } from './Customs';
 import { LegendOfBook, LegendsAbout, LegendsToldHere } from './Legends';
 import { RealmDailyLife, RegionNature, TownDailyLife } from './Nature';
@@ -665,13 +665,7 @@ export function TradeRoutePage({ world, route }: { world: World; route: TradeRou
             </Field>
             <Field label="Transport">{t(route.mode)}</Field>
             <Field label="Physical path">
-              {route.ways ? (
-                <RouteWays route={route} />
-              ) : (
-                <span className="text-[var(--ink-faint)]">
-                  {t('Not yet modelled — this route is the demand a future road network can serve')}
-                </span>
-              )}
+              <RoutePath route={route} />
             </Field>
           </dl>
         </Panel>
@@ -686,33 +680,17 @@ export function TradeRoutePage({ world, route }: { world: World; route: TradeRou
   );
 }
 
-const WAY_LABELS: Record<RouteWay['kind'], string> = {
-  Land: 'By land, {length} units, from year {since}',
-  River: 'Along the river, {length} units, from year {since}',
-  Coast: 'Along the coast, {length} units, from year {since}',
-  HighSea: 'Across the high sea, {length} units, from year {since}',
-};
-
 /** The ways the route's traffic took, and the road that replaced them if one was built. */
-function RouteWays({ route }: { route: TradeRoute }) {
+function RoutePath({ route }: { route: TradeRoute }) {
   const t = usePageText();
-  const { ways = [], road } = route;
+  const legs = pathLegs(route);
+  if (legs.length === 0) return <span className="text-[var(--ink-faint)]">{t(NO_PATH)}</span>;
 
   return (
     <ul>
-      {ways.map((way) => (
-        <li key={way.since}>
-          {t(WAY_LABELS[way.kind], { length: t.num(Math.round(way.length)), since: way.since })}
-        </li>
+      {legs.map(({ text, length, since }) => (
+        <li key={text + since}>{t(text, { length: t.num(Math.round(length)), since })}</li>
       ))}
-      {road && (
-        <li>
-          {t('By road, {length} units, from year {since}', {
-            length: t.num(Math.round(road.length)),
-            since: road.builtYear,
-          })}
-        </li>
-      )}
     </ul>
   );
 }
