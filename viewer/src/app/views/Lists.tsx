@@ -28,6 +28,7 @@ import {
   yearRange,
 } from '../components/common';
 import { WithArms } from '../components/CoatOfArms';
+import { TextExport } from '../components/TextExport';
 import { WarGraphPanel } from '../components/WarGraph';
 import { AllCompanies } from '../components/Vassals';
 import { cultureOf, figures, type World } from '../store';
@@ -1634,6 +1635,8 @@ export function Overview({ world }: { world: World }) {
           </>
         }
       />
+
+      <TextExport world={world} />
 
       <LastDay world={world} />
 
