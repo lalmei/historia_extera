@@ -3884,7 +3884,7 @@
       },
       "NoLooting": {
         "name": "What lies in the ruins",
-        "rule": "Nothing may be picked up from a ruined house for nine days, not even by its owner, so that nobody has to explain.",
+        "rule": "Nothing may be picked up from a ruined house for nine days, not even by the one who lived there, so that nobody has to explain.",
         "broken": "Children after nails. Their parents rebuild one wall for somebody else."
       },
       "SellHelp": {
@@ -5239,7 +5239,7 @@
       },
       "NetMenders": {
         "text": "the Net-Menders",
-        "meaning": "{foe}, who smell of the sea a day’s walk inland, according to those who sell them bread."
+        "meaning": "{foe}, where there is fish in everything, cake included, according to those who sell them the flour."
       },
       "Hagglers": {
         "text": "the Thumb-on-the-Scale",
@@ -5391,13 +5391,13 @@
       "whole": "In the whole realm",
       "broken": "Who breaks it:",
       "fact": "It grew from",
-      "country": "It grew from the country itself, where people fear {what}.",
+      "country": "The country itself, where people fear {what}.",
       "eat": "On the table: {what}.",
       "date": "{when}, day {day} of {days}",
       "dateNoSeason": "day {day} of {days}",
       "dated": "The day is the one the chronicle gives.",
       "settled": "The chronicle gives only the year. The day is the one people settled on.",
-      "together": "Falls together with {other}.",
+      "together": "Falls on the same day as {other}.",
       "near": "{n} days from {other}.",
       "nearOne": "One day from {other}.",
       "faithFeast": "The great gathering of the {faith} is also held {season}. Its day is for the priests to name.",
@@ -5407,7 +5407,14 @@
       "sky": "The world itself takes {n} Earth days to go around its star, and the count does not follow it.",
       "meaning": "Meaning",
       "formerly": "The realm is gone. This is what was kept in its time.",
-      "openAll": "All customs"
+      "openAll": "All customs",
+      "Winter": "Winter",
+      "Spring": "Spring",
+      "Summer": "Summer",
+      "Autumn": "Autumn",
+      "day": "day {day}",
+      "realm": "Realm",
+      "feastsHere": "Feasts of the whole realm: "
     },
     "lawState": {
       "Kept": {
@@ -5524,7 +5531,7 @@
         },
         "Revolt": {
           "0": "It has been forbidden since the rising of {place} in {when}, which began on a day when everybody was already in the street.",
-          "1": "It was given up after the rising of {place} in {when}. Nobody forbade it; nobody was in the mood."
+          "1": "It was struck from the calendar after the rising of {place} in {when}. Nobody objected; nobody was in the mood."
         }
       }
     },

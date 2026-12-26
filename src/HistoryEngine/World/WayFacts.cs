@@ -25,6 +25,7 @@ internal sealed class WayFacts
     private readonly List<WayFact>[] _facts;
     private readonly List<Upheaval>[] _upheavals;
     private readonly List<(int From, int To, EntityId Who)>[] _reigns;
+    private readonly DetMap<EntityId, (int Year, int EventId)> _left = new();
     private readonly bool _free;
 
     /// <summary>What may have undone an older law.</summary>
@@ -59,6 +60,10 @@ internal sealed class WayFacts
     internal IReadOnlyList<WayFact> About(Civilization realm) => _facts[realm.Id.Index];
 
     internal IReadOnlyList<Upheaval> UpheavalsOf(Civilization realm) => _upheavals[realm.Id.Index];
+
+    /// <summary>When the town was left for good, if it was.</summary>
+    internal (int Year, int EventId)? LeftIn(EntityId town) =>
+        _left.TryGetValue(town, out (int Year, int EventId) left) && _world.Settlements[town].AbandonedYear == left.Year ? left : null;
 
     internal EntityId RulerIn(Civilization realm, int year)
     {
@@ -123,7 +128,10 @@ internal sealed class WayFacts
             case EventKind.FieldsWornOut: Add(obj, "Fields", place: subject); break;
             case EventKind.MineWorkedOut: Add(obj, "MineOut", place: subject); break;
             case EventKind.MiningRush: Add(obj, "Rush", place: subject); break;
-            case EventKind.SettlementAbandoned: Add(obj, "Left", place: subject, weight: _world.Settlements[subject].PeakPopulation); break;
+            case EventKind.SettlementAbandoned:
+                Add(obj, "Left", place: subject, weight: _world.Settlements[subject].PeakPopulation);
+                _left[subject] = (entry.Year, entry.Id);
+                break;
 
             // War.
             case EventKind.BattleFought when _world.Battles.Contains(subject):

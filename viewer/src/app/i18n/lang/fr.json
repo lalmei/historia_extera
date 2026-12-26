@@ -4083,7 +4083,8 @@
     "Written history": "Histoire écrite",
     "Libraries": "Bibliothèques",
     "Ruins": "Ruines",
-    "Legends": "Légendes"
+    "Legends": "Légendes",
+    "Customs": "Coutumes"
   },
   "skyCaptions": {
     "Galactic longitude −180° to +180° · nucleus at 0° · latitude +90° (top) to −90°": "Longitude galactique de −180° à +180° · noyau à 0° · latitude de +90° (en haut) à −90°",
@@ -8581,7 +8582,7 @@
       },
       "NoLooting": {
         "name": "Ce qui gît dans les décombres",
-        "rule": "Pendant neuf jours, on ne ramasse rien dans une maison effondrée, pas même son propriétaire, afin que personne n’ait à s’expliquer.",
+        "rule": "Pendant neuf jours, on ne ramasse rien dans une maison effondrée, pas même ce qui était à soi, afin que personne n’ait à s’expliquer.",
         "broken": "Des enfants en quête de clous. Leurs parents relèvent un mur chez un autre."
       },
       "SellHelp": {
@@ -9936,7 +9937,7 @@
       },
       "NetMenders": {
         "text": "les Ravaudeurs",
-        "meaning": "{cap:foe}, qui sentent la marée à une journée des côtes, à en croire ceux qui leur vendent du pain."
+        "meaning": "{cap:foe}, où l’on met du poisson dans tout, gâteaux compris, à en croire ceux qui y vendent la farine."
       },
       "Hagglers": {
         "text": "les Pouce-sur-la-Balance",
@@ -9944,19 +9945,19 @@
       },
       "Ploughers": {
         "text": "les Ourlets-Boueux",
-        "meaning": "{cap:foe}, qui laisseraient un traité à moitié signé si le temps tournait à la pluie."
+        "meaning": "{cap:foe}, dont les gens laisseraient un traité à moitié signé si le temps tournait à la pluie."
       },
       "Goatherds": {
         "text": "les Siffleurs",
-        "meaning": "{cap:foe}, dont on dit qu’ils appellent enfants et bêtes du même sifflet, et que les bêtes arrivent les premières."
+        "meaning": "{cap:foe}, où l’on appelle, dit-on, enfants et bêtes du même sifflet, et où les bêtes arrivent les premières."
       },
       "Diggers": {
         "text": "les Taupes",
-        "meaning": "{cap:foe}, qui regardent une belle colline et y voient une porte."
+        "meaning": "{cap:foe}, dont les gens regardent une belle colline et y voient une porte."
       },
       "Benchers": {
         "text": "les Lime-et-Marteau",
-        "meaning": "{cap:foe}, qui ne s’assoient pas sur une chaise sans l’avoir d’abord retournée pour voir dessous."
+        "meaning": "{cap:foe}, où l’on ne s’assoit pas sur une chaise sans l’avoir d’abord retournée pour voir dessous."
       },
       "Kneelers": {
         "text": "les Marchands de cierges",
@@ -9968,23 +9969,23 @@
       },
       "GateLeft": {
         "text": "les Gens du dehors",
-        "meaning": "{cap:foe}, qui vinrent jusqu’aux murs {de:place} et eurent tout le temps de les regarder."
+        "meaning": "{cap:foe}, dont les soldats vinrent jusqu’aux murs {de:place} et eurent tout le temps de les regarder."
       },
       "BootSellers": {
         "text": "les Bons-Marcheurs",
-        "meaning": "{cap:foe}, qui coururent bien {a:place}. Leur version parle surtout du terrain."
+        "meaning": "{cap:foe}, dont les soldats coururent bien {a:place}. Leur version parle surtout du terrain."
       },
       "GoodHandwriting": {
         "text": "les Belles-Plumes",
-        "meaning": "{cap:foe}, qui écrivent dans une langue superbe ce que d’autres auront à payer."
+        "meaning": "{cap:foe}, où l’on écrit dans une langue superbe ce que d’autres auront à payer."
       },
       "ColdHands": {
         "text": "les Nœuds-Défaits",
-        "meaning": "{cap:foe}, qui jurèrent, puis découvrirent qu’ils avaient juré autre chose."
+        "meaning": "{cap:foe}, dont les envoyés jurèrent, puis découvrirent qu’ils avaient juré autre chose."
       },
       "SpoonsBack": {
         "text": "les Emprunteurs",
-        "meaning": "{cap:foe}, qui ont depuis cette année-là diverses choses {de:place}, et n’ont pas dit quand ils les rendraient."
+        "meaning": "{cap:foe}, où l’on garde depuis cette année-là diverses choses {de:place}, sans avoir dit quand on les rendrait."
       },
       "LongTable": {
         "text": "la Chaise en plus",
@@ -9996,7 +9997,7 @@
       },
       "SkyGapers": {
         "text": "les Genoux-Neufs",
-        "meaning": "{cap:foe}, depuis qu’ils ont changé de foi, car l’étoffe n’a pas encore eu le temps de s’user."
+        "meaning": "{cap:foe}, depuis qu’on y a changé de foi, car l’étoffe n’a pas encore eu le temps de s’user."
       },
       "SevenHeirs": {
         "text": "les Sept-Chaises",
@@ -10008,14 +10009,14 @@
       },
       "WetFeet": {
         "text": "les Gens d’en haut",
-        "meaning": "{cap:foe}, dont on dit qu’ils gardent les bonnes chaises à l’étage."
+        "meaning": "{cap:foe}, où, dit-on, l’on garde les bonnes chaises à l’étage."
       }
     },
     "taken": {
-      "Secession": "Emportée {de:from} quand les deux pays se séparèrent, en {when}.",
-      "Annexed": "Apprise des gens {de:from}, réunis à ce pays en {when}.",
-      "Homage": "Empruntée {a:from} dans les années du tribut, après {when}.",
-      "Ally": "Empruntée {a:from}, pays allié depuis {when}."
+      "Secession": "Vient {de:from}, d’avant la séparation de {when}.",
+      "Annexed": "Vient des gens {de:from}, réunis à ce pays en {when}.",
+      "Homage": "Vient {de:from}, et des années du tribut, après {when}.",
+      "Ally": "Vient {de:from}, pays allié depuis {when}."
     },
     "what": {
       "bread": "le pain",
@@ -10087,16 +10088,16 @@
       "only": "Seulement {a:place}",
       "whole": "Dans tout le pays",
       "broken": "Qui l’enfreint :",
-      "fact": "Elle vient de là",
-      "country": "Elle vient du pays lui-même, où l’on craint {what}.",
+      "fact": "D’où cela vient",
+      "country": "Le pays lui-même, où l’on craint {what}.",
       "eat": "À table : {what}.",
       "date": "{when}, jour {day} sur {days}",
       "dateNoSeason": "jour {day} sur {days}",
       "dated": "Le jour est celui que donne la chronique.",
       "settled": "La chronique ne donne que l’année. Le jour est celui dont on est convenu.",
-      "together": "Tombe le même jour que {other}.",
-      "near": "À {n} jours de {other}.",
-      "nearOne": "À un jour de {other}.",
+      "together": "Tombe le même jour que « {other} ».",
+      "near": "À {n} jours de « {other} ».",
+      "nearOne": "À un jour de « {other} ».",
       "faithFeast": "Le grand rassemblement de la foi {faith} se tient aussi {season}. Aux prêtres d’en dire le jour.",
       "year": "La chronique compte {days} jours dans l’année.",
       "yearSeasons": "La chronique compte {days} jours dans l’année, en {seasons} saisons.",
@@ -10104,7 +10105,14 @@
       "sky": "Le monde lui-même met {n} jours terrestres à faire le tour de son étoile, et ce compte n’en suit pas la course.",
       "meaning": "Sens",
       "formerly": "Ce royaume n’est plus. Voici ce qu’on y observait en son temps.",
-      "openAll": "Toutes les coutumes"
+      "openAll": "Toutes les coutumes",
+      "Winter": "Hiver",
+      "Spring": "Printemps",
+      "Summer": "Été",
+      "Autumn": "Automne",
+      "day": "jour {day}",
+      "realm": "Royaume",
+      "feastsHere": "Fêtes de tout le royaume : "
     },
     "lawState": {
       "Kept": {
@@ -10221,7 +10229,7 @@
         },
         "Revolt": {
           "0": "Elle est interdite depuis le soulèvement {de:place}, en {when}, commencé un jour où tout le monde était déjà dans la rue.",
-          "1": "On y renonça après le soulèvement {de:place}, en {when}. Nul ne l’interdit ; nul n’avait le cœur à la fête."
+          "1": "On la raya du calendrier après le soulèvement {de:place}, en {when}. Nul ne protesta ; nul n’avait le cœur à la fête."
         }
       }
     },

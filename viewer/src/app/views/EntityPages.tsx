@@ -114,6 +114,7 @@ import {
   type FaithCanon,
 } from '../types';
 import { endedWithWorld, endingOf, stoodAtTheEnd } from '../ending';
+import { CultureCustomsPanel, RealmCustomsPanels, TownCustomsPanel } from './Customs';
 import { LegendOfBook, LegendsAbout, LegendsToldHere } from './Legends';
 import { RuinPanel } from './Ruins';
 
@@ -289,6 +290,8 @@ export function CivilizationPage({ world, civ }: { world: World; civ: Civilizati
         <RealmPractices world={world} civ={civ} />
 
         <RealmRumoursPanel world={world} civ={civ} />
+
+        <RealmCustomsPanels world={world} civ={civ} />
 
         <LegendsAbout world={world} id={civ.id} />
       </EntityColumns>
@@ -546,6 +549,8 @@ export function SettlementPage({ world, settlement }: { world: World; settlement
         <TownFirePanel world={world} settlement={settlement} />
 
         <TownRumoursPanel world={world} settlement={settlement} />
+
+        <TownCustomsPanel world={world} settlement={settlement} />
 
         <LegendsAbout world={world} id={settlement.id} />
 
@@ -2192,6 +2197,8 @@ export function CulturePage({ world, culture }: { world: World; culture: Culture
             <LexiconPanel culture={culture} />
           </Panel>
         </div>
+
+        <CultureCustomsPanel world={world} culture={culture} />
 
         <Panel title="Civilizations">
           <ul className="space-y-1 text-sm">

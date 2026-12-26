@@ -266,7 +266,7 @@ internal static class Ways
         EntityId heldIn = Local(world, one, drawn.Fact, rng, 0.3);
         laws.Add(new WayLaw(
             drawn.Line.Kind, drawn.Line.Name, SourceOf(drawn.Fact), year, facts.RulerIn(one.Realm, year), heldIn,
-            FateOf(world, facts, one, year, heldIn, drawn.Line.Kind is "Taboo" or "Oath" or "Mourning" or "Marriage", rng), null));
+            FateOf(world, facts, one, year, heldIn, GoneWith(facts, drawn.Line, drawn.Fact), drawn.Line.Kind is "Taboo" or "Oath" or "Mourning" or "Marriage", rng), null));
     }
 
     private static WaySource SourceOf(WayFact fact) =>
@@ -279,19 +279,25 @@ internal static class Ways
             ? town.Id
             : EntityId.None;
 
+    /// <summary>The town that takes it along when it is left, which is the one it speaks of.</summary>
+    private static EntityId GoneWith(WayFacts facts, WayLine line, WayFact fact) =>
+        line.Needs.HasFlag(Need.Place) && fact.Name != "Left" && facts.LeftIn(fact.PlaceId) is not null ? fact.PlaceId : EntityId.None;
+
     /// <summary>What became of it. An upheaval may strike it out or soften it, and time wears at what is left.</summary>
-    private static WayFate FateOf(WorldState world, WayFacts facts, Making one, int year, EntityId heldIn, bool holy, IRng rng)
+    private static WayFate FateOf(WorldState world, WayFacts facts, Making one, int year, EntityId heldIn, EntityId town, bool holy, IRng rng)
     {
+        (int Year, int EventId) left = facts.LeftIn(town) ?? (int.MaxValue, -1);
         IRng fate = rng.Fork("fate");
         double hold = 0.35 + (0.5 * one.Values.Tradition);
         int met = 0;
         foreach (WayFacts.Upheaval blow in facts.UpheavalsOf(one.Realm))
         {
+            if (blow.Year > left.Year) break;
             if (blow.Year <= year + 5) continue;
             if (blow.Name == "Fell")
             {
-                WayState left = fate.Chance(0.45) ? WayState.Bent : WayState.Forgotten;
-                return new WayFate(left, "Fell", blow.Year, blow.EventId, EntityId.None, EntityId.None);
+                WayState after = fate.Chance(0.45) ? WayState.Bent : WayState.Forgotten;
+                return new WayFate(after, "Fell", blow.Year, blow.EventId, EntityId.None, EntityId.None);
             }
 
             // What a town keeps for itself outlives rulers.
@@ -304,6 +310,8 @@ internal static class Ways
             if (blow.Name == "Revolt") state = WayState.Reversed;
             return new WayFate(state, blow.Name, blow.Year, blow.EventId, blow.WhoId, blow.PlaceId);
         }
+
+        if (left.Year < world.EndYear) return new WayFate(WayState.Forgotten, "Empty", left.Year, left.EventId, EntityId.None, town);
 
         int age = world.EndYear - year;
         double worn = DetMath.Clamp01(age / 600.0) * (1.25 - hold);
@@ -344,7 +352,7 @@ internal static class Ways
             Array.IndexOf(without, rule.Name) < 0 && feasts.TrueForAll(feast => feast.Ban != rule.Name));
         int since = fact.Year + rng.NextInt(1, 4);
         feasts.Add(new WayFeast(
-            line.Name, SourceOf(fact), since, day, dated, food, wear, ban, heldIn, FateOf(world, facts, one, since, heldIn, holy: true, rng), null));
+            line.Name, SourceOf(fact), since, day, dated, food, wear, ban, heldIn, FateOf(world, facts, one, since, heldIn, GoneWith(facts, line, fact), holy: true, rng), null));
     }
 
     /// <summary>The least used dish, dress or ban that the country has.</summary>
@@ -460,6 +468,8 @@ internal static class Ways
                 if (line.Kind == "Town" && sayings.Exists(saying => saying.Kind == "Town" && saying.Source.PlaceId == fact.PlaceId)) return null;
                 // The town may have changed hands since. A people names its own.
                 if (line.Kind == "Town" && world.Settlements[fact.PlaceId].CivilizationId != one.Realm.Id) return null;
+                // Nobody gives a new name to a town that is no longer there, unless that is why it has one.
+                if (line.Kind == "Town" && fact.Name != "Left" && world.Settlements[fact.PlaceId].AbandonedYear is not null) return null;
                 return (line.Kind == "Proverb" ? 0.4 : 0.0) - (0.8 * same) - Crowded(sayings.Select(saying => saying.Source.Year), fact.Year);
             }) is not { } drawn) return;
         sayings.Add(new WaySaying(drawn.Line.Kind, drawn.Line.Name, SourceOf(drawn.Fact), null));
@@ -535,7 +545,7 @@ internal static class Ways
                     one.Made.Laws.Add(law with
                     {
                         Year = when, RulerId = facts.RulerIn(one.Realm, when), Taken = taken,
-                        Fate = FateOf(world, facts, one, when, EntityId.None, holy: false, rng.Fork(law.Line)),
+                        Fate = FateOf(world, facts, one, when, EntityId.None, EntityId.None, holy: false, rng.Fork(law.Line)),
                     });
                 }
             }
@@ -548,7 +558,7 @@ internal static class Ways
                 {
                     one.Made.Feasts.Add(feast with
                     {
-                        Day = InSeason(world, one, lender, feast), Since = when, Taken = taken, Fate = FateOf(world, facts, one, when, EntityId.None, holy: true, rng.Fork(feast.Line)),
+                        Day = InSeason(world, one, lender, feast), Since = when, Taken = taken, Fate = FateOf(world, facts, one, when, EntityId.None, EntityId.None, holy: true, rng.Fork(feast.Line)),
                     });
                 }
             }
