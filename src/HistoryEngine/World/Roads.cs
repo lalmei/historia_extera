@@ -103,6 +103,10 @@ public sealed class Roadbed
 
     internal GroundGrid Grid => _grid;
 
+    internal bool IsRiver(int cell) => _isRiver[cell];
+
+    internal bool IsPass(int cell) => _isPass[cell];
+
     /// <summary>
     /// Reads the ground a road can be cut through, on the grid hydrology already primed.
     /// </summary>

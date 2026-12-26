@@ -243,6 +243,14 @@ internal sealed class RouteGraph
     /// <summary>What one leg between two active settlements costs, at this year's surface.</summary>
     private static int LegCost(WorldState world, TradeRoute route, Settlement a, Settlement b, int year)
     {
+        (double distance, TradeRouteMode mode, RoadGrade? grade) = Leg(world, route, a, b, year);
+        return TravelPace.OneWayDays(distance, world.Config.UnitsPerTravelDay, mode, grade);
+    }
+
+    /// <summary>How long one leg is that year, and what it runs over.</summary>
+    internal static (double Distance, TradeRouteMode Mode, RoadGrade? Grade) Leg(
+        WorldState world, TradeRoute route, Settlement a, Settlement b, int year)
+    {
         double distance = world.Distance(a.X, a.Z, b.X, b.Z);
         TradeRouteMode mode = route.Mode;
         RoadGrade? grade = null;
@@ -260,7 +268,7 @@ internal sealed class RouteGraph
             mode = way.Mode;
         }
 
-        return TravelPace.OneWayDays(distance, world.Config.UnitsPerTravelDay, mode, grade);
+        return (distance, mode, grade);
     }
 
     /// <summary>Dijkstra over the settlement graph, returning the cheapest itinerary or null.</summary>
