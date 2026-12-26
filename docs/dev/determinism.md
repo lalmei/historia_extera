@@ -21,12 +21,15 @@ terrain, system order, or engine behavior differ.
   difference could cross a decision threshold.
 - The tick loop mutates state sequentially. Parallel work would need a deterministic
   collect-then-apply boundary.
-- System name, order, and non-annual cadence contribute to `SystemOrderHash`.
+- System name, order, and non-annual cadence contribute to `SystemOrderHash`. A feature that adds a system
+  therefore changes it. A feature that only reads the history does not, and shows in `ConfigHash` alone.
 - Every simulation-affecting `WorldConfig` field contributes to `ConfigHash`. The seed is
   exported beside it and map-raster resolution is presentation-only.
 
 `DeterminismGuardTests` scans engine source for prohibited constructs. The narrow escape is
-a trailing `// det:ok` comment on a reviewed use that cannot affect a decision.
+a trailing `// det:ok` comment on a reviewed use that cannot affect a decision. The rule against
+`Dictionary` and `HashSet` is checked in `Systems/` and in `World/Docket.cs` only; elsewhere it is up to
+the author and the reviewer.
 
 ## Independent streams
 
@@ -58,14 +61,21 @@ Two rules follow:
   not a format, so it carries the engine's module id and the digest of its chronicle. Any
   mismatch is refused, and the caller decides whether to run the seed again.
 
+A world with authored peoples is never saved to be continued: what its author wrote is dated against the last
+year. `HistoryRun.CanContinue` says so, and `SaveState` refuses.
+
 ## Golden fingerprint
 
 The standard seed-42 fingerprint pins the canonical export. When it changes unexpectedly,
 find the first behavioral or exported-data difference before updating it.
 
 ```bash
-make fingerprint
+make golden        # compare, and change nothing
+make fingerprint   # write the new value
 ```
+
+The pin is `src/HistoryEngine.Tests/Goldens/standard-seed42.sha256`, checked by `make golden`, by
+`GoldenExportTests` and by CI. It has no optional feature on.
 
 `WorldExporter.Fingerprint` clears three file-contract values before hashing:
 

@@ -8,25 +8,26 @@ packaging, and version updates. Run `make` or `make help` for the current target
 | Target | What it does |
 |---|---|
 | `generate` | Run the history engine with the selected generation variables. |
+| `golden` | Compare the standard seed-42 digest with the committed one, without rewriting it. Takes seconds, and is the check CI runs. |
 | `fingerprint` | Regenerate the standard seed-42 golden digest through a temporary file. |
 | `terrain-bake` | Write procedural terrain as a reference raster set. |
 | `terrain-worldengine` | Generate a WorldEngine map and convert it to the raster interchange format. |
 | `terrain-generate` | Run a history over the raster set named by `TERRAIN`. |
-| `test` | Run .NET tests with per-test progress; accepts `FILTER`. |
+| `test` | Run .NET tests with per-test progress; accepts `FILTER`. The whole suite takes about a quarter of an hour. |
 | `test-quiet` | Run the same .NET suite with summary output. |
 | `build` | Build the .NET solution and static Astro viewer. |
 | `viewer` | Start the Astro development server. |
-| `install` | Install viewer npm dependencies. |
+| `install` | Install viewer npm dependencies. Needed once before `viewer`, `build` and the release targets. |
 | `preview` | Serve the previously built static viewer. |
 | `macos-app` | Build and ad-hoc sign the checkout-dependent SwiftUI app. |
 | `macos-run` | Build and open that developer app. |
-| `macos-install` | Rebuild and install the self-contained app into `/Applications` by default. Set `MACOS_INSTALL_DIR` to use another existing writable directory. |
-| `macos-release` | Build a self-contained zip and disk image with SHA-256 files. |
+| `macos-install` | Install viewer dependencies, then rebuild and install the self-contained app into `/Applications` by default. Set `MACOS_INSTALL_DIR` to use another existing writable directory. |
+| `macos-release` | Build a self-contained zip and disk image with SHA-256 files in `build/release`. Downloads a Node.js runtime once. |
 | `macos-release-upload` | Build and upload those files to the matching GitHub draft release. |
 | `windows-release` | On Windows, build the app as one zip with its SHA-256 file. |
 | `docs-build` | Build the ProperDocs site strictly into `site/`. |
 | `docs-serve` | Run the ProperDocs development server. |
-| `bump-patch`, `bump-minor`, `bump-major` | Update every configured version-bearing file. |
+| `bump-patch`, `bump-minor`, `bump-major` | Update every configured version-bearing file. `bump` does the same for the part in `PART` (`patch` by default). |
 | `bump-dry` | Show a version bump without applying it; select the part with `PART`. |
 | `clean` | Remove .NET, viewer, documentation, and package build output. |
 
@@ -41,8 +42,10 @@ make generate OUT=viewer/public/worlds/alt.json SAMPLE=20
 make generate ARGS='--east-west-periodic --pretty'
 ```
 
-Make defaults to seed 42; the direct CLI defaults to seed 1. `ARGS` is appended after the
-named flags and can contain any current CLI option.
+`OUT` and `SAMPLE` are empty by default, which leaves the CLI's own defaults. The other variables default to 300
+years, 8 civilizations, size 4,096 and raster 256. Make defaults to seed 42; the direct CLI defaults to seed 1. `ARGS`
+is appended after the named flags and can contain any current [CLI option](cli.md#options). `terrain-generate` takes
+the same variables; `golden` and `fingerprint` take none, because their settings are fixed.
 
 ## Terrain variables
 
@@ -57,7 +60,9 @@ make terrain-generate TERRAIN=build/terrain-worldengine
 
 `terrain-worldengine` runs WorldEngine 0.20.0 in an isolated uv environment, then invokes
 `tools/terrain/worldengine_to_raster.py`. The [terrain trial](../dev/terrain-trial.md)
-records the conversion decisions and current format limitations.
+records the conversion decisions and current format limitations. `WE_WORLD` (default `build/worldengine`) holds
+WorldEngine's own output and `TERRAIN_WE` (default `build/terrain-worldengine`) the converted raster set. `WE_ARGS` goes to
+the converter.
 
 ## Test and version examples
 

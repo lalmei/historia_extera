@@ -1,9 +1,32 @@
-# Documentation audit, 5 September 2026
+# Documentation audits
+
+## 26 December 2026, version 0.13.0
+
+The [simulation section](../simulation/index.md) was added: one page for each part of the model, written from the code.
+The guides, the reference, the developer pages and `DESIGN.md` were checked against the same code. No behaviour was changed.
+
+Checked by the strict documentation build, by reading the source, and by a few worlds run to a scratch folder. The xUnit
+suites and the viewer were not run. Numbers on the simulation pages name the constant or method they come from where a
+reader may want to check them again.
+
+Places where the code does not do what it seems to intend. Each was confirmed by reading, and none is fixed here. All
+but the last two would change histories:
+
+- `FigureIncidentSystem.Accusations` writes "for the death of" even when the accused only quarrelled with that person,
+  who may be alive.
+- `Realms.Reseat` names a new capital without a `CapitalMoved` event, so the viewer keeps the old one.
+- `PlagueSystem.Ignite` does not count the first deaths of the town of origin as a calamity, unlike `Arrive`.
+- `Commissions.Teach` holds manuals to the ordinary limit of 12 works, even in a town with a library or a university.
+- `VassalSystem` reads `HeirId`, which only adoption sets, so most vassals count as heirless.
+- `Remains` drops town fires, worn-out fields and seams, so `ExportRuins` cannot name a fire as the cause of a ruin.
+- `EntityPages.tsx` calls the path of a trade route "not yet modelled" without `--real-ways`, even when it has a road.
+
+## 5 September 2026
 
 This audit covers Historia Extera, the history generator and viewer in this repository.
 It does not cover the separate Astra Terra mod. No runtime behavior was changed.
 
-## Changes
+### Changes
 
 The guides now distinguish packaged-app, source-checkout, and static-viewer workflows.
 They explain generation defaults, library actions, historical replay, figure pages, and
@@ -24,7 +47,7 @@ Historical decision records remain historical, with a warning against treating t
 current specification. A separate prose pass removed filler and unsupported claims while
 retaining explanatory rationale.
 
-## File inventory
+### File inventory
 
 Added:
 
@@ -58,7 +81,7 @@ Updated comments only:
 No documentation files were removed. Other concurrent implementation, test, and lockfile
 changes were excluded from this audit's checkpoint.
 
-## Verification and remaining work
+### Verification and remaining work
 
 The source-backed player and contributor passes were completed. The engine build succeeded,
 the saved full-suite report records 526 passed and zero failures, and the viewer test run

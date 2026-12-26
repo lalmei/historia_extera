@@ -249,3 +249,4 @@ and chance finds (`LostThings.Unearth`) all ask it. When this branch meets `feat
 year. A quest already under way then ends at its next step, but with the reason "somebody else had found
 it", so `Quests.Next` needs a second reason for that case. `NoteJourney` runs in the year of `Next`, so it
 gets the same answer. Not coded here, because written peoples do not exist on this branch.
+(Built since: `Prohibition.Recovery` in `Peoples/AuthoredHistory.cs`, read by `World/LostThings.cs`.)

@@ -13,7 +13,7 @@ history engine and a Node runtime, and saves worlds here:
 ```
 
 Choose a world in the library to read it. Deleting a world asks for confirmation and
-cannot be undone.
+cannot be undone. It removes the world with its planet and state files.
 
 Local packages built with `make macos-release` are ad-hoc signed and not notarized. macOS may
 require Control-clicking the app and choosing **Open** the first time. A public distribution
@@ -26,8 +26,9 @@ history engine and the pages. Nothing needs installing, except Microsoft Edge We
 few copies of Windows 10 that lack it; the app says so and opens Microsoft's page.
 
 The first launch asks which folder holds your worlds. Any `.json` or `.json.gz` world already
-in it is listed. **File → Open another worlds folder** changes it later. Deleted worlds go to a
-folder of their own, which **File → Show deleted worlds** opens.
+in it is listed. **File → Open another worlds folder** changes it later, and **File → Show the
+worlds folder** opens it. Deleting a world from the library asks for confirmation and is
+permanent, as on macOS.
 
 On a computer with two graphics cards the app asks for the faster one, which a page in a browser
 cannot do. **View → Use the fastest graphics card** turns that off to save battery.
@@ -62,19 +63,26 @@ The form starts a fresh world with a random 32-bit seed, 300 years, 5 civilizati
 [evolving planets and the Stone Age](viewer.md#evolving-a-world). Choose **Quick terrain**
 to go straight to recorded history using the CLI's procedural terrain.
 
+The page **New world** shows everything **All on one page** or **Step by step**. The labels below are
+those of the form.
+
 | Setting | Meaning |
 |---|---|
 | Terrain generator | Evolving planet saves a companion planet with exportable layers. Quick terrain saves only the history. |
-| Seed | Master random identity. Decimal and hexadecimal input are accepted. |
-| Years | Number of civic years simulated from year 1. |
-| Civilizations | Number of founding peoples requested. A wet or mountainous seed may seat fewer. |
-| World size | Side length of the square map in abstract world units. |
-| East/west periodic | Joins the left and right edges. North and south stay bounded. |
+| Generation seed | Master random identity. Decimal and hexadecimal input are accepted. |
+| Recorded history (years) | Number of civic years simulated from year 1. |
+| Civilization count | Number of founding peoples requested. A wet or mountainous seed may seat fewer. Not asked for an evolving planet, whose prehistory decides, or for your own peoples. |
+| World dimensionality | Side length of the square map in abstract world units: Small 2,048, Medium 4,096, Large 8,192, or an exact size. |
+| Planetary wrapping | Joins the left and right edges. North and south stay bounded. |
+| What kind of history? | **Simple**, **Rich**, **Full** or **Your own** choice of [optional features](../simulation/optional-features.md). See [Making a world](viewer.md#making-a-world). |
 
 The form accepts 1–5,000 years, 1–64 civilizations, and world sizes from 512 to 8,192 in
 256-unit steps. It rejects a map too small to give the requested civilizations enough
 regions. [Configuration](../reference/configuration.md) explains the command-line and
 library settings that are not exposed in the form.
+
+**Evolve this world** starts an evolving planet, and **Initialize simulation engine** a history on quick
+terrain or on your own data.
 
 Only one generation job runs at a time. While it runs, the progress screen shows the year it
 has reached, an estimate of the time left, the population so far, and the news of the world as
@@ -90,14 +98,15 @@ If you leave the page while a history is running, open the library to return to 
 
 ## Run, regenerate, and continue
 
-The library offers these related actions:
+Each row of the library has icon buttons for these related actions. Point at one to read what it does:
 
 - **Run** repeats the recorded settings with the engine currently installed. Confirm whether
   the result replaces the same filename or is saved beside it.
-- **Regenerate** opens the form with the recorded settings so you can change them.
+- **Regenerate**, the gear, opens the form with the recorded settings so you can change them.
 - **Continue** carries the history on to a later year. The engine restores the world as it was
   left and simulates only the new years. The longer world then takes the shorter one's place,
-  because it contains all of it. Tick **Also keep** if you want both.
+  because it contains all of it. Tick **Also keep the N-year world** if you want both. A history
+  of 5,000 years cannot be continued.
 
 Continuing needs the state file saved beside the world, such as
 `world-s42-y300-c8-z4096.state.gz`. It belongs to the exact engine that wrote it. If it is

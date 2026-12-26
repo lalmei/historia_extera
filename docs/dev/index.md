@@ -1,6 +1,6 @@
 # Developer overview
 
-Historia Extera has five runtime pieces with one data boundary between the engine and the
+Historia Extera has a few runtime pieces with one data boundary between the engine and the
 reader.
 
 ```text
@@ -23,14 +23,20 @@ reimplement the engine.
 | `src/HistoryEngine/World/` | configuration, mutable state, world creation, time, cosmology, and cross-system models |
 | `src/HistoryEngine/Terrain/` | sampler contract, atlas, procedural and raster backends, hydrology, and landforms |
 | `src/HistoryEngine/Systems/` | ordered annual and seasonal simulation behavior |
+| `src/HistoryEngine/Entities/` | the records of realms, towns, people, wars, faiths, works and routes |
+| `src/HistoryEngine/Naming/` | name corpora and the Markov name generator |
+| `src/HistoryEngine/Peoples/` | packs of peoples, written history, schedules, early centuries and the last day |
+| `src/HistoryEngine/Biography/` | the written lives of figures |
 | `src/HistoryEngine/Events/` | factual event log, significance, and narration templates |
 | `src/HistoryEngine/Serialization/` | versioned export and canonical fingerprint |
 | `src/HistoryEngine.Cli/` | argument parsing, terrain loading, progress, summaries, and file output |
 | `src/HistoryEngine.LocalServer/` | pages, worlds folder, and generator endpoints of the Windows app |
 | `src/HistoryEngine.Windows/` | WebView2 window, menu, and settings; built apart from `Legends.slnx` |
 | `src/HistoryEngine.Tests/` | contract, calibration, determinism, terrain, and serialization tests |
+| `src/HistoryEngine.LocalServer.Tests/` | the Windows app's server, with the real engine behind it |
 | `viewer/src/app/` | export loading, compatibility, replay, routes, views, and renderers |
-| `viewer/dev/` | development-only generator and world-library middleware |
+| `viewer/dev/` | development-only generator and world-library middleware, and planet tools |
+| `viewer/public/orogen/` | bundled World Orogen planet generator, GPL-3.0, with local changes |
 | `macos/HistoriaExteraApp/` | process supervision, paths, and `WKWebView` shell |
 | `tools/terrain/` | external-terrain conversion |
 | `tools/build_macos_release.sh` | self-contained macOS packaging |
@@ -60,6 +66,7 @@ game release.
 ```bash
 make install
 make build
+make golden
 make test
 make docs-build
 ```
@@ -69,6 +76,7 @@ run the full suite before changing determinism, export, time, terrain, or system
 
 ## Read next
 
+- [How the simulation works](../simulation/index.md): what each part of the engine models
 - [Architecture](architecture.md): initialization, terrain, time, systems, and data flow
 - [Engine integration](integration.md): current callable surfaces and stability limits
 - [Cosmology and scientific scope](cosmology.md): physics, sky records, and approximations

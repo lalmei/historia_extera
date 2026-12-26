@@ -5,9 +5,11 @@ and biographical states from recorded events, but it never changes the simulated
 
 ## Worlds Library
 
-The library lists saved JSON exports newest first. Each row shows the world name, seed,
-simulated years, size, engine, and schema. Expand a row for a low-resolution biome map and
-a summary of the final year.
+The library lists saved JSON exports newest first. Each row shows the world name, export date, seed,
+simulated years and number of civilizations. Search by name, seed or file. Select the name to expand a row:
+it gives the size, engine, schema and file, a low-resolution biome map and a summary of the final year.
+**Open chronicle** opens the world. The icon buttons
+[continue it, run it again, open its settings or delete it](getting-started.md#run-regenerate-and-continue).
 
 A row is disabled when the viewer cannot read its schema version; the supported range is
 listed in the [export reference](../reference/export.md). Older readable exports may lack
@@ -15,6 +17,50 @@ panels added later. The viewer marks what is missing rather than inventing defau
 
 The development server and packaged app can generate and manage worlds. A static viewer
 build only reads files already available to it.
+
+## Finding your way
+
+The index on the left lists the pages of the world, in groups. On a narrow screen it opens as a drawer. Its foot gives
+the seed, the years, the number of events, the schema and the engine.
+
+| Group | Pages |
+|---|---|
+| **System** | Cosmology, Formation |
+| **Chronicle** | Overview, Map, Timeline, Written history |
+| **Peoples** | Civilizations, Houses, Figures, Cultures |
+| **Places** | Settlements, Regions, Trade, Holy sites, Libraries, Ruins, Beasts and plants, Travel |
+| **Conflict** | Wars, Plagues, Disasters |
+| **Knowledge** | Claims, Papers |
+| **Faith** | Faiths, Artifacts, Legends, Customs, Secrets |
+
+Battles have pages but no list: reach them from their war, a timeline entry or the map.
+
+Some pages and panels need an [optional feature](../simulation/optional-features.md), chosen when the world is made. They are
+absent from any other world. The linked page explains how each one is simulated.
+
+| Feature | Where to read it |
+|---|---|
+| `land` | [**Fields and woods**](#entity-pages-and-lists) on a town or a region, **Worn land** on the map |
+| `mines` | [**Seams**](#entity-pages-and-lists) on a mining town or a region |
+| `climate` | [**The climate**](#overview-map-and-timeline) on the overview, and a line under the year on the map |
+| `herds` | [**Herds and catch**](#entity-pages-and-lists) on a town, sicknesses of beasts under **Plagues** |
+| `fires` | **Fire and water** on a town |
+| `markets` | [Prices](#prices-and-coin) on a realm, a town or a trade route |
+| `vassals` | [Overlords, vassals and companies](#vassals-and-hired-soldiers) on a realm, **Wars** and the map |
+| `learning` | **Techniques it knows** on a town, **Techniques of the world** under **Claims** |
+| `heresies` | **Heresies** on a faith |
+| `rumours` | **What others say happened here** on a town, **What is told here of the others** on a realm |
+| `omens`, `old-omens` | **Signs before the end** on the overview, when the author of the peoples wrote an ending |
+| `ruins` | The page **Ruins**, and the page of each abandoned place |
+| `reclaim` | [**Years after**](#overview-map-and-timeline) on the map and on the plan of an abandoned town |
+| `legends` | The page [**Legends**](#legends), and the pages of what they are about |
+| `secrets`, `plots` | The page [**Secrets**](#secrets), and the pages of people, places and objects |
+| `customs` | The page [**Customs**](#laws-feasts-and-sayings), and those of realms, cultures and towns |
+| `nature` | The page [**Beasts and plants**](#beasts-plants-remedies-and-daily-life), and those of regions, towns and realms |
+| `travel` | The page [**Travel**](#roads-and-journeys), and **Roads from here** on a town |
+| `papers` | The page [**Papers**](#papers-of-the-time), and those of people, towns, realms, wars and artifacts |
+
+`free-legends` and `free-peoples` have no page. They let legends, and the other invented things, touch peoples you wrote.
 
 ## Evolving a world
 
@@ -148,7 +194,7 @@ these as points of comparison. It does not reconstruct a particular society.
 
 ### Character
 
-Each people has a character of eight traits. **Character** on the map shows one of them, and **Cultures**
+Each people has a character of eight traits. **Character** on the map shows one of them, and **Traditions**
 lists them for a people or a region.
 
 | Trait | Helps | Costs |
@@ -321,16 +367,30 @@ both files. To keep a planet before running Historia, use Orogen's own save cont
 
 ## Overview, map, and timeline
 
-**Overview** summarizes the whole export: entity and event counts, leading realms and
-houses, large settlements, and the kinds of events recorded. When the chronicle names
+**Overview** summarizes the whole export: entity and event counts, great houses, the largest
+settlements, central figures, the kinds of events recorded, and the settings and hashes the world was made with. When the chronicle names
 someone affected by a disaster, the overview can feature it with links to the place,
 a person’s biography in that year, and the disaster record.
+
+In a world made with `--with climate`, the overview shows the warmth and the rain of every year above its wars and famines,
+with the periods people named. On the map, a line under the year says what its climate was like.
 
 **Map** shows the world at the selected year. Move the year control to change political
 ownership, standing settlements and their tiers, rulers' seats, faiths, active wars and
 trade routes, roads, walls, and other dated overlays. The right inspector contains filters,
 keys, and that year's chronicle. An episode link marks the recorded site in that year.
 Use the inspector to open the same year in the timeline or return to the disaster record.
+
+The inspector has these choices:
+
+- **Terrain**: Biome, Satellite, Planet Evolution, Elevation or Habitability. The maps open on Biome and 3D on Satellite.
+- **Map colours**: Realm, Culture or Faith.
+- **Overlays**: territory, realm names, rivers, settlements, town plans, ruins, holy sites, harbours, walls, landmarks,
+  libraries, houses, sea lanes and rivers, battles, and roads and paths. All start on. **First peoples** and **Worn land**
+  appear in the worlds that have them, and Worn land starts off.
+- **Jump to a battle** goes to its year.
+
+The map opens at the last year. Step with **Previous year** and **Next year**, drag the slider, or play the history through.
 
 Each realm's name stands on its largest stretch of land in that year. Select the name to focus
 the realm, and select it again to clear the focus. Names give way to those of towns and hamlets
@@ -348,7 +408,10 @@ In a world made with `--with reclaim`, go to the last year of the map, or of an 
 shows what is abandoned up to 500 years later, if nobody comes back: roads fade, bridges fall, fields close over and the
 animals of the country return. Point at a ruin or an empty region to read about it.
 
-**3D** opens the ground itself. Fly low to see towns with their walls and roofs, and choose the hour for the light.
+**3D** opens the ground itself. Fly low to see towns with their walls and roofs. **Height** stretches the relief from 1 to
+20 times, 10 at first, **Time** sets the hour for the light, and the Satellite terrain has **Clouds**.
+Drag to move, right-drag to turn and tilt, and scroll to zoom. The arrow keys or W, A, S and D fly. Q and E, or Shift with the
+arrow keys, turn. R and F, or Page Up and Page Down, tilt. **+** and **−** zoom, and **0** or Escape goes back to the start.
 
 **Picture quality**, under the terrain, sets how much the globe and the 3D view ask of your computer. Automatic starts from
 your graphics card and goes down a level when the picture does not keep up. While the view moves, Medium and Light draw
@@ -369,7 +432,7 @@ is the recorded one. The planet file is large, so Planet and Prehistory take a f
 
 The globe is the same in the other three. Drag to turn it, scroll or use the corner buttons to zoom, and
 press the middle button to go back to the start. With the globe selected, the arrow keys turn it,
-**+** and **−** zoom, and **0** resets it. The ring around it marks latitude and longitude. Changing
+**+** and **−** zoom, and **0** or Escape resets it. The last three also work on the flat map. The ring around it marks latitude and longitude. Changing
 era keeps the view you were at, and your choice of **Globe** or **Flat map**.
 
 Realm coloring and faith coloring answer different questions. A settlement can belong to
@@ -390,7 +453,8 @@ linked subject, object, or location to its record. Choose a year beside an event
 ## Written history
 
 A world made from your own [pack of peoples](peoples.md) has a **Written history** page. It lists your
-peoples with their eras, and the schedule with what came of each instruction. A people's page puts its
+peoples with their eras, and the schedule with what came of each instruction. **Edit the peoples** and **Edit the schedule**
+change them [in the viewer](peoples.md#writing-the-schedule-in-the-viewer). A people's page puts its
 facts under their eras, says whether each was held by the simulation or only told, and shows the
 chronicle of its realm for the era you choose.
 
@@ -410,9 +474,6 @@ people's page gives its line of descent and its kin. See [What came before](peop
 
 **Adopt**, above any chronicle, lets you tick events to hold true in later worlds. See
 [Keeping what you like](peoples.md#keeping-what-you-like).
-
-In a world made with `--with climate`, the overview shows the warmth and the rain of every year above its wars and famines,
-with the periods people named. On the map, a line under the year says what its climate was like.
 
 ## A world as text files
 
@@ -453,6 +514,7 @@ node dev/export-text.mjs --world my-world.json.gz --out one-realm --lang en --pe
 
 `--people` takes the name of a realm, of its culture or of your people, or an id such as `civ:3`. A folder that already
 holds something is refused unless you add `--force`, which writes over files of the same name and deletes nothing.
+
 ## Summary sheets
 
 The page of a realm, a town or a person has a link **Summary sheet**. It opens the essentials on one page, for whoever
@@ -481,6 +543,16 @@ A badge says how far to rely on something. Point at it for a line of explanation
 On a town or a person you named, **Canon** covers the name and that it exists. The dates below have labels of their own.
 In a world with no author, entity pages have no badge, except the book of a legend.
 
+## Legends
+
+In a world made with the feature `legends`, **Legends** in the index lists what is still told of people, ruins, bad years,
+beasts, lost things and beginnings. Narrow the list by kind or search it. Each legend gives where and since when it is told,
+**What the chronicle says** beneath it, and how it changed from one town to the next. One nobody tells any more is marked
+**Forgotten**.
+
+The page of a realm, a town, a region, an artifact or a dead person has the legends about it, and a town also has those told
+there. In every world, a book of legends has the badge **Legend** on its own page.
+
 ## Secrets
 
 In a world made with `--with secrets`, **Secrets** in the navigation has three parts.
@@ -493,6 +565,8 @@ In a world made with `--with secrets`, **Secrets** in the navigation has three p
 
 The page of a person, a place or an object shows the clue it holds, with a link to its trail, and the conflicts it is part of. A page
 never says by itself that somebody belonged to a group or did a deed.
+
+With the feature `plots`, which includes `secrets`, hidden groups also act in the history itself.
 
 ## Entity pages and lists
 
@@ -515,13 +589,13 @@ left of it, and when it gave out. The page of a region shows them too, with thos
 In a world made with `--with herds`, the page also says which beasts the town keeps, how its herd and the fish in its water
 fared, and which sicknesses reached them. The page of the plagues lists the sicknesses of beasts too.
 
-In a world made with optional features, more is shown where it belongs. The page of a town has **Fire and water**, the
-**techniques it knows** and **what others say happened here**; the page of a realm has what is told there of the others; the
-page of a faith has its **heresies**. **Knowledge** lists the techniques of the world, and the overview the **signs before the
-end** when the author of the peoples wrote one. A panel is absent when the world was made without its feature.
+Other features add a panel where it belongs. The page of a town has **Fire and water** (`fires`), **Techniques it knows**
+(`learning`) and **What others say happened here** (`rumours`); the page of a realm has **What is told here of the others**
+(`rumours`); the page of a faith has its **Heresies** (`heresies`). **Claims** lists the **Techniques of the world**
+(`learning`), and the overview the **Signs before the end** (`omens`) when the author of the peoples wrote one. A panel is absent when the world was made without its feature.
 
-The left index opens lists and pages for realms, settlements, regions, people, houses, wars,
-battles, routes, cultures, faiths, holy sites, libraries, artifacts, plagues, and disasters. Links use
+The left index opens lists for realms, settlements, regions, people, houses, wars,
+routes, cultures, faiths, holy sites, libraries, artifacts, plagues, and disasters. Links use
 typed ids, so a name in a war, journey, succession, dedication, or relationship returns to
 the same exported entity.
 
@@ -607,7 +681,7 @@ A figure page combines exported facts with the event ledger. Its year control is
 knowledge boundary: later relationship changes, memories, journey outcomes, plot
 revelations, and other future facts disappear when you select an earlier year. Relationships
 read as they stood that year: friends who later married are friends until the wedding. Files
-written before schema 71 keep only how each relationship ended, so one that changed later is
+written before schema 72 keep only how each relationship ended, so one that changed later is
 hidden, and the page says so.
 
 A short summary opens the page: the highest place the person reached, up to two of the deeds they
@@ -637,7 +711,7 @@ does not fabricate one.
 
 ## Papers of the time
 
-In a world made with `--with papers`, the **Knowledge** menu has **Papers**: letters, treaties, trials, notices, travel notes,
+In a world made with `--with papers`, the **Knowledge** group of the index has **Papers**: letters, treaties, trials, notices, travel notes,
 wills, reports, petitions and accounts. The list can be narrowed by kind, realm and century, and searched by the words of
 the papers themselves. The address is `#/papers`, and each paper has its own, such as `#/papers/12`.
 
@@ -650,7 +724,7 @@ lost things list the papers by them or about them.
 
 ## Knowledge
 
-The **Knowledge** section reads the claim record: what people in the world said about it, on
+The **Knowledge** page, **Claims** in the index, reads the claim record: what people in the world said about it, on
 what evidence, and what became of the saying. It is separate from Cosmology on purpose.
 Cosmology is the objective description of the generated system — the numbers the world was
 built from, which nobody in the world knows. Knowledge is the opposite register.
@@ -661,7 +735,7 @@ export has claims in, and one more for crafts; columns say what could settle a t
 - **Observation** — what was written down, and what was derived from it. The sky can answer it.
 - **Practice** — which towns knew how. Answered by the object or the harvest, never by a
   proposition. The crafts row fills this column alone: each learned craft some town knew, its first
-  and last years, and the towns. Files written before schema 70 do not carry it.
+  and last years, and the towns. Files written before schema 72 do not carry it.
 - **Doctrine** — what was believed about why. Nothing settles it, and nothing here grades it.
 
 Only rows and columns the export actually populates are shown. A world where nobody recorded a
@@ -790,9 +864,11 @@ one part at a time.
 
 - **Simple**, **Rich** and **Full** are ready-made choices. Rich turns on whatever tells more without changing the history. Full
   turns everything on, and the same seed then tells another history. Neither makes anything up about peoples you wrote.
+- **Your own** lets you pick the [optional features](../simulation/optional-features.md) one by one.
 - Each option says what it does, gives an example, names the page that shows it, and says whether it changes the history.
 - The summary estimates the time and the size of the file. It starts from typical worlds and is fitted to those made on
   your computer. Years, peoples and size weigh far more than options.
+- **Real ways** makes journeys and marches follow the ground. [The command line guide](cli.md#real-ways) says how.
 
 ### My data
 
@@ -809,6 +885,9 @@ counts from the next world on. A world made this way has a short code in its fil
 
 If a world contradicts your histories, nothing is saved and the facts are listed. **Seeds to try** goes on with the next seeds.
 
+**Follow the first centuries** adds the groups who lived outside the realms, when the pack has origins. See
+[Early centuries](cli.md#early-centuries). **Seed of your sky** takes the sky of a Vintage Story save.
+
 ### My settings
 
-Save the form under a name to use it again. An exported file holds neither your folders nor the seed of your sky.
+Save the form under a name to use it again, rename it, or export it and import it elsewhere. An exported file holds neither your folders nor the seed of your sky.

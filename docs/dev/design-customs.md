@@ -36,7 +36,7 @@ that names a place, a person or a foe never travels.
 |---|---|---|
 | Laws | 7 or 8, and what was taken | 9 |
 | Feasts | 5 or 6 | 6 |
-| Sayings | 11 | 13 |
+| Sayings | 10 or 11 | 13 |
 
 A realm that stood under 25 years has none. A young or small one has a few.
 
@@ -58,7 +58,7 @@ The great gathering of a faith has a season and no day, so the page names it wit
 
 ## What an author wrote
 
-A people with a written history gets no customs, and no other people's customs name it, its towns or its dead. `free-peoples` lifts
+A people that an author wrote gets no customs, and no other people's customs name it, its towns or its dead. `free-peoples` lifts
 that. Everything here is shown as generated.
 
 ## The words

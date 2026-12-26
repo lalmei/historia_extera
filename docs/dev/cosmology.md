@@ -17,8 +17,9 @@ a constrained procedural model, not an orbital, climate, or stellar-evolution si
 - deep-time formation dates and a simplified stellar future.
 
 The galaxy, orientation, and local system use separate deterministic random streams. Adding a
-draw to one layer should not reshuffle the others. Cosmology depends on the seed, not run
-length or starting-civilization count.
+draw to one layer should not reshuffle the others. Comets, chronology and the account of the
+world's formation have streams of their own too. Cosmology depends on the seed, or on
+`AstraSeed` when one is given, not on run length or starting-civilization count.
 
 ### The sky of a Vintage Story save
 
@@ -149,7 +150,9 @@ the current application must not claim a settlement-specific or time-varying loc
 ## Map latitude and world coordinates
 
 Procedural terrain treats the map's center row as an equator and the north and south edges as
-poles when deriving temperature. This is a climate convention over abstract `(x, z)` units.
+poles when deriving temperature. A raster map can declare another span with `latitudes` in its
+manifest (`WorldConfig.Latitudes`), which sets its modelled climate and the strength of its
+seasons. This is a climate convention over abstract `(x, z)` units.
 It is not connected to `CelestialOrientation`, the orbital period, or the night-sky panel.
 
 The `x` coordinate wraps only when east/west periodic mode is enabled. The engine does not
@@ -168,7 +171,7 @@ Extera has no local solar time or sidereal-motion model.
 Deep-time chronology is kept separately in billions of years. It places galaxy assembly,
 stellar enrichment, star formation, world accretion, and the star's future around a fixed
 13.8-billion-year universe age. Year 1 remains the beginning of the civic record, not the
-formation of the planet.
+formation of the planet. A world that begins from a Stone Age census opens in year 0 instead.
 
 ## Comet returns and historical observations
 
@@ -178,11 +181,12 @@ habitable body's orbital period. A deterministic orbital phase selects return ye
 The `Skywatch.Brightness` value is:
 
 ```text
-nucleus radius / perihelion distance²
+nucleus radius in km / (perihelion distance / the world's own orbital distance)²
 ```
 
-It is a ranking proxy, not apparent magnitude or photometry. Thresholds classify returns as
-faint, notable, or great. Faint returns are only chronicled when their period is at least 25
+Distance is measured in the world's own orbits, so worlds of dim and bright stars are judged
+alike. It is a ranking proxy, not apparent magnitude or photometry. A return is visible from 6,
+notable from 20 and great from 60. Anything visible below 20 is faint. Faint returns are only chronicled when their period is at least 25
 local years, preventing a dim frequent visitor from filling the record.
 
 An apparition occurs independently of historical events. A realm records it only when an

@@ -3,6 +3,15 @@
 Historia Extera has separate engine, viewer, documentation, and packaging checks. No one
 command proves every surface.
 
+## The pinned world
+
+```bash
+make golden
+```
+
+This runs seed 42 once, in seconds, and compares its fingerprint with the committed one. It answers "did I change
+history?" for one world and changes no file. It does not replace the suite, whose tests sweep several seeds.
+
 ## Engine suite
 
 ```bash
@@ -11,7 +20,8 @@ make test FILTER=Affinity
 make test-quiet
 ```
 
-The xUnit suite runs against the .NET 10 build. `make test` prints individual progress because
+The xUnit suite takes 10 to 15 minutes and runs against the .NET 10 build. `make test` tests the whole
+solution, so it includes the Windows app's local server. `make test` prints individual progress because
 multi-seed, multi-century calibration tests can take long enough that silent output looks
 stalled. `test-quiet` runs the same suite with summary output.
 
@@ -28,6 +38,9 @@ The suite covers:
 | people | households, upbringing, ranks, bonds, memories, quarrels, plots, friendships, betrayal, and mortality |
 | cosmology and sky records | generated-system checks, coordinate rotations, comet schedules, observations, and claims |
 | events and narration | chronological facts, known placeholders, balanced optional segments, typed references, and wording stability |
+| authored worlds | packs, homelands, schedules, written history, the check of facts, the early centuries, and the last day |
+| optional features | names and defaults, systems added only when asked for, read-only features that leave the chronicle alone, and each feature's own rules |
+| continuation | a saved and continued run equals the uninterrupted one, and a state file from elsewhere is refused |
 | serialization | schema shape, number precision, omitted empty containers, canonical JSON, replayable territory, and standard fingerprint |
 
 Calibration assertions describe the tested seed panel and model, not real-world accuracy.
@@ -42,9 +55,11 @@ npm run astro --prefix viewer -- check
 npm run build --prefix viewer
 ```
 
-The Node test runner covers compatibility, biography, and figure discovery, including selected
-map and narration derivations on available exports. It is not comprehensive coverage of
-generation, maps, or timeline replay. `astro check` catches type and component errors that
+`npm test` runs every `viewer/src/app/*.test.ts` with Node's own test runner. The files cover compatibility and
+loading, narration in both languages, biography and discovery, routes, map and relief derivations, the
+Stone Age model, the views of the optional features, packs and schedules, and the development server's
+runs with a stand-in for the CLI. They test derivations and rules, not rendered components. `astro check` catches type
+and component errors that
 the Node tests do not compile. `astro build` verifies the
 static production bundle and confirms that development-only generation code stays outside it.
 
@@ -62,6 +77,18 @@ Discovery and knowledge also use these pinned exports for their index parity che
 tests need neither the engine nor local saved worlds, and their coverage is the same even when
 a local library is present. For additional smoke coverage against saves in `viewer/public/worlds/`,
 run `HISTORIA_TEST_SAVED_WORLDS=1 npm test` from `viewer/`.
+
+## Continuous integration
+
+| Workflow | Runs | Does |
+|---|---|---|
+| `golden.yml` | on every pull request and on pushes to `main` | `make golden`, and nothing else |
+| `windows-build.yml` | by hand, and on pull requests that touch the Windows app, its server or its build script | builds the Windows zip; by hand on `main` it can attach it to the draft release |
+| `release-drafter.yml` | on pushes to `main` and on pull requests | adds merged pull requests to the draft release, and labels pull requests |
+| `post-release-bump.yml` | after a release is published | raises the patch version on `main` |
+
+No workflow runs the xUnit suites, the viewer checks or the documentation build. A green pull request means that seed
+42 did not move. Run the rest locally.
 
 ## Documentation
 
@@ -96,12 +123,13 @@ dotnet test src/HistoryEngine.LocalServer.Tests
 powershell -ExecutionPolicy Bypass -File tools/build_windows_release.ps1
 ```
 
-The first runs everywhere. The second needs Windows. See
+The first runs everywhere. The second needs Windows, and is what `make windows-release` calls. See
 [Native Windows app](viewer.md#native-windows-app) for driving the window from a script.
 
 ## Regenerating the golden
 
-The standard fingerprint uses seed 42, 300 years, 8 civilizations, size 4096, and raster 64:
+The standard fingerprint uses seed 42, 300 years, 8 civilizations, size 4096, and raster 64, with no optional feature.
+It is one SHA-256 line in `src/HistoryEngine.Tests/Goldens/standard-seed42.sha256`:
 
 ```bash
 make fingerprint

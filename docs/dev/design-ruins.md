@@ -29,6 +29,7 @@ sacks and disasters took of it, from the numbers their events carry.
 - The one that took most is the cause when it took at least 30 % of the fall.
 - A sack within the last three years is the cause in any case.
 - Otherwise it is slow decline, resting on the years the town shrank and the trade routes it lost.
+- With `land` or `mines`, worn-out fields or an empty mine is the cause when the abandonment itself says so.
 - On the author's last day the cause is the ending.
 
 ## 4. What is left

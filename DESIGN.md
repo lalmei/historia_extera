@@ -3,7 +3,8 @@
 Historia Extera is a deterministic world-history generator and viewer.
 It builds centuries of settlements, peoples, rulers, faiths, wars, trade, disasters,
 and artifacts from a seed and a configuration, then exports a history that can be read
-without running the simulation again.
+without running the simulation again. An author may also supply peoples whose history is
+already written.
 
 This is the living design: the current boundaries, contracts, and direction of the
 project. The [decision log](docs/dev/decision-log.md) keeps the detailed arguments,
@@ -18,6 +19,8 @@ measurements, rejected alternatives, and milestone retrospectives.
 | Space | Expensive terrain is accessed through a budgeted, three-tier atlas |
 | Time | Years remain the spine; seasons and scheduled days are used only where earned |
 | History | Flat events plus persistent entities and sampled series |
+| Options | Extra mechanics are off by default; a world without them is unchanged by their existence |
+| Written peoples | An author's facts are kept true; the engine invents around them |
 | Personal history | Directed bonds, bounded causal memories, wounds, quarrels, plots, undertakings, and what people saw |
 | Presentation | The viewer reads exports and never drives the simulation |
 | Game integration | Vintage Story is a future terrain host, not an engine dependency |
@@ -27,7 +30,10 @@ measurements, rejected alternatives, and milestone retrospectives.
 The engine generates a completed history. It is not a live grand-strategy simulation
 and it does not currently run alongside a Vintage Story server. Its output should make
 the shape of a world legible: why a city grew, how a dynasty continued, what moved a
-border, which routes carried trade and disease, and why a realm disappeared.
+border, which routes carried trade and disease, and why a realm disappeared. A finished
+history can be carried on to more years from its saved state, with the result a single longer
+run would have given. A world with written peoples cannot, because its dates count back from
+its last year.
 
 The viewer is a separate consumer of that output. It provides maps, timelines, entity
 pages, filters, and narration, but it does not own simulation rules or hidden state.
@@ -38,15 +44,19 @@ pages, filters, and narration, but it does not own simulation rules or hidden st
 |---|---|
 | `src/HistoryEngine/` | Deterministic simulation library, multi-targeted to `net7.0;net10.0` |
 | `src/HistoryEngine.Cli/` | Builds a config, runs the engine, and writes an export |
-| `src/HistoryEngine.Tests/` | Determinism, model, terrain-discipline, and serialization tests |
-| `viewer/` | Astro shell with a React client for browsing exported worlds |
+| `src/HistoryEngine.LocalServer/` | Serves the viewer's pages, worlds, and generation endpoints to the Windows app |
+| `src/HistoryEngine.Windows/` | Windows app: a WebView2 window around that server and the CLI |
+| `src/HistoryEngine.Tests/`, `src/HistoryEngine.LocalServer.Tests/` | Determinism, model, terrain-discipline, and serialization tests; the local server's own |
+| `viewer/` | Astro shell with a React client for browsing exported worlds; `viewer/dev/` holds its development endpoints and planet tools |
+| `macos/` | SwiftUI app that runs the viewer's development server |
 | `docs/` | User and developer documentation |
 
 `HistoryEngine` has no third-party runtime dependency. Keeping the eventual mod-facing
 assembly on the BCL avoids dependency conflicts with Vintage Story and other mods.
 The `net7.0` target protects the game-integration boundary recorded when it was chosen;
-`net10.0` is used by the CLI and test suite. The game target must be rechecked when Phase 3
-begins and is not evidence of compatibility with a current Vintage Story release.
+`net10.0` is used by the CLI, the local server, and the test suites; the Windows app targets
+`net10.0-windows`. The game target must be rechecked when Phase 3 begins and is not evidence of
+compatibility with a current Vintage Story release.
 
 ## Core contracts
 
@@ -70,7 +80,8 @@ That contract is enforced by a few non-negotiable rules:
 - The tick loop is sequential. If concurrency ever becomes necessary, work must be
   collected and applied in a fixed order.
 - System order and cadence are exported as part of the run identity.
-- Every simulation-affecting config field participates in `ConfigHash`.
+- Every simulation-affecting config field participates in `ConfigHash`. An option added later
+  enters it only when it is on, so earlier worlds keep their identity.
 
 The fingerprint deliberately describes the history rather than release metadata.
 Schema and narration version changes do not move it by themselves; new exported facts
@@ -89,13 +100,14 @@ The atlas buys spatial resolution in three tiers:
 3. `SampleExact` memoizes permanent coordinates such as settlements and battlefields.
 
 Hydrology is derived once from elevation on its own finer grid. Rivers therefore have
-the same meaning across terrain backends and do not require a river-aware source.
+the same meaning across terrain backends and do not require a river-aware source. A source that
+has its own rivers may supply their lines, which then set the flow on that grid.
 Simulation sampling must scale with decisions, not simulated years.
 
 | Phase | Terrain source | State |
 |---|---|---|
 | 1 | Procedural value noise | CLI default and quick generation |
-| 2 | PGM rasters plus JSON manifest | World Orogen in the app by default, also tested with WorldEngine |
+| 2 | PGM rasters plus JSON manifest, with optional ore, lakes, river lines, and east/west wrap | World Orogen in the app by default, also tested with WorldEngine |
 | 3 | Vintage Story world generation | Designed for, not implemented |
 
 Raster content, not its file path, contributes to terrain provenance and the config
@@ -124,7 +136,8 @@ dispatches due entries to their declared owners. Cost therefore scales with acti
 episodes, not with calendar length.
 
 Most systems remain annual, `unrest`, `travel` and `cultural-drift` among them. `expansion`,
-`war`, and `artifacts` are seasonal in the current checkout. Artifact creation and exchange
+`war`, and `artifacts` are seasonal, and `hardship` runs once in the closing season, when the
+whole year is known. Artifact creation and exchange
 still happen only in the opening season; the later ticks settle estates after deaths resolved
 from the docket, including a death in the final winter. `plague` still performs its annual
 ignition work and also handles scheduled outbreak steps and arrivals, while `war` schedules a
@@ -148,7 +161,7 @@ Ownership is explicit and historical facts are not silently rewritten:
 - Trade routes and holy sites persist after closure or abandonment so the past remains
   visible.
 - Wars, battles, artifacts, tomes, outbreaks, and offices are records with provenance,
-  not strings embedded in narration.
+  not strings embedded in narration. So are crafts held by towns, and houses of letters.
 
 ### Events and export
 
@@ -187,8 +200,11 @@ these rules before there was a section to put them in, and generalising it must 
   separate exported facts and are never derived from a verdict.
 - **Knowledge moves only where the chronicle can say how it moved.** A copy travelled, a scholar
   travelled, a teacher had a student, a town changed hands, craftspeople migrated, a faith
-  established itself. There is no diffusion rate and no abstract contact term: two realms trading is
-  not by itself a reason for either to know anything.
+  established itself. Claims have no diffusion rate and no abstract contact term: two realms trading
+  is not by itself a reason for either to know what the other says. A learned craft travels with a
+  recorded craftsperson, follows an open trade route at a small yearly chance, or in a few trades
+  arises in a town with the right ground. The second case names the town it came from, because the
+  journeyman who carried it is in the population and not in the record.
 - **Knowledge disappears only where the chronicle can say what happened to its carriers.** The last
   copy burned, the workshop's town was abandoned, the lineage ended. Loss is derived from the
   survival of carriers rather than rolled.
@@ -198,10 +214,10 @@ Three records share that machinery without being flattened into one:
 | Record | What it is | What settles it |
 |---|---|---|
 | Claim | what somebody said about the world, with the evidence they held | a fact the world already contains |
-| Practice | a capability held by settlements and lineages | whether the thing can be made — state, not a proposition |
+| Practice | a learned craft held by a settlement, with where it came from and how it was lost | whether the thing can be made — state, not a proposition |
 | Doctrine | a held position about why | nothing; it is never graded |
 
-They share provenance, carriers, and transitions, and nothing else. A bronze-working capability is
+They share provenance, carriers, and transitions, and nothing else. A town's goldsmithing is
 not a malformed claim, and a doctrine has no use for a verdict.
 
 Historiography is knowledge on the same terms and needs no second truth model. `TomeContents`
@@ -209,8 +225,9 @@ freezes its sections at the year they were written and a continuation adds rathe
 what a surviving text says happened is already a separate record from what happened.
 
 Export follows the territory rule: acquisition and loss are preserved as transitions, not as a
-snapshot of who knew what per year. Every transition names the carrier that explains it, so a
-reader can walk a holding backwards to the text that carried it and the person who first said it.
+snapshot of who knew what per year. Every transition of a claim names the carrier that explains it,
+so a reader can walk a holding backwards to the text that carried it and the person who first said
+it.
 
 `ClaimTransmission` is where the movement rules are enforced, and it draws on no random stream at
 all: a claim travels because a copy the circulation model already decided to make arrived somewhere,
@@ -235,7 +252,9 @@ outlives the person who made it.
 
 ## Simulation pipeline
 
-The current system order is part of the run identity:
+[How the simulation works](docs/simulation/index.md) describes each system for a reader: what it
+decides from, what it changes, and which options alter it. This section keeps the boundaries and
+the reasons. The system order is part of the run identity:
 
 1. `crown`
 2. `population`
@@ -274,13 +293,39 @@ relations, wars and faiths the year has just settled — it is `crown`'s counter
 other end of the year, writing the baseline that next year's `crown` reads first. Changing
 the order is a behavior change and must be reviewed as one.
 
+### Optional features
+
+`WorldFeatures` holds mechanics a world has only when asked (`--with`). They come in two kinds. Some
+change the history: worn land, emptying mines, slow climates, herds, markets, vassals, techniques,
+heresies, town fires, and hidden groups that act. Each of these adds its own system at a fixed place
+in the order above. The others only read the finished history and tell more about it: omens, ruins,
+rumours, legends, secrets, customs, nature, travel, papers, and what the wild takes back. They add
+no system and cannot change what happened.
+
+With a feature off, no system runs, no state is kept, and neither the config hash nor the export
+mentions it. Three options stand apart, on the same terms: real ways price journeys and marches by
+the ground they cross, a simulated prehistory can supply the founding peoples, and early centuries
+follow the people that a pack's `origins` left on the land outside the first realms.
+
+### Written peoples
+
+A pack can give peoples with a name, values, a homeland, a faith, and a dated history. Before a
+year's systems run, the engine applies the facts of that year; it protects what the history names
+and refuses what the author said never happened. Everything the text leaves open is simulated. After
+the run each fact gets a verdict, and the CLI does not write a world that contradicts one.
+
+A fact is true, while a scheduled instruction is a wish: a scheduled war may find no moment to
+begin, and who wins it is simulated. Every person, place, and event of such a world says whether it
+was written, scheduled, or generated. Features that make things up leave written peoples alone
+unless a second switch allows it.
+
 ### Population and settlements
 
-Carrying capacity combines the settlement's site, its contested hinterland, live trade,
-harvest, culture, political distance, capital status, and fortification. Good soil alone
-does not make a city: large settlements need connection or administration. Decline and
-abandonment are real outcomes, and founding records both the ground chosen and the need
-that sent a party there.
+Carrying capacity combines the settlement's site, its contested hinterland, live trade, the crafts
+its living depends on, harvest, culture, political distance, capital status, and fortification. Good
+soil alone does not make a city: large settlements need connection or administration. Decline and
+abandonment are real outcomes, and founding records both the ground chosen and the need that sent a
+party there.
 
 Site selection uses measurements that vary at the scale of the choice: slope, water
 distance, shelter, confluences, estuaries, passes, and the reason for founding. A term
@@ -323,16 +368,18 @@ not every inhabitant, and it does not manufacture drama merely to fill a page. A
 young may have a short life. An adult who crossed a realm, lost family, held office, fought, or
 plotted should have a readable causal thread rather than a bag of unrelated event labels.
 
-That thread is built from five durable forms of state:
+That thread is built from these forms of state:
 
 - **Bonds** are directed relationships between two recorded figures. Structural roles such as
   parent/child, guardian/ward, patron/client, and mentor/apprentice are reciprocal, while affection,
   trust, obligation, fear, and grievance may differ on each side. A bond retains both the event
-  facts that began it and the latest material event that changed it; “rival” without a dispute,
+  facts that began it and the latest material event that changed it, and keeps how it stood in each
+  earlier year that changed it, for readers and never for decisions; “rival” without a dispute,
   person, or place is not sufficient provenance.
 - **Salient memories** are at most twelve causal experiences: bereavement, injury, triumph,
   defeat, humiliation, gratitude, mentorship, rivalry, ambition, betrayal, marriage,
-  parenthood, journeys, conspiracy, wonder, a childhood siege, and a hardship lived through.
+  parenthood, friendship, courtship, heartbreak, journeys, conspiracy, wonder, a childhood siege,
+  and a hardship lived through.
   Every memory names the event kind and at least one
   concrete person, place, battle, route, or other entity. Repetition reinforces it; deterministic
   fading and eviction keep the set small enough to mean “what still shapes this person,” not a
@@ -371,22 +418,24 @@ with nothing to join them up. Every move now goes through one helper, which reco
 the cause and takes the household with it. Removals stay off the spine: the office grant, the
 recall and the accession are each already there and each already say where the person went.
 
-A journey may also end in staying. A small share of trade ventures, missionary circuits and
-pilgrimages — around one in a hundred — end with the traveller not coming home, because the business
-was at the far end or the shrine needed a keeper. **Membership follows residence**, because it must:
-a figure whose recorded address is not held by their own realm is resolved back to their realm's
-capital, so settling somebody abroad without moving their membership records a move the engine then
-declines to honour. That is why the guards are wide — nobody stays who holds an office, sits a
-throne, acts as regent, belongs to the ruling house, or has a household to abandon, since for all of
-them membership is load-bearing. A visit never ends in staying; a guest goes home.
+A journey may also end in staying. A few in a hundred trade ventures, missionary circuits and
+pilgrimages can end with the traveller not coming home, because the business was at the far end or
+the shrine needed a keeper; a sailor stays more rarely. A journeyman looking for work stays in one
+or two cases in ten, since finding a shop is what the journey is for. **Membership follows
+residence**, because it must: a figure whose recorded address is not held by their own realm is
+resolved back to their realm's capital, so settling somebody abroad without moving their membership
+records a move the engine then declines to honour. That is why the guards are wide — nobody stays
+who holds an office, sits a throne, acts as regent, belongs to the ruling house, or is married,
+since for all of them membership is load-bearing. A visit never ends in staying; a guest goes home.
 
-A journey has a dated return as well as a year of departure. Its duration consumes the length of
-the road that actually existed when the traveller set out, or the straight-line distance where no
-road had been built; river and coastal travel are faster, and paving never makes the same way
-slower. The conversion is explicit configuration — twelve world units per ordinary overland day —
-because world units carry no hidden real-world scale. A journey whose return falls in the next year
-really is away at the boundary: hardship and siege exposure ask the same dated-presence question,
-and the travel pass does not start another journey before the first has ended.
+A journey has a dated return as well as a year of departure. Its duration consumes the length of the
+roads that actually existed when the traveller set out, and the straight-line distance where no road
+had been built, or with real ways the way the ground offers; river and coastal travel are faster,
+and paving never makes the same way slower. The conversion is explicit configuration — twelve world
+units per ordinary overland day — because world units carry no hidden real-world scale. A journey
+whose return falls in the next year really is away at the boundary: hardship and siege exposure ask
+the same dated-presence question, and the travel pass does not start another journey before the
+first has ended.
 
 **Presence that the engine asserted is now presence it records.** Two paths used to relocate people
 silently, by falling back to the realm's capital rather than by moving them: a town changing hands
@@ -416,18 +465,20 @@ invalid destination, exposure, success, failure, or loss of office closes the ar
 
 Works are undertakings too, and they stay at home. A recorded master may be asked for an object by
 somebody with a reason the chronicle holds (a crown, a battle, an office, a marriage), and a scribe
-may spend years on the life of somebody they had a tie to, or on a treasure their realm lost. The
-work takes years, holds its place in the town's treasury or library meanwhile, and ends with its
-maker, its town or its sponsor unless the sponsor's heir keeps the order. A journeyman the company
-has accepted makes a masterpiece before he is admitted, and no object is recorded for it.
+may spend years on the life of somebody they had a tie to, or on a treasure their realm lost.
+Somebody with a trade may write the book that teaches it. The work takes years, holds its place in
+the town's treasury or library meanwhile, and ends with its maker, its town or its sponsor unless
+the sponsor's heir keeps the order. A journeyman the company has accepted makes a masterpiece before
+he is admitted, and no object is recorded for it.
 
 A lost thing was destroyed, left behind or carried off, and only what was left behind can return.
 Somebody with a recorded tie to it (a descendant of an owner, a friend of one, a cleric of a relic's
 faith, a scribe who has read of it) may spend up to twelve years after it. They know only what their
 tie proves: they ask, read and travel until the trail reaches the last town that kept it, then
 search there once. Each step names the place it points on to, and the next seeker starts from the
-furthest one. About one search in five succeeds. Very rarely, the people of a town come on what lies
-under it with nobody looking. An object returns as the same object, with the gap in its provenance.
+furthest one. A first search of a place finds the thing one time in five, and each one recorded
+there raises the chance of the next. Very rarely, the people of a town come on what lies under it
+with nobody looking. An object returns as the same object, with the gap in its provenance.
 
 A town that has gathered books may be given a house for them: a monastery library, a library, and at the
 greatest a university. Somebody with standing there founds it over several years of peace, and an heir to
@@ -471,15 +522,15 @@ succession, offices, and bereavement all follow from it.
   hostility: `BondKind.Friend` was declared with the rest and had no write site anywhere, so an
   ordinary peacetime life had nothing in it that anybody chose. Contact is a precondition rather
   than a roll — two people become eligible by sharing a town in the year in question, and sharing a
-  realm is not contact — and what makes a pair likely is what the record already holds about them:
-  a warm bond of office or comradeship, a career in common, an experience both of them remember, a
+  realm is not contact — and what makes a pair likely is what the record already holds about them: a
+  warm bond of office or comradeship, a career in common, an experience both of them remember, a
   distance in age, a distance in rank. The ladder is what has actually been risked: known to each
   other, a good turn done, a confidence given, and a tie both would name. No rung is skipped and at
   most one is walked in a year, so a friendship carries the years it took. Reaching the top does not
-  close it; a friendship stands, is reinforced while the two remain in the same town, and cools if
-  they do not — which is the first thing to ask residence history a question it alone could answer.
-  A friend restrains a quarrel, and a friend of a ruler has the access to kill them and the least of
-  the motive.
+  close it; a friendship stands, may become a courtship if the two could marry, is reinforced while
+  they remain in the same town, and cools if they do not — which is the first thing to ask residence
+  history a question it alone could answer. A friend restrains a quarrel, and a friend of a ruler
+  has the access to kill them and the least of the motive.
 
   **A betrayal needs something to betray.** It is reachable only from the two upper rungs and only
   where the world already wrote a reason: a grievance recorded against the friend, an open quarrel
@@ -544,48 +595,52 @@ fallen office-holder.
 
 ### Travel
 
-A recorded adult may leave home for a year as one step in a larger undertaking: a merchant along
-an open route, a priest to preach or to fetch copies, a pilgrim to a shrine of their own faith, a
-courtier as a guest of an ally. The chronicle names the thing the trip was for — the shrine, the
-monastery, the faith, the host realm — and not merely the category of it. Trade is the exception,
-because for a merchant the destination already is the reason.
-Residence does not move — a journey is a trip, and a merchant who vanished from his town every
-year he used a route would be missed by the disasters that reach a residence for no reason the
-chronicle could defend.
+A recorded adult may leave home as one step in a larger undertaking: a merchant along an open route,
+a priest to preach or to fetch copies, a pilgrim to a shrine of their own faith, a courtier as a
+guest of an ally, a seeker after something lost. Others travel for their work: a journeyman to find
+a shop, a sailor on a voyage, a master mason to a building that wants him, a soldier to a battle.
+The chronicle names the thing the trip was for — the shrine, the monastery, the faith, the host
+realm — and not merely the category of it. Trade is the exception, because for a merchant the
+destination already is the reason. Residence does not move unless the journey ends in staying — a
+journey is a trip, and a merchant who vanished from his town every year he used a route would be
+missed by the disasters that reach a residence for no reason the chronicle could defend.
 
-A journey can go wrong, rarely. The hazard rises with the lawlessness of the worse of its two
-ends, the distance, and a war at the far end, and falls on a road. Most mishaps are a robbery
-the traveller survives, which may still cost them something they owned; the rest are a death
-away from home, recorded with the place it happened and the cause. This is the one thing that
-makes brigandage cost a person rather than a ledger, and the only way an artifact leaves a
-settlement without an army arriving.
+A journey can go wrong, rarely. The hazard depends on the kind of journey, rises with the
+lawlessness of the worse of its two ends, the distance, and a war at the far end, and falls on a
+road. Most mishaps are a robbery the traveller survives, which may still cost them something they
+owned; the rest are a death away from home, recorded with the place it happened and the cause. This
+is the one thing that makes brigandage cost a person rather than a ledger, and it is how an artifact
+can be lost without an army arriving.
 
 ### Connection and conflict
 
-Diplomacy is based on reach, contact, memory, faith, kinship, and recent events rather
-than a static border table. War records declarations, campaigns, battles, sackings,
-territorial settlements, and conclusions.
+Diplomacy is based on reach, contact, memory, faith, kinship, and recent events rather than a static
+border table. War records declarations, campaigns, battles, sackings, territorial settlements, and
+conclusions. A siege has a dated end of its own.
 
 Trade routes are persistent economic topology. Routes can open, decline, close, and
 later be replaced. Trade, tome circulation, carrying capacity, and plague movement
 consume the same network.
 
-A minority of that topology has physical geometry. A land route whose *sustained* traffic
-crosses a threshold has a road cut for it: a least-cost path over the height, drainage and
-pass grids the atlas already holds, computed once when the road is built or upgraded and
-stored on the route the way a settlement's coordinate is. The route keeps its identity
-throughout — a road is a fact about how a relationship is served, not a relationship of its
-own — and outlives the commerce that paid for it. Coastal routes are sailed and carry no
-road. Sheltered harbours and shipwright knowledge shape which realms can sustain coastal routes.
+A minority of that topology has physical geometry. A land route whose *sustained* traffic crosses a
+threshold has a road cut for it: a least-cost path over the height, drainage and pass grids the
+atlas already holds, computed once when the road is built or upgraded and stored on the route the
+way a settlement's coordinate is. The route keeps its identity throughout — a road is a fact about
+how a relationship is served, not a relationship of its own — and outlives the commerce that paid
+for it. Coastal routes are sailed and carry no road. With real ways, a route also has the way its
+travellers take, by land, along the coast, or across open water once a port has kept shipwrights
+long enough. Sheltered harbours and shipwright knowledge shape which realms can sustain coastal
+routes.
 
-Travel reads a road for safety and duration. A cut track takes less of a journey's
-hazard than open country and an engineered road less again, and then the ratio of the road's
-length to the straight distance gives some of that back, because a way forced the long way
-round is a measurement of how hard the country between the towns is. That is the condition
-the geometry had to meet before anything consumed it — it tells the model something the
-route's traffic cannot, since traffic says how much is carried and nothing about how far
-round the carrying has to go. Capacity still does not read a road, and should not: the
-traffic that paid for it is already in the number.
+Travel reads a road for safety and duration. A cut track takes less of a journey's hazard than open
+country and an engineered road less again, and then the ratio of the road's length to the straight
+distance gives some of that back, because a way forced the long way round is a measurement of how
+hard the country between the towns is. That is the condition the geometry had to meet before
+anything consumed it — it tells the model something the route's traffic cannot, since traffic says
+how much is carried and nothing about how far round the carrying has to go. The recorded people who
+march to a battle read it too: the days from home weigh whether a soldier is called, and date the
+march. Capacity still does not read a road, and should not: the traffic that paid for it is already
+in the number.
 
 ## Viewer boundary
 
@@ -595,8 +650,14 @@ filters, summaries, and entity histories over the same facts. The overview title
 history by the world's own designation and keeps its seed and recorded provenance close at
 hand, so exports remain recognisable and comparable.
 
-The development server and packaged macOS app invoke the CLI to generate worlds. A static
-deployment remains a reader of exported histories.
+The map shows the same world as a flat map, a globe, or a 3D landscape with its towns. Its finer
+coasts, hills, and town plans are drawn from the exported facts and never read back into the
+history. Coats of arms, town plans, and routes across several roads are also the viewer's own. The
+interface and the narration are in English and French.
+
+The development server and the packaged macOS and Windows apps invoke the CLI to generate worlds.
+The macOS app runs the development server; the Windows app answers the same endpoints from C#, so a
+change to one side belongs on the other. A static deployment remains a reader of exported histories.
 
 A figure page combines a life arc, biography, structured episodes, and a chronicle.
 It shows current or last position and place, grounded upbringing, important
@@ -635,6 +696,11 @@ and the underlying record. These links open the life, the map and the timeline i
 | M27 | A marriage can be turned on too, by the gate a friendship goes through | Done |
 | M28 | Knowledge: claims travel with people and books, and realms can lose or dispute them | Implemented for sky claims |
 | Craft economy | Craft requirements, instruction, grades, learned trades, and goods | Implemented |
+| Works and letters | Commissioned works, written lives, manuals, searches for lost things, libraries, and universities | Implemented |
+| Written peoples | Authored peoples, locked history, schedule, adoption, and a prehistory they grow out of | Implemented in 0.13.0 |
+| Optional features | Mechanics and tellings that a world has only when asked, real ways, and early centuries | Implemented in 0.13.0 |
+| 3D world map | The relief, its towns, and the globe over one planet for every era | Implemented in 0.13.0 |
+| Windows app | A self-contained window, with the viewer's endpoints in C# | Implemented in 0.13.0 |
 
 M13 landed in independently reviewable stages: the clock and dated record first, seasonal
 war and expansion next, then plague travel and outbreak clocks, and finally sieges as
@@ -645,23 +711,25 @@ and the record distinguishes marriages formed through courtship from other match
 
 Beyond the numbered milestones:
 
-- Build the Quarry and Harbour founding needs, the two the needs table still lists as unbuilt.
-  The frontier post is the pattern to copy and the warning to read: its region search works and
-  both of its siting terms were cut on measurement.
-- Re-sweep site selection's river and coast premiums. They were calibrated in M10 against a
-  river network that was substantially artefact — before depression filling, 42% of land sat
-  within 128 units of a "river" and now 28% does — so the weights were set against a scarcity
-  that did not exist.
+- Build the Quarry and Harbour founding needs. Realms found for land, ore, and a frontier post only.
+  The frontier post is the pattern to copy and the warning to read: its region search works and both
+  of its siting terms were cut on measurement.
+- Re-sweep site selection's river and coast premiums. They were calibrated in M10 against a river
+  network that was substantially artefact — before depression filling, 42% of land sat within 128
+  units of a "river" and now 28% does — so the weights were set against a scarcity that did not
+  exist.
 - Widen the terrain manifest where it still cannot describe somebody else's map: an ocean mask
   distinct from lakes, for dry land below sea level. River lines, ore, and an east/west topology
   checked against the seam are in.
-- Let campaign movement consume road geometry now that travel safety and time both do. The same
-  condition applies: it must read something the route's traffic does not already say.
-- Give memories event-specific readable summaries, and widen non-travel undertakings toward
-  masterworks, disputed claims, rescues, and religious disputes. These should consume existing
-  bonds, memories, access, and disposition rather than add disconnected flavour rolls.
-- Build the Phase 3 Vintage Story terrain adapter and revalidate framework, calendar,
-  hydrology cost, and map-raster cost against the game version actually targeted.
+- Let the host itself consume road geometry. The marches of recorded soldiers and commanders already
+  do; a campaign's timing and strength do not. The same condition applies: it must read something
+  the route's traffic does not already say.
+- Give memories event-specific readable summaries, and widen non-travel undertakings toward disputed
+  claims, rescues, and religious disputes. Masterworks, books, and foundings are in. These should
+  consume existing bonds, memories, access, and disposition rather than add disconnected flavour
+  rolls.
+- Build the Phase 3 Vintage Story terrain adapter and revalidate framework, calendar, hydrology
+  cost, and map-raster cost against the game version actually targeted.
 
 These are directions, not promises of order. The decision log records the detailed open
 questions and the evidence behind each proposal.
@@ -670,7 +738,7 @@ questions and the evidence behind each proposal.
 
 - No daily or hourly global tick.
 - No parallel mutation in the simulation loop.
-- No per-day weather model.
+- No per-day weather model. The optional slow climate changes by the year.
 - No positional armies moving along paths yet.
 - No claim that every logical trade route is a physical road: most are not, and a coastal one
   never is.
@@ -681,9 +749,13 @@ questions and the evidence behind each proposal.
 
 ## Documentation map
 
+- [How the simulation works](docs/simulation/index.md) describes each system and its options for a
+  reader.
+- [Your own peoples](docs/guide/peoples.md) documents packs, written history, and schedules.
 - [Architecture](docs/dev/architecture.md) describes the implemented boundaries.
 - [Engine integration](docs/dev/integration.md) classifies current APIs and extension seams.
-- [Cosmology and scientific scope](docs/dev/cosmology.md) distinguishes the model from physical astronomy.
+- [Cosmology and scientific scope](docs/dev/cosmology.md) distinguishes the model from physical
+  astronomy.
 - [Viewer internals](docs/dev/viewer.md) documents loading, replay, and native hosting.
 - [Determinism](docs/dev/determinism.md) explains the reproducibility rules.
 - [Testing](docs/dev/testing.md) covers the suite and golden fingerprints.
@@ -691,8 +763,8 @@ questions and the evidence behind each proposal.
 - [Export format](docs/reference/export.md) describes the JSON boundary.
 - [CLI guide](docs/guide/cli.md) documents generation and raster interchange.
 - [Viewer guide](docs/guide/viewer.md) documents the history-browsing interface.
-- [Decision log](docs/dev/decision-log.md) preserves full rationale, measurements,
-  rejected designs, and milestone retrospectives.
+- [Decision log](docs/dev/decision-log.md) preserves full rationale, measurements, rejected designs,
+  and milestone retrospectives.
 
 ## Keeping this document clean
 
