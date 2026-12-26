@@ -36,8 +36,22 @@ Keep it before the hash:
 /?world=worlds/example.json#/fig:1204
 ```
 
-Hash routes identify overview, map, timeline, cosmology, entity lists, and individual entity
-pages. Typed ids map directly to routes such as `#/civ:3`, `#/fig:1204`, and `#/set:17`.
+`router.ts` parses the hash and `renderRoute` in `App.tsx` picks the page:
+
+| Route | Page |
+|---|---|
+| `#/` | Overview |
+| `#/map`, `#/timeline` | Both take `?year=` and `?episode=`; the map also `?era=birth`, `planet` or `prehistory` |
+| `#/cosmology`, `#/formation`, `#/knowledge` | One page each; a claim is `#/knowledge/<figure>/<n>` |
+| `#/civ`, `set`, `rte`, `dyn`, `fig`, `reg`, `cul`, `war`, `rel`, `hol`, `lib`, `art` | Entity lists |
+| `#/civ:3`, `#/fig:1204`, `#/bat:7` | One entity. Typed ids are their own routes. Battles have no list |
+| `#/plague`, `#/disaster` | Lists derived from events; one disaster is `#/disaster/<event>` or `#/fig:<n>/disaster/<event>` |
+| `#/ruins`, `legends`, `nature`, `customs`, `papers`, `secrets`, `travel` | Pages of optional features; also `#/papers/<n>`, `#/secrets?part=`, `#/travel?from=&to=` |
+| `#/authored`, `#/authored/<people>`, `#/authored/<a>/<b>` | Written history, one people, a tension sheet |
+| `#/sheets`, `#/schedule` | Editors for peoples and for the schedule |
+| `#/summary/<id>` | Summary sheet of a realm, a settlement or a figure |
+
+`WorldNav.tsx` holds the index and leaves out the pages a world has no data for.
 
 Remote export URLs are ordinary browser fetches and need appropriate CORS headers.
 
@@ -250,6 +264,7 @@ adds:
   time;
 - `GET /api/worlds/birth?seed=`, which asks the CLI's `--birth` what world a seed makes, how it
   formed, its galaxy, and which star, orbits and moons it has;
+- `GET /api/worlds/folders` and `GET /api/worlds/data`, which list folders and check one of the reader's own data;
 - saved-world listing, header reads, streamed previews, and file management;
 - no-store responses where an overwritten export would otherwise remain cached.
 

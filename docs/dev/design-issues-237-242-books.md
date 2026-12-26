@@ -1,6 +1,8 @@
 # Design: books, their readers and their houses (issues #237, #241, #242, #238, #239, #240)
 
 Status: **accepted on 2026-12-24**, with the choices of section 10. Not built unless a step says so.
+(Since then literacy, #237, and manuals, #240, have been built too: `World/Literacy.cs` and `World/Manuals.cs`. Section 2 describes
+the code before this work. For the present rules see [Works, books and knowledge](../simulation/works-and-knowledge.md).)
 Read against `design/books-chain` at `6c144f0`, which contains the finished issue #144. Paths are under
 `src/HistoryEngine/` unless they say otherwise. The issues are listed in the order they are built.
 

@@ -49,7 +49,7 @@ Only a **later** ruler makes the coin good again, in peace and without strain, s
 A realm swears to another in three ways:
 
 - **Beaten.** At the peace, instead of losing land. More likely if it would lose everything, and certain if the war was over a
-  refused tribute.
+  refused tribute. Either way the victor must have at least 1.3 times its levy and fewer than four vassals.
 - **Afraid** of a hostile realm at least 2.6 times as strong and close by.
 - **Sheltered** by a strong realm it likes, against the one it fears.
 
@@ -73,7 +73,7 @@ a name and a captain, who is a serving soldier of rank if there is one. There is
 
 The weaker side of a war is the first to hire. The men count on the field, for a payment that strains the coin. A company left
 unpaid, or idle for too long, robs the roads around a town and raises its `Banditry`, until it is hunted down, breaks up or is
-hired again. Nobody hires twice in one war a company that it did not pay.
+hired again. No side of a war hires again in that war a company that was left unpaid in it.
 
 ## 6. Worlds with written peoples
 

@@ -42,7 +42,8 @@ One for each 45 years of history, 2 to 20.
 With `plots`, some of them act. Those come first in the export with `acted`, and the inferred ones fill up the rest.
 
 - A realm of forty years or more, with no group, sees one begin about once in two centuries.
-- A group acts about once in ten years, with six quiet years after each act: it kills, steals, smuggles or stirs up a town.
+- Once six quiet years have passed, a group acts with a chance of one in ten a year, so about once in
+  sixteen years: it kills, steals, smuggles or stirs up a town.
 - **Existing mechanisms do the work.** A death goes through `Houses.Die`, a theft through the losses of artifacts, a smuggled
   load eases the hunger of the town and its price of grain, and a stirred town is an angrier one. `UnrestSystem` still
   decides whether it rises.

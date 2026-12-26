@@ -19,6 +19,10 @@ Vintage Story is planned as a terrain source but is not part of the current buil
     <span>Browse histories</span>
     <small>Map, timeline, and biographies</small>
   </a>
+  <a href="simulation/">
+    <span>See how it works</span>
+    <small>What each part of a world models</small>
+  </a>
   <a href="reference/configuration/">
     <span>Choose settings</span>
     <small>Defaults, ranges, and effects</small>
@@ -65,6 +69,11 @@ realm may not exist yet, a town may have been abandoned, or a plot may still be 
 - [Viewer](guide/viewer.md): read maps, timelines, entities, biographies, and cosmology
 - [CLI](guide/cli.md): generate and inspect worlds from a terminal
 - [Your own peoples](guide/peoples.md): write down your peoples and seat them in a world
+
+### Simulation
+
+- [How the simulation works](simulation/index.md): the order of a year, and a page for each part of the model
+- [Optional features](simulation/optional-features.md): what each `--with` name adds
 
 ### Reference
 

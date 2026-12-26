@@ -1,6 +1,6 @@
 # Design: fires, heresies, techniques, signs, rumours and legends
 
-Status: **coded, 2026-12-25**. Five optional features about what people do, know and say. Each is off unless asked for
+Status: **coded, 2026-12-25**. Six optional features, under eight names, about what people do, know and say. Each is off unless asked for
 with `--with`, and a world without them stays byte for byte what it was.
 
 | Name | Changes the history | Code |
@@ -22,7 +22,7 @@ the crowd and neither touches a village.
   among forests, earth and stone in dry or bare country.
 - A fire kills few. A tenth to a quarter of those who lived in the burnt houses leave for the nearest town of the realm,
   so most of what one town loses another gains.
-- The burnt quarters stand again after two years to about twenty, sometimes in stone. A town that has burnt twice is
+- The burnt quarters stand again after two to fifteen years, sometimes in stone. A town that has burnt twice is
   therefore safer than one that never has.
 - Bad water kills two to nine in a hundred. After the second time, the town may bring in clean water, which divides the
   risk by about seven.

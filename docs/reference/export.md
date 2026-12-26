@@ -18,17 +18,22 @@ no checked-in JSON Schema file: the authoritative writer shape is
 | Field | Contents |
 |---|---|
 | `schemaVersion` | Integer contract version for the JSON shape. |
-| `meta` | Seed, config and system-order identities, engine and narration versions, year range, event count, and terrain-sampling costs. |
-| `world` | Name, cosmology, bounds, topology, terrain capabilities, map raster, and rivers. |
+| [`meta`](#meta) | Seed, config and system-order identities, engine and narration versions, year range, event count, terrain-sampling costs, and the generation recipe. |
+| [`world`](#the-world) | Name, cosmology, bounds, topology, terrain capabilities, map raster, and rivers. |
 | `regions`, `cultures` | Static geography and cultural records. |
 | `civilizations`, `dynasties`, `settlements` | Political, family, and settlement state at the end of the run, with dated fields where supplied. |
 | `tradeRoutes`, `figures`, `wars`, `battles` | Durable entities and their recorded histories. |
 | `religions`, `holySites`, `houses`, `artifacts` | Religious, learned and material records. `houses` are libraries and universities; ruling houses are `dynasties`. |
 | `events` | Flat chronological facts carrying typed references and optional structured data. |
-| `series` | One value per year for changing metrics. |
-| `narration` | Event templates used to turn facts into linked prose. |
-| `authored` | What an author wrote or asked for. Absent from a world made without a pack of peoples. |
-| `prehistory` | Optional Stone Age census and links to historical cultures and settlements. |
+| [`claimTransitions`, `claimStandings`](#claims-and-the-realms-that-hold-them) | When each realm gained or lost a reading of the sky, and what it made of it. |
+| [`series`](#series) | One value per year for changing metrics. |
+| [`narration`](#narration) | Event templates used to turn facts into linked prose. |
+| [`authored`](#what-the-author-wrote-schema-70) | What an author wrote or asked for. Absent from a world made without a pack of peoples. |
+| [`prehistory`](#stone-age-inheritance) | Stone Age census and links to historical cultures and settlements. Absent without a census. |
+| [`features`](#optional-features-schema-78) | What a world made with `--with` has beyond the others. Absent without optional features. |
+
+Any list in the document is left out when it is empty, and any single value when there is none to give. See
+[Numbers and empty containers](#numbers-and-empty-containers).
 
 Schema 57 removed the `indices` section, which held denormalized event lookups by entity,
 year, and kind. Every entry in it is reconstructible from `events` in one pass, and it grew
@@ -43,6 +48,157 @@ list entries from events. Consumers must not invent durable ids for them.
 The terrain timing fields are estimates, calculated from sample counts at a fixed 1.5 ms per
 sample. They are planning figures for the future game adapter, not measured runtime in a
 current Vintage Story integration.
+
+## Meta
+
+| Field | Contents |
+|---|---|
+| `seed` | The master seed, an unsigned 64-bit number. |
+| `configHash`, `systemOrderHash` | Sixteen hexadecimal digits each: the settings that affect the history, and the systems with their order and cadence. |
+| `systemOrder` | The names of the systems in the order they ran, those of optional features included. |
+| `engineVersion`, `narrationSyntaxVersion` | The engine release, and the version of the template language in `narration`. |
+| `startYear`, `endYear`, `yearsSimulated` | The range of years, and how many of them were simulated. |
+| `eventCount` | The length of `events`. |
+| `terrainSampling` | `simulationSamples`, `rasterSamples`, `estimatedGameSecondsSimulation` and `estimatedGameSecondsRaster`. |
+| `generation` | How to run the world again. See [Generation eligibility](#generation-eligibility-schema-62). |
+
+## The world
+
+| Field of `world` | Contents |
+|---|---|
+| `name`, `designation` | What its people call it, and its catalogue-style name. |
+| `kind`, `parentName`, `moonIndex` | `Planet` or `Moon`. The other two name the giant a moon goes around and its place among the moons, and are absent for a planet. |
+| `cosmology` | The galaxy, star, orbit, bodies, comets and their returns, orientation and habitability checks. [Cosmology](../dev/cosmology.md) explains the figures. |
+| `minX`, `minZ`, `width`, `height` | The map in world units. |
+| `regionSize`, `terrainStride` | Side of a region, and spacing of the coarse terrain grid. |
+| `eastWestPeriodic` | Whether the east edge continues at the west edge. |
+| `capabilities` | What the terrain backend measures, as names separated by commas, or `Standard` for the usual set. |
+| `raster` | The map as a square of `resolution` × `resolution` cells. |
+| `rivers` | Straight reaches from `x1`, `z1` to `x2`, `z2` with a `strength`. |
+| `relief` | See [Planet relief](#planet-relief). Absent for most worlds. |
+| `formation` | See [Formation](#formation). |
+
+`raster.height`, `raster.biome` and `raster.flags` are base64 with one byte per cell, in rows from north to south.
+
+- A height byte runs from 0 at `minHeight` to 255 at `maxHeight`, both in metres.
+- A biome byte is 0 `Ocean`, 1 `Lake`, 2 `Glacier`, 3 `Tundra`, 4 `Taiga`, 5 `TemperateForest`, 6 `Grassland`, 7
+  `Steppe`,
+  8 `Desert`, 9 `Savanna`, 10 `TropicalForest`, 11 `Wetland` or 12 `Alpine`.
+- In a flag byte, 1 is a river and 2 a coast.
+
+## Entity collections
+
+Entities keep their record after they end. Lists of ids are named after what they hold, such as `rulerIds`. An
+optional field is marked with `?`.
+
+| Collection | Fields besides `id` and `name` |
+|---|---|
+| `regions` | `minX`, `minZ`, `width`, `height`, `biome`, `fertility`, `habitability`, `meanHeight`, `isLand`, `hasRiver`, `isCoastal`, `owner?` in the last year, `adjacent`. |
+| `cultures` | `government`, `rulerTitle`, `successionLaw`, `termYears` (0 for a reign without a term), six values from `aggression` to `learning`, and `lexicon`: the `sources`, `soundShifts`, `sampleNames` and `samplePlaces` of its language. |
+| `civilizations` | `cultureId`, `foundedYear`, `endedYear?`, `capitalId?`, `currentRulerId?`, `rulingDynastyId?`, `regentId?`, `stateReligionId?`, `rulerSinceYear`, `population`, `peakPopulation`, `fortunes`, `effectiveValues`, `rulerIds`, `settlementIds`, `territoryRegionIds`, `relations` (`civilizationId`, `opinion`, `truceUntilYear?`) and `allies` (`civilizationId`, `sinceYear`). |
+| `dynasties` | `cultureId`, `foundedYear`, `endedYear?`, `founderId`, `originCivilizationId?`, `rulerIds`, `memberIds`. |
+| `settlements` | See [below](#settlements). |
+| `tradeRoutes` | No `name`. `settlementAId`, `settlementBId`, `mode` (`Overland`, `River`, `Coastal`), `status` (`Active`, `Prosperous`, `Declining`, `Closed`), `foundedYear`, `endedYear?`, `traffic`, `peakTraffic`, `road?` and [`ways?`](#the-ways-of-a-trade-route-schema-77). A `road` has `grade` (`Track` or `Paved`), `builtYear`, `pavedYear?`, `length`, and `points` as x and z by turns. |
+| `figures` | See [below](#figures). |
+| `wars` | `cause`, `claimedRelicId?`, `aggressorReligionId?`, `defenderReligionId?`, `outcome` (`Ongoing`, `AggressorVictory`, `DefenderVictory`, `Stalemate`), `startYear`, `endYear?`, `aggressorId`, `defenderId`, `attackers`, `defenders`, `battleIds`, `cededRegionIds`, `attackerLosses`, `defenderLosses`. |
+| `battles` | `warId`, `year`, `day`, `endYear?`, `endDay?`, `regionId`, `settlementId?`, `wasSiege`, `siegeOutcome` (`NotSiege`, `Ongoing`, `Carried`, `Relieved`, `Lifted`), `attackerId`, `defenderId`, `victorId`, the two commanders where known, strengths and losses of both sides, and `sacked`. |
+| `religions` | `cultureId`, `founderId?`, `originSettlementId`, `parentId?` for a schism, `foundedYear`, `endedYear?`, `fervour`, `character` (its doctrine and customs), `peakSettlements`, `settlementIds`, and [`canon?`](#written-faiths-and-the-last-day-schema-76). |
+| `holySites` | `kind` (`Shrine`, `Temple`, `Church`, `Monastery`, `Sanctuary`), `religionId`, `regionId`, `settlementId?`, `x`, `z`, `foundedYear`, `description`. |
+| `houses` | See [Libraries and universities](#libraries-and-universities-schema-73). |
+| `artifacts` | `kind` (`Regalia`, `Weapon`, `Relic`, `Tome`, `Idol`, `Jewel`, `Clothing`, `Armor`), `creatorId?`, `patronId?`, `originSettlementId`, `religionId?`, `tomeContents?`, `createdYear`, `holderId?`, `ownerId?`, `lostYear?`, `provenance`, `dyed?`, `houseId?`. |
+
+`fortunes` are the pressures `weariness`, `calamity`, `triumph` and `grievance`. `effectiveValues` are the six values
+a realm was
+governed by in the last year, which its ruler and its fortunes have bent away from those of its culture.
+
+`tomeContents` is present on written works. It has the `kind`, `subjectId`, `contextId?`, `copyLimit`, the sky
+readings it
+`carries` (`claimantId`, `claimId`), its `copies`, and `sections` of text with `heading`, `references` and `year`.
+Later sections of
+this page describe `basis`, `teaches`, `authorTitle`, `authorHouseId`, `told` and `sources`. A copy has `year`,
+`settlementId`,
+`sourceSettlementId`, and when they apply `lostYear`, `lostCause`, `lostFate`, `illuminated`, `recovered` and `houseId`.
+
+### Settlements
+
+| Field | Contents |
+|---|---|
+| `civilizationId`, `foundedBy?`, `regionId`, `x`, `z`, `site` | Who holds it at the end, who founded it, and where and on what kind of ground it stands. |
+| `tier`, `population`, `peakPopulation`, `yearsDepressed` | `Hamlet`, `Village`, `Town` or `City`, and its people. |
+| `foundedYear`, `abandonedYear?` | An abandoned settlement stays in the list. |
+| `specialization`, `specializedYear?` | `None`, `Farming`, `Pastoral`, `Fishing`, `Mining`, `Trade`, `Crafts`, `Shrine` or `Military`. |
+| `isCapital`, `isFortified`, `religionId?`, `convertedYear?`, `fortunes` | Its state at the end. |
+| `support?` | Why it holds the people it does: `capacity`, its parts `fromSite`, `fromLand` and `fromTrade`, `landShare`, `routeTraffic`, and the `principal` part. Absent for an abandoned settlement. |
+| `craftSupplyChanges?`, `practices?`, `trades?` | See [craft supply](#settlement-craft-supply-history-schema-69), [crafts](#settlement-crafts-schema-72) and [trades](#the-trades-of-a-town-schema-77). |
+
+### Figures
+
+| Field | Contents |
+|---|---|
+| `sex`, `civilizationId`, `cultureId`, `religionId?`, `dynastyId?` | Who they were. |
+| `birthYear`, `deathYear?`, `deathCause`, `deathDetail?`, `fate?` | `deathCause` is `Unknown` for the living, so read `deathYear` first. `fate` is written only for the last day of a world. |
+| `epithet?` | See [Figure epithets](#figure-epithets-schema-64). |
+| `birthSettlementId?`, `residenceSettlementId?`, `residences` | Where they lived: `settlementId`, `fromYear` and `reason`. |
+| `origin`, `background?`, `occupation`, `craft`, `specialty?` | Where they came from and what they did. `craft` is `None` for those without one. |
+| `grades`, `titles`, `service`, `letters` | Steps of a career: in a craft, in office, in an army, and [in letters](#careers-in-letters-schema-74). |
+| `campaigns`, `journeys`, `injuries` | What they lived through. A journey has `routeIds` and `settlementIds` only when it passed through other towns. |
+| `disposition`, `feelings`, `memories` | Character, and state of mind at death or in the last year. Faded memories are left out unless they formed the person. |
+| `bonds`, `affinities`, `disputes`, `betrayals` | Relationships, friendships, quarrels and betrayals. Each party has a record of its own. |
+| `plots` | Conspiracies. The target has the record, with `viewpoint` `Target`, only if the plot became known. |
+| `guardianships`, `mentorships` | Who raised or taught whom. |
+| `undertakings` | Longer aims, with their `steps`. See [Works begun and finished](#works-begun-and-finished-schema-72). |
+| `observations`, `claims` | Comets they saw, and what they said of them. |
+| `motherId?`, `fatherId?`, `childIds`, `spouseIds` | Family. |
+
+## Claims and the realms that hold them
+
+A claim is what a figure made of a comet, in `figures[].claims[]`. Its number is only unique for that person, so a
+reference is
+always the pair `claimantId` and `claimId`. A `verdict` is `Standing`, `Confirmed`, `Refuted`, `Untested` or
+`NotTestable`.
+`Untested` is a prediction for a year after the last one.
+
+`claimTransitions[]` has one entry each time a realm gained or lost a claim: `claimantId`, `claimId`, `realmId?`,
+`year`,
+`kind` (`Acquired` or `Lost`), `carrier` (`Claimant` or `Text`), `carrierId?`, `settlementId?` and
+[`cause?`](#claim-transition-causes-schema-63). It is there since schema 53.
+
+`claimStandings[]` has one entry each time a realm changed its mind about a claim it holds: `claimantId`, `claimId`,
+`realmId?`,
+`year`, `from`, `to` and `cause`. A standing is `Received`, `Taught`, `Disputed` or `SetAside`. It is there since
+schema 55.
+
+## Optional features (schema 78)
+
+`features` has one part for each optional feature that adds data. A world made without `--with` has no `features`.
+`meta.generation.features` lists every feature that was on, by the name `--with` takes.
+
+| Name for `--with` | Part of `features` | Its events |
+|---|---|---|
+| `land` | [`land`](#fields-and-woods-schema-78-featuresland) | yes |
+| `mines` | [`mines`](#seams-schema-78-featuresmines) | yes |
+| `climate` | [`climate`](#the-climate-schema-78) | yes |
+| `herds` | [`herds`](#herds-and-fisheries-schema-78) | yes |
+| `markets` | [`markets`](#prices-and-coin-schema-78) | yes |
+| `vassals` | [`vassals`](#vassals-and-hired-companies-schema-78) | yes |
+| `learning` | [`learning`](#techniques-schema-78-featureslearning) | yes |
+| `heresies` | [`heresies`](#heresies-schema-78-featuresheresies) | yes |
+| `fires` | [`townFires`](#fires-and-foul-water-schema-78-featurestownfires) | yes |
+| `omens`, `old-omens` | [`omens`](#signs-and-rumours-schema-78-featuresomens-and-featuresrumours) | yes |
+| `ruins`, `reclaim` | [`ruins`, `reclaim`](#ruins-and-the-land-years-after-schema-78) | none |
+| `rumours` | [`rumours`](#signs-and-rumours-schema-78-featuresomens-and-featuresrumours) | none in `events` |
+| `legends`, `free-legends` | [`legends`](#legends-schema-78-featureslegends) | none |
+| `secrets`, `plots` | [`secrets`](#secrets-schema-78-featuressecrets) | with `plots` |
+| `customs` | [`customs`](#laws-feasts-and-sayings-schema-78-featurescustoms) | none |
+| `nature` | [`nature`](#beasts-remedies-and-daily-life-schema-78-featuresnature) | none |
+| `travel` | [`travel`](#roads-schema-78-featurestravel) | none |
+| `papers` | [`papers`](#papers-schema-78-featurespapers) | none |
+| `free-peoples` | none of its own | none |
+
+A part whose lists are all empty is written as `{}`. `omens` is absent when no sign was seen, `ruins` when nothing was
+left behind,
+and `reclaim` when no town or way was. What each feature models is in
+[Optional features](../simulation/optional-features.md).
 
 ## Ruins and the land years after (schema 78)
 
@@ -62,13 +218,17 @@ How the figures are found is in [Ruins, and the land years after](../dev/design-
 | `leftBehind[]` | `workId`, `copy` and `year` of recorded things that still lie there. |
 | `traces[]` | `kind` and `eventId`, with `until` for a run of years. |
 
-The state of a part in any year follows from `gone = worn + max(0, year - since) / lasts`: whole below 0.2, broken below 0.55,
+The state of a part in any year follows from `gone = worn + max(0, year - since) / lasts`: whole below 0.2, broken
+below 0.55,
 footings below 1, then a mound.
 
 `features.reclaim` has `mostYears` and four lists. `lands[]` gives, for each `biome` of the world, what it `becomes`,
-`scrubAfter`, `grownAfter` and `beasts` with the years `after` which each returns. `regions[]` are those with nobody left, `since`
-a year. `towns[]` are abandoned towns nobody has built over, with `siltsAfter` for a harbour and `remains` when the world has no
-`ruins`. `ways[]` are closed routes by land, by route `id`, with `since`, `surface`, `fadesAfter` and `bridgesFallAfter`.
+`scrubAfter`, `grownAfter` and `beasts` with the years `after` which each returns. `regions[]` are those with nobody
+left and no realm to hold them, `since`
+a year. After the last day of a world, those a realm held count too. `towns[]` are abandoned towns nobody has built
+over, with `siltsAfter` for a harbour and `remains` when the world has no
+`ruins`. `ways[]` are closed routes by land, by route `id`, with `since`, `surface`, `fadesAfter` and
+`bridgesFallAfter`.
 
 ## Written faiths and the last day (schema 76)
 
@@ -100,7 +260,23 @@ the history the author wrote.
 | `schedule` | Each instruction, whether it was carried out, and its outcome in words. |
 | `canon`, `canonEvents` | Entities the author named, and events that state a written fact. |
 | `scheduled`, `scheduledEvents` | Entities and events that exist because an instruction was carried out. |
+| `origins` | Who lived where before the first year. Only when the pack has `origins`. See below. |
+| `ending` | The day the world ends. Only when the pack writes one. See [Written faiths and the last day](#written-faiths-and-the-last-day-schema-76). |
 | `tradeNames` | The author’s words for trades, since schema 77. See [The trades of a town](#the-trades-of-a-town-schema-77). |
+
+`authored.origins` counts its years back from the first year of the run, and places from 0 to 1 across the map:
+
+| Field | Contents |
+|---|---|
+| `eras` | `id`, `from` and `to` of each age. |
+| `cellX`, `cellZ` | Size of a place, as a share of the map. |
+| `cultures` | `id`, `parent?`, `before` (when it parted), `x`, `z` and `skill`. |
+| `places` | `x`, `z`, `people`, `villages`, `life` (`Gathering`, `Herding`, `Farming`), `culture` and `since`. |
+| `hearths` | Where `crops` or `herds` (`practice`) began, with `before`, `culture`, `x` and `z`. |
+| `descents` | The written peoples in the pack's order, then the small realms: `people?`, `civilizationId`, `came`, `life`, `since`, and `line`, the cultures it comes from, latest first. |
+| `kin` | Two `descents` by index, `one` and `other`, and how long `before` they parted. `before` is absent when they share no ancestor. |
+| `absorbed` | A `culture` that a `realm` took in, with `year`, `life` and `since`. |
+| `groups`, `meetings` | See [The groups of the early centuries](#the-groups-of-the-early-centuries-schema-77). |
 
 An entity or event in none of these lists was made up by the engine. Event entries are event
 ids, not positions in `events`. The section is derived after the run and changes nothing in it.
@@ -213,7 +389,8 @@ A world generated with `--real-ways` has `ways` on its trade routes, oldest firs
 | `length` | Length from town to town in world units, as journeys and marches were charged. |
 
 - From a road's `builtYear` on, `road.length` is charged instead.
-- `kind` can differ from the route's `mode`. A coastal route whose ports no water joins is `Land`, and an overland route to
+- `kind` can differ from the route's `mode`. A coastal route whose ports no water joins is `Land`, and an overland
+  route to
   an island is `Coast` or `HighSea`.
 - `HighSea` is recorded only where leaving the coast makes the way shorter.
 - A route without `ways` in such a world had no way its ships could take. The straight distance was charged.
@@ -233,6 +410,8 @@ A world generated with `--with markets` has `features.markets`. Prices are whole
 | `towns[].townId`, `years`, `prices` | One row a good, one price for each of `years`, in good silver. Written down in years that divide by five, and in the first one. |
 | `towns[].ruined` | The years its market fell apart. Omitted if it never did. |
 
+The events are `DearYear`, `CoinDebased` and `CoinReformed` (a realm), and `MarketRuined` (a town).
+
 ## Vassals and hired companies (schema 78)
 
 A world generated with `--with vassals` has `features.vassals`.
@@ -249,6 +428,9 @@ A world generated with `--with vassals` has `features.vassals`.
 | `companies[].contracts` | `employerId`, `warId`, `from`, `to`, and `unpaid` when it left without its pay. |
 
 - An overlord is nobody's vassal, and a vassal has one overlord. No two open oaths make a chain.
+- The events are `HomageSworn`, `TributeRefused`, `VassalFreed` and `VassalAnnexed` (the vassal, with its overlord as
+  `object`), `CompanyRaised`, `CompanyTurnedRobber` and `CompanyDisbanded` (a town), and `CompanyHired` (the realm
+  that hired it).
 - Realms that came to a war out of duty are also in the war's `attackers` or `defenders`. Hired companies are not.
 - `CasusBelli` has one more value, `Homage`: a war over tribute that was no longer paid.
 
@@ -280,10 +462,12 @@ in `meta.generation`. Other worlds have none of these.
 | `meetings[].monument` | `StandingStones`, `PaintedCave`, `Mound` or `CarvedRock`, and the year it was made. Omitted where nothing was raised. |
 
 - `x` and `z` run from 0 to 1 across the map, with four decimals.
-- `people` is on the scale of the towns of the chronicle, where a population of the middle size counts for about 100. It is
+- `people` is on the scale of the towns of the chronicle, where a population of the middle size counts for about 100.
+  It is
   not the estimate in `authored.origins.places`.
 - The events are `EarlyMeetingBegan`, `EarlyMeetingEnded`, `EarlyMonumentRaised`, `EarlyQuarrel`, `EarlyMigration`,
-  `EarlyHardship` and `EarlyPeopleLost`. Their `subject` is the region; `EarlyMigration` has the region left as `object`.
+  `EarlyHardship` and `EarlyPeopleLost`. Their `subject` is the region; `EarlyMigration` has the region left as
+  `object`.
 
 ## Fields and woods (schema 78, `features.land`)
 
@@ -321,6 +505,7 @@ mined, or where ore was found.
 The events are `SeamGaveOut`, `MineWorkedOut`, `SeamFound` and `MiningRush` (a town), and `OreFoundAfar` (a region, with
 the town of the prospectors as `location`). A town can also be abandoned with the cause `the end of its mines`, and
 `SettlementSpecialized` can be written more than once for a former mining town.
+
 ## The climate (schema 78)
 
 A world made with `--with climate` has `features.climate`.
@@ -370,9 +555,11 @@ the town, its land, its routes and the crafts it knew. No event rests on them, a
 `figures[].specialty` is the narrower trade a named craftsman kept within the craft, such as `locksmith` for a
 smith. It is omitted for those who did the whole craft.
 
-`authored.tradeNames` holds the words of an author who [renamed or added trades](../guide/peoples.md#trades-of-your-own),
+`authored.tradeNames` holds the words of an author who [renamed or added
+trades](../guide/peoples.md#trades-of-your-own),
 by trade id: `{ "smith": { "en": "Emberwrights", "fr": "Braisiers" } }`. Either language can be missing. The field is
-omitted when the pack says nothing of trades. An added trade is in `trades` like any other, under the author’s id and one of
+omitted when the pack says nothing of trades. An added trade is in `trades` like any other, under the author’s id and
+one of
 the families below, so a reader must accept ids that are not in this list. A forbidden trade is nowhere.
 
 These are the trades of the engine. A star marks a craft that figures take up.
@@ -563,6 +750,7 @@ References serialize as a short kind and numeric index, for example `civ:3`, `fi
 | `rel` | religion |
 | `rte` | trade route |
 | `hol` | holy site |
+| `lib` | library or university, in `houses` |
 
 Treat the complete string as the key. Numeric indices are only meaningful inside their kind.
 
@@ -585,10 +773,18 @@ label final-state fields honestly.
 
 ## Series
 
-A series names an entity, metric, chart group, unit, first year, and value array. Values are
-rounded to three decimals. Consumers can plot an unknown metric from its group and unit
+A series names an `entity`, `metric`, chart `group`, `unit`, `fromYear`, and `values`. Counts are whole
+numbers and fractions are rounded to three decimals. Consumers can plot an unknown metric from its group and unit
 without hard-coding its name. The first value belongs to `fromYear`; it does not necessarily
 start with the world's first year.
+
+| `metric` | `group` | `unit` | Of |
+|---|---|---|---|
+| `population` | empty | `Count` | realms and settlements |
+| `weariness`, `calamity`, `triumph`, `grievance` | `fortunes` | `Fraction` | realms and settlements |
+| `aggression`, `expansionism`, `piety`, `tradition`, `mercantile`, `learning` | `values` | `Fraction` | realms |
+| `literacy` | empty | `Fraction` | settlements where it was reckoned |
+| `traffic` | empty | `Fraction` | trade routes |
 
 ## Narration
 
@@ -596,7 +792,8 @@ Narration templates ship with the export so new event kinds do not require a sec
 switch in the viewer. The template language has its own `narrationSyntaxVersion`.
 
 Templates can resolve subject, object, location, typed extras, per-event data, and a figure
-page's current subject. Square-bracketed segments are optional and disappear if a required
+page's current subject. The templates of an optional feature ship only with worlds that have it. Square-bracketed
+segments are optional and disappear if a required
 placeholder is absent. Consumers that do not implement this grammar should render structured
 event facts instead of partially substituting templates.
 
@@ -666,7 +863,9 @@ the schema range you test.
 
 `meta.generation` version 1 records `initialCivilizations`, `terrainSource` (the external
 terrain content identity, or an empty string for procedural terrain), and an optional
-`unsupportedReason`. The seed, year count, extent and topology remain in the existing header.
+`unsupportedReason`. Since schema 77 it has `realWays: true` and `earlyCenturies: true` in worlds made
+with those options, and since schema 78 `features`, the names of the optional features. Each is absent
+otherwise. The seed, year count, extent and topology remain in the existing header.
 `meta.configHash` identifies custom configuration; it is not a recoverable configuration.
 Only settings representable by the viewer form receive a supported recipe. Unsupported
 settings require the original CLI or library invocation, and legacy exports have no recipe.
@@ -695,18 +894,6 @@ that a new copy was made in the acquisition year: a border can move around an ol
 The claim page, knowledge overview and loss narration use this cause. The explicit
 copy-loss test now checks the destruction date for copy-caused losses rather than guessing
 causation from a book's eventual fate.
-
-The five-seed 300-year comparison (2, 7, 11, 42, 99) preserved simulation state and all other
-export data. Intentional differences were schema, transition causes, loss-event causes and
-narration, plus one newly generated continuation in seed 11 that quoted the corrected loss
-narration. Existing imported prose is unchanged. The export fingerprint changes; the
-pre-existing golden mismatch recorded in the decision log remains unresolved, so the pin
-has not been refreshed to accept other branches' changes.
-
-Focused validation passed all 20 claim-transmission, causation, export-roundtrip and
-determinism-guard tests. The composed seed-42 fingerprint is now
-`7851133b3e7e2c9c1b554e7e32e5d1a1d6999e6f4a123aa9323a7a5c2b160349`;
-the committed pin remains `eb7f8fcae207ec3931f07692bef400ca0f1e41989b437e6a862d13696faf3c2a`.
 
 ## Figure epithets (schema 64)
 
@@ -763,7 +950,8 @@ uses a later journey step from that same undertaking to identify the eventual tr
 | `calamities[].share`, `lost` | Share of the houses burnt, or of the people the water killed, and how many died. |
 | `calamities[].answeredYear`, `inStone` | When it was built again or clean water came, and `true` when it was built in stone. |
 
-The events are `TownBurned`, `TownRebuilt`, `WaterSickened` and `WaterBrought`, all about a town. Empty lists are omitted, here and
+The events are `TownBurned`, `TownRebuilt`, `WaterSickened` and `WaterBrought`, all about a town. Empty lists are
+omitted, here and
 below.
 
 ## Heresies (schema 78, `features.heresies`)
@@ -777,7 +965,8 @@ below.
 | `all[].condemnedBy`, `trials`, `dead` | The realms that forbade it, and what the trials cost. |
 | `all[].following` | Its share of the faithful in each town, in the last year. |
 
-The events are `HeresyArose`, `HeresyAccepted` and `HeresyEnded` (a faith), `HeresyForbidden` and `HeresyTried` (a realm).
+The events are `HeresyArose`, `HeresyAccepted` and `HeresyEnded` (a faith), `HeresyForbidden` and `HeresyTried` (a
+realm).
 
 ## Techniques (schema 78, `features.learning`)
 
@@ -788,11 +977,13 @@ The events are `HeresyArose`, `HeresyAccepted` and `HeresyEnded` (a faith), `Her
 | `techniques[].realms` | When it first reached each realm. |
 | `techniques[].heldBy`, `writtenAt` | The towns that know it, and those that keep a treatise on it, in the last year. |
 
-The events are `TechniqueFound`, `TechniqueWritten`, `TechniqueLost` and `TechniqueRestored` (a town), and `TechniqueReached` (a realm).
+The events are `TechniqueFound`, `TechniqueWritten`, `TechniqueLost` and `TechniqueRestored` (a town), and
+`TechniqueReached` (a realm).
 
 ## Legends (schema 78, `features.legends`)
 
-`all[]` is what people tell, and **not what happened**. The sentences are in the viewer's language files, under `folklore`, by the
+`all[]` is what people tell, and **not what happened**. The sentences are in the viewer's language files, under
+`folklore`, by the
 names given here.
 
 | Field | Meaning |
@@ -831,7 +1022,8 @@ Names of species, remedies and lines are keys of the viewer's language files, un
 
 ## Laws, feasts and sayings (schema 78, `features.customs`)
 
-The sentences are in the viewer's language files, under `customs`, by the names given here. Everything here is invented; the events it
+The sentences are in the viewer's language files, under `customs`, by the names given here. Everything here is
+invented; the events it
 names are not.
 
 | Field | Meaning |
@@ -847,7 +1039,8 @@ names are not.
 
 ## Papers (schema 78, `features.papers`)
 
-`all[]` is what people of the time wrote, in order of date, and **not what happened**. It is absent if there are none. The passages are in the
+`all[]` is what people of the time wrote, in order of date, and **not what happened**. It is absent if there are none.
+The passages are in the
 viewer's language files, under `papers.lines`, by the names given here.
 
 | Field | Meaning |
@@ -867,7 +1060,8 @@ viewer's language files, under `papers.lines`, by the names given here.
 
 ## Secrets (schema 78, `features.secrets`)
 
-What was behind some of the events. **Only what is `recorded` is held by the history**; the rest was made up to fit it. The sentences
+What was behind some of the events. **Only what is `recorded` is held by the history**; the rest was made up to fit
+it. The sentences
 are in the viewer's language files, under `secrets`, by the names given here.
 
 | Field | Meaning |
@@ -883,13 +1077,18 @@ are in the viewer's language files, under `secrets`, by the names given here.
 | `all[].clues[]` | The trail: `kind`, `line`, `atId` (who or what holds it), `whoId`, `aboutId`, `year`, `eventId`. The last is a `Tell` or a `Sign`. |
 | `all[].next` | Index in `all` of the secret its trail goes on to. |
 
-With `plots`, the events are `NightKilling` (a person), `ThingStolen` (an artifact), and `GoodsSmuggled`, `RisingStirred`,
+With `plots`, the events are `NightKilling` (a person), `ThingStolen` (an artifact), and `GoodsSmuggled`,
+`RisingStirred`,
 `GroupUncovered` and `GroupTried` (a town).
 
 ## Signs and rumours (schema 78, `features.omens` and `features.rumours`)
 
-`features.omens` has `from`, the first year a sign could be seen, and `count`. The signs are events, `OmenSeen` and
+`features.omens` has `from`, the first year a sign could be seen, and `count`. It is absent when there were none, as
+in every
+world without a written ending. The signs are events, `OmenSeen` and
 `OmenRemembered`.
 
-`features.rumours.all[]` has the shape of an event told by the realm that is its `subject`: `kind`, `object`, `location`, `extra` and
-`data`, with a template of its own in `narration`. `about` is the id of the event it tells, and `year` when the news came.
+`features.rumours.all[]` has the shape of an event told by the realm that is its `subject`: `kind`, `object`,
+`location`, `extra` and
+`data`, with a template of its own in `narration`. `about` is the id of the event it tells, and `year` when the news
+came.
