@@ -1,0 +1,75 @@
+# Builds the Windows app on a Windows machine, as the same zip and checksum that
+# `make windows-release` writes.
+#
+# Run it by hand from the Actions tab. With "attach" ticked, on main, the files also
+# join the draft release for the version in pyproject.toml. Nothing is published.
+name: Windows build
+
+on:
+  workflow_dispatch:
+    inputs:
+      attach:
+        description: Attach the files to this version's draft release (main only)
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - .github/workflows/windows-build.yml
+      - tools/build_windows_release.ps1
+      - src/HistoryEngine.Windows/**
+      - src/HistoryEngine.LocalServer/**
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      # The engine embeds text files. Keep their bytes the same as on other systems.
+      - name: Keep line endings as committed
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: viewer/package-lock.json
+
+      - run: npm ci --prefix viewer
+
+      - name: Build the zip
+        shell: powershell
+        run: ./tools/build_windows_release.ps1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64
+          path: build/release/Historia-Extera-v*-windows-x64.zip*
+          if-no-files-found: error
+          compression-level: 0
+
+  attach:
+    if: github.event_name == 'workflow_dispatch' && inputs.attach && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-x64
+          path: build/release
+
+      - name: Attach to the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh tools/upload_release_assets.sh build/release/Historia-Extera-v*-windows-x64.zip*
