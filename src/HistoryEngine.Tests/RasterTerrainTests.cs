@@ -273,6 +273,97 @@ public sealed class RasterTerrainTests
         Assert.Contains("height", error.Message, StringComparison.Ordinal);
     }
 
+    // ─── Supplied rivers ──────────────────────────────────────────────────────────
+
+    private const string RiverManifest = """
+        { "worldSize": 2048,
+          "height": { "file": "height.pgm", "min": -100, "max": 100, "seaLevel": 0.5 },
+          "rivers": { "file": "rivers.json" } }
+        """;
+
+    /// <summary>Flat land with the sea along the south, and whatever rivers it is given.</summary>
+    private static RasterFixture RiverFixture(string name, string rivers)
+    {
+        RasterFixture fixture = RasterFixture.Create(
+            name, width: 2, height: 4,
+            heightValues: new[] { 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.0, 0.0 }, RiverManifest);
+        File.WriteAllText(Path.Combine(fixture.Directory, "rivers.json"), rivers);
+        return fixture;
+    }
+
+    /// <summary>
+    /// A planet's own rivers are the rivers of its history, where they run and where they meet.
+    /// </summary>
+    /// <remarks>
+    /// The land is flat, so nothing in the height could have suggested these courses.
+    /// </remarks>
+    [Fact]
+    public void SuppliedRiversReplaceDerivedOnes()
+    {
+        using RasterFixture fixture = RiverFixture(nameof(SuppliedRiversReplaceDerivedOnes), """
+            { "reaches": [
+              [0.375, 0.25, 4000, 0.5, 0.375, 5000],
+              [0.625, 0.25, 6000, 0.5, 0.375, 7000],
+              [0.5, 0.375, 12000, 0.5, 0.75, 12500] ] }
+            """);
+        RasterTerrainSampler sampler = fixture.Load();
+        Hydrology water = new TerrainAtlas(sampler, 256, 64).Hydrology;
+
+        Assert.True(sampler.Supports(TerrainCapabilities.Rivers));
+        Assert.True(water.IsRiver(1024, 1024));
+        Assert.True(water.IsRiver(1280, 512));
+        Assert.True(water.IsConfluence(1024, 768));
+        Assert.False(water.IsRiver(256, 1024));
+        Assert.InRange(water.FlowAt(1024, 1024), 0.96, 1.0);
+
+        Assert.Equal(
+            new[] { (768, 512), (1024, 768), (1279, 512) },
+            water.RiverSegments().Select(reach => (reach.FromX, reach.FromZ)).OrderBy(from => from.FromX));
+    }
+
+    /// <summary>A river over the seam is cut there on a round world, and never drawn across the map.</summary>
+    [Theory]
+    [InlineData(true, 2)]
+    [InlineData(false, 0)]
+    public void ASuppliedRiverCrossesOnlyARealSeam(bool round, int pieces)
+    {
+        using RasterFixture fixture = RiverFixture(
+            nameof(ASuppliedRiverCrossesOnlyARealSeam) + round,
+            """{ "reaches": [[0.96875, 0.25, 900, 0.03125, 0.5, 900]] }""");
+        Hydrology water = new TerrainAtlas(fixture.Load(), 256, 64, round).Hydrology;
+
+        Hydrology.RiverSegment[] drawn = water.RiverSegments().ToArray();
+        Assert.Equal(pieces, drawn.Length);
+        Assert.All(drawn, reach => Assert.True(Math.Abs(reach.ToX - reach.FromX) <= 65));
+        Assert.Equal(round, water.IsRiver(0, 768));
+        Assert.False(water.IsRiver(1024, 768));
+    }
+
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("""{ "reaches": [[0.5, 0.5, 100]] }""")]
+    [InlineData("""{ "reaches": [[0.5, 0.5, 100, 1.5, 0.5, 100]] }""")]
+    [InlineData("""{ "reaches": [[0.5, 0.5, 100, 0.6, 0.5, 0]] }""")]
+    [InlineData("not json")]
+    public void BrokenRiversAreRejectedByName(string rivers)
+    {
+        using RasterFixture fixture = RiverFixture(nameof(BrokenRiversAreRejectedByName), rivers);
+
+        FormatException error = Assert.Throws<FormatException>(() => fixture.Load());
+        Assert.Contains("rivers.json", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void RiversArePartOfTheTerrainsIdentity()
+    {
+        using RasterFixture one = RiverFixture(
+            "RiversIdentityOne", """{ "reaches": [[0.5, 0.25, 900, 0.5, 0.5, 900]] }""");
+        using RasterFixture two = RiverFixture(
+            "RiversIdentityTwo", """{ "reaches": [[0.5, 0.25, 900, 0.6, 0.5, 900]] }""");
+
+        Assert.NotEqual(one.Load().Digest, two.Load().Digest);
+    }
+
     // ─── The sampler contract ─────────────────────────────────────────────────────
 
     /// <summary>

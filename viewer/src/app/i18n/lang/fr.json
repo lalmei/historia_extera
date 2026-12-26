@@ -150,6 +150,12 @@
     }
   },
   "evolution": {
+    "satellite": "Satellite",
+    "satelliteHint": "La planète vue de l’espace. Les calottes et la banquise s’étendent puis fondent à chaque glaciation.",
+    "clouds": "Nuages",
+    "drawing": "La planète vue de l’espace se dessine…",
+    "noPicture": "L’image vue de l’espace n’a pas pu être dessinée.",
+    "underIce": "glace sur {share} des terres",
     "source": "Générateur de terrain",
     "fast": "Terrain rapide",
     "fastInfo": "Générez un relief procédural et passez directement à l’histoire écrite.",

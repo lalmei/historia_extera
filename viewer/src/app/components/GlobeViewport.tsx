@@ -4,6 +4,7 @@ import { translateIn } from '../i18n/translations';
 import { groundLines, windowOf } from '../mapDetail.ts';
 import { contains, layoutNames, textMeasure } from '../mapLabels';
 import { mapScale, type Point } from '../mapView';
+import type { CloudCover } from '../evolution/terrain.ts';
 import type { Projection, Surface } from '../planetMap';
 import { layoutRealmNames, realmNamesOpacity } from '../realmLabels';
 import type { Drawing, Quality } from '../quality.ts';
@@ -26,6 +27,8 @@ interface Camera {
 
 interface Globe extends SteeredGlobe {
   draw(picture: { base: Surface; lines: HTMLImageElement | null; windowOf: typeof windowOf }): void;
+  /** Only the globe has it. The relief makes its own. */
+  clouds?(cover?: CloudCover): void;
   point(x: number, y: number): Point | null;
   render(): Camera | null;
   quality(level: Quality): void;
@@ -109,6 +112,8 @@ export function GlobeViewport({
     paint();
     return () => { pending = undefined; observer.disconnect(); };
   }, [base, globe, onFailure]);
+
+  useEffect(() => { globe?.clouds?.(base.clouds); }, [globe, base.clouds]);
 
   const measure = useMemo(textMeasure, []);
   const [realmLabels, labels] = useMemo(() => {

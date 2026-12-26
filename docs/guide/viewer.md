@@ -35,6 +35,10 @@ pieces rise and gather before then is an illustration.
 **Prehistory** to go sooner, or **Birth** to watch the formation again. **Previous** and **Next** move
 between its stages. A saved world keeps the same account under **Cosmology**.
 
+**Start Historia** carries the finished planet's rivers into recorded history. Only the greatest are drawn and
+count as rivers for the towns, trade and floods of the simulation. Histories saved before this keep the
+rivers they were made with.
+
 ### The first homeland, or several
 
 A seeded model chooses one habitat for the species, favoring suitable temperature,
@@ -66,10 +70,17 @@ see them divide and meet, **Specialties** to see what people live by, or **Skill
 ### Ice ages
 
 Three ice ages pass in 100,000 years. The strip above the time slider shows when, and the line under the
-date says how much colder the planet is. At their depth it averages up to 6 °C colder: about 3 °C at the
-equator and 12 °C at the poles. Rain falls by up to 30%. Cold land feeds far fewer people, while hot
-lowlands can feed more. White marks regions too cold to live in. The last ice melts by year 95,000, so
-recorded history opens in the planet's present climate. Sea level stays the same.
+date says how much colder the planet is. At their depth it averages up to 7 °C colder: about 3 °C at the
+equator and 15 °C at the poles. Rain falls by up to 30%. Ice sheets grow outward from the cold land and
+bury what they reach, and the same line gives the share of land under them. Cold land feeds far fewer
+people, while hot lowlands can feed more. White marks regions too cold to live in.
+The last ice melts by year 95,000, so recorded history opens in the planet's present climate. Sea level
+stays the same.
+
+Choose **Satellite** to see the planet from space, on the globe or the flat map. Ice sheets and sea ice
+spread from the poles as an ice age deepens and draw back as it ends, while forests beyond them thin to
+steppe. **Clouds** adds the weather. It is off at first, because clouds and ice are both white. The clouds
+are those of the present climate throughout.
 
 ### Running only prehistory
 

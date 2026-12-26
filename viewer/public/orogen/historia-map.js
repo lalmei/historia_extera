@@ -31,7 +31,7 @@ function mount() {
     let ratio = globe.renderer.getPixelRatio();
     const layers = new TileLayers(globe, TILE_SPAN);
     const lines = linesOver(globe);
-    let fine, drawn, seenFrom = '', wantedAt = 0, movedAt = 0, settled = true;
+    let fine, drawn, told = '', seenFrom = '', wantedAt = 0, movedAt = 0, settled = true;
 
     // Nine by nine places of the view, as degrees east and north.
     const places = () => {
@@ -74,6 +74,11 @@ function mount() {
         /** 'auto', 'high', 'medium' or 'low'. */
         quality(level) { quality.choose(level); globe._dirty = true; },
         drawing: () => ({ level: quality.level, card: quality.card, weak: quality.weak }),
+        /** The clouds of a planet's own climate, drifting, or none. */
+        clouds(cover) {
+            const light = quality.level === 'low' || matchMedia('(pointer: coarse)').matches, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+            globe.setClouds({ on: !!cover, fields: cover?.fields, storms: cover?.storms, drift: !still, lit: !light, shadow: !light });
+        },
         /** The place under a point of this document, or null off the globe. */
         point(x, y) {
             const uv = globe.uvAt(x, y);
@@ -103,6 +108,10 @@ function mount() {
             }
             if (!settled && now - movedAt > SETTLE_MS) near();
             if (!globe.renderIfNeeded()) return null;
+            // Clouds drift many times a second. What is laid over the globe only moves with the camera.
+            const view = [innerWidth, innerHeight, globe.home, at].join();
+            if (view === told) return null;
+            told = view;
             const seen = globe.frameView(), { cam, local, d } = seen;
             // As it is now: the reader asks later, when the globe may have turned on.
             const lens = new THREE.Matrix4().multiplyMatrices(globe.camera.projectionMatrix, globe.camera.matrixWorldInverse);

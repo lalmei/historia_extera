@@ -29,6 +29,7 @@ import { STAGES as FINISH_STAGES } from '../finish/finish.js';
 import { CATALOGUE, initEvolutionExport } from './export.js';
 import { surfaceOf, plateMap, platesRow, dockPanels, offerDownload } from '../../../historia.js';
 import { steer, landLongitude } from '../../../historia-globe.js';
+import { spaceView } from '../../../historia-space.js';
 import { createLoading } from './loading.js';
 import { savePlanet, planetBytes, openPlanet } from '../save/planet-file.js';
 import { PackedFrame } from '../tectonics/frame-pack.js';
@@ -1174,6 +1175,8 @@ function mountHistoria() {
             const fin = B.finishes.get(B.frames.at(-1));
             if (!fin) throw new Error(B.finishNote || B.loadNote || 'The final planet could not be detailed.');
             const surface = surfaceOf(fin);
+            let space;
+            surface.space = () => (space ??= spaceView(fin, B.seed));
             // Leave plates that are still playing, or waiting to, to reach the final moment themselves.
             if (!playing && !held) { showFinalFrame(); playedOut(); }
             if (href) offerDownload(href);
