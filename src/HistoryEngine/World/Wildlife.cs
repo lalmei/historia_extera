@@ -130,8 +130,8 @@ internal sealed class Wildlife
         reindeer Beast Ta 01 Hide - Autumn
         muskOxen Beast ti 00 Meat Attack Winter
         lemmings Beast t 00 - Stores Spring
-        seals Beast ki 01 Fat - Winter
-        walruses Beast ki 00 Ivory Attack Summer
+        seals Beast k 01 Fat - Winter
+        walruses Beast k 00 Ivory Attack Summer
         whales Beast k 02 Fat - Autumn
         elk Beast A 01 Meat Attack Autumn
         wolves Beast TAFGSH 03 Fur Flocks Winter
@@ -261,7 +261,7 @@ internal sealed class Wildlife
         figTrees Tree gkds 23 Fruit - Summer
         acacias Tree vd 23 Resin - Dry
         tamarisks Tree dsk 13 - - Year
-        datePalms Tree dr 23 Fruit - Autumn
+        datePalms Tree dr 33 Fruit - Autumn
         baobabs Tree v 33 Fruit - Dry
         butterTrees Tree v 33 Fat - Rains
         tamarinds Tree vj 33 Fruit - Dry
@@ -317,7 +317,7 @@ internal sealed class Wildlife
         incenseTrees Plant dm 23 Resin - Dry
         saltbush Plant dks 13 Fodder - Year
         indigo Plant vj 33 Dye - Rains
-        wildCotton Plant vr 23 Fibre - Dry
+        wildCotton Plant vr 33 Fibre - Dry
         ginger Plant j 33 Spice - Rains
         turmeric Plant j 33 Dye - Rains
         pepper Plant j 33 Spice - Dry

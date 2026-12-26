@@ -3072,11 +3072,11 @@
       "intro": "What lives and grows in each country of this world, and what people make of it when they are ill.",
       "without": "This world was made without its beasts and plants. Choose “Beasts, plants and daily life” when you make one.",
       "here": "What lives and grows here",
+      "cures": "Remedies",
+      "eyebrow": "The land and its people",
       "remedies": "What people take here",
       "warning": "These are remedies of an invented world, not medical advice.",
-      "made": "Generated for the story",
       "fromLand": "From the climate and the land",
-      "ofRealm": "Remedies of {realm}",
       "all": "All",
       "search": "Search a beast, a plant or a remedy",
       "none": "Nothing found.",
@@ -3084,7 +3084,6 @@
         "one": "in one region",
         "other": "in {n} regions"
       },
-      "where": "Where",
       "less": "and {n} more",
       "allLiving": "Beasts and plants",
       "shown": "{n} more",
@@ -3121,17 +3120,17 @@
       "Plant": "Plants"
     },
     "use": {
-      "Meat": "eaten",
-      "Catch": "caught for food",
+      "Meat": "meat",
+      "Catch": "food from the water",
       "Fruit": "fruit or nuts",
-      "Greens": "eaten green",
+      "Greens": "greens",
       "Fur": "fur",
       "Hide": "hide",
       "Feathers": "feathers",
       "Fat": "fat and oil",
       "Ivory": "ivory",
-      "Mounts": "caught and tamed",
-      "Hunting": "hunts for people",
+      "Mounts": "for riding",
+      "Hunting": "for hunting",
       "Honey": "honey and wax",
       "Timber": "timber",
       "Resin": "resin",
@@ -3141,20 +3140,20 @@
       "Medicine": "in remedies",
       "Thatch": "roofs",
       "Fodder": "fodder",
-      "Water": "shows or holds water",
+      "Water": "a sign of water",
       "Bark": "bark"
     },
     "danger": {
-      "Attack": "kills people",
-      "Flocks": "takes from the herds",
-      "Crops": "spoils the fields",
-      "Stores": "spoils the stores",
+      "Attack": "can kill",
+      "Flocks": "a danger to herds",
+      "Crops": "a danger to fields",
+      "Stores": "a danger to stores",
       "Poison": "can poison",
       "Bite": "venomous bite",
-      "Sting": "stings",
-      "Fever": "brings fever",
-      "Flood": "floods the fields",
-      "Timber": "eats houses"
+      "Sting": "can sting",
+      "Fever": "can bring fever",
+      "Flood": "can flood the fields",
+      "Timber": "a danger to houses"
     },
     "season": {
       "Year": "all year",
@@ -3196,14 +3195,14 @@
         "Dung": "Warm dung from the byre is plastered over the wound. It is said to be best fresh.",
         "Web": "Cobwebs from the stable are rolled with chewed bread and pushed into the cut.",
         "Ash": "The wound is rubbed with {plant} ash. Whoever cries out gets a second handful.",
-        "Grease": "Old grease from {plant} is rubbed around the wound, never in it. The pot is handed down in the family.",
+        "Grease": "Old {plant} grease is rubbed around the wound, never in it. The pot is handed down in the family.",
         "Blade": "The blade that did it is washed, oiled and laid in a cloth. The wound is expected to follow its example."
       },
       "Cough": {
         "Syrup": "{cap:plant} is boiled down with honey into a syrup that almost has to be chewed.",
         "Steam": "The patient sits under a cloth, over a basin of hot water with {plant} in it, and sulks.",
         "MossTea": "{cap:plant} scraped from the rocks is boiled twice. The first water is thrown away and the second is drunk without pleasure.",
-        "ChestFat": "The chest is rubbed with grease from {plant} and covered with the wool of a black animal.",
+        "ChestFat": "The chest is rubbed with {plant} grease and covered with the wool of a black animal.",
         "Pipe": "Dried {plant} is smoked in a clay pipe, to frighten the cough out.",
         "Snails": "Live snails are swallowed whole. Others do it for a bet.",
         "Milk": "Warm milk, from an animal that has never been sold.",
@@ -3217,7 +3216,7 @@
         "Stone": "A stone is warmed by the fire, wrapped in wool and held on the belly. Each family has its own, and it is inherited.",
         "Fast": "Nothing to eat and nothing to drink until the stomach says it is sorry.",
         "SeaWater": "Sea water, drunk at the turn of the tide with the eyes shut.",
-        "Belt": "A belt cut from the skin of {plant}, worn against the belly and never lent."
+        "Belt": "A belt of {plant} skin, worn against the belly and never lent."
       },
       "Beasts": {
         "SmokeDoor": "{cap:plant} is burnt at the gate and the herd driven through the smoke, twice if the neighbours are watching.",
@@ -3233,10 +3232,24 @@
     },
     "keeper": {
       "Apothecary": {
-        "0": "The apothecaries of {keeper} sell it under a longer name.",
+        "g0": "The apothecaries of {keeper} sell it under a longer name.",
         "1": "The apothecaries of {keeper} claim to have thought of it.",
-        "2": "At {keeper} the apothecaries keep it on the top shelf, for people who ask twice.",
-        "3": "The apothecaries of {keeper} will make it, but not on a feast day."
+        "g2": "At {keeper} the apothecaries keep it on the top shelf, for people who ask twice.",
+        "g3": "The apothecaries of {keeper} will make it, but not on a feast day.",
+        "0": "The apothecaries of {keeper} advise it when they have nothing better to sell."
+      },
+      "Shrine": {
+        "0": "Those who keep {the:keeper} teach it between two prayers.",
+        "g0": "Those who keep {the:keeper} give it to whoever sweeps the steps.",
+        "g1": "It can be had at {the:keeper}, after a prayer or instead of one.",
+        "g2": "People fetch it from {the:keeper}, and say it works better on the way home.",
+        "3": "Somebody at {the:keeper} knows how, and thinks it beneath them."
+      },
+      "Sailors": {
+        "1": "Sailors do it at sea, where there is nobody else to ask.",
+        "0": "It came ashore with sailors, who had nothing else on board.",
+        "g1": "Sailors know it, and pay for drinks with it.",
+        "g2": "The boats carry some, under the bench, with the bread."
       },
       "House": {
         "0": "It is written down at {the:keeper}, by somebody who had plainly never been ill.",
@@ -3249,28 +3262,22 @@
         "1": "{keeper} has a page on it, for those who can read."
       },
       "Herbalist": {
-        "0": "A herbalist of {keeper} gathers what it takes, and does not say where.",
-        "1": "The herbalists of {keeper} make it, and look at your tongue first.",
-        "2": "In {keeper} it is sold in the street, tied with red thread.",
+        "0": "A herbalist of {keeper} knows what it takes and where to find it, and tells nobody.",
+        "g1": "The herbalists of {keeper} make it, and look at your tongue first.",
+        "g2": "In {keeper} it is sold in the street, tied with red thread.",
         "3": "The herbalists of {keeper} teach it to one pupil at a time."
       },
       "Midwife": {
         "0": "The midwives of {keeper} know it, and ask nothing the first time.",
         "1": "In {keeper} one sends for the midwife, who does this too.",
-        "2": "The midwives of {keeper} make it while talking of something else.",
+        "g2": "The midwives of {keeper} make it while talking of something else.",
         "3": "A midwife of {keeper} is the one to ask, and she will want to see the kitchen."
       },
       "Physician": {
         "0": "A physician of {keeper} prescribes it to those who can pay, and rest to the others.",
         "1": "The physicians of {keeper} recommend it in long sentences.",
-        "2": "The physicians of {keeper} laugh at it, and take it at home.",
-        "3": "A physician of {keeper} has it made by his cook."
-      },
-      "Shrine": {
-        "0": "Those who keep {the:keeper} give it to whoever sweeps the steps.",
-        "1": "It can be had at {the:keeper}, after a prayer or instead of one.",
-        "2": "People fetch it from {the:keeper}, and say it works better on the way home.",
-        "3": "Somebody at {the:keeper} knows how, and thinks it beneath them."
+        "2": "The physicians of {keeper} laugh at it, and do it at home.",
+        "g3": "A physician of {keeper} has it made by his cook."
       },
       "Grandmothers": {
         "0": "Grandmothers know how, and disagree.",
@@ -3279,7 +3286,7 @@
         "3": "Nobody learns it before they have a grandchild."
       },
       "Herders": {
-        "0": "The herders know it, and try it on their beasts first.",
+        "0": "The herders know it, and argue over it whenever they meet.",
         "1": "The herders do it, usually too late.",
         "2": "It belongs to the herders, who say their dogs taught them.",
         "3": "One herder in each valley does it best, and is told so too often."
@@ -3287,11 +3294,6 @@
       "Soldiers": {
         "0": "Old soldiers swear by it and show the scar.",
         "1": "The garrison uses it, and has the most practice."
-      },
-      "Sailors": {
-        "0": "It came ashore with sailors, who had nothing else on board.",
-        "1": "Sailors know it, and pay for drinks with it.",
-        "2": "The boats carry some, under the bench, with the bread."
       },
       "Everybody": {
         "0": "Everybody knows it. Nobody remembers who said so first.",
@@ -3356,7 +3358,7 @@
       "Venison": "{cap:game}, hung until the neighbours mention it.",
       "Honey": "Honey cakes at the end, and a servant who counts them.",
       "Butter": "Fresh butter, kept down the well and brought up for guests of a certain rank.",
-      "Three": "Three dishes at supper. One is {fish}, and the last is for show.",
+      "Three": "Three dishes at supper: one with {fish}, and the last for show.",
       "Guests": "They eat plainly until guests come. Then there are five dishes and shouting in the kitchen.",
       "Salt": "Salt stands on the table in a covered dish, and guests are invited to admire it.",
       "Young": "Meat from young animals, which the poor call a waste.",
@@ -3374,7 +3376,7 @@
       "Clogs": "Clogs in the yard, bare feet in the house, and shoes for funerals.",
       "Hood": "A hood of undyed {fabric} all year. Only the mad and bridegrooms go bareheaded.",
       "Patch": "{cap:fabric}, patched. A coat without a patch is a wedding coat or a stolen one.",
-      "Two": "Two sets of {fabric}, one worn and one drying.",
+      "Two": "Two sets of {fabric} clothes, one worn and one drying.",
       "Belt": "A {fabric} tunic and a belt, from which hangs everything a person owns.",
       "Hat": "Straw hats from sowing to harvest. The angle says how the year is going.",
       "Sleeves": "Short sleeves for work. For visits, long ones are tied on with ribbons.",
@@ -3423,7 +3425,7 @@
       "EarthHot0": "Mud brick around a yard, and no window on the street.",
       "EarthHot1": "Flat earth roofs, where people sleep, dry their food and quarrel.",
       "EarthHot2": "Round houses of mud, one for each grown person, inside one wall.",
-      "since": "It has been rebuilt in stone since the fire, in {year}."
+      "since": "It has been rebuilt in stone since the fire of {year}."
     },
     "day": {
       "Farming0": "The day begins with the animals and ends when it is too dark to tell a weed from {crop}.",
@@ -3530,7 +3532,7 @@
         "Village": {
           "0": "Nobody is rich here, and nobody has to beg.",
           "1": "Wealth here is a second animal and a roof that does not leak.",
-          "2": "It has one trade road, and depends on who comes down it."
+          "2": "It has a little trade, and depends on who comes down the road."
         }
       },
       "grade": {
@@ -3588,7 +3590,7 @@
       "wildAsses": "wild asses",
       "bigCats": "leopards",
       "elephants": "elephants",
-      "riverHorses": "river horses",
+      "riverHorses": "hippopotamuses",
       "crocodiles": "crocodiles",
       "monkeys": "monkeys",
       "apes": "great apes",
@@ -3798,6 +3800,14 @@
       "waterLilies": "water lily roots"
     },
     "pelt": {
+      "badgers": "badger",
+      "marmots": "marmot",
+      "seals": "seal",
+      "geese": "goose",
+      "snakes": "snake",
+      "vipers": "viper",
+      "eels": "eel",
+      "crocodiles": "crocodile",
       "whiteBears": "white bear",
       "foxes": "fox",
       "wolves": "wolf",
@@ -3863,8 +3873,6 @@
       "to": "To",
       "pick": "Type the name of a town",
       "swap": "The way back",
-      "means": "Travelling",
-      "season": "Season",
       "unknown": "No living town has this name.",
       "noWay": "No road in use joins {from} and {to}.",
       "noWayNow": "No way is open for this traveller. Another season or other means may do.",
@@ -3883,7 +3891,8 @@
       "engine": "These are the days that the travellers of the chronicle took on the same roads, one way.",
       "guess": "The chronicle only counts days for people on foot and in ships. Carts, horses and winter are worked out from them.",
       "stage": "Stage {n}",
-      "onMap": "See {town} on the map",
+      "onMap": "Open the map of {year}",
+      "eyebrow": "The roads of {year}",
       "map": "The way on the map",
       "route": "The road",
       "sleep": "To sleep",
@@ -3891,14 +3900,10 @@
       "met": "On the way",
       "fear": "To fear",
       "tolls": "Tolls",
-      "quiet": "Nothing on this stretch is written down.",
       "here": "Roads from here",
       "inns": "Inns",
       "plan": "Plan a journey from here",
-      "toHere": "{days}, {by}",
       "day": "Day {n}",
-      "arrival": "Arrival",
-      "start": "Departure",
       "nowhere": "No road in use leads here.",
       "table": {
         "to": "To",
@@ -3961,8 +3966,8 @@
     "winter": {
       "Snow": "In winter the snow stops anything on wheels.",
       "Ice": "In winter the ice keeps the ships in harbour.",
-      "Same": "Winter changes little on this road.",
-      "Slow": "Winter makes it longer."
+      "Same": "Winter changes little on the way.",
+      "Slow": "Winter makes the journey longer."
     },
     "met": {
       "Border": {

@@ -26,6 +26,8 @@ import { useEffect, useState } from 'react';
  *   #/civ  #/set  #/rte  #/fig  #/reg     entity lists
  *   #/lib                                 libraries and universities
  *   #/ruins                               what nobody lives in or keeps any more
+ *   #/nature                              beasts, plants and remedies
+ *   #/travel?from=set:4&to=set:7          a journey over the roads of the last year
  *   #/summary/civ:3                       one-page sheet of a realm, a town or a person
  *   #/civ:3  #/rte:12  #/fig:1204         entity pages (the export's own ids)
  */

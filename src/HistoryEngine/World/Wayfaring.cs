@@ -142,10 +142,12 @@ internal static class Wayfaring
         var waylaid = Waylaid(world);
         var roads = new List<RoadLeg>();
         var used = new DetMap<string, int>(StringComparer.Ordinal);
+        var taken = new DetMap<string, bool>(StringComparer.Ordinal);
+        foreach (Settlement town in world.Settlements) taken[town.Name] = true;
         foreach (TradeRoute route in world.ActiveTradeRoutes())
         {
             Settlement a = world.Settlements[route.SettlementAId], b = world.Settlements[route.SettlementBId];
-            if (a.IsActive && b.IsActive) roads.Add(LegOf(world, wild, route, a, b, waylaid));
+            if (a.IsActive && b.IsActive) roads.Add(LegOf(world, wild, route, a, b, waylaid, taken));
         }
 
         return (roads, Towns(world, used));
@@ -156,7 +158,8 @@ internal static class Wayfaring
     // -----------------------------------------------------------------------
 
     private static RoadLeg LegOf(
-        WorldState world, Wildlife wild, TradeRoute route, Settlement a, Settlement b, DetMap<EntityId, (int Count, int EventId)> waylaid)
+        WorldState world, Wildlife wild, TradeRoute route, Settlement a, Settlement b, DetMap<EntityId, (int Count, int EventId)> waylaid,
+        DetMap<string, bool> taken)
     {
         (double length, TradeRouteMode mode, RoadGrade? grade) = RouteGraph.Leg(world, route, a, b, world.EndYear);
         int days = TravelPace.OneWayDays(length, world.Config.UnitsPerTravelDay, mode, grade);
@@ -177,7 +180,7 @@ internal static class Wayfaring
             route.Id, days, length, mode == TradeRouteMode.River ? RoadBy.River : RoadBy.Land,
             grade switch { RoadGrade.Paved => RoadSurface.Paved, RoadGrade.Track => RoadSurface.Track, _ => RoadSurface.Path }, null,
             winter, snow ? WinterBar.Snow : null, Met(world, line, regions, days, grade == RoadGrade.Paved, a, b),
-            Halts(world, route, line, regions, days, mode, grade), BeastOf(world, wild, route, regions), count, last);
+            Halts(world, route, line, regions, days, mode, grade, taken), BeastOf(world, wild, route, regions), count, last);
     }
 
     /// <summary>Points close together from one town to the other.</summary>
@@ -306,7 +309,8 @@ internal static class Wayfaring
     }
 
     private static IReadOnlyList<RoadHalt> Halts(
-        WorldState world, TradeRoute route, List<(int X, int Z)> line, List<Region> regions, int days, TradeRouteMode mode, RoadGrade? grade)
+        WorldState world, TradeRoute route, List<(int X, int Z)> line, List<Region> regions, int days, TradeRouteMode mode, RoadGrade? grade,
+        DetMap<string, bool> taken)
     {
         int count = Math.Min(MostHalts, days / HaltEvery);
         var halts = new List<RoadHalt>();
@@ -324,11 +328,25 @@ internal static class Wayfaring
                 : of.Fork("kind").Pick(region.HasRiver
                     ? new[] { HaltKind.Ford, HaltKind.Ford, HaltKind.Barn, HaltKind.Tree }
                     : new[] { HaltKind.Spring, HaltKind.Barn, HaltKind.Cairn, HaltKind.Tree });
-            string? name = held && Remedies.IsFree(world, region.Owner) ? LanguageOf(world, region.Owner)?.Place(of.Fork("name")) : null;
+            string? name = held && Remedies.IsFree(world, region.Owner) ? NameOf(LanguageOf(world, region.Owner), of) : null;
             halts.Add(new RoadHalt(k * days / (count + 1), kind, name));
         }
 
         return halts;
+
+        // Two places of one name would send a traveller to the wrong one.
+        string? NameOf(NamingLanguage? language, IRng of)
+        {
+            for (int t = 0; language is not null && t < 8; t++)
+            {
+                string name = language.Place(of.Fork("name", t));
+                if (taken.ContainsKey(name)) continue;
+                taken[name] = true;
+                return name;
+            }
+
+            return null;
+        }
     }
 
     /// <summary>One of the beasts that kill, from the lists of the regions on the way.</summary>

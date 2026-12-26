@@ -4083,7 +4083,9 @@
     "Written history": "Histoire écrite",
     "Libraries": "Bibliothèques",
     "Ruins": "Ruines",
-    "Legends": "Légendes"
+    "Legends": "Légendes",
+    "Beasts and plants": "Bêtes et plantes",
+    "Travel": "Voyages"
   },
   "skyCaptions": {
     "Galactic longitude −180° to +180° · nucleus at 0° · latitude +90° (top) to −90°": "Longitude galactique de −180° à +180° · noyau à 0° · latitude de +90° (en haut) à −90°",
@@ -7769,11 +7771,11 @@
       "intro": "Ce qui vit et pousse dans chaque pays de ce monde, et ce que les gens en font quand ils sont malades.",
       "without": "Ce monde a été créé sans ses bêtes ni ses plantes. Choisis « Bêtes, plantes et vie quotidienne » en créant un monde.",
       "here": "Ce qui vit et pousse ici",
+      "cures": "Remèdes",
+      "eyebrow": "Le pays et ses gens",
       "remedies": "Ce qu’on prend ici quand on est malade",
       "warning": "Ce sont les remèdes d’un monde inventé, pas des conseils de santé.",
-      "made": "Inventé pour le récit",
       "fromLand": "D’après le climat et le terrain",
-      "ofRealm": "Remèdes {de:realm}",
       "all": "Tout",
       "search": "Chercher une bête, une plante ou un remède",
       "none": "Rien trouvé.",
@@ -7781,7 +7783,6 @@
         "one": "dans une région",
         "other": "dans {n} régions"
       },
-      "where": "Où",
       "less": "et {n} de plus",
       "allLiving": "Bêtes et plantes",
       "shown": "{n} de plus",
@@ -7818,17 +7819,17 @@
       "Plant": "Plantes"
     },
     "use": {
-      "Meat": "se mange",
-      "Catch": "se pêche",
+      "Meat": "viande",
+      "Catch": "pêche",
       "Fruit": "fruits",
-      "Greens": "se mange en verdure",
+      "Greens": "verdure",
       "Fur": "fourrure",
       "Hide": "cuir",
       "Feathers": "plumes",
       "Fat": "graisse et huile",
       "Ivory": "ivoire",
-      "Mounts": "se dresse",
-      "Hunting": "sert à la chasse",
+      "Mounts": "à dresser",
+      "Hunting": "pour la chasse",
       "Honey": "miel et cire",
       "Timber": "bois d’œuvre",
       "Resin": "résine",
@@ -7838,20 +7839,20 @@
       "Medicine": "dans les remèdes",
       "Thatch": "toitures",
       "Fodder": "fourrage",
-      "Water": "mène à l’eau ou en garde",
+      "Water": "signe d’eau",
       "Bark": "écorce"
     },
     "danger": {
-      "Attack": "tue des gens",
-      "Flocks": "s’en prend aux troupeaux",
-      "Crops": "ravage les champs",
-      "Stores": "gâte les réserves",
+      "Attack": "peut tuer",
+      "Flocks": "danger pour les troupeaux",
+      "Crops": "danger pour les champs",
+      "Stores": "danger pour les réserves",
       "Poison": "peut empoisonner",
       "Bite": "morsure venimeuse",
-      "Sting": "pique",
-      "Fever": "apporte la fièvre",
-      "Flood": "inonde les champs",
-      "Timber": "ronge les maisons"
+      "Sting": "peut piquer",
+      "Fever": "peut apporter la fièvre",
+      "Flood": "peut inonder les champs",
+      "Timber": "danger pour les maisons"
     },
     "season": {
       "Year": "toute l’année",
@@ -7930,10 +7931,24 @@
     },
     "keeper": {
       "Apothecary": {
-        "0": "Les apothicaires {de:keeper} le vendent sous un nom plus long.",
+        "g0": "Les apothicaires {de:keeper} le vendent sous un nom plus long.",
         "1": "Les apothicaires {de:keeper} prétendent l’avoir inventé.",
-        "2": "À {keeper}, les apothicaires le gardent sur l’étagère du haut, pour ceux qui insistent.",
-        "3": "Les apothicaires {de:keeper} le préparent, sauf les jours de fête."
+        "g2": "À {keeper}, les apothicaires le gardent sur l’étagère du haut, pour ceux qui insistent.",
+        "g3": "Les apothicaires {de:keeper} le préparent, sauf les jours de fête.",
+        "0": "Les apothicaires {de:keeper} le conseillent quand ils n’ont rien de mieux à vendre."
+      },
+      "Shrine": {
+        "0": "Les gardiens {de:keeper} l’enseignent entre deux prières.",
+        "g0": "Les gardiens {de:keeper} le donnent à qui balaie les marches.",
+        "g1": "On peut l’obtenir {au:keeper}, après une prière ou à sa place.",
+        "g2": "On va le chercher {au:keeper}, et l’on dit qu’il agit surtout sur le chemin du retour.",
+        "3": "Quelqu’un {au:keeper} sait le faire, et trouve cela indigne de lui."
+      },
+      "Sailors": {
+        "1": "Les marins le font en mer, où il n’y a personne d’autre à qui demander.",
+        "0": "Il est arrivé avec des marins, qui n’avaient rien d’autre à bord.",
+        "g1": "Les marins le connaissent, et s’en servent pour payer à boire.",
+        "g2": "Les bateaux en emportent, sous le banc, avec le pain."
       },
       "House": {
         "0": "Il est consigné {au:keeper}, par quelqu’un qui n’avait visiblement jamais été malade.",
@@ -7946,28 +7961,22 @@
         "1": "{keeper} lui consacre une page, pour ceux qui savent lire."
       },
       "Herbalist": {
-        "0": "À {keeper}, une herboriste cueille ce qu’il faut et ne dit pas où.",
-        "1": "Les herboristes {de:keeper} le préparent, après avoir regardé la langue.",
-        "2": "À {keeper}, il se vend dans la rue, noué d’un fil rouge.",
+        "0": "À {keeper}, une herboriste sait ce qu’il faut et où le trouver, et ne le dit à personne.",
+        "g1": "Les herboristes {de:keeper} le préparent, après avoir regardé la langue.",
+        "g2": "À {keeper}, il se vend dans la rue, noué d’un fil rouge.",
         "3": "Les herboristes {de:keeper} ne l’enseignent qu’à un élève à la fois."
       },
       "Midwife": {
         "0": "Les sages-femmes {de:keeper} le connaissent, et ne demandent rien la première fois.",
         "1": "À {keeper}, on fait venir la sage-femme, qui s’occupe aussi de cela.",
-        "2": "Les sages-femmes {de:keeper} le préparent en parlant d’autre chose.",
+        "g2": "Les sages-femmes {de:keeper} le préparent en parlant d’autre chose.",
         "3": "Il faut demander à une sage-femme {de:keeper}, et elle voudra voir la cuisine."
       },
       "Physician": {
         "0": "Un médecin {de:keeper} le prescrit à ceux qui paient, et du repos aux autres.",
         "1": "Les médecins {de:keeper} le recommandent en longues phrases.",
-        "2": "Les médecins {de:keeper} s’en moquent, et en prennent chez eux.",
-        "3": "Un médecin {de:keeper} le fait préparer par sa cuisinière."
-      },
-      "Shrine": {
-        "0": "Les gardiens {de:keeper} le donnent à qui balaie les marches.",
-        "1": "On peut l’obtenir {au:keeper}, après une prière ou à sa place.",
-        "2": "On va le chercher {au:keeper}, et l’on dit qu’il agit surtout sur le chemin du retour.",
-        "3": "Quelqu’un {au:keeper} sait le faire, et trouve cela indigne de lui."
+        "2": "Les médecins {de:keeper} s’en moquent, et font de même chez eux.",
+        "g3": "Un médecin {de:keeper} le fait préparer par sa cuisinière."
       },
       "Grandmothers": {
         "0": "Les grands-mères savent le faire, et se contredisent.",
@@ -7976,7 +7985,7 @@
         "3": "Personne ne l’apprend avant d’être grand-mère."
       },
       "Herders": {
-        "0": "Les gardiens de troupeaux le connaissent, et l’essaient d’abord sur leurs bêtes.",
+        "0": "Les gardiens de troupeaux le connaissent, et en discutent à chaque rencontre.",
         "1": "Ce sont les gardiens de troupeaux qui le font, en général trop tard.",
         "2": "Il appartient aux gardiens de troupeaux, qui disent le tenir de leurs chiens.",
         "3": "Dans chaque vallée, un gardien de troupeau le fait mieux que les autres, et on le lui dit trop."
@@ -7984,11 +7993,6 @@
       "Soldiers": {
         "0": "Les vieux soldats ne jurent que par lui et montrent la cicatrice.",
         "1": "La garnison s’en sert, et c’est elle qui a le plus d’expérience."
-      },
-      "Sailors": {
-        "0": "Il est arrivé avec des marins, qui n’avaient rien d’autre à bord.",
-        "1": "Les marins le connaissent, et s’en servent pour payer à boire.",
-        "2": "Les bateaux en emportent, sous le banc, avec le pain."
       },
       "Everybody": {
         "0": "Tout le monde le connaît. Personne ne sait plus qui l’a dit le premier.",
@@ -8000,7 +8004,7 @@
     "does": {
       "Helps": {
         "0": "Cela fait du bien.",
-        "1": "Cela marche plus souvent qu’à son tour.",
+        "1": "Cela réussit plus souvent que cela n’échoue.",
         "2": "Cela aide, si l’on s’y prend tôt.",
         "3": "Cela soulage, et le temps fait le reste.",
         "4": "Ceux qu’on soigne ainsi se remettent plus vite.",
@@ -8120,7 +8124,7 @@
       "EarthHot0": "De la brique crue autour d’une cour, et aucune fenêtre sur la rue.",
       "EarthHot1": "Des toits plats en terre, où l’on dort, où l’on fait sécher la nourriture et où l’on se dispute.",
       "EarthHot2": "Des maisons rondes en terre, une par adulte, à l’intérieur d’un même mur.",
-      "since": "On rebâtit en pierre depuis l’incendie, en {year}."
+      "since": "On rebâtit en pierre depuis l’incendie de {year}."
     },
     "day": {
       "Farming0": "La journée commence avec les bêtes et finit quand il fait trop noir pour distinguer une mauvaise herbe {du:crop}.",
@@ -8455,17 +8459,17 @@
       "seaweed": "le varech"
     },
     "food": {
-      "reindeer": "la viande de renne",
-      "muskOxen": "la viande de bœuf musqué",
-      "elk": "la viande d’élan",
+      "reindeer": "le renne",
+      "muskOxen": "le bœuf musqué",
+      "elk": "l’élan",
       "hares": "le lièvre",
-      "deer": "la viande de cerf",
+      "deer": "le cerf",
       "boars": "le sanglier",
-      "antelopes": "la viande d’antilope",
-      "wildGoats": "la viande de chèvre sauvage",
-      "gazelles": "la viande de gazelle",
+      "antelopes": "l’antilope",
+      "wildGoats": "la chèvre sauvage",
+      "gazelles": "la gazelle",
       "wildPigs": "le cochon sauvage",
-      "tapirs": "la viande de tapir",
+      "tapirs": "le tapir",
       "porcupines": "le porc-épic",
       "geese": "l’oie sauvage",
       "grouse": "le tétras",
@@ -8495,6 +8499,14 @@
       "waterLilies": "les racines de nénuphar"
     },
     "pelt": {
+      "badgers": "le blaireau",
+      "marmots": "la marmotte",
+      "seals": "le phoque",
+      "geese": "l’oie",
+      "snakes": "le serpent",
+      "vipers": "la vipère",
+      "eels": "l’anguille",
+      "crocodiles": "le crocodile",
       "whiteBears": "l’ours blanc",
       "foxes": "le renard",
       "wolves": "le loup",
@@ -8560,8 +8572,6 @@
       "to": "Arrivée",
       "pick": "Écris le nom d’une localité",
       "swap": "Le retour",
-      "means": "Moyen",
-      "season": "Saison",
       "unknown": "Aucune localité habitée ne porte ce nom.",
       "noWay": "Aucune route fréquentée ne relie {from} et {to}.",
       "noWayNow": "Aucun chemin n’est ouvert à ce voyageur. Essaie une autre saison ou un autre moyen.",
@@ -8580,7 +8590,8 @@
       "engine": "Ce sont les jours que mettaient les voyageurs de la chronique sur les mêmes routes, à l’aller.",
       "guess": "La chronique ne compte les jours que pour les gens à pied et les bateaux. Les chariots, les chevaux et l’hiver en sont déduits.",
       "stage": "Étape {n}",
-      "onMap": "Voir {town} sur la carte",
+      "onMap": "Ouvrir la carte de l’an {year}",
+      "eyebrow": "Les routes de l’an {year}",
       "map": "Le chemin sur la carte",
       "route": "La route",
       "sleep": "Pour dormir",
@@ -8588,14 +8599,10 @@
       "met": "En chemin",
       "fear": "À craindre",
       "tolls": "Péages",
-      "quiet": "Rien n’est consigné sur ce trajet.",
       "here": "Les routes au départ d’ici",
       "inns": "Auberges",
       "plan": "Préparer un voyage d’ici",
-      "toHere": "{days}, {by}",
       "day": "Jour {n}",
-      "arrival": "Arrivée",
-      "start": "Départ",
       "nowhere": "Aucune route fréquentée ne mène ici.",
       "table": {
         "to": "Vers",
@@ -8658,8 +8665,8 @@
     "winter": {
       "Snow": "En hiver, la neige arrête tout ce qui roule.",
       "Ice": "En hiver, la glace retient les navires au port.",
-      "Same": "L’hiver change peu de chose sur cette route.",
-      "Slow": "L’hiver la rallonge."
+      "Same": "L’hiver change peu de chose au voyage.",
+      "Slow": "L’hiver allonge le voyage."
     },
     "met": {
       "Border": {

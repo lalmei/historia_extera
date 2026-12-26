@@ -367,3 +367,21 @@ export function IconRuin(props: IconProps) {
     </Icon>
   );
 }
+
+export function IconLeaf(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M5 19c0-8 4-13.5 15-14-.4 10.5-5.5 15-11.5 14.5C6.5 19.3 5 17.5 5 15" />
+      <path d="M4 21c2-5 5.5-8.5 10-10.5" />
+    </Icon>
+  );
+}
+
+export function IconSignpost(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 3v18M8.5 21h7" />
+      <path d="M12 5h6l2.5 2.25L18 9.5h-6zM12 11.5H6.5L4 13.75 6.5 16H12z" />
+    </Icon>
+  );
+}
