@@ -634,6 +634,7 @@ public sealed class PlagueSystem : ISystem, IEpisodic
         int lost = Kill(
             world, outbreak, origin,
             outbreak.StepDays / (double)world.Config.Calendar.DaysPerYear, rng);
+        Realms.Suffered(world, origin, lost);
 
         var data = Chronicle.Data(("name", outbreak.Name));
         if (lost >= NotableLoss) data["lost"] = lost.ToString(CultureInfo.InvariantCulture);

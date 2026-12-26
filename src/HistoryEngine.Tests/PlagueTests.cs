@@ -46,6 +46,24 @@ public sealed class PlagueTests
             $"Live-route exposure {connectedTradeCity:F3} did not exceed disconnected exposure {tradeCity:F3}.");
     }
 
+    /// <summary>The town a plague begins in remembers its first dead, as every town after it does.</summary>
+    [Fact]
+    public void TheFirstDeathsOfAPlagueAreACalamityWhereItBegins()
+    {
+        WorldState world = HistoryRun.Execute(TestWorlds.Standard()).World;
+        Settlement origin = FindUrbanHub(world);
+        Civilization realm = world.Civilizations[origin.CivilizationId];
+        int people = origin.Population;
+        double town = origin.Fortunes.Calamity;
+        double whole = realm.Fortunes.Calamity;
+
+        PlagueSystem.Ignite(world, origin, null, world.EndYear, world.Root.Fork("a-plague-for-a-test"));
+
+        Assert.True(origin.Population < people, "The plague killed nobody where it began.");
+        Assert.True(origin.Fortunes.Calamity > town, "The town did not count its dead.");
+        Assert.True(realm.Fortunes.Calamity > whole, "The realm did not count its dead.");
+    }
+
     [Fact]
     public void PopulationTrafficIsContinuousAcrossTheOldTierThresholds()
     {
