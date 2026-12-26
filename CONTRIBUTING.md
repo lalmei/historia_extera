@@ -98,6 +98,12 @@ stores worlds in `~/Library/Application Support/Historia Extera/Worlds`, leaving
 bundle read-only. Local release artifacts are ad-hoc signed; notarization is a separate
 publication gate.
 
+## Windows app
+
+On Windows, `make windows-release` writes the zip and its checksum to `build/release/`. Without
+a Windows computer, run the **Windows build** workflow from the Actions tab. Tick **attach** to
+add the files to the draft release of the current version.
+
 ## Tests
 
 ```bash
