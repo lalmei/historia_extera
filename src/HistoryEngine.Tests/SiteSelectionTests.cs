@@ -1,5 +1,6 @@
 using HistoryEngine.Core;
 using HistoryEngine.Entities;
+using HistoryEngine.Peoples;
 using HistoryEngine.Terrain;
 using HistoryEngine.World;
 using Xunit;
@@ -323,6 +324,90 @@ public sealed class SiteSelectionTests
             }
 
             Assert.True(passes > 0, $"Seed {seed} is mountainous and produced no passes at all.");
+        }
+    }
+
+    /// <summary>
+    /// Nobody settles, or claims, sea that only a closer look can find.
+    /// </summary>
+    /// <remarks>
+    /// Regions are called land from the interpolated lattice, which steps over anything narrower
+    /// than itself. Towns used to be put in the middle of such a region when no candidate was dry.
+    /// </remarks>
+    [Theory]
+    [InlineData(WaterKind.Ocean)]
+    [InlineData(WaterKind.Lake)]
+    public void NobodySettlesWaterTheLatticeCannotSee(WaterKind water)
+    {
+        WorldConfig config = TestWorlds.Standard() with
+        {
+            RegionSize = 64, Years = 300, InitialCivilizations = 4, TerrainSource = "straits",
+        };
+        WorldState world = HistoryRun.Execute(config, new Straits(config.Bounds, water)).World;
+
+        Assert.True(world.Settlements.Count > config.InitialCivilizations, "Nobody expanded.");
+        Assert.All(world.Settlements, s =>
+            Assert.Equal(WaterKind.None, world.Terrain.SampleExact(s.X, s.Z).Water));
+        Assert.All(world.Regions, r => Assert.True(r.Owner.IsNone || r.IsLand));
+        Assert.Contains(world.Regions, r => !r.IsLand); // Somebody did go and look.
+    }
+
+    /// <summary>A written people asked for under water is seated beside it, and so is a written town.</summary>
+    [Fact]
+    public void WrittenPeoplesAndTownsAreNotPutInWaterEither()
+    {
+        string folder = Directory.CreateTempSubdirectory("historia-straits-").FullName;
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(folder, AuthoredHistory.FolderName));
+            File.WriteAllText(Path.Combine(folder, PeoplePack.FileName), """
+                {"format":1,"peoples":[
+                  {"id":"a","name":"Aans","capital":"Aanholt","homeland":{"x":880,"z":1100}},
+                  {"id":"b","name":"Bens","homeland":{"x":2400,"z":2100}}]}
+                """);
+            File.WriteAllText(Path.Combine(folder, AuthoredHistory.FolderName, "a.json"), """
+                {"people":"a","facts":[
+                  {"id":"t","kind":"TownFounded","at":-60,"name":"Newholt","x":1400,"z":1100}]}
+                """);
+            PeoplePack pack = PeoplePack.Load(folder);
+            WorldConfig config = (TestWorlds.Standard() with
+            {
+                RegionSize = 64, Years = 100, TerrainSource = "straits",
+            }).WithPeoples(pack);
+            WorldState world = HistoryRun.Execute(
+                config, new Straits(config.Bounds, WaterKind.Ocean), peoples: pack).World;
+
+            Assert.All(world.Settlements, s =>
+                Assert.Equal(WaterKind.None, world.Terrain.SampleExact(s.X, s.Z).Water));
+            Settlement seat = Assert.Single(world.Settlements, s => s.Name == "Aanholt");
+            Assert.InRange(world.Distance(seat.X, seat.Z, 880, 1100), 1, 256);
+            Settlement town = Assert.Single(world.Settlements, s => s.Name == "Newholt");
+            Assert.InRange(world.Distance(town.X, town.Z, 1400, 1100), 1, 256);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    /// <summary>Good land at every lattice node, cut by water into patches a realm soon fills.</summary>
+    private sealed class Straits(TerrainBounds bounds, WaterKind water) : ITerrainSampler
+    {
+        public TerrainBounds Bounds { get; } = bounds;
+
+        public TerrainCapabilities Capabilities => TerrainCapabilities.Standard;
+
+        public TerrainSample Sample(int x, int z)
+        {
+            bool wet = (x & 255) is >= 64 and < 192 || (z & 511) is >= 320 and < 448;
+            return new TerrainSample(
+                Height: wet && water == WaterKind.Ocean ? -200f : 100f,
+                Temperature: 15f,
+                Rainfall: .6f,
+                GeologicActivity: 0f,
+                ForestDensity: .2f,
+                ShrubDensity: .2f,
+                Water: wet ? water : WaterKind.None);
         }
     }
 }

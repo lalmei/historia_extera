@@ -1,4 +1,5 @@
 using System.Text;
+using HistoryEngine.Core;
 using HistoryEngine.Serialization;
 using HistoryEngine.Terrain;
 using HistoryEngine.World;
@@ -784,6 +785,46 @@ public sealed class RasterTerrainTests
         foreach (int value in values) bytes.Add((byte)value);
 
         return bytes.ToArray();
+    }
+
+    /// <summary>An imported planet's regions follow its own map, not the lattice's idea of it.</summary>
+    /// <remarks>
+    /// Every lattice node here is in deep sea, with a strip of land between each pair. Read from
+    /// the lattice this world has no land at all.
+    /// </remarks>
+    [Fact]
+    public void RegionsFollowTheMapRatherThanTheLattice()
+    {
+        using RasterFixture fixture = RasterFixture.Create(
+            nameof(RegionsFollowTheMapRatherThanTheLattice), 128, 128,
+            Enumerable.Range(0, 128 * 128).Select(i => i % 32 is >= 9 and < 24 ? .6 : 0.0).ToArray(),
+            """
+            { "worldSize": 1024,
+              "height": { "file": "height.pgm", "min": -5000, "max": 1000, "seaLevel": 0.5 } }
+            """);
+        var atlas = new TerrainAtlas(
+            fixture.Load(), stride: 256);
+        var regions = new EntityTable<Region>(EntityKind.Region);
+        RegionGrid.Build(atlas, 32, regions);
+
+        int mixed = 0;
+        foreach (Region region in regions)
+        {
+            int dry = 0;
+            for (int i = 0; i < 16; i++)
+            {
+                if (!atlas.SampleExact(region.Bounds.MinX + (i % 4 * 8), region.Bounds.MinZ + (i / 4 * 8)).IsSubmerged) dry++;
+            }
+
+            Assert.Equal(dry > 8, region.IsLand);
+            if (!region.IsLand) continue;
+
+            if (dry < 16) mixed++;
+            Assert.True(region.MeanHeight > 0, "The sea floor beside a coast sank the land.");
+            Assert.NotEqual(Biome.Ocean, region.Biome);
+        }
+
+        Assert.True(mixed > 0, "No region held both land and sea.");
     }
 
     /// <summary>
