@@ -758,8 +758,8 @@ public static class Narration
         SetSelf(EventKind.NightKilling, "[{self:subject}{cap}was found dead one morning[ at {location}]. Nobody had heard anything.]");
         Set(EventKind.ThingStolen, "{cap}{the}{subject} was gone from {location} one morning, and no lock was broken.");
         Set(EventKind.GoodsSmuggled, "Grain came into {subject} by night, and nobody had paid a toll on it.");
-        Set(EventKind.RisingStirred, "At {subject}, somebody was paying for everybody's drink and asking who they thought {object} was for.");
-        Set(EventKind.GroupUncovered, "{cap}{data:group} was found out at {subject}, {data:years} after it began.");
+        Set(EventKind.RisingStirred, "At {subject}, somebody was paying for everybody's drink and asking what {object} had ever done for them.");
+        Set(EventKind.GroupUncovered, "At {subject}, word got out about {data:group}, {data:years} after its first meeting.");
         Set(EventKind.GroupTried, "{subject} tried those it could find of {data:group}, and {data:dead} died[, {object} among them].");
         SetSelf(EventKind.GroupTried, "[{self:object}{cap}was tried at {subject} as one of {data:group}.]");
 
