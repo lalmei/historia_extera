@@ -20,6 +20,7 @@ import { LatLonGrid } from './grid.js';
 import { interpolationMatrix, PRECIP_TRANSFORMS } from './seasons.js';
 import { classifyCell } from './koppen.js';
 import { FastNoise } from '../core/fast-noise.js';
+import { toLegend } from './legend.js';
 
 /** Default settings. Units in the names. */
 export const CORE_DEFAULTS = Object.freeze({
@@ -115,6 +116,9 @@ export function computeClimate(input, options = {}) {
     // (the pages' Greenhouse and Precipitation work inside the stages — a forcing in the energy balance, the water
     // cycle's pace in the rain budget — so the ice, winds, currents and rain answer them; an anchor source, which has
     // no physics, takes only the rain's, as a scale)
+
+    // (a planet of legend: each latitude moved to the warmth and rain it is told to have — legend.js; Historia Extera)
+    if (o.legend) { toLegend(grid, surface, anchors, o.lapseRateCPerKm); lap('legend'); }
 
     // 4. Twelve months on the grid (temperature at the grid's reference height)
     const months = synthesizeGrid(grid, anchors, K, o.stages ? { ...o, precipScale: 1 } : o);

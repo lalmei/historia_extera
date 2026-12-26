@@ -143,6 +143,13 @@ public sealed record HostGalaxy(GalaxyBlueprint Blueprint, GalacticLocation Loca
         => galaxy.SpiralArmCount > 0
            && NearestArmOffsetRad(galaxy, radiusKpc, azimuthRad) < SpiralArmHalfWidthRad;
 
+    /// <summary>
+    /// A galaxy and a place in it, both off one stream the caller has already opened. What
+    /// <see cref="AstraSky"/> needs, since Astra Extera goes on drawing from the same stream.
+    /// </summary>
+    internal static HostGalaxy Sample(IRng rng, bool elliptical) =>
+        Place(elliptical ? GenerateElliptical(rng) : GenerateSpiral(rng), rng);
+
     private static HostGalaxy Place(GalaxyBlueprint galaxy, IRng rng)
     {
         GalacticLocation location = galaxy.IsElliptical
@@ -361,6 +368,8 @@ public sealed record HostGalaxy(GalaxyBlueprint Blueprint, GalacticLocation Loca
     /// <summary>Irwin–Hall approximation to N(0,1): twelve unit draws minus six. No logs or cosines.</summary>
     private static double Gaussian(IRng rng)
     {
+        if (rng is SplitMixRng astra) return astra.NextGaussian();
+
         double sum = 0.0;
         for (int i = 0; i < 12; i++)
         {

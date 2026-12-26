@@ -6,6 +6,7 @@ import type { World } from '../store';
 import { KIND_LABELS, kindOf, type EntityId, type Figure } from '../types';
 import { translateIn, type Language } from '../i18n/translations.ts';
 import { localizedEpithet } from '../i18n/lore.ts';
+import { withArticle } from '../i18n/french.ts';
 import { TRADE_NOUNS } from '../namesakes.ts';
 
 /**
@@ -32,7 +33,9 @@ export function bynameText(world: World, id: EntityId, language: Language | unde
         v0: world.nameOf(byname.parentId),
       });
     case 'birthplace':
-      return translateIn(language, 'inline', 'of {v0}', { v0: world.nameOf(byname.settlementId) });
+      return language === 'fr'
+        ? withArticle('de', world.nameOf(byname.settlementId))
+        : `of ${world.nameOf(byname.settlementId)}`;
     case 'trade': {
       // Keyed apart by sex only for the languages that inflect the noun; English reads both alike.
       const key = `the ${TRADE_NOUNS[byname.trade]}`;
@@ -300,16 +303,26 @@ export function PageTitle({
   eyebrow,
   title,
   meta,
+  picture,
 }: {
   eyebrow: string;
   title: string;
   meta?: React.ReactNode;
+  /** Something to show beside the title, such as a coat of arms. */
+  picture?: React.ReactNode;
 }) {
-  return (
-    <header className="mb-8">
+  const words = (
+    <>
       <div className="he-label">{eyebrow}</div>
       <h1 className="he-headline mt-2">{title}</h1>
       {meta && <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">{meta}</div>}
+    </>
+  );
+  if (!picture) return <header className="mb-8">{words}</header>;
+  return (
+    <header className="mb-8 flex flex-wrap items-start justify-between gap-x-8 gap-y-5">
+      <div className="min-w-0">{words}</div>
+      {picture}
     </header>
   );
 }

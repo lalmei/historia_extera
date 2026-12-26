@@ -4,17 +4,18 @@ import { mkdtemp, open, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { inflateRawSync } from 'node:zlib';
 
-// The client sends an optional bounded census, optional bounded rivers, four little-endian planes, then
-// an untouched Orogen Evolution archive. Only what comes before the archive lives in RAM. No client-supplied
+// The client sends an optional bounded census, four little-endian planes, the optional layers its address
+// announces, then an untouched Orogen Evolution archive. Only what precedes the archive lives in RAM. No client-supplied
 // filenames or archive entries ever reach the filesystem or the CLI.
 const PIXELS = 1024 * 512;
-const MAX_RIVER_BYTES = 8 * 1024 * 1024;
 const PREFIX = PIXELS * (2 + 4 + 4 + 1);
-export const MAX_UPLOAD_BYTES = PREFIX + 512 * 1024 * 1024;
+// Rivers of a planet with 160,000 land cells take under a megabyte.
+const MAX_RIVER_BYTES = 16 * 1024 * 1024;
+export const MAX_UPLOAD_BYTES = PREFIX + PIXELS + MAX_RIVER_BYTES + 512 * 1024 * 1024;
 
 /** @param {string} name */
 export function planetName(name) {
-  return /^world-s\d+-y\d+-c\d+-z\d+(?:-ewp)?(?:-p\d+)?-orogen\.json\.gz$/.test(name)
+  return /^world-s\d+-y\d+-c\d+-z\d+(?:-ewp)?(?:-ways)?(?:-f[0-9a-f]+)?(?:-d[0-9a-f]{8})?(?:-p\d+)?-orogen\.json\.gz$/.test(name)
     ? name.replace(/-orogen\.json\.gz$/, '.orogen')
     : null;
 }
@@ -22,7 +23,7 @@ export function planetName(name) {
 /**
  * @param {Buffer} bytes
  * @param {number} offset
- * @param {'height' | 'temperature' | 'rainfall' | 'water'} field
+ * @param {'height' | 'temperature' | 'rainfall' | 'water' | 'ore'} field
  * @param {number} min
  * @param {number} max
  */
@@ -32,7 +33,7 @@ function pgm(bytes, offset, field, min, max) {
   header.copy(image);
   for (let i = 0; i < PIXELS; i++) {
     const v = field === 'height' ? bytes.readInt16LE(offset + 2 * i)
-      : field === 'water' ? bytes[offset + i]
+      : field === 'water' || field === 'ore' ? bytes[offset + i]
       : bytes.readFloatLE(offset + 4 * i);
     if (!Number.isFinite(v) || (field === 'water' && v > 1)) {
       throw new Error(`invalid Orogen ${field} sample`);
@@ -41,6 +42,19 @@ function pgm(bytes, offset, field, min, max) {
     image.writeUInt16BE(Math.round(unit * 65535), header.length + 2 * i);
   }
   return image;
+}
+
+/**
+ * Reads the river lines and writes them again, so nothing but whole numbers reaches the engine.
+ * @param {Buffer} bytes
+ */
+function riverFile(bytes) {
+  const lines = JSON.parse(bytes.toString('utf8')).lines;
+  if (!Array.isArray(lines) || !lines.every((line) => Array.isArray(line) && line.length >= 6 &&
+      line.length % 3 === 0 && line.every((v) => Number.isInteger(v) && v >= 0 && v <= 65535))) {
+    throw new Error('invalid Orogen rivers');
+  }
+  return JSON.stringify({ lines });
 }
 
 /**
@@ -79,10 +93,13 @@ async function checkArchive(file, size) {
  * @param {import('node:http').IncomingMessage} req
  * @param {string} worldDir
  * @param {number} size
+ * @param {{ ore?: boolean, rivers?: number }} [layers] the optional layers that follow the lakes,
+ *   and how many bytes the rivers take
  * @param {{bytes:number, year:number, seed:number, civs:number, eastWestPeriodic:boolean}} [handoff]
- * @param {number} [riverBytes]
  */
-export async function stageTerrain(req, worldDir, size, handoff, riverBytes = 0) {
+export async function stageTerrain(req, worldDir, size, { ore = false, rivers = 0 } = {}, handoff = undefined) {
+  if (!Number.isSafeInteger(rivers) || rivers < 0 || rivers > MAX_RIVER_BYTES) throw new Error('invalid Orogen rivers');
+  const planes = PREFIX + (ore ? PIXELS : 0);
   const dir = await mkdtemp(path.join(worldDir, '.terrain-'));
   const planet = path.join(dir, 'planet.orogen');
   const terrain = path.join(dir, 'terrain.json');
@@ -92,10 +109,8 @@ export async function stageTerrain(req, worldDir, size, handoff, riverBytes = 0)
     const bytes = handoff?.bytes ?? 0;
     if (!Number.isSafeInteger(bytes) || bytes < 0 || bytes > 16 * 1024 * 1024)
       throw new Error('invalid census length');
-    if (!Number.isSafeInteger(riverBytes) || riverBytes < 0 || riverBytes > MAX_RIVER_BYTES)
-      throw new Error('invalid river length');
-    const packet = Buffer.allocUnsafe(bytes + riverBytes + PREFIX);
-    const prefix = packet.subarray(bytes + riverBytes);
+    const packet = Buffer.allocUnsafe(bytes + planes + rivers);
+    const prefix = packet.subarray(bytes);
     const prehistory = handoff && path.join(dir, 'prehistory.json');
     const archive = await open(planet, 'wx+');
     try {
@@ -122,25 +137,23 @@ export async function stageTerrain(req, worldDir, size, handoff, riverBytes = 0)
       await archive.close();
     }
 
-    if (riverBytes) {
-      const data = packet.subarray(bytes, bytes + riverBytes);
-      // The engine checks every point. This only catches a body cut in the wrong place.
-      if (!Array.isArray(JSON.parse(data.toString('utf8')).reaches)) throw new Error('invalid Orogen rivers');
-      await writeFile(path.join(dir, 'rivers.json'), data);
-    }
     // File names, units and byte ordering are fixed so the engine's terrain
     // digest is stable across random staging directories and native/dev runs.
     await writeFile(path.join(dir, 'height.pgm'), pgm(prefix, 0, 'height', -12000, 12000));
     await writeFile(path.join(dir, 'temperature.pgm'), pgm(prefix, 2 * PIXELS, 'temperature', -80, 60));
     await writeFile(path.join(dir, 'rainfall.pgm'), pgm(prefix, 6 * PIXELS, 'rainfall', 0, 2000));
     await writeFile(path.join(dir, 'water.pgm'), pgm(prefix, 10 * PIXELS, 'water', 0, 1));
+    if (ore) await writeFile(path.join(dir, 'ore.pgm'), pgm(prefix, PREFIX, 'ore', 0, 255));
+    if (rivers) await writeFile(path.join(dir, 'rivers.json'), riverFile(prefix.subarray(planes)));
     await writeFile(terrain, JSON.stringify({
       worldSize: size,
       height: { file: 'height.pgm', min: -12000, max: 12000, seaLevel: 0.5 },
       temperature: { file: 'temperature.pgm', min: -80, max: 60 },
       rainfall: { file: 'rainfall.pgm' },
       water: { file: 'water.pgm' },
-      ...(riverBytes ? { rivers: { file: 'rivers.json' } } : {}),
+      ...(ore ? { ore: { file: 'ore.pgm' } } : {}),
+      ...(rivers ? { rivers: 'rivers.json' } : {}),
+      eastWestPeriodic: true,
     }));
     return { dir, planet, terrain, output, cleanup, prehistory };
   } catch (error) {

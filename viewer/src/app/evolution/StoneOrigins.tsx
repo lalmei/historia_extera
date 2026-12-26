@@ -2,6 +2,7 @@ import { useLanguage } from '../i18n/LanguageProvider';
 import type { World } from '../store';
 import { techniques } from './stoneSkills';
 import { stageLabels } from './Farming';
+import { CUSTOM_KINDS, customKindText, customText, describeTradition, EMPHASES, emphasisText, traditionNames } from './traditions';
 
 export function StoneOrigins({ world, id }: { world: World; id: string }) {
   const { language } = useLanguage();
@@ -14,6 +15,7 @@ export function StoneOrigins({ world, id }: { world: World; id: string }) {
   const lineage = local?.culture ?? cultures.find((c) => c.id === id)?.lineage;
   if (lineage === undefined) return null;
   const tradition = census.cultures[lineage];
+  const names = traditionNames(census.cultures), word = fr ? 1 : 0;
   const crop = local?.farm?.origin === undefined ? undefined : census.origins[local.farm.origin];
   const fmt = new Intl.NumberFormat(language).format;
   const pct = new Intl.NumberFormat(language, { style: 'percent', maximumFractionDigits: 1 }).format;
@@ -37,11 +39,12 @@ export function StoneOrigins({ world, id }: { world: World; id: string }) {
         </p>
       )}
       <p>
-        Culture {lineage + 1}
+        {names[lineage]}
+        {tradition.country && ' · ' + describeTradition(tradition, fr)}
         {local && local.share > 0 && (
           <>
             {' '}
-            ({pct(1 - local.share)}) · Culture {local.minority + 1} ({pct(local.share)})
+            ({pct(1 - local.share)}) · {names[local.minority]} ({pct(local.share)})
           </>
         )}
         {!local && (
@@ -51,12 +54,24 @@ export function StoneOrigins({ world, id }: { world: World; id: string }) {
             {tradition.parent !== null && (
               <>
                 {' '}
-                · {fr ? 'issue de la culture' : 'branched from culture'} {tradition.parent + 1}
+                · {fr ? 'issue de' : 'branched from'} {names[tradition.parent]}
               </>
             )}
           </>
         )}
       </p>
+      {tradition.customs && (
+        <p>
+          {CUSTOM_KINDS.map((kind) => customKindText[kind][word] + (fr ? ' : ' : ': ') + customText[tradition.customs![kind]][word].toLowerCase()).join(' · ')}
+        </p>
+      )}
+      {local?.traits && (
+        <p>
+          {fr ? 'Spécialités : ' : 'Does most: '}
+          {local.traits.map((n, k) => ({ n, k })).sort((a, b) => b.n - a.n).slice(0, 3)
+            .map(({ k }) => emphasisText[EMPHASES[k]][word].toLowerCase()).join(', ')}
+        </p>
+      )}
       {local && (
         <p>
           {stageLabels(fr)[local.farm?.stage ?? 'gathering']}
@@ -72,10 +87,10 @@ export function StoneOrigins({ world, id }: { world: World; id: string }) {
         <summary className="cursor-pointer text-[var(--primary)]">
           {local
             ? fr
-              ? 'Savoirs hérités'
+              ? 'Savoir-faire hérités'
               : 'Inherited skills'
             : fr
-              ? 'Savoirs initiaux'
+              ? 'Savoir-faire initiaux'
               : 'Founding skills'}
         </summary>
         <dl className="mt-1 grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-x-5 tabular-nums">

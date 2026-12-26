@@ -5,7 +5,8 @@ import { IconChevronRight, IconPlay, IconRefresh, IconSettings, IconTrash } from
 import { RunDialog } from '../components/RunProgress';
 import { generateHref } from '../components/SiteChrome';
 import { useLanguage } from '../i18n/LanguageProvider';
-import { translateIn } from '../i18n/translations.ts';
+import { errorMessage, frenchDesignation } from '../i18n/french.ts';
+import { numberLocale, translateIn } from '../i18n/translations.ts';
 import {
   BOUNDS,
   POLL_MS,
@@ -250,12 +251,12 @@ export function WorldList({ query = '' }: { query?: string }) {
       )}
       {actionError && (
         <p aria-live="assertive" className="mb-3 text-sm text-[var(--error)]">
-          {tr('error.action', { error: actionError })}
+          {tr('error.action', { error: errorMessage(language, actionError) })}
         </p>
       )}
 
       {error ? (
-        <p role="alert" className="text-sm text-[var(--error)]">{tr('error.list', { error })}</p>
+        <p role="alert" className="text-sm text-[var(--error)]">{tr('error.list', { error: errorMessage(language, error) })}</p>
       ) : worlds === null ? (
         <p role="status" className="text-sm text-[var(--ink-faint)]">{tr('loading.worlds')}</p>
       ) : worlds.length === 0 ? (
@@ -374,12 +375,13 @@ function WorldRow({
   const continuable = Boolean((world.resumable || params) && world.years && world.years < BOUNDS.years.max);
   const title = displayNameOf(world);
   const name = repeated ? `${title} (${world.name})` : title;
-  const subtitle = repeated ? world.name : world.worldName && world.designation;
+  const subtitle = repeated ? world.name : world.worldName && world.designation &&
+    (language === 'fr' ? frenchDesignation(world.designation) : world.designation);
   const openUrl = verdict.readable ? viewerUrl(world.world) : undefined;
   const openHint = verdict.readable
     ? tr('actions.open', { name })
     : verdict.state === 'unreadable'
-      ? (world.error ?? schemaSummary(verdict, language))
+      ? (world.error ? errorMessage(language, world.error) : schemaSummary(verdict, language))
       : schemaSummary(verdict, language);
 
   const toggle = () => setExpanded((current) => !current);
@@ -468,7 +470,7 @@ function WorldRow({
         </td>
         <td className="he-data col-span-2 row-start-2 wrap-anywhere text-[var(--ink-soft)] sm:col-span-1 min-[69rem]:px-3">
           <span className="he-label block font-sans min-[69rem]:hidden">{tr('columns.years')}</span>
-          {(world.years ?? params?.years)?.toLocaleString(language) ?? '—'}
+          {(world.years ?? params?.years)?.toLocaleString(numberLocale(language)) ?? '—'}
         </td>
         <td className="he-data col-span-2 row-start-2 wrap-anywhere text-[var(--ink-soft)] sm:col-span-1 min-[69rem]:px-3">
           <span className="he-label block font-sans min-[69rem]:hidden">{tr('columns.civilizations')}</span>
@@ -533,7 +535,7 @@ function WorldRow({
                 {world.designation && (
                   <>
                     <dt className="text-[var(--ink-faint)]">{tr('details.designation')}</dt>
-                    <dd>{world.designation}</dd>
+                    <dd>{language === 'fr' ? frenchDesignation(world.designation) : world.designation}</dd>
                   </>
                 )}
                 <dt className="text-[var(--ink-faint)]">{tr('details.kind')}</dt>
@@ -558,7 +560,7 @@ function WorldRow({
                   {verdict.missing.length > 0 && (
                     <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-xs text-[var(--ink-faint)]">
                       {verdict.missing.map((feature) => (
-                        <li key={feature}>{translateIn(language, 'library.features', feature)}</li>
+                        <li key={feature}>{translateIn(language, 'schemaFeatures', feature)}</li>
                       ))}
                     </ul>
                   )}
@@ -572,7 +574,7 @@ function WorldRow({
                 <dt className="text-[var(--ink-faint)]">{tr('details.file')}</dt>
                 <dd className="he-data min-w-0">
                   <span className="block">{world.name}</span>
-                  <span className="text-[var(--ink-faint)]">{formatBytes(world.bytes)}</span>
+                  <span className="text-[var(--ink-faint)]">{formatBytes(world.bytes, language)}</span>
                 </dd>
                 {openUrl && (
                   <>
@@ -749,7 +751,7 @@ function EndStatePanel({
                 {civ.name}
               </span>
               <span className="he-data shrink-0 text-[var(--ink-faint)]">
-                {civ.population.toLocaleString()}
+                {civ.population.toLocaleString(numberLocale(language))}
               </span>
             </li>
           ))}
@@ -912,10 +914,14 @@ function formatExportDate(value: string | undefined): string {
   return `${date.toISOString().replace('T', ' ').slice(0, 16)}Z`;
 }
 
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+function formatBytes(bytes: number, language: string): string {
+  const [b, kb, mb] = language === 'fr' ? ['o', 'Ko', 'Mo'] : ['B', 'KB', 'MB'];
+  if (bytes < 1024) return `${bytes} ${b}`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} ${kb}`;
+  const size = (bytes / (1024 * 1024)).toLocaleString(language, {
+    minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false,
+  });
+  return `${size} ${mb}`;
 }
 
 function translateRerunReason(reason: string | null | undefined, language: string): string {

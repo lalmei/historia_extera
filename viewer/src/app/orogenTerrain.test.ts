@@ -4,11 +4,12 @@ import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { createServer, request, type RequestListener } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
+import { Readable } from 'node:stream';
 import path from 'node:path';
 import { test } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 import { deflateRawSync } from 'node:zlib';
-import { MAX_UPLOAD_BYTES, planetName, publishTerrain } from '../../dev/orogen-terrain.mjs';
+import { MAX_UPLOAD_BYTES, planetName, publishTerrain, stageTerrain } from '../../dev/orogen-terrain.mjs';
 
 // A minimal fixture for the upload envelope. The native Orogen reader owns
 // individual frame decoding and checksums. This server never unpacks a frame.
@@ -57,6 +58,39 @@ test('failed history publication rolls back the planet beside the previous save'
   assert.equal(await readFile(planet, 'utf8'), 'previous planet');
 });
 
+test('the optional layers are staged only when the address announces them', async (t) => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'historia-stage-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const pixels = 1024 * 512;
+  const planes = Buffer.alloc(pixels * 11);
+  const ore = Buffer.alloc(pixels, 51);
+  const stage = (parts: Buffer[], layers?: object) =>
+    stageTerrain(Readable.from([Buffer.concat(parts)]) as any, dir, 4096, layers);
+  const plain = await stage([planes, archive()]);
+  const manifest = JSON.parse(await readFile(plain.terrain, 'utf8'));
+  assert.deepEqual(Object.keys(manifest), ['worldSize', 'height', 'temperature', 'rainfall', 'water', 'eastWestPeriodic']);
+  const rich = await stage([planes, ore, archive()], { ore: true });
+  assert.deepEqual(JSON.parse(await readFile(rich.terrain, 'utf8')), { ...manifest, ore: { file: 'ore.pgm' } });
+  assert.equal((await readFile(path.join(rich.dir, 'ore.pgm'))).readUInt16BE(18), 13107);
+  assert.deepEqual(await readFile(path.join(rich.dir, 'height.pgm')), await readFile(path.join(plain.dir, 'height.pgm')));
+  assert.deepEqual(await readFile(rich.planet), archive());
+  const lines = { lines: [[0, 1, 2, 3, 4, 5]] };
+  const text = Buffer.from(JSON.stringify(lines));
+  const wet = await stage([planes, text, archive()], { rivers: text.length });
+  assert.equal(JSON.parse(await readFile(wet.terrain, 'utf8')).rivers, 'rivers.json');
+  assert.deepEqual(JSON.parse(await readFile(path.join(wet.dir, 'rivers.json'), 'utf8')), lines);
+  await wet.cleanup();
+  for (const bad of ['{"lines":[[0,1,2,3,4]]}', '{"lines":[[0,1,2,3,4,65536]]}', '{"lines":[["a",1,2,3,4,5]]}', '{}']) {
+    await assert.rejects(stage([planes, Buffer.from(bad), archive()], { rivers: bad.length }), /rivers/);
+  }
+  await assert.rejects(stage([planes, archive()], { rivers: -1 }));
+  await assert.rejects(stage([planes, archive()], { rivers: 1e9 }));
+  await assert.rejects(stage([planes, archive()], { ore: true }));
+  await assert.rejects(stage([planes, ore, archive()]));
+  await Promise.all([plain.cleanup(), rich.cleanup()]);
+  assert.deepEqual(await readdir(dir), []);
+});
+
 test('Orogen uploads stage a matched terrain and only replace a save on success',
   { skip: process.platform === 'win32' }, async (t) => {
   const dir = await mkdtemp(path.join(tmpdir(), 'historia-orogen-'));
@@ -75,9 +109,8 @@ const census = process.argv.includes('--prehistory') && JSON.parse(readFileSync(
 if (census && process.argv.includes('--civs')) process.exit(2);
 const first = name => readFileSync(path.join(path.dirname(terrain), manifest[name].file)).readUInt16BE(18);
 const samples = ['height','temperature','rainfall','water'].map(first);
-const rivers = manifest.rivers && JSON.parse(readFileSync(path.join(path.dirname(terrain), manifest.rivers.file)));
 const world = { schemaVersion: 69, meta: {seed:42, generation:{version:1,terrainSource:'raster:abc'}},
-  world:{width:manifest.worldSize, samples}, census, rivers };
+  world:{width:manifest.worldSize, samples}, census };
 writeFileSync(arg('--out'), gzipSync(JSON.stringify(world)));
 if (samples[0] === 0) process.exit(1);
 if (samples[0] === 65535) setTimeout(() => {}, 5000);
@@ -96,7 +129,7 @@ if (samples[0] === 65535) setTimeout(() => {}, 5000);
   await setup({
     command: 'dev', injectRoute() {},
     updateConfig(config: any) {
-      config.vite.plugins[0].configureServer({
+      config.vite.plugins?.[0].configureServer({
         httpServer: server, config: { root: path.join(dir, 'viewer') },
         middlewares: { use(handler: RequestListener) { server.on('request', handler); } },
       });
@@ -165,22 +198,15 @@ if (samples[0] === 65535) setTimeout(() => {}, 5000);
 
   const census = {version: 1, seed: 42, eastWestPeriodic: true, year: 8000, communities: [{culture: 0}, {culture: 2}]};
   const extra = new Blob([JSON.stringify(census)]);
-    // The rivers travel between the census and the planes.
-  const rivers = { reaches: [[0.25, 0.5, 900, 0.3, 0.5, 950]] };
-  const lines = new Blob([JSON.stringify(rivers)]);
-  const query = '&prehistoryBytes=' + extra.size + '&riverBytes=' + lines.size + '&prehistoryYear=8000';
-  const body = new Blob([extra, lines, packet()]);
-  assert.equal((await send(new Blob([lines, packet()]), '&replace=true&riverBytes=' + (lines.size - 1))).status, 400);
-  assert.equal((await send(new Blob([lines, packet()]), '&replace=true&riverBytes=999999999')).status, 400);
+  const query = '&prehistoryBytes=' + extra.size + '&prehistoryYear=8000';
+  const body = new Blob([extra, packet()]);
   assert.equal((await send(body, query.replace('8000', '9000'))).status, 400);
   assert.equal((await send(body, query.replace(String(extra.size), '999999999'))).status, 400);
   const inherited = await done(await send(body, query));
   assert.equal(inherited.status, 'done', inherited.error);
   const paired = filename.replace('-orogen', '-p8000-orogen');
   assert.equal(inherited.world, 'worlds/' + paired);
-  const passed = await (await fetch(new URL('/' + inherited.world, url))).json();
-  assert.deepEqual(passed.census, census);
-  assert.deepEqual(passed.rivers, rivers);
+  assert.deepEqual((await (await fetch(new URL('/' + inherited.world, url))).json()).census, census);
   assert.deepEqual(Buffer.from(await (await fetch(url + '/planet/' + paired)).arrayBuffer()), planet);
   assert.equal((await send(body, query)).status, 409);
   assert.equal((await fetch(url + '/files/' + paired + '?permanent=true', { method: 'DELETE' })).status, 200);

@@ -57,6 +57,15 @@ export function IconFolder(props: IconProps) {
   );
 }
 
+export function IconBook(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5z" />
+      <path d="M12 6.5v13" />
+    </Icon>
+  );
+}
+
 export function IconPlay(props: IconProps) {
   return (
     <Icon {...props}>
@@ -335,6 +344,53 @@ export function IconHex(props: IconProps) {
   return (
     <Icon {...props}>
       <path d="M12 3.5l7 4v9l-7 4-7-4v-9z" />
+    </Icon>
+  );
+}
+
+/** Two broken columns. */
+export function IconFlame(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 3.5c.6 3.2 5 5 5 9.6a5 5 0 0 1-10 0c0-1.9.9-3.2 2-4.3.2 1.6.9 2.4 1.7 2.7-.4-3 .1-5.8 1.3-8Z" />
+      <path d="M6 20.5h12" />
+    </Icon>
+  );
+}
+
+export function IconPaper(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M6 3.5h9l3.5 3.5v13.5H6z" />
+      <path d="M9 10h6M9 13.5h6M9 17h3" />
+    </Icon>
+  );
+}
+
+export function IconRuin(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3.5 20h17" />
+      <path d="M6 20V9l1.6 1.4L9.4 7.6 11 9.2V20" />
+      <path d="M14.5 20v-5l1.8-1.2 1.7 1.7V20" />
+    </Icon>
+  );
+}
+
+export function IconLeaf(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M5 19c0-8 4-13.5 15-14-.4 10.5-5.5 15-11.5 14.5C6.5 19.3 5 17.5 5 15" />
+      <path d="M4 21c2-5 5.5-8.5 10-10.5" />
+    </Icon>
+  );
+}
+
+export function IconSignpost(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 3v18M8.5 21h7" />
+      <path d="M12 5h6l2.5 2.25L18 9.5h-6zM12 11.5H6.5L4 13.75 6.5 16H12z" />
     </Icon>
   );
 }

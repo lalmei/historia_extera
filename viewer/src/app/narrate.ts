@@ -1,6 +1,14 @@
 import { kindOf, type EntityId, type HistoryEvent, type Sex } from './types.ts';
 import { translateIn } from './i18n/translations.ts';
+import {
+  frenchArticle,
+  frenchDesignation,
+  frenchNumber,
+  frenchPhrase,
+  type ArticleMark,
+} from './i18n/french.ts';
 import { frenchEpithet } from './i18n/lore.ts';
+import { phrase } from './i18n/french.ts';
 
 /**
  * Renders an event using the template the engine shipped for its kind.
@@ -54,7 +62,7 @@ export type NarrationPart =
   | { type: 'text'; text: string }
   | { type: 'entity'; id: EntityId };
 
-type Mark = 'cap' | 'a' | 'the';
+type Mark = 'cap' | 'a' | 'the' | ArticleMark;
 
 type RawPart =
   | NarrationPart
@@ -268,7 +276,7 @@ function walkPrinted(
       const token = template.slice(i + 1, close);
       if (resolve(token, event, nameOf, viewpoint, sexOf) === null) return false;
       if (token.startsWith('data:')) printed.add(token.slice(5));
-      if (token.startsWith('frdata:')) printed.add(token.slice(7));
+      if (token.startsWith('frdata:')) printed.add(token.split(':')[1]);
       if (token.startsWith('extra:')) named.add(firstExtraOfKind(event, token.slice(6)));
       i = close + 1;
       continue;
@@ -329,7 +337,7 @@ function walk(
       if (resolved === null) {
         if (optional) return null;
       } else {
-        parts.push(resolved);
+        parts.push(...(Array.isArray(resolved) ? resolved : [resolved]));
       }
 
       i = close + 1;
@@ -374,7 +382,23 @@ function finish(parts: RawPart[], nameOf: (id: EntityId) => string): NarrationPa
     return text.trim().split(/\s+/, 1)[0] ?? '';
   };
 
+  const following = (from: number): string => {
+    let text = '';
+    for (let i = from; i < parts.length && text.trim().length < 40; i++) {
+      const part = parts[i];
+      if (part.type !== 'mark') text += part.type === 'text' ? part.text : nameOf(part.id);
+    }
+    return text;
+  };
+
+  /** Characters a French contraction has absorbed from the text after it: "de" + "le croup". */
+  let absorbed = 0;
+
   const pushText = (text: string) => {
+    if (absorbed) {
+      text = text.slice(absorbed);
+      absorbed = 0;
+    }
     if (!text) return;
     if (capNext) {
       const idx = [...text].findIndex((ch) => /\p{L}/u.test(ch));
@@ -395,6 +419,13 @@ function finish(parts: RawPart[], nameOf: (id: EntityId) => string): NarrationPa
         continue;
       }
 
+      if (part.mark === 'le' || part.mark === 'de' || part.mark === 'au') {
+        const { prefix, drop } = frenchArticle(part.mark, following(i + 1));
+        pushText(prefix);
+        absorbed = drop;
+        continue;
+      }
+
       const word = peekWord(i + 1);
       if (part.mark === 'the') {
         if (word.toLowerCase() !== 'the') pushText('the ');
@@ -410,7 +441,8 @@ function finish(parts: RawPart[], nameOf: (id: EntityId) => string): NarrationPa
       continue;
     }
 
-    if (capNext) capNext = false;
+    capNext = false;
+    absorbed = 0;
     out.push(part);
   }
 
@@ -435,7 +467,8 @@ function resolve(
   nameOf: (id: EntityId) => string,
   viewpoint: EntityId | undefined,
   sexOf: ((id: EntityId) => Sex | undefined) | undefined,
-): RawPart | null {
+): RawPart | RawPart[] | null {
+  if (token === 'le' || token === 'de' || token === 'au') return { type: 'mark', mark: token };
   if (token === 'cap') return { type: 'mark', mark: 'cap' };
   if (token === 'a' || token === 'an') return { type: 'mark', mark: 'a' };
   if (token === 'the') return { type: 'mark', mark: 'the' };
@@ -446,14 +479,13 @@ function resolve(
   }
 
   if (token.startsWith('frdata:')) {
-    const key = token.slice(7);
+    const [, key, vocabulary = key, slot = 'subject'] = token.split(':');
     const value = event.data?.[key];
     if (!value) return null;
-    // A byname agrees with the one who bore it, and that is always the subject.
-    if (key === 'epithet') {
-      return { type: 'text', text: frenchEpithet(value, event.subject ? sexOf?.(event.subject) : undefined) };
-    }
-    return { type: 'text', text: frenchDataValue(key, value) };
+    const id = slotId(slot, event, viewpoint);
+    const sex = id ? sexOf?.(id) : undefined;
+    if (key === 'epithet') return { type: 'text', text: frenchEpithet(value, sex) };
+    return markedText(frenchDataValue(vocabulary, value, sex));
   }
 
   if (token.startsWith('data:')) {
@@ -571,6 +603,9 @@ function merge(parts: NarrationPart[]): NarrationPart[] {
  *
  * {fr:subject:né|née|né(e)} selects masculine, feminine, or unknown-sex wording.
  * {frdata:aged} translates a supported value for display without changing event.data.
+ * {frdata:act:acted} looks the value up in another vocabulary, and {frdata:result::object}
+ * agrees it with that slot instead of the subject.
+ * {le} {de} {au} write the article or contraction the next words call for.
  * French catalogue entries must be authored explicitly: this is not an automatic
  * translator for English templates, articles, or pronouns.
  */
@@ -594,49 +629,44 @@ function frenchAgreement(
   return forms[sex === 'Male' ? 0 : sex === 'Female' ? 1 : 2];
 }
 
-/**
- * A data value as the reader's language says it: French reads the engine's English phrase
- * through `narrationData`, every other language takes it as written.
- */
-export function localizedDataValue(language: string | undefined, key: string, value: string): string {
-  return language === 'fr' ? frenchDataValue(key, value) : value;
+/** A phrase may end on a mark, so that "en pèlerinage {au}" joins the place that follows it. */
+function markedText(text: string): RawPart[] {
+  return text.split(/(\{(?:le|de|au)\})/).filter(Boolean).map((piece): RawPart => {
+    const mark = /^\{(le|de|au)\}$/.exec(piece)?.[1];
+    return mark ? { type: 'mark', mark: mark as ArticleMark } : { type: 'text', text: piece };
+  });
 }
 
-function frenchDataValue(key: string, value: string): string {
-  if (key === 'aged') {
-    if (value === 'in infancy') return translateIn('fr', 'narrationData', 'aged.in infancy');
-    const match = /^(?:at the age of|as a child of) (\d+)$/.exec(value);
-    if (match) return translateIn('fr', 'narrationData', 'aged.age', { age: match[1] });
-  }
+/**
+ * A data value as the reader's language says it: French reads the engine's English phrase
+ * through `narrationData`, every other language takes it as written. One that still carries a
+ * preposition mark sheds it, and one that agrees takes the masculine when the sex is not given.
+ */
+export function localizedDataValue(language: string | undefined, key: string, value: string, sex?: Sex): string {
+  return language === 'fr'
+    ? frenchDataValue(key, value, sex).split('|')[0].replace(/\s*\{(?:le|de|au)\}$/, '')
+    : value;
+}
 
-  if (key === 'years') {
-    if (value === 'one year' || value === '1 year') {
-      return translateIn('fr', 'narrationData', 'years.one');
-    }
-    const match = /^(\d+) years$/.exec(value);
-    if (match) return translateIn('fr', 'narrationData', 'years.many', { count: match[1] });
-  }
+/**
+ * One of the engine's short phrases outside a sentence, such as a goal's objective, in the
+ * reader's language. A phrase the catalogue does not hold stays as the engine wrote it.
+ */
+export function dataText(language: string | undefined, key: string, value: string): string {
+  return phrase(language, key, value);
+}
 
-  if (key === 'reason') {
-    // Epithets.Judge writes a count into some reasons; the rest are fixed phrases below.
-    const counted: [RegExp, string][] = [
-      [/^for (\w+) wars won and none lost$/, 'warsWon'],
-      [/^for (\w+) wars lost and none won$/, 'warsLost'],
-      [/^for living to (\d+)$/, 'livingTo'],
-      [/^for a reign of (\d+) years$/, 'reignYears'],
-      [/^for (\d+) years without a war$/, 'peaceYears'],
-      [/^for (\w+) pilgrimages made$/, 'pilgrimages'],
-      [/^for (\d+) years holding to the old ways$/, 'oldWaysYears'],
-    ];
-    for (const [pattern, form] of counted) {
-      const match = pattern.exec(value);
-      if (!match) continue;
-      const word = translateIn('fr', 'narrationData', `number.${match[1]}`);
-      const count = word === `number.${match[1]}` ? match[1] : word;
-      return translateIn('fr', 'narrationData', `reason.${form}`, { count });
+/** One value of `event.data` in French. `vocabulary` is its key, or the one a template names. */
+export function frenchDataValue(vocabulary: string, value: string, sex?: Sex): string {
+  if (vocabulary === 'reason') {
+    // Epithets.Judge spells small counts out: "for three wars won and none lost".
+    const spelled = /^for (\w+) (?:wars|pilgrimages) /.exec(value)?.[1];
+    const word = spelled && translateIn('fr', 'narrationData', `number.${spelled}`);
+    if (word && word !== `number.${spelled}`) {
+      const known = frenchPhrase(vocabulary, value.replace(spelled, '0'), sex);
+      if (known) return known.replace('0', word);
     }
   }
-
-  const translated = translateIn('fr', 'narrationData', `${key}.${value}`);
-  return translated === `${key}.${value}` ? value : translated;
+  if (vocabulary === 'designation') return frenchDesignation(value);
+  return frenchNumber(value) ?? frenchPhrase(vocabulary, value, sex) ?? value;
 }

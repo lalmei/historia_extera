@@ -230,11 +230,17 @@ public sealed class ClaimStandingTests
         {
             WorldExport export = HistoryRun.Execute(TestWorlds.Long(seed)).ToExport();
 
+            // Read once per holding, not once per holding and year: a millennium of books keeps some
+            // eight hundred readings held, and each look goes through every figure of the export.
+            var read = new Dictionary<string, (ExportFigure Claimant, ExportClaim Claim, EntityId? Realm)>(
+                StringComparer.Ordinal);
+
             foreach ((int year, Dictionary<string, ClaimStanding> held) in Years(export))
             {
                 foreach (KeyValuePair<string, ClaimStanding> pair in held)
                 {
-                    (ExportFigure claimant, ExportClaim claim, EntityId? realm) = Read(export, pair.Key);
+                    if (!read.TryGetValue(pair.Key, out var named)) read[pair.Key] = named = Read(export, pair.Key);
+                    (ExportFigure claimant, ExportClaim claim, EntityId? realm) = named;
                     if (claim.Verdict != ClaimVerdict.Refuted) continue;
                     if (claim.SettledYear is not int settled || year <= settled) continue;
 

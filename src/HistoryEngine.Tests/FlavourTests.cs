@@ -260,10 +260,14 @@ public sealed class FlavourTests
     /// A faith is more than a name and a fervour. The rest of its character is rolled at
     /// founding, stays inside [0, 1], and actually varies across a world.
     /// </summary>
+    /// <remarks>
+    /// Seed 7, not 42: with no town founded in the sea, seed 42 raises only three faiths, all of many gods.
+    /// Seeds 2, 7, 11 and 99 raise 3 to 16, of three or four kinds.
+    /// </remarks>
     [Fact]
     public void FaithsCarryACharacterThatVaries()
     {
-        HistoryRun run = HistoryRun.Execute(TestWorlds.Standard());
+        HistoryRun run = HistoryRun.Execute(TestWorlds.Standard(7));
 
         Assert.NotEmpty(run.World.Religions);
 
@@ -713,14 +717,16 @@ public sealed class FlavourTests
         {
             TomeContents contents = Assert.IsType<TomeContents>(artifact.TomeContents);
             Assert.NotEmpty(contents.Sections);
-            Assert.InRange(contents.CopyLimit, 0, 5);
+            Assert.InRange(contents.CopyLimit, 0, Tomes.MaximumCopies);
             Assert.True(contents.Copies.Count <= contents.CopyLimit);
             Assert.False(contents.SubjectId.IsNone);
             Assert.True(ExistedBy(run.World, contents.SubjectId, artifact.CreatedYear));
 
             EntityKind expectedSubject = contents.Kind switch
             {
-                TomeContentKind.Biography or TomeContentKind.Campaign or TomeContentKind.Itinerary => EntityKind.Figure,
+                TomeContentKind.Biography or TomeContentKind.Legend or TomeContentKind.Campaign
+                    or TomeContentKind.Itinerary => EntityKind.Figure,
+                _ when Manuals.IsManual(contents.Kind) => EntityKind.Figure,
                 TomeContentKind.ReligiousRite
                     or TomeContentKind.ReligiousTeaching
                     or TomeContentKind.Cosmology => EntityKind.Religion,
@@ -867,21 +873,31 @@ public sealed class FlavourTests
 
             foreach (Settlement settlement in world.Settlements)
             {
-                (int books, int objects) = Treasures.HoldingsOf(world, settlement.Id);
-
-                // Only the books are capped by what a town holds. The treasury limit governs
-                // making, not keeping — plunder and gifts carry objects into a town that never
-                // made them — so a holding above it is ordinary and always was.
-                Assert.True(
-                    books <= Tomes.LibraryLimit,
-                    $"{settlement.Name} held {books} books, past the library limit.");
-
-                if (books > 3) libraries++;
+                if (Treasures.HoldingsOf(world, settlement.Id).Books > 3) libraries++;
             }
 
             foreach (Artifact artifact in world.Artifacts)
             {
                 if (artifact.Kind != ArtifactKind.Tome) continue;
+
+                // Both limits govern making and not keeping. Plunder and gifts carry objects into a
+                // town that never made them, and an heir brings home the books they were left: on
+                // seed 42 one inheritance puts fifteen in a town that wrote ten (#144). So the
+                // question is whether a town with no room wrote another, asked of the books that
+                // were on its shelves before the year began and still there after it.
+                int shelved = world.Artifacts.Count(other =>
+                    other.Kind == ArtifactKind.Tome
+                    && other.Id != artifact.Id
+                    && KeptAt(other, artifact.OriginSettlementId, artifact.CreatedYear - 1)
+                    && KeptAt(other, artifact.OriginSettlementId, artifact.CreatedYear));
+                HouseOfLetters? house = world.HousesOfLetters.LastOrDefault(one =>
+                    one.SettlementId == artifact.OriginSettlementId
+                    && one.FoundedYear <= artifact.CreatedYear
+                    && !(one.EndYear < artifact.CreatedYear));
+                Assert.True(
+                    shelved < Shelves.Limit(house),
+                    $"{artifact.Name} was written in a town already holding {shelved} books.");
+
                 if (!world.Settlements.Contains(artifact.OriginSettlementId)) continue;
                 if (world.Settlements[artifact.OriginSettlementId].IsCapital) continue;
 
@@ -891,6 +907,17 @@ public sealed class FlavourTests
 
         Assert.True(libraries > 0, "No town in the sample held more books than the old cap allowed.");
         Assert.True(awayFromCourt > 0, "Every book in the sample was written at a capital.");
+
+        static bool KeptAt(Artifact artifact, EntityId town, int endOfYear)
+        {
+            ArtifactHolding? last = null;
+            foreach (ArtifactHolding holding in artifact.Provenance)
+            {
+                if (holding.Year <= endOfYear) last = holding;
+            }
+
+            return last?.SettlementId == town;
+        }
     }
 
     /// <summary>A full treasury does not close a library.</summary>
@@ -946,7 +973,7 @@ public sealed class FlavourTests
                 if (contents.CopyLimit > 0) eligible++;
                 if (contents.Copies.Count > 0) distributed++;
                 copies += contents.Copies.Count;
-                Assert.InRange(contents.Copies.Count, 0, 5);
+                Assert.InRange(contents.Copies.Count, 0, 8);
             }
         }
 
@@ -987,7 +1014,7 @@ public sealed class FlavourTests
             authoring.Id,
             made);
         lost.MoveTo(destination.Id, world.EndYear - 5, "carried for safekeeping");
-        lost.Lose(world.EndYear - 1, "in a fire");
+        lost.Lose(world.EndYear - 1, "in a fire", LossFate.Destroyed);
         world.Artifacts.Add(lost);
 
         TomeContents? extantAccount = null;
@@ -1205,6 +1232,8 @@ public sealed class FlavourTests
             && world.TradeRoutes[id].FoundedYear <= year,
         EntityKind.HolySite => world.HolySites.Contains(id)
             && world.HolySites[id].FoundedYear <= year,
+        EntityKind.HouseOfLetters => world.HousesOfLetters.Contains(id)
+            && world.HousesOfLetters[id].FoundedYear <= year,
         _ => false,
     };
 }

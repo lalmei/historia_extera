@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using HistoryEngine.Core;
 
 namespace HistoryEngine.Terrain;
@@ -35,13 +36,6 @@ public sealed record RasterLayerSpec
     public double? SeaLevel { get; init; }
 }
 
-/// <summary>The rivers in a terrain set: lines in a file of their own rather than a plane.</summary>
-public sealed record RiverLayerSpec
-{
-    /// <summary>Path to the JSON file of reaches, relative to the manifest.</summary>
-    public string File { get; init; } = string.Empty;
-}
-
 /// <summary>
 /// The JSON document that describes a terrain raster set.
 /// </summary>
@@ -61,6 +55,11 @@ public sealed record TerrainRasterManifest
     /// </remarks>
     public int WorldSize { get; init; }
 
+    /// <summary>
+    /// Latitudes of the north and south edges, in degrees. Absent means pole to pole.
+    /// </summary>
+    public IReadOnlyList<double>? Latitudes { get; init; }
+
     public RasterLayerSpec? Height { get; init; }
 
     public RasterLayerSpec? Temperature { get; init; }
@@ -76,8 +75,20 @@ public sealed record TerrainRasterManifest
     /// <summary>Optional inland-water mask. Anything above half scale is a lake.</summary>
     public RasterLayerSpec? Water { get; init; }
 
-    /// <summary>Optional rivers. Without them, hydrology derives a network from height.</summary>
-    public RiverLayerSpec? Rivers { get; init; }
+    /// <summary>Optional richness of the deposits worth mining. Zero is none, one the richest.</summary>
+    public RasterLayerSpec? Ore { get; init; }
+
+    /// <summary>
+    /// Optional file of river lines, by its name or as <c>{"file": name}</c>. See <see cref="RiverLineFile"/>.
+    /// </summary>
+    [JsonConverter(typeof(RiverFileName))]
+    public string? Rivers { get; init; }
+
+    /// <summary>
+    /// Whether the east edge continues at the west edge. Absent means nobody said, and a history
+    /// may ask for either.
+    /// </summary>
+    public bool? EastWestPeriodic { get; init; }
 }
 
 /// <summary>
@@ -109,7 +120,7 @@ public sealed record TerrainRasterManifest
 /// raster set is the first sampler in this project that honestly declares a partial hand, which
 /// is most of what the spike was for.</para>
 /// </remarks>
-public sealed class RasterTerrainSampler : ITerrainSampler, IRiverSource
+public sealed class RasterTerrainSampler : ITerrainSampler
 {
     private static readonly JsonSerializerOptions ManifestOptions = new()
     {
@@ -129,6 +140,7 @@ public sealed class RasterTerrainSampler : ITerrainSampler, IRiverSource
     private readonly Layer? _forest;
     private readonly Layer? _shrub;
     private readonly RasterGrid? _water;
+    private readonly Layer? _ore;
 
     private readonly double _spanX;
     private readonly double _spanZ;
@@ -146,9 +158,13 @@ public sealed class RasterTerrainSampler : ITerrainSampler, IRiverSource
         Layer? forest,
         Layer? shrub,
         RasterGrid? water,
-        RiverNetwork? rivers)
+        Layer? ore,
+        IReadOnlyList<RiverLine>? rivers,
+        bool? eastWestPeriodic,
+        LatitudeSpan latitudes)
     {
         Bounds = bounds;
+        Latitudes = latitudes;
         Digest = digest;
 
         _height = height;
@@ -162,7 +178,9 @@ public sealed class RasterTerrainSampler : ITerrainSampler, IRiverSource
         _forest = forest;
         _shrub = shrub;
         _water = water;
+        _ore = ore;
         Rivers = rivers;
+        EastWestPeriodic = eastWestPeriodic;
 
         // Divide by the addressable span, not the extent: a bounds of width 4096 addresses
         // 0..4095, and the last raster column belongs on the last coordinate that exists.
@@ -176,6 +194,7 @@ public sealed class RasterTerrainSampler : ITerrainSampler, IRiverSource
         if (forest is not null) capabilities |= TerrainCapabilities.ForestDensity;
         if (shrub is not null) capabilities |= TerrainCapabilities.ShrubDensity;
         if (water is not null) capabilities |= TerrainCapabilities.Lakes;
+        if (ore is not null) capabilities |= TerrainCapabilities.Ore;
         if (rivers is not null) capabilities |= TerrainCapabilities.Rivers;
 
         Capabilities = capabilities;
@@ -183,15 +202,20 @@ public sealed class RasterTerrainSampler : ITerrainSampler, IRiverSource
 
     public TerrainBounds Bounds { get; }
 
+    /// <summary>The part of a planet this map shows, from the manifest.</summary>
+    public LatitudeSpan Latitudes { get; }
+
     /// <summary>
-    /// Only the fields the set actually supplied. Without <see cref="TerrainCapabilities.Rivers"/>,
-    /// hydrology derives those from height.
+    /// Only the fields a raster actually supplied. <see cref="TerrainCapabilities.Rivers"/> only
+    /// with a file of river lines: hydrology derives them from height otherwise.
     /// </summary>
     public TerrainCapabilities Capabilities { get; }
 
-    internal RiverNetwork? Rivers { get; }
+    /// <inheritdoc/>
+    public IReadOnlyList<RiverLine>? Rivers { get; }
 
-    RiverNetwork? IRiverSource.Rivers => Rivers;
+    /// <summary>What the manifest says about the east and west edges, or null when it says nothing.</summary>
+    public bool? EastWestPeriodic { get; }
 
     /// <summary>
     /// Content digest of the manifest and every plane it names.
@@ -321,13 +345,20 @@ public sealed class RasterTerrainSampler : ITerrainSampler, IRiverSource
             ? null
             : LoadLayer(ReadLayer, manifest.Water, "water", hasher);
 
-        RiverNetwork? rivers = manifest.Rivers is null
-            ? null
-            : LoadRivers(ReadLayer, manifest.Rivers, hasher);
+        // Last, so a set without it keeps the digest it always had.
+        Layer? ore = Optional(ReadLayer, manifest.Ore, "ore", hasher);
+
+        IReadOnlyList<RiverLine>? rivers = null;
+        if (manifest.Rivers is not null)
+        {
+            byte[] lines = ReadLayer(manifest.Rivers);
+            hasher.AppendData(lines);
+            rivers = RiverLineFile.Read(lines, manifest.Rivers);
+        }
 
         string digest = Convert.ToHexString(hasher.GetCurrentHash()).ToLowerInvariant()[..16];
 
-        return new RasterTerrainSampler(
+        var sampler = new RasterTerrainSampler(
             TerrainBounds.Square(manifest.WorldSize),
             digest,
             height,
@@ -340,11 +371,71 @@ public sealed class RasterTerrainSampler : ITerrainSampler, IRiverSource
             forest,
             shrub,
             water,
-            rivers)
+            ore,
+            rivers,
+            manifest.EastWestPeriodic,
+            ReadLatitudes(manifest, manifestPath))
         {
             Manifest = manifestBytes,
             LayerFiles = files,
         };
+
+        if (manifest.EastWestPeriodic == true) sampler.RequireMeetingEdges();
+        return sampler;
+    }
+
+    /// <summary>How much steeper than an ordinary step between columns the seam may be.</summary>
+    private const double SteepestSeam = 3.0;
+
+    /// <summary>Refuses a map declared round whose east and west edges are two different places.</summary>
+    private void RequireMeetingEdges()
+    {
+        if (_height.Width < 3) return;
+
+        double MetresAt(int column, int row) => Metres(_height.At(column, row));
+
+        double seam = 0.0;
+        double ordinary = 0.0;
+        int last = _height.Width - 1;
+
+        for (int row = 0; row < _height.Height; row++)
+        {
+            seam += Math.Abs(MetresAt(last, row) - MetresAt(0, row));
+            for (int column = 0; column < last; column++)
+            {
+                ordinary += Math.Abs(MetresAt(column + 1, row) - MetresAt(column, row));
+            }
+        }
+
+        if (seam > SteepestSeam * ordinary / last)
+        {
+            throw new InvalidOperationException("The east and west edges of this terrain do not meet.");
+        }
+    }
+
+    /// <summary>Refuses to wrap a history around a map that says it is flat.</summary>
+    public void RequireTopology(bool eastWestPeriodic)
+    {
+        if (eastWestPeriodic && EastWestPeriodic == false)
+        {
+            throw new InvalidOperationException(
+                "This terrain is declared flat and cannot wrap from east to west.");
+        }
+    }
+
+    private static LatitudeSpan ReadLatitudes(TerrainRasterManifest manifest, string manifestPath)
+    {
+        if (manifest.Latitudes is null) return LatitudeSpan.PoleToPole;
+
+        if (manifest.Latitudes.Count == 2)
+        {
+            var span = new LatitudeSpan(manifest.Latitudes[0], manifest.Latitudes[1]);
+            if (span.IsValid) return span;
+        }
+
+        throw new InvalidOperationException(
+            $"{manifestPath}: 'latitudes' is [north edge, south edge] in degrees, from 90 to -90, " +
+            "with the north edge first.");
     }
 
     public TerrainSample Sample(int x, int z)
@@ -355,8 +446,8 @@ public sealed class RasterTerrainSampler : ITerrainSampler, IRiverSource
         double v = (at.Z - Bounds.MinZ) / _spanZ;
 
         double height = HeightAt(u, v);
-        double temperature = _temperature?.At(u, v) ?? SynthesiseTemperature(v, height);
-        double rainfall = _rainfall?.At(u, v) ?? SynthesiseRainfall(v, temperature, height);
+        double temperature = _temperature?.At(u, v) ?? SynthesiseTemperature(Latitudes.OnWholeWorld(v), height);
+        double rainfall = _rainfall?.At(u, v) ?? SynthesiseRainfall(Latitudes.OnWholeWorld(v), temperature, height);
 
         WaterKind water = height < 0.0
             ? WaterKind.Ocean
@@ -381,7 +472,76 @@ public sealed class RasterTerrainSampler : ITerrainSampler, IRiverSource
             GeologicActivity: (float)DetMath.Clamp01(geology),
             ForestDensity: (float)DetMath.Clamp01(forest),
             ShrubDensity: (float)DetMath.Clamp01(shrub),
-            Water: water);
+            Water: water)
+        {
+            MeasuredOre = _ore is null
+                ? null
+                : water == WaterKind.Ocean ? 0f : (float)DetMath.Clamp01(_ore.At(u, v)),
+        };
+    }
+
+    /// <summary>Richness is counted in this many steps, so no floating-point sort is needed.</summary>
+    private const int OreSteps = 256;
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// The mean would lose a rich district in barren surroundings, and the maximum would make a
+    /// whole region ore country for one pixel. A region smaller than a pixel reads the nearest one.
+    /// </remarks>
+    public double? OreReachedBy(TerrainBounds area, double share)
+    {
+        if (_ore is null) return null;
+
+        RasterGrid grid = _ore.Grid;
+        (int firstColumn, int lastColumn) = Pixels(
+            area.MinX - Bounds.MinX, area.Width, _spanX, grid.Width);
+        (int firstRow, int lastRow) = Pixels(
+            area.MinZ - Bounds.MinZ, area.Height, _spanZ, grid.Height);
+
+        var counts = new int[OreSteps];
+        int land = 0;
+
+        for (int row = firstRow; row <= lastRow; row++)
+        {
+            double v = row / (double)Math.Max(1, grid.Height - 1);
+
+            for (int column = firstColumn; column <= lastColumn; column++)
+            {
+                double u = column / (double)Math.Max(1, grid.Width - 1);
+                if (HeightAt(u, v) < 0.0) continue;
+
+                double richness = DetMath.Clamp01(_ore.Read(grid.At(column, row)));
+                counts[(int)((richness * (OreSteps - 1)) + 0.5)]++;
+                land++;
+            }
+        }
+
+        if (land == 0) return 0.0;
+
+        int needed = Math.Max(1, (int)Math.Ceiling(share * land));
+        int reached = 0;
+
+        for (int step = OreSteps - 1; step > 0; step--)
+        {
+            reached += counts[step];
+            if (reached >= needed) return step / (double)(OreSteps - 1);
+        }
+
+        return 0.0;
+    }
+
+    /// <summary>The pixels standing in a stretch of the world, or the nearest one when none does.</summary>
+    private static (int First, int Last) Pixels(int from, int length, double span, int count)
+    {
+        int first = (int)Math.Ceiling(from * (count - 1) / span);
+        int last = (int)Math.Ceiling((from + length) * (count - 1) / span) - 1;
+        last = Math.Min(last, count - 1);
+
+        if (last >= first) return (first, last);
+
+        int nearest = (int)(((from + (length / 2)) * (count - 1) / span) + 0.5);
+        nearest = Math.Clamp(nearest, 0, count - 1);
+        return (nearest, nearest);
     }
 
     /// <summary>
@@ -490,27 +650,6 @@ public sealed class RasterTerrainSampler : ITerrainSampler, IRiverSource
         }
     }
 
-    private static RiverNetwork LoadRivers(
-        Func<string, byte[]> readFile, RiverLayerSpec spec, IncrementalHash hasher)
-    {
-        if (string.IsNullOrWhiteSpace(spec.File))
-        {
-            throw new InvalidOperationException("The 'rivers' layer has no 'file'.");
-        }
-
-        byte[] bytes = readFile(spec.File);
-        hasher.AppendData(bytes);
-
-        try
-        {
-            return RiverNetwork.Read(bytes, ManifestOptions);
-        }
-        catch (Exception ex) when (ex is FormatException or JsonException)
-        {
-            throw new FormatException($"{spec.File} ('rivers' layer): {ex.Message}", ex);
-        }
-    }
-
     private static double Require(double? value, string manifestPath, string layer, string field) =>
         value ?? throw new InvalidOperationException(
             $"{manifestPath}: the '{layer}' layer needs '{field}' — a raster carries no units of " +
@@ -530,6 +669,11 @@ public sealed class RasterTerrainSampler : ITerrainSampler, IRiverSource
             _max = max;
         }
 
-        public double At(double u, double v) => DetMath.Lerp(_min, _max, _grid.Sample(u, v));
+        public RasterGrid Grid => _grid;
+
+        public double At(double u, double v) => Read(_grid.Sample(u, v));
+
+        /// <summary>A raw plane value in the field's own units.</summary>
+        public double Read(float raw) => DetMath.Lerp(_min, _max, raw);
     }
 }

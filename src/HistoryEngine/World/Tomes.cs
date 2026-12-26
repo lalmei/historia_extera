@@ -25,8 +25,22 @@ namespace HistoryEngine.World;
 /// </remarks>
 public static class Tomes
 {
-    /// <summary>Additional settlements that can receive one work before it ceases to be scarce.</summary>
-    private const int MaximumCopies = 5;
+    /// <summary>Additional settlements that can ever receive one work, however many could read it.</summary>
+    /// <remarks>
+    /// How many copies a work is worth is decided by its readers (<see cref="ReadersPerCopy"/>). This is
+    /// a guard on the size of the export, and one of the two bounds on books making readers and readers
+    /// making books. See <see cref="Literacy"/> for the other.
+    /// </remarks>
+    internal const int MaximumCopies = 8;
+
+    /// <summary>Readers in a realm's towns for each copy of one work it has a use for.</summary>
+    private const int ReadersPerCopy = 400;
+
+    /// <summary>Odds that a realm with readers to spare wants one more copy of a given work.</summary>
+    private const double FurtherCopyChance = 0.30;
+
+    /// <summary>Readers in one town past which it copies no faster.</summary>
+    private const double BusyReaders = 400.0;
 
     /// <summary>How many books one settlement can hold before it stops adding to them.</summary>
     /// <remarks>
@@ -35,11 +49,14 @@ public static class Tomes
     /// about fame; a library answers a different one, about how much writing a place can afford
     /// to keep. Sharing the first number capped a realm's entire literary output at three works
     /// from its capital, for ever.
+    ///
+    /// The number for a town with nowhere made to keep them. One with a house of letters keeps more
+    /// (<see cref="Shelves.Limit"/>).
     /// </remarks>
     public const int LibraryLimit = 12;
 
     /// <summary>How far a later scribe may misremember an event, in years, at no learning.</summary>
-    private const int MemoryDriftYears = 12;
+    internal const int MemoryDriftYears = 12;
 
     private sealed class CampaignRecord
     {
@@ -72,6 +89,10 @@ public static class Tomes
     private const double ReligiousIllumination = 0.20;
 
     /// <summary>Composes one tome from facts known in <paramref name="year"/>.</summary>
+    /// <param name="writer">
+    /// Whose hand it is in, where that is not the patron's own. A life is written differently by
+    /// somebody who knew the person (#238).
+    /// </param>
     public static TomeContents Compose(
         WorldState world,
         Settlement settlement,
@@ -81,7 +102,8 @@ public static class Tomes
         Figure? patron = null,
         TomeContentKind? requested = null,
         EntityId requestedSubject = default,
-        EntityId requestedContext = default)
+        EntityId requestedContext = default,
+        Figure? writer = null)
     {
         IRng rng = world.Root.Fork("tome.contents", artifactId.ToDiscriminator());
 
@@ -91,14 +113,15 @@ public static class Tomes
         Religion? religion = ReligionAt(world, settlement, year);
         List<HolySite> dedications = DedicationSubjects(world, settlement, year);
         double learning = Scholarliness(world, civilization, patron);
+        var hands = new BookHands(writer ?? patron, patron);
 
         TomeContents contents = requested is TomeContentKind kind
             ? Requested(
                 world, settlement, civilization, rng, year, learning, kind,
-                requestedSubject, requestedContext, figures, campaigns, artifacts, religion, dedications)
+                requestedSubject, requestedContext, figures, campaigns, artifacts, religion, dedications, hands)
             : Choose(
                 world, settlement, civilization, rng, year, learning, figures, campaigns,
-                artifacts, religion, dedications);
+                artifacts, religion, dedications, hands);
 
         contents.CopyLimit = CopyLimit(world, settlement, civilization, artifactId, contents.Kind, patron);
 
@@ -192,7 +215,7 @@ public static class Tomes
     /// asked. The court's own patrons stay realm-wide, since the court sits at the seat by
     /// definition.</para>
     /// </remarks>
-    public static void Commission(WorldState world, int year)
+    public static void Commission(WorldState world, int year, OpenWorks open)
     {
         // One pass over the living, rather than one per town: the patron lookup used to be a
         // scan of every figure per realm, and asking it per settlement instead would multiply
@@ -210,7 +233,7 @@ public static class Tomes
 
                 // A library, not a treasury. What a town already holds in objects is no longer
                 // any of this decision's business.
-                if (Treasures.HoldingsOf(world, town.Id).Books >= LibraryLimit) continue;
+                if (open.Promised(world, town.Id).Books >= Shelves.Limit(HousesOfLetters.At(world, town.Id))) continue;
 
                 IRng rng = world.Root.Fork("tome.commission", town.Id.ToDiscriminator())
                     .Fork("year", year);
@@ -307,7 +330,8 @@ public static class Tomes
         List<CampaignRecord> campaigns,
         List<Artifact> artifacts,
         Religion? religion,
-        List<HolySite> dedications)
+        List<HolySite> dedications,
+        BookHands hands)
     {
         var possible = new List<TomeContentKind>(6);
         if (figures.Count > 0) possible.Add(TomeContentKind.Biography);
@@ -346,7 +370,7 @@ public static class Tomes
 
         return Write(
             world, settlement, civilization, rng, year, learning, kind,
-            EntityId.None, EntityId.None, figures, campaigns, artifacts, religion, dedications);
+            EntityId.None, EntityId.None, figures, campaigns, artifacts, religion, dedications, hands);
     }
 
     private static TomeContents Requested(
@@ -363,10 +387,11 @@ public static class Tomes
         List<CampaignRecord> campaigns,
         List<Artifact> artifacts,
         Religion? religion,
-        List<HolySite> dedications) =>
+        List<HolySite> dedications,
+        BookHands hands) =>
         Write(
             world, settlement, civilization, rng, year, learning, kind,
-            subject, context, figures, campaigns, artifacts, religion, dedications);
+            subject, context, figures, campaigns, artifacts, religion, dedications, hands);
 
     private static TomeContents Write(
         WorldState world,
@@ -382,12 +407,13 @@ public static class Tomes
         List<CampaignRecord> campaigns,
         List<Artifact> artifacts,
         Religion? religion,
-        List<HolySite> dedications)
+        List<HolySite> dedications,
+        BookHands hands)
     {
         return kind switch
         {
             TomeContentKind.Biography when PickFigure(world, rng, subject, figures) is Figure figure
-                => Biography(world, figure, year, rng, learning),
+                => WrittenLives.Compose(world, settlement, figure, year, rng, learning, hands),
             TomeContentKind.Campaign when PickCampaign(world, rng, subject, context, campaigns) is CampaignRecord campaign
                 => Campaign(world, campaign, year, rng, learning),
             TomeContentKind.ArtifactHistory when PickTreasure(world, rng, subject, artifacts) is Artifact treasure
@@ -401,7 +427,13 @@ public static class Tomes
             TomeContentKind.Dedication when PickDedication(world, rng, subject, dedications) is HolySite site
                 => Dedication(world, site, year),
             TomeContentKind.Itinerary when PickTraveller(world, rng, subject, figures, year) is Figure traveller
-                => Itinerary(world, traveller, year),
+                => Manuals.KnowsRoads(world, traveller, year)
+                    ? Manuals.Roads(world, traveller, year)
+                    : Itinerary(world, traveller, year),
+            TomeContentKind.Legend
+                => Legends.Compose(world, settlement, world.Figures[subject], context, year, rng, hands.Writer!),
+            TomeContentKind.SiegeManual => Manuals.Siegecraft(world, world.Figures[subject], year),
+            TomeContentKind.CraftManual => Manuals.Handbook(world, world.Figures[subject], year),
             TomeContentKind.RealmChronicle
                 => RealmChronicle(world, civilization, year, rng, learning),
             _ => Annals(world, settlement, civilization, year),
@@ -430,6 +462,8 @@ public static class Tomes
         // Who binds for whom, asked once a year per town and only for towns holding an exemplar.
         // Looked up, never enumerated.
         var binders = new Dictionary<EntityId, Settlement?>();
+        Shelves shelves = Shelves.Count(world);
+        OpenWorks open = OpenWorks.Count(world);
 
         foreach (Artifact artifact in world.Artifacts)
         {
@@ -449,13 +483,14 @@ public static class Tomes
             List<Settlement> copying = Copying(world, exemplars, binders);
             if (copying.Count == 0 || !rng.Chance(AnnualCopyChance(world, contents, copying))) continue;
 
-            List<CopyRoute> routes = Routes(world, contents, exemplars, copying, rng);
+            List<CopyRoute> routes = Routes(world, contents, exemplars, copying, shelves, open, rng);
             if (routes.Count == 0) continue;
 
             CopyRoute route = routes[0];
             Settlement binder = binders[route.Source.Id]!;
             bool illuminated = Illuminates(world, artifact, contents, binder, year);
             contents.CopyTo(year, route.Destination.Id, route.Source.Id, illuminated);
+            shelves.Add(route.Destination.Id);
 
             world.Chronicle.Record(
                 year,
@@ -547,7 +582,7 @@ public static class Tomes
     }
 
     /// <summary>
-    /// Destroys the settlement copies a town was keeping, at the odds of whatever happened to it.
+    /// Loses the settlement copies a town was keeping, at the odds of whatever happened to it.
     /// </summary>
     /// <remarks>
     /// <para><b>Nothing here is a hazard for books.</b> This is called by the sack, the fire and
@@ -564,31 +599,56 @@ public static class Tomes
     /// survived every war, which made writing a reading down the end of its story rather than the
     /// middle of it.</para>
     /// </remarks>
+    /// <param name="fate">What becomes of what is lost, or null for a sack, which burns half of it.</param>
     public static void LoseCopies(
-        WorldState world, Settlement place, int year, string cause, double survival, IRng rng) =>
-        Destroy(world, place, year, cause, survival, rng);
+        WorldState world,
+        Settlement place,
+        int year,
+        string cause,
+        LossFate? fate,
+        double survival,
+        IRng rng) =>
+        Lose(world, place, year, cause, fate, survival, rng);
 
-    /// <summary>Destroys every copy a town was keeping, for an event nothing survives.</summary>
-    public static void LoseCopies(WorldState world, Settlement place, int year, string cause) =>
-        Destroy(world, place, year, cause, 0.0, null);
+    /// <summary>Loses every copy a town was keeping, for an event none comes away from.</summary>
+    public static void LoseCopies(
+        WorldState world, Settlement place, int year, string cause, LossFate fate) =>
+        Lose(world, place, year, cause, fate, 0.0, null);
 
-    private static void Destroy(
-        WorldState world, Settlement place, int year, string cause, double survival, IRng? rng)
+    private static void Lose(
+        WorldState world,
+        Settlement place,
+        int year,
+        string cause,
+        LossFate? fate,
+        double survival,
+        IRng? rng)
     {
+        // A house stands or falls as one, whatever it holds.
+        if (HousesOfLetters.At(world, place.Id) is { } house)
+        {
+            Shelves.Struck(world, house, year, cause, fate, survival);
+            return;
+        }
+
         foreach (Artifact artifact in world.Artifacts)
         {
             if (artifact.TomeContents is not TomeContents contents) continue;
             if (!HasSurvivingCopyAt(contents, place.Id)) continue;
             if (survival > 0.0 && rng is not null && rng.Chance(survival)) continue;
 
-            contents.LoseCopyAt(place.Id, year, cause);
+            LossFate became = fate ?? Treasures.FateInSack(world, artifact, place, year, copy: true);
+            contents.LoseCopyAt(place.Id, year, cause, became);
+
+            DetMap<string, string> data = Chronicle.Data(("cause", cause));
+            if (became == LossFate.LeftBehind) data[Narration.VoiceDataKey] = "left";
 
             world.Chronicle.Record(
                 year,
                 EventKind.ArtifactCopyLost,
                 artifact.Id,
                 location: place.Id,
-                data: Chronicle.Data(("cause", cause)));
+                data: data);
         }
     }
 
@@ -611,10 +671,8 @@ public static class Tomes
             + (learning * 0.08);
 
         if (IsReligious(kind)) eligibility += 0.08;
-        if (IsBookHub(world, settlement)) eligibility += 0.06;
-        if (HasScriptorium(world, settlement)) eligibility += 0.10;
-        if (settlement.Tier == SettlementTier.City) eligibility += 0.04;
-        if (settlement.IsCapital) eligibility += 0.03;
+        if (Copies(world, settlement)) eligibility += 0.06;
+        eligibility += 0.14 * DetMath.Clamp01(Literacy.Readers(settlement) / BusyReaders);
         if (KnowsByWriting(world, settlement)) eligibility += 0.06;
 
         if (!rng.Chance(DetMath.Clamp(eligibility, 0.50, 0.92))) return 0;
@@ -623,13 +681,23 @@ public static class Tomes
         if (rng.Chance(0.48 + (values.Mercantile * 0.12))) limit++;
         if (rng.Chance(0.18 + (values.Tradition * 0.12))) limit++;
         if (rng.Chance(0.05 + (IsReligious(kind) ? 0.05 : 0.0))) limit++;
-        if (HasScriptorium(world, settlement) && rng.Chance(0.45 + (learning * 0.25))) limit++;
+        if (Copies(world, settlement) && rng.Chance(0.45 + (learning * 0.25))) limit++;
         if (patron is not null && patron.Disposition.Values.Learning >= 0.72 && rng.Chance(0.40))
         {
             limit++;
         }
 
-        return Math.Min(limit, MaximumCopies);
+        // Whoever wants a handbook of glazing blows glass: being read more widely finds it no more of them.
+        if (Manuals.IsManual(kind)) return Math.Min(limit, 1);
+
+        // Each further copy has to find readers the last one did not reach.
+        int wanted = Literacy.Readers(world, civilization) / ReadersPerCopy;
+        for (int more = 1; more <= wanted; more++)
+        {
+            if (rng.Chance(FurtherCopyChance)) limit++;
+        }
+
+        return Math.Min(limit, Math.Clamp(1 + wanted, 1, MaximumCopies));
     }
 
     /// <summary>Current settlements from which a scribe could inspect an exemplar.</summary>
@@ -663,14 +731,14 @@ public static class Tomes
     private static double AnnualCopyChance(
         WorldState world, TomeContents contents, IReadOnlyList<Settlement> sources)
     {
-        double chance = 0.13 + (IsReligious(contents.Kind) ? 0.03 : 0.0);
+        double chance = 0.13
+            + (IsReligious(contents.Kind) ? 0.03 : 0.0)
+            + Letters.Circulation(contents.Author);
 
         foreach (Settlement source in sources)
         {
-            if (IsBookHub(world, source)) chance += 0.04;
-            if (HasScriptorium(world, source)) chance += 0.06;
-            if (source.IsCapital) chance += 0.02;
-            if (source.Tier == SettlementTier.City) chance += 0.02;
+            chance += 0.08 * DetMath.Clamp01(Literacy.Readers(source) / BusyReaders);
+            if (Copies(world, source)) chance += 0.06;
             if (chance >= 0.32) break;
         }
 
@@ -681,13 +749,15 @@ public static class Tomes
     /// <remarks>
     /// Every town already holding the work is passed as <paramref name="exemplars"/> so none of
     /// them is offered a second copy; only the ones a binder can reach are
-    /// <paramref name="sources"/> a copy can come from.
+    /// <paramref name="sources"/> a copy can come from. A town with no room left is offered nothing.
     /// </remarks>
     private static List<CopyRoute> Routes(
         WorldState world,
         TomeContents contents,
         IReadOnlyList<Settlement> exemplars,
         IReadOnlyList<Settlement> sources,
+        Shelves shelves,
+        OpenWorks open,
         IRng rng)
     {
         var routes = new List<CopyRoute>();
@@ -701,6 +771,9 @@ public static class Tomes
             {
                 continue;
             }
+
+            HouseOfLetters? house = shelves.HouseAt(destination.Id);
+            if (shelves.WorksAt(destination.Id) + open.At(destination.Id).Books >= Shelves.Limit(house)) continue;
 
             CopyRoute? best = null;
             foreach (Settlement source in sources)
@@ -721,7 +794,7 @@ public static class Tomes
                     + (destination.Tier == SettlementTier.City ? 0.7 : 0.0)
                     + (destination.IsCapital ? 0.4 : 0.0)
                     + (IsBookHub(world, destination) ? 0.5 : 0.0)
-                    + (HasScriptorium(world, destination) ? 0.8 : 0.0)
+                    + Shelves.Pull(house)
                     + (1.0 - DetMath.InverseLerp(
                         0.0, Diplomacy.ContactRange * 1.5, distance))
                     + rng.NextDouble(0.0, 0.35);
@@ -802,6 +875,14 @@ public static class Tomes
             or SettlementSpecialization.Crafts
             or SettlementSpecialization.Shrine
         || HasScriptorium(world, settlement);
+
+    /// <summary>Whether monks copy here from shelves of their own.</summary>
+    /// <remarks>
+    /// The monastery by itself used to be enough. It gives a town its binders and somewhere to send for
+    /// copies still, but a book spreads faster only from one that has somewhere to keep them (#241).
+    /// </remarks>
+    private static bool Copies(WorldState world, Settlement settlement) =>
+        HasScriptorium(world, settlement) && HousesOfLetters.At(world, settlement.Id) is not null;
 
     /// <summary>A monastery at or beside this town, where copying is ordinary work.</summary>
     public static bool HasScriptorium(WorldState world, Settlement settlement) =>
@@ -1020,18 +1101,24 @@ public static class Tomes
             subject = civilization.Id;
         }
 
+        // A ruler, a priest or a merchant asks for a book, and where the town holds a scribe the
+        // scribe is who wrote it (#144). Everybody else, and all of them in a town with no recorded
+        // scribe, is author and patron at once: a work's creator is its author, and the record then
+        // knows of nobody else.
+        Figure author = who is PatronKind.Ruler or PatronKind.Priest or PatronKind.Merchant
+            && residents.TryGetValue((seat.Id, Occupation.Scribe), out Figure? scribe)
+                ? scribe
+                : patron;
+
         EntityId preview = world.Artifacts.NextId;
         TomeContents contents = Compose(
-            world, seat, civilization, preview, year, patron, kind, subject, context);
+            world, seat, civilization, preview, year, patron, kind, subject, context, author);
 
-        // Patron and creator are the same person for a book and that is not the conflation this
-        // milestone came to undo: a work's creator is its author, which is exactly what the scribe
-        // who was asked for it is. Both are passed so the record says so in its own words.
         Treasures.Create(
             world,
             seat,
             ArtifactKind.Tome,
-            patron.Id,
+            author.Id,
             IsReligious(kind) ? seat.ReligionId : EntityId.None,
             year,
             patron.Id,
@@ -1189,7 +1276,7 @@ public static class Tomes
             : DetMath.Clamp01((court * 0.45) + (patron.Disposition.Values.Learning * 0.55));
     }
 
-    private static bool Misremembers(IRng rng, double learning, int age)
+    internal static bool Misremembers(IRng rng, double learning, int age)
     {
         if (age < 25) return false;
 
@@ -1457,159 +1544,6 @@ public static class Tomes
     // Lives and campaigns
     // -----------------------------------------------------------------------
 
-    private static TomeContents Biography(
-        WorldState world, Figure figure, int year, IRng rng, double learning)
-    {
-        var sections = new List<TomeSection>();
-        var origins = new List<EntityId> { figure.Id };
-
-        string born = figure.FullName + " was born in "
-                      + figure.BirthYear.ToString(CultureInfo.InvariantCulture);
-        if (!figure.BirthSettlementId.IsNone && world.Settlements.Contains(figure.BirthSettlementId))
-        {
-            born += " at " + world.NameOf(figure.BirthSettlementId);
-            origins.Add(figure.BirthSettlementId);
-        }
-
-        born += ".";
-
-        if (!figure.DynastyId.IsNone && world.Dynasties.Contains(figure.DynastyId))
-        {
-            born += " " + Subject(figure) + " was born to the "
-                    + world.NameOf(figure.DynastyId) + " house.";
-            origins.Add(figure.DynastyId);
-        }
-
-        List<EntityId> parents = Existing(world, figure.Parents(), f => f.BirthYear <= year);
-        if (parents.Count > 0)
-        {
-            born += " The record names " + Names(world, parents) + " as "
-                    + (parents.Count == 1 ? "a parent." : "the parents.");
-            origins.AddRange(parents);
-        }
-
-        if (figure.DeathYear is int death && death <= year)
-        {
-            string when = death.ToString(CultureInfo.InvariantCulture);
-            born += figure.DeathCause == DeathCause.Execution
-                ? " " + Subject(figure) + " was put to death in " + when
-                  + (figure.DeathDetail is { } reason ? ", " + reason : string.Empty) + "."
-                : " " + Subject(figure) + " died in " + when + ", of "
-                  + (figure.DeathDetail ?? Houses.CauseLabel(figure.DeathCause)) + ".";
-        }
-
-        sections.Add(Section("Origins", born, origins));
-
-        List<OfficeHolding> titles = new();
-        foreach (OfficeHolding title in figure.Offices)
-        {
-            if (title.FromYear <= year) titles.Add(title);
-        }
-
-        if (titles.Count > 0)
-        {
-            var offices = new List<string>(titles.Count);
-            var officeRefs = new List<EntityId> { figure.Id };
-
-            foreach (OfficeHolding title in titles)
-            {
-                int? ended = title.ToYear is int to && to <= year ? to : null;
-                string span = ended is int end
-                    ? title.FromYear.ToString(CultureInfo.InvariantCulture) + "–"
-                      + end.ToString(CultureInfo.InvariantCulture)
-                    : "from " + title.FromYear.ToString(CultureInfo.InvariantCulture)
-                      + " through the writing of this account";
-
-                offices.Add(
-                    title.Title + " of " + world.NameOf(title.CivilizationId) + " (" + span + ")");
-                officeRefs.Add(title.CivilizationId);
-            }
-
-            sections.Add(Section(
-                "Offices",
-                Subject(figure) + " held " + Join(offices) + ".",
-                officeRefs));
-        }
-
-        List<EntityId> spouses = Existing(
-            world, figure.SpouseIds, spouse => spouse.BirthYear <= year);
-        List<EntityId> children = Existing(
-            world, figure.ChildIds, child => child.BirthYear <= year);
-
-        if (spouses.Count > 0 || children.Count > 0)
-        {
-            string household = spouses.Count == 0
-                ? "No spouse is named in the surviving record."
-                : Subject(figure) + " married " + Names(world, spouses) + ".";
-
-            household += children.Count == 0
-                ? " No children are recorded by this date."
-                : " The children recorded by this date were " + Names(world, children) + ".";
-
-            sections.Add(Section(
-                "Household",
-                household,
-                References(new[] { figure.Id }.Concat(spouses).Concat(children))));
-        }
-
-        List<CampaignRecord> service = CampaignsForFigure(world, figure, year);
-        if (service.Count > 0)
-        {
-            int engagements = 0;
-            var wars = new List<EntityId>();
-            foreach (CampaignRecord campaign in service)
-            {
-                engagements += campaign.Battles.Count;
-                wars.Add(campaign.War.Id);
-            }
-
-            string deeds = Subject(figure) + " commanded "
-                           + Count(engagements, "recorded engagement", "recorded engagements")
-                           + " in " + Names(world, wars) + ".";
-
-            sections.Add(Section("Wars", deeds, References(new[] { figure.Id }.Concat(wars))));
-        }
-
-        List<Journey> trips = JourneysBy(figure, year);
-        if (trips.Count > 0)
-        {
-            var places = new List<EntityId> { figure.Id };
-            var legs = new List<string>(trips.Count);
-            foreach (Journey trip in trips)
-            {
-                legs.Add(world.NameOf(trip.ToSettlementId) + " in "
-                         + trip.Year.ToString(CultureInfo.InvariantCulture));
-                places.Add(trip.ToSettlementId);
-            }
-
-            sections.Add(Section(
-                "Travels",
-                Subject(figure) + " was recorded on the road to " + Join(legs) + ".",
-                places));
-        }
-
-        if (figure.DeathYear is int died
-            && year - died >= 40
-            && Misremembers(rng, learning, year - died))
-        {
-            sections.Add(Section(
-                "Later memory",
-                "Scribes writing long after "
-                    + figure.FullName
-                    + "'s death disagree about the lesser offices "
-                    + Subject(figure).ToLowerInvariant()
-                    + " held, and some place events a handful of years from where the older record puts them.",
-                figure.Id));
-        }
-
-        return new TomeContents(
-            TomeContentKind.Biography,
-            figure.Id,
-            EntityId.None,
-            sections,
-            year);
-    }
-
     private static TomeContents Itinerary(WorldState world, Figure figure, int year)
     {
         List<Journey> trips = JourneysBy(figure, year);
@@ -1624,6 +1558,7 @@ public static class Tomes
                 JourneyKind.Pilgrimage => "on pilgrimage",
                 JourneyKind.Mission => "on a clerical errand",
                 JourneyKind.Voyage => "at sea",
+                JourneyKind.Quest => "in search of something lost",
                 _ => "as a guest",
             };
 
@@ -1774,38 +1709,6 @@ public static class Tomes
         return new TomeContents(TomeContentKind.Campaign, figure.Id, war.Id, sections, year);
     }
 
-    private static List<CampaignRecord> CampaignsForFigure(
-        WorldState world, Figure figure, int year)
-    {
-        var records = new List<CampaignRecord>();
-
-        foreach (War war in world.Wars)
-        {
-            if (war.StartYear > year) continue;
-
-            CampaignRecord? record = null;
-            foreach (EntityId battleId in war.BattleIds)
-            {
-                if (!world.Battles.Contains(battleId)) continue;
-
-                Battle battle = world.Battles[battleId];
-                if (battle.Year > year
-                    || (battle.AttackerCommanderId != figure.Id
-                        && battle.DefenderCommanderId != figure.Id))
-                {
-                    continue;
-                }
-
-                record ??= new CampaignRecord(figure, war);
-                record.Battles.Add(battle);
-            }
-
-            if (record is not null) records.Add(record);
-        }
-
-        return records;
-    }
-
     // -----------------------------------------------------------------------
     // Treasures
     // -----------------------------------------------------------------------
@@ -1954,6 +1857,7 @@ public static class Tomes
             TomeContentKind.Dedication => "a dedication",
             TomeContentKind.RealmChronicle => "a chronicle of the realm",
             TomeContentKind.Itinerary => "an itinerary",
+            TomeContentKind.Legend => "a tale",
             _ => "local annals",
         };
 
@@ -1979,8 +1883,32 @@ public static class Tomes
     // Faith, cosmos and dedications
     // -----------------------------------------------------------------------
 
-    private static TomeContents ReligiousRite(WorldState world, Religion religion, int year)
+    /// <summary>A holy book of a faith its people's author described, in the author's words.</summary>
+    /// <remarks>
+    /// Rites and teachings are composed from what a faith is like. Beside a written faith they would be
+    /// gospel nobody wrote, so the book copies out what the author did write: one belief for a rite, and
+    /// another for a teaching when there is one.
+    /// </remarks>
+    private static TomeContents? Quoted(WorldState world, Religion religion, TomeContentKind kind, int year)
     {
+        if (religion.Canon is not { Beliefs.Count: > 0 } canon) return null;
+
+        int first = world.Root.Fork("religion.canon", religion.Id.ToDiscriminator()).NextInt(canon.Beliefs.Count);
+        CanonBelief belief = canon.Beliefs[(first + (kind == TomeContentKind.ReligiousTeaching ? 1 : 0)) % canon.Beliefs.Count];
+        var sections = new List<TomeSection>();
+        if (canon.Gods.Count > 0) sections.Add(Pantheon(religion, canon));
+        sections.Add(Section(belief.Title, belief.Text, religion.Id));
+        return new TomeContents(kind, religion.Id, EntityId.None, sections, year);
+    }
+
+    private static TomeSection Pantheon(Religion religion, FaithCanon canon) =>
+        Section("The gods", string.Join("; ", canon.Gods.Select(god =>
+            god.Title is null ? god.Name : god.Name + ", " + god.Title)) + ".", religion.Id);
+
+    internal static TomeContents ReligiousRite(WorldState world, Religion religion, int year)
+    {
+        if (Quoted(world, religion, TomeContentKind.ReligiousRite, year) is { } quoted) return quoted;
+
         IRng lore = world.Root.Fork("religion.rite", religion.Id.ToDiscriminator());
         FaithCharacter faith = religion.Character;
         string name = lore.Pick(RiteNames(faith));
@@ -2123,9 +2051,11 @@ public static class Tomes
         },
     };
 
-    private static TomeContents ReligiousTeaching(
+    internal static TomeContents ReligiousTeaching(
         WorldState world, Religion religion, int year)
     {
+        if (Quoted(world, religion, TomeContentKind.ReligiousTeaching, year) is { } quoted) return quoted;
+
         IRng lore = world.Root.Fork("religion.teaching", religion.Id.ToDiscriminator());
         FaithCharacter faith = religion.Character;
         string authority = religion.Fervour >= 0.65
@@ -2381,12 +2311,14 @@ public static class Tomes
             EntityId.None,
             new[]
             {
-                ReligionOrigins(world, religion, year),
+                religion.Canon is { Gods.Count: > 0 } told ? Pantheon(religion, told) : ReligionOrigins(world, religion, year),
                 Section("The world", seat + ". " + world.Flavour.Designation + " is the name the scribes use.", references),
                 Section("The host", host, religion.Id),
                 Section("The lights", lights, religion.Id),
                 Section("The wanderers", wanderers, religion.Id),
-                Section("Teaching", order, religion.Id),
+                religion.Canon is { Beliefs.Count: > 0 } own
+                    ? Section(own.Beliefs[0].Title, own.Beliefs[0].Text, religion.Id)
+                    : Section("Teaching", order, religion.Id),
             },
             year);
     }
@@ -2400,7 +2332,7 @@ public static class Tomes
                         + site.FoundedYear.ToString(CultureInfo.InvariantCulture)
                         + " for the " + world.NameOf(site.ReligionId)
                         + ". It is a " + site.Kind.ToString().ToLowerInvariant()
-                        + ", raised for " + described.Dedication + ".";
+                        + (described.ByAuthor ? "." : ", raised for " + described.Dedication + ".");
 
         if (!described.DedicateeId.IsNone && world.Figures.Contains(described.DedicateeId))
         {
@@ -2415,17 +2347,21 @@ public static class Tomes
             raised += " It stands at " + world.NameOf(site.SettlementId) + ".";
         }
 
-        string observance = described.Atmosphere + " " + described.Offering;
+        string observance = described.ByAuthor
+            ? described.Dedication
+            : described.Atmosphere + " " + described.Offering;
 
         return new TomeContents(
             TomeContentKind.Dedication,
             site.Id,
             described.DedicateeId,
-            new[]
-            {
-                Section("The place", raised, references),
-                Section("Observance", observance, site.Id, site.ReligionId),
-            },
+            observance.Length == 0
+                ? new[] { Section("The place", raised, references) }
+                : new[]
+                {
+                    Section("The place", raised, references),
+                    Section("Observance", observance, site.Id, site.ReligionId),
+                },
             year);
     }
 
@@ -2578,7 +2514,7 @@ public static class Tomes
         string heading, string text, params EntityId[] references) =>
         new(heading, text, References(references));
 
-    private static TomeSection Section(
+    internal static TomeSection Section(
         string heading, string text, IEnumerable<EntityId> references) =>
         new(heading, text, References(references));
 
@@ -2614,7 +2550,11 @@ public static class Tomes
         return Join(names);
     }
 
-    private static string Join(IReadOnlyList<string> items)
+    /// <summary>The same words at the head of a sentence.</summary>
+    internal static string Capital(string text) =>
+        text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text[1..];
+
+    internal static string Join(IReadOnlyList<string> items)
     {
         if (items.Count == 0) return string.Empty;
         if (items.Count == 1) return items[0];

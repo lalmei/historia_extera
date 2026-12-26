@@ -30,7 +30,7 @@ function GeneratePageContent() {
 
   return (
     <SiteShell active="worlds">
-      <div className="mx-auto w-full max-w-xl">
+      <div className="mx-auto w-full max-w-6xl">
         <h1 className="he-headline">{tr('title')}</h1>
         <p className="mt-3 text-[var(--ink-soft)]">
           {tr('description')}

@@ -60,7 +60,7 @@ ifneq ($(SAMPLE),)
 endif
 CLI_FLAGS += $(ARGS)
 
-.PHONY: help golden bump bump-patch bump-minor bump-major bump-dry generate fingerprint terrain-bake terrain-worldengine terrain-generate test test-quiet build viewer install preview macos-app macos-run macos-install macos-release macos-release-upload docs-build docs-serve clean
+.PHONY: help golden bump bump-patch bump-minor bump-major bump-dry generate fingerprint terrain-bake terrain-worldengine terrain-generate test test-quiet build viewer install preview macos-app macos-run macos-install macos-release macos-release-upload windows-release docs-build docs-serve clean
 
 help:
 	@echo "Historia Extera"
@@ -80,6 +80,7 @@ help:
 	@echo "  make macos-run     # build and open the macOS app"
 	@echo "  make macos-install # rebuild and install the self-contained app in /Applications"
 	@echo "  make macos-release # self-contained app archive + .dmg for this Mac architecture"
+	@echo "  make windows-release  # self-contained zip, on Windows"
 	@echo "  make docs-build    # ProperDocs → site/ (uv)"
 	@echo "  make docs-serve    # ProperDocs live reload (uv)"
 	@echo "  make golden        # check the seed-42 pin (~5s), without rewriting it"
@@ -207,6 +208,10 @@ macos-release-upload: macos-release
 	sh tools/upload_release_assets.sh \
 		"$(MAC_RELEASE)" "$(MAC_RELEASE).sha256" \
 		"$(MAC_DMG)" "$(MAC_DMG).sha256"
+
+# One folder that needs nothing installed, zipped with its checksum. Windows only.
+windows-release:
+	powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows_release.ps1
 
 docs-build docs-serve: SHELL := /bin/sh
 

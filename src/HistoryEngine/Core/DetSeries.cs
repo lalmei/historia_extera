@@ -196,6 +196,9 @@ public static class DetSeries
     {
         ArgumentNullException.ThrowIfNull(rng);
 
+        // Replaying another program's draws means taking as many as it took.
+        if (rng is SplitMixRng astra) return astra.NextGaussian();
+
         double sum = 0.0;
         for (int i = 0; i < 12; i++)
         {

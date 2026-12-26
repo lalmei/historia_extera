@@ -48,9 +48,9 @@ public sealed record WorldFlavour(
     /// Composes the world's identity from the seed and the name generator already used for its
     /// geography.
     /// </summary>
-    public static WorldFlavour From(ulong seed, INameGenerator names)
+    public static WorldFlavour From(ulong seed, INameGenerator names, long? astraSeed = null)
     {
-        WorldCosmology cosmology = WorldCosmology.From(seed);
+        WorldCosmology cosmology = astraSeed is { } save ? AstraSky.From(save) : WorldCosmology.From(seed);
 
         string body = names.ForWorld(WorldNameRole.Body);
         string other = names.ForWorld(WorldNameRole.Parent);

@@ -1,6 +1,7 @@
 using HistoryEngine.Core;
 using HistoryEngine.Entities;
 using HistoryEngine.Events;
+using HistoryEngine.Peoples;
 using HistoryEngine.Terrain;
 using HistoryEngine.World;
 
@@ -381,10 +382,12 @@ public sealed class SpecializationSystem : ISystem
             foreach (Settlement settlement in world.ActiveSettlementsOf(civilization))
             {
                 if (settlement.Specialization != SettlementSpecialization.None) continue;
-                if (settlement.Tier < SettlementTier.Village) continue;
+                SettlementSpecialization? written = world.Peoples?.KnownFor(settlement);
+                if (written is null && settlement.Tier < SettlementTier.Village) continue;
 
                 Region region = world.Regions[settlement.RegionId];
-                SettlementSpecialization chosen = Choose(world, culture, settlement, region);
+                SettlementSpecialization chosen = written
+                    ?? Choose(world, culture, settlement, region);
 
                 // Nothing here yet argues for anything. Ask again next year, when the place may be
                 // larger than it is now.
@@ -436,6 +439,10 @@ public sealed class SpecializationSystem : ISystem
                           || hydrology.IsEstuary(settlement.X, settlement.Z);
 
         IRng jitter = world.Root.Fork(Stream, settlement.Id.ToDiscriminator());
+        bool noMine = world.History?.Forbids(settlement.CivilizationId, Prohibition.Mine, world.Year) == true
+            || world.Features.Mines?.WorkedOut(region.Id) == true;
+
+        bool noFish = world.Features.Herds?.IsFishedOut(settlement.Id) == true;
 
         SettlementSpecialization best = SettlementSpecialization.Farming;
         double bestScore = double.NegativeInfinity;
@@ -447,6 +454,8 @@ public sealed class SpecializationSystem : ISystem
                 (candidate == SettlementSpecialization.Pastoral ||
                  (candidate == SettlementSpecialization.Farming && source.Crops == 0))) continue;
             double ground = Score(candidate, culture, region, site, onRiver, onCoast, shelter, onJunction, settlement);
+            if (noMine && candidate == SettlementSpecialization.Mining) ground = -1.0;
+            if (noFish && candidate == SettlementSpecialization.Fishing) ground = -1.0;
             double score = ground + jitter.NextDouble(0.0, 0.18);
 
             // Strictly greater, so the fixed candidate order breaks exact ties.
@@ -537,10 +546,10 @@ public sealed class SpecializationSystem : ISystem
             // decided at year zero. The gate stays where it is: geology the realm went looking for
             // has to be geology specialization would recognise.
             SettlementSpecialization.Mining =>
-                region.GeologicActivity < Specializations.OreThreshold
+                region.OreRichness < Specializations.OreThreshold
                     ? -1.0
                     : 0.25
-                      + (region.GeologicActivity * 0.65)
+                      + (region.OreRichness * 0.65)
                       + (DetMath.InverseLerp(500.0, 1900.0, site.Height) * 0.25)
                       + (settlement.Site == SiteCharacter.Mine ? MineCampPrior : 0.0),
 

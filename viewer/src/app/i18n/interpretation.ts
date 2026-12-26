@@ -1,4 +1,4 @@
-import { translateIn } from './translations.ts';
+import { translateIn, translateLinked } from './translations.ts';
 import type { Figure, EntityId } from '../types.ts';
 import type { LifeContext, StandingPart } from '../biography.ts';
 import { THEME_LABELS, type BiographyInterpretation, type BiographyEvidence } from '../biographyInterpret.ts';
@@ -20,22 +20,7 @@ function renderTemplate(
   values: TemplateValues,
   linkedEntities: Readonly<Record<string, EntityId>> = {},
 ): StandingPart[] {
-  const localized = translateIn(ctx.language, 'interpretation', key, values);
-  const parts: StandingPart[] = [];
-  const token = /<<([a-zA-Z0-9_]+)>>/g;
-  let cursor = 0;
-
-  for (const match of localized.matchAll(token)) {
-    const index = match.index;
-    if (index > cursor) parts.push({ type: 'text', text: localized.slice(cursor, index) });
-    const id = linkedEntities[match[1]];
-    if (!id) throw new Error(`missing linked entity for interpretation template ${key}: ${match[1]}`);
-    parts.push({ type: 'entity', id });
-    cursor = index + match[0].length;
-  }
-
-  if (cursor < localized.length) parts.push({ type: 'text', text: localized.slice(cursor) });
-  return parts;
+  return translateLinked(ctx.language, 'interpretation', key, values, linkedEntities);
 }
 
 function renderVariant(

@@ -71,6 +71,11 @@ public sealed class Civilization
     /// </remarks>
     public EntityId RulingDynastyId { get; set; } = EntityId.None;
 
+    /// <summary>
+    /// Whom the ruler has adopted to follow them, under <see cref="SuccessionLaw.Adoptive"/>.
+    /// </summary>
+    public EntityId HeirId { get; set; } = EntityId.None;
+
     /// <summary>Who governs while the ruler is a minor. <see cref="EntityId.None"/> otherwise.</summary>
     public EntityId RegentId { get; set; } = EntityId.None;
 

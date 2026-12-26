@@ -19,6 +19,22 @@ Local packages built with `make macos-release` are ad-hoc signed and not notariz
 require Control-clicking the app and choosing **Open** the first time. A public distribution
 still needs Developer ID signing and notarization.
 
+## Packaged Windows app
+
+Unzip the whole archive where you like and open **Historia Extera.exe**. It includes the
+history engine and the pages. Nothing needs installing, except Microsoft Edge WebView2 on the
+few copies of Windows 10 that lack it; the app says so and opens Microsoft's page.
+
+The first launch asks which folder holds your worlds. Any `.json` or `.json.gz` world already
+in it is listed. **File → Open another worlds folder** changes it later. Deleted worlds go to a
+folder of their own, which **File → Show deleted worlds** opens.
+
+On a computer with two graphics cards the app asks for the faster one, which a page in a browser
+cannot do. **View → Use the fastest graphics card** turns that off to save battery.
+
+Settings are in `%LOCALAPPDATA%\Historia Extera`. The program is not signed, so Windows may ask
+for **More info**, then **Run anyway**, the first time.
+
 ## From a source checkout
 
 Install:
@@ -142,6 +158,12 @@ A self-contained package is produced with:
 
 ```bash
 make macos-release
+```
+
+On Windows, the packaged app is produced with:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/build_windows_release.ps1
 ```
 
 Documentation contributors also need [uv](https://docs.astral.sh/uv/):

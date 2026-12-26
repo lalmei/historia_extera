@@ -2,6 +2,7 @@ using System.Globalization;
 using HistoryEngine.Core;
 using HistoryEngine.Entities;
 using HistoryEngine.Events;
+using HistoryEngine.Peoples;
 using HistoryEngine.World;
 
 namespace HistoryEngine.Systems;
@@ -127,6 +128,8 @@ public sealed class UnrestSystem : ISystem
 
                 Brigandage(world, settlement, pressure, year, local);
 
+                if (world.History?.Forbids(civilization.Id, Prohibition.Revolt, year) == true) continue;
+
                 if (TryUsurp(world, civilization, settlement, pressure, year, local))
                 {
                     continue;
@@ -161,6 +164,7 @@ public sealed class UnrestSystem : ISystem
         }
 
         pressure += DistancePressure * DistanceFactor(world, realm, settlement);
+        pressure += Markets.Want(world, settlement);
 
         // A garrisoned town is calmed by nothing it holds: an occupied capital's court has fled and
         // an occupied town's walls are manned against its own people, so the two reducers that
@@ -239,6 +243,21 @@ public sealed class UnrestSystem : ISystem
         bool crushed = response + rebels <= 0.0
             ? true
             : rng.Chance(response / (response + rebels));
+
+        // A rising that could only end in the town leaving a realm it is written to stay in is put
+        // down instead. Decided after the draw, so the years before it are untouched.
+        if (!crushed && !againstGarrison && !settlement.IsCapital
+            && world.History?.MayBreakAway(world, settlement, realm) == false)
+        {
+            world.History.Prevent($"{settlement.Name} leaving {realm.Name}");
+            crushed = true;
+        }
+
+        if (!crushed && !againstGarrison && settlement.IsCapital
+            && world.History?.KeepsThrone(world, realm, null, year) == true)
+        {
+            crushed = true;
+        }
 
         RecordBroke(world, settlement, adversary, leader, Cause(world, settlement), year);
 
@@ -402,6 +421,7 @@ public sealed class UnrestSystem : ISystem
         foreach (Civilization other in world.ActiveCivilizations())
         {
             if (other.Id == realm.Id) continue;
+            if (world.History?.MayTake(other, world.Regions[settlement.RegionId], world.Year) == false) continue;
 
             double nearest = double.MaxValue;
             foreach (Settlement theirs in world.ActiveSettlementsOf(other))
@@ -479,7 +499,7 @@ public sealed class UnrestSystem : ISystem
             world, settlement, realm.Id, governor,
             "marching on the seat to settle the realm's grievances", year);
 
-        if (rng.Chance(share))
+        if (rng.Chance(share) || world.History?.KeepsThrone(world, realm, governor, year) == true)
         {
             Crush(world, realm, settlement, realm.Id, rebels, year, rng);
             PunishGovernor(world, governor, realm, year, rng);
@@ -492,7 +512,8 @@ public sealed class UnrestSystem : ISystem
 
         // Far from the seat, a field victory more often becomes independence than a coronation:
         // the march never quite arrived. Close to it, the governor takes the crown.
-        bool settleForIndependence = distance >= 0.42 && rng.Chance(0.35 + (0.40 * distance));
+        bool settleForIndependence = distance >= 0.42 && rng.Chance(0.35 + (0.40 * distance))
+            && world.History?.MayBreakAway(world, settlement, realm) != false;
         if (settleForIndependence)
         {
             Civilization born = Realms.BreakAway(world, realm, settlement, governor, year, rng);

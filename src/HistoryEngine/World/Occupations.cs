@@ -186,14 +186,13 @@ public static class Occupations
     /// </remarks>
     public static bool BarredFromOrders(WorldState world, Figure figure)
     {
-        if (!figure.IsMarried) return false;
-
         EntityId faith = figure.ReligionId;
 
         if (faith.IsNone)
         {
             EntityId home = world.ResidenceOf(figure);
             if (world.Settlements.Contains(home)) faith = world.Settlements[home].ReligionId;
+            if (!world.MayHold(figure.CivilizationId, faith)) faith = EntityId.None;
         }
 
         // Residence, then the realm — the same two questions, in the same order, that
@@ -207,9 +206,10 @@ public static class Occupations
             faith = world.Civilizations[figure.CivilizationId].StateReligionId;
         }
 
-        return !faith.IsNone
-            && world.Religions.Contains(faith)
-            && world.Religions[faith].Character.CelibateClergy;
+        if (faith.IsNone || !world.Religions.Contains(faith)) return false;
+
+        Religion held = world.Religions[faith];
+        return !held.HasPriests || (figure.IsMarried && held.Character.CelibateClergy);
     }
 
     public static Occupation Choose(WorldState world, Figure figure, IRng rng)

@@ -123,9 +123,9 @@ public sealed class SettlementLifecycleSystem : ISystem
             foreach (Settlement settlement in world.ActiveSettlementsOf(civilization))
             {
                 string? fate = FateOf(settlement, culture);
-                if (fate is not null)
+                if (world.History?.Hold(settlement, failing: fate is not null) != true && fate is not null)
                 {
-                    Abandon(world, settlement, year, fate);
+                    Abandon(world, settlement, year, world.Features.WhyFailing(settlement, year) ?? fate);
                     continue;
                 }
 
@@ -286,7 +286,7 @@ public sealed class SettlementLifecycleSystem : ISystem
         }
     }
 
-    private static void Abandon(WorldState world, Settlement settlement, int year, string cause)
+    internal static void Abandon(WorldState world, Settlement settlement, int year, string cause)
     {
         settlement.AbandonedYear = year;
 
@@ -331,13 +331,20 @@ public sealed class SettlementLifecycleSystem : ISystem
                 year, EventKind.RegionReleased, region.Id, obj: settlement.CivilizationId);
         }
 
+        // Its library or university closes first, and the line about it names the books left there.
+        // They are gone from the shelves before anything below goes through what is left.
+        if (HousesOfLetters.At(world, settlement.Id) is { } house)
+        {
+            Shelves.Abandon(world, house, year, "abandoned with the town");
+        }
+
         // Whatever the place was keeping stays in it. An artifact does not walk out with the last
         // family to leave — that is precisely what makes a ruin worth digging up later.
-        Treasures.LoseAll(world, settlement, year, "abandoned with the town");
+        Treasures.LoseAll(world, settlement, year, "abandoned with the town", LossFate.LeftBehind);
 
         // And what it was reading. A copy does not walk out with the last family either, and a
         // town nobody lives in keeps no library: no draw here, and none of the sack's odds.
-        Tomes.LoseCopies(world, settlement, year, "abandoned with the town");
+        Tomes.LoseCopies(world, settlement, year, "abandoned with the town", LossFate.LeftBehind);
 
         // A faith loses a congregation. Left to the religion system to pronounce dead, which it
         // does when the last one goes.

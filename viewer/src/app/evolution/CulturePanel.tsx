@@ -1,6 +1,11 @@
 import { describe, type Frame, type Memory, type Motive, type Shock } from './stoneAgeModel.ts';
 import { CHARACTER, characters, type Trait } from './stoneCharacter.ts';
 import { SKILLS, techniques } from './stoneSkills.ts';
+import {
+  CUSTOM_KINDS, customKindText, customText, describeTradition, EMPHASES, emphasisText, kinOf, languageText, settling,
+  settlingText, traditionNames,
+} from './traditions.ts';
+import { monumentText, placeText } from './stoneGatherings.ts';
 import { STRAIT_KM } from './stoneRoutes.ts';
 import './culture-panel.css';
 
@@ -47,7 +52,9 @@ export function CulturePanel({ frame, foundations, span, selected, fr, focus, mo
   const pct = new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits: 0 }).format;
   const skill = (i: number) => techniques[SKILLS[i]][lang];
   const region = (i: number) => (fr ? 'Région ' : 'Region ') + (i + 1);
-  const culture = (id: number) => 'Culture ' + (id + 1);
+  const names = traditionNames(frame.cultures);
+  const culture = (id: number) => names[id];
+  const word = fr ? 1 : 0;
   const year = (n: number) => (fr ? 'An ' : 'Year ') + fmt(n);
   const dot = (id: number) => <i aria-hidden="true" style={{ backgroundColor: colour(id) }} />;
   const local = selected !== null ? frame.bands.get(selected) : undefined;
@@ -109,9 +116,126 @@ export function CulturePanel({ frame, foundations, span, selected, fr, focus, mo
           <span>{pct(character[i])}</span>
         </div>
       ));
-    const emphasis = fr
-      ? ['Cueillette', 'Chasse', 'Pêche', 'Vêtements chauds']
-      : ['Gathering', 'Hunting', 'Fishing', 'Cold-weather crafts'];
+    // What each people does most today, by head. Its name keeps what it did when it first stood apart.
+    const works = new Map<number, number[]>();
+    for (const b of frame.bands.values()) {
+      if (!b.traits) continue;
+      const sum = works.get(b.culture) ?? EMPHASES.map(() => 0);
+      b.traits.forEach((n, k) => { sum[k] += n * b.people; });
+      works.set(b.culture, sum);
+    }
+    const strengths = (id: number) => {
+      const sum = works.get(id) ?? [];
+      return sum.map((n, k) => ({ n, k })).sort((a, b) => b.n - a.n).slice(0, 3).map(({ k }) => emphasisText[EMPHASES[k]][word]);
+    };
+    const living = new Set(Array.from(frame.bands.values(), (b) => b.culture));
+    // A people that died out stays in the tree while somebody descends from it; whole dead branches are folded away.
+    const carried = new Set<number>();
+    for (const id of census.keys())
+      if (census.get(id)! > 0)
+        for (let at: number | null = id; at !== null && !carried.has(at); at = frame.cultures[at].parent) carried.add(at);
+    const kept = tree.filter(({ id }) => carried.has(id));
+    const gone = tree.filter(({ id }) => !carried.has(id));
+    const row = ({ id, depth }: { id: number; depth: number }) => {
+      const count = census.get(id)!;
+      const c = frame.cultures[id];
+      return (
+        <section
+          key={id}
+          className={depth && !local ? 'he-branch' : undefined}
+          style={{ marginInlineStart: local ? 0 : Math.min(5, depth) * 0.68 + 'rem' }}
+        >
+          <details>
+            <summary>
+              {dot(id)} <strong>{culture(id)}</strong>
+              <span>
+                {local
+                  ? pct(count / local.people)
+                  : count === 0
+                    ? fr
+                      ? 'Disparue'
+                      : 'No survivors'
+                    : fmt(count) + ' ' + (fr ? 'personnes' : 'people')}
+              </span>
+              {c.country && <span className="he-lineage-heritage he-tradition">{describeTradition(c, fr)}</span>}
+              <span className="he-lineage-heritage">
+                {c.parent === null ? (fr ? 'Origine' : 'Origin') : '↳ ' + culture(c.parent)} ·{' '}
+                {year(c.year)}{!c.country && ' · ' + skill(c.specialty)}
+                {!local && count > 0 && (
+                  <>
+                    {' '}
+                    · {fmt(regions.get(id) ?? 0)} {fr ? 'rég.' : 'reg.'}
+                  </>
+                )}
+                {temperament(c.character) && <> · {temperament(c.character)}</>}
+              </span>
+            </summary>
+            {living.has(id) && works.has(id) && (
+              <div className="he-founding">
+                <b>{fr ? 'Spécialités aujourd’hui' : 'What it does most today'}</b>
+                {strengths(id).map((work) => <span key={work}>{work}</span>)}
+              </div>
+            )}
+            {c.customs && (
+              <div className="he-founding">
+                <b>{fr ? 'Coutumes' : 'Customs'}</b>
+                {CUSTOM_KINDS.map((kind) => (
+                  <span key={kind}>
+                    {customKindText[kind][word]} <span>{customText[c.customs![kind]][word]}</span>
+                  </span>
+                ))}
+              </div>
+            )}
+            {living.has(id) && c.name && living.size > 1 && (
+              <div className="he-founding">
+                <b>{fr ? 'Peuples les plus proches' : 'Nearest kin'}</b>
+                {kinOf(frame.cultures, id, living, frame.year).slice(0, 3).map((kin) => (
+                  <span key={kin.id}>
+                    {culture(kin.id)}{' '}
+                    <span>
+                      {fr ? 'séparés il y a ' : 'parted '}{fmt(frame.year - kin.since)}{fr ? ' ans' : ' years ago'} ·{' '}
+                      {languageText[kin.language][word]}
+                    </span>
+                  </span>
+                ))}
+                {!kinOf(frame.cultures, id, living, frame.year).length && (
+                  <span>{fr ? 'Aucun parent vivant' : 'No living kin'}</span>
+                )}
+              </div>
+            )}
+            {!local && (
+              <div className="he-natures">
+                <b>{fr ? 'Caractère à la fondation' : 'Founding character'}</b>
+                {nature(c.character)}
+              </div>
+            )}
+            <div className="he-founding">
+              <b>{fr ? 'Savoir-faire à la fondation' : 'Founding skills'}</b>
+              {Array.from(c.founding, (score, i) => ({ i, score }))
+                .filter((s) => s.score > 0)
+                .sort((a, b) => b.score - a.score)
+                .map(({ i, score }) => (
+                  <span key={i}>
+                    {skill(i)} <span>{pct(score)}</span>
+                  </span>
+                ))}
+            </div>
+          </details>
+          <button
+            type="button"
+            onClick={() => focus(c.region)}
+            aria-label={
+              (fr ? 'Localiser le foyer de ' : 'Locate the homeland of ') +
+              culture(id) +
+              ' · ' +
+              region(c.region)
+            }
+          >
+            {region(c.region)} ↗
+          </button>
+        </section>
+      );
+    };
     return (
       <div className="he-lineages">
         {local && (
@@ -122,18 +246,21 @@ export function CulturePanel({ frame, foundations, span, selected, fr, focus, mo
         )}
         {local?.traits && (
           <>
-            <strong>{fr ? 'Pratiques locales' : 'Local emphasis'}</strong>
+            <strong>{fr ? 'Spécialités de la région' : 'What this region does most'}</strong>
             <div className="he-stage-counts">
               {local.traits.map((n, i) => (
                 <span key={i}>
-                  {emphasis[i]} <b>{pct(n)}</b>
+                  {emphasisText[EMPHASES[i]][word]} <b>{pct(n)}</b>
                 </span>
               ))}
+              <span>
+                {fr ? 'Vie' : 'Way of life'} <b>{settlingText[settling(local)][word]}</b>
+              </span>
             </div>
           </>
         )}
         <strong>
-          {fr ? 'Lignées' : 'Ancestry'} · {fmt(tree.length)}
+          {fr ? 'Lignées' : 'Ancestry'} · {fmt(kept.length)}
         </strong>
         {local ? (
           <details className="he-ties">
@@ -157,76 +284,19 @@ export function CulturePanel({ frame, foundations, span, selected, fr, focus, mo
             · {fmt(ties.length)} {fr ? 'liens d’échange' : 'exchange links'}
           </small>
         )}
-        {tree.map(({ id, depth }) => {
-          const count = census.get(id)!;
-          const c = frame.cultures[id];
-          return (
-            <section
-              key={id}
-              className={depth && !local ? 'he-branch' : undefined}
-              style={{ marginInlineStart: local ? 0 : Math.min(5, depth) * 0.68 + 'rem' }}
-            >
-              <details>
-                <summary>
-                  {dot(id)} <strong>{culture(id)}</strong>
-                  <span>
-                    {local
-                      ? pct(count / local.people)
-                      : count === 0
-                        ? fr
-                          ? 'Disparue'
-                          : 'No survivors'
-                        : fmt(count) + ' ' + (fr ? 'personnes' : 'people')}
-                  </span>
-                  <span className="he-lineage-heritage">
-                    {c.parent === null ? (fr ? 'Origine' : 'Origin') : '↳ ' + culture(c.parent)} ·{' '}
-                    {year(c.year)} · {skill(c.specialty)}
-                    {!local && count > 0 && (
-                      <>
-                        {' '}
-                        · {fmt(regions.get(id) ?? 0)} {fr ? 'rég.' : 'reg.'}
-                      </>
-                    )}
-                    {temperament(c.character) && <> · {temperament(c.character)}</>}
-                  </span>
-                </summary>
-                {!local && (
-                  <div className="he-natures">
-                    <b>{fr ? 'Caractère à la fondation' : 'Founding character'}</b>
-                    {nature(c.character)}
-                  </div>
-                )}
-                <div className="he-founding">
-                  <b>{fr ? 'Savoirs à la fondation' : 'Founding skills'}</b>
-                  {Array.from(c.founding, (score, i) => ({ i, score }))
-                    .filter((s) => s.score > 0)
-                    .sort((a, b) => b.score - a.score)
-                    .map(({ i, score }) => (
-                      <span key={i}>
-                        {skill(i)} <span>{pct(score)}</span>
-                      </span>
-                    ))}
-                </div>
-              </details>
-              <button
-                type="button"
-                onClick={() => focus(c.region)}
-                aria-label={
-                  (fr ? 'Localiser le foyer de ' : 'Locate the homeland of ') +
-                  culture(id) +
-                  ' · ' +
-                  region(c.region)
-                }
-              >
-                {region(c.region)} ↗
-              </button>
-            </section>
-          );
-        })}
+        {kept.map(row)}
+        {gone.length > 0 && (
+          <details className="he-ties">
+            <summary>
+              {fr ? 'Lignées éteintes' : 'Lines that died out'} · {fmt(gone.length)}
+            </summary>
+            {gone.map(row)}
+          </details>
+        )}
         <small>
           {fr
-            ? 'Les lignées se séparent lorsque les échanges restent faibles et les pratiques divergent. Les contacts peuvent aussi réunir deux traditions.'
-            : 'Branches form when exchange stays weak and practices diverge. Sustained contact can also merge traditions.'}
+            ? 'Une tradition se divise quand les échanges faiblissent, quand la distance grandit ou quand on ne vit plus de la même façon. Les contacts peuvent aussi en réunir deux. Sa description dit ce qu’elle faisait à ses débuts.'
+            : 'A tradition divides when exchange weakens, when distance grows or when people no longer live alike. Contact can also merge two. Its description says what it did when it began.'}
         </small>
       </div>
     );
@@ -269,9 +339,15 @@ export function CulturePanel({ frame, foundations, span, selected, fr, focus, mo
       case 'scout':
         return fr ? 'Retour de reconnaissance' : 'Scouts return';
       case 'merge':
-        return culture(e.culture) + (fr ? ' intégrée à ' : ' absorbed into ') + culture(e.into!);
+        return culture(e.culture) + (fr ? ' rejoint ' : ' absorbed into ') + culture(e.into!);
       case 'extinct':
-        return fr ? 'Fin de la lignée' : 'Lineage ends';
+        return fr ? 'Fin de la tradition' : 'Tradition ends';
+      case 'custom':
+        return (fr ? 'Nouvelle coutume' : 'New custom') + ' · ' + customText[e.custom!][word];
+      case 'gathering':
+        return fr ? 'Premier rassemblement' : 'First gathering';
+      case 'monument':
+        return monumentText[frame.monuments?.find((one) => one.region === e.region)?.kind ?? 'stones'][word];
       case 'management':
         return fr ? 'Gestion des plantes' : 'Plant management begins';
       case 'cultivation':
@@ -281,7 +357,7 @@ export function CulturePanel({ frame, foundations, span, selected, fr, focus, mo
       case 'farming':
         return fr ? 'Essor de l’agriculture' : 'Farming takes hold';
       case 'adoption':
-        return (fr ? 'Culture apprise auprès de ' : 'Cultivation learned from ') + region(e.from!);
+        return (fr ? 'Agriculture apprise auprès de ' : 'Cultivation learned from ') + region(e.from!);
       case 'abandon':
         return fr ? 'Abandon des cultures' : 'Cultivation abandoned';
       case 'canoe':
@@ -292,7 +368,7 @@ export function CulturePanel({ frame, foundations, span, selected, fr, focus, mo
       case 'return':
         return fr ? 'Repeuplement' : 'Resettlement';
       case 'contact':
-        return fr ? 'Mélange culturel' : 'Cultures mix';
+        return fr ? 'Traditions qui se mêlent' : 'Traditions mix';
       case 'lost':
         return (fr ? 'Oubli' : 'Forgotten') + ' · ' + skill(e.skill!);
       case 'learned':
@@ -301,7 +377,7 @@ export function CulturePanel({ frame, foundations, span, selected, fr, focus, mo
   };
   // Keep rare events visible even when many regions lose the same skill.
   const priority = (e: Memory) =>
-    ['cultivation', 'domestication', 'farming', 'merge', 'extinct', 'split', 'raid', 'crossing', 'origin'].includes(
+    ['cultivation', 'monument', 'domestication', 'farming', 'merge', 'extinct', 'split', 'raid', 'crossing', 'origin'].includes(
       e.kind,
     )
       ? 0
@@ -315,6 +391,8 @@ export function CulturePanel({ frame, foundations, span, selected, fr, focus, mo
   // Include an example of each kind before filling the remaining places.
   const examples = new Map<Memory['kind'], Memory>();
   if (selected === null) for (const e of events) if (!examples.has(e.kind)) examples.set(e.kind, e);
+  const gatherings = (frame.gatherings ?? []).filter((one) => selected === null || one.members.includes(selected))
+    .sort((a, b) => a.since - b.since);
   const recent = [...new Set([...examples.values(), ...events])]
     .slice(0, selected === null ? limit : events.length)
     .sort((a, b) => b.year - a.year || priority(a) - priority(b));
@@ -382,6 +460,26 @@ export function CulturePanel({ frame, foundations, span, selected, fr, focus, mo
               ? 'Événements'
               : 'Events'}
       </small>
+      {gatherings.length > 0 && (
+        <details className="he-ties" open={selected !== null}>
+          <summary>
+            {fr ? 'Rassemblements' : 'Gatherings'} · {fmt(gatherings.length)}
+          </summary>
+          {gatherings.slice(0, 40).map((one) => {
+            const mark = frame.monuments?.find(({ region: at }) => at === one.region);
+            const people = one.members.reduce((sum, i) => sum + (frame.bands.get(i)?.people ?? 0), 0);
+            return (
+              <button key={one.region} type="button" onClick={() => focus(one.region)}>
+                {region(one.region)} ↗{mark && ' · ' + monumentText[mark.kind][word]}
+                <small>
+                  {placeText[one.place][word]} · {one.members.length} {fr ? 'régions' : 'regions'} · {fmt(people)}{' '}
+                  {fr ? 'personnes à portée' : 'people within reach'} · {fr ? 'depuis l’an ' : 'since year '}{fmt(one.since)}
+                </small>
+              </button>
+            );
+          })}
+        </details>
+      )}
       {reasons.size > 0 && (
         <div className="he-lineage-motives">
           <strong>{fr ? 'Pourquoi on part' : 'Why people left'}</strong>

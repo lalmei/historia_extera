@@ -21,6 +21,7 @@ import { carveLadder, carveSettings } from '../terrain/synthesize.js';
 import { carveTerrain, forgetMesh, meanOnCoarser, prepareCarve } from '../terrain/carve.js';
 import { forgetEdgeKm } from '../core/min-heap.js';
 import { planetClimate } from '../climate/climate.js';
+import { raiseIceWall } from '../climate/legend.js';
 import { CORE_DEFAULTS, cellClimate } from '../climate/core.js';
 import { pageClimate } from '../evolution/climate-fields.js';
 import { cellStatsCollector, STAT_KEYS } from '../climate/cell-stats.js';
@@ -100,6 +101,7 @@ export async function finishPlanet({ frame, simMesh, seed, cells, pool = null, c
     const z = surf.heightKm;
     surf = null; warped = null;
     if (!surface) roughen(mesh, z, seed, F, fade, carveIn.lip);
+    if (climateOptions.legend) raiseIceWall(mesh, z, seed);
     lap('surface');
 
     // ── the climate, on this surface ──

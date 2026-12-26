@@ -120,12 +120,11 @@ public sealed class TerrainAtlas
     /// Rivers and drainage, derived from the height lattice.
     /// </summary>
     /// <remarks>
-    /// Never asked of the sampler point by point. A point sampler fundamentally cannot answer "is
-    /// there a river here" — the answer depends on the whole upstream catchment — and Vintage
+    /// Never asked of the sampler. A point sampler fundamentally cannot answer "is there a
+    /// river here" — the answer depends on the whole upstream catchment — and Vintage
     /// Story's sampler does not report rivers at all unless the Watersheds sampler is
     /// installed. Deriving them from height means rivers exist in all three phases and are
-    /// always consistent with the terrain they run over. A backend that knows its whole network
-    /// can hand that over instead, once, as an <see cref="IRiverSource"/>.
+    /// always consistent with the terrain they run over.
     ///
     /// <para>Built on its own grid at <see cref="HydrologyStride"/> rather than the simulation
     /// lattice, so unlike the rest of this class it does cost samples: one bulk batch at world
@@ -326,8 +325,23 @@ public sealed class TerrainAtlas
             GeologicActivity: Bilinear(s00.GeologicActivity, s10.GeologicActivity, s01.GeologicActivity, s11.GeologicActivity, tx, tz),
             ForestDensity: Bilinear(s00.ForestDensity, s10.ForestDensity, s01.ForestDensity, s11.ForestDensity, tx, tz),
             ShrubDensity: Bilinear(s00.ShrubDensity, s10.ShrubDensity, s01.ShrubDensity, s11.ShrubDensity, tx, tz),
-            Water: water);
+            Water: water)
+        {
+            MeasuredOre = s00.MeasuredOre is float o00 && s10.MeasuredOre is float o10
+                && s01.MeasuredOre is float o01 && s11.MeasuredOre is float o11
+                ? Bilinear(o00, o10, o01, o11, tx, tz)
+                : null,
+        };
     }
+
+    /// <summary>
+    /// The ore richness that at least <paramref name="share"/> of the land in
+    /// <paramref name="area"/> reaches, or null when the backend measures no ore. Costs no sample.
+    /// </summary>
+    public double? OreReachedBy(TerrainBounds area, double share) => _sampler.OreReachedBy(area, share);
+
+    /// <summary>The backend's own rivers, or null when they have to be derived. Costs no sample.</summary>
+    public IReadOnlyList<RiverLine>? RiverLines => _sampler.Rivers;
 
     /// <summary>
     /// A true sample of one point, memoised permanently.

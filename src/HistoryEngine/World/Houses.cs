@@ -2,6 +2,7 @@ using System.Globalization;
 using HistoryEngine.Core;
 using HistoryEngine.Entities;
 using HistoryEngine.Events;
+using HistoryEngine.Peoples;
 
 namespace HistoryEngine.World;
 
@@ -40,7 +41,7 @@ public static class Houses
     {
         EntityId id = world.Figures.NextId;
         EntityId bornAt = birthSettlementId.IsNone ? civilization.CapitalId : birthSettlementId;
-        EntityId faithId = FaithFor(world, civilization, bornAt, mother, father);
+        EntityId faithId = FaithFor(world, civilization, culture, bornAt, mother, father);
         FaithCharacter? teaching = world.Religions.Contains(faithId)
             ? world.Religions[faithId].Character
             : null;
@@ -94,18 +95,24 @@ public static class Houses
     public static EntityId FaithFor(
         WorldState world,
         Civilization civilization,
+        Culture culture,
         EntityId birthSettlementId,
         Figure? mother = null,
         Figure? father = null)
     {
+        // A people with one faith of its own hands it down wherever its children are born, and nobody else's.
+        if (world.OwnFaithOf(culture.Id) is { } own) return own.Id;
+
+        bool Open(EntityId faith) => !faith.IsNone && world.MayHold(civilization.Id, faith);
+
         if (world.Settlements.Contains(birthSettlementId))
         {
             EntityId held = world.Settlements[birthSettlementId].ReligionId;
-            if (!held.IsNone) return held;
+            if (Open(held)) return held;
         }
 
-        if (mother is not null && !mother.ReligionId.IsNone) return mother.ReligionId;
-        if (father is not null && !father.ReligionId.IsNone) return father.ReligionId;
+        if (mother is not null && Open(mother.ReligionId)) return mother.ReligionId;
+        if (father is not null && Open(father.ReligionId)) return father.ReligionId;
 
         return civilization.StateReligionId;
     }
@@ -118,15 +125,23 @@ public static class Houses
     /// was: the fallback for when no claimant exists. A house that dies out is replaced by
     /// somebody the chronicle had not been following, which is exactly how that goes.
     /// </remarks>
-    public static Figure FoundDynasty(
-        WorldState world, Civilization civilization, Culture culture, int year, IRng rng)
+    internal static Figure FoundDynasty(
+        WorldState world, Civilization civilization, Culture culture, int year, IRng rng, Role? role = null)
     {
         Sex sex = culture.Succession == SuccessionLaw.Agnatic
             ? Sex.Male
             : rng.Chance(0.5) ? Sex.Male : Sex.Female;
 
-        Figure founder = NewFigure(
-            world, civilization, culture, sex, year - rng.NextInt(AdultMinAge, AdultMaxAge + 1));
+        int born = year - rng.NextInt(AdultMinAge, AdultMaxAge + 1);
+
+        // Drawn either way, so what an author says of a founder moves nothing else.
+        if (role is not null)
+        {
+            sex = role.Sex ?? sex;
+            if (role.BirthYear.HasValue || role.Until > year) born = role.Born(year, rng.Fork("written"));
+        }
+
+        Figure founder = NewFigure(world, civilization, culture, sex, born);
 
         EntityId dynastyId = world.Dynasties.NextId;
         var house = new Dynasty(
@@ -211,6 +226,31 @@ public static class Houses
     }
 
     /// <summary>
+    /// Takes a grown person into a house that is not theirs by birth, and out of the one that was.
+    /// </summary>
+    /// <remarks>
+    /// Out of the old one entirely, because a house stands for as long as somebody on its roll is
+    /// alive: left on both, an adopted heir would keep a family going that has nobody in it.
+    /// Children who already have a house keep it.
+    /// </remarks>
+    public static void JoinByAdoption(
+        WorldState world, Figure figure, EntityId houseId, int year)
+    {
+        if (figure.DynastyId == houseId || !world.Dynasties.Contains(houseId)) return;
+
+        if (world.Dynasties.Contains(figure.DynastyId))
+        {
+            world.Dynasties[figure.DynastyId].MemberIds.Remove(figure.Id);
+            CloseHouseIfLast(world, figure, year);
+        }
+
+        Dynasty house = world.Dynasties[houseId];
+        figure.DynastyId = houseId;
+        house.MemberIds.Add(figure.Id);
+        AdoptLine(world, house, figure);
+    }
+
+    /// <summary>
     /// Puts a figure on a throne and records it.
     /// </summary>
     /// <param name="claim">
@@ -248,7 +288,11 @@ public static class Houses
         }
 
         EntityId previousHouse = civilization.RulingDynastyId;
-        if (!ruler.DynastyId.IsNone && previousHouse != ruler.DynastyId)
+        // A throne that may not pass by blood belongs to no family: whoever is chosen brings theirs along,
+        // and the house of the first ruler goes on giving the realm its name.
+        bool byBlood = previousHouse.IsNone
+            || world.History?.Forbids(civilization.Id, Prohibition.Inheritance, year) != true;
+        if (byBlood && !ruler.DynastyId.IsNone && previousHouse != ruler.DynastyId)
         {
             civilization.RulingDynastyId = ruler.DynastyId;
 
@@ -293,6 +337,7 @@ public static class Houses
             });
 
         civilization.CurrentRulerId = ruler.Id;
+        civilization.HeirId = EntityId.None;
         civilization.RulerSinceYear = year;
         civilization.RulerIds.Add(ruler.Id);
 
@@ -385,7 +430,7 @@ public static class Houses
     /// event is the single case where a bare string cannot say which is meant, and rewriting on a
     /// guess would turn a stale name into a wrong one.</para>
     /// </remarks>
-    private static void Restyle(WorldState world, Figure figure, string was)
+    internal static void Restyle(WorldState world, Figure figure, string was)
     {
         string now = figure.FullName;
         if (string.Equals(was, now, StringComparison.Ordinal)) return;
@@ -650,6 +695,10 @@ public static class Houses
         IReadOnlyList<EntityId>? extra = null,
         DetMap<string, string>? data = null)
     {
+        // Nobody is left to mourn, to inherit or to earn a byname from this one, and nothing is held back.
+        bool last = cause == DeathCause.WorldEnded;
+        if (!last && world.History?.Spares(figure, year) == true) return;
+
         // Read while the marriage still exists. Death clears the live spouse link below, but the
         // relationships and memories it leaves behind are permanent parts of the survivors.
         List<Figure> bereaved = Succession.ImmediateFamily(world, figure);
@@ -704,6 +753,8 @@ public static class Houses
             ("cause", cause == DeathCause.Execution ? CauseLabel(cause) : detail ?? CauseLabel(cause)),
             ("familyVerb", FamilyDeathVerb(cause)));
 
+        if (last) obituary[Narration.VoiceDataKey] = "ended";
+
         // An execution's detail is why, not what of: "for the death of Drusius". Put in the cause
         // slot it read "died at the age of 41, of for the death of Drusius". The reason keeps its
         // own key and the voice picks a line that says what a realm did, rather than what a body
@@ -738,6 +789,8 @@ public static class Houses
             extra: IndexedOn(figure, survivingSpouse, bereaved, extra),
             data: obituary,
             significance: notable ? Significance.Notable : Significance.Routine);
+
+        if (last) return;
 
         // Who was at the bedside, written after the death and read by nothing (#274).
         Apothecaries.AtDeathbed(world, figure, year, cause, notable);
@@ -930,6 +983,7 @@ public static class Houses
         DeathCause.Poisoning => "poisoning",
         DeathCause.Duel => "a quarrel settled with steel",
         DeathCause.LostAtSea => "the sea",
+        DeathCause.WorldEnded => "the end of the world",
         _ => "unknown causes",
     };
 }

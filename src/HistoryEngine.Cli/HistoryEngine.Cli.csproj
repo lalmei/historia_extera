@@ -9,6 +9,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- The Windows app is one program: started with its engine switch, it runs this one. -->
+    <InternalsVisibleTo Include="Historia Extera" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\HistoryEngine\HistoryEngine.csproj" />
   </ItemGroup>
 

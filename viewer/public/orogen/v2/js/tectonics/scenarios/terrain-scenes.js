@@ -15,6 +15,7 @@ import { PLANET_RADIUS_KM } from '../../core/sim-mesh.js';
 import { dot, cross, normalize } from '../../core/sphere-geom.js';
 import { sceneCanvas, addContinent, addApronAndTrench, addOcean, fillBackground } from './scene-kit.js';
 import { onlyMechanisms, mechanismsOn } from '../config.js';
+import { PLACED_SCENE } from './placed-lands.js';
 
 /** A scene's `focus`: where to look in a frame — here, the centre of the land cells carrying a flag. */
 function flagged(flag) {
@@ -119,6 +120,7 @@ const wholePlanet = scene => ({
 });
 
 export const TERRAIN_SCENES = [
+    PLACED_SCENE,
     from(MARGIN_SCENES, 'margins', { id: 'andes', label: 'An Andean margin', about: 'A continent overrides an ocean plate along its leading coast: a coastal range, a valley behind it, the main volcanic range, fold-and-thrust ridges inland — all parallel to the coast. Offshore, the trench and its outer rise; the trailing coast behind has a wide shelf.' }),
     from(MARGIN_SCENES, 'laramide', { id: 'laramide', label: 'A Laramide belt', about: 'A continent drives over a young slab, which goes in flat: deformation reaches far inland — a high interior with blocky basement ranges and a front range bracketing it, and no volcanoes (the magmatic gap).' }),
     from(BUDGET_SCENES, 'india', { id: 'india', label: 'A continental collision', about: '“India” reaches “Asia” and slides under it. On Asia’s side (the upper plate): a range along the suture, the plateau of thickened crust, a back range and a fall line. On India’s side: the highest range just off the suture, fold hills, then the foreland basin. Ridges run parallel to the suture.' }),
@@ -148,4 +150,5 @@ export const TERRAIN_SCENES = [
     wholePlanet(from(BUDGET_SCENES, 'history', { id: 'history', label: 'A whole planet (600 Myr)', endings: true, about: 'The start world run for 600 Myr with every rule on (building takes about a minute). Young belts stand high and sharp, old ones low but still grained; cratons flat and low; wide shelves on passive margins, narrow ones on active margins; mid-ocean ridges and trenches in the sea.' })),
     // (Phase 13: the same start world, twice as long — long enough for the supercontinent to break up, disperse and gather again)
     wholePlanet(from(BUDGET_SCENES, 'history', { id: 'cycle', label: 'The supercontinent cycle (1200 Myr)', maxMyr: 1200, endings: true, about: 'The start world run for 1200 Myr with every rule on (building takes two minutes or so). The supercontinent breaks up in a burst of rifts, its pieces drift apart, and over a few hundred Myr they gather again into a new one — about 90° from the last, where the mantle goes down — which in its turn breaks up (chart: the largest landmass’s share of the continental crust, how many landmasses, the rifts).' })),
+    wholePlanet({ ...PLACED_SCENE }),
 ];

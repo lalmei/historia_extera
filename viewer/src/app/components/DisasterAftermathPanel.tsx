@@ -1,3 +1,4 @@
+import { phrase } from '../i18n/french.ts';
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { readDisasterAftermath } from '../disasterAftermath';
 import type { DisasterLives } from '../disasterLives';
@@ -153,7 +154,7 @@ function Aftermath({ world, record, data }: { world: World; record: DisasterLive
   if (loss) fireSources.push({
     label: tr('lostReading'),
     href: href(`/knowledge/${claimKey(loss.transition.claimantId, loss.transition.claimId)}`),
-    detail: <blockquote className="border-s-2 border-[var(--rule)] ps-3 italic">{loss.claim.reading}</blockquote>,
+    detail: <blockquote className="border-s-2 border-[var(--rule)] ps-3 italic">{phrase(language, 'reading', loss.claim.reading)}</blockquote>,
     events: loss.event ? [loss.event] : undefined,
   });
   changes.push({

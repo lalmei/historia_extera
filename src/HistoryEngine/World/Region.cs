@@ -32,7 +32,8 @@ public sealed class Region
         bool isCoastal,
         double riverAccess,
         double harbourQuality,
-        double ruggedness)
+        double ruggedness,
+        double? oreRichness = null)
     {
         RiverAccess = riverAccess;
         HarbourQuality = harbourQuality;
@@ -45,6 +46,7 @@ public sealed class Region
         Rainfall = rainfall;
         Temperature = temperature;
         GeologicActivity = geologicActivity;
+        OreRichness = oreRichness ?? geologicActivity;
         IsLand = isLand;
         HasRiver = hasRiver;
         IsCoastal = isCoastal;
@@ -70,8 +72,14 @@ public sealed class Region
 
     public double Temperature { get; }
 
-    /// <summary>Mean geologic activity, in [0, 1]. Drives mining specialization.</summary>
+    /// <summary>Mean geologic activity, in [0, 1]. Drives disasters, building stone and shrines.</summary>
     public double GeologicActivity { get; }
+
+    /// <summary>
+    /// What there is to mine, in [0, 1]: the richness a tenth of the region's land reaches, or its
+    /// geologic activity on a world with no map of deposits.
+    /// </summary>
+    public double OreRichness { get; }
 
     public bool IsLand { get; internal set; }
 

@@ -1,4 +1,5 @@
 using System.Reflection;
+using HistoryEngine.Peoples;
 using HistoryEngine.Serialization;
 using HistoryEngine.Terrain;
 using HistoryEngine.World;
@@ -47,6 +48,41 @@ public sealed class ContinuationTests : IDisposable
         Save(HistoryRun.Continue(path, 150), "world.json");
 
         AssertSame(expected, WorldExporter.ToJson(HistoryRun.Continue(path, 240).ToExport()));
+    }
+
+    /// <summary>
+    /// A route's ways are part of what is saved, before and after its ships reach the high sea.
+    /// </summary>
+    [Theory]
+    [InlineData(11UL, 120, false)]
+    [InlineData(11UL, 270, false)]
+    [InlineData(3UL, 120, true)]
+    public void AContinuedWorldKeepsItsRealWays(ulong seed, int first, bool periodic)
+    {
+        WorldConfig config = TestWorlds.Standard(seed) with { RealWays = true, EastWestPeriodic = periodic };
+        string expected = WorldExporter.ToJson(HistoryRun.Execute(config).ToExport());
+        Assert.Contains("\"ways\":", expected);
+
+        string path = Save(HistoryRun.Execute(config with { Years = first }), "world.json.gz");
+
+        AssertSame(expected, WorldExporter.ToJson(HistoryRun.Continue(path, 300).ToExport()));
+    }
+
+    /// <summary>What an author wrote is dated against the last year, so there is no rest to carry on with.</summary>
+    [Fact]
+    public void AWorldWithAuthoredPeoplesIsNotSavedToBeContinued()
+    {
+        string folder = Path.Combine(_directory, "pack");
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, PeoplePack.FileName),
+            """{"format":1,"peoples":[{"id":"a","name":"Aans","appears":40,"homeland":{"x":900,"z":1000}}]}""");
+        PeoplePack pack = PeoplePack.Load(folder);
+        HistoryRun run = HistoryRun.Execute(
+            new WorldConfig { Seed = 42, Years = 50, WorldSize = 2048, MapRasterResolution = 32 }.WithPeoples(pack),
+            peoples: pack);
+
+        Assert.False(run.CanContinue);
+        Assert.Throws<NotSupportedException>(() => run.SaveState(Path.Combine(_directory, "world.json.gz")));
     }
 
     /// <summary>The rasters behind a run are usually gone by the time it is continued.</summary>

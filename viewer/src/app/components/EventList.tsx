@@ -3,11 +3,15 @@ import { getNarrationCoverage, getNarrationTemplates } from '../i18n/narration.t
 import { translateIn } from '../i18n/translations.ts';
 import { eventChoices, initialFilters, type EventFilters } from '../eventFilters';
 import { Fragment, useMemo, useState, type ReactNode } from 'react';
-import { narrate, separateStitchedEvents, stitchYears, unnarrated } from '../narrate';
+import { localizedDataValue, narrate, separateStitchedEvents, stitchYears, unnarrated } from '../narrate';
+import { worksLostIn } from '../houseOfLetters';
 import { figureOf, type World } from '../store';
 import type { EntityId, HistoryEvent } from '../types';
+import { ORIGIN_LABELS, ORIGINS, originOfEvent, type Origin } from '../origins';
 import { IconMap } from './icons';
 import { EntityLink } from './common';
+import { OriginBadge } from './OriginBadge';
+import { AdoptBox } from './Adoption';
 
 /**
  * How the viewpoint figure stood at this event, when that is not a fact the event itself
@@ -124,13 +128,17 @@ export function EventList({
   const fr = language === 'fr';
   const numberLocale = fr ? 'fr-FR' : undefined;
   const [local, setLocal] = useState(() => initialFilters(pageSize));
-  const { kind, limit, showRecord, showRegister } = chronicle?.filters ?? local;
+  // A filter kept in the browser's history from before there were origins has none.
+  const { kind, limit, showRecord, showRegister, origin = 'all' } = chronicle?.filters ?? local;
   const change = chronicle?.change ?? ((patch: Partial<EventFilters>) =>
     setLocal(current => ({ ...current, ...patch })));
+  const [adopting, setAdopting] = useState(false);
+  const authored = world.export.authored !== undefined;
   const tr = (key: string, values?: Record<string, string>) => translateIn(language, 'eventList', key, values);
-  const { spine, counts, routine } = useMemo(
-    () => eventChoices(events, separateRegister, showRegister),
-    [events, separateRegister, showRegister],
+  const { spine, counts, routine, origins, unhidden } = useMemo(
+    () => eventChoices(events, separateRegister, showRegister,
+      authored ? (event) => originOfEvent(world, event)! : undefined, origin),
+    [world, events, separateRegister, showRegister, authored, origin],
   );
   const kinds = useMemo(() => {
     const labels = [...counts].map(([name, count]) => ({ name, count, label: humanise(name, language) }));
@@ -184,6 +192,25 @@ export function EventList({
                 </select>
               </label>
             )}
+            {authored && (
+              <label className="min-w-0 flex-[1_1_11rem]">
+                <span className="he-label mb-1 block">{translateIn(language, 'common', 'Origin')}</span>
+                <select
+                  className="h-10 w-full min-w-0 px-2"
+                  value={origin}
+                  onChange={e => change({ origin: e.target.value as Origin | 'all', kind: 'all', limit: pageSize })}
+                >
+                  <option value="all">
+                    {translateIn(language, 'common', 'Every origin')} ({unhidden.toLocaleString(numberLocale)})
+                  </option>
+                  {ORIGINS.map((one) => (
+                    <option key={one} value={one}>
+                      {translateIn(language, 'common', ORIGIN_LABELS[one])} ({(origins.get(one) ?? 0).toLocaleString(numberLocale)})
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
           </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
             {separateRegister && (routine > 0 || showRegister) && (
@@ -206,6 +233,20 @@ export function EventList({
               />
               {tr('details')}
             </label>
+            {authored && (
+              <label
+                className="inline-flex min-h-8 cursor-pointer items-center gap-2 text-[var(--ink-soft)]"
+                title={translateIn(language, 'common', 'Tick events to make them true in the next worlds')}
+              >
+                <input
+                  type="checkbox"
+                  checked={adopting}
+                  className="size-4 shrink-0 accent-[var(--primary)]"
+                  onChange={e => setAdopting(e.target.checked)}
+                />
+                {translateIn(language, 'common', 'Adopt')}
+              </label>
+            )}
             {chronicle && !chronicle.error && (
               <span role="status" className="tabular-nums text-[var(--primary)] sm:ml-auto">
                 {translateIn(language, 'lists', 'eventCount', {
@@ -280,13 +321,19 @@ export function EventList({
               {group.map((event, index) =>
                 separateEvents ? (
                   <span key={event.id} className={chronicle ? 'block py-0.5 hover:bg-[var(--hover)] sm:py-1' : index ? 'mt-1 block' : 'block'}>
+                    {adopting && <AdoptBox world={world} event={event} />}
                     <NarratedEvent world={world} event={event} viewpoint={viewpoint} />
+                    <EventOrigin world={world} event={event} />
+                    <LostWorks world={world} event={event} />
                     {showRecord && <EventRecord world={world} event={event} viewpoint={viewpoint} />}
                   </span>
                 ) : (
                   <Fragment key={event.id}>
                     {index > 0 ? ' ' : null}
+                    {adopting && <AdoptBox world={world} event={event} />}
                     <NarratedEvent world={world} event={event} viewpoint={viewpoint} />
+                    <EventOrigin world={world} event={event} />
+                    <LostWorks world={world} event={event} />
                     {showRecord && <EventRecord world={world} event={event} viewpoint={viewpoint} />}
                   </Fragment>
                 ),
@@ -306,6 +353,38 @@ export function EventList({
         </button>
       )}
     </div>
+  );
+}
+
+/** Marks what is the author's. The rest is left plain: it is nearly every line, and the filter names it. */
+function EventOrigin({ world, event }: { world: World; event: HistoryEvent }) {
+  const origin = originOfEvent(world, event);
+  return !origin || origin === 'generated' ? null : <> <OriginBadge origin={origin} /></>;
+}
+
+/**
+ * Every work lost with a house of letters, under the line that tells of it (#241).
+ *
+ * The sentence can name only one and count the rest, and nothing else in the chronicle says which
+ * they were.
+ */
+function LostWorks({ world, event }: { world: World; event: HistoryEvent }) {
+  const { language } = useLanguage();
+  const works = worksLostIn(event);
+  if (works.length < 2) return null;
+  return (
+    <details className="mt-0.5 text-xs text-[var(--ink-faint)]">
+      <summary className="cursor-pointer">
+        {translateIn(language, 'housesOfLetters', 'The {count} works lost', { count: works.length })}
+      </summary>
+      <ul className="mt-1 space-y-0.5 pl-4">
+        {works.map((id) => (
+          <li key={id}>
+            <EntityLink world={world} id={id} />
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
 
@@ -351,7 +430,7 @@ function EventRecord({
     <span className="mt-0.5 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-xs text-[var(--ink-faint)]">
       {data.map(([key, value]) => (
         <span key={key}>
-          <span className="tracking-wide uppercase" title={key}>{translateIn(language, 'recordLabels', key)}</span> {value}
+          <span className="tracking-wide uppercase" title={key}>{translateIn(language, 'recordLabels', key)}</span> {localizedDataValue(language, key, value)}
         </span>
       ))}
       {extra.map((id) => (

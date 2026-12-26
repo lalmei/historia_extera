@@ -1,0 +1,49 @@
+{
+  // A small invented example. Copy the folder, then write your own.
+  "format": 1,
+  "name": "Two shores",
+  "others": 0,
+  "peoples": [
+    {
+      "id": "lampfolk",
+      "name": "Lampfolk",
+      "language": { "names": "names/lampfolk.txt" },
+      "government": "Monarchy",
+      "succession": "Elective",
+      "titles": { "ruler": "Lampwarden", "highPriest": "Wickkeeper", "commander": "Beacon-captain" },
+      "values": { "aggression": 0.25, "piety": 0.8 },
+      "homeland": { "biomes": ["Taiga", "TemperateForest"], "latitude": [0.0, 0.5] },
+      "capital": "Firstlight",
+      "houses": ["Orrel", "Vashti"],
+      "faith": { "name": "The Long Lamp", "deity": "Polytheistic", "festival": "Winter" },
+      "note": "They count the years by the lamps they have relit."
+    },
+    {
+      "id": "reedmen",
+      "name": "Reedmen",
+      "appears": 60,
+      "language": { "blend": ["semitic", "turkic"] },
+      "government": "Republic",
+      "values": { "mercantile": 0.9 },
+      "homeland": { "biomes": ["Grassland", "Steppe", "Savanna"], "river": true }
+    }
+  ],
+  "relations": [
+    { "from": "reedmen", "to": "lampfolk", "opinion": -0.4 }
+  ],
+  // Other words for the trades of towns, trades nobody has here, and one of your own. No event depends on them.
+  "trades": {
+    "rename": { "candlemaker": { "en": "Wick dippers", "fr": "Trempeurs de mèches" } },
+    "forbid": ["spectaclemaker"],
+    "add": [
+      { "id": "lamptender", "name": { "en": "Lamp tenders", "fr": "Veilleurs de lampes" }, "family": "Civic", "tier": "Village", "weight": 0.2 }
+    ]
+  },
+  // What you want to happen between them. Dates count back from the end of the run.
+  "schedule": [
+    { "id": "traders", "do": "Contact", "people": "reedmen", "with": "lampfolk", "at": -55 },
+    { "id": "oil-quarrel", "do": "Tension", "people": "reedmen", "with": "lampfolk", "from": -50, "to": -25, "level": 0.6, "over": "BorderDispute", "text": "The Reedmen say the lamps burn oil that was theirs." },
+    { "id": "oil-war", "do": "War", "people": "reedmen", "with": "lampfolk", "from": -30, "to": -25, "over": "BorderDispute" },
+    { "id": "oil-peace", "do": "Truce", "people": "lampfolk", "with": "reedmen", "from": -15, "to": 0 }
+  ]
+}

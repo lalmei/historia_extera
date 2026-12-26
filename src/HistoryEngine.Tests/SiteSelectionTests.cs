@@ -1,5 +1,6 @@
 using HistoryEngine.Core;
 using HistoryEngine.Entities;
+using HistoryEngine.Peoples;
 using HistoryEngine.Terrain;
 using HistoryEngine.World;
 using Xunit;
@@ -155,7 +156,7 @@ public sealed class SiteSelectionTests
                     // ore that ends up sited off the deposit is recorded as ordinary ground.
                     case SiteCharacter.Mine:
                         Assert.True(
-                            world.Terrain.SampleExact(s.X, s.Z).GeologicActivity
+                            world.Terrain.SampleExact(s.X, s.Z).Ore
                                 >= Specializations.OreThreshold,
                             $"{where} is recorded as a mine site on ground with no ore under it.");
                         break;
@@ -349,6 +350,44 @@ public sealed class SiteSelectionTests
             Assert.Equal(WaterKind.None, world.Terrain.SampleExact(s.X, s.Z).Water));
         Assert.All(world.Regions, r => Assert.True(r.Owner.IsNone || r.IsLand));
         Assert.Contains(world.Regions, r => !r.IsLand); // Somebody did go and look.
+    }
+
+    /// <summary>A written people asked for under water is seated beside it, and so is a written town.</summary>
+    [Fact]
+    public void WrittenPeoplesAndTownsAreNotPutInWaterEither()
+    {
+        string folder = Directory.CreateTempSubdirectory("historia-straits-").FullName;
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(folder, AuthoredHistory.FolderName));
+            File.WriteAllText(Path.Combine(folder, PeoplePack.FileName), """
+                {"format":1,"peoples":[
+                  {"id":"a","name":"Aans","capital":"Aanholt","homeland":{"x":880,"z":1100}},
+                  {"id":"b","name":"Bens","homeland":{"x":2400,"z":2100}}]}
+                """);
+            File.WriteAllText(Path.Combine(folder, AuthoredHistory.FolderName, "a.json"), """
+                {"people":"a","facts":[
+                  {"id":"t","kind":"TownFounded","at":-60,"name":"Newholt","x":1400,"z":1100}]}
+                """);
+            PeoplePack pack = PeoplePack.Load(folder);
+            WorldConfig config = (TestWorlds.Standard() with
+            {
+                RegionSize = 64, Years = 100, TerrainSource = "straits",
+            }).WithPeoples(pack);
+            WorldState world = HistoryRun.Execute(
+                config, new Straits(config.Bounds, WaterKind.Ocean), peoples: pack).World;
+
+            Assert.All(world.Settlements, s =>
+                Assert.Equal(WaterKind.None, world.Terrain.SampleExact(s.X, s.Z).Water));
+            Settlement seat = Assert.Single(world.Settlements, s => s.Name == "Aanholt");
+            Assert.InRange(world.Distance(seat.X, seat.Z, 880, 1100), 1, 256);
+            Settlement town = Assert.Single(world.Settlements, s => s.Name == "Newholt");
+            Assert.InRange(world.Distance(town.X, town.Z, 1400, 1100), 1, 256);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
     }
 
     /// <summary>Good land at every lattice node, cut by water into patches a realm soon fills.</summary>

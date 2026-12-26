@@ -23,6 +23,7 @@ packaging, and version updates. Run `make` or `make help` for the current target
 | `macos-install` | Rebuild and install the self-contained app into `/Applications` by default. Set `MACOS_INSTALL_DIR` to use another existing writable directory. |
 | `macos-release` | Build a self-contained zip and disk image with SHA-256 files. |
 | `macos-release-upload` | Build and upload those files to the matching GitHub draft release. |
+| `windows-release` | On Windows, build the app as one zip with its SHA-256 file. |
 | `docs-build` | Build the ProperDocs site strictly into `site/`. |
 | `docs-serve` | Run the ProperDocs development server. |
 | `bump-patch`, `bump-minor`, `bump-major` | Update every configured version-bearing file. |

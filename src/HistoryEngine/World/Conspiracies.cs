@@ -758,7 +758,8 @@ public static class Conspiracies
             0.08,
             0.85);
 
-        if (!Fork(world, leader, target, year, "attempt").Chance(chance))
+        if (!Fork(world, leader, target, year, "attempt").Chance(chance)
+            || world.History?.Spares(target, year) == true)
         {
             Close(
                 world,
@@ -939,7 +940,8 @@ public static class Conspiracies
         if (leader.IsAlive
             && leader.AgeIn(year) >= Succession.MajorityAge
             && !Succession.RulesElsewhere(world, leader, realm)
-            && !leader.DynastyId.IsNone)
+            && !leader.DynastyId.IsNone
+            && world.History?.KeepsThrone(world, realm, leader, year) != true)
         {
             Houses.Enthrone(
                 world, realm, culture, leader, year, "by the conspiracy that unseated " + target.FullName);

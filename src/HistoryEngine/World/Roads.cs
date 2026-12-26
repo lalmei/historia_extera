@@ -80,22 +80,7 @@ public sealed class Roadbed
     /// </remarks>
     private const int PassTollDivisor = 3;
 
-    // Eight neighbours in the same fixed order the terrain layer uses. The order is part of the
-    // determinism contract everywhere it appears; here it is belt and braces, since the frontier's
-    // key already makes every pop unique.
-    private static readonly int[] OffsetX = { 1, 1, 0, -1, -1, -1, 0, 1 };
-    private static readonly int[] OffsetZ = { 0, 1, 1, 1, 0, -1, -1, -1 };
-
-    /// <summary>Chamfer steps: an orthogonal move is 3, a diagonal 4, as in the distance planes.</summary>
-    private const int OrthogonalStep = 3;
-
-    private const int DiagonalStep = 4;
-
-    private readonly int _width;
-    private readonly int _height;
-    private readonly int _stride;
-    private readonly TerrainBounds _bounds;
-    private readonly bool _eastWestPeriodic;
+    private readonly GroundGrid _grid;
 
     private readonly bool[] _submerged;
     private readonly bool[] _isRiver;
@@ -103,26 +88,24 @@ public sealed class Roadbed
     private readonly int[] _ruggedness;
 
     private Roadbed(
-        int width,
-        int height,
-        int stride,
-        TerrainBounds bounds,
-        bool eastWestPeriodic,
+        GroundGrid grid,
         bool[] submerged,
         bool[] isRiver,
         bool[] isPass,
         int[] ruggedness)
     {
-        _width = width;
-        _height = height;
-        _stride = stride;
-        _bounds = bounds;
-        _eastWestPeriodic = eastWestPeriodic;
+        _grid = grid;
         _submerged = submerged;
         _isRiver = isRiver;
         _isPass = isPass;
         _ruggedness = ruggedness;
     }
+
+    internal GroundGrid Grid => _grid;
+
+    internal bool IsRiver(int cell) => _isRiver[cell];
+
+    internal bool IsPass(int cell) => _isPass[cell];
 
     /// <summary>
     /// Reads the ground a road can be cut through, on the grid hydrology already primed.
@@ -166,7 +149,7 @@ public sealed class Roadbed
         }
 
         return new Roadbed(
-            w, h, stride, atlas.Bounds, atlas.EastWestPeriodic,
+            new GroundGrid(w, h, stride, atlas.Bounds, atlas.EastWestPeriodic),
             submerged, isRiver, isPass, ruggedness);
     }
 
@@ -188,90 +171,53 @@ public sealed class Roadbed
     public Road? Cut(
         int fromX, int fromZ, int toX, int toZ, TradeRouteMode mode, RoadGrade grade, int year)
     {
-        int source = IndexOfWorld(fromX, fromZ);
-        int target = IndexOfWorld(toX, toZ);
+        int source = _grid.IndexOfWorld(fromX, fromZ);
+        int target = _grid.IndexOfWorld(toX, toZ);
 
-        var points = new List<RoadPoint> { new(fromX, fromZ) };
+        int[]? cells = _grid.Search(source, target, new RoadRule(this, source, target, mode, grade));
+        if (cells is null) return null;
 
-        if (source != target)
-        {
-            int[]? cells = Search(source, target, mode, grade);
-            if (cells is null) return null;
-
-            AppendInterior(points, cells);
-        }
-
-        points.Add(new RoadPoint(toX, toZ));
+        List<RoadPoint> points = _grid.Trace(fromX, fromZ, cells, toX, toZ);
 
         return new Road(
             points,
             grade,
             builtYear: year,
             pavedYear: grade == RoadGrade.Paved ? year : null,
-            length: LengthOf(points));
+            length: _grid.LengthOf(points));
     }
 
-    /// <summary>Dijkstra over the cell graph, returning the cells from source to target.</summary>
-    private int[]? Search(int source, int target, TradeRouteMode mode, RoadGrade grade)
+    /// <summary>Which cells a road may use between two towns, and what each one costs it.</summary>
+    private readonly struct RoadRule : IGroundRule
     {
-        int n = _width * _height;
+        private readonly Roadbed _bed;
+        private readonly int _source;
+        private readonly int _target;
+        private readonly TradeRouteMode _mode;
+        private readonly RoadGrade _grade;
 
-        var cost = new int[n];
-        var previous = new int[n];
-        var settled = new bool[n];
-
-        for (int i = 0; i < n; i++)
+        public RoadRule(Roadbed bed, int source, int target, TradeRouteMode mode, RoadGrade grade)
         {
-            cost[i] = int.MaxValue;
-            previous[i] = -1;
+            _bed = bed;
+            _source = source;
+            _target = target;
+            _mode = mode;
+            _grade = grade;
         }
 
-        cost[source] = 0;
+        public int Layers => 1;
 
-        // Keyed on cost × cells + index, so the frontier has a total order and the minimum is
-        // unique. That is what makes the result independent of the heap's internal tie-breaking,
-        // which is not part of any framework's contract.
-        var frontier = new PriorityQueue<int, long>();
-        frontier.Enqueue(source, ((long)cost[source] * n) + source);
+        // Water is impassable except where the road has to start or finish.
+        public int Enter(int cell, int layer) =>
+            _bed._submerged[cell] && cell != _source && cell != _target ? -1 : 0;
 
-        while (frontier.TryDequeue(out int idx, out _))
-        {
-            if (settled[idx]) continue;
-            settled[idx] = true;
-            if (idx == target) break;
+        public bool LeadsOn(int cell) => true;
 
-            int i = idx % _width;
-            int j = idx / _width;
-
-            for (int d = 0; d < 8; d++)
-            {
-                if (!TryNeighbour(i, j, d, out int next)) continue;
-                if (settled[next]) continue;
-
-                // Water is impassable except where the road has to start or finish.
-                if (_submerged[next] && next != source && next != target) continue;
-
-                int step = (OffsetX[d] != 0 && OffsetZ[d] != 0) ? DiagonalStep : OrthogonalStep;
-                int relaxed = cost[idx] + (step * (Toll(idx, mode, grade) + Toll(next, mode, grade)));
-
-                if (relaxed >= cost[next]) continue;
-
-                cost[next] = relaxed;
-                previous[next] = idx;
-                frontier.Enqueue(next, ((long)relaxed * n) + next);
-            }
-        }
-
-        if (cost[target] == int.MaxValue) return null;
-
-        var reversed = new List<int>();
-        for (int at = target; at >= 0; at = previous[at]) reversed.Add(at);
-        reversed.Reverse();
-        return reversed.ToArray();
+        public int Toll(int cell) => _bed.Toll(cell, _mode, _grade);
     }
 
     /// <summary>What one cell costs to travel over, for this transport and this grade.</summary>
-    private int Toll(int idx, TradeRouteMode mode, RoadGrade grade)
+    internal int Toll(int idx, TradeRouteMode mode, RoadGrade grade)
     {
         int weight = grade == RoadGrade.Paved ? PavedSlopeWeight : TrackSlopeWeight;
         int toll = FlatToll + (_ruggedness[idx] * weight / 100);
@@ -289,99 +235,6 @@ public sealed class Roadbed
 
         return toll;
     }
-
-    /// <summary>
-    /// Adds a vertex wherever the way turns, dropping the endpoint cells and every straight run.
-    /// </summary>
-    /// <remarks>
-    /// The cells are a dense trail at one vertex per 64 units; the road is the shape of that trail.
-    /// Keeping only the turns cuts a typical path from around thirty points to under ten, which is
-    /// export bytes and viewer geometry saved for a line that draws identically. The first and last
-    /// cells are dropped because the caller has the settlements' exact coordinates, which are truer
-    /// than the grid cell containing them.
-    /// </remarks>
-    private void AppendInterior(List<RoadPoint> points, int[] cells)
-    {
-        for (int k = 1; k < cells.Length - 1; k++)
-        {
-            int previousStep = StepBetween(cells[k - 1], cells[k]);
-            int nextStep = StepBetween(cells[k], cells[k + 1]);
-            if (previousStep == nextStep) continue;
-
-            int i = cells[k] % _width;
-            int j = cells[k] / _width;
-            points.Add(new RoadPoint(
-                _bounds.MinX + (i * _stride), _bounds.MinZ + (j * _stride)));
-        }
-    }
-
-    /// <summary>Direction from one cell to the next, as a packed pair. Only equality is asked of it.</summary>
-    private int StepBetween(int from, int to)
-    {
-        int di = (to % _width) - (from % _width);
-        int dj = (to / _width) - (from / _width);
-
-        // A wrapped step reads as a jump the width of the world; normalise it back to one cell so
-        // a road crossing the seam is not given a spurious corner there.
-        if (_eastWestPeriodic && di > 1) di -= _width;
-        if (_eastWestPeriodic && di < -1) di += _width;
-
-        return ((di + 1) * 3) + (dj + 1);
-    }
-
-    /// <summary>Length along the polyline, the short way round a periodic world.</summary>
-    private double LengthOf(List<RoadPoint> points)
-    {
-        double length = 0.0;
-
-        for (int i = 1; i < points.Count; i++)
-        {
-            length += _bounds.Distance(
-                points[i - 1].X, points[i - 1].Z, points[i].X, points[i].Z, _eastWestPeriodic);
-        }
-
-        return length;
-    }
-
-    private bool TryNeighbour(int i, int j, int d, out int index)
-    {
-        index = -1;
-
-        int ni = i + OffsetX[d];
-        int nj = j + OffsetZ[d];
-
-        if (nj < 0 || nj >= _height) return false;
-
-        if (_eastWestPeriodic)
-        {
-            ni = WrapIndex(ni, _width);
-        }
-        else if (ni < 0 || ni >= _width)
-        {
-            return false;
-        }
-
-        index = (nj * _width) + ni;
-        return index != (j * _width) + i;
-    }
-
-    private int IndexOfWorld(int x, int z)
-    {
-        int normalizedX = _eastWestPeriodic ? _bounds.WrapX(x) : x;
-        int i = Math.Clamp(
-            (normalizedX - _bounds.MinX + (_stride / 2)) / _stride, 0, _width - 1);
-        int j = Math.Clamp((z - _bounds.MinZ + (_stride / 2)) / _stride, 0, _height - 1);
-
-        if (_eastWestPeriodic) i = WrapIndex(i, _width);
-
-        return (j * _width) + i;
-    }
-
-    private static int WrapIndex(int i, int width)
-    {
-        int wrapped = i % width;
-        return wrapped < 0 ? wrapped + width : wrapped;
-    }
 }
 
 /// <summary>When a commercial link has earned a physical way, and what it costs to give it one.</summary>
@@ -395,8 +248,8 @@ public sealed class Roadbed
 ///
 /// <para><b>Coastal routes get no road,</b> and that is a claim rather than an omission: a coastal
 /// route is sailed. The engine models no hulls, no ports beyond access, and no sea lanes, so a
-/// polyline hugging the shore would be geometry nothing in the simulation earned. When ships exist,
-/// their courses can be added here as the thing they are.</para>
+/// polyline hugging the shore would be geometry nothing in the simulation earned. The way its ships
+/// take is found by <see cref="Wayfinder"/>, in a world with real ways.</para>
 /// </remarks>
 public static class Roads
 {

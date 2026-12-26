@@ -18,6 +18,9 @@ Use `--help` for the usage text compiled into the current checkout.
 | `--civs <n>` | `8` | Requested founding civilizations. The library permits zero. |
 | `--size <n>` | `4096` | Side length of the square world in abstract units. |
 | `--east-west-periodic` | off | Join east and west while leaving north and south bounded. |
+| `--real-ways` | off | Charge journeys and marches for the way the ground offers instead of the straight line. The same seed gives another history. See [Real ways](#real-ways). |
+| `--early-centuries` | off | Follow the groups of people who live outside the realms, year by year. Needs a pack of peoples with `origins`. See [Early centuries](#early-centuries). |
+| `--with <names>` | none | Optional features, separated by commas, or `all`: `land`, `mines`, `climate`, `herds`, `markets`, `vassals`, `learning`, `heresies`, `fires`, `omens`, `old-omens`, `ruins`, `reclaim`, `rumours`, `legends`, `free-legends`, `secrets`, `plots`, `customs`, `nature`, `travel`, `papers`, `free-peoples`. `all` leaves out the two that begin with `free`. |
 | `--raster <n>` | `256` | Resolution per axis of the map raster in the export. |
 | `--out <path>` | `viewer/public/worlds/world.json` | Output JSON path. Parent directories are created. A path ending `.gz` is written gzipped. |
 | `--pretty` | off | Indent JSON. Pretty output is not the canonical byte form. |
@@ -25,8 +28,12 @@ Use `--help` for the usage text compiled into the current checkout.
 | `--continue <path>` | none | Carry a saved world on to `--years`, its new total length. See [Continuing a world](#continuing-a-world). |
 | `--no-state` | off | Do not write the state file that `--continue` needs. |
 | `--controlled` | off | For programs: report progress as JSON lines and accept `stop` on standard input. |
+| `--inspect <path>` | none | Print what lies in a folder of your own data as JSON, faults included, and simulate nothing. |
 | `--birth` | off | Print the seed's world and how it formed as JSON and simulate nothing. |
 | `--fingerprint` | off | Print only the export SHA-256 digest and write no world file. |
+| `--peoples <dir>` | none | Seat the peoples of a [pack](peoples.md). It sets the number of founding civilizations. |
+| `--tries <n>` | `1` | Seeds to try, from `--seed` up, until a world agrees with the [histories](peoples.md#a-history-of-your-own) of the pack. |
+| `--astra-seed <n>` | none | Use the sky [Astra Extera](https://github.com/lalmei/astra_extera) gives the Vintage Story save with this seed, instead of rolling one. The history still comes from `--seed`. |
 | `--terrain <path>` | none | Load a raster manifest instead of procedural terrain. |
 | `--emit-terrain <dir>` | none | Bake procedural terrain to a manifest and PGM layers, then exit. |
 | `--terrain-res <n>` | `512` | Resolution per axis for `--emit-terrain`; must be at least 2. |
@@ -57,6 +64,101 @@ The export records a configuration hash, system-order hash, engine version, and 
 `--raster` affects the presentation payload and is deliberately excluded from the simulation
 configuration hash.
 
+## Real ways
+
+By default a journey or a march is charged the straight distance between two towns, unless a road was built. With
+`--real-ways` it is charged the way a traveller could take:
+
+- **By land**, along valleys and through passes, with few river crossings, round marsh, ice and desert when the detour is
+  modest.
+- **By river**, on the river.
+- **By sea**, along the coast, crossing at most about 64 units of open water. Forty years after shipbuilding began in
+  either town, ships cross up to about 320 units. If the town loses the craft they return to the coast.
+
+A built road still counts for its own length. Trade, plague and settlement keep the straight distance. The option is part
+of the world: a continued world keeps it, and its `configHash` differs. The `/new` form has the same switch.
+
+## Fires, heresies, techniques, signs and rumours
+
+`--with fires` lets towns burn, sicken from their water and build again. `--with heresies` lets teachings spread inside a faith,
+be forbidden and tried, and sometimes become a faith. `--with learning` gives the world twelve techniques to find, teach and
+lose. All three change the history.
+
+`--with omens` adds signs in the thirty years before an ending a pack of peoples has written, and `--with old-omens` in the
+hundred years before. `--with rumours` adds how each people tells an event. Both only read the history.
+
+## Legends
+
+`--with legends` adds what is still told of the dead, the ruins, the bad years, the beasts on the road, the lost things and the
+beginnings of peoples. Each legend starts from something the chronicle says and changes as it goes from town to town. It only
+reads the history.
+
+In a world made from a [pack of peoples](peoples.md), no legend is about the peoples, the towns and the people an author wrote,
+blames them, or is told by them. `--with free-legends` lifts that. `--with all` does not include it.
+
+## Beasts, daily life and roads
+
+`--with nature` adds the beasts and plants of every region, the remedies people take, and how each town eats, dresses and
+builds. `--with travel` adds what is met on every road, how long it takes, where to sleep and what to fear. Both only read the
+history.
+
+In a world made from a [pack of peoples](peoples.md), the peoples an author wrote have no invented remedies, meals, inns or
+tolls. `--with free-peoples` lifts that. Beasts, distances and dangers are always there.
+
+## Laws, feasts and sayings
+
+`--with customs` gives each people its own laws, feasts and sayings. Every one grows from something the chronicle holds, such
+as a flood, a siege or a wise ruler, and the world file carries the id of that event. Two peoples share one only where one took
+it from the other. A law or a feast may since have been softened, forgotten or struck out. It only reads the history.
+
+In a world made from a [pack of peoples](peoples.md), a people whose history an author wrote gets none, and no other people's
+customs name it. `--with customs,free-peoples` lifts that. `--with all` does not.
+
+## Papers
+
+`--with papers` adds what people of the time wrote: letters, treaties, records of a trial, notices, travel notes, wills, reports,
+petitions and merchants' accounts. There are about 50 in 500 years, and never more than 90. Each rests on events of the chronicle and is
+written from where its author stood, so it may flatter, complain or lie. It only reads the history.
+
+In a world made from a [pack of peoples](peoples.md), no paper is by, to or about the peoples, the towns and the people an
+author wrote. `--with free-peoples` lifts that. `--with all` does not include it.
+
+## Secrets and hidden groups
+
+`--with secrets` adds what was behind some of the events: who knows, who lies, and a trail of clues that leads there. It also
+names a few hidden groups that would explain them. It only reads the history.
+
+`--with plots` lets hidden groups act: they kill, steal, smuggle and stir up towns, and some are found out and tried. This changes
+the history. It brings `secrets` with it.
+
+In a world made from a [pack of peoples](peoples.md), neither touches the peoples, the towns and the people an author wrote.
+`--with free-peoples` lifts that. `--with all` does not include it.
+
+## Early centuries
+
+A history made from a [pack with origins](peoples.md#what-came-before) starts in a country full of people, yet the
+chronicle says little until the realms appear. With `--early-centuries` it follows those people as groups of about
+forty-five until a realm takes their country. Groups move, split, join a neighbour, lose people in hard years and quarrel
+over pasture or water. Several of them meet every year at a ford, a sheltered shore or a pass, and a few such places keep
+a stone circle, a painted cave, a mound or carved rocks.
+
+Everything else stays as it was: the same towns, wars, people and books as without the option. Only the numbers of the
+events shift, and `configHash` differs. Without a pack that has `origins` the command stops with an error.
+
+## A climate that changes
+
+With `--with climate` the world grows colder and warmer, drier and wetter, over decades and centuries. It opens in the
+climate of its map. A cold century hurts places far from the equator and high up, and can help hot lowlands; a dry one
+hurts dry country. Famines and empty villages follow. The chronicle names the few periods that stood out.
+
+## Herds and fisheries
+
+With `--with herds` every town keeps the beasts its land suits, and towns on the sea or a lake share its fish. Herds shrink
+after bad harvests and in a sickness of beasts, which travels with trade and with armies. Water fished by too many people
+empties for some fifteen years, and a town that lived from it may turn to other work.
+
+Both change the history, so `configHash` differs. They can be combined: `--with climate,herds`.
+
 ## Continuing a world
 
 Every run writes a state file beside its world: `world.json` gets `world.state.gz`. With it, the
@@ -73,6 +175,10 @@ path to leave the shorter world alone. The result is byte-identical to a single 
 A state file is only valid for the engine build that wrote it and the world it was written with.
 If it cannot be used, the engine can still run the seed again from year 1, but only when `--out`
 names a different file, so that a history is never replaced by one that may differ from it.
+
+A world made from a [pack of peoples](peoples.md) has no state file and cannot be continued: its
+histories are dated up to its last year. Run the pack again with more `--years` instead. `--peoples`
+and `--prehistory` cannot be combined, because each founds the first realms.
 
 With `--controlled`, progress is written as lines of `progress` followed by one JSON object. Its
 `phase` is `terrain`, `restoring`, `land`, `history`, `saving` or `saved`. The one `land` line holds
@@ -97,7 +203,7 @@ the program that started it.
 ```
 
 Layers may have different pixel dimensions; each is sampled over the same extent. The format describes one square world
-starting at `(0, 0)`; it does not declare wrapping topology. `worldSize` is the simulation
+starting at `(0, 0)`. `worldSize` is the simulation
 extent, not the pixel count.
 
 `height` is required and must provide `min`, `max`, and a normalized `seaLevel` in the range
@@ -106,13 +212,39 @@ forest, and shrub layers are optional and use a 0–1 range when no range is dec
 The optional water layer uses raw normalized pixels, ignoring `min` and `max`. A value
 above 0.5 marks an inland lake; height below sea level marks ocean.
 
+The optional `ore` layer says how rich the deposits are, from 0 for none to 1 for the richest.
+Realms then send miners there, and nowhere else. A region counts as ore country when a tenth of
+its land reaches 0.35. Without the layer, active ground stands in for ore. The layer changes
+neither eruptions nor earthquakes, which follow `geology`.
+
+`"rivers": "rivers.json"` names a file of river lines. The history then has the rivers of the map
+instead of rivers derived from its heights:
+
+```json
+{ "lines": [[12000, 300, 900, 12400, 700, 1100, 12500, 1300, 1200]] }
+```
+
+Each line lists its points in the direction of the water, three whole numbers from 0 to 65535 for
+each point: position from west to east, position from north to south, and width. The width is
+relative to the widest river and grows as the square root of the discharge. Rivers that meet share
+a point exactly. The widest rivers count, on at most the wettest 4% of the land.
+
+`"eastWestPeriodic": true` says that the east edge continues at the west edge. The loader refuses a
+map whose edges do not meet. `false` says that the map is flat, and `--east-west-periodic` is then
+refused. Say nothing and the history may be run either way.
+
+A map of part of a planet should say which part, with `"latitudes": [59, 20]`: the north edge
+first, then the south edge, in degrees, negative south of the equator. Seasons and any modeled
+climate follow it. Without it the map is read as running from pole to pole, which gives the
+southern half of a northern continent its winter in summer.
+
 When climate or ecology layers are absent, the sampler models temperature and rainfall from
 map row and elevation, then derives geology, forest, and shrub density. Modeled fields are
 not reported as measured capabilities. Missing lake data stays missing rather than turning
 every height depression into a lake.
 
-`rivers` is optional and is JSON, not PGM. Each reach is a line running downstream, as repeated triples of
-`u`, `v` and flow in m³ a second. `u` and `v` are fractions of the map from its northwest corner:
+`rivers` may also be written `{ "file": "rivers.json" }`, and its file may give flows instead of widths. Each
+reach is then a line running downstream, as repeated triples of `u`, `v` and flow in m³ a second. `u` and `v` are fractions of the map from its northwest corner:
 
 ```json
 { "reaches": [[0.41, 0.20, 900, 0.42, 0.23, 1400], [0.45, 0.22, 600, 0.42, 0.23, 1400]] }
@@ -124,9 +256,9 @@ With it, history uses these rivers instead of deriving its own.
 note. The manifest bytes and every named file contribute to terrain provenance, so changing
 the pixels changes the configuration hash even when the paths stay the same.
 
-The format does not currently accept a separate ocean mask or
-a topology declaration. Without a `rivers` layer, hydrology derives rivers from height using a depression-filled
-drainage surface; the exported elevation itself is not changed. The
+The format does not currently accept a separate ocean mask. Without river lines, hydrology
+derives rivers from height using a depression-filled drainage surface; the exported elevation
+itself is not changed. The
 [terrain trial](../dev/terrain-trial.md) explains the known interchange limits.
 
 ## Output modes
@@ -162,3 +294,17 @@ make terrain-generate TERRAIN=build/terrain
 make terrain-worldengine
 make terrain-generate TERRAIN=build/terrain-worldengine
 ```
+
+## Maps for a Vintage Story world
+
+A planet, or the part of it a history was run on, can be drawn as the pictures that a heightmap converter reads:
+
+```sh
+cd viewer
+node dev/grow-planet.mjs 1234 my.planet --terrain 2500000 --source my.source
+node dev/export-game.mjs my.source my-map --window 300,120,110,110 --world my-world.json.gz
+```
+
+The folder gets the heights, the rain, the biomes, a file in the layout of Azgaar's generator, the place of every town in
+blocks, and `settings.txt` with what to type in the converter. Try a small piece first: `--cut 6000,4000,2048,2048` keeps
+2,048 pixels of the map at its true scale. All the options are in `docs/dev/design-game-maps.md`.

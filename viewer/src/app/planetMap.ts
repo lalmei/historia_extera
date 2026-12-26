@@ -5,7 +5,32 @@ import type { CloudCover, PlanetTerrain } from './evolution/terrain.ts';
 export interface Surface {
   surface: HTMLCanvasElement;
   sea?: HTMLCanvasElement;
+  /** Over the globe, drifting. */
   clouds?: CloudCover;
+  /** Draws what is seen from near, finer than the surface. */
+  fine?: FineGround;
+  /** Heights and pictures of any window of the ground, for the relief. */
+  land?: Land;
+}
+
+/** What public/orogen/historia-detail.js gives historia-land.js. */
+export interface Land {
+  /** Whether it is painted as seen from space, which clouds belong to. */
+  space?: boolean;
+  dig(window: object, signal?: AbortSignal, ticket?: { order: number }): Promise<object>;
+  paint?(ground: object, window: object): HTMLCanvasElement;
+}
+
+/** A tile of the ground, as public/orogen/historia-detail.js paints it. */
+export interface GroundTile { L: number; tx: number; ty: number }
+
+export interface FineGround {
+  tiles: { onTile: (() => void) | null };
+  want(places: ([number, number] | null)[], pixels: number): unknown;
+  rest(): void;
+  painted(): GroundTile[];
+  paint(tile: GroundTile): HTMLCanvasElement;
+  size: { tile: number; slot: number };
 }
 
 export interface Projection {
@@ -15,10 +40,11 @@ export interface Projection {
 
 // Only library URLs can refer to a companion on the local server. A copied export
 // from another origin must never pick up a local planet with the same basename.
-export function companionName(source: string, base: string) {
+export function companionName(source: string, base: string, root = import.meta.env?.BASE_URL ?? '/') {
   const url = new URL(source, base);
-  if (url.origin !== new URL(base).origin) return;
-  return /^\/worlds\/(world-s\d+-y\d+-c\d+-z\d+(?:-ewp)?(?:-p\d+)?-orogen\.json\.gz)$/.exec(url.pathname)?.[1];
+  const home = root.replace(/\/?$/, '/');
+  if (url.origin !== new URL(base).origin || !url.pathname.startsWith(home)) return;
+  return /^worlds\/(world-s\d+-y\d+-c\d+-z\d+(?:-ewp)?(?:-ways)?(?:-f[0-9a-f]+)?(?:-d[0-9a-f]{8})?(?:-p\d+)?-orogen\.json\.gz)$/.exec(url.pathname.slice(home.length))?.[1];
 }
 
 /** What a planet's surface is painted from: two columns per row of latitude, from the north-west. */
@@ -30,22 +56,34 @@ export interface PlanetRaster {
   water: ArrayLike<number>;
 }
 
-/** The planet's own relief where the engine exported it, or else its square samples stretched. */
-export function planetRaster(raster: DecodedRaster): PlanetRaster {
+/** The planet's own relief where the engine exported it, or else the square samples every world has. */
+export function reliefOf(raster: DecodedRaster): PlanetRaster {
   if (raster.relief) return raster.relief;
-  const { resolution: h, minHeight, maxHeight } = raster;
-  const w = h * 2;
-  const heightM = new Float32Array(w * h);
-  const ocean = new Uint8Array(w * h);
-  const water = new Uint8Array(w * h);
-  for (let i = 0; i < h * h; i++) {
+  const { resolution: n, minHeight, maxHeight } = raster;
+  const heightM = new Float32Array(n * n), ocean = new Uint8Array(n * n), water = new Uint8Array(n * n);
+  for (let i = 0; i < n * n; i++) {
     const biome = raster.biomeAt(i);
-    const value = minHeight + (maxHeight - minHeight) * raster.height[i] / 255;
-    heightM[2 * i] = heightM[2 * i + 1] = value;
-    ocean[2 * i] = ocean[2 * i + 1] = Number(biome === 'Ocean');
-    water[2 * i] = water[2 * i + 1] = Number(biome === 'Lake');
+    heightM[i] = minHeight + (maxHeight - minHeight) * raster.height[i] / 255;
+    ocean[i] = Number(biome === 'Ocean');
+    water[i] = Number(biome === 'Lake');
   }
-  return { w, h, heightM, ocean, water };
+  return { w: n, h: n, heightM, ocean, water };
+}
+
+/** The same with two columns to a row, the square samples stretched. */
+export function planetRaster(raster: DecodedRaster): PlanetRaster {
+  const relief = reliefOf(raster), { w: n, h } = relief;
+  if (n === 2 * h) return relief;
+  const stretch = (samples: ArrayLike<number>, out: Float32Array | Uint8Array) => {
+    for (let i = 0; i < n * h; i++) out[2 * i] = out[2 * i + 1] = samples[i];
+    return out;
+  };
+  return {
+    w: 2 * n, h,
+    heightM: stretch(relief.heightM, new Float32Array(2 * n * h)),
+    ocean: stretch(relief.ocean, new Uint8Array(2 * n * h)),
+    water: stretch(relief.water, new Uint8Array(2 * n * h)),
+  };
 }
 
 /** A region has one marker even when several armies fought there in one year.

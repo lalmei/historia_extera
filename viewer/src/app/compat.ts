@@ -60,6 +60,19 @@ export interface SchemaVerdict {
  * which of the two an old world has.
  */
 export const ADDED_IN: readonly { since: number; feature: string }[] = [
+  { since: 70, feature: 'which parts of a world its author wrote or asked for, with their eras and facts' },
+  { since: 72, feature: 'how each relationship stood in the years before it last changed' },
+  { since: 72, feature: 'which town knew which learned craft, where it came from and how it was lost' },
+  { since: 72, feature: 'whether a written life came from memory, from records or from hearsay' },
+  { since: 72, feature: 'whether a lost thing was destroyed, left behind or carried off, and who went after it' },
+  { since: 72, feature: 'what a manual teaches, and the sieges, works or roads it rests on' },
+  { since: 72, feature: 'the works craftsmen and scribes began, and whether they finished them' },
+  { since: 78, feature: 'what a world made with optional features has beyond the others' },
+  { since: 77, feature: 'the trades each town’s people lived by, through the years' },
+  { since: 76, feature: 'the gods, beliefs and holy places an author wrote, and the day their world ends' },
+  { since: 73, feature: 'the libraries and universities towns founded, and what was lost with them' },
+  { since: 75, feature: 'the legends told of people long dead, and the older books they came from' },
+  { since: 74, feature: 'careers in letters, and the keepers, masters and rectors of libraries and universities' },
   { since: 69, feature: 'dated changes in the crafts a settlement could rely on and their effect on trade support' },
   { since: 68, feature: 'clothing and dyeing, illuminated manuscripts, masons’ journeys and building works, and plague and deathbed care' },
   { since: 67, feature: 'sailors’ voyages, and deaths at sea' },
@@ -205,6 +218,12 @@ interface Shape {
 }
 
 const SHAPES: Readonly<Record<string, Shape>> = {
+  authored: {
+    lists: ['peoples', 'schedule', 'canon', 'canonEvents', 'scheduled', 'scheduledEvents'],
+    children: { peoples: 'authoredPeople' },
+  },
+  authoredPeople: { lists: ['eras', 'facts'], children: { facts: 'authoredFact' } },
+  authoredFact: { lists: ['what'] },
   root: {
     lists: [
       'regions',
@@ -218,6 +237,7 @@ const SHAPES: Readonly<Record<string, Shape>> = {
       'battles',
       'religions',
       'holySites',
+      'houses',
       'artifacts',
       'events',
       'claimTransitions',
@@ -225,12 +245,14 @@ const SHAPES: Readonly<Record<string, Shape>> = {
       'series',
     ],
     children: {
+      authored: 'authored',
       meta: 'meta',
       world: 'world',
       regions: 'region',
       cultures: 'culture',
       civilizations: 'civilization',
       dynasties: 'dynasty',
+      settlements: 'settlement',
       tradeRoutes: 'tradeRoute',
       figures: 'figure',
       wars: 'war',
@@ -253,6 +275,7 @@ const SHAPES: Readonly<Record<string, Shape>> = {
     lists: ['rulerIds', 'settlementIds', 'territoryRegionIds', 'relations', 'allies'],
   },
   dynasty: { lists: ['rulerIds', 'memberIds'] },
+  settlement: { lists: ['practices'] },
   tradeRoute: { children: { road: 'road' } },
   road: { lists: ['points'] },
   war: { lists: ['attackers', 'defenders', 'battleIds', 'cededRegionIds'] },
@@ -267,6 +290,7 @@ const SHAPES: Readonly<Record<string, Shape>> = {
       'titles',
       'grades',
       'service',
+      'letters',
       'campaigns',
       'journeys',
       'bonds',
@@ -295,7 +319,8 @@ const SHAPES: Readonly<Record<string, Shape>> = {
     },
   },
   journey: { lists: ['routeIds', 'settlementIds'] },
-  bond: { lists: ['kinds'] },
+  bond: { lists: ['kinds', 'earlier'], children: { earlier: 'bondState' } },
+  bondState: { lists: ['kinds'] },
   undertaking: { lists: ['participantIds', 'steps'] },
   claim: { lists: ['restsOnYears'] },
   plot: { lists: ['members', 'acts'] },

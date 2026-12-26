@@ -22,6 +22,15 @@ public static class RegionGrid
     /// <summary>How many points per axis are averaged within each region.</summary>
     private const int SubSamplesPerAxis = 4;
 
+    /// <summary>
+    /// The share of a region's land that must reach a richness for the region to have it.
+    /// </summary>
+    /// <remarks>
+    /// A tenth leaves ore ground about as common as geologic activity made it, on the planets
+    /// measured. The rules for sending miners were tuned on that abundance.
+    /// </remarks>
+    private const double OreShare = 0.10;
+
     public static List<Region> Build(TerrainAtlas atlas, int regionSize, EntityTable<Region> table)
     {
         if (regionSize <= 0)
@@ -162,7 +171,8 @@ public static class RegionGrid
             isCoastal && isLand,
             isLand ? bestRiverAccess : 0.0,
             isLand ? bestHarbour : 0.0,
-            ruggednessSum / total);
+            ruggednessSum / total,
+            atlas.OreReachedBy(bounds, OreShare));
     }
 
     /// <summary>Four-way adjacency, in a fixed order so expansion walks the grid reproducibly.</summary>

@@ -228,6 +228,61 @@ public sealed class Chronicle : IChronicle
     }
 
     /// <summary>
+    /// Puts entries that were kept apart during the run where their dates belong, after those of the same day.
+    /// </summary>
+    /// <remarks>
+    /// For what is told of the world without being part of what its systems read. An entry's id chooses
+    /// between two wordings of a line, and the books written in the world quote those lines, so entries
+    /// recorded as they happened would change what the books say. Every later entry gets a new id; see
+    /// <see cref="IdNow"/>.
+    /// </remarks>
+    /// <param name="apart">In the order of their dates.</param>
+    internal void Weave(IReadOnlyList<HistoryEvent> apart)
+    {
+        if (apart.Count == 0) return;
+        if (_woven.Count > 0) throw new InvalidOperationException("The chronicle has been completed already.");
+
+        var all = new List<HistoryEvent>(_events.Count + apart.Count);
+        int next = 0;
+        foreach (HistoryEvent entry in _events)
+        {
+            while (next < apart.Count && apart[next].At.CompareTo(entry.At) < 0) Add(apart[next++]);
+            all.Add(entry with { Id = all.Count });
+        }
+
+        while (next < apart.Count) Add(apart[next++]);
+
+        _events.Clear();
+        _events.AddRange(all);
+        _writers.Clear();
+        _writers.AddRange(new int[all.Count]);
+        _stepStart = all.Count;
+
+        void Add(HistoryEvent entry)
+        {
+            _woven.Add(all.Count - _woven.Count);
+            all.Add(entry with { Id = all.Count });
+        }
+    }
+
+    /// <summary>For each woven entry, how many recorded ones come before it.</summary>
+    private readonly List<int> _woven = new();
+
+    /// <summary>The id an entry has now, given the one it had while the world was simulated.</summary>
+    internal int IdNow(int id)
+    {
+        int low = 0, high = _woven.Count;
+        while (low < high)
+        {
+            int middle = (low + high) / 2;
+            if (_woven[middle] <= id) low = middle + 1;
+            else high = middle;
+        }
+
+        return id + low;
+    }
+
+    /// <summary>
     /// A span of years as a finished phrase, already pluralised.
     /// </summary>
     /// <remarks>

@@ -79,6 +79,12 @@ public sealed class TradeRoute
 
     public bool IsActive => EndedYear is null;
 
+    /// <summary>What it carried on the eve of the day its author ended the world. Null where nothing of the sort closed it.</summary>
+    public double? EveTraffic { get; internal set; }
+
+    /// <summary>Whether it is in use in the last year, or was on the eve of the day the world ended.</summary>
+    public bool StoodToTheEnd => IsActive || EveTraffic is not null;
+
     public TradeRouteStatus Status { get; set; }
 
     /// <summary>Current traffic in [0, 1], recomputed from the settlements and their realms.</summary>
@@ -119,6 +125,40 @@ public sealed class TradeRoute
     /// thing the terrain discipline exists to prevent.
     /// </remarks>
     public bool RoadSurveyed { get; set; }
+
+    /// <summary>
+    /// The ways its traffic has taken, oldest first. Empty unless the world has real ways.
+    /// </summary>
+    /// <remarks>
+    /// Where the route has a <see cref="Road"/>, the road is what is travelled and its length is the
+    /// one that counts. See <see cref="World.RouteWays"/>.
+    /// </remarks>
+    public List<RouteWay> Ways { get; } = new();
+
+    /// <summary>Whether the ground has been searched for a way, and for which ships.</summary>
+    internal bool WaySurveyed { get; set; }
+
+    internal bool OnHighSea { get; set; }
+
+    /// <summary>Whether its traffic goes by sea today.</summary>
+    /// <remarks>
+    /// A coastal route does. In a world with real ways the way decides instead: two shore towns may
+    /// have no water between them, and an island town has to be sailed to.
+    /// </remarks>
+    public bool IsAtSea => Ways.Count == 0
+        ? Mode == TradeRouteMode.Coastal
+        : Ways[Ways.Count - 1].Mode == TradeRouteMode.Coastal;
+
+    /// <summary>The way taken in this year, or null when none is recorded for it.</summary>
+    public RouteWay? WayAt(int year)
+    {
+        for (int i = Ways.Count - 1; i >= 0; i--)
+        {
+            if (Ways[i].Since <= year) return Ways[i];
+        }
+
+        return null;
+    }
 
     public bool Connects(EntityId settlementId) =>
         SettlementAId == settlementId || SettlementBId == settlementId;

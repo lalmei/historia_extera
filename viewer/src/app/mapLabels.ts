@@ -7,19 +7,44 @@ export type Town = Point & {
   tier: SettlementTier;
   capital: boolean;
   faded: boolean;
+  /** How far its plan reaches, when the map draws one instead of a dot. */
+  drawn?: number;
 };
 export type Box = { x: number; y: number; width: number; height: number };
 export type Label = Box & { town: Town; size: number; weight: number };
 export type MapNames = {
   towns: Town[];
-  obstacles: (Point & { radius: number; offset?: { mx: number; my: number } })[];
+  obstacles: (Point & { radius: number; offset?: { mx: number; my: number }; away?: number })[];
 };
 
 const minZoom = { City: 1.3, Town: 2, Village: 4, Hamlet: 7 };
 const fontSize = { City: 14, Town: 13, Village: 12, Hamlet: 11 };
 export const labelFont = 'system-ui, sans-serif';
+export const labelFill = '#fffaf0';
 
-function overlaps(a: Box, b: Box) {
+export type Measure = (
+  name: string, size: number, weight: number, variant?: 'normal' | 'small-caps',
+) => number;
+
+/** Font sizes are in pixels, so each name needs measuring once for all pans, zooms and years. */
+export function textMeasure(): Measure | undefined {
+  if (typeof document === 'undefined') return;
+  const context = document.createElement('canvas').getContext('2d');
+  if (!context) return;
+  const widths = new Map<string, number>();
+  return (name, size, weight, variant = 'normal') => {
+    const font = `${variant} ${weight} ${size}px ${labelFont}`;
+    const key = `${font} ${name}`;
+    const width = widths.get(key);
+    if (width !== undefined) return width;
+    context.font = font;
+    const measured = context.measureText(name).width;
+    widths.set(key, measured);
+    return measured;
+  };
+}
+
+export function overlaps(a: Box, b: Box) {
   return a.x < b.x + b.width && b.x < a.x + a.width &&
     a.y < b.y + b.height && b.y < a.y + a.height;
 }
@@ -37,8 +62,9 @@ export function layoutNames(
   periodic: boolean,
   symbolScale: number,
   controls: Box[],
-  measure: (name: string, size: number, weight: number) => number,
+  measure: Measure,
   project?: (point: Point) => Point | null,
+  taken: readonly Box[] = [],
   bounds = { width: side, height: side },
 ): Label[] {
   const { zoom, pan } = view;
@@ -56,9 +82,10 @@ export function layoutNames(
     return { x, y: pan.y * side + point.y * worldWidth / 100 };
   };
 
-  const occupied = [...controls];
-  const reserve = ({ x, y }: Point, radius: number) => {
-    const r = radius * unit + 1;
+  // A dot under a realm name still gets its own name, beside the realm's.
+  const occupied = [...controls, ...taken];
+  const reserve = ({ x, y }: Point, radius: number, drawn = 0) => {
+    const r = Math.max(radius * unit, drawn * worldWidth / 100) + 1;
     if (x + r < 0 || y + r < 0 || x - r > bounds.width || y - r > bounds.height) return;
     occupied.push({ x: x - r, y: y - r, width: 2 * r, height: 2 * r });
   };
@@ -66,8 +93,10 @@ export function layoutNames(
     const point = screen(mark);
     if (!point) continue;
     if (mark.offset) {
-      point.x += (mark.offset.mx - mark.x) * unit;
-      point.y += (mark.offset.my - mark.y) * unit;
+      const [dx, dy] = [mark.offset.mx - mark.x, mark.offset.my - mark.y];
+      const away = unit + ((mark.away ?? 0) * worldWidth) / 100 / (Math.hypot(dx, dy) || 1);
+      point.x += dx * away;
+      point.y += dy * away;
     }
     reserve(point, mark.radius);
   }
@@ -78,11 +107,11 @@ export function layoutNames(
     const point = screen(town);
     if (!point) continue;
     const radius = settlementRadius[town.tier] + 0.5;
-    reserve(point, radius);
+    reserve(point, radius, town.drawn);
     if (zoom < (town.capital ? minZoom.City : minZoom[town.tier])) continue;
     if (point.x < 0 || point.x > bounds.width || point.y < 0 || point.y > bounds.height) continue;
     if (controls.some((box) => contains(box, point))) continue;
-    candidates.push({ town, ...point, gap: radius * unit + 2 });
+    candidates.push({ town, ...point, gap: Math.max(radius * unit, (town.drawn ?? 0) * worldWidth / 100) + 2 });
   }
 
   // Stable order keeps equal-priority neighbours from trading places during a drag.

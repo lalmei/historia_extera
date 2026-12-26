@@ -233,11 +233,12 @@ public sealed class DisasterSystem : ISystem
         // Fire and lava take what a treasury was holding. A flood or a gale does not.
         if (Burns(kind) && rng.Chance(0.35))
         {
-            Treasures.LoseOne(world, settlement, year, Label(kind), rng);
+            Treasures.LoseOne(world, settlement, year, Label(kind), LossFate.Destroyed, rng);
 
             // The same fire reaches the shelves. Most of a library survives a fire that took one
             // thing out of a treasury; the point is that some of it does not.
-            Tomes.LoseCopies(world, settlement, year, Label(kind), LibrarySurvivesFire, rng);
+            Tomes.LoseCopies(
+                world, settlement, year, Label(kind), LossFate.Destroyed, LibrarySurvivesFire, rng);
         }
 
         List<Figure> courtDead = CourtCasualties(world, settlement, severity, year, rng);
@@ -258,6 +259,7 @@ public sealed class DisasterSystem : ISystem
             location: region.Id,
             extra: courtDead.Count == 0 ? null : courtDead.Select(figure => figure.Id).ToArray(),
             data: data);
+        if (kind == DisasterKind.Eruption) ClimateSystem.Erupted(world, settlement, severity, year);
 
         // The cause precedes its named casualties in the append-only chronicle.
         foreach (Figure figure in courtDead)
@@ -314,7 +316,7 @@ public sealed class DisasterSystem : ISystem
             if (world.ResidenceOf(figure) != settlement.Id) continue;
 
             IRng fate = court.Fork("figure", figure.Id.ToDiscriminator());
-            if (fate.Chance(mortality))
+            if (fate.Chance(mortality) && world.History?.Spares(figure, year) != true)
             {
                 dead.Add(figure);
             }

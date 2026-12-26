@@ -75,15 +75,58 @@ property will make past years wrong even if the final page looks correct.
 cover the TypeScript reconstruction and compatibility path.
 
 Figure pages have a separate historical-knowledge layer in `biography.ts`. It filters
-relationships, memories, outcomes, and plot visibility through the selected year. The life
+memories, outcomes, and plot visibility through the selected year. Relationships are read through
+`bondAt`, which returns the state the export kept for that year and nothing where it kept none; do
+not read a bond's own fields for a past year. The life
 arc remains retrospective because it is the year navigation control; its caption states that
 exception.
+
+## War graph
+
+`warGraph.ts` turns the war list into arrows from attacker to defender, and `components/WarGraph.tsx`
+draws them in a circle of realms on the Wars page and on the page of any realm that faced at least
+two others. Only main opponents are linked, because no battle is ever fought by an ally. Realms
+start in the order of the file and are swapped while a swap removes a crossing. The order comes
+from the whole history, without a random draw, so nobody moves when the year changes. The year
+slider, `components/YearScrubber.tsx`, is the one the world map uses.
+
+## Written history
+
+`origins.ts` reads the export's `authored` section: where an entity or event comes from, which facts fall
+in which era, and which wars came of an instruction. `views/Authored.tsx` draws it at `#/authored` and
+`#/authored/<people>`, and `components/OriginBadge.tsx` holds the three labels. Without `authored` none of it
+appears, because the question of origin has no meaning there. An outcome sentence added to `Agenda.cs` also
+needs its pattern in `origins.ts` and its French under `authoredOutcomes`.
+
+`between.ts` gathers what passed between two realms, and `tensionSheet.ts` words it once for the page and
+for the Markdown file. `adoption.ts` turns an event into the facts or the instruction that bring it about
+again; its dates must stay the inverse of `HistoryLock.YearOf`. What is ticked is kept by the browser,
+for each seed and configuration.
+
+## Town plans
+
+`town/` draws the plan of a settlement in three steps that stay apart: `facts.ts` reads the chronicle, `layout.ts` lays out
+everything the town ever had, and `state.ts` says what stands in a year. `houses.ts` places one house for five people and
+`countryside.ts` the fields, woods and piers. `painted.ts` and `svg.ts` are the two looks, and `frame.ts` adds the names, the
+compass and the scale, for the page or for a file. The layout is computed once for a town, so nothing moves when the year changes. `town/watabou/` is a port of
+TownGeneratorOS and stays under GPL v3. `walls.ts` holds the one rule for the years a town had walls, which the map uses too.
+
+Both maps draw the towns themselves when they are wide enough on the screen. `onMap.ts` decides which ones and how wide,
+and `TownsOnMap.tsx` draws them. Layouts are computed one at a time while the page is idle, and a town keeps its dot until
+its plan is ready.
 
 ## Maps and rendering
 
 The map consumes the exported raster and vector rivers, then overlays event-replayed
 territory and dated entities. East/west-periodic metadata controls seam-aware lines and
 geometry. Logical trade routes and physical road polylines remain separate layers.
+
+`realmLabels.ts` names each realm on its largest connected part for the selected year. It
+depends only on `timeline.ownersAt`, so a name moves only when land changes hands. Realm names
+take their places before town names, larger realms first: centred on the land, else just above,
+else below, else left out. They may run over the border, because most realms are small islands
+in unclaimed land. `mapLabels.ts` then keeps town names clear of them. The flat map and the
+globe share both layouts.
 
 `MapPage.tsx` holds the map's four eras. `?era=` in the hash picks one, and each mounts when first
 opened and stays mounted, except the birth, which `FormationStory` tells from its start every time.
@@ -112,6 +155,65 @@ the world's own sky. `systemSky.ts` takes the stars from `nightSky.ts` and the s
 The globe's ground comes from `world.relief`. Exports without it have only the square samples, so
 `useMapSurface.ts` reads the relief from the planet file instead.
 
+A relief has cells about forty kilometres wide, so the map draws finer ground than it was given.
+`public/orogen/historia-ground.js` draws any window of the planet at any size, in workers: coasts that wander,
+ranges with crests, hills, valleys along the rivers, and dunes. One noise on the globe serves every distance,
+and each feature appears once a pixel is small enough for it. `historia-detail.js` paints the whole planet 4096
+wide and what is seen from near as tiles. The globe lays them with Orogen's own patch and `flatGround.ts` draws
+them on the flat map. All of it is drawing. Nothing is read back into the chronicle,
+and the first coarse picture stays on screen until the finer one is ready.
+
+The Biome terrain, the default of the maps, colours the ground by what grows there, with the palette and light of the
+game map previews (`dev/export-game.mjs`). The engine's thirteen biomes are divided into the twenty countries of
+those maps (`countries.ts`) by the climate usual around them and by the ground.
+
+The 3D button opens `historia-land.html`, a second page for `GlobeViewport.tsx` with the same interface as the globe's.
+`historia-land.js` builds the planet from square tiles, finer towards the reader, with the heights and pictures the
+same workers dig. Borders, rivers and roads are painted on the tiles, and marks and names are placed over them and hidden
+behind mountains. The camera turns about a place on the ground. Towns stand in it
+as soon as they are 30 pixels wide, and are marks from farther away.
+
+`TownsInRelief.tsx` chooses the towns in view and builds them one at a time while the page is idle, from the same layout
+and state as their plans. `town/solid.ts` gives a plan its heights: walls, pitched roofs, ramparts, towers, gates, bridges
+and trees. `townGround` in `town/painted.ts` draws the streets, fields and water under it. `historia-towns.js` puts both in
+the scene, bends them with the planet and lights the windows at night. `historia-level.js` levels the ground
+under every town that ever stands, at the height `town/groundAt.ts` finds, so the ground does not change with the year.
+`mooring.ts` moves ports, by 95 km at most, onto the shore of the fine ground, on every map. `town/arrivals.ts` leads the
+roads of the map to the nearest gate or street.
+
+`early.ts` knows who lived on the land before the realms and beside them. A world made with early centuries has their
+groups in `authored.origins.groups`. For any other world with origins it gives each inhabited place its groups, which
+move about until a realm claims the ground, and finds where they met. `EarlyOnMap.tsx` draws them as patches of
+colour and marks, and `CampsInRelief.tsx` as camps in 3D. `town/camp.ts` builds a camp, and `historia-camps.js` puts
+each tent on the ground under it, so nothing is levelled.
+
+The Satellite terrain, the default in 3D, shows the ground as from space. `historia-satellite.js` colours it in the same
+workers, from the countries around a place, its inferred climate, its height, slope and rivers. The colours carry no
+light: `historia-detail.js` adds the sun of the flat map and the globe. In 3D every terrain is painted without light, and
+`historia-land.js` lights it with the slopes of each tile. `historia-sky.js` holds the sun for the chosen hour, the
+shadows mountains cast, the air, and the clouds, which only the Satellite terrain has. The maps and the 3D view each
+remember their own terrain.
+
+### Keeping up on small computers
+
+- `followCamera.ts` holds the camera the marks over a globe are drawn for. React draws hundreds of SVG marks slower than
+  the globe turns, so they are drawn as often as the computer can bear, and in between their sheet follows with one CSS
+  transform (`follow.ts`). A globe's `render()` must therefore give a `project` that stays as it was in that frame.
+- `historia-quality.js` has the levels and lowers Automatic by the time between frames.
+- `calm.ts` keeps heavy work back until the view rests. `planTown` plans towns in `town/layoutWorker.ts`.
+- Shadows are cast again only once the view has gone 48 of their dots, or for new ground.
+- Tiles drop their arrays once the graphics card has them. three.js must never need them again, hence the given
+  `boundingSphere`.
+
+Realms are held by squares of the world grid. `historia-borders.js` gives each square the shape its ground
+suggests, once per world and in a worker, and `borders.ts` joins the lines of the selected year into realms.
+The squares show only when the ground cannot be drawn. Pointing at the map finds the region by its shape. "Planet evolution" keeps the colours by height. On the globe,
+borders and rivers are a picture of their own, drawn again for the part in view when the globe comes to rest.
+
+`ways.ts` finds the ways of a chronicle on its coarse raster, and the maps show those first. `historia-ways.js` then
+looks for each again on the fine ground, once per world and in a worker, and the maps change over when it is done. A way
+stays within 190 km of the line it had. Town gates and journeys still use the coarse line.
+
 The cosmology view consumes `world.cosmology`. Galaxy diagrams, system strips, bodies, and
 the night-sky texture are presentation derived from exported parameters. `nightSky.ts`
 renders an all-sky galactic map. It does not use `CelestialOrientation`, map location, or the
@@ -121,6 +223,22 @@ The viewer should not infer facts the export did not state. Examples include phy
 appearance for figures, a durable id for a disaster, local sky coordinates, and causes not
 present in an event. A missing fact should produce a shorter description or a compatibility
 notice.
+
+## Coats of arms
+
+Realms, houses and settlements bear arms, which the viewer draws and the engine knows nothing about. The page
+says so beside the shield, since arms are the one thing shown that the chronicle does not hold.
+
+- `heraldry/arms.ts` turns the facts into a plain description: outline, field, bands, figures, colours. What the
+  facts leave open is rolled by `heraldry/random.ts` from the world's seed and the entity's id, never from a name or
+  from the order of the pages. `armsOf(world, id)` works out all of a world's arms at the first call and keeps them.
+- `heraldry/draw.ts` turns a description into SVG elements, and `heraldry/blazon.ts` into words in both languages.
+  Neither reads the world, so a description written by hand draws just as well.
+- `heraldry/shapes.ts` and `heraldry/charges.ts` hold the outlines and the figures. A figure needs an author and a
+  licence, and its name in both language files.
+
+A change to the rules, to a list or to the order of a list changes shields that readers know. Raise `ARMS_RULES` with
+it and say so in the decision log.
 
 ## Development server
 
@@ -145,10 +263,26 @@ already holds the planet.
 
 The generated page lives outside `viewer/src/pages`, so `astro build` excludes it and its
 server endpoints. A static build can browse reachable exports but cannot generate or manage
-local files.
+local files. The one exception is a build made with `HISTORIA_APP=1`, for the Windows app: it
+has the page, expects the app to answer the endpoints, and never contains `worlds/`.
 
 Restart Astro after changing the integration module itself. Config reload can retain an
 already-imported copy.
+
+## Publishing one world
+
+A static build can show a world to somebody who installs nothing, on any host that serves files:
+
+```sh
+cd viewer
+HISTORIA_SITE_WORLD=world-s1-y300-c8-z4096-orogen.json.gz npm run build -- --base /my-site/ --outDir ../build/site
+```
+
+Put the world in `build/site/worlds/`, under the name given, with its `.orogen` planet beside it if it has one. It opens
+by itself, and **Birth**, **Planet** and **Prehistory** read the planet file. The planet has the name of the world without
+`-orogen.json.gz`. Where the host refuses files that large, cut it with `split -b 90m -a 1 --numeric-suffixes=1 world.orogen
+world.orogen.` and put only the parts there. `HISTORIA_SITE_SOURCE` sets the address
+of the source link at the bottom of the page. The license asks that it be the source of that very site.
 
 ## Native macOS shell
 
@@ -164,6 +298,40 @@ worlds are kept separately in Application Support.
 
 Closing the app stops the local server. Swift owns process lifetime only; all generation still
 passes through the C# CLI and all history rendering stays in React.
+
+## Native Windows app
+
+`src/HistoryEngine.Windows` is one program with two faces. Opened normally it is a window: a
+short menu above a WebView2 control. Started as `"Historia Extera.exe" --engine …` it is the
+command line engine, which is how the window runs it.
+
+`src/HistoryEngine.LocalServer` answers the pages. It is a C# counterpart of
+`viewer/dev/world-generator.mjs` and `orogen-terrain.mjs`, so the app carries neither Node nor
+Vite. **A change to an endpoint, a file name or a limit on one side has to be made on the
+other.** Its tests run the real engine and state the shared rules:
+
+```bash
+dotnet test src/HistoryEngine.LocalServer.Tests
+```
+
+- The server listens on 127.0.0.1 only. Every request must carry a key made for that launch,
+  in a cookie only the window has, and name that very address as its host. A web page open in a
+  browser on the same computer can therefore neither read nor delete a world.
+- It prefers one port, 47315, because the pages keep their language and quality by address.
+- The engine and the WebView2 browser are separate processes in a job object. Windows ends them
+  with the window, even when the window is killed. A browser left behind keeps the pages' folder,
+  and the next launch waits up to ten seconds for it.
+- `--force_high_performance_gpu` is passed to WebView2 unless the View menu says otherwise.
+- The menu speaks the language chosen in the page.
+
+These variables are for tests: `HISTORIA_DATA_DIR`, `HISTORIA_WORLD_DIR`, `HISTORIA_TRASH_DIR`,
+`HISTORIA_VIEWER_DIR`, and `HISTORIA_OFFSCREEN=1`, which opens the window outside every screen.
+Together with `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=…` they let a
+script drive the real app without getting in anybody's way.
+
+`tools/build_windows_release.ps1` makes the archive. It stops when a world, a log, or the path
+of a folder of the building computer would be handed out, and warns when the source of the build
+is not committed.
 
 ## Adding a view or entity route
 

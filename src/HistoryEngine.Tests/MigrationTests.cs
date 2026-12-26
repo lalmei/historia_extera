@@ -157,7 +157,9 @@ public sealed class MigrationTests
     {
         var kinds = new SortedSet<JourneyKind>();
 
-        foreach (ulong seed in Seeds)
+        // Seventeen is a seafaring world. A voyage ends in staying well under once in a hundred, and most
+        // of the panel hardly sails, so without it the last kind below hangs on one sailor's luck.
+        foreach (ulong seed in Seeds.Append(17UL))
         {
             WorldState world = HistoryRun.Execute(TestWorlds.Standard(seed)).World;
 
@@ -195,8 +197,7 @@ public sealed class MigrationTests
         // all. The wander is the one whose whole purpose is to end somewhere else — a journeyman
         // who found a shop stayed in the town that gave it to him — so it stays the likeliest per
         // trip while the world-level share above stays under a point and a half. The voyage
-        // (#260) is the rarest: the count was four while no sailor on this panel had yet signed
-        // on in a foreign port, and five once the remaining crafts (#257–#274) moved one there.
+        // (#260) is the rarest: seed 17 is in the loop for it.
         _output.WriteLine($"kinds: {string.Join(", ", kinds)}");
         Assert.Equal(
             new SortedSet<JourneyKind>

@@ -1,3 +1,4 @@
+import { loreLabel } from './i18n/lore.ts';
 import { translateIn, type Language } from './i18n/translations.ts';
 import { CRAFT_LABELS, SPECIALIZATION_LABELS, type Craft, type Settlement, type SettlementSpecialization } from './types.ts';
 
@@ -50,7 +51,7 @@ export function readCraftSupplyHistory(
   const numbers = new Intl.NumberFormat(language, { maximumFractionDigits: 1 });
   const list = new Intl.ListFormat(language);
   const crafts = (values: Craft[]) => list.format(values.map(craft =>
-    translateIn(language, 'lore', CRAFT_LABELS[craft]),
+    loreLabel(language, CRAFT_LABELS[craft]),
   ));
 
   const rows = [...(settlement.craftSupplyChanges ?? [])].reverse().map(change => {

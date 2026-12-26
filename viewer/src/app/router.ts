@@ -18,7 +18,18 @@ import { useEffect, useState } from 'react';
  *   #/knowledge         what people claimed about the world, and what became of it
  *   #/knowledge/fig:203/0                one claim, its evidence and its travels
  *   #/plague  #/disaster                   event-derived histories
+ *   #/authored          what the author of a pack wrote and asked for
+ *   #/authored/lampfolk/reedmen          what passed between two of them
+ *   #/sheets            the form that edits written peoples and their facts
+ *   #/schedule          the form that edits its schedule
+ *   #/authored/lampfolk one written people, by its id in the pack
  *   #/civ  #/set  #/rte  #/fig  #/reg     entity lists
+ *   #/lib                                 libraries and universities
+ *   #/ruins                               what nobody lives in or keeps any more
+ *   #/nature                              beasts, plants and remedies
+ *   #/travel?from=set:4&to=set:7          a journey over the roads of the last year
+ *   #/papers  #/papers/12                 letters, treaties and notices of the time, and one of them
+ *   #/summary/civ:3                       one-page sheet of a realm, a town or a person
  *   #/civ:3  #/rte:12  #/fig:1204         entity pages (the export's own ids)
  */
 export interface Route {

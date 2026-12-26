@@ -6,6 +6,7 @@ import type { World } from '../store';
 import { kindOf, WORLD_KIND_LABELS, type EntityKind } from '../types';
 import {
   IconBolt,
+  IconBook,
   IconChevronLeft,
   IconChevronRight,
   IconCity,
@@ -18,12 +19,18 @@ import {
   IconGlobe,
   IconHex,
   IconIdea,
+  IconKey,
   IconLandmark,
   IconMap,
   IconPeople,
   IconPerson,
   IconPlanet,
   IconRoute,
+  IconFlame,
+  IconPaper,
+  IconRuin,
+  IconLeaf,
+  IconSignpost,
   IconStar,
   IconSwords,
   IconTimeline,
@@ -40,6 +47,7 @@ const KIND_NAV: Partial<Record<EntityKind, string>> = {
   fig: '/fig',
   rel: '/rel',
   hol: '/hol',
+  lib: '/lib',
   art: '/art',
   war: '/war',
   bat: '/war',
@@ -61,6 +69,7 @@ const NAV_GROUPS = [
       { path: '/', label: 'Overview', Icon: IconGlobe },
       { path: '/map', label: 'Map', Icon: IconMap },
       { path: '/timeline', label: 'Timeline', Icon: IconTimeline },
+      { path: '/authored', label: 'Written history', Icon: IconBook },
     ],
   },
   {
@@ -79,6 +88,10 @@ const NAV_GROUPS = [
       { path: '/reg', label: 'Regions', Icon: IconHex },
       { path: '/rte', label: 'Trade', Icon: IconRoute },
       { path: '/hol', label: 'Holy sites', Icon: IconLandmark },
+      { path: '/lib', label: 'Libraries', Icon: IconBook },
+      { path: '/ruins', label: 'Ruins', Icon: IconRuin },
+      { path: '/nature', label: 'Beasts and plants', Icon: IconLeaf },
+      { path: '/travel', label: 'Travel', Icon: IconSignpost },
     ],
   },
   {
@@ -91,13 +104,19 @@ const NAV_GROUPS = [
   },
   {
     label: 'Knowledge',
-    items: [{ path: '/knowledge', label: 'Claims', Icon: IconIdea }],
+    items: [
+      { path: '/knowledge', label: 'Claims', Icon: IconIdea },
+      { path: '/papers', label: 'Papers', Icon: IconPaper },
+    ],
   },
   {
     label: 'Faith',
     items: [
       { path: '/rel', label: 'Faiths', Icon: IconFaith },
       { path: '/art', label: 'Artifacts', Icon: IconGem },
+      { path: '/legends', label: 'Legends', Icon: IconFlame },
+      { path: '/customs', label: 'Customs', Icon: IconFlag },
+      { path: '/secrets', label: 'Secrets', Icon: IconKey },
     ],
   },
 ];
@@ -210,7 +229,14 @@ export function WorldNav({ world, activePath }: { world: World; activePath: stri
           <div key={group.label} className={collapsed ? 'px-1' : 'px-2'}>
             {!collapsed && <div className="he-label px-2 pt-3 pb-1">{tr(group.label)}</div>}
             <ul className="space-y-0.5">
-              {group.items.map((item) => {
+              {group.items.filter((item) => (item.path !== '/authored' || world.export.authored)
+                && (item.path !== '/ruins' || world.export.features?.ruins)
+                && (item.path !== '/legends' || world.export.features?.legends)
+                && (item.path !== '/nature' || world.export.features?.nature)
+                && (item.path !== '/travel' || world.export.features?.travel)
+                && (item.path !== '/customs' || world.export.features?.customs)
+                && (item.path !== '/papers' || world.export.features?.papers)
+                && (item.path !== '/secrets' || world.export.features?.secrets)).map((item) => {
                 const active = navIsActive(item.path, activePath);
                 return (
                   <li key={item.path}>

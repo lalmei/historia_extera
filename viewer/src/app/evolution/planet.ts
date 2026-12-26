@@ -1,5 +1,6 @@
 import type { SteeredGlobe } from '../components/globeSession.tsx';
-import type { Run, RunParams } from '../generate.ts';
+import { CAN_GENERATE, type Run, type RunParams } from '../generate.ts';
+import { featuresOfTag } from '../rerun.mjs';
 import type { StoneInheritance } from './stoneInheritance.ts';
 import type { SystemSky } from './systemSky.ts';
 import type { PlanetTerrain } from './terrain.ts';
@@ -42,21 +43,44 @@ export function bridgeFor(frame: HTMLIFrameElement): PlanetBridge {
   return child.historiaPlanet;
 }
 
-export const planetURL = (name: string) => '/api/worlds/planet/' + encodeURIComponent(name);
+// Undefined outside the viewer's own build, where the address is the root.
+const BASE = (import.meta.env?.BASE_URL ?? '/').replace(/\/?$/, '/');
+
+/** The planet beside a history. A published site has no server to ask, only the two files. */
+export const planetURL = (name: string, server = CAN_GENERATE || !import.meta.env) => (server
+  ? '/api/worlds/planet/' + encodeURIComponent(name)
+  : BASE + 'worlds/' + encodeURIComponent(name.replace(/(-orogen)?\.json(\.gz)?$/, '.orogen')));
+
+/** The planet's file, and where it can be downloaded. Hosts that refuse files over a hundred
+ * megabytes hold it cut into `.orogen.1`, `.orogen.2` and so on, which are joined here. */
+export async function planetFile(name: string, signal: AbortSignal, server = CAN_GENERATE || !import.meta.env) {
+  const href = planetURL(name, server);
+  const whole = await fetch(href, { signal, cache: server ? 'no-store' : 'default' });
+  if (whole.ok) return { file: await whole.blob(), href };
+  const parts: Blob[] = [];
+  while (!server) {
+    const part = await fetch(`${href}.${parts.length + 1}`, { signal });
+    if (!part.ok) break;
+    parts.push(await part.blob());
+  }
+  if (!parts.length) throw new Error('Planet · HTTP ' + whole.status);
+  return { file: new Blob(parts), href: undefined };
+}
 
 /** The settings a saved planet's history was run with, which its file name records. */
 export function archiveParams(name: string): RunParams | undefined {
-  const saved = /^world-s(\d+)-y(\d+)-c(\d+)-z(\d+)(-ewp)?(?:-p\d+)?-orogen\.json\.gz$/.exec(name);
+  const saved = /^world-s(\d+)-y(\d+)-c(\d+)-z(\d+)(-ewp)?(-ways)?(?:-f([0-9a-f]+))?(?:-d[0-9a-f]{8})?(?:-p\d+)?-orogen\.json\.gz$/.exec(name);
   if (!saved) return;
   const [seed, years, civs, size] = saved.slice(1, 5).map(Number);
-  return { seed, years, civs, size, eastWestPeriodic: Boolean(saved[5]) };
+  return { seed, years, civs, size, eastWestPeriodic: Boolean(saved[5]), ...(saved[6] ? { realWays: true } : {}),
+    ...(saved[7] ? { features: featuresOfTag(saved[7]) } : {}) };
 }
 
 /** What every planet's plates start from, besides its seed. The formation story shows the same land. */
 export const PLATE_START = { continentPercent: 30, simCells: 40000, terrainCells: 160000 };
 
 export function evolutionURL(seed?: number) {
-  const path = '/orogen/evolution.html?historia=';
+  const path = BASE + 'orogen/evolution.html?historia=';
   if (seed === undefined) return path + 'load';
   // The length matches `WorldFormation.PlateHistoryMyr` in the engine, which dates the supercontinent.
   const { continentPercent, simCells, terrainCells } = PLATE_START;
@@ -70,19 +94,28 @@ export async function readBirth(seed: number, signal: AbortSignal): Promise<Worl
 }
 
 export async function openPlanet(bridge: PlanetBridge, name: string, signal: AbortSignal) {
-  const res = await fetch(planetURL(name), { signal, cache: 'no-store' });
-  if (!res.ok) throw new Error('Planet · HTTP ' + res.status);
-  await bridge.load(await res.blob(), planetURL(name));
+  const { file, href } = await planetFile(name, signal);
+  await bridge.load(file, href);
   return bridge.ready;
 }
 
-// The binary envelope is fixed-size except for the trailing original .orogen file.
+// Plain ASCII, so its length is the same in characters and in bytes.
+const riverBytes = (lines: number[][]) => JSON.stringify({ lines });
+
+/** The optional layers this planet has, as the upload's address announces them. */
+export const planetLayers = (terrain: PlanetTerrain): Record<string, string> => ({
+  ...(terrain.ore ? { ore: 'true' } : {}),
+  ...(terrain.rivers ? { rivers: String(riverBytes(terrain.rivers).length) } : {}),
+});
+
+// The binary envelope is fixed-size except for the optional layers that planetLayers
+// announces and the trailing original .orogen file.
 // Typed arrays may come from an iframe, so avoid cross-realm instanceof checks.
 export function planetBody(terrain: PlanetTerrain, archive: Blob) {
-  const { width, height, heightM, temperatureC, rainfallMm, lake } = terrain;
+  const { width, height, heightM, temperatureC, rainfallMm, lake, ore, rivers } = terrain;
   if (width !== 1024 || height !== 512 || !archive.size) throw new Error('Incomplete planet');
-  const layers = [heightM, temperatureC, rainfallMm, lake];
-  const sizes = [2, 4, 4, 1];
+  const layers = [heightM, temperatureC, rainfallMm, lake, ...(ore ? [ore] : [])];
+  const sizes = [2, 4, 4, 1, 1];
   const parts = layers.map((layer, i) => {
     if (layer.byteLength !== width * height * sizes[i] || layer.length !== width * height)
       throw new Error('Incomplete terrain layer');
@@ -93,7 +126,7 @@ export function planetBody(terrain: PlanetTerrain, archive: Blob) {
     for (let j = 0; j < le.length; j += sizes[i]) le.subarray(j, j + sizes[i]).reverse();
     return le;
   });
-  return new Blob([...parts, archive], { type: 'application/octet-stream' });
+  return new Blob([...parts, ...(rivers ? [riverBytes(rivers)] : []), archive], { type: 'application/octet-stream' });
 }
 
 export async function startPlanetRun(
@@ -102,16 +135,14 @@ export async function startPlanetRun(
   signal: AbortSignal,
   confirmReplace: () => boolean,
   snapshot?: StoneInheritance,
-  rivers?: PlanetTerrain['rivers'],
+  layers: Record<string, string> = {},
 ): Promise<Run | null> {
   const query = new URLSearchParams();
   for (const key of ['seed', 'years', 'civs', 'size', 'eastWestPeriodic'] as const)
     query.set(key, String(params[key]));
-  if (rivers) {
-    const lines = new Blob([JSON.stringify({ reaches: rivers })]);
-    query.set('riverBytes', String(lines.size));
-    body = new Blob([lines, body], { type: 'application/octet-stream' });
-  }
+  if (params.realWays) query.set('realWays', 'true');
+  if (params.features?.length) query.set('features', params.features.join(','));
+  for (const [key, value] of Object.entries(layers)) query.set(key, value);
   if (snapshot) {
     const census = new Blob([JSON.stringify(snapshot)]);
     query.set('civs', String(new Set(snapshot.communities.map(c => c.culture)).size));

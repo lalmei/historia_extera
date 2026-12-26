@@ -395,7 +395,7 @@ public static class Disputes
             0.08,
             0.50);
 
-        if (fate.Fork("lethal").Chance(lethal))
+        if (fate.Fork("lethal").Chance(lethal) && world.History?.Spares(beaten, year) != true)
         {
             Close(
                 dispute,

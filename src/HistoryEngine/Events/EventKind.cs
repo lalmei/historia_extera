@@ -272,6 +272,11 @@ public enum EventKind
     /// see <c>Epithets</c>.</remarks>
     EpithetEarned = 352,
 
+    /// <summary>A ruler adopted the person who is to follow them.</summary>
+    /// <remarks>Subject is the ruler, object the heir, location the capital, the realm in the
+    /// extras. Only under <see cref="Entities.SuccessionLaw.Adoptive"/>.</remarks>
+    HeirAdopted = 353,
+
     /// <summary>A master mason named on a built work raised this year: walls, or a great house (#257).</summary>
     /// <remarks>
     /// Subject is the master, object the work (the walled town, or the holy site), location the
@@ -336,6 +341,18 @@ public enum EventKind
     StateFaithChanged = 604,
     HolySiteFounded = 605,
 
+    // ---- Houses of letters (610) ----
+    // The loss is one line for the house and every work lost with it, which its extra ids name.
+    HouseOfLettersFounded = 610,
+    HouseOfLettersLost = 611,
+
+    /// <summary>A scribe was given a place in a house: its keeper, a master or its rector (#242).</summary>
+    /// <remarks>Subject is the scribe, object the house. The two rungs below a post write nothing.</remarks>
+    LettersPostGranted = 612,
+
+    /// <summary>A post in a house ended while its holder lived: the house went, or they did.</summary>
+    LettersPostLost = 613,
+
     // ---- Artifacts (620) ----
     ArtifactCreated = 620,
     ArtifactTaken = 621,
@@ -380,4 +397,163 @@ public enum EventKind
     RevoltPrevailed = 703,
     RevoltSeceded = 704,
     RevoltUsurped = 705,
+
+    // ---- Written histories (720) ----
+    /// <summary>Something an author wrote of their own people, in their own words.</summary>
+    HistoryWritten = 720,
+
+    /// <summary>The day the author ends the world, in their own words.</summary>
+    WorldEnded = 721,
+
+    /// <summary>Somebody who did not die that day, and what is known of them.</summary>
+    FigureOutlived = 722,
+
+    // ---- The early centuries (730) ----
+    // What happens to those who live where no realm does yet. They have no names of their own, so
+    // every one of these is about a region.
+    EarlyMeetingBegan = 730,
+    EarlyMeetingEnded = 731,
+    EarlyMonumentRaised = 732,
+    EarlyQuarrel = 733,
+
+    /// <summary>From one region, the object, to another.</summary>
+    EarlyMigration = 734,
+
+    EarlyHardship = 735,
+
+    /// <summary>A group died out.</summary>
+    EarlyPeopleLost = 736,
+
+    // ---- Land (740), with WorldFeatures.Land ----
+    /// <summary>A town's fields have been worked past what they can bear.</summary>
+    FieldsWornOut = 740,
+
+    /// <summary>The subject is the region, the object the realm, the location the town that did it.</summary>
+    LastWoodFelled = 741,
+
+    /// <summary>The wild took back country its people had left.</summary>
+    CountryGrownOver = 742,
+
+    // ---- Mines (750), with WorldFeatures.Mines ----
+    /// <summary>One seam of several gave out.</summary>
+    SeamGaveOut = 750,
+
+    /// <summary>The last known seam gave out.</summary>
+    MineWorkedOut = 751,
+
+    SeamFound = 752,
+
+    /// <summary>Prospectors found ore in a region nobody mines, the subject.</summary>
+    OreFoundAfar = 753,
+
+    MiningRush = 754,
+
+    // ---- The climate (760) ----
+    // Only in worlds with WorldFeatures.Climate. A period has no subject: it is everybody's.
+    ClimatePeriodBegan = 760,
+    ClimatePeriodEnded = 761,
+
+    /// <summary>An eruption bad enough to spoil the summers after it, everywhere.</summary>
+    AshDimmedSun = 762,
+
+    // ---- Herds and fisheries (770) ----
+    // Only in worlds with WorldFeatures.Herds.
+    MurrainBegan = 770,
+    MurrainEnded = 771,
+
+    /// <summary>A town took more fish than its water could give.</summary>
+    FisheryFailed = 772,
+    FisheryReturned = 773,
+
+    // ---- Markets and coin (780), only with WorldFeatures.Markets ----
+    /// <summary>A year in which something everybody needs cost far more than it used to.</summary>
+    DearYear = 780,
+
+    /// <summary>A crown put less silver in its coin.</summary>
+    CoinDebased = 781,
+
+    /// <summary>A later ruler struck good coin again.</summary>
+    CoinReformed = 782,
+
+    /// <summary>A town that had lived on its market lost it.</summary>
+    MarketRuined = 783,
+
+    // ---- Vassals and companies for hire (790), only with WorldFeatures.Vassals ----
+    /// <summary>The subject swore itself to the object.</summary>
+    HomageSworn = 790,
+
+    /// <summary>The subject stopped paying the object.</summary>
+    TributeRefused = 791,
+
+    VassalFreed = 792,
+    VassalAnnexed = 793,
+
+    /// <summary>At a town, under a captain. The company is named in the data, having no id of its own.</summary>
+    CompanyRaised = 794,
+
+    /// <summary>By a realm, for a war.</summary>
+    CompanyHired = 795,
+
+    /// <summary>On the roads of a town, after a realm that did not pay it.</summary>
+    CompanyTurnedRobber = 796,
+
+    CompanyDisbanded = 797,
+
+    // ---- Learning (810) ----
+    TechniqueFound = 810,
+
+    /// <summary>The first town of a realm to know it, which it learned from another.</summary>
+    TechniqueReached = 811,
+
+    TechniqueWritten = 812,
+
+    /// <summary>The last town in the world that knew it knows it no more.</summary>
+    TechniqueLost = 813,
+
+    /// <summary>Learned again from a treatise.</summary>
+    TechniqueRestored = 814,
+
+    // ---- Heresies (820) ----
+    HeresyArose = 820,
+    HeresyForbidden = 821,
+    HeresyTried = 822,
+
+    /// <summary>The faith took the teaching in.</summary>
+    HeresyAccepted = 823,
+
+    HeresyEnded = 824,
+
+    // ---- Town fires and foul water (830) ----
+    TownBurned = 830,
+    TownRebuilt = 831,
+    WaterSickened = 832,
+    WaterBrought = 833,
+
+    // ---- Omens (840) ----
+    OmenSeen = 840,
+
+    /// <summary>A bad year that really was, remembered as a warning.</summary>
+    OmenRemembered = 841,
+
+    // ---- Rumours (870) ----
+    // Never in the chronicle. Each names the telling of one of its events in one realm, the subject.
+    RumourGrown = 870,
+    RumourBlamed = 871,
+    RumourPunished = 872,
+    RumourMisplaced = 873,
+    RumourDenied = 874,
+    RumourWon = 875,
+    RumourBetrayed = 876,
+    RumourSurvivors = 877,
+
+    // ---- Hidden groups (880) ----
+    /// <summary>What was found in the morning. Who did it is not in the chronicle.</summary>
+    NightKilling = 880,
+    ThingStolen = 881,
+    GoodsSmuggled = 882,
+    RisingStirred = 883,
+
+    /// <summary>The first time the chronicle names the group.</summary>
+    GroupUncovered = 884,
+    GroupTried = 885,
 }

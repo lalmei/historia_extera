@@ -182,7 +182,9 @@ public sealed class ChronicleProseTests
                 foreach (FigureUndertaking undertaking in figure.Undertakings)
                 {
                     if (undertaking.State != UndertakingState.Succeeded) continue;
-                    if (undertaking.Kind == UndertakingKind.Revenge) continue;
+                    // Neither a revenge, a house of letters nor a work is carried out by travelling.
+                    if (undertaking.Kind is UndertakingKind.Revenge or UndertakingKind.Founding) continue;
+                    if (Undertakings.IsWork(undertaking.Kind)) continue;
 
                     // The leg that finished it is in the chronicle, and it says it finished it.
                     Assert.Contains(world.Chronicle.Events, entry =>

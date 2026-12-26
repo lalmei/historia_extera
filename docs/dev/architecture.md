@@ -64,15 +64,22 @@ primed coarse lattice, bounded refinement, exact-sample memoization, landforms, 
 
 `ProceduralTerrainSampler` supplies height, temperature, rainfall, geologic activity,
 vegetation, and lakes from deterministic noise. `RasterTerrainSampler` requires height and
-can read optional climate, ecology, geology, and lake planes, and rivers as lines. Fields missing from a raster are
+can read optional climate, ecology, geology, lake, and ore planes. Fields missing from a raster are
 modeled where possible but not reported as measured capabilities.
+
+Deposits are a few pixels wide and the 256-unit lattice steps over them. So a region asks the
+backend itself, through the atlas, what richness a tenth of its land reaches. The answer costs no
+sample. A backend without an ore plane answers nothing, and `Region.OreRichness` is then the
+region's geologic activity.
 
 Hydrology is derived once on the 64-unit grid. A priority-flood pass creates a drainage-only
 spill surface so land depressions reach an outlet. The actual height samples are unchanged.
-D8 flow accumulation selects the highest-flow land cells for vector river segments. A sampler that
-supplies rivers (`IRiverSource`) replaces that accumulation: its reaches are walked over the grid and
-their flow ranks the cells, while the export draws the supplied lines. Raster inputs cannot declare
-their own topology.
+D8 flow accumulation selects the highest-flow land cells for vector river segments.
+
+A raster set may bring its own river lines instead. `RiverCourses` then lays them over the same
+grid: the widest river in each cell gives its flow, the next cell on that line is where the water
+goes, and a meeting is a point two lines share. The exported segments follow the true course. A
+raster set may also declare whether it wraps, and `WorldBuilder` refuses to wrap a flat one.
 
 ## Coordinates and topology
 
@@ -206,4 +213,5 @@ bundle.
 | claim transmission | `ClaimTransmission.cs`, `Tomes.cs` | derived from surviving carriers; draws no randomness |
 | export field | `WorldExport.cs`, `WorldExporter.cs`, `viewer/src/app/types.ts` | schema bump, compatibility, fingerprint |
 | historical rendering | `viewer/src/app/timeline.ts`, relevant view | event replay and final-state distinction |
-| native lifecycle | `ViewerServer.swift`, build script | writable paths, cache identity, packaged tools |
+| native lifecycle | `ViewerServer.swift`, `MainWindow.cs`, build scripts | writable paths, cache identity, packaged tools |
+| generator endpoints | `viewer/dev/world-generator.mjs`, `src/HistoryEngine.LocalServer/` | both sides, file names, limits |

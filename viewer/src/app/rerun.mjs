@@ -2,6 +2,31 @@
 export const MISSING_RECIPE = 'This export has no supported generation recipe. Rerun the original CLI command or library invocation to create a new export.';
 export const UNSAFE_SEED = 'This seed exceeds the viewer’s safe integer range (0–9007199254740991). Use the CLI with the original seed from the JSON file.';
 
+/** The optional features, by the names the engine's `--with` takes and in its order (World/WorldFeatures.cs). */
+export const FEATURES = [
+  'land', 'mines', 'climate', 'herds', 'markets', 'vassals', 'learning', 'heresies', 'fires', 'omens', 'ruins', 'reclaim',
+  'rumours', 'old-omens', 'legends', 'free-legends', 'secrets', 'plots', 'customs', 'nature', 'travel', 'papers', 'free-peoples',
+];
+
+/** Features that only say more about another one, and nothing without it. @type {Record<string, string>} */
+export const PART_OF = { 'old-omens': 'omens', 'free-legends': 'legends', plots: 'secrets' };
+
+/** Leave to make things up about an author's own peoples. Never part of "all". */
+export const ABOUT_YOURS = ['free-legends', 'free-peoples'];
+
+/** The features among these names, each once and in the engine's order. @param {unknown} given @returns {string[]} */
+export function readFeatures(given) {
+  const names = Array.isArray(given) ? given : typeof given === 'string' ? given.split(',') : [];
+  return FEATURES.filter((name) => names.includes(name) || Object.entries(PART_OF).some(([part, whole]) => whole === name && names.includes(part)));
+}
+
+/** The part of a file name that says which features a world has: their bits, in hexadecimal. @param {string[]} [features] */
+export const featureTag = (features) =>
+  features?.length ? '-f' + FEATURES.reduce((bits, name, i) => bits | (features.includes(name) ? 1 << i : 0), 0).toString(16) : '';
+
+/** @param {string} bits What follows `-f` in a file name. */
+export const featuresOfTag = (bits) => FEATURES.filter((_, i) => Number.parseInt(bits, 16) & (1 << i));
+
 /** @param {any} meta @param {any} world */
 export function rerunSettings(meta, world) {
   const refuse = (reason) => ({ params: null, reason });
@@ -16,6 +41,8 @@ export function rerunSettings(meta, world) {
     civs: recipe.initialCivilizations,
     size: world?.width,
     eastWestPeriodic: world?.eastWestPeriodic,
+    ...(recipe.realWays === true ? { realWays: true } : {}),
+    ...(recipe.features?.length ? { features: readFeatures(recipe.features) } : {}),
   };
   for (const [name, min, max] of [['years', 1, 5000], ['civs', 1, 64], ['size', 512, 8192]]) {
     if (!Number.isSafeInteger(params[name]) || params[name] < min || params[name] > max) {

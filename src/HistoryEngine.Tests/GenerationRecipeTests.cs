@@ -32,6 +32,13 @@ public sealed class GenerationRecipeTests
         var recipe = ExportGenerationRecipe.FromConfig(config);
         Assert.Null(recipe.UnsupportedReason);
         Assert.Equal(12, recipe.InitialCivilizations);
+        Assert.Null(recipe.RealWays);
+
+        ExportGenerationRecipe ways = ExportGenerationRecipe.FromConfig(config with { RealWays = true });
+        Assert.Null(ways.UnsupportedReason);
+        Assert.True(ways.RealWays);
+        Assert.Null(recipe.EarlyCenturies);
+        Assert.True(ExportGenerationRecipe.FromConfig(config with { EarlyCenturies = true }).EarlyCenturies);
     }
 
     [Fact]

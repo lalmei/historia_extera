@@ -31,6 +31,8 @@ export interface Timeline {
 
   /** Who held each region that had an owner in `year`. */
   ownersAt: (year: number) => Map<EntityId, EntityId>;
+  /** Every region somebody holds in some year. */
+  everHeld: Set<EntityId>;
 
   /** Who held one region in `year`, and since when. */
   holdingAt: (regionId: EntityId, year: number) => Holding | undefined;
@@ -284,6 +286,7 @@ export function buildTimeline(data: WorldExport): Timeline {
     startYear: meta.startYear,
     endYear: meta.endYear,
     ownersAt,
+    everHeld: new Set([...ownership].filter(([, spans]) => spans.some(span => span.value)).map(([id]) => id)),
     holdingAt,
     historyOf: (regionId) => {
       const spans = ownership.get(regionId) ?? [];

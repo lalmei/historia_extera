@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { housesOnMap, riverPaths } from './mapLayers.ts';
+import { housesOnMap } from './mapLayers.ts';
 import { residenceAt } from './residences.ts';
 import { buildWorld } from './store.ts';
 import type { EntityId, Figure, Residence, WorldExport } from './types.ts';
@@ -80,18 +80,4 @@ test('legacy exports label fallback occupants and leave future or abandoned town
 
   const birthplaceOnly = worldWith({}, 41);
   assert.deepEqual(marksAt(birthplaceOnly, 2), [true, [['set:1', 2, 1]]]);
-});
-
-test('rivers of a like width share one path, joined only where they meet', () => {
-  const reach = (x1: number, z1: number, x2: number, z2: number, strength: number) => ({ x1, z1, x2, z2, strength });
-  const world = {
-    minX: 0, minZ: 0, width: 200, height: 100,
-    rivers: [
-      reach(0, 0, 20, 10, 0.25), reach(20, 10, 40, 10, 0.25), reach(40, 10, 60, 20, 1), reach(100, 0, 120, 0, 0.25),
-    ],
-  } as unknown as WorldExport['world'];
-  assert.deepEqual(riverPaths(world), [
-    { strength: 0.25, d: 'M0 0L10 10L20 10M50 0L60 0' },
-    { strength: 1, d: 'M20 10L30 20' },
-  ]);
 });

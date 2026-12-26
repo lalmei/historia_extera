@@ -1,5 +1,6 @@
 using HistoryEngine.Core;
 using HistoryEngine.Entities;
+using HistoryEngine.Terrain;
 
 namespace HistoryEngine.World;
 
@@ -17,7 +18,8 @@ namespace HistoryEngine.World;
 /// <para>The engine already has what this needs. A region carries its own mean
 /// <see cref="Region.Temperature"/>, and its position north or south of the equator falls out of
 /// <see cref="Region.CenterZ"/> against the world's size — so the seasonal swing is derived rather
-/// than stored, and no terrain backend has to supply a new plane for it.</para>
+/// than stored, and no terrain backend has to supply a new plane for it. A map of part of a planet
+/// says which part with a <see cref="LatitudeSpan"/>; without one, it runs pole to pole.</para>
 ///
 /// <para><b>A triangle rather than a sine.</b> The shape wanted is a smooth rise to midsummer and
 /// fall back, and every closed form of that needs a transcendental on what is now a decision path.
@@ -40,19 +42,18 @@ public static class Seasons
     /// <summary>
     /// The seasonal temperature of a region, in the same units as <see cref="Region.Temperature"/>.
     /// </summary>
-    public static double Warmth(Region region, int season, int seasonsPerYear, int worldSize)
+    public static double Warmth(
+        Region region, int season, int seasonsPerYear, int worldSize, LatitudeSpan? latitudes = null)
     {
         if (seasonsPerYear <= 0 || worldSize <= 0) return region.Temperature;
 
-        // 0 at the equator, 1 at either pole.
-        double fromEquator = DetMath.Clamp01(
-            Math.Abs(((double)region.CenterZ / worldSize) - 0.5) * 2.0);
+        double fromEquator = FromEquator(region, worldSize, latitudes);
 
         // Season 0 opens the year at midwinter in the north, so the wave runs -1, 0, +1, 0 across
         // four seasons. South of the equator the same step is midsummer, hence the sign.
         double phase = (double)season / seasonsPerYear;
         double wave = 1.0 - (4.0 * Math.Abs(phase - 0.5));
-        double hemisphere = region.CenterZ < worldSize / 2 ? 1.0 : -1.0;
+        double hemisphere = IsNorthern(region, worldSize, latitudes) ? 1.0 : -1.0;
 
         return region.Temperature + (PolarSwing * fromEquator * wave * hemisphere);
     }
@@ -76,8 +77,23 @@ public static class Seasons
     public const double CampaignFloor = 2.0;
 
     /// <summary>Whether an army would take the field on this ground in this season.</summary>
-    public static bool Campaigning(Region region, int season, int seasonsPerYear, int worldSize) =>
-        Warmth(region, season, seasonsPerYear, worldSize) >= CampaignFloor;
+    public static bool Campaigning(
+        Region region, int season, int seasonsPerYear, int worldSize, LatitudeSpan? latitudes = null) =>
+        Warmth(region, season, seasonsPerYear, worldSize, latitudes) >= CampaignFloor;
+
+    /// <summary>0 at the equator, 1 at either pole.</summary>
+    private static double FromEquator(Region region, int worldSize, LatitudeSpan? latitudes)
+    {
+        double down = (double)region.CenterZ / worldSize;
+        if (latitudes is { } span) down = span.OnWholeWorld(down);
+
+        return DetMath.Clamp01(Math.Abs(down - 0.5) * 2.0);
+    }
+
+    private static bool IsNorthern(Region region, int worldSize, LatitudeSpan? latitudes) =>
+        latitudes is { IsPoleToPole: false } span
+            ? span.At((double)region.CenterZ / worldSize) > 0.0
+            : region.CenterZ < worldSize / 2;
 
     /// <summary>
     /// Below this distance from the equator (0 to 1), the year has no winter worth the name.
@@ -97,17 +113,17 @@ public static class Seasons
     /// model. A five-season calendar has no ordinary names at all. In both cases the chronicle says
     /// nothing, which is better than a season borrowed from somewhere else.</para>
     /// </remarks>
-    public static string? Name(Region region, int season, int seasonsPerYear, int worldSize)
+    public static string? Name(
+        Region region, int season, int seasonsPerYear, int worldSize, LatitudeSpan? latitudes = null)
     {
         if (seasonsPerYear != 4 || worldSize <= 0) return null;
 
-        double fromEquator = DetMath.Clamp01(
-            Math.Abs(((double)region.CenterZ / worldSize) - 0.5) * 2.0);
+        double fromEquator = FromEquator(region, worldSize, latitudes);
         if (fromEquator < TropicBand) return null;
 
-        bool north = region.CenterZ < worldSize / 2;
+        bool north = IsNorthern(region, worldSize, latitudes);
         int local = ((season % 4) + (north ? 0 : 2)) % 4;
-        double warmth = Warmth(region, season, seasonsPerYear, worldSize);
+        double warmth = Warmth(region, season, seasonsPerYear, worldSize, latitudes);
 
         return local switch
         {
@@ -135,7 +151,9 @@ public static class Seasons
         Calendar calendar = world.Config.Calendar;
         int season = world.Now.Day / calendar.DaysPerSeason;
 
-        return Name(world.Regions[regionId], season, calendar.SeasonsPerYear, world.Config.WorldSize);
+        return Name(
+            world.Regions[regionId], season, calendar.SeasonsPerYear,
+            world.Config.WorldSize, world.Config.Latitudes);
     }
 
     /// <summary>Adds the local season to a line's data, when there is one to name.</summary>
@@ -153,13 +171,14 @@ public static class Seasons
     /// realm colonises as often as a tropical one and simply does it in summer — see
     /// <c>ExpansionSystem</c> for why that is the right shape there and the wrong one for a war.
     /// </remarks>
-    public static int OpenSeasons(Region region, int seasonsPerYear, int worldSize)
+    public static int OpenSeasons(
+        Region region, int seasonsPerYear, int worldSize, LatitudeSpan? latitudes = null)
     {
         int open = 0;
 
         for (int season = 0; season < seasonsPerYear; season++)
         {
-            if (Campaigning(region, season, seasonsPerYear, worldSize)) open++;
+            if (Campaigning(region, season, seasonsPerYear, worldSize, latitudes)) open++;
         }
 
         return open;

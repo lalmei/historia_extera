@@ -707,7 +707,7 @@ public sealed record WorldCosmology(
         return 278.0 * starTerm * albedoTerm;
     }
 
-    private static double PickOrbitalDistance(IRng rng, double innerHz, double outerHz)
+    internal static double PickOrbitalDistance(IRng rng, double innerHz, double outerHz)
     {
         double span = outerHz - innerHz;
         double center = innerHz + (0.35 * span) + (rng.NextDouble() * 0.30 * span);
@@ -832,13 +832,15 @@ public sealed record WorldCosmology(
         return au * EarthRadiiPerAu * 0.995;
     }
 
-    private static (double EqTemp, double SurfTemp, double OrbitalAu, double Greenhouse) BalanceClimate(
+    internal static (double EqTemp, double SurfTemp, double OrbitalAu, double Greenhouse) BalanceClimate(
         double luminosity,
         double orbitalAu,
         double albedo,
         double greenhouse,
         double innerHz,
-        double outerHz)
+        double outerHz,
+        double coldest = MinSurfaceTempK,
+        double hottest = MaxSurfaceTempK)
     {
         double au = orbitalAu;
         double gh = greenhouse;
@@ -848,12 +850,12 @@ public sealed record WorldCosmology(
             double eq = ComputeEquilibriumTempK(luminosity, au, albedo);
             double surf = eq + gh;
 
-            if (surf >= MinSurfaceTempK && surf <= MaxSurfaceTempK)
+            if (surf >= coldest && surf <= hottest)
             {
                 return (eq, surf, au, gh);
             }
 
-            if (surf < MinSurfaceTempK)
+            if (surf < coldest)
             {
                 gh += 4.0;
                 if (gh > 55.0 && au > innerHz * 1.01)
@@ -892,7 +894,7 @@ public sealed record WorldCosmology(
     /// Giants also get a face and a moon family here, because a giant is the one companion anyone
     /// on the ground will actually look at, and the one a chronicler will write down.
     /// </remarks>
-    private static IReadOnlyList<CompanionPlanet> PlaceCompanions(
+    internal static IReadOnlyList<CompanionPlanet> PlaceCompanions(
         IRng rng,
         double starMassSolar,
         double snowLineAu,
@@ -900,7 +902,8 @@ public sealed record WorldCosmology(
         double outerHz,
         double habitableAu,
         double habitableMassEarth,
-        CompanionPlanet? host)
+        CompanionPlanet? host,
+        Func<double, double>? rocheOf = null)
     {
         var placed = new List<CompanionPlanet>(7);
 
@@ -937,7 +940,7 @@ public sealed record WorldCosmology(
 
         CompanionPlanet shepherd = PlaceShepherd(
             rng, starMassSolar, snowLineAu, outerHz, habitableAu, habitableMassEarth);
-        placed.Add(WithGiantDetail(rng, shepherd, starMassSolar));
+        placed.Add(WithGiantDetail(rng, shepherd, starMassSolar, rocheOf));
 
         CompanionPlanet outermost = shepherd;
         if (rng.Chance(0.45))
@@ -952,7 +955,7 @@ public sealed record WorldCosmology(
                     mass,
                     GiantRadiusEarthRadii(mass),
                     ComputeOrbitalPeriodDays(au, starMassSolar));
-                placed.Add(WithGiantDetail(rng, second, starMassSolar));
+                placed.Add(WithGiantDetail(rng, second, starMassSolar, rocheOf));
                 outermost = second;
             }
         }
@@ -976,7 +979,7 @@ public sealed record WorldCosmology(
                 mass,
                 IceGiantRadius(mass),
                 ComputeOrbitalPeriodDays(au, starMassSolar));
-            placed.Add(WithGiantDetail(rng, ice, starMassSolar));
+            placed.Add(WithGiantDetail(rng, ice, starMassSolar, rocheOf));
             outermost = ice;
         }
 
@@ -1005,12 +1008,13 @@ public sealed record WorldCosmology(
     private static CompanionPlanet WithGiantDetail(
         IRng rng,
         CompanionPlanet giant,
-        double starMassSolar)
+        double starMassSolar,
+        Func<double, double>? rocheOf)
     {
         if (!giant.IsGiant) return giant;
 
         GiantAppearance appearance = GiantAppearances.Sample(rng, giant.Role, giant.MassEarth);
-        IReadOnlyList<SystemMoon> moons = PlaceGiantMoons(rng, starMassSolar, giant, appearance);
+        IReadOnlyList<SystemMoon> moons = PlaceGiantMoons(rng, starMassSolar, giant, appearance, rocheOf);
         return giant with { Appearance = appearance, Moons = moons };
     }
 
@@ -1086,7 +1090,8 @@ public sealed record WorldCosmology(
         IRng rng,
         double starMassSolar,
         CompanionPlanet giant,
-        GiantAppearance appearance)
+        GiantAppearance appearance,
+        Func<double, double>? rocheOf)
     {
         int count = giant.MassEarth switch
         {
@@ -1102,7 +1107,7 @@ public sealed record WorldCosmology(
         // The widest Roche limit this giant can hand out, which belongs to the lightest moonlet it
         // can make: a body that small is the least dense thing here, and so comes apart furthest
         // out. Placing the family above it puts every moon outside its own limit.
-        double roche = ComputeRocheLimitEarthRadii(
+        double roche = rocheOf?.Invoke(giantRadius) ?? ComputeRocheLimitEarthRadii(
             giantRadius, MinGiantMoonMassEarth, WorldRadiusFromMass(MinGiantMoonMassEarth));
         double ringEdge = appearance.Ring is { } ring ? ring.OuterRadiusPlanetRadii * giantRadius : 0.0;
         double inner = Math.Max(roche * 1.15, ringEdge * 1.08);
@@ -1154,7 +1159,7 @@ public sealed record WorldCosmology(
     /// largest in the solar system for the world it circles by a wide margin, so a typical world
     /// gets something smaller and only a few get one that fills the sky.</para>
     /// </remarks>
-    private static IReadOnlyList<SystemMoon> PlaceHomeMoons(
+    internal static IReadOnlyList<SystemMoon> PlaceHomeMoons(
         IRng rng,
         double starMassSolar,
         double worldAu,
@@ -1456,7 +1461,7 @@ public sealed record WorldCosmology(
         return NthRoot(magnitude, den);
     }
 
-    private static double NthRoot(double value, int n)
+    internal static double NthRoot(double value, int n)
     {
         if (n <= 1) return value;
         if (value <= 0.0) return 0.0;

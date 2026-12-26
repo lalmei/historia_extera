@@ -158,6 +158,80 @@ public sealed class NamingLanguage
         IReadOnlyList<CorpusWeight> sources = ChooseBlend(blendRng);
         IReadOnlyList<MutationRule> mutations = ChooseMutations(mutationRng);
 
+        var corpora = new List<(NameCorpus, int)>(sources.Count);
+        foreach (CorpusWeight source in sources) corpora.Add((NameCorpus.Load(source.Family), source.Weight));
+
+        return Build(languageSeed, sources, corpora, mutations, shapeRng);
+    }
+
+    /// <summary>
+    /// A language an author wrote: their own list, or a blend of the built-in families they chose.
+    /// </summary>
+    /// <remarks>
+    /// <b>No sound shift.</b> The shifts push borrowed corpora away from the real languages they
+    /// were written after. An invented language has nothing to be pushed away from, and shifting it
+    /// would hand its author back names they did not write.
+    /// </remarks>
+    /// <param name="listed">Whether people are named from the list as written.</param>
+    /// <param name="topUp">Whether a short list is topped up with invented names.</param>
+    public static NamingLanguage Authored(
+        ulong languageSeed, IReadOnlyList<(NameCorpus Corpus, int Weight)> corpora, bool listed, bool topUp)
+    {
+        IRng shapeRng = new Pcg32(Hash.Combine(languageSeed, Hash.OfString("lang.shape")));
+
+        var sources = new List<CorpusWeight>(corpora.Count);
+        foreach ((NameCorpus corpus, int weight) in corpora) sources.Add(new CorpusWeight(corpus.Family, weight));
+
+        NamingLanguage language = Build(
+            languageSeed, sources, corpora, Array.Empty<MutationRule>(), shapeRng);
+
+        if (!listed) return language;
+
+        language._menStock = language.Listed(corpora, Sex.Male, topUp, null);
+        language._womenStock = language.Listed(corpora, Sex.Female, topUp, language._menStock);
+        return language;
+    }
+
+    /// <summary>Fewest given names a listed stock is left with before inventing more.</summary>
+    private const int ListedStockFloor = 80;
+
+    private List<string> Listed(
+        IReadOnlyList<(NameCorpus Corpus, int Weight)> corpora,
+        Sex sex,
+        bool topUp,
+        IReadOnlyList<string>? exclude)
+    {
+        var taken = new HashSet<string>(StringComparer.Ordinal);
+        var stock = new List<string>();
+        foreach ((NameCorpus corpus, _) in corpora)
+        {
+            foreach (string name in corpus.GivenFor(sex))
+            {
+                if (taken.Add(name)) stock.Add(name);
+            }
+        }
+
+        if (!topUp || stock.Count >= ListedStockFloor) return stock;
+
+        IReadOnlyList<string> invented = sex == Sex.Male
+            ? BuildStock(_men, "lang.stock.men", exclude)
+            : BuildStock(_women, "lang.stock.women", exclude);
+        foreach (string name in invented)
+        {
+            if (stock.Count >= ListedStockFloor) break;
+            if (taken.Add(name)) stock.Add(name);
+        }
+
+        return stock;
+    }
+
+    private static NamingLanguage Build(
+        ulong languageSeed,
+        IReadOnlyList<CorpusWeight> sources,
+        IReadOnlyList<(NameCorpus Corpus, int Weight)> corpora,
+        IReadOnlyList<MutationRule> mutations,
+        IRng shapeRng)
+    {
         var givenSources = new List<(IReadOnlyList<string>, int)>(sources.Count);
         var menSources = new List<(IReadOnlyList<string>, int)>(sources.Count);
         var womenSources = new List<(IReadOnlyList<string>, int)>(sources.Count);
@@ -165,13 +239,12 @@ public sealed class NamingLanguage
         var placeSuffixes = new List<string>();
         var peopleSuffixes = new List<string>();
 
-        foreach (CorpusWeight source in sources)
+        foreach ((NameCorpus corpus, int weight) in corpora)
         {
-            NameCorpus corpus = NameCorpus.Load(source.Family);
-            givenSources.Add((corpus.Given, source.Weight));
-            menSources.Add((corpus.GivenMale, source.Weight));
-            womenSources.Add((corpus.GivenFemale, source.Weight));
-            placeSources.Add((corpus.Places, source.Weight));
+            givenSources.Add((corpus.Given, weight));
+            menSources.Add((corpus.GivenMale, weight));
+            womenSources.Add((corpus.GivenFemale, weight));
+            placeSources.Add((corpus.Places, weight));
 
             // Suffixes are pooled rather than blended, and mutated like everything else, so a
             // culture's places end in shapes drawn from its own sources only.
@@ -343,11 +416,12 @@ public sealed class NamingLanguage
     /// </remarks>
     public string People(IRng rng)
     {
-        string root = Shorten(_places.Generate(rng), MaxEthnonymRootLength);
+        string root = _places.Generate(rng);
 
+        // Cut only to make room: a root with nothing to follow it would just lose its end.
         if (_peopleSuffixes.Count > 0)
         {
-            root = Join(root, rng.Pick(_peopleSuffixes));
+            root = Join(Shorten(root, MaxEthnonymRootLength), rng.Pick(_peopleSuffixes));
         }
 
         return Finish(root);

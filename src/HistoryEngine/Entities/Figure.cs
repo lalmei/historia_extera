@@ -120,6 +120,25 @@ public enum DeathCause
     /// detail, which a reader asking how a port's people died could not count.
     /// </remarks>
     LostAtSea = 12,
+
+    /// <summary>The world ended, on the day its author wrote.</summary>
+    WorldEnded = 13,
+}
+
+/// <summary>How somebody came out of the last day of a world. Explicit values — part of the export format.</summary>
+public enum FigureFate
+{
+    /// <summary>They died in it, like nearly everybody.</summary>
+    Died = 0,
+
+    /// <summary>They were seen to reach a boat, and nothing more is known.</summary>
+    AtSea = 1,
+
+    /// <summary>Nobody saw what became of them.</summary>
+    Unknown = 2,
+
+    /// <summary>Their author says they lived.</summary>
+    Survived = 3,
 }
 
 /// <summary>
@@ -288,6 +307,7 @@ public sealed class Figure
         BirthYear = birthYear;
         Offices = new List<OfficeHolding>();
         Service = new List<RankStep>();
+        Letters = new List<LettersStep>();
         Grades = new List<CraftStep>();
         Campaigns = new List<CampaignMemory>();
         Journeys = new List<Journey>();
@@ -385,6 +405,9 @@ public sealed class Figure
 
     public bool IsAlive => DeathYear is null;
 
+    /// <summary>How they came out of the last day. Null when there was none, or when they died in it.</summary>
+    public FigureFate? Fate { get; internal set; }
+
     /// <summary>
     /// The house this figure belongs to by blood, or <see cref="EntityId.None"/> for someone
     /// married in from outside the recorded houses.
@@ -435,6 +458,10 @@ public sealed class Figure
     /// </para>
     /// </remarks>
     public Craft Craft { get; set; } = Craft.None;
+
+    /// <summary>The narrower trade they keep within their craft, as <see cref="World.TownTrades"/> names it.</summary>
+    /// <remarks>Null for the whole of the craft. For the reader alone: no decision asks for it.</remarks>
+    public string? Specialty { get; set; }
 
     /// <summary>The year they entered the trade. Zero while they have none.</summary>
     /// <remarks>
@@ -496,6 +523,14 @@ public sealed class Figure
 
     /// <summary>The rung they currently stand on, with the year and the realm that gave it.</summary>
     public RankStep? CurrentRank => Service.Count == 0 ? null : Service[^1];
+
+    /// <summary>Every stage of this figure's career in letters, in the order they were reached (#242).</summary>
+    /// <remarks>Empty for everyone who was never a scribe. The last is where they stand, or stood when they died.</remarks>
+    public List<LettersStep> Letters { get; }
+
+    public LettersStep? CurrentLetters => Letters.Count == 0 ? null : Letters[^1];
+
+    public LettersRung LettersRung => CurrentLetters?.Rung ?? LettersRung.None;
 
     /// <summary>
     /// Wars and engagements this person stood in, in the order they were recorded.

@@ -20,6 +20,28 @@ The galaxy, orientation, and local system use separate deterministic random stre
 draw to one layer should not reshuffle the others. Cosmology depends on the seed, not run
 length or starting-civilization count.
 
+### The sky of a Vintage Story save
+
+`AstraSky.From(seed)` produces the same record from the seed of a save that runs
+[Astra Extera](https://github.com/lalmei/astra_extera). The mod took its physics from this engine
+but uses another generator, another order of draws and a world held close to Earth, so the same
+number names two unrelated skies unless the mod's own draws are replayed. `WorldConfig.AstraSeed`
+(`--astra-seed`) selects it; `WorldConfig.Seed` still drives the names and the history.
+
+| | |
+|---|---|
+| Same as in the game | Galaxy and place in it, star, world, moons, companion planets with their bands, storms and rings, spin axis; for each comet its period and first return |
+| Read from the game | A comet's brightness, set from its peak magnitude |
+| This engine's own | Comet nuclei and inclinations, ages of the galaxy, star and world |
+| Not carried over | Names of planets and comets, meteor showers, the star field, comet tracks |
+
+The replay was compared with Astra Extera's own generator, placement schema 7, over 20,003 seeds:
+no value differed by more than one part in 10¹². A save whose sky was rerolled in the game needs the
+seed the reroll printed, not the seed of its terrain.
+
+The game counts a comet's first return from the start of its own calendar. Here it is counted from
+the first year of the chronicle, so the dates of returns do not line up between the two.
+
 ## Physical relations and selection
 
 The local-system pipeline uses broad scaling relations rather than catalog data:

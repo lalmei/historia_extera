@@ -82,6 +82,11 @@ public sealed class CountingTerrainSampler : ITerrainSampler
         _inner.SampleBatch(points, destination);
     }
 
+    /// <remarks>Not a sample: the backend reads a map it already holds.</remarks>
+    public double? OreReachedBy(TerrainBounds area, double share) => _inner.OreReachedBy(area, share);
+
+    public IReadOnlyList<RiverLine>? Rivers => _inner.Rivers;
+
     public override string ToString() =>
         $"{SampleCount:N0} samples ({SingleSampleCount:N0} single, {BatchCount:N0} batches) " +
         $"≈ {EstimatedGameSampleCost.TotalSeconds:F1}s in game";

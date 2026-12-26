@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import type { RunParams } from '../generate';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { evolutionText } from './labels';
+import { CAN_GENERATE } from '../generate';
 import { evolutionURL, openPlanet, type PlanetBridge } from './planet';
 import { PlanetFrame } from './PlanetFrame';
+import type { Homes } from './cradles';
 import { Prehistory } from './Prehistory';
 import type { SystemSky } from './systemSky';
 import type { StoneInheritance } from './stoneInheritance';
@@ -12,13 +14,16 @@ import './evolution.css';
 
 /** A finished world's planet, and the prehistory simulated on it. Both read the same open
  * planet file, so changing between them never loads it again. */
-export function SavedPlanet({ archive, recipe, sky, show, note, paused, onStartHistory }: {
+export function SavedPlanet({ archive, recipe, sky, show, note, homes, share, paused, onStartHistory }: {
   archive: string;
   recipe: RunParams;
   sky?: SystemSky;
   /** Nothing is shown, and nothing runs, when absent. */
   show?: 'planet' | 'prehistory';
   note: string;
+  /** Where the world's own record puts its first people. */
+  homes?: Homes;
+  share?: number;
   paused: boolean;
   onStartHistory: (snapshot: StoneInheritance, terrain: PlanetTerrain) => void;
 }) {
@@ -69,7 +74,9 @@ export function SavedPlanet({ archive, recipe, sky, show, note, paused, onStartH
             seed={recipe.seed}
             eastWestPeriodic={recipe.eastWestPeriodic}
             note={note}
-            onStartHistory={snapshot => onStartHistory(snapshot, terrain)}
+            homes={homes}
+            share={share}
+            onStartHistory={CAN_GENERATE ? snapshot => onStartHistory(snapshot, terrain) : undefined}
           />
         </div>
       )}

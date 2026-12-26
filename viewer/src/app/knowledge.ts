@@ -19,6 +19,7 @@
  *     Error is not derived, stored, or shown; the sky's own verdict is the only judgement.
  */
 
+import { translateIn, type Language } from './i18n/translations.ts';
 import { artifactOf, figureOf, type World } from './store.ts';
 import type {
   Artifact,
@@ -61,7 +62,7 @@ export const KNOWLEDGE_COLUMN_LABELS: Record<KnowledgeColumn, string> = {
 
 export const KNOWLEDGE_COLUMN_NOTES: Record<KnowledgeColumn, string> = {
   Observation: 'What was written down, and what was derived from it. The sky can answer it.',
-  Practice: 'What could actually be done. Answered by the object or the harvest, never by a proposition.',
+  Practice: 'Which towns knew how. Answered by the object or the harvest, never by a proposition. Working a craft also took materials and a market.',
   Doctrine: 'What was believed about why. Nothing settles it, and nothing here grades it.',
 };
 
@@ -86,13 +87,13 @@ export function domainOfClaim(claim: Claim): KnowledgeDomain {
 }
 
 /** What a claim is about, said the way a reader would say it. */
-export function subjectLabel(claim: Claim): string {
+export function subjectLabel(claim: Claim, language?: Language): string {
   switch (claim.subject ?? 'CometPeriod') {
     case 'CometPeriod':
     default:
       // Named the way the cosmology page names it, so a reader crossing between the two is
       // looking at the same object.
-      return `Comet ${claim.cometIndex}`;
+      return translateIn(language, 'common', 'Comet {index}', { index: claim.cometIndex });
   }
 }
 
@@ -139,7 +140,13 @@ export interface ClaimRecord {
   wasLost: boolean;
 }
 
-/** One cell of the overview matrix: a domain and what settles it. */
+/**
+ * One cell of the overview matrix: a domain and what settles it.
+ *
+ * Claims only. The Practice column is filled from the towns' own holdings, which `practices.ts`
+ * reads: a craft has no verdict, no claimant and no evidence, so it is not a claim with fields
+ * missing.
+ */
 export interface KnowledgeCell {
   domain: KnowledgeDomain;
   column: KnowledgeColumn;

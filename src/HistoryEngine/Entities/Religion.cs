@@ -68,6 +68,18 @@ public sealed class Religion
     /// </remarks>
     public FaithCharacter Character { get; }
 
+    /// <summary>What an author wrote of it. Null for a faith the engine made up.</summary>
+    public FaithCanon? Canon { get; init; }
+
+    /// <summary>Whether it is the one faith of its people and of no other.</summary>
+    public bool IsOnly => Canon is { Only: true };
+
+    /// <summary>Whether anybody can take orders in it.</summary>
+    public bool HasPriests => Canon is not { Priests: false };
+
+    /// <summary>Whether somebody other than the ruler is named its high priest.</summary>
+    public bool NamesHighPriest => HasPriests && Canon is not { RulerLeads: true };
+
     /// <summary>
     /// How hard it presses outwards, in [0, 1].
     /// </summary>

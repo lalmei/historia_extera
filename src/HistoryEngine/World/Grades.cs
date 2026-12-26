@@ -16,7 +16,7 @@ namespace HistoryEngine.World;
 /// sources.</para>
 ///
 /// <para><b>Time is necessary and never sufficient.</b> A term qualifies a man to be considered;
-/// a company admits him, and how many it can admit is a fact about the town — see
+/// a company admits him on the piece he makes for it (<see cref="Commissions"/>), and how many it can admit is a fact about the town — see
 /// <see cref="Establishment"/>. Below mastery the qualification is the term alone, because a boy
 /// bound to a village smith was free of his indenture whether or not the town had a guild: the
 /// issue's own rule that "where there is no guild, a craft has masters only in the loose sense"
@@ -370,6 +370,16 @@ public static class Grades
             }
 
             if (Next(figure.Grade) != Top) continue;
+
+            // Somebody at their masterpiece has the company's word already (#144). The place is
+            // theirs until it is judged, and in the town that is to judge it: where they have moved
+            // away the piece is about to fail, and holds nothing in the town they came to.
+            if (Undertakings.Current(figure) is { Kind: UndertakingKind.Masterpiece } piece)
+            {
+                if (piece.DestinationId == home) bench.Masters++;
+                continue;
+            }
+
             if (AdvanceOdds(figure, year) <= 0.0) continue;
 
             bench.Due.Add(figure);
@@ -398,11 +408,14 @@ public static class Grades
                 Senior(bench.Due);
 
                 IRng company = local.Fork("craft", (long)craft);
-                string claim = AdmissionClaim(craft, settlement.Name);
 
                 foreach (Figure journeyman in bench.Due)
                 {
                     if (places <= 0) break;
+
+                    // One great thing at a time: whoever is on a vow or a venture finishes it first,
+                    // and leaves the place to the next in the meantime.
+                    if (!Undertakings.CanStart(journeyman, year)) continue;
 
                     if (!company.Fork("admission", journeyman.Id.ToDiscriminator())
                         .Chance(AdvanceOdds(journeyman, year)))
@@ -410,7 +423,10 @@ public static class Grades
                         continue;
                     }
 
-                    Raise(world, journeyman, Top, claim, year);
+                    // Accepted, and not yet admitted: the piece comes first (#144). The yearly roll
+                    // and the places are what they were, so what this changes is when a master is
+                    // made and the few the company turns away.
+                    Commissions.BeginMasterpiece(world, journeyman, settlement, year);
                     places--;
                 }
             }

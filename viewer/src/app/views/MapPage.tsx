@@ -1,6 +1,9 @@
+import { chronicleShare } from '../early.ts';
+import { originsOf } from '../ancestry.ts';
 import { useEffect, useMemo, useState } from 'react';
 import { FormationStory } from '../components/Formation';
 import { SharedGlobe } from '../components/globeSession';
+import { homesOf } from '../evolution/cradles';
 import { Evolution } from '../evolution/Evolution';
 import { evolutionText } from '../evolution/labels';
 import { archiveParams } from '../evolution/planet';
@@ -30,6 +33,7 @@ export function MapPage({ era: asked, ...map }: Props) {
   const kind = era === 'prehistory' ? 'planet' : era;
   const showing = { ...opened, [kind]: true };
   useEffect(() => setOpened(was => was[kind] ? was : { ...was, [kind]: true }), [kind]);
+  const homes = useMemo(() => homesOf(map.world.export), [map.world]);
   const { world, meta } = map.world.export;
   const sky = useMemo(() => {
     // Exports from before the cosmology have no sky to show.
@@ -40,7 +44,7 @@ export function MapPage({ era: asked, ...map }: Props) {
   }, [world, meta, showing.planet]);
   const [start, setStart] = useState<{ snapshot: StoneInheritance; terrain: PlanetTerrain }>();
 
-  if (!archive || !recipe) return <WorldMap {...map} active />;
+  if (!archive || !recipe) return <SharedGlobe><WorldMap {...map} active /></SharedGlobe>;
   return (
     <SharedGlobe><div className="flex h-full min-h-0 w-full flex-1 flex-col">
       <nav aria-label={tr('eras')} className="he-eras">
@@ -63,6 +67,8 @@ export function MapPage({ era: asked, ...map }: Props) {
           sky={sky}
           show={era === 'planet' || era === 'prehistory' ? era : undefined}
           note={prehistoryNote(map.world, language)}
+          homes={homes}
+          share={chronicleShare(originsOf(map.world))}
           paused={Boolean(start)}
           onStartHistory={(snapshot, terrain) => setStart({ snapshot, terrain })}
         />

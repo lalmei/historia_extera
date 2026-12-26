@@ -99,6 +99,17 @@ public sealed class HolySiteDescription
         DedicateeEventId = dedicateeId.IsNone ? null : dedicateeEventId;
     }
 
+    /// <summary>A place its people's author described, with nothing added to their words.</summary>
+    internal static HolySiteDescription Written(string text) => new(
+        SacredTradition.Forest, HolySiteDedicationKind.God, text, string.Empty, string.Empty,
+        HolySiteScale.Medium, string.Empty, false, string.Empty, string.Empty, EntityId.None, null)
+    {
+        ByAuthor = true,
+    };
+
+    /// <summary>Whether the dedication is an author's own text and all there is to say.</summary>
+    public bool ByAuthor { get; private init; }
+
     public SacredTradition Tradition { get; }
 
     public HolySiteDedicationKind DedicationKind { get; }

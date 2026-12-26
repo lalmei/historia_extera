@@ -89,9 +89,49 @@ export function translateIn(
   return interpolate(fallback ?? key, values);
 }
 
+/** The locale numbers are written in. English keeps following the browser. */
+export function numberLocale(language: Language | undefined): string | undefined {
+  return language === 'fr' ? 'fr-FR' : undefined;
+}
+
+/** A sentence cut where it names an entity, so a view can link it. */
+export type LinkedPart = { type: 'text'; text: string } | { type: 'entity'; id: string };
+
+/** Like `translateIn`, for a template that names entities as `<<name>>`. */
+export function translateLinked(
+  language: Language | undefined,
+  namespace: string,
+  key: string,
+  values: Readonly<Record<string, string | number | undefined>> | undefined,
+  linkedEntities: Readonly<Record<string, string>>,
+): LinkedPart[] {
+  const localized = translateIn(language, namespace, key, values);
+  const parts: LinkedPart[] = [];
+  const token = /<<([a-zA-Z0-9_]+)>>/g;
+  let cursor = 0;
+
+  for (const match of localized.matchAll(token)) {
+    const index = match.index;
+    if (index > cursor) parts.push({ type: 'text', text: localized.slice(cursor, index) });
+    const id = linkedEntities[match[1]];
+    if (!id) throw new Error(`missing linked entity for ${namespace} template ${key}: ${match[1]}`);
+    parts.push({ type: 'entity', id });
+    cursor = index + match[0].length;
+  }
+
+  if (cursor < localized.length) parts.push({ type: 'text', text: localized.slice(cursor) });
+  return parts;
+}
+
 export function translationsIn(language: Language, namespace: string): Readonly<Record<string, string>> {
   const localized = languages[language]?.[namespace];
   return isStringRecord(localized) ? localized : {};
+}
+
+/** A whole namespace, nested groups included, for callers that match against its keys. */
+export function translationTree(language: Language, namespace: string): Readonly<Record<string, unknown>> {
+  const tree = languages[language]?.[namespace];
+  return typeof tree === 'object' && tree !== null ? tree as Record<string, unknown> : {};
 }
 
 function interpolate(

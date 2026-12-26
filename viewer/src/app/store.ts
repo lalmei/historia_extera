@@ -20,6 +20,7 @@ import {
   type Artifact,
   type Series,
   type Settlement,
+  type Undertaking,
   type Title,
   type TradeRoute,
   type War,
@@ -39,6 +40,8 @@ import { readWorldJson } from './worldBody.ts';
  */
 export interface World {
   export: WorldExport;
+  /** The world as the file words it, set when names were translated. See `i18n/world.ts`. */
+  written?: World;
   byId: Map<EntityId, AnyEntity>;
   /**
    * Event lookups by entity, by year, and by kind, built here rather than read from the file.
@@ -280,6 +283,7 @@ export function buildWorld(input: WorldExport): World {
     data.battles,
     data.religions,
     data.holySites,
+    data.houses,
     data.artifacts,
   ] as AnyEntity[][]) {
     for (const entity of collection) byId.set(entity.id, entity);
@@ -544,13 +548,30 @@ export function treasuresOwnedBy(world: World, figureId: EntityId): Artifact[] {
  * Every surviving thing one craftsman made, oldest first.
  *
  * The other direction of `creatorId`: an object names its maker, and this is what lets the maker
- * name their objects back. Books are left out because a tome's creator is its author, and a
- * scholar's writing is already listed as writing rather than as work off a bench.
+ * name their objects back. Books are in it too: a tome's creator is its author, and writing one
+ * is work as much as beating gold is.
  */
 export function worksMadeBy(world: World, figureId: EntityId): Artifact[] {
+  return world.export.artifacts.filter((artifact) => artifact.creatorId === figureId);
+}
+
+/**
+ * Every book about this person, whoever wrote it, oldest first. A manual names whose knowledge it
+ * holds as its subject, but it is about sieges, a craft or roads and not about them.
+ */
+export function booksAbout(world: World, figureId: EntityId): Artifact[] {
   return world.export.artifacts.filter(
-    (artifact) => artifact.creatorId === figureId && artifact.kind !== 'Tome',
+    (artifact) => artifact.tomeContents?.subjectId === figureId && !artifact.tomeContents.teaches,
   );
+}
+
+/** Everybody who went looking for a lost thing, in the order they set out (schema 71). */
+export function questsFor(world: World, artifactId: EntityId): { seeker: Figure; quest: Undertaking }[] {
+  return world.export.figures
+    .flatMap((seeker) => (seeker.undertakings ?? [])
+      .filter((goal) => goal.kind === 'Quest' && goal.targetId === artifactId)
+      .map((quest) => ({ seeker, quest })))
+    .sort((a, b) => a.quest.startYear - b.quest.startYear);
 }
 
 /** Resolves a list of figure ids, dropping any that do not. */

@@ -11,10 +11,10 @@ public sealed class StoneAgeCensusTests
 {
     private static readonly double[] Foragers = { .8, .7, .6, .5, .5, .5, .5, .4, .9, .88, .95, .3, .7, .6, .2 };
 
-    private static object Fishers(int region, double column, int people = 225) => new
+    private static object Fishers(int region, double column, int people = 225, int traits = 4) => new
     {
         region, x = column / 128, y = 23.5 / 64, settled = 2000, people, culture = 1,
-        minority = 2, share = .25, skills = Foragers, land = 40, water = 195, crops = 0,
+        minority = 2, share = .25, skills = Foragers, traits = Enumerable.Repeat(.5, traits), land = 40, water = 195, crops = 0,
     };
 
     private static object Farmers(
@@ -26,13 +26,21 @@ public sealed class StoneAgeCensusTests
         farm = new { stage = "farming", knowledge = .9, effort = .7, selection = .83, origin = 0, from = 1, since = 3700 },
     };
 
-    private static StoneAgeCensus Census(params object[] communities) => new(JsonSerializer.Serialize(new
+    private static StoneAgeCensus Census(params object[] communities) => Recorded(communities);
+
+    /// <summary>A second homeland and names are what a census may add. Two neighbours stand in for its people.</summary>
+    private static StoneAgeCensus Named(int? secondRoot = null, int secondBirth = 0, string[]? names = null, int traits = 4) =>
+        Recorded([Fishers(1, 10.5, traits: traits), Farmers(2, 11.5)], secondRoot, secondBirth, names);
+
+    private static StoneAgeCensus Recorded(
+        object[] communities, int? secondRoot = null, int secondBirth = 0, string[]? names = null) => new(JsonSerializer.Serialize(new
     {
         version = 1, seed = 42, eastWestPeriodic = true, year = 8000,
         skillNames = "foraging toolmaking fire tracking cordage hunting shelter hides fishing herbalism preservation sewing nets watercraft navigation".Split(' '),
         cultures = Enumerable.Range(0, 3).Select(id => new
         {
-            id, parent = id == 0 ? (int?)null : 0, year = id * 1000, region = id, founding = Foragers, specialty = 0,
+            id, parent = id == 0 || id == secondRoot ? (int?)null : 0,
+            year = id == secondRoot ? secondBirth : id * 1000, region = id, founding = Foragers, specialty = 0, name = names?[id],
         }),
         origins = new[] { new { region = 1, year = 3300, culture = 1 } },
         communities,
@@ -44,6 +52,31 @@ public sealed class StoneAgeCensusTests
 
     private static WorldConfig Config(double storage = .95) =>
         Config(Census(Fishers(1, 10.5), Farmers(2, 11.5, storage: storage)));
+
+    [Fact]
+    public void AnotherHomelandMustBeginWithTheFirst()
+    {
+        JsonElement cultures = Named(secondRoot: 2).Snapshot.GetProperty("cultures");
+        Assert.Equal(JsonValueKind.Null, cultures[2].GetProperty("parent").ValueKind);
+        Assert.Throws<InvalidDataException>(() => Named(secondRoot: 2, secondBirth: 1000));
+    }
+
+    [Fact]
+    public void APeopleKeepsTheNameItGaveItself()
+    {
+        static List<string> Names(StoneAgeCensus census) =>
+            WorldBuilder.Create(Config(census)).Cultures.Select(culture => culture.Name).ToList();
+
+        Assert.Equal(new[] { "Tobbin", "Marrow" }, Names(Named(names: ["Quell", "Tobbin", "Marrow"], traits: 8)));
+
+        // Two peoples of one name are told apart: the later one is named by the engine, as before.
+        List<string> twins = Names(Named(names: ["Quell", "Tobbin", "Tobbin"]));
+        Assert.Equal("Tobbin", twins[0]);
+        Assert.NotEqual("Tobbin", twins[1]);
+
+        Assert.Throws<InvalidDataException>(() => Named(names: ["Quell", "To bbin", "Marrow"]));
+        Assert.Throws<InvalidDataException>(() => Named(traits: 5));
+    }
 
     [Fact]
     public void OpeningCensusPrecedesAnnualChanges()

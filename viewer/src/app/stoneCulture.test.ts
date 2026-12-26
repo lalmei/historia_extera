@@ -104,7 +104,9 @@ test('renewed ties blend traditions before assimilation and preserve the ancestr
   const cells = [cell(), cell()];
   advance(cells, frame, 50);
   assert.equal(frame.cultures.length, 2);
-  const archive = structuredClone(frame.cultures);
+  // Customs go on changing in a living tradition. What it descends from does not.
+  const ancestry = () => frame.cultures.map(({ customs: _, ...rest }) => rest);
+  const archive = structuredClone(ancestry());
   cells[0].neighbors = [1];
   cells[1].neighbors = [0];
   advance(cells, frame, 10);
@@ -115,7 +117,7 @@ test('renewed ties blend traditions before assimilation and preserve the ancestr
   assert.equal(small.culture, 0);
   assert.equal(describe(frame).people, 550);
   assert.equal(describe(frame).census.size, 1);
-  assert.deepEqual(frame.cultures, archive);
+  assert.deepEqual(ancestry(), archive);
   assert.equal(frame.events.filter((e) => e.kind === 'merge' && e.into === 0 && e.culture === 1).length, 1);
 });
 

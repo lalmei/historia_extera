@@ -58,6 +58,7 @@ nav:
       - Viewer: guide/viewer.md
       - Stone Age evidence: stone-age-evidence.md
       - CLI: guide/cli.md
+      - Your own peoples: guide/peoples.md
   - Reference:
       - Configuration: reference/configuration.md
       - Export format: reference/export.md
@@ -70,7 +71,16 @@ nav:
       - Campaign account comparisons: dev/historiography.md
       - Determinism: dev/determinism.md
       - Testing: dev/testing.md
+      - Ruins and the land years after: dev/design-ruins.md
+      - Beasts, remedies, daily life and roads: dev/design-nature-and-travel.md
       - Makefile: guide/makefile.md
       - Terrain trial: dev/terrain-trial.md
+      - "Design: land and mines": dev/design-land-and-mines.md
+      - "Design: climate and herds": dev/design-climate-and-herds.md
+      - Prices, coin and vassals: dev/design-markets-and-vassals.md
+      - "Design: fires, heresies, techniques, signs, rumours and legends": dev/design-living-peoples.md
+      - "Design: laws, feasts and sayings": dev/design-customs.md
+      - "Design: papers of the time": dev/design-papers.md
+      - "Design: secrets, hidden groups and open conflicts": dev/design-secrets.md
       - Decision log: dev/decision-log.md
       - Documentation audit: dev/documentation-audit.md

@@ -15,6 +15,24 @@ public enum ArtifactKind
     Armor = 7,
 }
 
+/// <summary>What became of a thing at the moment it was lost. Explicit values — part of the export.</summary>
+/// <remarks>
+/// Decided when the loss happens and never afterwards, because everything later rests on it: a
+/// crown that burned cannot be found, one left in an empty town can, and one carried off by robbers
+/// went somewhere nobody wrote down (#229). The phrase kept beside it is for reading only.
+/// </remarks>
+public enum LossFate
+{
+    /// <summary>Burned, broken or melted. Nothing is left to look for.</summary>
+    Destroyed = 0,
+
+    /// <summary>Still lying where it was last kept, whoever lives there now.</summary>
+    LeftBehind = 1,
+
+    /// <summary>Carried off by people the record cannot name, to a place it does not hold.</summary>
+    Taken = 2,
+}
+
 /// <summary>The kind of account preserved inside a <see cref="ArtifactKind.Tome"/>.</summary>
 /// <remarks>
 /// Explicit values because the kind crosses the export boundary. A tome's kind says what
@@ -32,7 +50,27 @@ public enum TomeContentKind
     Dedication = 7,
     RealmChronicle = 8,
     Itinerary = 9,
+
+    /// <summary>How towns are taken and held, by an officer who was there (#240).</summary>
+    SiegeManual = 10,
+
+    /// <summary>How a craft is worked, by a master of it.</summary>
+    CraftManual = 11,
+
+    /// <summary>A merchant's roads, and what the towns on them are good for.</summary>
+    RouteBook = 12,
+
+    /// <summary>A tale about somebody long dead, taken from an older book and changed in the telling (#239).</summary>
+    Legend = 13,
 }
+
+/// <summary>What a manual teaches, and what in its author's record it rests on (#240).</summary>
+/// <param name="Craft">The craft, for a handbook of one. Null for sieges and roads.</param>
+/// <param name="Grounds">
+/// The sieges stood at, the works made or the roads traded on. A master who made nothing the record
+/// kept has the town that admitted them.
+/// </param>
+public sealed record TomeTeaching(Craft? Craft, IReadOnlyList<EntityId> Grounds);
 
 /// <summary>One passage in a tome, with the entities a reader can follow from it.</summary>
 /// <param name="Year">
@@ -71,6 +109,18 @@ public sealed record TomeCopy(
 
     /// <summary>What ended it — "in the sack", "abandoned with the town" — or null.</summary>
     public string? LostHow { get; internal set; }
+
+    /// <summary>What became of it, or null while it survives.</summary>
+    public LossFate? LostFate { get; internal set; }
+
+    /// <summary>The house of letters it was lost with, or none when it was lost by itself.</summary>
+    public EntityId LostWithId { get; internal set; } = EntityId.None;
+
+    /// <summary>
+    /// Whether it was found again rather than made: an old copy, carried here from the town that
+    /// had lost it.
+    /// </summary>
+    public bool Recovered { get; internal init; }
 
     public bool IsExtant => LostYear is null;
 
@@ -116,6 +166,21 @@ public sealed class TomeContents
     public EntityId ContextId { get; }
 
     public List<TomeSection> Sections { get; }
+
+    /// <summary>What the writer of a life had to go on. Null for every other kind of work.</summary>
+    public LifeBasis? Basis { get; init; }
+
+    /// <summary>What an account of a life says, for whoever retells it. Only on a life and a legend.</summary>
+    public LifeTold? Told { get; init; }
+
+    /// <summary>The works a legend was made from, in the order they were written. Empty for other works.</summary>
+    public IReadOnlyList<EntityId> Sources { get; init; } = Array.Empty<EntityId>();
+
+    /// <summary>What a manual teaches. Null for every other kind of work.</summary>
+    public TomeTeaching? Teaches { get; init; }
+
+    /// <summary>Where its author stood in letters when it was written. Null when a scribe did not write it.</summary>
+    public TomeAuthorship? Author { get; internal set; }
 
     /// <summary>The latest year any passage in this work was entered.</summary>
     public int LatestYear
@@ -178,15 +243,34 @@ public sealed class TomeContents
         Copies.Add(new TomeCopy(year, settlementId, sourceSettlementId, illuminated));
     }
 
+    /// <summary>Brings a copy that was left behind to a town that can read it.</summary>
+    /// <remarks>
+    /// Neither of the refusals in <see cref="CopyTo"/> applies. No copy is being made, so the limit
+    /// on making them says nothing, and the town that lost it is the likeliest to have it back.
+    /// </remarks>
+    internal void RecoverCopy(TomeCopy lost, int year, EntityId settlementId)
+    {
+        if (lost.LostFate != LossFate.LeftBehind || !Copies.Contains(lost))
+        {
+            throw new InvalidOperationException("Only a copy that was left behind can be found.");
+        }
+
+        Copies.Add(new TomeCopy(year, settlementId, lost.SettlementId, lost.Illuminated)
+        {
+            Recovered = true,
+        });
+    }
+
     /// <summary>
-    /// Destroys the copy a settlement was keeping, if it still had one.
+    /// Loses the copy a settlement was keeping, if it still had one.
     /// </summary>
     /// <remarks>
     /// The record stays in <see cref="Copies"/>. A copy that was made and later burned is a
     /// different history from one that was never made, and both the chronicle and a reader
     /// replaying an earlier year need the first one to still be there.
     /// </remarks>
-    internal bool LoseCopyAt(EntityId settlementId, int year, string how)
+    internal bool LoseCopyAt(
+        EntityId settlementId, int year, string how, LossFate fate, EntityId houseId = default)
     {
         foreach (TomeCopy copy in Copies)
         {
@@ -194,6 +278,8 @@ public sealed class TomeContents
 
             copy.LostYear = year;
             copy.LostHow = how;
+            copy.LostFate = fate;
+            if (!houseId.IsNone) copy.LostWithId = houseId;
             return true;
         }
 
@@ -254,7 +340,13 @@ public static class ArtifactKinds
 }
 
 /// <summary>Where an artifact was, who claimed it, from a given year, and how it got there.</summary>
-public sealed record ArtifactHolding(int Year, EntityId SettlementId, EntityId OwnerId, string How);
+/// <param name="Fate">What became of it, on the entry that records a loss and on no other.</param>
+public sealed record ArtifactHolding(
+    int Year, EntityId SettlementId, EntityId OwnerId, string How, LossFate? Fate = null)
+{
+    /// <summary>The house of letters it was lost with, on such a loss and on no other entry.</summary>
+    public EntityId LostWithId { get; init; } = EntityId.None;
+}
 
 /// <summary>
 /// A made thing that outlives whoever made it.
@@ -361,6 +453,9 @@ public sealed class Artifact
 
     public bool IsExtant => LostYear is null;
 
+    /// <summary>What became of it when it was lost, or null while somebody still has it.</summary>
+    public LossFate? Fate => LostYear is null ? null : Provenance[^1].Fate;
+
     /// <summary>Everywhere it has been, and who claimed it, oldest first.</summary>
     public List<ArtifactHolding> Provenance { get; }
 
@@ -383,12 +478,33 @@ public sealed class Artifact
     public void MoveTo(EntityId settlementId, int year, string how) =>
         Transfer(settlementId, OwnerId, year, how);
 
-    public void Lose(int year, string how)
+    public void Lose(int year, string how, LossFate fate, EntityId houseId = default)
     {
         HolderId = EntityId.None;
         OwnerId = EntityId.None;
         LostYear = year;
-        Provenance.Add(new ArtifactHolding(year, EntityId.None, EntityId.None, how));
+        Provenance.Add(new ArtifactHolding(year, EntityId.None, EntityId.None, how, fate)
+        {
+            LostWithId = houseId.IsNone ? EntityId.None : houseId,
+        });
+    }
+
+    /// <summary>Brings a thing that was left behind back into somebody's keeping.</summary>
+    /// <remarks>
+    /// The same object, with its name, its maker and everybody who ever owned it. The entry that
+    /// recorded the loss stays, so the provenance shows the years nobody had it.
+    /// </remarks>
+    public void Recover(EntityId settlementId, EntityId ownerId, int year, string how)
+    {
+        if (Fate != LossFate.LeftBehind)
+        {
+            throw new InvalidOperationException("Only a thing that was left behind can be found.");
+        }
+
+        LostYear = null;
+        HolderId = settlementId;
+        OwnerId = ownerId;
+        Provenance.Add(new ArtifactHolding(year, settlementId, ownerId, how));
     }
 
     public override string ToString() => $"{Id} {Name}";

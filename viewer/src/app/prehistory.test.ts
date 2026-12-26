@@ -121,7 +121,7 @@ test('100 centuries match a 10,000 year jump, with stable snapshots and bounded 
   const cells = habitats(land(), true),
     life = emergence(cells, 42);
   const age = stoneAge(cells, life),
-    direct = found(life);
+    direct = found(life, cells);
   const early = structuredClone(age(1));
   for (let i = 0; i < 100; i++) {
     if (i % 10 === 0) direct.events = [];

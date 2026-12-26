@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The Windows app: one window, one program. It is not in Legends.slnx, whose projects build
+       everywhere. tools/build_windows_release.ps1 packages it. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>HistoryEngine.Windows</RootNamespace>
+    <AssemblyName>Historia Extera</AssemblyName>
+    <Product>Historia Extera</Product>
+    <Company>Historia Extera</Company>
+    <Copyright>Copyright (C) 2026 Leandro G. Almeida</Copyright>
+    <ApplicationIcon>AppIcon.ico</ApplicationIcon>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <SatelliteResourceLanguages>en;fr</SatelliteResourceLanguages>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <!-- One file that needs nothing installed, compiled ahead of time so it starts at once. The
+       runtime still recompiles what a long history spends its time in. -->
+  <PropertyGroup>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <DebugType>embedded</DebugType>
+    <!-- The engine is linked in as a library; its own launcher is not used. -->
+    <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" />
+  </ItemGroup>
+
+  <!-- The package brings a WPF control as well, which would drag WPF in for nothing. -->
+  <Target Name="WithoutWpf" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HistoryEngine.Cli\HistoryEngine.Cli.csproj" />
+    <ProjectReference Include="..\HistoryEngine.LocalServer\HistoryEngine.LocalServer.csproj" />
+  </ItemGroup>
+
+</Project>

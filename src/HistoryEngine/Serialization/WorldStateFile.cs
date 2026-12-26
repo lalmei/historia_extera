@@ -59,6 +59,7 @@ public static class WorldStateFile
         "<Series>k__BackingField",
         "_livingFigures",
         "_roadbed",
+        "_wayfinder",
         "_routeGraph",
         "_routeGraphYear",
         "_reach",

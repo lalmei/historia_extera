@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
   affinityAt,
+  bondAt,
   buildBiographyEpisodes,
   buildConstellation,
   buildLifeArc,
@@ -14,14 +16,16 @@ import {
   ripplesAfter,
   standingAt,
   standingSentence,
+  tiesUntoldAt,
   undertakingAt,
-  visibleBondAt,
   visibleMemoryAt,
+  weddingYear,
   type LifeContext,
 } from './biography.ts';
 import { getNarrationTemplates } from './i18n/narration.ts';
 import type {
   Affinity,
+  BondState,
   Figure,
   FigureBond,
   HistoryEvent,
@@ -30,6 +34,7 @@ import type {
   SalientMemory,
   Undertaking,
 } from './types.ts';
+import { MEMORY_LABELS } from './types.ts';
 
 test('routine journeys aggregate without swallowing a notable outcome', () => {
   const journeys: Journey[] = [
@@ -79,9 +84,106 @@ test('a future bond mutation is not leaked into an earlier biography', () => {
   const bond = {
     sinceYear: 4,
     lastChangedYear: 9,
+    earlier: [] as BondState[],
   } as FigureBond;
-  assert.equal(visibleBondAt(bond, 8), false);
-  assert.equal(visibleBondAt(bond, 9), true);
+  assert.equal(bondAt(bond, 8), undefined);
+  assert.equal(bondAt(bond, 9), bond);
+});
+
+test('a relationship reads as it stood in the year asked for', () => {
+  const tie = bond('fig:9', {
+    kinds: ['Friend', 'Spouse', 'Kin'],
+    sinceYear: 47,
+    lastChangedYear: 71,
+    lastCause: 'Bereavement',
+    affection: 0.8,
+    fear: 0.18,
+    earlier: [
+      { year: 47, kinds: [], cause: 'Friendship', sourceKind: 'AcquaintanceFormed', affection: 0.06, trust: 0.05 },
+      { year: 58, kinds: ['Friend', 'Spouse'], cause: 'Marriage', sourceKind: 'FigureMarried', sourceEntityId: 'fig:35', affection: 0.62, obligation: 0.3 },
+    ],
+  });
+  const at = (year: number) => {
+    const then = bondAt(tie, year);
+    return then && [then.kinds, then.lastChangedYear, then.lastCause, then.affection, then.trust, then.fear];
+  };
+
+  assert.equal(at(46), undefined);
+  assert.deepEqual(at(47), [[], 47, 'Friendship', 0.06, 0.05, 0]);
+  assert.deepEqual(at(57), at(47));
+  // A reading the state leaves out is zero, not the reading of the state before it or of today.
+  assert.deepEqual(at(58), [['Friend', 'Spouse'], 58, 'Marriage', 0.62, 0, 0]);
+  assert.deepEqual(at(70), at(58));
+  assert.equal(bondAt(tie, 71), tie);
+
+  assert.equal(bondAt(tie, 60)!.lastEntityId, 'fig:35');
+  assert.equal(bondAt(tie, 60)!.lastLocationId, undefined);
+});
+
+test('a friend counts as a ruler known once they rule', () => {
+  const friend = person({
+    id: 'fig:9',
+    birthYear: 1,
+    titles: [{ kind: 'Ruler', title: 'Consul', civilizationId: 'civ:1', fromYear: 60 }],
+  });
+  const figure = person({
+    birthYear: 1,
+    bonds: [bond('fig:9', {
+      kinds: ['Friend'], sinceYear: 20, lastChangedYear: 80,
+      earlier: [{ year: 20, kinds: ['Friend'], cause: 'Friendship', sourceKind: 'AcquaintanceFormed' }],
+    })],
+  });
+  const ctx = context([figure, friend]);
+  const known = (year: number) => historicalSignificance(figure, [], year, ctx).reasons.join(' ');
+
+  assert.doesNotMatch(known(40), /known to/);
+  assert.match(known(70), /known to 1 ruler/);
+});
+
+test('friends who married are married from the wedding', () => {
+  const states: BondState[] = [
+    { year: 47, kinds: ['Friend'], cause: 'Friendship', sourceKind: 'AcquaintanceFormed' },
+    { year: 58, kinds: ['Friend', 'Spouse'], cause: 'Marriage', sourceKind: 'FigureMarried' },
+  ];
+  const widowed = bond('fig:9', { kinds: ['Friend', 'Spouse'], sinceYear: 47, lastChangedYear: 71, earlier: states });
+  const newlywed = { ...widowed, lastChangedYear: 58, earlier: states.slice(0, 1) };
+
+  assert.equal(weddingYear(widowed), 58);
+  assert.equal(weddingYear(newlywed), 58);
+  assert.equal(weddingYear(bond('fig:9', { kinds: ['Friend'], sinceYear: 47 })), undefined);
+  // An older file offers the year the relationship began and nothing better.
+  assert.equal(weddingYear({ ...widowed, earlier: [] }), 47);
+
+  const spouse = person({ id: 'fig:9', name: 'Ainikka', birthYear: 30, deathYear: 71 });
+  const figure = person({ birthYear: 28, bonds: [widowed] });
+  const ctx = context([figure, spouse]);
+  assert.equal(standingAt(figure, 50, ctx).household, 'unmarried');
+  assert.equal(standingAt(figure, 58, ctx).household, 'married');
+  assert.equal(standingAt(figure, 80, ctx).household, 'widowed');
+  assert.deepEqual(
+    buildLifeArc(figure, [], ctx).moments.filter((moment) => moment.kind === 'Marriage').map((moment) => moment.year),
+    [58],
+  );
+});
+
+test('ties are drawn as they stood, and an older file says which it cannot show', () => {
+  const friend = person({ id: 'fig:9', name: 'Ainikka', birthYear: 1 });
+  const earlier: BondState[] = [
+    { year: 20, kinds: ['Friend'], cause: 'Friendship', sourceKind: 'AcquaintanceFormed', affection: 0.5 },
+  ];
+  const turned = bond('fig:9', { kinds: ['Friend', 'Enemy'], sinceYear: 20, lastChangedYear: 40, grievance: 0.7, earlier });
+  const figure = person({ birthYear: 1, bonds: [turned] });
+  const ctx = context([figure, friend]);
+
+  assert.deepEqual(buildConstellation(figure, 30, ctx).map((node) => [node.tie, node.reading]), [['friend', 'held dear']]);
+  assert.deepEqual(buildConstellation(figure, 40, ctx).map((node) => [node.tie, node.reading]), [['rival', 'a bitter grievance']]);
+  assert.equal(tiesUntoldAt(figure, 30), false);
+
+  const old = person({ birthYear: 1, bonds: [{ ...turned, earlier: [] }] });
+  assert.deepEqual(buildConstellation(old, 30, ctx), []);
+  assert.equal(tiesUntoldAt(old, 19), false);
+  assert.equal(tiesUntoldAt(old, 30), true);
+  assert.equal(tiesUntoldAt(old, 40), false);
 });
 
 test('future memory reinforcement and undertaking outcomes stay hidden', () => {
@@ -299,7 +401,7 @@ function person(overrides: Partial<Figure>): Figure {
     origin: 'Unrecorded',
     residences: [],
     titles: [],
-    service: [],
+    service: [], letters: [],
     campaigns: [],
     journeys: [],
     bonds: [],
@@ -333,6 +435,7 @@ function bond(otherId: string, overrides: Partial<FigureBond> = {}): FigureBond 
     obligation: 0.2,
     fear: 0,
     grievance: 0,
+    earlier: [],
     ...overrides,
   } as FigureBond;
 }
@@ -633,6 +736,18 @@ test('ripples name the line that continued and the successor who took the seat',
   );
 
   assert.deepEqual(ripplesAfter(person({ deathYear: undefined }), ctx), [], 'nothing follows the living');
+});
+
+test('every kind of memory a world can hold has a name to show', () => {
+  // A kind with no label reached the French catalogue as `undefined` and took the page down.
+  const source = readFileSync(
+    new URL('../../../src/HistoryEngine/Entities/FigureLife.cs', import.meta.url),
+    'utf8',
+  );
+  const body = /enum MemoryKind\s*\{([\s\S]*?)\r?\n\}/.exec(source)![1];
+  const kinds = [...body.matchAll(/^\s+(\w+) = \d+,/gm)].map((match) => match[1]);
+  assert.ok(kinds.length > 10);
+  assert.deepEqual(kinds.filter((kind) => !(kind in MEMORY_LABELS)), []);
 });
 
 const chronicle = (...entries: Partial<HistoryEvent>[]) =>

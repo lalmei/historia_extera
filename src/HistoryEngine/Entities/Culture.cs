@@ -1,4 +1,5 @@
 using HistoryEngine.Core;
+using HistoryEngine.World;
 
 namespace HistoryEngine.Entities;
 
@@ -154,13 +155,21 @@ public sealed class Culture
         string name,
         ulong languageSeed,
         CultureValues values,
-        GovernmentForm government)
+        GovernmentForm government,
+        SuccessionLaw? succession = null,
+        CultureTitles? titles = null,
+        int? termYears = null,
+        IReadOnlyList<Biome>? climates = null)
     {
         Id = id;
         Name = name;
         LanguageSeed = languageSeed;
         Values = values;
         Government = government;
+        Succession = succession ?? SuccessionLaws.For(government, values);
+        Titles = titles;
+        TermYears = termYears ?? SuccessionLaws.TermYears(government);
+        Climates = climates ?? Array.Empty<Biome>();
     }
 
     public EntityId Id { get; }
@@ -174,14 +183,54 @@ public sealed class Culture
 
     public GovernmentForm Government { get; }
 
-    /// <summary>How this culture chooses the next holder of a throne.</summary>
-    public SuccessionLaw Succession => SuccessionLaws.For(Government, Values);
+    /// <summary>
+    /// How this culture chooses the next holder of a throne: what its government and values imply,
+    /// unless its author said otherwise.
+    /// </summary>
+    public SuccessionLaw Succession { get; }
+
+    /// <summary>The words an author gave this people for its offices, where they gave any.</summary>
+    public CultureTitles? Titles { get; }
 
     /// <summary>Years a ruler serves before standing down, or zero if the office is held for life.</summary>
-    public int TermYears => SuccessionLaws.TermYears(Government);
+    public int TermYears { get; }
+
+    /// <summary>
+    /// The climates this people looks for when it settles new land. Empty for a people that only
+    /// looks at the soil.
+    /// </summary>
+    public IReadOnlyList<Biome> Climates { get; }
+
+    /// <summary>What soil in a climate they know yields them at the least, and beside a great river.</summary>
+    private const double KnownGround = 0.24;
+    private const double KnownRiverbank = 0.45;
+
+    /// <summary>Whether this is the kind of country the people looks for.</summary>
+    public bool Suits(Region region)
+    {
+        for (int i = 0; i < Climates.Count; i++)
+        {
+            if (Climates[i] == region.Biome) return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// How fertile a region is in this people's hands.
+    /// </summary>
+    /// <remarks>
+    /// The ground's own figure, except for a people whose author placed it in a harsh climate. They
+    /// know the wells, the herds and the flood fields. Without this a desert people has one town of
+    /// a hundred and fifty for as long as it lasts, whatever its author wrote of its cities.
+    /// Rich ground is worth no more to them than to anyone.
+    /// </remarks>
+    public double FertilityOf(Region region) => Suits(region)
+        ? Math.Max(region.Fertility, DetMath.Lerp(KnownGround, KnownRiverbank, region.RiverAccess))
+        : region.Fertility;
 
     /// <summary>The title this culture gives its head of state.</summary>
-    public string RulerTitle => Government switch
+    public string RulerTitle => Titles?.Ruler ?? Government switch
     {
         GovernmentForm.Chiefdom => "Chief",
         GovernmentForm.Monarchy => "King",
@@ -199,7 +248,7 @@ public sealed class Culture
     /// third's Strategos, and a reader learns what kind of place it is from the vocabulary without
     /// being told a rule. Systems must branch on <see cref="OfficeKind"/> and print this.
     /// </remarks>
-    public string TitleFor(OfficeKind office, Sex sex) => office switch
+    public string TitleFor(OfficeKind office, Sex sex) => Titles?.For(office) ?? office switch
     {
         OfficeKind.Ruler => RulerTitle,
         OfficeKind.Regent => "Regent",
@@ -262,7 +311,7 @@ public sealed class Culture
     /// out together rather than assembled from a rank word and a government adjective: "Sworn
     /// Spear" and "Legionary" are the same rung and share no part of speech.</para>
     /// </remarks>
-    public string RankTitle(MilitaryRank rank) => Government switch
+    public string RankTitle(MilitaryRank rank) => Titles?.For(rank) ?? Government switch
     {
         GovernmentForm.Chiefdom => rank switch
         {
@@ -312,6 +361,67 @@ public sealed class Culture
             MilitaryRank.Captain => "Captain",
             MilitaryRank.Commander => "Commander",
             _ => "Recruit",
+        },
+    };
+
+    /// <summary>What this culture calls somebody standing on a given rung of letters (#242).</summary>
+    /// <remarks>
+    /// The upper three are said before the name of a house, as in "Keeper of the Library of Dunmere", so
+    /// each is a word that a house can follow.
+    /// </remarks>
+    /// <param name="monastic">Whether the house is a monastery's, which has a word of its own for its keeper.</param>
+    public string LettersTitle(LettersRung rung, bool monastic = false) => Titles?.For(rung) ?? Government switch
+    {
+        _ when monastic && rung == LettersRung.Keeper => "Armarian",
+
+        GovernmentForm.Chiefdom => rung switch
+        {
+            LettersRung.Copyist => "Mark-cutter",
+            LettersRung.Secretary => "Word-bearer",
+            LettersRung.Keeper => "Lore-keeper",
+            LettersRung.Master => "Lore-master",
+            LettersRung.Rector => "Eldest",
+            _ => "Mark-cutter",
+        },
+
+        GovernmentForm.Theocracy => rung switch
+        {
+            LettersRung.Copyist => "Lay Clerk",
+            LettersRung.Secretary => "Clerk of the Faith",
+            LettersRung.Keeper => "Custodian",
+            LettersRung.Master => "Doctor",
+            LettersRung.Rector => "Provost",
+            _ => "Lay Clerk",
+        },
+
+        GovernmentForm.Oligarchy => rung switch
+        {
+            LettersRung.Copyist => "Grapheus",
+            LettersRung.Secretary => "Grammateus",
+            LettersRung.Keeper => "Bibliophylax",
+            LettersRung.Master => "Didaskalos",
+            LettersRung.Rector => "Scholarch",
+            _ => "Grapheus",
+        },
+
+        GovernmentForm.Republic => rung switch
+        {
+            LettersRung.Copyist => "Librarius",
+            LettersRung.Secretary => "Notary",
+            LettersRung.Keeper => "Curator",
+            LettersRung.Master => "Magister",
+            LettersRung.Rector => "Rector",
+            _ => "Librarius",
+        },
+
+        _ => rung switch
+        {
+            LettersRung.Copyist => "Copyist",
+            LettersRung.Secretary => "Secretary",
+            LettersRung.Keeper => "Keeper",
+            LettersRung.Master => "Master",
+            LettersRung.Rector => "Chancellor",
+            _ => "Copyist",
         },
     };
 
