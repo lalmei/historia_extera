@@ -222,7 +222,7 @@ docs-serve:
 	@$(UV_RUN) properdocs serve -f properdocs.yml
 
 # Version bumps rewrite pyproject.toml, Directory.Build.props, WorldExporter.cs,
-# Info.plist, and the viewer's package.json/package-lock.json in one step. The commit
+# Info.plist, uv.lock, and the viewer's package files and footer in one step. The commit
 # and tag are left to you.
 bump:
 	$(BUMP) bump $(PART)
