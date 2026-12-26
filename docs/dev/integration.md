@@ -12,6 +12,8 @@ promise.
 | CLI flags and exit behavior | supported application interface | generate files or invoke the engine from another process |
 | Versioned JSON export | intended integration boundary | build readers in another language or process |
 | `HistoryRun.Execute` | normal library entry point | run the standard engine in-process |
+| `HistoryRun.Continue` | library entry point tied to one engine build | carry a saved history on to more years |
+| `PeoplePack.Load` and `WorldConfig.WithPeoples` | the CLI's own path to authored peoples | start a world from a [pack of peoples](../guide/peoples.md) |
 | `ITerrainSampler` | intended extension point | provide terrain without adding backend references to simulation systems |
 | `RasterTerrainSampler` and manifest | supported interchange path | integrate a map generator through files |
 | `WorldCosmology.From` and `CelestialOrientation` | callable model API | derive the seed's cosmology or transform galactic and equatorial directions |
@@ -48,6 +50,23 @@ handing data to another component.
 The optional progress callback receives `(0, endYear)` after world creation and then one call
 per completed year. It is a synchronous callback on the simulation thread.
 
+A second overload takes a `Func<WorldState, bool>` instead. It is shown the world after creation and after each
+year, must change nothing, and ends the history at that year by answering `false`.
+
+`WorldConfig.Features` turns on [optional features](../simulation/optional-features.md):
+`Features = FeatureNames.Parse("land,mines")`. Authored peoples have to be given twice, to the
+configuration and to the run:
+
+```csharp
+using HistoryEngine;
+using HistoryEngine.Peoples;
+using HistoryEngine.World;
+
+PeoplePack pack = PeoplePack.Load("examples/peoples");
+WorldConfig config = new WorldConfig { Seed = 42 }.WithPeoples(pack);
+HistoryRun run = HistoryRun.Execute(config, peoples: pack);
+```
+
 ## Provide raster terrain
 
 The file interchange route is the smallest integration surface:
@@ -62,7 +81,8 @@ var config = new WorldConfig { Seed = 42, Years = 300 }.WithTerrain(terrain);
 HistoryRun run = HistoryRun.Execute(config, terrain);
 ```
 
-`WithTerrain` copies the square extent and content-derived provenance into the configuration.
+`WithTerrain` copies the square extent, the content-derived provenance and the latitudes the map covers into
+the configuration.
 Passing the sampler without updating the config would leave the wrong size and identity in the
 export.
 
@@ -80,13 +100,17 @@ A direct backend must supply:
 - a stable provenance value in `WorldConfig.TerrainSource` when the result depends on data
   beyond the world seed and `TerrainSettings`.
 
+Two members have a default. `OreReachedBy` says how rich the ore of an area is, for a backend that has a map of
+it, and `Rivers` hands over river lines. Both answer null unless overridden.
+
 Override `SampleBatch` when the backend can amortize setup. `TerrainAtlas` primes its coarse
 lattice through that method. Do not add caching to simulation systems or let a system hold the
 sampler; the atlas is the cache and cost boundary.
 
 Coordinates are integers inside `Bounds`. If east/west periodic behavior is enabled, the
-sampler and its source data must agree at the seam. The current raster manifest cannot declare
-or validate that agreement.
+sampler and its source data must agree at the seam. A raster manifest can declare it: with
+`"eastWestPeriodic": true` the loader refuses a map whose edges do not meet, and with `false`
+`WorldBuilder` refuses to wrap it. Nothing checks a manifest that says neither, or another sampler.
 
 There is no supported way to replace terrain on an existing `WorldState`. Build a new world
 instead. Consequently, there is no derived-state invalidation or refresh API.
@@ -121,6 +145,9 @@ component boundaries.
 ordered list can be passed through `new Simulator(systems)` and then to
 `HistoryRun.Execute`.
 
+A list passed this way is used as it is. Without one, `Execute` runs `Simulator.SystemsFor(config)`, which adds the
+systems of the optional features. Start from that method, not from `DefaultSystems()`, to keep them.
+
 This is useful for tests and source-level experiments, but it is not a mod-loading API:
 
 - there is no assembly scanning, registration file, dependency ordering, or conflict policy;
@@ -142,14 +169,15 @@ pure functions of ids and culture language seeds if callers expect request-order
 the world with `WorldBuilder.Create`, then run a `Simulator` directly and build the export with
 `WorldExporter`. That is a source-level seam, not the preferred application path.
 
-The standard corpora are embedded resources. There is no runtime catalog directory or data
-pack for adding name languages.
+The standard corpora are embedded resources, and there is no runtime directory for adding more. A pack of
+peoples can bring [its own lists of names](../guide/peoples.md#names) for the peoples it describes.
 
 ## No celestial catalog replacement
 
 Stars, planets, moons, and comets are generated from formulas and the seed. Historia Extera
 does not load star, planet, comet, meteor-shower, or constellation catalogs and provides no
-catalog-provider interface. Do not describe replacing a celestial catalog as supported.
+catalog-provider interface. `WorldConfig.AstraSeed` chooses another generated sky, that of a Vintage Story
+save with the Astra Extera mod, and is not a catalog. Do not describe replacing a celestial catalog as supported.
 
 Adding such a boundary would require a provenance contract, deterministic ordering, export
 schema changes, compatibility handling, and a decision about whether historical sky records
@@ -166,6 +194,6 @@ When adding an exported fact in this repository:
 
 1. change the C# export record and builder;
 2. bump `WorldExport.CurrentSchemaVersion`;
-3. update the TypeScript type and compatibility notes;
+3. update the TypeScript type, `SCHEMA_VERSION` in `types.ts` and `ADDED_IN` in `compat.ts`;
 4. decide whether old readable exports need an empty-container normalization;
 5. update tests, reference documentation, and the golden if the exported history changed.

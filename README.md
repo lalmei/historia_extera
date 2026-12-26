@@ -52,7 +52,7 @@ make install   # once
 make viewer
 ```
 
-Open the address it prints, usually `http://localhost:4321`, and choose **New world**.
+Open the address it prints, usually `http://localhost:4321`, and choose **Generate new world**.
 
 ### Windows app
 
@@ -311,6 +311,7 @@ Every file records them. A continued history is identical to one simulated in a 
 
 - [Getting started](docs/guide/getting-started.md)
 - [Reading a world](docs/guide/viewer.md)
+- [How the simulation works](docs/simulation/index.md) and its [optional features](docs/simulation/optional-features.md)
 - [Your own peoples](docs/guide/peoples.md)
 - [Command-line generator](docs/guide/cli.md)
 - [Configuration reference](docs/reference/configuration.md) and [export format](docs/reference/export.md)

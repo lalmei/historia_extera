@@ -24,8 +24,8 @@ a scale where 0.5 is an ordinary year:
 | Rain above 0.70 | Drought |
 
 **One hook.** `WorldState.HarvestIn` is the harvest as the weather made it, bent by the climate. The population system and
-the export read it in place of `Harvest.QualityAt`. Famines, empty villages, migration and revolt follow from there; no
-other system knows about the climate.
+the export read it in place of `Harvest.QualityAt`, and so do `herds` and `markets` when they are on. Famines, empty
+villages, migration and revolt follow from there; no other system knows about the climate.
 
 **Names.** `Systems/ClimateSystem.cs` names a period after twelve notable years in a row, one at a time and at least ninety
 years after the last one ended.
@@ -46,7 +46,7 @@ sinks slowly, then quickly. Below 12% most boats are laid up, and they go out ag
 fishing town that has waited fifteen years turns to other work.
 
 **Murrains.** At most one runs at a time. It moves once a year along trade routes, between towns within 800 units, and
-between realms at war within 1,400. It kills a third to two thirds of a herd, half that for beasts of another family, and
+between realms at war within 1,400. It kills about half of a herd, from a fifth to seven eighths, and half that for beasts of another family, and
 towns grow warier as it spreads, as with plagues. Survivors resist for twenty years.
 
 **One hook.** `PopulationSystem.SupportFor` multiplies the land by `TownHerd.LandYield`, and the site and trade of a

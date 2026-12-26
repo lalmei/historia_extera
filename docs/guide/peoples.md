@@ -8,6 +8,9 @@ dotnet run --project src/HistoryEngine.Cli -- --seed 42 --years 200 --peoples ex
 
 Without a command, open **New world** in the app or the local viewer, then [My data](viewer.md#making-a-world).
 
+How the engine seats these peoples and keeps their history true is explained in
+[Before the realms](../simulation/prehistory.md#written-peoples).
+
 `examples/peoples` holds a small invented pack. Copy it and change it. The folder `peoples/` at the root
 of the repository is ignored by Git, so a pack kept there stays yours.
 
@@ -101,10 +104,10 @@ in both languages of the viewer. `source` is for you.
 | `Adoption` | The ruler adopts an heir in the year `at`. Only for a people whose `succession` is `Adoptive` |
 | `TownFounded` | The town `name` is founded, at `x` and `z` or on the best land in reach. It then stands until the end |
 | `TownLost` | That town is abandoned |
-| `Famine`, `Exodus` | `loss` is the share of people it costs over its whole length (0.1 if left out). `name` limits it to one town |
+| `Famine`, `Exodus` | `loss` is the share of people it costs over its whole length (0.1 if left out, 0.9 at most). `name` limits it to one town |
 | `Plague` | A sickness, called `name` if given, breaks out in the largest town |
-| `Prosperity` | From one year to another, places feed `factor` times as many people: 1.6 is a golden age, 0.8 one field lost in five. `name` limits it to one town |
-| `War`, `Peace` | A war `with` another people of the pack starts or ends that year. Who wins is simulated |
+| `Prosperity` | From one year to another, places feed `factor` times as many people: 1.6 is a golden age, 0.8 one field lost in five. It can be from 0.25 to 4. `name` limits it to one town |
+| `War`, `Peace` | A war `with` another people of the pack starts or ends that year. `over` says what a war is about, as in a [schedule](#contacts-tensions-and-wars), a border dispute if left out. Who wins is simulated |
 | `Never` | `what` does not happen: `War`, `DeclareWar`, `Revolt`, `Secession`, `Adoption`, `Coast`, `Mine`, `Inheritance`, `OtherHouse`, `MarriedRuler`, `Contact`, `Recovery`. Without dates, for the whole run |
 
 Only what is told may be dated before the people appears. A town, a famine or a ruler needs a realm.
@@ -117,9 +120,9 @@ A `Ruler` or a `Figure` can say more. All of it is optional.
 |---|---|---|
 | `name` | both | What the person is called. The same name twice is the same person |
 | `sex` | both | `Female` or `Male` |
-| `age` | both | Their age at the first date of the fact, met to within ten years |
+| `age` | both | Their age at the first date of the fact, from 16 to 95, met to within ten years |
 | `dies` | both | The year they die. They do not die before it |
-| `fate` | both | What becomes of them on the day the world ends: `Died`, `AtSea`, `Unknown` or `Survived` |
+| `fate` | both | What becomes of them on the day the world ends: `Died`, `AtSea`, `Unknown` or `Survived`. Only in a pack with an [`ending`](#the-day-the-world-ends) |
 | `rank` | `Ruler` | Which ruler of the people this is: 1 is the first |
 | `office` | `Figure` | `Governor`: they govern a town of the realm at that date |
 
@@ -160,14 +163,15 @@ No town outlasts it, whoever's it was. Nearly everybody the chronicle follows di
 nothing more is known of them: `atSea` is their share, and `atSeaFromCoast` the same in a region on the sea. Give
 your own people a `fate`. Whoever `dies` at 0 dies on that day.
 
-It changes nothing in the years before it, and breaks no promise that a people or a town is kept.
+It changes nothing in the years before it, unless you ask for [signs of it](cli.md#options) with `--with omens`, and
+breaks no promise that a people or a town is kept.
 
 ### The check
 
 After the run, every fact gets a verdict: kept, shown as text, outside the run, or contradicted.
 **A world that contradicts one fact is not written**, and the command says which and why. With
 `--tries 10` it goes on to the next seeds, then names the facts that failed most often if none agreed.
-Lines starting with `prevented` say what the lock stopped, and in how many years.
+Lines starting with `prevented` say what the lock stopped, and how many times.
 
 ## Contacts, tensions and wars
 
@@ -349,10 +353,13 @@ sections is given to both sexes.
 
 ## Mistakes
 
-The pack, its histories, its schedule and its trades are read strictly. Two facts that rule each other out, an unknown key, a missing file or a value out of range stops the run with the
+The pack, its sheets, its histories, its schedule, its trades and its origins are read strictly. Two facts that rule each other out, an unknown key, a missing file or a value out of range stops the run with the
 people and the field or fact named.
 
 ## Sharing a world
+
+A world made from a pack cannot be [continued](cli.md#continuing-a-world) later. Generate it again with more years
+instead. A pack cannot be combined with `--prehistory` either.
 
 **A world made from a pack contains its names.** `viewer/public/worlds/` is ignored by Git, but a build of
 the viewer copies that folder. Check it before publishing a build.

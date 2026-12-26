@@ -116,7 +116,7 @@ biological domestications without records of individual crop populations.
 
 Use Node 24 or later and the system `unzip` utility. From the viewer directory,
 choose a separate output directory for each run. The seed comes from the archive
-manifest. The filename suffix `-ewp.orogen` indicates a periodic east–west seam.
+manifest. A filename with `-ewp` after the world's size indicates a periodic east–west seam.
 For renamed files specify `"periodic":true` or `"periodic":false` in the options.
 
 ```sh
@@ -139,7 +139,9 @@ with its model. Change one factor at a time when testing sensitivity.
 rates of distant trips, visits and independent trials respectively. Zero
 exploration still permits ordinary local migration. Zero exchange still permits
 contact through migration. Use `"summary":true` to omit the large spatial
-snapshots, cells and event files.
+snapshots, cells and event files. The settings of the Prehistory page, such as
+`iceAges`, `depletion` and `focus`, work here too. The
+[table of settings](simulation/prehistory.md#settings-of-the-stone-age) lists them all.
 
 The replay writes yearly labels in elapsed years. The series contains 101
 snapshots including emergence. Counts of events such as crossings and
@@ -149,8 +151,8 @@ recorded mergers. The ledger counts net local growth and declines separately
 from deaths in transit and losses below the viability threshold. Repeated
 departures can include the same population over time.
 
-In JSON, IDs and indexes start at zero. The viewer adds one to region and
-tradition labels. Each snapshot stores communities as rows of region ID,
+In JSON, IDs and indexes start at zero. The viewer adds one to region
+labels, and shows traditions by name. Each snapshot stores communities as rows of region ID,
 population, dominant tradition, minority, minority fraction, cultivation,
 local emphases and skills. A route's `sea` is all the water along it, and `hop`
 the longest stretch between landings. Look up a journey's corridor as

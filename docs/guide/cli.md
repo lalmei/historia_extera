@@ -7,36 +7,40 @@ executable.
 dotnet run --project src/HistoryEngine.Cli -- [options]
 ```
 
-Use `--help` for the usage text compiled into the current checkout.
+Use `--help` for the usage text compiled into the current checkout. The Makefile wraps the common runs: see the
+[Makefile reference](makefile.md). The [Simulation](../simulation/index.md) section explains what the options change.
 
 ## Options
 
 | Flag | CLI default | Effect |
 |---|---:|---|
 | `--seed <n>` | `1` | Unsigned 64-bit master seed. |
-| `--years <n>` | `300` | Number of years to simulate. The library permits zero; the viewer form requires at least one. |
-| `--civs <n>` | `8` | Requested founding civilizations. The library permits zero. |
-| `--size <n>` | `4096` | Side length of the square world in abstract units. |
+| `--years <n>` | `300` | Number of years to simulate. Zero is allowed; the viewer form requires at least one. With `--continue`, the new total length. |
+| `--civs <n>` | `8` | Requested founding civilizations. Zero is allowed. Ignored with `--peoples` (with a note) and with `--prehistory`. |
+| `--size <n>` | `4096` | Side length of the square world in abstract units. Ignored with `--terrain`, with a note. |
 | `--east-west-periodic` | off | Join east and west while leaving north and south bounded. |
 | `--real-ways` | off | Charge journeys and marches for the way the ground offers instead of the straight line. The same seed gives another history. See [Real ways](#real-ways). |
 | `--early-centuries` | off | Follow the groups of people who live outside the realms, year by year. Needs a pack of peoples with `origins`. See [Early centuries](#early-centuries). |
-| `--with <names>` | none | Optional features, separated by commas, or `all`: `land`, `mines`, `climate`, `herds`, `markets`, `vassals`, `learning`, `heresies`, `fires`, `omens`, `old-omens`, `ruins`, `reclaim`, `rumours`, `legends`, `free-legends`, `secrets`, `plots`, `customs`, `nature`, `travel`, `papers`, `free-peoples`. `all` leaves out the two that begin with `free`. |
+| `--with <names>` | none | [Optional features](../simulation/optional-features.md), separated by commas, or `all`. May be given more than once. The names are `land`, `mines`, `climate`, `herds`, `markets`, `vassals`, `learning`, `heresies`, `fires`, `omens`, `ruins`, `reclaim`, `rumours`, `old-omens`, `legends`, `free-legends`, `secrets`, `plots`, `customs`, `nature`, `travel`, `papers`, `free-peoples`. `all` leaves out the two that begin with `free`. `old-omens` brings `omens`, `plots` brings `secrets` and `free-legends` brings `legends`. |
 | `--raster <n>` | `256` | Resolution per axis of the map raster in the export. |
 | `--out <path>` | `viewer/public/worlds/world.json` | Output JSON path. Parent directories are created. A path ending `.gz` is written gzipped. |
 | `--pretty` | off | Indent JSON. Pretty output is not the canonical byte form. |
-| `--sample <n>` | `12` | Print that many narrated events after the summary; zero disables samples. |
+| `--sample <n>` | `12` | Print up to that many narrated events, spread over the whole history, after the summary. Zero disables samples. |
 | `--continue <path>` | none | Carry a saved world on to `--years`, its new total length. See [Continuing a world](#continuing-a-world). |
-| `--no-state` | off | Do not write the state file that `--continue` needs. |
+| `--no-state` | off | Do not write the state file that `--continue` needs, and delete one already beside the output. |
 | `--controlled` | off | For programs: report progress as JSON lines and accept `stop` on standard input. |
-| `--inspect <path>` | none | Print what lies in a folder of your own data as JSON, faults included, and simulate nothing. |
+| `--inspect <path>` | none | Print what lies in a folder of your own data as JSON, faults included, and simulate nothing. Also takes one terrain manifest or one `.orogen` planet. |
 | `--birth` | off | Print the seed's world and how it formed as JSON and simulate nothing. |
-| `--fingerprint` | off | Print only the export SHA-256 digest and write no world file. |
+| `--fingerprint` | off | Print only the export SHA-256 digest and write no world file. Tries one seed, whatever `--tries` says. |
 | `--peoples <dir>` | none | Seat the peoples of a [pack](peoples.md). It sets the number of founding civilizations. |
-| `--tries <n>` | `1` | Seeds to try, from `--seed` up, until a world agrees with the [histories](peoples.md#a-history-of-your-own) of the pack. |
+| `--branch <file>` | none | Add the instructions in this file to the [schedule](peoples.md) of the pack, to compare what follows. Needs `--peoples`. |
+| `--tries <n>` | `1` | Seeds to try, from `--seed` up, until a world agrees with the [histories](peoples.md#a-history-of-your-own) of the pack. At least 1. |
+| `--prehistory <file>` | none | Found the first realms from a Stone Age census instead of from the seed. Needs `--terrain`, and cannot be combined with `--peoples`. See [Starting from a prehistory](#starting-from-a-prehistory). |
 | `--astra-seed <n>` | none | Use the sky [Astra Extera](https://github.com/lalmei/astra_extera) gives the Vintage Story save with this seed, instead of rolling one. The history still comes from `--seed`. |
 | `--terrain <path>` | none | Load a raster manifest instead of procedural terrain. |
 | `--emit-terrain <dir>` | none | Bake procedural terrain to a manifest and PGM layers, then exit. |
 | `--terrain-res <n>` | `512` | Resolution per axis for `--emit-terrain`; must be at least 2. |
+| `--help`, `-h`, `help` | | Print the usage text and stop. Only as the first argument. |
 
 All changes take effect on a new run. The CLI has no configuration file or live reload.
 
@@ -47,13 +51,33 @@ make generate SEED=7 YEARS=500 CIVS=12 SIZE=4096 RASTER=256
 make generate ARGS='--east-west-periodic --pretty --sample 20'
 ```
 
+### Options that exclude or override each other
+
+- `--birth` comes before everything else, then `--inspect`. Either prints its answer and ignores the other options.
+- `--emit-terrain` always bakes the built-in terrain of the seed. It ignores `--terrain`, `--peoples` and `--out`, and
+  refuses `--continue`.
+- `--continue` needs `--years`. The seed, size, features, peoples, terrain and raster resolution come from the saved
+  world, and the flags for them are ignored.
+- `--early-centuries` needs `--peoples`, with a pack that has `origins`.
+
+### Exit codes
+
+| Code | Meaning |
+|---:|---|
+| 0 | Done. |
+| 1 | The run failed: a setting out of range, a file that is missing or wrong, or standard input closed under `--controlled`. |
+| 2 | The command was wrong: an unknown option, a missing or malformed value, or options that do not go together. The usage text follows. |
+| 3 | No world agreed with the histories of the pack within `--tries`. Nothing was written. |
+
+Errors and notes go to standard error, the summary to standard output.
+
 ## Validation and reproduction
 
 World size must be positive. The current defaults use 128-unit regions, a 256-unit terrain
 lattice, and a 64-unit hydrology lattice. A periodic world size must be divisible by all
 three so the east/west seam closes on each grid.
 
-The region grid must also have at least 16 regions per requested civilization. This rejects
+The region grid must also have at least 16 regions per requested civilization, except with `--prehistory`. This rejects
 configurations that cannot seat the request at all. It is not a promise that every seed will
 seat the full count; a world with too little habitable land can still found fewer, and the
 summary reports the shortfall.
@@ -77,6 +101,15 @@ By default a journey or a march is charged the straight distance between two tow
 
 A built road still counts for its own length. Trade, plague and settlement keep the straight distance. The option is part
 of the world: a continued world keeps it, and its `configHash` differs. The `/new` form has the same switch.
+
+See [Trade, roads and crafts](../simulation/trade-and-crafts.md#real-ways) for what it changes in a history.
+
+## Optional features
+
+The sections from here to [Herds and fisheries](#herds-and-fisheries) describe what `--with` can add, apart from
+[Early centuries](#early-centuries), which has a flag of its own. The other names, `land`, `mines`, `markets`, `vassals`,
+`ruins` and `reclaim`, are described with the rules and numbers of every feature in
+[Optional features](../simulation/optional-features.md). A feature that changes or adds to a history is part of `configHash`.
 
 ## Fires, heresies, techniques, signs and rumours
 
@@ -111,14 +144,15 @@ tolls. `--with free-peoples` lifts that. Beasts, distances and dangers are alway
 as a flood, a siege or a wise ruler, and the world file carries the id of that event. Two peoples share one only where one took
 it from the other. A law or a feast may since have been softened, forgotten or struck out. It only reads the history.
 
-In a world made from a [pack of peoples](peoples.md), a people whose history an author wrote gets none, and no other people's
+In a world made from a [pack of peoples](peoples.md), a people an author wrote gets none, and no other people's
 customs name it. `--with customs,free-peoples` lifts that. `--with all` does not.
 
 ## Papers
 
-`--with papers` adds what people of the time wrote: letters, treaties, records of a trial, notices, travel notes, wills, reports,
-petitions and merchants' accounts. There are about 50 in 500 years, and never more than 90. Each rests on events of the chronicle and is
-written from where its author stood, so it may flatter, complain or lie. It only reads the history.
+`--with papers` adds what people of the time wrote: letters, treaties, records of a trial, notices, travel notes,
+wills, reports, petitions and merchants' accounts. There are about 50 in 500 years, and never more than 90. Each rests
+on events of the chronicle and is written from where its author stood, so it may flatter, complain or lie. It only
+reads the history.
 
 In a world made from a [pack of peoples](peoples.md), no paper is by, to or about the peoples, the towns and the people an
 author wrote. `--with free-peoples` lifts that. `--with all` does not include it.
@@ -161,7 +195,7 @@ Both change the history, so `configHash` differs. They can be combined: `--with 
 
 ## Continuing a world
 
-Every run writes a state file beside its world: `world.json` gets `world.state.gz`. With it, the
+A run writes a state file beside its world, unless `--no-state` is given: `world.json` gets `world.state.gz`. With it, the
 engine can pick the history up where it stopped:
 
 ```bash
@@ -174,7 +208,9 @@ path to leave the shorter world alone. The result is byte-identical to a single 
 
 A state file is only valid for the engine build that wrote it and the world it was written with.
 If it cannot be used, the engine can still run the seed again from year 1, but only when `--out`
-names a different file, so that a history is never replaced by one that may differ from it.
+names a different file, so that a history is never replaced by one that may differ from it. That second way
+only works for a world of the built-in terrain with settings its file records. A world made with `--terrain`,
+`--prehistory` or `--astra-seed` needs its state file.
 
 A world made from a [pack of peoples](peoples.md) has no state file and cannot be continued: its
 histories are dated up to its last year. Run the pack again with more `--years` instead. `--peoples`
@@ -187,6 +223,19 @@ standing towns (`[x, y, people, realm, capital]`, with places as fractions from 
 sometimes a headline. Watching a run does not change the world it writes. Send the line `stop` to end after the current
 year and save. Closing standard input abandons the run without saving, so a run does not outlive
 the program that started it.
+
+## Starting from a prehistory
+
+`--prehistory` takes the census that a simulated Stone Age leaves behind, and founds the first realms on its largest
+farming settlements, kept apart from each other. The viewer makes one when you [grow a world through its
+prehistory](viewer.md). A census fits one map only:
+
+- it needs `--terrain`, with a world size divisible by 128;
+- `--seed` and `--east-west-periodic` must be the ones the census was made with;
+- the history starts in year 0, and regions are 1/128 of the world's width;
+- the census sets the number of realms, so `--civs` is ignored.
+
+See [Before the realms](../simulation/prehistory.md).
 
 ## Raster terrain
 
@@ -244,7 +293,8 @@ not reported as measured capabilities. Missing lake data stays missing rather th
 every height depression into a lake.
 
 `rivers` may also be written `{ "file": "rivers.json" }`, and its file may give flows instead of widths. Each
-reach is then a line running downstream, as repeated triples of `u`, `v` and flow in m³ a second. `u` and `v` are fractions of the map from its northwest corner:
+reach is then a line running downstream, as repeated triples of `u`, `v` and flow in m³ a second. `u` and `v` are
+fractions of the map from its northwest corner:
 
 ```json
 { "reaches": [[0.41, 0.20, 900, 0.42, 0.23, 1400], [0.45, 0.22, 600, 0.42, 0.23, 1400]] }
@@ -266,11 +316,12 @@ itself is not changed. The
 Normal generation writes one self-contained JSON export and prints a summary plus optional
 sample events. `--pretty` changes whitespace and file size, not the history.
 
-`--fingerprint` writes only the digest to standard output. The Makefile uses it to update the
-seed-42 golden:
+`--fingerprint` writes only the digest to standard output. The Makefile uses it to check and
+update the seed-42 golden:
 
 ```bash
-make fingerprint
+make golden        # compare with the committed digest, change nothing
+make fingerprint   # replace the committed digest
 ```
 
 Only update that golden after accounting for the behavioral or exported-data change that
