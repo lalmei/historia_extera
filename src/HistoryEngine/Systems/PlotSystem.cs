@@ -141,6 +141,13 @@ public sealed class PlotSystem : ISystem
             return;
         }
 
+        // A written people took the town. What happens there from now on is its author's.
+        if (HiddenGroups.OffLimits(world, town))
+        {
+            Finish(group, year, HiddenGroupEnd.DiedOut);
+            return;
+        }
+
         if (group.UncoveredYear is not null)
         {
             Try(world, group, town, year, rng.Fork("trial"));
