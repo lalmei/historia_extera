@@ -90,6 +90,9 @@ const CHANGE = 0.01;
 /** A way along one road from one of its spots to another. */
 interface Hop { road: number; from: Spot; to: Spot; straight: number }
 
+/** How far a town is from another, by the quickest way. */
+export interface Reach { days: number; stages: number; water: boolean }
+
 /** The roads as a network. Built once for a world, searched on demand. */
 export class RoadNet {
   private readonly out = new Map<EntityId, { leg: RoadLeg; to: EntityId }[]>();
@@ -137,8 +140,28 @@ export class RoadNet {
     return across && (!usual || totalDays(across) < totalDays(usual)) ? across : usual;
   }
 
+  /** Every town that one can get to, with what `way` would take. Nearly as quick to find as one way, since the search is the same. */
+  reach(from: EntityId, going: Going): Map<EntityId, Reach> {
+    const usual = this.spread(from, going);
+    const across = this.draw ? this.spreadAcross(from, going) : undefined;
+    const found = new Map<EntityId, Reach>();
+    for (const to of new Set([...usual.keys(), ...(across?.via.keys() ?? [])])) {
+      if (to === from || isCrossing(to)) continue;
+      const one = this.whole(usual, from, to);
+      const two = across && this.parts(across, from, to);
+      const best = two && (!one || totalDays(two) < totalDays(one)) ? two : one;
+      if (best) found.set(to, { days: totalDays(best), stages: best.length, water: best.some(({ leg }) => leg.by !== 'Land') });
+    }
+    return found;
+  }
+
   /** From town to town by whole roads, found as the engine finds the way of its own travellers. */
   byTowns(from: EntityId, to: EntityId, going: Going): Step[] | null {
+    return this.whole(this.spread(from, going, to), from, to);
+  }
+
+  /** The last road to each town on the quickest way there, for every town or until `to` is found. */
+  private spread(from: EntityId, going: Going, to?: EntityId): Map<EntityId, Step> {
     const cost = new Map<EntityId, number>([[from, 0]]);
     const via = new Map<EntityId, Step>();
     const done = new Set<EntityId>();
@@ -159,7 +182,10 @@ export class RoadNet {
         open.push(sum * this.size + indexOf(beyond), beyond);
       }
     }
+    return via;
+  }
 
+  private whole(via: Map<EntityId, Step>, from: EntityId, to: EntityId): Step[] | null {
     if (from === to || !via.has(to)) return null;
     const steps: Step[] = [];
     for (let at = to; at !== from; at = steps[0].from) steps.unshift(via.get(at)!);
@@ -184,6 +210,10 @@ export class RoadNet {
 
   /** The same, where one may also change where roads meet, and get off at a town that a road passes. */
   private byCrossings(from: EntityId, to: EntityId, going: Going): Step[] | null {
+    return this.parts(this.spreadAcross(from, going, to), from, to);
+  }
+
+  private spreadAcross(from: EntityId, going: Going, to?: EntityId): { via: Map<string, Hop>; daysOf: (hop: Hop) => number } {
     const { hops } = this.crossed();
     const whole = this.legs.map(({ leg }) => legDays(leg, going));
     const aside = (spot: Spot) => (spot.off / this.pace) * PACE[going.means].Path;
@@ -215,6 +245,10 @@ export class RoadNet {
         open.push(then, hop.to.node);
       }
     }
+    return { via, daysOf };
+  }
+
+  private parts({ via, daysOf }: { via: Map<string, Hop>; daysOf: (hop: Hop) => number }, from: EntityId, to: EntityId): Step[] | null {
     if (!via.has(to)) return null;
 
     const steps: Step[] = [];

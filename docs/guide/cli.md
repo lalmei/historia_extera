@@ -287,7 +287,7 @@ make terrain-generate TERRAIN=build/terrain-worldengine
 
 ## Maps for a Vintage Story world
 
-A planet, or the part of it a history was run on, can be drawn as the pictures that the converter WorldWeaver reads:
+A planet, or the part of it a history was run on, can be drawn as the pictures that a heightmap converter reads:
 
 ```sh
 cd viewer

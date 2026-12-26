@@ -186,7 +186,12 @@ export function worldGenerator() {
         // The Windows app answers these addresses itself, so its build gets the page but not
         // the endpoint. See tools/build_windows_release.ps1.
         const app = command === 'build' && process.env.HISTORIA_APP === '1';
-        updateConfig({ vite: { define: { 'import.meta.env.HISTORIA_APP': JSON.stringify(app) } } });
+        updateConfig({ vite: { define: {
+          'import.meta.env.HISTORIA_APP': JSON.stringify(app),
+          // A published site shows one world and links to the source it was built from. See docs/dev/viewer.md.
+          'import.meta.env.HISTORIA_SITE_WORLD': JSON.stringify(process.env.HISTORIA_SITE_WORLD ?? ''),
+          'import.meta.env.HISTORIA_SITE_SOURCE': JSON.stringify(process.env.HISTORIA_SITE_SOURCE ?? ''),
+        } } });
         if (app) injectRoute({ pattern: '/new', entrypoint: './dev/new.astro' });
 
         // Any other `build`, and `preview`, get nothing at all — not the route, not the endpoint.

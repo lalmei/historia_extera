@@ -47,6 +47,25 @@ test('the quickest way is taken, and another one when the first is shut', () => 
   assert.deepEqual(net.from('set:1').map(({ to }) => to), ['set:3', 'set:4', 'set:2']);
 });
 
+test('how far every town is agrees with the way to it', () => {
+  const towns = ['set:1', 'set:2', 'set:3', 'set:4'];
+  for (const means of MEANS) {
+    for (const season of ROAD_SEASONS) {
+      for (const dry of [false, true]) {
+        for (const from of towns) {
+          const reach = net.reach(from, { means, season, dry });
+          assert.equal(reach.has(from), false);
+          for (const to of towns.filter((one) => one !== from)) {
+            const way = net.way(from, to, { means, season, dry });
+            assert.deepEqual(reach.get(to), way ? { days: totalDays(way), stages: way.length, water: way.some(({ leg }) => leg.by !== 'Land') } : undefined);
+          }
+        }
+      }
+    }
+  }
+  assert.equal(net.reach('set:9', walk).size, 0);
+});
+
 test('on foot in summer a road takes the days of the engine, and nobody is slower than a cart on a path', () => {
   for (const leg of travel.roads!) {
     assert.equal(legDays(leg, walk), leg.days);

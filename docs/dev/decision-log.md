@@ -8095,7 +8095,7 @@ target of 60 kB before compression.
 
 ## Maps for a Vintage Story world (24 December 2026)
 
-`viewer/dev/export-game.mjs` draws a planet, or a part of it, as the pictures that WorldWeaver converts. The design is
+`viewer/dev/export-game.mjs` draws a planet, or a part of it, as the pictures that a converter turns into a playable world. The design is
 `design-game-maps.md`. The engine, the viewer and the schema do not change.
 
 - The converter sets the height of the world and the sea and makes the rivers, lakes and rocks. River beds dug into the

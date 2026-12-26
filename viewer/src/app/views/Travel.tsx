@@ -1,15 +1,16 @@
 import { useMemo, useState } from 'react';
-import { Badge, EntityLink, Field, PageTitle, Panel } from '../components/common';
+import { Badge, DataTable, EntityLink, Field, PageTitle, Panel, type Column } from '../components/common';
 import { JourneyMap } from '../components/JourneyMap';
 import { TruthBadge } from '../components/TruthBadge';
 import {
   byText, daysText, innName, journeyText, legDays, MEANS, ROAD_SEASONS, totalDays,
-  type Going, type Inn, type RoadWorld, type StageText, type Step,
+  type Going, type Inn, type Reach, type RoadNet, type RoadWorld, type StageText, type Step,
 } from '../features/travel.ts';
 import { isCrossing } from '../features/crossroads.ts';
-import { roadsOf } from '../features/roads.ts';
+import { roadsOf, sideOf } from '../features/roads.ts';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { capital } from '../i18n/french.ts';
+import { usePageText } from '../i18n/pageText';
 import { translateIn } from '../i18n/translations.ts';
 import type { Stop } from '../journey';
 import { stoodAtTheEnd } from '../ending.ts';
@@ -127,6 +128,74 @@ function TownPicker({ towns, label, value, onPick }: {
   );
 }
 
+type Near = { town: Settlement; reach?: Reach };
+
+/** The towns to choose from: all of them first, then how far each one is from the town one leaves. */
+function TownList({ world, net, names, from, to, going, onGoing, onPick }: {
+  world: World; net: RoadNet; names: Map<EntityId, string>; from?: EntityId; to?: EntityId; going: Going;
+  onGoing: (going: Going) => void; onPick: (id: EntityId) => void;
+}) {
+  const { language, t, p } = useWords();
+  const say = usePageText();
+  const start = from && settlementOf(world, from);
+  const rows = useMemo(() => {
+    const reach = from ? net.reach(from, going) : undefined;
+    return [...names.keys()].filter((id) => id !== from).map((id): Near => ({ town: settlementOf(world, id)!, reach: reach?.get(id) }));
+  }, [world, net, names, from, going]);
+  const columns = useMemo(() => {
+    const all: Column<Near>[] = [
+      {
+        key: 'name', header: p('list.town'), sort: ({ town }) => names.get(town.id)!,
+        cell: ({ town }) => (
+          <button type="button" onClick={() => onPick(town.id)} aria-pressed={town.id === to}
+            className={`text-left hover:underline ${town.id === to ? 'font-semibold' : ''} text-[var(--primary)]`}>{names.get(town.id)}</button>
+        ),
+      },
+      ...(start ? [{
+        key: 'days', header: p('list.days'), align: 'right', sort: ({ reach }) => reach?.days ?? Infinity,
+        cell: ({ reach }) => (reach ? daysText(language, reach.days) : <span className="text-[var(--ink-faint)]">{p('list.none')}</span>),
+      }, {
+        key: 'side', header: p('list.side'), sort: ({ town }) => sideOf(world, start, town), cell: ({ town }) => p(`list.sides.${sideOf(world, start, town)}`),
+      }, {
+        key: 'stages', header: p('list.stages'), align: 'right', sort: ({ reach }) => reach?.stages ?? Infinity,
+        cell: ({ reach }) => reach?.stages ?? '—',
+      }, {
+        key: 'water', header: p('list.by'), sort: ({ reach }) => (reach ? Number(reach.water) : 2),
+        cell: ({ reach }) => (reach ? p(reach.water ? 'list.water' : 'list.land') : '—'),
+      }] satisfies Column<Near>[] : []),
+      { key: 'realm', header: p('list.realm'), sort: ({ town }) => world.nameOf(town.civilizationId), cell: ({ town }) => world.nameOf(town.civilizationId) },
+      { key: 'tier', header: p('list.size'), sort: ({ town }) => town.population, cell: ({ town }) => say(town.tier) },
+    ];
+    return all;
+  }, [world, names, start, to, language]);
+  const realms = useMemo(() => [...new Set(rows.map(({ town }) => town.civilizationId))]
+    .map((id) => ({ value: id, label: world.nameOf(id), match: ({ town }: Near) => town.civilizationId === id }))
+    .sort((a, b) => a.label.localeCompare(b.label)), [world, rows]);
+
+  return (
+    <Panel title={start ? p('list.from', { name: names.get(start.id)! }) : p('list.start')}
+      actions={start && <a href={href(planHref(undefined, to))} className="text-xs text-[var(--primary)] hover:underline">{p('list.other')}</a>}>
+      {start && (
+        <div className="mb-3 flex flex-wrap gap-2">
+          {MEANS.map((means) => (
+            <button key={means} type="button" aria-pressed={going.means === means} className={pressed(going.means === means)}
+              onClick={() => onGoing({ ...going, means })}>{capital(t(`means.${means}`))}</button>
+          ))}
+          <span className="w-2" />
+          {ROAD_SEASONS.map((season) => (
+            <button key={season} type="button" aria-pressed={going.season === season} className={pressed(going.season === season)}
+              onClick={() => onGoing({ ...going, season })}>{capital(t(`season.${season}`))}</button>
+          ))}
+        </div>
+      )}
+      <DataTable key={from ?? ''} rows={rows} columns={columns} pageSize={25} placeholder={p('list.search')}
+        initialSort={{ key: start ? 'days' : 'name' }}
+        searchText={({ town }) => `${names.get(town.id)} ${world.nameOf(town.civilizationId)}`}
+        facets={realms.length > 1 ? [{ key: 'realm', label: p('list.realm'), options: realms }] : undefined} />
+    </Panel>
+  );
+}
+
 function Stage({ world, known, step, text, number, start }: {
   world: World; known: RoadWorld; step: Step; text: StageText; number: number; start: number;
 }) {
@@ -224,6 +293,11 @@ export function TravelPage({ world, params }: { world: World; params: URLSearchP
             </label>
           </div>
 
+          {!(from && to && from !== to) && (
+            <TownList world={world} net={roads.net} names={towns} from={from} going={going} onGoing={setGoing}
+              onPick={(id) => navigate(from ? planHref(from, id) : planHref(id, to))} />
+          )}
+
           {ways && from && to && !any && (
             <p className="text-sm text-[var(--ink-soft)]">{p('noWay', { from: world.nameOf(from), to: world.nameOf(to) })}</p>
           )}
@@ -266,6 +340,10 @@ export function TravelPage({ world, params }: { world: World; params: URLSearchP
                 </div>
               </Panel>
             </>
+          )}
+          {from && to && from !== to && (
+            <TownList world={world} net={roads.net} names={towns} from={from} to={to} going={going} onGoing={setGoing}
+              onPick={(id) => { navigate(planHref(from, id)); window.scrollTo({ top: 0 }); }} />
           )}
         </>
       )}

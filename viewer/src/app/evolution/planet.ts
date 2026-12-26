@@ -1,5 +1,5 @@
 import type { SteeredGlobe } from '../components/globeSession.tsx';
-import type { Run, RunParams } from '../generate.ts';
+import { CAN_GENERATE, type Run, type RunParams } from '../generate.ts';
 import { featuresOfTag } from '../rerun.mjs';
 import type { StoneInheritance } from './stoneInheritance.ts';
 import type { SystemSky } from './systemSky.ts';
@@ -43,7 +43,29 @@ export function bridgeFor(frame: HTMLIFrameElement): PlanetBridge {
   return child.historiaPlanet;
 }
 
-export const planetURL = (name: string) => '/api/worlds/planet/' + encodeURIComponent(name);
+// Undefined outside the viewer's own build, where the address is the root.
+const BASE = (import.meta.env?.BASE_URL ?? '/').replace(/\/?$/, '/');
+
+/** The planet beside a history. A published site has no server to ask, only the two files. */
+export const planetURL = (name: string, server = CAN_GENERATE || !import.meta.env) => (server
+  ? '/api/worlds/planet/' + encodeURIComponent(name)
+  : BASE + 'worlds/' + encodeURIComponent(name.replace(/(-orogen)?\.json(\.gz)?$/, '.orogen')));
+
+/** The planet's file, and where it can be downloaded. Hosts that refuse files over a hundred
+ * megabytes hold it cut into `.orogen.1`, `.orogen.2` and so on, which are joined here. */
+export async function planetFile(name: string, signal: AbortSignal, server = CAN_GENERATE || !import.meta.env) {
+  const href = planetURL(name, server);
+  const whole = await fetch(href, { signal, cache: server ? 'no-store' : 'default' });
+  if (whole.ok) return { file: await whole.blob(), href };
+  const parts: Blob[] = [];
+  while (!server) {
+    const part = await fetch(`${href}.${parts.length + 1}`, { signal });
+    if (!part.ok) break;
+    parts.push(await part.blob());
+  }
+  if (!parts.length) throw new Error('Planet · HTTP ' + whole.status);
+  return { file: new Blob(parts), href: undefined };
+}
 
 /** The settings a saved planet's history was run with, which its file name records. */
 export function archiveParams(name: string): RunParams | undefined {
@@ -58,7 +80,7 @@ export function archiveParams(name: string): RunParams | undefined {
 export const PLATE_START = { continentPercent: 30, simCells: 40000, terrainCells: 160000 };
 
 export function evolutionURL(seed?: number) {
-  const path = '/orogen/evolution.html?historia=';
+  const path = BASE + 'orogen/evolution.html?historia=';
   if (seed === undefined) return path + 'load';
   // The length matches `WorldFormation.PlateHistoryMyr` in the engine, which dates the supercontinent.
   const { continentPercent, simCells, terrainCells } = PLATE_START;
@@ -72,9 +94,8 @@ export async function readBirth(seed: number, signal: AbortSignal): Promise<Worl
 }
 
 export async function openPlanet(bridge: PlanetBridge, name: string, signal: AbortSignal) {
-  const res = await fetch(planetURL(name), { signal, cache: 'no-store' });
-  if (!res.ok) throw new Error('Planet · HTTP ' + res.status);
-  await bridge.load(await res.blob(), planetURL(name));
+  const { file, href } = await planetFile(name, signal);
+  await bridge.load(file, href);
   return bridge.ready;
 }
 
