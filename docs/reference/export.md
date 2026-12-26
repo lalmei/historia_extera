@@ -8,7 +8,7 @@ mutable `WorldState`: resuming a simulation needs the engine's own `.state.gz` f
 export, which is not part of this contract and is tied to one engine build. The export also does not contain a complete
 generation recipe: retain the original configuration and external terrain for reproduction.
 
-The current engine writes schema 76. The current viewer reads schemas 28 through 76. There is
+The current engine writes schema 78. The current viewer reads schemas 28 through 78. There is
 no checked-in JSON Schema file: the authoritative writer shape is
 `src/HistoryEngine/Serialization/WorldExport.cs`, and the matching consumer shape is
 `viewer/src/app/types.ts` plus `viewer/src/app/compat.ts`.
@@ -639,7 +639,7 @@ byte-identical canonical output.
 
 ## Compatibility rules
 
-The viewer refuses exports below schema 28, above schema 77, or without a numeric schema
+The viewer refuses exports below schema 28, above schema 78, or without a numeric schema
 version. For readable versions, compatibility code fills missing containers with empty
 containers but never invents missing facts. A banner lists the later additions the export
 predates.

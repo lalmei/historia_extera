@@ -57,7 +57,8 @@ Open the address it prints, usually `http://localhost:4321`, and choose **New wo
 
 ### Windows app
 
-A folder that needs nothing installed. Build it as one zip, with its checksum, in `build/release/`:
+**[Download the app](https://github.com/Tiisma/historia_extera/releases/latest)** for Windows 10 or 11, 64-bit. It is a zip that needs nothing
+installed. Or build the same zip, with its checksum, in `build/release/`:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools/build_windows_release.ps1
