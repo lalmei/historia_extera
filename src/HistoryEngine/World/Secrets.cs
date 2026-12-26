@@ -737,8 +737,8 @@ internal static class Secrets
         var close = new List<SecretClue>();
 
         // The town, and what it kept.
-        if (place.IsActive) Found(things, "Ledger", place.Id);
-        if (place.IsFortified && place.IsActive) Found(things, "Wall", place.Id);
+        if (place.StoodToTheEnd) Found(things, "Ledger", place.Id);
+        if (place.IsFortified && place.StoodToTheEnd) Found(things, "Wall", place.Id);
         if (known.ThingIn(place.Id, seed.Year, true, seed.SubjectId, rng.Fork("book")) is { } book) Found(things, "Book", book.Id);
         if (known.ThingIn(place.Id, seed.Year, false, seed.SubjectId, rng.Fork("work")) is { } work) Found(things, "Work", work.Id);
         foreach (HouseOfLetters house in world.HousesOfLetters)

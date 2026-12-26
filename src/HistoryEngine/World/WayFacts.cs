@@ -63,7 +63,8 @@ internal sealed class WayFacts
 
     /// <summary>When the town was left for good, if it was.</summary>
     internal (int Year, int EventId)? LeftIn(EntityId town) =>
-        _left.TryGetValue(town, out (int Year, int EventId) left) && _world.Settlements[town].AbandonedYear == left.Year ? left : null;
+        _left.TryGetValue(town, out (int Year, int EventId) left) && _world.Settlements[town].AbandonedYear == left.Year
+            && !_world.Settlements[town].EndedWithWorld ? left : null;
 
     internal EntityId RulerIn(Civilization realm, int year)
     {
@@ -221,7 +222,7 @@ internal sealed class WayFacts
             case EventKind.JourneyWaylaid when _world.Figures[subject].DeathYear == entry.Year: Lost(); break;
             case EventKind.DuelFought: Add(_world.Figures[subject].CivilizationId, "Duel", place: at); break;
             case EventKind.SettlementSpecialized when _world.Settlements[subject] is
-                { Specialization: not SettlementSpecialization.None, AbandonedYear: null } town && town.SpecializedYear == entry.Year:
+                { Specialization: not SettlementSpecialization.None, StoodToTheEnd: true } town && town.SpecializedYear == entry.Year:
                 Add(obj, "Trade", place: subject, what: town.Specialization.ToString(), weight: town.Population);
                 break;
         }

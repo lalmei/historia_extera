@@ -144,10 +144,11 @@ internal static class Wayfaring
         var used = new DetMap<string, int>(StringComparer.Ordinal);
         var taken = new DetMap<string, bool>(StringComparer.Ordinal);
         foreach (Settlement town in world.Settlements) taken[town.Name] = true;
-        foreach (TradeRoute route in world.ActiveTradeRoutes())
+        foreach (TradeRoute route in world.TradeRoutes)
         {
+            if (!route.StoodToTheEnd) continue;
             Settlement a = world.Settlements[route.SettlementAId], b = world.Settlements[route.SettlementBId];
-            if (a.IsActive && b.IsActive) roads.Add(LegOf(world, wild, route, a, b, waylaid, taken));
+            if (a.StoodToTheEnd && b.StoodToTheEnd) roads.Add(LegOf(world, wild, route, a, b, waylaid, taken));
         }
 
         return (roads, Towns(world, used));
@@ -263,7 +264,7 @@ internal static class Wayfaring
         int near = grid.Stride * 2, ruins = 0;
         foreach (Settlement town in world.Settlements)
         {
-            if (town.IsActive || ruins >= 2 || LostThings.TownAt(world, town.Id) is not null) continue;
+            if (town.StoodToTheEnd || ruins >= 2 || LostThings.TownAt(world, town.Id) is not null) continue;
             int at = line.FindIndex(point => world.DistanceSquared(point.X, point.Z, town.X, town.Z) <= near * near);
             if (at < 0) continue;
             Add(at, MetKind.Ruin, town.Id);
@@ -408,18 +409,20 @@ internal static class Wayfaring
         }
 
         var lords = new DetMap<EntityId, EntityId>();
-        foreach (Figure figure in world.LivingFigures)
+        foreach (Figure figure in world.Figures)
         {
+            bool ended = figure.DeathCause == DeathCause.WorldEnded;
+            if (!figure.IsAlive && !ended) continue;
             foreach (OfficeHolding office in figure.Offices)
             {
-                if (office.Kind == OfficeKind.Governor && office.ToYear is null && !office.ScopeId.IsNone) lords[office.ScopeId] = figure.Id;
+                if (office.Kind == OfficeKind.Governor && (office.ToYear is null || (ended && office.ToYear == world.EndYear)) && !office.ScopeId.IsNone) lords[office.ScopeId] = figure.Id;
             }
         }
 
         var towns = new List<RoadTown>();
         foreach (Settlement town in world.Settlements)
         {
-            if (!town.IsActive) continue;
+            if (!town.StoodToTheEnd) continue;
             bool sick = world.Outbreaks.Exists(one => one.Infected.Exists(bout => bout.SettlementId == town.Id));
             var one = new RoadTown(
                 town.Id, Inns(world, town, used), town.Banditry >= Unsafe ? brigands[town.Id.Index] : null,

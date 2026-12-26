@@ -8,6 +8,7 @@ import {
   type Custom, type CustomSlot, type ExportCustoms, type Feast, type RealmCustoms,
 } from '../features/customs.ts';
 import { fillLine } from '../features/legends.ts';
+import { stoodAtTheEnd } from '../ending.ts';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { translateIn, type LinkedPart } from '../i18n/translations.ts';
 import { href } from '../router';
@@ -248,7 +249,7 @@ export function TownCustomsPanel({ world, settlement }: { world: World; settleme
   const all = world.export.features?.customs;
   if (!all) return null;
   const own = customsOfTown(all, settlement.id);
-  const realm = settlement.abandonedYear === undefined ? realmCustoms(all, settlement.civilizationId) : undefined;
+  const realm = stoodAtTheEnd(world, settlement) ? realmCustoms(all, settlement.civilizationId) : undefined;
   const shared = (realm?.feasts ?? []).filter((feast) => !feast.heldIn && !isGone(feastName(realm!, feast)));
   if (own.length === 0 && shared.length === 0) return null;
   return (

@@ -108,6 +108,9 @@ public sealed class Settlement
 
     public bool IsActive => AbandonedYear is null;
 
+    /// <summary>Whether people live here in the last year, or did on the eve of the day the world ended.</summary>
+    public bool StoodToTheEnd => IsActive || EndedWithWorld;
+
     /// <summary>
     /// How many people live here now.
     /// </summary>

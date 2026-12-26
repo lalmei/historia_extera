@@ -79,6 +79,12 @@ public sealed class TradeRoute
 
     public bool IsActive => EndedYear is null;
 
+    /// <summary>What it carried on the eve of the day its author ended the world. Null where nothing of the sort closed it.</summary>
+    public double? EveTraffic { get; internal set; }
+
+    /// <summary>Whether it is in use in the last year, or was on the eve of the day the world ended.</summary>
+    public bool StoodToTheEnd => IsActive || EveTraffic is not null;
+
     public TradeRouteStatus Status { get; set; }
 
     /// <summary>Current traffic in [0, 1], recomputed from the settlements and their realms.</summary>

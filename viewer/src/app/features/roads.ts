@@ -1,5 +1,6 @@
 import { settlementOf, tradeRouteOf, type World } from '../store.ts';
 import type { EntityId, Region } from '../types.ts';
+import { stoodAtTheEnd } from '../ending.ts';
 import { drawnAt } from '../ashore.ts';
 import { waysOf } from '../ways.ts';
 import { crossroads, type Crossroads, type DrawnRoad } from './crossroads.ts';
@@ -69,7 +70,7 @@ function drawn(world: World): Crossroads {
     const cells = route && cellsOf(world, leg.id);
     return cells ? [{ id: leg.id, a: route.settlementAId, b: route.settlementBId, cells }] : [];
   });
-  const towns = data.settlements.filter((one) => one.abandonedYear === undefined)
+  const towns = data.settlements.filter((one) => stoodAtTheEnd(world, one))
     .map((one) => ({ id: one.id, x: one.x, z: one.z, cell: cellAt(drawnAt(world, one)) }));
   return crossroads(roads, towns, {
     size, periodic,

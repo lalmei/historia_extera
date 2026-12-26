@@ -274,7 +274,7 @@ internal static class Ways
 
     /// <summary>The town that keeps it alone, when it happened there and not at the seat.</summary>
     private static EntityId Local(WorldState world, Making one, WayFact fact, IRng rng, double chance) =>
-        fact.PlaceId.Kind == EntityKind.Settlement && world.Settlements[fact.PlaceId] is { AbandonedYear: null } town
+        fact.PlaceId.Kind == EntityKind.Settlement && world.Settlements[fact.PlaceId] is { StoodToTheEnd: true } town
             && town.CivilizationId == one.Realm.Id && town.Id != one.Realm.CapitalId && rng.Fork("local").Chance(chance)
             ? town.Id
             : EntityId.None;
@@ -469,7 +469,7 @@ internal static class Ways
                 // The town may have changed hands since. A people names its own.
                 if (line.Kind == "Town" && world.Settlements[fact.PlaceId].CivilizationId != one.Realm.Id) return null;
                 // Nobody gives a new name to a town that is no longer there, unless that is why it has one.
-                if (line.Kind == "Town" && fact.Name != "Left" && world.Settlements[fact.PlaceId].AbandonedYear is not null) return null;
+                if (line.Kind == "Town" && fact.Name != "Left" && !world.Settlements[fact.PlaceId].StoodToTheEnd) return null;
                 return (line.Kind == "Proverb" ? 0.4 : 0.0) - (0.8 * same) - Crowded(sayings.Select(saying => saying.Source.Year), fact.Year);
             }) is not { } drawn) return;
         sayings.Add(new WaySaying(drawn.Line.Kind, drawn.Line.Name, SourceOf(drawn.Fact), null));

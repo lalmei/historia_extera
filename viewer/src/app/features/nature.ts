@@ -16,8 +16,8 @@ export interface Species {
 
 export interface WildCountry {
   kind: 'Land' | 'River' | 'Coast' | 'Heights';
-  /** Places in the list of species. */
-  species: number[];
+  /** Places in the list of species. Absent where nothing lives, such as on the ice. */
+  species?: number[];
   /** Places in the world's list of regions. */
   regions: number[];
 }
@@ -89,13 +89,13 @@ export interface Living { ground: WildCountry['kind']; species: Species[] }
 
 /** What lives in a region, one list for each kind of ground it has. */
 export function livingIn(nature: ExportNature, region: number): Living[] {
-  return (nature.countries ?? []).filter((one) => one.regions.includes(region))
-    .map((one) => ({ ground: one.kind, species: one.species.map((of) => nature.species![of]) }));
+  return (nature.countries ?? []).filter((one) => one.species && one.regions.includes(region))
+    .map((one) => ({ ground: one.kind, species: one.species!.map((of) => nature.species![of]) }));
 }
 
 /** Every region where a species lives, by place in the world's list. */
 export function regionsOf(nature: ExportNature, species: number): number[] {
-  const found = new Set((nature.countries ?? []).filter((one) => one.species.includes(species)).flatMap((one) => one.regions));
+  const found = new Set((nature.countries ?? []).filter((one) => one.species?.includes(species)).flatMap((one) => one.regions));
   return [...found].sort((a, b) => a - b);
 }
 

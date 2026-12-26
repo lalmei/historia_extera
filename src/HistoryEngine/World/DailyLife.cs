@@ -137,16 +137,23 @@ internal static class DailyLife
             else if (entry.Kind == EventKind.SettlementSacked) sack[entry.Subject.Index] = entry;
         }
 
-        TradeTraffic traffic = TradeRoutes.TrafficBySettlement(world);
+        var traffic = new double[towns];
+        foreach (TradeRoute route in world.TradeRoutes)
+        {
+            if (!route.StoodToTheEnd) continue;
+            traffic[route.SettlementAId.Index] += route.EveTraffic ?? route.Traffic;
+            traffic[route.SettlementBId.Index] += route.EveTraffic ?? route.Traffic;
+        }
+
         var used = new DetMap<string, int>(StringComparer.Ordinal);
         var lives = new List<TownLife>();
         foreach (Settlement town in world.Settlements)
         {
-            if (!town.IsActive) continue;
+            if (!town.StoodToTheEnd) continue;
             Region region = world.Regions[town.RegionId];
             Beast herd = world.Features.Herds?.Find(town.Id)?.Beast ?? Beasts.On(region);
             Crop crop = CropOf(world, region);
-            (Wealth wealth, string why, int? on) = WealthOf(world, town, traffic.At(town.Id), famine[town.Id.Index], sack[town.Id.Index]);
+            (Wealth wealth, string why, int? on) = WealthOf(world, town, traffic[town.Id.Index], famine[town.Id.Index], sack[town.Id.Index]);
             lives.Add(new TownLife(
                 town.Id, crop, herd, wealth, why, on, Lacks(world, town, famine[town.Id.Index]),
                 Remedies.IsFree(world, town) ? Ways(world, town, region, wild.In(region.Id), crop, herd, used) : null));

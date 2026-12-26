@@ -94,9 +94,10 @@ test('a price speaks of a lack only when it is high', () => {
 test('a region is read from the lists of its grounds, and back', () => {
   const nature: ExportNature = {
     species: [{ name: 'wolves', kind: 'Beast', season: 'Winter' }, { name: 'eels', kind: 'Fish', season: 'Year' }],
-    countries: [{ kind: 'Land', species: [0], regions: [2, 1] }, { kind: 'River', species: [1, 0], regions: [2, 5] }],
+    countries: [{ kind: 'Land', species: [0], regions: [2, 1] }, { kind: 'River', species: [1, 0], regions: [2, 5] }, { kind: 'Heights', regions: [2, 7] }],
   };
   assert.deepEqual(livingIn(nature, 2).map((one) => [one.ground, one.species.map(({ name }) => name)]), [['Land', ['wolves']], ['River', ['eels', 'wolves']]]);
+  assert.deepEqual(livingIn(nature, 7), [], 'nothing lives on the ice, and the file then has no list at all');
   assert.deepEqual(regionsOf(nature, 0), [1, 2, 5]);
   assert.deepEqual(realmLife([town, { ...town, crop: 'Rye', lacks: [] }, town]).crop, [{ name: 'Barley', towns: 2 }, { name: 'Rye', towns: 1 }]);
 });

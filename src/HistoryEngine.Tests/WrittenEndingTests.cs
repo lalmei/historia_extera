@@ -2,6 +2,7 @@ using HistoryEngine.Core;
 using HistoryEngine.Entities;
 using HistoryEngine.Events;
 using HistoryEngine.Peoples;
+using HistoryEngine.Serialization;
 using HistoryEngine.World;
 using Xunit;
 
@@ -144,6 +145,33 @@ public sealed class WrittenEndingTests : IDisposable
         static string[] Lines(WorldState world) => world.Chronicle.Events
             .Where(one => one.Year < world.EndYear).Select(one => $"{one.Year} {one.Kind} {one.Subject}").ToArray();
         Assert.Equal(Lines(without), Lines(with));
+    }
+
+    [Fact]
+    public void DailyLifeAndTravelDescribeTheEveOfTheLastDay()
+    {
+        PeoplePack pack = Pack(ending: Ending);
+        WorldState world = HistoryRun.Execute(
+            new WorldConfig
+            {
+                Seed = 42, Years = Years, WorldSize = 2048, MapRasterResolution = 32,
+                Features = WorldFeatures.Nature | WorldFeatures.Travel | WorldFeatures.FreePeoples,
+            }.WithPeoples(pack),
+            peoples: pack).World;
+        List<EntityId> eve = world.Settlements.Where(town => town.EndedWithWorld).Select(town => town.Id).ToList();
+
+        Assert.NotEmpty(eve);
+        Assert.All(world.Settlements, town => Assert.False(town.IsActive));
+        ExportNature nature = ExportNature.Of(world)!;
+        Assert.Equal(eve, nature.Towns.Select(town => town.Id));
+        Assert.NotEmpty(nature.Remedies);
+
+        List<EntityId> used = world.TradeRoutes.Where(route => route.StoodToTheEnd).Select(route => route.Id).ToList();
+        Assert.NotEmpty(used);
+        ExportTravel travel = ExportTravel.Of(world)!;
+        Assert.Equal(used, travel.Roads.Select(road => road.Id));
+        Assert.All(travel.Towns, town => Assert.Contains(town.Id, eve));
+        Assert.Contains(travel.Towns, town => town.Inns.Count > 0);
     }
 
     [Fact]

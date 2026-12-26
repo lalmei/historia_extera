@@ -125,7 +125,7 @@ internal static class Remedies
         var towns = new List<Settlement>?[world.Regions.Count];
         foreach (Settlement town in world.Settlements)
         {
-            if (!town.IsActive) continue;
+            if (!town.StoodToTheEnd) continue;
             (towns[town.RegionId.Index] ??= new List<Settlement>()).Add(town);
         }
 

@@ -471,10 +471,10 @@ internal static partial class Papers
             if (!home.IsNone && Folk(world, home)) return (PaperKeeper.Family, home, heir.Id);
         }
 
-        if (world.Settlements[sent].IsActive && Folk(world, sent))
+        if (world.Settlements[sent].StoodToTheEnd && Folk(world, sent))
         {
             foreach (HouseOfLetters house in world.HousesOfLetters)
-                if (house.SettlementId == sent && house.IsStanding) return (PaperKeeper.House, sent, house.Id);
+                if (house.SettlementId == sent && Standing(world, house)) return (PaperKeeper.House, sent, house.Id);
             return (PaperKeeper.Town, sent, EntityId.None);
         }
 
@@ -483,13 +483,16 @@ internal static partial class Papers
         {
             foreach (HouseOfLetters house in world.HousesOfLetters)
             {
-                if (house.IsStanding && world.Settlements[house.SettlementId].CivilizationId == world.Settlements[sent].CivilizationId && Folk(world, house.SettlementId))
+                if (Standing(world, house) && world.Settlements[house.SettlementId].CivilizationId == world.Settlements[sent].CivilizationId && Folk(world, house.SettlementId))
                     return (PaperKeeper.House, house.SettlementId, house.Id);
             }
         }
 
         return (PaperKeeper.Ruin, sent, EntityId.None);
     }
+
+    private static bool Standing(WorldState world, HouseOfLetters house) =>
+        house.IsStanding || (world.Settlements[house.SettlementId].EndedWithWorld && house.EndYear == world.EndYear);
 
     private static bool Folk(WorldState world, EntityId town) =>
         world.Config.Features.HasFlag(WorldFeatures.FreePeoples) || !Folklore.Written(world, world.Settlements[town]);
@@ -501,7 +504,7 @@ internal static partial class Papers
         var living = new List<Figure>();
         for (int i = 0; i < line.Count && i < 400; i++)
         {
-            if (line[i].IsAlive && line[i].AgeIn(world.EndYear) >= 16) living.Add(line[i]);
+            if ((line[i].IsAlive || line[i].DeathCause == DeathCause.WorldEnded) && line[i].AgeIn(world.EndYear) >= 16) living.Add(line[i]);
             foreach (EntityId child in line[i].ChildIds)
                 if (world.Figures.Contains(child) && !line.Contains(world.Figures[child])) line.Add(world.Figures[child]);
         }

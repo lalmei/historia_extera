@@ -16,6 +16,9 @@ namespace HistoryEngine.Peoples;
 ///
 /// <para>One line tells of the day, one of each town and one of each person. The things and the books that
 /// were in the towns are lost with them and say so in their own record, without a line each.</para>
+///
+/// <para>What only describes the last year, such as how a town eats or how far its neighbours are, describes
+/// the eve of this day: <see cref="Settlement.StoodToTheEnd"/> and <see cref="TradeRoute.StoodToTheEnd"/>.</para>
 /// </remarks>
 internal static class LastDay
 {
@@ -51,6 +54,7 @@ internal static class LastDay
 
             route.EndedYear = year;
             route.Status = TradeRouteStatus.Closed;
+            route.EveTraffic = route.Traffic;
             route.Traffic = 0.0;
         }
 

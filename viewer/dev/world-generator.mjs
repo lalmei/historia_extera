@@ -682,7 +682,10 @@ function generatorEndpoint() {
 
         if (req.method === 'HEAD') return res.end();
 
-        createReadStream(file).pipe(res);
+        // A page closed halfway must let go of the file, or the world cannot be made again.
+        const stream = createReadStream(file);
+        res.on('close', () => stream.destroy());
+        stream.on('error', (cause) => res.destroy(cause)).pipe(res);
       }
 
       /** @param {Run} run */
@@ -907,7 +910,8 @@ async function readLeadingText(file, limit) {
   /** @type {Buffer[]} */
   const chunks = [];
   let length = 0;
-  const stream = createReadStream(file).pipe(createGunzip());
+  const source = createReadStream(file);
+  const stream = source.pipe(createGunzip());
   try {
     for await (const chunk of stream) {
       chunks.push(chunk);
@@ -916,6 +920,8 @@ async function readLeadingText(file, limit) {
     }
   } finally {
     stream.destroy();
+    // Unpiping does not close the file, and Windows will not replace a file that is still open.
+    source.destroy();
   }
   return Buffer.concat(chunks).subarray(0, limit).toString('utf8');
 }

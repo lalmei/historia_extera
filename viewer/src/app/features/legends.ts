@@ -1,3 +1,4 @@
+import { emptied } from '../ending.ts';
 import { capital, frenchArticle, withArticle, type ArticleMark } from '../i18n/french.ts';
 import { translateIn, translationTree, type Language, type LinkedPart } from '../i18n/translations.ts';
 import { figureOf, settlementOf, type World } from '../store.ts';
@@ -50,7 +51,7 @@ export interface TaleWorld {
 export const taleWorld = (world: World): TaleWorld => ({
   nameOf: world.nameOf,
   sexOf: (id) => figureOf(world, id)?.sex,
-  isEmpty: (town) => settlementOf(world, town)?.abandonedYear !== undefined,
+  isEmpty: (town) => emptied(world, settlementOf(world, town)),
 });
 
 export const PRONOUNS: Record<Language, Record<'Male' | 'Female', Record<string, string>>> = {

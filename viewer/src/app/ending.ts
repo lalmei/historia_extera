@@ -14,6 +14,10 @@ export function endedWithWorld(world: World, town: Settlement): boolean {
 export const stoodAtTheEnd = (world: World, town: Settlement): boolean =>
   town.abandonedYear === undefined || endedWithWorld(world, town);
 
+/** Whether nobody was left in a town before the history stopped. The last day itself empties no town in this sense. */
+export const emptied = (world: World, town: Settlement | undefined): boolean =>
+  town !== undefined && !stoodAtTheEnd(world, town);
+
 export interface Toll {
   towns: number;
   died: number;

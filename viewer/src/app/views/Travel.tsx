@@ -12,6 +12,7 @@ import { useLanguage } from '../i18n/LanguageProvider';
 import { capital } from '../i18n/french.ts';
 import { translateIn } from '../i18n/translations.ts';
 import type { Stop } from '../journey';
+import { stoodAtTheEnd } from '../ending.ts';
 import { href, navigate, yearHref } from '../router';
 import { settlementOf, type World } from '../store';
 import type { EntityId, Settlement } from '../types';
@@ -46,7 +47,7 @@ export function RoadsFromHere({ world, id }: { world: World; id: EntityId }) {
   const { language, p } = useWords();
   const roads = roadsOf(world);
   const town = settlementOf(world, id);
-  if (!roads || !town || town.abandonedYear !== undefined) return null;
+  if (!roads || !town || !stoodAtTheEnd(world, town)) return null;
   const near = roads.net.from(id);
   const inns = roads.known.travel.towns?.find((one) => one.id === id)?.inns ?? [];
   if (near.length === 0 && inns.length === 0) return null;
@@ -182,7 +183,7 @@ export function TravelPage({ world, params }: { world: World; params: URLSearchP
   const { language, t, p } = useWords();
   const roads = roadsOf(world);
   const [going, setGoing] = useState<Going>({ means: 'Foot', season: 'Summer', dry: false });
-  const towns = useMemo(() => townLabels(world.export.settlements.filter((one) => one.abandonedYear === undefined)
+  const towns = useMemo(() => townLabels(world.export.settlements.filter((one) => stoodAtTheEnd(world, one))
     .sort((a, b) => a.name.localeCompare(b.name))), [world]);
   const living = (id: string | null) => (id !== null && towns.has(id) ? id : undefined);
   const from = living(params.get('from'));

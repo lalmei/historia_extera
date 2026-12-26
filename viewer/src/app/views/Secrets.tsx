@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { Badge, EntityLink, PageTitle, Panel } from '../components/common';
 import { NarratedEvent } from '../components/EventList';
 import { conflictLine, conflictsAbout, conflictsOf, leversOf, mayOf, truceLine, type Conflict } from '../conflicts.ts';
+import { emptied } from '../ending.ts';
 import { plainLine, type TaleWorld } from '../features/legends.ts';
 import {
   aimLine, clueLine, endLine, groupName, groupsAt, HIDDEN_GROUP_KINDS, leadLine, secretLine, trailsAt,
@@ -29,7 +30,7 @@ function useWords() {
 const tellers = (world: World): TaleWorld => ({
   nameOf: world.nameOf,
   sexOf: (id) => figureOf(world, id)?.sex,
-  isEmpty: (town) => (world.byId.get(town) as Settlement | undefined)?.abandonedYear !== undefined,
+  isEmpty: (town) => emptied(world, world.byId.get(town) as Settlement | undefined),
 });
 
 function Line({ world, parts }: { world: World; parts: LinkedPart[] }) {
