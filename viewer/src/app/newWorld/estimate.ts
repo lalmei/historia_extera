@@ -31,15 +31,15 @@ export interface Estimate {
 
 /** Towns at the end: they fill the land they are given, and most of the work is theirs. */
 function towns({ years, civs, size }: Shape): number {
-  const room = 200 * (size / 4096) ** 2;
-  return room * (1 - Math.exp(-(civs * years) / (30 * room)));
+  const room = 260 * (size / 4096) ** 2;
+  return room * (1 - Math.exp(-(civs * years) / (32 * room)));
 }
 
 function typical(shape: Shape): { seconds: number; megabytes: number } {
   const lived = towns(shape) * shape.years;
   return {
-    seconds: 4 * (shape.size / 4096) ** 2 + 4 + lived / 1500,
-    megabytes: 0.2 + lived / 7500,
+    seconds: 4 + (shape.size / 4096) ** 2 + lived / 2200,
+    megabytes: 0.1 + lived / 13_000,
   };
 }
 
