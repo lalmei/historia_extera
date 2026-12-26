@@ -28,7 +28,7 @@ function person(overrides: Partial<Figure> = {}): Figure {
     residences: [],
     grades: [],
     titles: [],
-    service: [],
+    service: [], letters: [],
     campaigns: [],
     journeys: [],
     bonds: [],

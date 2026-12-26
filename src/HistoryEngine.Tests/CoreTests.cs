@@ -15,6 +15,7 @@ public sealed class EntityIdTests
     [InlineData(EntityKind.Region, 99, "reg:99")]
     [InlineData(EntityKind.TradeRoute, 12, "rte:12")]
     [InlineData(EntityKind.HolySite, 4, "hol:4")]
+    [InlineData(EntityKind.HouseOfLetters, 2, "lib:2")]
     public void FormatsAndParses(EntityKind kind, int index, string expected)
     {
         var id = new EntityId(kind, index);
@@ -293,6 +294,8 @@ public sealed class ConfigTests
         {
             nameof(WorldConfig.Years), nameof(WorldConfig.StartYear), nameof(WorldConfig.WorldSize),
             nameof(WorldConfig.EastWestPeriodic), nameof(WorldConfig.Prehistory),
+            nameof(WorldConfig.RealWays), nameof(WorldConfig.EarlyCenturies),
+            nameof(WorldConfig.Features),
             nameof(WorldConfig.RegionSize), nameof(WorldConfig.TerrainStride),
             nameof(WorldConfig.HydrologyStride), nameof(WorldConfig.InitialCivilizations),
             nameof(WorldConfig.UnitsPerTravelDay),
@@ -300,6 +303,15 @@ public sealed class ConfigTests
             // Contributes only when it is set: an empty source means the procedural backend,
             // whose own inputs are hashed below. See WorldConfig.ConfigHash.
             nameof(WorldConfig.TerrainSource),
+
+            // The same bargain: empty when every people is rolled.
+            nameof(WorldConfig.PeoplesSource),
+
+            // Silent when the sky is rolled from the world's own seed.
+            nameof(WorldConfig.AstraSeed),
+
+            // And again: silent when the map runs pole to pole.
+            nameof(WorldConfig.Latitudes),
 
             // One field carrying two numbers, and contributing only when it is not the standard
             // year — again, see WorldConfig.ConfigHash.
@@ -336,6 +348,9 @@ public sealed class ConfigTests
         Assert.NotEqual(baseline.ConfigHash, (baseline with { Years = 301 }).ConfigHash);
         Assert.NotEqual(baseline.ConfigHash, (baseline with { WorldSize = 2048 }).ConfigHash);
         Assert.NotEqual(baseline.ConfigHash, (baseline with { EastWestPeriodic = true }).ConfigHash);
+        Assert.NotEqual(baseline.ConfigHash, (baseline with { RealWays = true }).ConfigHash);
+        Assert.NotEqual(baseline.ConfigHash, (baseline with { EarlyCenturies = true }).ConfigHash);
+        Assert.NotEqual(baseline.ConfigHash, (baseline with { Features = WorldFeatures.Land }).ConfigHash);
         Assert.NotEqual(baseline.ConfigHash, (baseline with { InitialCivilizations = 9 }).ConfigHash);
         Assert.NotEqual(baseline.ConfigHash, (baseline with { UnitsPerTravelDay = 5.0 }).ConfigHash);
         Assert.NotEqual(

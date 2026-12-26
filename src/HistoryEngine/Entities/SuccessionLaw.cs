@@ -25,6 +25,12 @@ public enum SuccessionLaw
 
     /// <summary>Chosen from among the claimants, so the strongest claim usually but not always wins.</summary>
     Elective = 4,
+
+    /// <summary>
+    /// Whoever the last ruler adopted, whatever family they came from. Contested when nobody was.
+    /// </summary>
+    /// <remarks>Never implied by a government: a people has it because its author said so.</remarks>
+    Adoptive = 5,
 }
 
 /// <summary>Which law a culture follows, and for how long its rulers hold office.</summary>
@@ -78,6 +84,7 @@ public static class SuccessionLaws
         SuccessionLaw.Absolute => "primogeniture",
         SuccessionLaw.Seniority => "seniority",
         SuccessionLaw.Elective => "election",
+        SuccessionLaw.Adoptive => "adoption",
         _ => "custom",
     };
 }

@@ -269,6 +269,8 @@ export function practice(
   speed = 1,
   attention: number[] = SKILLS.map(() => 1),
   farm?: Farm,
+  /** How much a people's way of life favours each skill (traditions.ts). */
+  favour: (skill: number) => number = () => 1,
 ) {
   const curious = lean(character, 'learning'),
     settled = lean(character, 'tradition');
@@ -284,7 +286,7 @@ export function practice(
     }
     const gain =
       // Settled specialists teach full time, and learn up to four times faster.
-      (PACE * speed * (1 + 3 * surplus(farm)) * (1 + 0.8 * curious - 0.4 * settled) * use * (0.022 + 0.046 * teachers + 0.034 * contact) * (heritage === i ? 1.28 : 1)) /
+      (PACE * speed * (1 + 3 * surplus(farm)) * (1 + 0.8 * curious - 0.4 * settled) * use * (0.022 + 0.046 * teachers + 0.034 * contact) * (heritage === i ? 1.28 : 1) * favour(i)) /
       (1 + 0.28 * requirements[i].length);
     const decay =
       (PACE * speed * (0.006 + 0.016 * (1 - teachers)) * (1 - use) +

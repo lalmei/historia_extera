@@ -87,7 +87,7 @@ public sealed class PopulationSystem : ISystem
     /// seeds, against three things at once: a world that stays populated, a median settlement that
     /// is not a town, and a size distribution with a tail rather than a hump.</para>
     /// </remarks>
-    private const double CapacityFromFertility = 26000.0;
+    internal const double CapacityFromFertility = 26000.0;
     private const double CapitalCapacityBonus = 1.4;
     private const double FortificationBonus = 1.12;
 
@@ -140,7 +140,7 @@ public sealed class PopulationSystem : ISystem
             foreach (Settlement settlement in world.ActiveSettlementsOf(civilization))
             {
                 Region region = world.Regions[settlement.RegionId];
-                double harvest = world.Harvest.QualityAt(region, year);
+                double harvest = world.HarvestIn(region, year);
 
                 CraftAvailability crafts = Crafts.RequiredAvailability(world, settlement, routes);
                 SettlementSupport support = SupportFor(
@@ -168,6 +168,7 @@ public sealed class PopulationSystem : ISystem
                 settlement.Population = Grow(before, rate, rng);
 
                 Record(world, settlement, region, before, harvest, year);
+                settlement.ObserveTrades(world, year, routes);
 
                 // The peak follows the write itself — see Settlement.Population — so it is already
                 // current here and the depression test below reads this year's figure.
@@ -246,7 +247,7 @@ public sealed class PopulationSystem : ISystem
     {
         SettlementSpecialization specialization = settlement.Specialization;
 
-        double fromLand = DetMath.IntPow(region.Fertility, 2)
+        double fromLand = DetMath.IntPow(culture.FertilityOf(region), 2)
                           * CapacityFromFertility
                           * Specializations.FertilityWeight(specialization)
                           * landShare;
@@ -256,6 +257,15 @@ public sealed class PopulationSystem : ISystem
         // erase both fishing economies and the distinction between gatherers and growers.
         if (settlement.Inherited is { } source)
             fromLand = source.Land + source.Water + source.Crops;
+        if (world.Features.Land is { } soils) fromLand *= soils.Yield(settlement);
+
+        // WorldFeatures.Herds: beasts that died and water that was fished out are missed at table.
+        double fromCatch = 1.0;
+        if (world.Features.Herds?.Find(settlement.Id) is { } kept)
+        {
+            fromLand *= kept.LandYield(settlement);
+            fromCatch = kept.CatchYield(settlement);
+        }
 
         // What the roads bring in. A settlement no route reaches gets nothing here and lives on its
         // fields alone, which is what keeps the great majority of settlements villages.
@@ -266,8 +276,16 @@ public sealed class PopulationSystem : ISystem
         // A trade nobody can practise does not yield in full (#253). The two terms the trade earns
         // take the drag; the land does not, because the fields feed a place whatever it is known for.
         double practised = Crafts.YieldFromCraftSupply(craftShortfall);
-        fromTrade *= practised;
-        fromSite *= practised;
+        if (world.Features.Mines is { } mines) practised *= mines.Yield(settlement);
+        fromTrade *= practised * fromCatch;
+        fromSite *= practised * fromCatch;
+
+        if (world.Features.Learning is { } learned)
+        {
+            fromLand *= learned.Land(settlement);
+            fromTrade *= learned.Trade(settlement);
+            fromSite *= learned.Site(settlement);
+        }
 
         // A poor year bites in proportion to how exposed the settlement's trade is to it.
         double sensitivity = Specializations.HarvestSensitivity(specialization);
@@ -289,6 +307,8 @@ public sealed class PopulationSystem : ISystem
 
         if (settlement.IsCapital) modifier *= CapitalCapacityBonus;
         if (settlement.IsFortified) modifier *= FortificationBonus;
+        if (world.History is { } history) modifier *= history.Prosperity(settlement, world.Year);
+        modifier *= Vassalage.Purse(world, civilization.Id);
 
         return new SettlementSupport(
             FromSite: fromSite * modifier,

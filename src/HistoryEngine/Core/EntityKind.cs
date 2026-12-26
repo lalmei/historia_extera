@@ -25,6 +25,7 @@ public enum EntityKind
     Religion = 10,
     TradeRoute = 11,
     HolySite = 12,
+    HouseOfLetters = 13,
 }
 
 public static class EntityKindExtensions
@@ -33,7 +34,7 @@ public static class EntityKindExtensions
     // every viewer URL, so they are effectively public API.
     private static readonly string[] Prefixes =
     {
-        "none", "cul", "civ", "set", "fig", "dyn", "war", "bat", "reg", "art", "rel", "rte", "hol",
+        "none", "cul", "civ", "set", "fig", "dyn", "war", "bat", "reg", "art", "rel", "rte", "hol", "lib",
     };
 
     public static string Prefix(this EntityKind kind)

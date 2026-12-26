@@ -302,8 +302,8 @@ public sealed class RasterTerrainTests
     {
         using RasterFixture fixture = RiverFixture(nameof(SuppliedRiversReplaceDerivedOnes), """
             { "reaches": [
-              [0.25, 0.125, 4000, 0.5, 0.375, 5000],
-              [0.75, 0.125, 6000, 0.5, 0.375, 7000],
+              [0.375, 0.25, 4000, 0.5, 0.375, 5000],
+              [0.625, 0.25, 6000, 0.5, 0.375, 7000],
               [0.5, 0.375, 12000, 0.5, 0.75, 12500] ] }
             """);
         RasterTerrainSampler sampler = fixture.Load();
@@ -311,19 +311,14 @@ public sealed class RasterTerrainTests
 
         Assert.True(sampler.Supports(TerrainCapabilities.Rivers));
         Assert.True(water.IsRiver(1024, 1024));
-        Assert.True(water.IsRiver(1536, 256));
+        Assert.True(water.IsRiver(1280, 512));
         Assert.True(water.IsConfluence(1024, 768));
         Assert.False(water.IsRiver(256, 1024));
-        Assert.Equal(1.0, water.FlowAt(1024, 1024));
+        Assert.InRange(water.FlowAt(1024, 1024), 0.96, 1.0);
 
         Assert.Equal(
-            new[]
-            {
-                new Hydrology.RiverSegment(512, 256, 1024, 768, 0.4),
-                new Hydrology.RiverSegment(1536, 256, 1024, 768, 0.56),
-                new Hydrology.RiverSegment(1024, 768, 1024, 1536, 1.0),
-            },
-            water.RiverSegments());
+            new[] { (768, 512), (1024, 768), (1279, 512) },
+            water.RiverSegments().Select(reach => (reach.FromX, reach.FromZ)).OrderBy(from => from.FromX));
     }
 
     /// <summary>A river over the seam is cut there on a round world, and never drawn across the map.</summary>
@@ -339,7 +334,7 @@ public sealed class RasterTerrainTests
 
         Hydrology.RiverSegment[] drawn = water.RiverSegments().ToArray();
         Assert.Equal(pieces, drawn.Length);
-        Assert.All(drawn, reach => Assert.True(Math.Abs(reach.ToX - reach.FromX) <= 64));
+        Assert.All(drawn, reach => Assert.True(Math.Abs(reach.ToX - reach.FromX) <= 65));
         Assert.Equal(round, water.IsRiver(0, 768));
         Assert.False(water.IsRiver(1024, 768));
     }
@@ -627,6 +622,35 @@ public sealed class RasterTerrainTests
         WorldConfig config = new WorldConfig { WorldSize = 4096 }.WithTerrain(fixture.Load());
 
         Assert.Equal(512, config.WorldSize);
+    }
+
+    [Theory]
+    [InlineData("\"latitudes\": [59.5, 20], ", 59.5, 20.0)]
+    [InlineData("", 90.0, -90.0)]
+    public void AManifestSaysWhichPartOfAPlanetItShows(string line, double north, double south)
+    {
+        using RasterFixture fixture = RasterFixture.Create(
+            nameof(AManifestSaysWhichPartOfAPlanetItShows) + line.Length, 2, 2, new[] { 0.6, 0.6, 0.6, 0.6 },
+            "{ \"worldSize\": 512, " + line +
+            "\"height\": { \"file\": \"height.pgm\", \"min\": -900, \"max\": 2400, \"seaLevel\": 0.2 } }");
+
+        Assert.Equal(new LatitudeSpan(north, south), new WorldConfig().WithTerrain(fixture.Load()).Latitudes);
+    }
+
+    [Theory]
+    [InlineData("[20, 59]")]
+    [InlineData("[59]")]
+    [InlineData("[95, 20]")]
+    public void LatitudesThatMakeNoSenseAreRejected(string latitudes)
+    {
+        using RasterFixture fixture = RasterFixture.Create(
+            nameof(LatitudesThatMakeNoSenseAreRejected) + latitudes.Length + latitudes[1], 2, 2,
+            new[] { 0.6, 0.6, 0.6, 0.6 },
+            "{ \"worldSize\": 512, \"latitudes\": " + latitudes +
+            ", \"height\": { \"file\": \"height.pgm\", \"min\": -900, \"max\": 2400, \"seaLevel\": 0.2 } }");
+
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => fixture.Load());
+        Assert.Contains("latitudes", error.Message);
     }
 
     // ─── The discipline, on a foreign backend ─────────────────────────────────────

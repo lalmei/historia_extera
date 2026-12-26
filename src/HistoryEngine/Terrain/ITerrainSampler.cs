@@ -57,6 +57,23 @@ public interface ITerrainSampler
             destination[i] = Sample(points[i].X, points[i].Z);
         }
     }
+
+    /// <summary>
+    /// The ore richness that at least <paramref name="share"/> of the land in
+    /// <paramref name="area"/> reaches, in [0, 1]. Null when this backend measures no ore.
+    /// </summary>
+    /// <remarks>
+    /// Asked of the backend because deposits are a few pixels wide and the simulation's lattice
+    /// steps over them. A backend that holds a map of them can count it without a single sample.
+    /// </remarks>
+    double? OreReachedBy(TerrainBounds area, double share) => null;
+
+    /// <summary>The rivers this backend knows, in the direction of the water. Null when it knows none.</summary>
+    /// <remarks>
+    /// Lines rather than a plane, because a plane does not say where the water goes. Read once,
+    /// when <see cref="Hydrology"/> is built.
+    /// </remarks>
+    IReadOnlyList<RiverLine>? Rivers => null;
 }
 
 public static class TerrainSamplerExtensions

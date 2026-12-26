@@ -7,7 +7,8 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import { createGunzip } from 'node:zlib';
 import { MAX_UPLOAD_BYTES, planetName, publishTerrain, stageTerrain } from './orogen-terrain.mjs';
-import { rerunSettings, MISSING_RECIPE } from '../src/app/rerun.mjs';
+import { fromThisPage, listFolders, ownArguments, readOwnData, readPath, settle } from './own-data.mjs';
+import { featureTag, readFeatures, rerunSettings, MISSING_RECIPE } from '../src/app/rerun.mjs';
 
 /**
  * Runs the generator CLI on request, for the dev server only.
@@ -40,6 +41,10 @@ const PLANETS = `${WORLD_CATALOG}/planet/`;
 
 /** The world a seed will make and how it formed, for telling while its plates are simulated. */
 const BIRTH = `${WORLD_CATALOG}/birth`;
+
+/** What lies in a folder of the reader's own data, and the folders to choose one from. */
+const OWN_DATA = `${WORLD_CATALOG}/data`;
+const FOLDERS = `${WORLD_CATALOG}/folders`;
 
 /** Where the viewer asks for a world file, and what `?world=` points at. */
 const WORLDS = '/worlds/';
@@ -131,8 +136,11 @@ const RUN_HISTORY = 20;
  *   civs: number,
  *   size: number,
  *   eastWestPeriodic: boolean,
+ *   realWays?: boolean,
+ *   features?: string[],
  *   orogen?: boolean,
  *   prehistoryYear?: number,
+ *   ownData?: { digest: string, peoples: boolean, terrain: boolean },
  * }} RunParams
  * @typedef {'running' | 'done' | 'failed' | 'cancelled'} RunStatus
  * @typedef {{
@@ -160,6 +168,8 @@ const RUN_HISTORY = 20;
  *   savedYears?: number,
  *   resumed?: boolean,
  *   stopping?: boolean,
+ *   seed?: number,
+ *   attempt?: { at: number, of: number },
  *   child?: import('node:child_process').ChildProcess,
  * }} Run
  * @typedef {{ name: string, years: number, until: number, keep: boolean }} Continuation
@@ -173,11 +183,26 @@ export function worldGenerator() {
     name: 'historia:world-generator',
     hooks: {
       'astro:config:setup': ({ command, injectRoute, updateConfig }) => {
-        // `build` and `preview` get nothing at all — not the route, not the endpoint.
+        // The Windows app answers these addresses itself, so its build gets the page but not
+        // the endpoint. See tools/build_windows_release.ps1.
+        const app = command === 'build' && process.env.HISTORIA_APP === '1';
+        updateConfig({ vite: { define: {
+          'import.meta.env.HISTORIA_APP': JSON.stringify(app),
+          // A published site shows one world and links to the source it was built from. See docs/dev/viewer.md.
+          'import.meta.env.HISTORIA_SITE_WORLD': JSON.stringify(process.env.HISTORIA_SITE_WORLD ?? ''),
+          'import.meta.env.HISTORIA_SITE_SOURCE': JSON.stringify(process.env.HISTORIA_SITE_SOURCE ?? ''),
+        } } });
+        if (app) injectRoute({ pattern: '/new', entrypoint: './dev/new.astro' });
+
+        // Any other `build`, and `preview`, get nothing at all — not the route, not the endpoint.
         if (command !== 'dev') return;
 
         injectRoute({ pattern: '/new', entrypoint: './dev/new.astro' });
         updateConfig({ vite: { plugins: [generatorEndpoint()] } });
+      },
+      'astro:build:done': async ({ dir }) => {
+        // Worlds are the reader's own, and the app opens them where they are.
+        if (process.env.HISTORIA_APP === '1') await rm(new URL('worlds/', dir), { recursive: true, force: true });
       },
     },
   };
@@ -295,6 +320,21 @@ function generatorEndpoint() {
           return;
         }
 
+        if (url.pathname === OWN_DATA || url.pathname === FOLDERS) {
+          if (req.method !== 'GET') return send(res, 405, { error: `${req.method} ${url.pathname} is not a thing` });
+          if (!fromThisPage(req)) return send(res, 403, { error: 'folders are shown on this computer only' });
+          const asked = url.searchParams.get('path');
+          if (url.pathname === OWN_DATA && (starting || active?.status === 'running')) {
+            return send(res, 409, { error: 'a world is already being generated' });
+          }
+          const looking = url.pathname === FOLDERS ? listFolders(asked) : Promise.resolve().then(() => inspectQueued(readPath(asked)));
+          looking
+            .then((found) => send(res, 200, found))
+            .catch((cause) => send(res, isNodeError(cause) && cause.code === 'ENOENT' ? 404 : 400,
+              { error: isNodeError(cause) ? 'that folder cannot be opened' : message(cause) }));
+          return;
+        }
+
         if (!url.pathname.startsWith(RUNS)) return next();
 
         const id = url.pathname.slice(RUNS.length).replace(/^\//, '');
@@ -353,6 +393,13 @@ function generatorEndpoint() {
         if (active) stop(active);
       });
 
+      /** One at a time with births: two `dotnet run` would build over each other. @param {string} target */
+      function inspectQueued(target) {
+        const reading = births.then(() => inspectData(root, target));
+        births = reading.catch(() => {});
+        return reading;
+      }
+
       /**
        * @param {import('node:http').IncomingMessage} req
        * @param {import('node:http').ServerResponse} res
@@ -371,6 +418,8 @@ function generatorEndpoint() {
         let handoff;
         /** @type {Continuation | undefined} */
         let continues;
+        /** @type {import('./own-data.mjs').OwnData | undefined} */
+        let own;
         try {
           if (query) {
             const periodic = query.get('eastWestPeriodic');
@@ -379,7 +428,8 @@ function generatorEndpoint() {
               if (!query.get(key)) throw new Error(`missing ${key}`);
             }
             const inherited = query.has('prehistoryYear') || query.has('prehistoryBytes');
-            params = readParams({ ...Object.fromEntries(query), eastWestPeriodic: periodic === 'true' }, inherited);
+            const given = { ...Object.fromEntries(query), eastWestPeriodic: periodic === 'true', realWays: query.get('realWays') === 'true' };
+            params = readParams(given, inherited);
             if (inherited) {
               const year = Number(query.get('prehistoryYear'));
               const bytes = Number(query.get('prehistoryBytes'));
@@ -399,7 +449,14 @@ function generatorEndpoint() {
                 return send(res, 409, { code: 'exists', error: 'a world of that length already exists' });
               }
             } else {
-              params = readParams(body);
+              own = readOwnData(body?.data);
+              if (own && !fromThisPage(req)) throw new Error('folders are read on this computer only');
+              // A terrain says how large its world is, and a pack how many peoples it has.
+              params = readParams(own ? { ...body, ...(own.peoples ? { civs: 1 } : {}), ...(own.terrain ? { size: PARAMS.size.max } : {}) } : body);
+              if (own) {
+                params = await settle(params, own, inspectQueued);
+                if (!own.terrain) checkRoom(params.size, params.civs);
+              }
             }
           }
         } catch (cause) {
@@ -425,7 +482,10 @@ function generatorEndpoint() {
         let upload;
         if (query) {
           try {
-            staged = upload = await stageTerrain(req, worldDir, params.size, handoff, Number(query.get('riverBytes') ?? 0));
+            staged = upload = await stageTerrain(req, worldDir, params.size, {
+              ore: query.get('ore') === 'true',
+              rivers: Number(query.get('rivers') ?? 0),
+            }, handoff);
           } catch (cause) {
             req.resume();
             return send(res, cause instanceof RangeError ? 413 : 400, { error: message(cause) });
@@ -451,7 +511,10 @@ function generatorEndpoint() {
                 '--size',
                 String(params.size),
                 ...(params.eastWestPeriodic ? ['--east-west-periodic'] : []),
+                ...(params.realWays ? ['--real-ways'] : []),
+                ...(params.features ? ['--with', params.features.join(',')] : []),
                 ...(staged.terrain ? ['--terrain', staged.terrain] : []),
+                ...(own ? ownArguments(own) : []),
               ]),
           '--out',
           staged.output,
@@ -538,12 +601,19 @@ function generatorEndpoint() {
           const years = run.savedYears ?? params.years;
           let name;
           try {
+            // Only a pack can turn seeds down, and the world is named for the one it took.
+            if (run.seed !== undefined) params.seed = run.seed;
+            // Copied first and beside the world, so a planet is never half there under its name.
+            if (own?.planet) await copyFile(own.planet, path.join(path.dirname(staged.output), 'planet.orogen'));
             name = continues
               ? await publishContinuation(worldDir, staged.output, continues, years, run.resumed === true)
               : publishNew(worldDir, staged.output, params, years, upload, replace);
           } catch (cause) {
             return finish(run, 'failed', `could not save the world: ${message(cause)}`);
           }
+
+          const planet = own?.planet && planetName(name);
+          if (planet) renameSync(path.join(path.dirname(staged.output), 'planet.orogen'), path.join(worldDir, planet));
 
           // Viewer-relative, the same form `?world=` takes, so it resolves against the
           // page however the viewer is based.
@@ -617,7 +687,10 @@ function generatorEndpoint() {
 
         if (req.method === 'HEAD') return res.end();
 
-        createReadStream(file).pipe(res);
+        // A page closed halfway must let go of the file, or the world cannot be made again.
+        const stream = createReadStream(file);
+        res.on('close', () => stream.destroy());
+        stream.on('error', (cause) => res.destroy(cause)).pipe(res);
       }
 
       /** @param {Run} run */
@@ -670,6 +743,24 @@ async function readBirth(root, seed) {
   const { stdout } = await promisify(execFile)(command, args, { cwd: root, timeout: BIRTH_TIMEOUT_MS });
   // Building the CLI may print ahead of it.
   return JSON.parse(stdout.trim().split('\n').at(-1) ?? '');
+}
+
+/**
+ * What lies in a folder of someone's own data. Reads, never writes.
+ *
+ * @param {string} root
+ * @param {string} target
+ * @returns {Promise<import('./own-data.mjs').Inspection>}
+ */
+async function inspectData(root, target) {
+  const [command, args] = generatorCommand(['--inspect', target]);
+  try {
+    const { stdout } = await promisify(execFile)(command, args, { cwd: root, timeout: BIRTH_TIMEOUT_MS, maxBuffer: 16 * 1024 * 1024 });
+    return JSON.parse(stdout.trim().split('\n').at(-1) ?? '');
+  } catch (cause) {
+    const said = generatorError(String(/** @type {any} */ (cause)?.stderr ?? '').split(/\r?\n/));
+    throw said ? new Error(said) : cause;
+  }
 }
 
 /**
@@ -824,7 +915,8 @@ async function readLeadingText(file, limit) {
   /** @type {Buffer[]} */
   const chunks = [];
   let length = 0;
-  const stream = createReadStream(file).pipe(createGunzip());
+  const source = createReadStream(file);
+  const stream = source.pipe(createGunzip());
   try {
     for await (const chunk of stream) {
       chunks.push(chunk);
@@ -833,6 +925,8 @@ async function readLeadingText(file, limit) {
     }
   } finally {
     stream.destroy();
+    // Unpiping does not close the file, and Windows will not replace a file that is still open.
+    source.destroy();
   }
   return Buffer.concat(chunks).subarray(0, limit).toString('utf8');
 }
@@ -869,9 +963,11 @@ function stateName(name) {
  */
 function worldNameFor(params, years) {
   const boundary = params.eastWestPeriodic ? '-ewp' : '';
+  const ways = (params.realWays ? '-ways' : '') + featureTag(params.features);
+  const own = params.ownData ? `-d${params.ownData.digest}` : '';
   const inherited = params.prehistoryYear === undefined ? '' : `-p${params.prehistoryYear}`;
   const planet = params.orogen ? '-orogen' : '';
-  return `world-s${params.seed}-y${years}-c${params.civs}-z${params.size}${boundary}${inherited}${planet}.json.gz`;
+  return `world-s${params.seed}-y${years}-c${params.civs}-z${params.size}${boundary}${ways}${own}${inherited}${planet}.json.gz`;
 }
 
 /**
@@ -1289,6 +1385,7 @@ function report(run) {
     headlines: run.headlines,
     savingBytes: run.savingBytes,
     stopping: run.stopping,
+    attempt: run.attempt,
     remainingMs: remaining(run),
     elapsedMs: (run.finishedAt ?? Date.now()) - run.startedAt,
   };
@@ -1307,15 +1404,7 @@ function readParams(body, inherited = false) {
   if (!Number.isSafeInteger(civs) || civs < 1 || civs > 8192) throw new Error('invalid civilization count');
   const size = readWorldSize(given.size);
 
-  // The engine rejects this too. Checking here as well means the form says so straight away
-  // instead of spawning a CLI that exits with the same complaint half a second later.
-  const regions = Math.floor(size / REGION_SIZE) ** 2;
-  if (!inherited && regions < REGIONS_PER_CIV * civs) {
-    throw new Error(
-      `a ${size}-unit world holds ${regions} regions, too few to seat ${civs} ` +
-        `civilizations — raise the world size to at least ${minimumSize(civs)} or ask for fewer`,
-    );
-  }
+  if (!inherited) checkRoom(size, civs);
 
   return {
     seed: readNumber('seed', given.seed),
@@ -1323,7 +1412,24 @@ function readParams(body, inherited = false) {
     civs,
     size,
     eastWestPeriodic: readBoolean('eastWestPeriodic', given.eastWestPeriodic, false),
+    ...(readBoolean('realWays', given.realWays, false) ? { realWays: true } : {}),
+    ...(readFeatures(given.features).length ? { features: readFeatures(given.features) } : {}),
   };
+}
+
+/**
+ * The engine rejects this too. Checking here as well means the form says so straight away
+ * instead of spawning a CLI that exits with the same complaint half a second later.
+ *
+ * @param {number} size @param {number} civs
+ */
+function checkRoom(size, civs) {
+  const regions = Math.floor(size / REGION_SIZE) ** 2;
+  if (regions >= REGIONS_PER_CIV * civs) return;
+  throw new Error(
+    `a ${size}-unit world holds ${regions} regions, too few to seat ${civs} ` +
+      `civilizations — raise the world size to at least ${minimumSize(civs)} or ask for fewer`,
+  );
 }
 
 /** @param {unknown} value */
@@ -1483,7 +1589,7 @@ function collect(stream, run) {
       const text = line.trimEnd();
       if (text.length === 0) continue;
 
-      if (!readProgress(run, text)) run.log.push(text);
+      if (!readProgress(run, text) && !readAttempt(run, text)) run.log.push(text);
     }
 
     if (run.log.length > LOG_LINES) run.log.splice(0, run.log.length - LOG_LINES);
@@ -1495,6 +1601,26 @@ function collect(stream, run) {
 
     if (!readProgress(run, text)) run.log.push(text);
   });
+}
+
+/**
+ * The engine turned a seed down and tells the history again under the next. What the page shows
+ * begins again with it.
+ *
+ * @param {Run} run
+ * @param {string} line
+ */
+export function readAttempt(run, line) {
+  const said = /^Trying seed (\d+) \((\d+) of (\d+)\)$/.exec(line);
+  if (!said) return false;
+  run.seed = Number(said[1]);
+  run.attempt = { at: Number(said[2]), of: Number(said[3]) };
+  run.samples = [];
+  run.headlines = [];
+  run.pace = [];
+  run.census = run.towns = run.year = run.fromYear = run.land = undefined;
+  run.phase = 'starting';
+  return true;
 }
 
 /** @param {Map<string, Run>} runs */

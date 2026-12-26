@@ -7,6 +7,8 @@ import { cultivate, type Farm } from './stoneAgriculture.ts';
 export { foodSupply, foodPotential } from './stoneEcology.ts';
 import { routes, type Route } from './stoneRoutes.ts';
 import { breadth, canoeFishing, focus, SKILLS, index as skill, practice, PREREQUISITE } from './stoneSkills.ts';
+import { attention, countryOf, customsOf, leading, selfName, type Country, type Customs } from './traditions.ts';
+import type { Gathering, Monument } from './stoneGatherings.ts';
 import type { PlanetTerrain } from './terrain.ts';
 
 // One sample per cell of an equirectangular grid. The coast and travel paths
@@ -16,6 +18,13 @@ export const ROWS = 64;
 export const MILLENNIA = 100;
 export const MIN_BAND = 15;
 const EARTH_KM = 6371;
+export function distanceKm(a: { x: number; y: number }, b: { x: number; y: number }) {
+  const north = Math.PI * (0.5 - a.y),
+    other = Math.PI * (0.5 - b.y);
+  const cosine =
+    Math.sin(north) * Math.sin(other) + Math.cos(north) * Math.cos(other) * Math.cos(2 * Math.PI * (a.x - b.x));
+  return EARTH_KM * Math.acos(Math.max(-1, Math.min(1, cosine)));
+}
 export const CAMP_SIZE = 40;
 export const camps = (people: number) => (people > 0 ? Math.max(1, Math.round(people / CAMP_SIZE)) : 0);
 export function areaKm2(c: Habitat) {
@@ -38,6 +47,8 @@ export interface Habitat {
   wild?: number;
   game?: number;
   fish?: number;
+  /** People/km² that crops by rain, crops on flooded plains and herds would feed at their best. */
+  farming?: { rain: number; flood: number; herd: number };
   altitude?: number;
   rainfed?: number;
   routes?: Route[];
@@ -77,6 +88,7 @@ export function habitats(terrain: PlanetTerrain, eastWestPeriodic: boolean): Hab
         wild = 0,
         game = 0,
         fish = 0;
+      const farming = { rain: 0, flood: 0, herd: 0 };
       for (let y = Math.floor((row * height) / ROWS); y < Math.floor(((row + 1) * height) / ROWS); y++) {
         for (
           let x = Math.floor((col * width) / COLUMNS);
@@ -102,6 +114,11 @@ export function habitats(terrain: PlanetTerrain, eastWestPeriodic: boolean): Hab
             game += terrain.food.game?.[j] ?? 0;
             fish += terrain.food.fish[j];
           }
+          if (terrain.farming) {
+            farming.rain += terrain.farming.rain[j];
+            farming.flood += terrain.farming.flood[j];
+            farming.herd += terrain.farming.herd[j];
+          }
         }
       }
       if (!usable) continue;
@@ -119,6 +136,11 @@ export function habitats(terrain: PlanetTerrain, eastWestPeriodic: boolean): Hab
         wild: terrain.food ? wild / usable : undefined,
         game: terrain.food?.game ? game / usable : undefined,
         fish: terrain.food ? fish / usable : undefined,
+        farming: terrain.farming && {
+          rain: farming.rain / usable,
+          flood: farming.flood / usable,
+          herd: farming.herd / usable,
+        },
         temperature,
         rain,
         coast: false,
@@ -179,7 +201,8 @@ export function randomStream(seed: number) {
 
 // Intelligence and the founder band occupy exactly the same habitat.
 // Prefer productive, connected land but allow a species confined to an island.
-export function emergence(cells: Habitat[], seed: number) {
+/** `within` keeps the cradle to part of the planet, without changing what is drawn for the rest. */
+export function emergence(cells: Habitat[], seed: number, within: (cell: Habitat) => boolean = () => true): Emergence {
   const random = randomStream(seed);
   let origin = -1,
     best = 0;
@@ -191,19 +214,36 @@ export function emergence(cells: Habitat[], seed: number) {
       (cell.landFraction ?? 1) *
       (0.35 + 0.08 * cell.neighbors.length) *
       (0.65 + 0.35 * random());
-    if (score > best) {
+    if (score > best && within(cell)) {
       origin = i;
       best = score;
     }
   }
+  return startAt(cells, seed, origin < 0 ? [] : [origin]);
+}
+
+export interface Emergence {
+  origin: number;
+  /** Homelands besides the first, each with a founder band and a tradition of its own. */
+  others?: number[];
+  seed: number;
+  learning: number[];
+}
+/** The first people in regions already chosen. The first of them sets the pace of learning. */
+export function startAt(cells: Habitat[], seed: number, [origin = -1, ...others]: number[]): Emergence {
   const learning = [0];
   if (origin >= 0) {
+    const random = randomStream(seed);
+    // The draws that weighed the habitats come first, so a homeland learns alike however it was chosen.
+    for (let i = 0; i < cells.length; i++) random();
     const fit = Math.max(0.2, cells[origin].quality);
     while (learning.at(-1)! < 1)
       learning.push(Math.min(1, learning.at(-1)! + fit * (0.008 + 0.043 * random())));
   }
-  return { origin, seed, learning };
+  return { origin, seed, learning, ...(others.length && { others }) };
 }
+export const homelands = (life: Emergence) => (life.origin < 0 ? [] : [life.origin, ...(life.others ?? [])]);
+const FOUNDERS = 120;
 
 export interface Culture {
   id: number;
@@ -212,6 +252,13 @@ export interface Culture {
   region: number;
   founding: Float32Array;
   specialty: number;
+  /** Where it first stood apart, what it lived by and how it did things. Absent from older censuses. */
+  /** What its people call themselves, and the sounds they have for it. */
+  name?: string;
+  sounds?: string;
+  country?: Country;
+  emphasis?: number;
+  customs?: Customs;
   /** What the people was like when it formed. Its communities drift around this. */
   character: number[];
 }
@@ -230,6 +277,9 @@ export type EventKind =
   | 'origin'
   | 'extinct'
   | 'merge'
+  | 'custom'
+  | 'gathering'
+  | 'monument'
   | 'failed'
   | 'scout'
   | 'arrival'
@@ -253,6 +303,7 @@ export interface Memory {
   from?: number;
   migrants?: number;
   into?: number;
+  custom?: Customs[keyof Customs];
   origin?: number; // index in Frame.origins
   route?: Route;
   sent?: number;
@@ -294,8 +345,12 @@ export interface Options {
   exploration?: number;
   exchange?: number;
   experimentation?: number;
+  /** Whether bands come together for a season. */
+  gatherings?: boolean;
   // Perturb random draws independently of the homeland and climatic forcing.
   trial?: number;
+  /** What a later age feeds beyond gathering in a region, in people. */
+  grown?: (region: number) => number;
   /** Depth of the ice ages. Zero keeps the climate of the planet's own rasters. */
   iceAges?: number;
   /** False leaves plants, game and fish untouched by use. */
@@ -310,6 +365,8 @@ export interface Options {
 export interface Frame {
   contacts: Contact[];
   stocks: Map<number, Stocks>;
+  gatherings?: Gathering[];
+  monuments?: Monument[];
   origins: { region: number; year: number; culture: number }[];
   // Cumulative net natural changes, with losses in transit and below viability separate.
   ledger: {
@@ -339,6 +396,8 @@ export function culture(
   founding: Float32Array,
   ancestor?: Culture,
   character = ancestor?.character ?? neutral(),
+  home?: Habitat,
+  traits?: readonly number[],
 ): Culture {
   // Weight the skills this group developed since its parent culture formed.
   // A small group can remain a branch of the same craft tradition.
@@ -352,15 +411,23 @@ export function culture(
       specialty = i;
     }
   }
-  return { id, parent, year, region, founding, specialty, character };
+  if (!home) return { id, parent, year, region, founding, specialty, character };
+  return {
+    id, parent, year, region, founding, specialty, character,
+    ...selfName(id, year, region, ancestor?.sounds),
+    country: countryOf(home),
+    emphasis: traits ? leading(traits) : 0,
+    customs: customsOf(home, founding, id, year, region, ancestor?.customs),
+  };
 }
-export function found(life: ReturnType<typeof emergence>, options: Options = {}): Frame {
+export function found(life: Emergence, cells: Habitat[] = [], options: Options = {}): Frame {
+  const homes = homelands(life);
   const frame: Frame = {
     contacts: [],
     stocks: new Map(),
     origins: [],
     ledger: {
-      initial: life.origin < 0 ? 0 : 120,
+      initial: homes.length * FOUNDERS,
       gains: 0,
       declines: 0,
       sent: 0,
@@ -376,26 +443,28 @@ export function found(life: ReturnType<typeof emergence>, options: Options = {})
     events: [],
     lastLoss: new Map(),
   };
-  if (life.origin < 0) return frame;
-  const skills = new Float32Array(SKILLS.length);
-  skills.set([0.36, 0.22, 0.11]);
-  const character = options.character === false ? neutral() : firstCharacter(life.seed);
-  frame.bands.set(life.origin, {
-    character,
-    people: frame.ledger.initial,
-    mastered: 1,
-    culture: 0,
-    minority: 0,
-    share: 0,
-    isolated: 0,
-    skills,
+  homes.forEach((region, id) => {
+    const skills = new Float32Array(SKILLS.length);
+    skills.set([0.36, 0.22, 0.11]);
+    // Peoples born apart are not alike. The first keeps the character it has when it is alone.
+    const character = options.character === false ? neutral() : firstCharacter(life.seed + id * 7919);
+    frame.bands.set(region, {
+      character,
+      people: FOUNDERS,
+      mastered: 1,
+      culture: id,
+      minority: id,
+      share: 0,
+      isolated: 0,
+      skills,
+    });
+    frame.cultures.push(culture(id, null, 0, region, skills.slice(), undefined, character, cells[region]));
+    frame.events.push({ year: 0, region, culture: id, kind: 'origin' });
   });
-  frame.cultures.push(culture(0, null, 0, life.origin, skills.slice(), undefined, character));
-  frame.events.push({ year: 0, region: life.origin, culture: 0, kind: 'origin' });
   return frame;
 }
 
-interface Arrival {
+export interface Arrival {
   people: number;
   skills: Float32Array;
   groups: Map<number, number>;
@@ -406,7 +475,7 @@ interface Arrival {
 // Accumulate knowledge and identities by headcount before any group learns.
 // Keep the two largest traditions per region, with the smaller share measured
 // against the full population. The remainder assimilates into the larger one.
-function arrive(destinations: Map<number, Arrival>, region: number, b: Band, n: number) {
+export function arrive(destinations: Map<number, Arrival>, region: number, b: Band, n: number) {
   if (n <= 0) return;
   let a = destinations.get(region);
   if (!a) {
@@ -439,7 +508,7 @@ function lose(a: Arrival, n: number) {
 export function mixed(b: Band) {
   return b.share >= 0.1;
 }
-function combine(a: Arrival, previous?: Band): Band {
+export function combine(a: Arrival, previous?: Band): Band {
   let first = -1,
     second = -1,
     high = 0,
@@ -496,8 +565,11 @@ export function century(land: Habitat[], frame: Frame, seed: number, options: Op
     const cell = cells[i];
     const random = randomStream(tick + 17 * i);
     const supply = foodSupply(cell, b.skills, year, seed, frame.stocks.get(i), b.farm);
-    if (options.depletion !== false) stocks.set(i, harvest(cell, b, supply, year, frame.stocks.get(i)));
-    const { people, cause, crowding } = survival(cell, b, supply.total, random);
+    // Those whom fields and herds feed leave the wild alone.
+    const total = supply.total + (options.grown?.(i) ?? 0);
+    if (options.depletion !== false)
+      stocks.set(i, harvest(cell, b, { ...supply, total }, year, frame.stocks.get(i)));
+    const { people, cause, crowding } = survival(cell, b, total, random);
     if (cause) causes.set(i, cause);
     if (crowding > 1.1) hungry.add(i);
     ledger.gains += Math.max(0, people - b.people);
@@ -617,11 +689,17 @@ export function century(land: Habitat[], frame: Frame, seed: number, options: Op
     const { specialty } = cultures[b.culture];
     if (options.focus !== false)
       b.focus = focus(cells[i], b.skills, breadth(b.people, old?.farm), specialty, stocks.get(i), old?.farm, b.character);
-    practice(cells[i], b.skills, b.people, b.share * 2, specialty, random, b.character, options.pace ?? 1, b.focus, old?.farm);
+    practice(
+      cells[i], b.skills, b.people, b.share * 2, specialty, random, b.character, options.pace ?? 1, b.focus, old?.farm,
+      (k) => attention(b.traits, k),
+    );
     next.set(i, b);
   }
   frame.bands = next;
-  evolveCultures(cells, frame, moves, randomStream(tick + 2), options.exchange ?? 1, options.character !== false);
+  evolveCultures(
+    cells, frame, moves, randomStream(tick + 2), options.exchange ?? 1, options.character !== false,
+    options.gatherings !== false,
+  );
   if (options.character !== false) {
     const visited = new Set(frame.contacts.flatMap((e) => [e.from, e.to]));
     const random = randomStream(tick + 4);
@@ -668,8 +746,8 @@ export function century(land: Habitat[], frame: Frame, seed: number, options: Op
   }
 }
 
-export function stoneAge(cells: Habitat[], life: ReturnType<typeof emergence>, options: Options = {}) {
-  const cache = [found(life, options)];
+export function stoneAge(cells: Habitat[], life: Emergence, options: Options = {}) {
+  const cache = [found(life, cells, options)];
   return (millennium: number) => {
     if (!Number.isInteger(millennium) || millennium < 0 || millennium > MILLENNIA)
       throw new RangeError('Invalid millennium');

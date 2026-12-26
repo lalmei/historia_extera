@@ -1,3 +1,4 @@
+import type { ExportFeatures } from './features/index.ts';
 /**
  * Mirrors HistoryEngine.Serialization.WorldExport.
  *
@@ -11,7 +12,7 @@
  */
 
 /** The schema the current engine writes. `compat.ts` has the oldest one the viewer reads. */
-export const SCHEMA_VERSION = 69;
+export const SCHEMA_VERSION = 78;
 
 /**
  * Whether an event carries the history or merely records a life.
@@ -37,9 +38,11 @@ export type EntityKind =
   | 'art'
   | 'rel'
   | 'rte'
-  | 'hol';
+  | 'hol'
+  | 'lib';
 
 export interface WorldExport {
+  features?: ExportFeatures;
   prehistory?: {
     census: import('./evolution/stoneInheritance.ts').StoneInheritance;
     cultures: { lineage: number; id: EntityId }[];
@@ -59,6 +62,8 @@ export interface WorldExport {
   battles: Battle[];
   religions: Religion[];
   holySites: HolySite[];
+  /** Libraries and universities. Empty in exports before schema 73. */
+  houses: HouseOfLetters[];
   artifacts: Artifact[];
   events: HistoryEvent[];
   /** Dated changes in what each realm held. Absent before schema 53. */
@@ -66,6 +71,181 @@ export interface WorldExport {
   claimStandings?: ClaimStandingChange[];
   series: Series[];
   narration: Record<string, string>;
+  /** What an author wrote or asked for. Absent from a world made without a pack. */
+  authored?: Authored;
+}
+
+/**
+ * What a world owes to the pack it was made from.
+ *
+ * Anything in neither list was made up by the engine. That is worth saying to a reader: it is raw
+ * material for the author, never part of the history they wrote.
+ */
+export interface Authored {
+  name?: string;
+  peoples: AuthoredPeople[];
+  schedule: Instruction[];
+  /** Entities the author named. */
+  canon: EntityId[];
+  /** Events that are a written fact, by event id. */
+  canonEvents: number[];
+  /** Entities that exist because the author asked for them. */
+  scheduled: EntityId[];
+  /** Events that are an instruction carried out, by event id. */
+  scheduledEvents: number[];
+  /** Only when the pack says what was there before. */
+  origins?: Origins;
+  /** The day the author ends the world, in its last year (schema 76). */
+  ending?: { name: string; text: string; year: number };
+  /** The author's words for the trades they renamed or added (schema 77). */
+  tradeNames?: TradeNames;
+}
+
+/** By trade id. Either language may be missing. */
+export type TradeNames = Readonly<Record<string, { en?: string; fr?: string }>>;
+
+export interface AuthoredPeople {
+  /** Its id in the pack. */
+  id: string;
+  name: string;
+  civilizationId?: EntityId;
+  cultureId?: EntityId;
+  /** The author marked its text as not final. */
+  provisional: boolean;
+  eras: AuthoredEra[];
+  facts: AuthoredFact[];
+}
+
+/** Its last year belongs to the next era. Years may fall before the first of the run. */
+export interface AuthoredEra {
+  id: string;
+  title: string;
+  fromYear: number;
+  toYear: number;
+  /** `Minor` when the engine was to add small things only. */
+  invent: 'Free' | 'Minor';
+}
+
+export interface AuthoredFact {
+  id: string;
+  kind: string;
+  /** Absent when the fact holds for the whole run. */
+  fromYear?: number;
+  toYear?: number;
+  name?: string;
+  text?: string;
+  /** What a `Never` rules out. */
+  what: string[];
+  with?: string;
+  verdict: 'Kept' | 'Shown' | 'OutsideTheRun' | 'Contradicted';
+  /** The person, town or war the fact is about. */
+  about?: EntityId;
+  /** Taken over from an earlier world, rather than written in the history. */
+  adopted: boolean;
+}
+
+export interface Instruction {
+  id: string;
+  do: string;
+  people: string;
+  with?: string;
+  fromYear: number;
+  toYear: number;
+  level?: number;
+  text?: string;
+  done: boolean;
+  outcome: string;
+  warId?: EntityId;
+  over?: CasusBelli;
+  /** The new temper, only as far as the author gave it. */
+  values?: Partial<Record<Temper, number>>;
+  /** The author's own reminder. */
+  note?: string;
+  /** Taken over from an earlier world, so kept in a file of its own. */
+  adopted?: boolean;
+}
+
+export type Temper = 'aggression' | 'expansionism' | 'piety' | 'tradition' | 'mercantile' | 'learning';
+
+export type WayOfLife = 'Gathering' | 'Herding' | 'Farming';
+
+export interface AncientCulture {
+  id: number;
+  parent?: number;
+  before: number;
+  x: number;
+  z: number;
+  skill: string;
+}
+
+/**
+ * The eras before the first year, from a pack that has some. `before` and `since` count years back
+ * from the first year of the run; `x` and `z` go from 0 to 1 across the map.
+ */
+export interface Origins {
+  eras: { id: string; from: number; to: number }[];
+  cellX: number;
+  cellZ: number;
+  cultures: AncientCulture[];
+  places: {
+    x: number;
+    z: number;
+    people: number;
+    villages: number;
+    life: WayOfLife;
+    culture: number;
+    since: number;
+  }[];
+  hearths: { practice: 'crops' | 'herds'; before: number; culture: number; x: number; z: number }[];
+  /** The written peoples in the pack's order, then the small realms. */
+  descents: {
+    people?: string;
+    civilizationId: EntityId;
+    /** Its homeland was empty: its ancestors came from the nearest people. */
+    came: boolean;
+    life: WayOfLife;
+    since: number;
+    /** Culture ids, latest first. */
+    line: number[];
+  }[];
+  /** Two descents, by index, and how long ago they parted. Absent: no common ancestor. */
+  kin: { one: number; other: number; before?: number }[];
+  absorbed: { culture: number; realm: EntityId; year: number; life: WayOfLife; since: number }[];
+  /** Year by year, in a world made with early centuries. */
+  groups?: EarlyGroup[];
+  meetings?: EarlyMeeting[];
+}
+
+/** People who lived together on land no realm held. Places are in fractions of the map. */
+export interface EarlyGroup {
+  id: number;
+  parent?: number;
+  culture: number;
+  life: WayOfLife;
+  fromYear: number;
+  /** The first year without it. */
+  toYear?: number;
+  end?: 'Joined' | 'Merged' | 'Died' | 'Split';
+  realm?: EntityId;
+  /** Each lasts until the next. */
+  stays: { year: number; x: number; z: number; people: number }[];
+}
+
+export type MeetingKind = 'Ford' | 'Shore' | 'Passage' | 'Border' | 'Spring';
+export type MonumentKind = 'StandingStones' | 'PaintedCave' | 'Mound' | 'CarvedRock';
+
+/** Where groups came together, in one season of the year. */
+export interface EarlyMeeting {
+  id: number;
+  kind: MeetingKind;
+  x: number;
+  z: number;
+  fromYear: number;
+  toYear?: number;
+  season: 'Spring' | 'Summer' | 'Autumn' | 'Winter';
+  groups: number[];
+  /** The year can be before the history begins. */
+  monument?: { kind: MonumentKind; year: number };
 }
 
 /** How a measure should be read: a headcount, or a dial in [0, 1]. */
@@ -98,6 +278,12 @@ export interface ExportMeta {
   generation?: {
     version: number;
     initialCivilizations: number;
+    /** Present when journeys and marches followed the ground. */
+    realWays?: boolean;
+    /** Present when the engine followed the people outside the realms year by year. */
+    earlyCenturies?: boolean;
+    /** The optional features this world has, by the names `--with` takes (schema 78). */
+    features?: string[];
     terrainSource: string;
     unsupportedReason?: string;
   };
@@ -547,7 +733,8 @@ export type SuccessionLaw =
   | 'MalePreference'
   | 'Absolute'
   | 'Seniority'
-  | 'Elective';
+  | 'Elective'
+  | 'Adoptive';
 
 export const SUCCESSION_LABELS: Record<SuccessionLaw, string> = {
   Agnatic: 'Male line only',
@@ -555,6 +742,7 @@ export const SUCCESSION_LABELS: Record<SuccessionLaw, string> = {
   Absolute: 'Primogeniture',
   Seniority: 'Seniority — eldest of the house',
   Elective: 'Election',
+  Adoptive: 'Adoption — the heir the ruler chose',
 };
 
 export interface Culture {
@@ -816,7 +1004,8 @@ export type CasusBelli =
   | 'DynasticClaim'
   | 'Revanche'
   | 'RelicClaim'
-  | 'ReligiousWar';
+  | 'ReligiousWar'
+  | 'Homage';
 
 export const CAUSE_LABELS: Record<CasusBelli, string> = {
   Unknown: 'No stated cause',
@@ -826,6 +1015,7 @@ export const CAUSE_LABELS: Record<CasusBelli, string> = {
   Revanche: 'Revanche',
   RelicClaim: 'Relic claim',
   ReligiousWar: 'Religious war',
+  Homage: 'Refused tribute',
 };
 
 export type WarOutcome =
@@ -912,6 +1102,17 @@ export type SiegeOutcome = 'NotSiege' | 'Ongoing' | 'Carried' | 'Relieved' | 'Li
  * continent and now holds one valley lists one valley — `peakSettlements` is what says so.
  * Its whole rise and fall replays from the adoption events, the same way territory does.
  */
+/** A faith in the words of the author of its people. */
+export interface FaithCanon {
+  gods: { name: string; title?: string; text?: string }[];
+  beliefs: { title: string; text: string }[];
+  /** The one faith of its people from first to last, and nobody else's. */
+  only: boolean;
+  priests: boolean;
+  /** The ruler is the high priest. */
+  rulerLeads: boolean;
+}
+
 export interface Religion {
   id: EntityId;
   name: string;
@@ -926,6 +1127,8 @@ export interface Religion {
   /** How hard it presses outwards, in [0, 1]. */
   fervour: number;
   character: FaithCharacter;
+  /** What its author wrote of it. Absent from a faith the engine made up (schema 76). */
+  canon?: FaithCanon;
   peakSettlements: number;
   settlementIds: EntityId[];
 }
@@ -936,7 +1139,8 @@ export type SoulDoctrine = 'MortalBreath' | 'ImmortalSpark' | 'WorldSpirit' | 'T
 export type AuthorityType = 'Hierarchical' | 'Decentralized' | 'Monastic';
 export type ClergyAdmission = 'Open' | 'MaleOnly' | 'FemaleOnly' | 'Bloodline';
 export type WealthPractice = 'Tithes' | 'Landed' | 'Mendicant';
-export type DogmaEmphasis = 'Honour' | 'Mercy' | 'Purity' | 'Knowledge' | 'Dominion' | 'Hospitality';
+export type DogmaEmphasis = 'Honour' | 'Mercy' | 'Purity' | 'Knowledge' | 'Dominion' | 'Hospitality'
+  | 'Power' | 'Justice' | 'Warfare' | 'Wealth';
 export type PrayerCadence = 'Seasonal' | 'Weekly' | 'Daily';
 export type DietaryRule = 'None' | 'Fasting' | 'TabooFlesh' | 'TabooIntoxicants';
 export type DressCode = 'None' | 'Modest' | 'ClericalColour' | 'SacredMarks';
@@ -990,6 +1194,10 @@ export const DOGMA_LABELS: Record<DogmaEmphasis, string> = {
   Knowledge: 'Knowledge',
   Dominion: 'Dominion',
   Hospitality: 'Hospitality',
+  Power: 'Power',
+  Justice: 'Justice',
+  Warfare: 'Warfare',
+  Wealth: 'Wealth',
 };
 
 export const PRAYER_LABELS: Record<PrayerCadence, string> = {
@@ -1100,6 +1308,8 @@ export interface HolySiteDescription {
   dedicateeId?: EntityId;
   /** The chronicle event whose recorded deed the dedication cites. */
   dedicateeEventId?: number;
+  /** `dedication` is an author's own text, and all there is to say (schema 76). */
+  byAuthor?: boolean;
 }
 
 /** A place of worship, either within a settlement or at an independent map coordinate. */
@@ -1116,6 +1326,36 @@ export interface HolySite {
   foundedYear: number;
   /** Added at schema 45. Absent in every earlier export — see `compat.ts`. */
   description?: HolySiteDescription;
+}
+
+export type HouseOfLettersKind = 'MonasteryLibrary' | 'Library' | 'University';
+
+/** `Raised` when a greater house of the same town took it in. */
+export type HouseOfLettersEnd = 'Destroyed' | 'Abandoned' | 'Raised';
+
+/**
+ * A place founded to keep books, and at the greatest kind to teach from them (#241; schema 73).
+ *
+ * Not to be taken for a ruling house, which is a `Dynasty`.
+ */
+export interface HouseOfLetters {
+  id: EntityId;
+  name: string;
+  kind: HouseOfLettersKind;
+  settlementId: EntityId;
+  regionId: EntityId;
+  patronId: EntityId;
+  /** The monastery whose library it is. Absent for the other kinds. */
+  holySiteId?: EntityId;
+  /** The lesser house it took in. */
+  formerId?: EntityId;
+  foundedYear: number;
+  /** Absent, like the two below, while it stands. */
+  endYear?: number;
+  ending?: HouseOfLettersEnd;
+  endCause?: string;
+  /** Whole sentences, fixed at founding and holding no names, so each has a translation. */
+  description: { tradition: SacredTradition; building: string; shelves: string; atmosphere: string };
 }
 
 /**
@@ -1153,7 +1393,11 @@ export type TomeContentKind =
   | 'Cosmology'
   | 'Dedication'
   | 'RealmChronicle'
-  | 'Itinerary';
+  | 'Itinerary'
+  | 'SiegeManual'
+  | 'CraftManual'
+  | 'RouteBook'
+  | 'Legend';
 
 export const TOME_CONTENT_LABELS: Record<TomeContentKind, string> = {
   Biography: 'Life',
@@ -1166,6 +1410,10 @@ export const TOME_CONTENT_LABELS: Record<TomeContentKind, string> = {
   Dedication: 'Dedication',
   RealmChronicle: 'Chronicle of the realm',
   Itinerary: 'Itinerary',
+  SiegeManual: 'Siege manual',
+  CraftManual: 'Craft manual',
+  RouteBook: 'Route book',
+  Legend: 'Legend',
 };
 
 export interface TomeSection {
@@ -1176,6 +1424,9 @@ export interface TomeSection {
   /** Year this passage was entered; later continuations keep earlier ones. */
   year?: number;
 }
+
+/** What became of a lost thing (#229): only one left behind can ever be found. */
+export type LossFate = 'Destroyed' | 'LeftBehind' | 'Taken';
 
 /** A settlement copy made from an exemplar already circulating elsewhere. */
 export interface TomeCopy {
@@ -1189,11 +1440,38 @@ export interface TomeCopy {
   lostYear?: number;
   /** What ended it — a sack, an abandonment, a fire. Absent while it survives. */
   lostCause?: string;
+  /** What became of it. Absent while it survives, and in exports before schema 71. */
+  lostFate?: LossFate;
+  /** True for a lost copy found again and brought here from `sourceSettlementId` (schema 71). */
+  recovered?: boolean;
+  /** The house of letters that keeps it, or that it was lost with (schema 73). */
+  houseId?: EntityId;
   /**
    * True for a gilded and painted copy, a treasure rather than a working text (#273). Absent for
    * a plain one, and always absent in exports before schema 68.
    */
   illuminated?: boolean;
+}
+
+/** How the writer of a life came by it. Says nothing about whether it is true. */
+export type LifeBasis = 'Witness' | 'Record' | 'Hearsay';
+
+/** What a manual teaches, and what in its author's record it rests on. */
+export interface TomeTeaching {
+  /** The craft, for a handbook of one. Absent for sieges and roads. */
+  craft?: Craft;
+  /** The sieges stood at, the works made or the roads traded on. */
+  grounds: EntityId[];
+}
+
+/** The few facts one account of a life gives, as sentences of the book (schema 75). */
+export interface LifeTold {
+  /** The year this account gives for the turn, which need not be the chronicle's. */
+  turnYear?: number;
+  turn?: string;
+  motive?: string;
+  companionId?: EntityId;
+  ending?: string;
 }
 
 /** Contents fixed when the tome was made; later history never rewrites them. */
@@ -1211,6 +1489,17 @@ export interface TomeContents {
   carries?: ClaimRef[];
   /** Historical copying records; absent in exports made before circulation was modelled. */
   copies?: TomeCopy[];
+  /** Only on a biography, and absent before schema 71. */
+  basis?: LifeBasis;
+  /** Only on a manual (schema 72). */
+  teaches?: TomeTeaching;
+  /** Where the scribe who wrote it stood that year, and the house they had a post in (schema 74). */
+  authorTitle?: string;
+  authorHouseId?: EntityId;
+  /** Only on a biography and a legend (schema 75). */
+  told?: LifeTold;
+  /** The works a legend was made from (schema 75). */
+  sources?: EntityId[];
   sections: TomeSection[];
 }
 
@@ -1222,6 +1511,10 @@ export interface Provenance {
   /** Absent while it sat in a treasury, or once lost. */
   ownerId?: EntityId;
   how: string;
+  /** What became of it, on the entry that records a loss. Absent before schema 71. */
+  fate?: LossFate;
+  /** The house of letters it was lost with, on such a loss and no other entry (schema 73). */
+  houseId?: EntityId;
 }
 
 /**
@@ -1248,6 +1541,8 @@ export interface Artifact {
   religionId?: EntityId;
   /** Present only for books, codices, chronicles and testaments. */
   tomeContents?: TomeContents;
+  /** The house of letters that keeps the original now (schema 73). */
+  houseId?: EntityId;
   createdYear: number;
   /** The settlement keeping it now. Absent once it is lost. */
   holderId?: EntityId;
@@ -1321,7 +1616,8 @@ export type SiteCharacter =
   | 'Harbour'
   | 'Coastal'
   | 'Pass'
-  | 'Mine';
+  | 'Mine'
+  | 'Strategic';
 
 export const SITE_LABELS: Record<SiteCharacter, string> = {
   Plain: 'Open ground',
@@ -1334,6 +1630,7 @@ export const SITE_LABELS: Record<SiteCharacter, string> = {
   // A noun phrase rather than a place, like the Plain case in EntityPages: the others answer
   // "built here for" with where the town stands, and this one answers it with what it came for.
   Mine: 'The ore under it',
+  Strategic: 'The country it commands',
 };
 
 export interface Settlement {
@@ -1372,6 +1669,51 @@ export interface Settlement {
   support?: Support;
   /** Dated population-step observations, present only if trade craft supply changed. */
   craftSupplyChanges?: CraftSupplyChange[];
+  /**
+   * The learned crafts the town held, in order of arrival. Empty for a town that never held one,
+   * and empty too in an export written before schema 70, which `practices.ts` tells apart.
+   */
+  practices: PracticeHolding[];
+  /** What its people lived by, through the years. Absent in an export written before schema 77. */
+  trades?: TownTradeSpan[];
+}
+
+/** The kind of work a trade belongs to. */
+export type TradeFamily =
+  | 'Fields' | 'Herds' | 'Wood' | 'Building' | 'Mines' | 'Metal' | 'Fire' | 'Cloth' | 'Leather' | 'Table' | 'Care' | 'Letters'
+  | 'Roads' | 'Water' | 'Civic';
+
+/** One trade of a town. The engine works these out; nothing in the history follows from them. */
+export interface TownTradeSpan {
+  trade: string;
+  family: TradeFamily;
+  /** Counted in households that live off the country, not in shops. */
+  onTheLand: boolean;
+  /** Year and count by turns. A count of 0 is the year it was gone. */
+  steps: number[];
+}
+
+/** How a town came to hold a learned craft. */
+export type PracticeOrigin = 'Founding' | 'Carried' | 'Followed' | 'Arose';
+
+/** Why a town stopped holding one. */
+export type PracticeLoss = 'Abandoned' | 'Sacked' | 'Decline';
+
+/**
+ * One stretch of years in which a town held a learned craft. A craft lost and learned again is
+ * two of these.
+ */
+export interface PracticeHolding {
+  craft: Craft;
+  sinceYear: number;
+  origin: PracticeOrigin;
+  /** The person who brought it, where one is named. */
+  carrierId?: EntityId;
+  /** The town it came from, where the record knows. */
+  fromSettlementId?: EntityId;
+  /** Absent while the craft is held. */
+  lostYear?: number;
+  loss?: PracticeLoss;
 }
 
 export interface CraftSupplyChange {
@@ -1452,6 +1794,15 @@ export interface TradeRoute {
   peakTraffic: number;
   /** The road, if this link ever earned one. Absent on most routes and on every coastal one. */
   road?: Road;
+  /** The ways its traffic took, oldest first. Only in a world generated with real ways. */
+  ways?: RouteWay[];
+}
+
+/** One way a route's traffic took, from `since` until the next in the list. A road, once built, replaces it. */
+export interface RouteWay {
+  since: number;
+  kind: 'Land' | 'River' | 'Coast' | 'HighSea';
+  length: number;
 }
 
 export type DeathCause =
@@ -1468,7 +1819,18 @@ export type DeathCause =
   | 'Poisoning'
   | 'Duel'
   /** Drowned or wrecked on a passage by sea (schema 67). */
-  | 'LostAtSea';
+  | 'LostAtSea'
+  /** On the day the author ends the world (schema 76). */
+  | 'WorldEnded';
+
+export type FigureFate = 'Died' | 'AtSea' | 'Unknown' | 'Survived';
+
+export const FATE_LABELS: Record<FigureFate, string> = {
+  Died: 'Died that day',
+  AtSea: 'Reached a boat; nothing more is known',
+  Unknown: 'Nobody knows',
+  Survived: 'Survived',
+};
 
 export const DEATH_LABELS: Record<DeathCause, string> = {
   Unknown: 'unknown causes',
@@ -1484,6 +1846,7 @@ export const DEATH_LABELS: Record<DeathCause, string> = {
   Poisoning: 'poisoning',
   Duel: 'a quarrel settled with steel',
   LostAtSea: 'the sea',
+  WorldEnded: 'the end of the world',
 };
 
 export type Sex = 'Female' | 'Male';
@@ -1618,6 +1981,23 @@ export interface RankStep {
   claim?: string;
 }
 
+/** A standing in the world of letters, lowest first. The upper three are posts in a house (#242). */
+export type LettersRung = 'None' | 'Copyist' | 'Secretary' | 'Keeper' | 'Master' | 'Rector';
+
+/** One stage of a scribe's career. Unlike a rank, a post can be lost, and the next step is then lower. */
+export interface LettersStep {
+  rung: LettersRung;
+  /** What the realm called it. */
+  title: string;
+  /** The library or university the post was in. */
+  houseId?: EntityId;
+  fromYear: number;
+  /** At their death if nothing ended it before. */
+  toYear?: number;
+  /** How a post was lost, in prose. */
+  cause?: string;
+}
+
 export type CampaignRole = 'Commanded' | 'Fought' | 'Ruled' | 'EnduredSiege';
 
 export type CampaignFate = 'Unresolved' | 'ReturnedUnharmed' | 'Wounded' | 'Killed';
@@ -1656,7 +2036,9 @@ export type JourneyKind =
   /** A sailor's season along a coastal passage (schema 67). */
   | 'Voyage'
   /** A master mason called to a built work away from home (#257; schema 68). */
-  | 'Works';
+  | 'Works'
+  /** One leg of a search for something left behind (#229; schema 71). */
+  | 'Quest';
 
 export const JOURNEY_KIND_LABELS: Record<JourneyKind, string> = {
   Visit: 'Visit',
@@ -1667,6 +2049,7 @@ export const JOURNEY_KIND_LABELS: Record<JourneyKind, string> = {
   Campaign: 'March to war',
   Voyage: 'At sea',
   Works: 'Called to the works',
+  Quest: 'Search',
 };
 
 /** How a journey ended. Most end the dull way; the other two are why the road is worth drawing. */
@@ -1788,7 +2171,10 @@ export type BondCause =
   | 'Conflict'
   | 'Conspiracy'
   | 'Undertaking'
-  | 'Guardianship';
+  | 'Guardianship'
+  | 'Friendship'
+  | 'Betrayal'
+  | 'Courtship';
 
 export interface FigureBond {
   otherId: EntityId;
@@ -1807,6 +2193,26 @@ export interface FigureBond {
   obligation: number;
   fear: number;
   grievance: number;
+  /**
+   * How it stood at the end of each earlier year that changed it, oldest first. Empty for one that
+   * never changed after its first year, and for any export written before schema 71. Read it
+   * through `bondAt`, which tells the two apart.
+   */
+  earlier: BondState[];
+}
+
+/** A relationship as it stood from `year` until the next state. A reading left out is zero. */
+export interface BondState {
+  year: number;
+  kinds: BondKind[];
+  cause: BondCause;
+  sourceKind: string;
+  sourceEntityId?: EntityId;
+  affection?: number;
+  trust?: number;
+  obligation?: number;
+  fear?: number;
+  grievance?: number;
 }
 
 export type MemoryKind =
@@ -1953,7 +2359,16 @@ export type UndertakingKind =
   | 'Pilgrimage'
   | 'MissionaryCircuit'
   | 'Embassy'
-  | 'Revenge';
+  | 'Revenge'
+  | 'Commission'
+  | 'Composition'
+  | 'Masterpiece'
+  | 'Quest'
+  /** Founding a house of letters (#241; schema 73). */
+  | 'Founding';
+
+/** What one step of a search was. `Start` is what the seeker knew before leaving. */
+export type QuestLeg = 'Start' | 'Ask' | 'Read' | 'Go' | 'Search';
 
 export type UndertakingState = 'Active' | 'Succeeded' | 'Failed' | 'Abandoned';
 
@@ -1963,6 +2378,10 @@ export interface UndertakingStep {
   placeId?: EntityId;
   subjectId?: EntityId;
   outcome: string;
+  /** Present on the steps of a `Quest` and on no other (schema 71). */
+  leg?: QuestLeg;
+  /** The place this step says the lost thing was kept. Absent when it taught nothing. */
+  leadId?: EntityId;
 }
 
 export interface Undertaking {
@@ -1987,6 +2406,8 @@ export interface Undertaking {
   requiredOffice?: OfficeKind;
   participantIds: EntityId[];
   steps: UndertakingStep[];
+  /** The object or book it ended in. Absent until then, and in exports before schema 70. */
+  productId?: EntityId;
 }
 
 export type ApparitionGrade = 'Faint' | 'Notable' | 'Great';
@@ -2487,6 +2908,8 @@ export interface Figure {
   deathCause: DeathCause;
   /** Specific form of the cause when known, such as a named plague or a flood. */
   deathDetail?: string;
+  /** How they came out of the last day, when they did not die in it (schema 76). */
+  fate?: FigureFate;
   /** The byname posterity gave them at death — "the Pious". Schema 64+. */
   epithet?: string;
   birthSettlementId?: EntityId;
@@ -2514,6 +2937,8 @@ export interface Figure {
    * 'None' — for everyone who was never in a guild. See `compat.ts`.
    */
   craft?: Craft;
+  /** The narrower trade they kept within the craft, if any (schema 77). See `trades.ts`. */
+  specialty?: string;
   /**
    * Stages of the trade they reached, oldest first. Empty for everyone who never took a craft,
    * and empty — not absent — in exports written before schema 59: a container the loader
@@ -2531,6 +2956,8 @@ export interface Figure {
    * knows. See `compat.ts`.
    */
   service: RankStep[];
+  /** Their career as a scribe, oldest first. Empty for everyone else, and before schema 74. */
+  letters: LettersStep[];
   /** Wars and engagements they stood in, in the order they were recorded. */
   campaigns: Campaign[];
   /** Trips they made and returned from. Distinct from where they live. */
@@ -2620,6 +3047,7 @@ export type AnyEntity =
   | Battle
   | Religion
   | HolySite
+  | HouseOfLetters
   | Artifact
   | TradeRoute;
 
@@ -2640,4 +3068,5 @@ export const KIND_LABELS: Record<string, string> = {
   rel: 'Religion',
   rte: 'Trade route',
   hol: 'Holy site',
+  lib: 'House of letters',
 };

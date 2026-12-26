@@ -1,6 +1,7 @@
 using HistoryEngine.Core;
 using HistoryEngine.Entities;
 using HistoryEngine.Events;
+using HistoryEngine.Peoples;
 using HistoryEngine.World;
 
 namespace HistoryEngine.Systems;
@@ -29,6 +30,9 @@ public sealed class SuccessionSystem : ISystem
 
     /// <summary>Additional dispute chance at full <see cref="CultureValues.Aggression"/>.</summary>
     private const double DisputeFromAggression = 0.28;
+
+    /// <summary>What is left of that chance when the late ruler adopted someone in good time.</summary>
+    private const double DisputeOverAnAdoptedHeir = 0.5;
 
     /// <summary>Odds the presumed successor still carries a disputed succession.</summary>
     private const double StrongerClaimPrevails = 0.7;
@@ -65,14 +69,18 @@ public sealed class SuccessionSystem : ISystem
 
             if (!civilization.CurrentRulerId.IsNone)
             {
-                if (!TermHasRun(civilization, culture, year))
+                if (!TermHasRun(civilization, culture, year)
+                    || world.History?.Casting.Seated(world, civilization, year) == true)
                 {
                     ReviewRegency(world, civilization, year);
+                    Adoption.Consider(world, civilization, culture, year, rng);
                     continue;
                 }
 
                 StandDown(world, civilization, culture, year);
             }
+
+            if (world.History?.LeavesVacant(civilization.Id) == true) continue;
 
             Crown(world, civilization, culture, year, rng);
         }
@@ -128,14 +136,26 @@ public sealed class SuccessionSystem : ISystem
                 ("years", Chronicle.Years(year - civilization.RulerSinceYear))));
     }
 
-    private static void Crown(
+    internal static void Crown(
         WorldState world, Civilization civilization, Culture culture, int year, IRng rng)
     {
         EntityId outgoing = civilization.RulerIds.Count > 0
             ? civilization.RulerIds[civilization.RulerIds.Count - 1]
             : EntityId.None;
 
-        List<Figure> line = Succession.Claimants(world, civilization, culture, outgoing);
+        Figure? adopted = culture.Succession == SuccessionLaw.Adoptive
+            ? Adoption.HeirOf(world, civilization)
+            : null;
+
+        List<Figure> line = culture.Succession == SuccessionLaw.Adoptive
+            ? AdoptiveLine(world, civilization, culture, outgoing, adopted)
+            : Succession.Claimants(world, civilization, culture, outgoing);
+
+        if (world.History?.Casting.Next(world, civilization, year) is { } role)
+        {
+            CrownAsWritten(world, civilization, culture, role, line, adopted, outgoing, year, rng);
+            return;
+        }
 
         if (line.Count == 0)
         {
@@ -148,10 +168,89 @@ public sealed class SuccessionSystem : ISystem
             : line[0];
 
         Figure heir = Contest(
-            world, civilization, culture, line, presumed, year, rng, out string claim);
+            world, civilization, culture, line, presumed, adopted, year, rng, out string claim);
 
         Houses.Enthrone(world, civilization, culture, heir, year, claim);
         ReviewRegency(world, civilization, year);
+    }
+
+    /// <summary>The crown of a people whose history says who may have it, or who has it.</summary>
+    /// <remarks>
+    /// The realm's own law is asked first, and its answer kept whenever it does not contradict the
+    /// author. Only then the rest of the realm, and only then somebody nobody had heard of.
+    /// </remarks>
+    private static void CrownAsWritten(
+        WorldState world,
+        Civilization civilization,
+        Culture culture,
+        Role role,
+        List<Figure> line,
+        Figure? adopted,
+        EntityId outgoing,
+        int year,
+        IRng rng)
+    {
+        bool Suits(Figure figure) => role.Suits(world, civilization, culture, figure, year);
+
+        // Birth gives a crown at any age. An electorate that can choose does not choose a child.
+        bool elective = culture.Succession == SuccessionLaw.Elective;
+        string claim = ClaimLabel(culture.Succession, adopted is not null);
+        Figure? heir = role.Person is { IsAlive: true } known ? known : null;
+
+        if (heir is null)
+        {
+            List<Figure> fit = line.FindAll(Suits);
+            if (elective) fit = role.Elders(fit, orAnyone: false);
+
+            if (fit.Count > 0)
+            {
+                heir = elective
+                    ? Elect(world, civilization, culture, fit, rng)
+                    : fit[0];
+                if (!role.Bound)
+                {
+                    heir = Contest(world, civilization, culture, fit, heir, adopted, year, rng, out claim);
+                }
+            }
+        }
+
+        if (heir is null)
+        {
+            List<Figure> realm = role.Elders(
+                Adoption.Worthiest(world, civilization, culture, ruler: null, outgoing).FindAll(Suits),
+                orAnyone: !elective || world.History!.Forbids(civilization.Id, Prohibition.OtherHouse, year));
+            if (realm.Count > 0) heir = realm[0];
+        }
+
+        if (heir is null)
+        {
+            heir = world.History!.Casting.Invent(world, civilization, culture, role, year, rng);
+            if (heir.DynastyId != civilization.RulingDynastyId && !heir.DynastyId.IsNone)
+            {
+                claim = "at the founding of a new house";
+            }
+        }
+
+        if (adopted is not null && heir.Id != adopted.Id && claim == "as the adopted heir")
+        {
+            claim = "after a disputed succession";
+        }
+
+        world.History!.Casting.Take(world, role, heir, year);
+        Houses.Enthrone(world, civilization, culture, heir, year, claim);
+        ReviewRegency(world, civilization, year);
+    }
+
+    /// <summary>The adopted heir, then everyone else the realm would think worthy of it.</summary>
+    private static List<Figure> AdoptiveLine(
+        WorldState world, Civilization civilization, Culture culture, EntityId outgoing, Figure? adopted)
+    {
+        List<Figure> line = Adoption.Worthiest(world, civilization, culture, ruler: null, outgoing);
+        if (adopted is null) return line;
+
+        line.Remove(adopted);
+        line.Insert(0, adopted);
+        return line;
     }
 
     /// <summary>
@@ -174,11 +273,12 @@ public sealed class SuccessionSystem : ISystem
         Culture culture,
         List<Figure> line,
         Figure presumed,
+        Figure? adopted,
         int year,
         IRng rng,
         out string claim)
     {
-        claim = ClaimLabel(culture.Succession);
+        claim = ClaimLabel(culture.Succession, adopted is not null);
 
         Figure? rival = null;
         for (int i = 0; i < line.Count; i++)
@@ -192,6 +292,13 @@ public sealed class SuccessionSystem : ISystem
         if (rival is null) return presumed;
 
         double chance = DisputeFloor + DisputeFromAggression * culture.Values.Aggression;
+        if (culture.Succession == SuccessionLaw.Adoptive)
+        {
+            // The whole of the law is that the last ruler decides. Where they did, there is little
+            // left to argue; where they did not, nobody has a better right than anybody else.
+            chance = adopted is null ? 1.0 : chance * DisputeOverAnAdoptedHeir;
+        }
+
         if (!rng.Chance(chance)) return presumed;
 
         // Which of the two the realm would rather have is worth something once swords are drawn:
@@ -547,7 +654,7 @@ public sealed class SuccessionSystem : ISystem
     }
 
     /// <summary>Repoints a civilization's capital if the current one is gone.</summary>
-    private static void EnsureCapital(WorldState world, Civilization civilization, int year)
+    internal static void EnsureCapital(WorldState world, Civilization civilization, int year)
     {
         bool capitalStands = !civilization.CapitalId.IsNone
             && world.Settlements.Contains(civilization.CapitalId)
@@ -587,8 +694,10 @@ public sealed class SuccessionSystem : ISystem
             year, EventKind.CapitalMoved, civilization.Id, location: replacement.Id);
     }
 
-    private static string ClaimLabel(SuccessionLaw law) => law switch
+    private static string ClaimLabel(SuccessionLaw law, bool adopted) => law switch
     {
+        SuccessionLaw.Adoptive when adopted => "as the adopted heir",
+        SuccessionLaw.Adoptive => "though no heir had been adopted",
         SuccessionLaw.Agnatic => "by right of birth in the male line",
         SuccessionLaw.Seniority => "as the eldest of the house",
         SuccessionLaw.Elective => "by the election of the realm",

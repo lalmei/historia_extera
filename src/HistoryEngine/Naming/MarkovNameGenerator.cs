@@ -1,5 +1,6 @@
 using HistoryEngine.Core;
 using HistoryEngine.Entities;
+using HistoryEngine.Peoples;
 using HistoryEngine.World;
 
 namespace HistoryEngine.Naming;
@@ -49,6 +50,71 @@ public sealed class MarkovNameGenerator : INameGenerator
             () => NamingLanguage.Derive(Hash.Combine(worldSeed, Hash.OfString("lang.world"))));
     }
 
+    /// <summary>Names an author wrote down, handed out in order and once each, by language.</summary>
+    private readonly Dictionary<ulong, Queue<string>> _towns = new();
+    private readonly Dictionary<ulong, Queue<string>> _houses = new();
+
+    /// <summary>Names of the author's own people, which nobody invented may carry.</summary>
+    private readonly Dictionary<ulong, HashSet<string>> _persons = new();
+
+    /// <summary>
+    /// Gives a culture the language its author wrote, before anything of it is named.
+    /// </summary>
+    /// <remarks>
+    /// <para>Kept here rather than in a second generator because the export and the holy sites ask
+    /// this class for a culture's language, and would describe a derived one if it did not know.</para>
+    ///
+    /// <para>Listed towns and houses are the one place a name depends on what was named before it:
+    /// the first town founded takes the first name written. A run founds things in one order, so the
+    /// result is as reproducible as the run.</para>
+    /// </remarks>
+    internal void Teach(ulong languageSeed, AuthoredPeople people)
+    {
+        var towns = new Queue<string>();
+
+        // A town its history founds later is named then. Handing its name out before would put two
+        // places of that name on the map.
+        var written = new List<string>();
+        var persons = new HashSet<string>(StringComparer.Ordinal);
+        foreach (AuthoredFact fact in people.History?.Facts ?? Array.Empty<AuthoredFact>())
+        {
+            if (fact.Kind == FactKind.TownFounded && fact.Name is not null) written.Add(fact.Name);
+            if (fact.Kind is FactKind.Ruler or FactKind.Figure && fact.Name is not null) persons.Add(fact.Name);
+        }
+
+        if (people.Capital is not null) towns.Enqueue(people.Capital);
+
+        if (people.Language is { } language)
+        {
+            bool listed = people.Corpus is not null && language.Use != LanguageUse.StyleOnly;
+            var corpora = new List<(NameCorpus, int)>();
+            if (people.Corpus is not null) corpora.Add((people.Corpus, 1));
+            for (int i = 0; i < language.Blend.Count; i++)
+            {
+                // The first family named leads, as the first pick of a rolled blend does.
+                corpora.Add((NameCorpus.Load(language.Blend[i]), i == 0 ? 6 : 2));
+            }
+
+            _languages[languageSeed] = NamingLanguage.Authored(
+                languageSeed, corpora, listed, topUp: language.Use == LanguageUse.ListFirst);
+
+            if (listed)
+            {
+                foreach (string place in people.Corpus!.Places)
+                {
+                    if (place != people.Capital && !written.Contains(place)) towns.Enqueue(place);
+                }
+            }
+        }
+
+        _towns[languageSeed] = towns;
+        _houses[languageSeed] = new Queue<string>(people.Houses);
+        if (persons.Count > 0) _persons[languageSeed] = persons;
+    }
+
+    private static string? Next(Dictionary<ulong, Queue<string>> lists, ulong languageSeed) =>
+        lists.TryGetValue(languageSeed, out Queue<string>? left) && left.Count > 0 ? left.Dequeue() : null;
+
     public ulong LanguageSeedFor(EntityId cultureId) =>
         Hash.Combine(_worldSeed, Hash.SplitMix64((ulong)cultureId.ToDiscriminator()));
 
@@ -90,14 +156,24 @@ public sealed class MarkovNameGenerator : INameGenerator
         Memoise(id, () =>
         {
             NamingLanguage language = LanguageOf(culture);
-            return language.Place(StreamFor(language.Seed, "settlement", id));
+            return Next(_towns, language.Seed)
+                ?? language.Place(StreamFor(language.Seed, "settlement", id));
         });
 
     public string ForFigure(EntityId id, Culture culture, Sex sex) =>
         Memoise(id, () =>
         {
             NamingLanguage language = LanguageOf(culture);
-            return language.Person(StreamFor(language.Seed, "figure", id), sex);
+            string name = language.Person(StreamFor(language.Seed, "figure", id), sex);
+            if (!_persons.TryGetValue(language.Seed, out HashSet<string>? written)) return name;
+
+            // A list can be short and mostly written names, so there is a limit to asking again.
+            for (int again = 1; written.Contains(name) && again <= 200; again++)
+            {
+                name = language.Person(StreamFor(language.Seed, "figure-" + again, id), sex);
+            }
+
+            return name;
         });
 
     public string ForRegion(EntityId id, Biome biome) =>
@@ -130,7 +206,8 @@ public sealed class MarkovNameGenerator : INameGenerator
         Memoise(id, () =>
         {
             NamingLanguage language = LanguageOf(culture);
-            return language.Dynasty(StreamFor(language.Seed, "dynasty", id));
+            return Next(_houses, language.Seed)
+                ?? language.Dynasty(StreamFor(language.Seed, "dynasty", id));
         });
 
     /// <summary>

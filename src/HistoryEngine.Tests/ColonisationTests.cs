@@ -52,9 +52,9 @@ public sealed class ColonisationTests
                 Region region = world.Regions[settlement.RegionId];
 
                 Assert.True(
-                    region.GeologicActivity >= Specializations.OreThreshold,
-                    $"{settlement.Name} (seed {seed}) is a mine site in a region with geologic "
-                    + $"activity {region.GeologicActivity:F3}, which no ore search would have "
+                    region.OreRichness >= Specializations.OreThreshold,
+                    $"{settlement.Name} (seed {seed}) is a mine site in a region with ore "
+                    + $"richness {region.OreRichness:F3}, which no ore search would have "
                     + $"chosen — the gate is {Specializations.OreThreshold:F2}.");
             }
         }

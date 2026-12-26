@@ -42,10 +42,15 @@ public enum TerrainCapabilities
     Lakes = 1 << 6,
 
     /// <summary>
-    /// The sampler reports rivers directly. When absent, <see cref="Hydrology"/> derives
+    /// The sampler hands its rivers over as lines. When absent, <see cref="Hydrology"/> derives
     /// them from the height lattice instead — which is the normal case, not a fallback.
     /// </summary>
     Rivers = 1 << 7,
+
+    /// <summary>
+    /// The sampler knows where the ore is. When absent, geologic activity stands in for it.
+    /// </summary>
+    Ore = 1 << 8,
 
     /// <summary>What a straightforward heightmap-plus-climate backend provides.</summary>
     Standard = Height | Temperature | Rainfall | GeologicActivity | ForestDensity | ShrubDensity | Lakes,
@@ -164,6 +169,19 @@ public readonly record struct TerrainSample(
     float ShrubDensity,
     WaterKind Water)
 {
+    /// <summary>Richness of the deposits here, in [0, 1], or null when no layer measured any.</summary>
+    public float? MeasuredOre { get; init; }
+
+    /// <summary>
+    /// What a miner would find here, in [0, 1]: the measured deposits, or geologic activity on a
+    /// world that has no map of them.
+    /// </summary>
+    /// <remarks>
+    /// Eruptions, earthquakes, building stone and shrines keep reading
+    /// <see cref="GeologicActivity"/>. A rich iron plain neither shakes nor erupts.
+    /// </remarks>
+    public float Ore => MeasuredOre ?? GeologicActivity;
+
     public bool IsSubmerged => Height < 0f;
 
     public bool IsWater => Water != WaterKind.None;

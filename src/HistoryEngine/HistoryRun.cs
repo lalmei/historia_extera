@@ -1,4 +1,7 @@
 using System.Diagnostics;
+using HistoryEngine.Core;
+using HistoryEngine.Events;
+using HistoryEngine.Peoples;
 using HistoryEngine.Serialization;
 using HistoryEngine.Systems;
 using HistoryEngine.Terrain;
@@ -28,6 +31,7 @@ public sealed class HistoryRun
         long simulationSamples,
         TimeSpan elapsed)
     {
+        CompleteChronicle(world);
         World = world;
         Simulator = simulator;
         Counter = counter;
@@ -44,6 +48,18 @@ public sealed class HistoryRun
     /// history would find its map already paid for and report a different cost from the
     /// uninterrupted one.
     /// </remarks>
+    /// <summary>Adds what was kept apart from the run: the early centuries, and the signs before a written ending.</summary>
+    private static void CompleteChronicle(WorldState world)
+    {
+        List<HistoryEvent> apart = world.Peoples?.Early?.Told() ?? new List<HistoryEvent>();
+        List<HistoryEvent> omens = Omens.Of(world);
+        for (int i = 0; i < omens.Count; i++) apart.Add(omens[i] with { Id = apart.Count });
+
+        // Id is still the order they were told in, which settles two of one day.
+        apart.Sort((one, other) => one.At.CompareTo(other.At) is var order and not 0 ? order : one.Id.CompareTo(other.Id));
+        world.Chronicle.Weave(apart);
+    }
+
     private readonly long[] _sampledPlaces;
 
     public WorldState World { get; }
@@ -76,11 +92,16 @@ public sealed class HistoryRun
     /// simulated year. The CLI uses this to stream a progress line; tests leave it null so a
     /// run's stdout stays the export itself.
     /// </param>
+    /// <param name="peoples">
+    /// Peoples supplied by an author. The config must have been through
+    /// <see cref="WorldConfig.WithPeoples"/> with the same pack.
+    /// </param>
     public static HistoryRun Execute(
         WorldConfig config,
         ITerrainSampler? inner = null,
         Simulator? simulator = null,
-        Action<int, int>? onYear = null)
+        Action<int, int>? onYear = null,
+        PeoplePack? peoples = null)
     {
         config.Validate();
 
@@ -90,9 +111,9 @@ public sealed class HistoryRun
 
         var stopwatch = Stopwatch.StartNew();
 
-        WorldState world = WorldBuilder.Create(config, counter);
+        WorldState world = WorldBuilder.Create(config, counter, peoples: peoples);
         onYear?.Invoke(0, world.EndYear);
-        simulator ??= new Simulator();
+        simulator ??= new Simulator(Simulator.SystemsFor(config));
         simulator.Run(world, onYear);
 
         stopwatch.Stop();
@@ -107,8 +128,9 @@ public sealed class HistoryRun
     /// Reads the world and answers whether to go on. Refusing ends the history at the year just
     /// finished; the answer after worldgen is ignored, since a history is at least one year long.
     /// </param>
+    /// <param name="peoples">Peoples supplied by an author, as in the other overload.</param>
     public static HistoryRun Execute(
-        WorldConfig config, ITerrainSampler? inner, Func<WorldState, bool> keepGoing)
+        WorldConfig config, ITerrainSampler? inner, Func<WorldState, bool> keepGoing, PeoplePack? peoples = null)
     {
         config.Validate();
 
@@ -117,7 +139,7 @@ public sealed class HistoryRun
         var counter = new CountingTerrainSampler(inner);
 
         var stopwatch = Stopwatch.StartNew();
-        return Finish(WorldBuilder.Create(config, counter), counter, stopwatch, keepGoing);
+        return Finish(WorldBuilder.Create(config, counter, peoples: peoples), counter, stopwatch, keepGoing);
     }
 
     /// <summary>
@@ -153,7 +175,7 @@ public sealed class HistoryRun
         WorldState world, CountingTerrainSampler counter, Stopwatch stopwatch, Func<WorldState, bool> keepGoing)
     {
         keepGoing(world);
-        var simulator = new Simulator();
+        var simulator = new Simulator(Simulator.SystemsFor(world.Config));
         simulator.Run(world, keepGoing);
         stopwatch.Stop();
 
@@ -168,10 +190,22 @@ public sealed class HistoryRun
     public WorldExport ToStreamedExport() =>
         WorldExporter.BuildStreamed(World, Simulator, SimulationSamples, Counter);
 
+    /// <summary>Whether this history can be carried past its last year later.</summary>
+    /// <remarks>
+    /// Not when an author wrote part of it. What was written is dated against the last year, up to
+    /// the day the world ends, so more years would need another plan and not the rest of this one.
+    /// </remarks>
+    public bool CanContinue => World.Peoples is null;
+
     /// <summary>
     /// Saves where this run stands, beside its world file, so <see cref="Continue"/> can go on.
     /// </summary>
     /// <returns>The bytes written.</returns>
+    /// <exception cref="NotSupportedException">
+    /// The world has authored peoples. See <see cref="CanContinue"/>.
+    /// </exception>
     public long SaveState(string worldPath) =>
-        WorldStateFile.Write(WorldStateFile.PathFor(worldPath), World, Counter.Inner, SimulationSamples, _sampledPlaces);
+        !CanContinue
+            ? throw new NotSupportedException("A world with authored peoples cannot be saved to be continued.")
+            : WorldStateFile.Write(WorldStateFile.PathFor(worldPath), World, Counter.Inner, SimulationSamples, _sampledPlaces);
 }

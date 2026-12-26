@@ -27,7 +27,7 @@ import {
   IconSwords,
 } from '../components/icons';
 import type { World } from '../store';
-import type { Figure, HistoryEvent } from '../types';
+import { BOND_LABELS, FATE_LABELS, type BondKind, type Figure, type HistoryEvent } from '../types';
 
 /**
  * The whole-life views of one person: the arc, the standing, the constellation, the reputation,
@@ -280,7 +280,7 @@ export function FigureHero({
           </h1>
           <div className="mt-2.5 flex flex-wrap items-center gap-2 text-sm">
             <Badge tone={standing.alive ? 'accent' : 'muted'}>
-              {standing.alive ? (translateIn(language, 'inline', "Living in {v0}", { v0: standing.year })) : (translateIn(language, 'inline', "Deceased"))}
+              {figure.fate && standing.year >= world.export.meta.endYear ? translateIn(language, 'figureDetailLabels', FATE_LABELS[figure.fate]) : standing.alive ? (translateIn(language, 'inline', "Living in {v0}", { v0: standing.year })) : (translateIn(language, 'inline', "Deceased"))}
             </Badge>
             {significance && significance !== 'Ordinary' && <Badge tone="neutral">{loreLabel(language, significance)}</Badge>}
             <span className="he-data text-[var(--ink-faint)]">
@@ -415,7 +415,9 @@ export function LifeArcStrip({
                   count,
                   plural: count === 1 ? '' : 's',
                   notable: notable > 0
-                    ? translateIn(language, 'figureLife', 'notableEvents', { count: notable })
+                    ? translateIn(language, 'figureLife', 'notableEvents', {
+                      count: notable, plural: notable === 1 ? '' : 's',
+                    })
                     : '',
                 })}
                 className="absolute bottom-0 bg-[var(--accent-soft)]"
@@ -762,7 +764,7 @@ export function RelationshipConstellation({
               <span className="min-w-0">
                 <EntityLink world={world} id={node.id} />
                 <span className="ml-2 text-xs text-[var(--ink-faint)]">
-                  {node.roles.slice(0, 2).map((role) => loreLabel(language, role)).join(', ').toLowerCase()} · {loreLabel(language, node.reading)}
+                  {node.roles.slice(0, 2).map((role) => loreLabel(language, BOND_LABELS[role as BondKind] ?? role)).join(', ').toLowerCase()} · {loreLabel(language, node.reading)}
                 </span>
               </span>
             </li>
@@ -819,7 +821,7 @@ export function KnownForPanel({
           {fatalDisaster ? (
             <a className="text-[var(--accent)] underline" href={`#/disaster/${fatalDisaster.id}`}>
               {translateIn(language, 'lists', 'diedInDisaster', {
-                kind: translateIn(language, 'lore', fatalDisaster.data?.kind ?? 'calamity'),
+                kind: loreLabel(language, fatalDisaster.data?.kind ?? 'calamity'),
                 place: world.nameOf(fatalDisaster.subject!), year: fatalDisaster.year,
               })}
             </a>

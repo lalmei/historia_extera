@@ -64,6 +64,7 @@ realm may not exist yet, a town may have been abandoned, or a plot may still be 
 - [Getting started](guide/getting-started.md): install, generate, save, and open worlds
 - [Viewer](guide/viewer.md): read maps, timelines, entities, biographies, and cosmology
 - [CLI](guide/cli.md): generate and inspect worlds from a terminal
+- [Your own peoples](guide/peoples.md): write down your peoples and seat them in a world
 
 ### Reference
 

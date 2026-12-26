@@ -333,11 +333,17 @@ public static class Undertakings
             year,
             EventKind.UndertakingCompleted,
             figure.Id,
-            obj: undertaking.TargetId,
+            // The line about the object itself already says whom it was made for, on that person's
+            // page as well. This one is the maker's, and it leads to the finished work.
+            obj: undertaking.Kind == UndertakingKind.Commission
+                ? EntityId.None
+                : undertaking.TargetId,
             location: undertaking.DestinationId,
-            extra: undertaking.ParticipantIds.Count == 0
-                ? null
-                : undertaking.ParticipantIds.ToArray(),
+            extra: !undertaking.ProductId.IsNone
+                ? new[] { undertaking.ProductId }
+                : undertaking.ParticipantIds.Count == 0
+                    ? null
+                    : undertaking.ParticipantIds.ToArray(),
             data: Chronicle.Data(UndertakingData(
                 undertaking.Kind,
                 undertaking.Objective,
@@ -358,7 +364,7 @@ public static class Undertakings
             year,
             EventKind.UndertakingFailed,
             figure.Id,
-            obj: undertaking.TargetId,
+            obj: Concerned(world, undertaking),
             location: undertaking.DestinationId,
             extra: undertaking.ParticipantIds.Count == 0
                 ? null
@@ -381,7 +387,7 @@ public static class Undertakings
             year,
             EventKind.UndertakingFailed,
             figure.Id,
-            obj: undertaking.TargetId,
+            obj: Concerned(world, undertaking),
             location: undertaking.DestinationId,
             extra: undertaking.ParticipantIds.Count == 0
                 ? null
@@ -392,6 +398,21 @@ public static class Undertakings
                 ("cause", cause),
                 ("state", "abandoned"))),
             significance: Significance.Routine);
+    }
+
+    /// <summary>Whom an unfinished goal is told to: its target, or whoever now holds the order.</summary>
+    /// <remarks>
+    /// A commission may outlive the one who placed it and end with their heir, and the line belongs
+    /// on the page of the person left without the thing. Nobody, once that person is dead as well.
+    /// </remarks>
+    private static EntityId Concerned(WorldState world, FigureUndertaking undertaking)
+    {
+        if (undertaking.Kind != UndertakingKind.Commission) return undertaking.TargetId;
+
+        return world.Figures.Contains(undertaking.SponsorId)
+            && world.Figures[undertaking.SponsorId].IsAlive
+                ? undertaking.SponsorId
+                : EntityId.None;
     }
 
     /// <summary>Closes every goal a person's death makes impossible.</summary>
@@ -533,7 +554,7 @@ public static class Undertakings
         return latest == int.MinValue || year - latest >= CooldownYears;
     }
 
-    private static FigureUndertaking Start(
+    internal static FigureUndertaking Start(
         WorldState world,
         Figure figure,
         UndertakingKind kind,
@@ -549,7 +570,8 @@ public static class Undertakings
         int deadline,
         EntityId sponsor = default,
         OfficeKind? requiredOffice = null,
-        bool record = true)
+        bool record = true,
+        ArtifactKind? making = null)
     {
         int active = figure.Undertakings.Count(item => item.State == UndertakingState.Active);
         if (active >= MaxActive)
@@ -571,7 +593,10 @@ public static class Undertakings
             motiveSource,
             deadline,
             sponsor,
-            requiredOffice);
+            requiredOffice)
+        {
+            Making = making,
+        };
         figure.Undertakings.Add(undertaking);
 
         if (!record) return undertaking;
@@ -613,6 +638,26 @@ public static class Undertakings
 
         // Revenge is had or denied, never "completed"; its own voice lets it say so.
         if (kind == UndertakingKind.Revenge) pairs.Add((Narration.VoiceDataKey, "revenge"));
+
+        // A thing is ordered by somebody and a book is about somebody, so the person in the object
+        // slot is said two ways.
+        if (kind is UndertakingKind.Commission or UndertakingKind.Masterpiece)
+        {
+            pairs.Add((Narration.VoiceDataKey, "work"));
+        }
+        else if (kind == UndertakingKind.Composition)
+        {
+            pairs.Add((Narration.VoiceDataKey, "book"));
+        }
+        else if (kind == UndertakingKind.Quest)
+        {
+            pairs.Add((Narration.VoiceDataKey, "quest"));
+        }
+        else if (kind == UndertakingKind.Founding)
+        {
+            pairs.Add((Narration.VoiceDataKey, "house"));
+        }
+
         pairs.AddRange(extra);
         return pairs.ToArray();
     }
@@ -638,6 +683,12 @@ public static class Undertakings
         or UndertakingKind.Pilgrimage
         or UndertakingKind.MissionaryCircuit
         or UndertakingKind.Embassy;
+
+    /// <summary>A goal that is years of work in one town and ends in something made.</summary>
+    public static bool IsWork(UndertakingKind kind) => kind is
+        UndertakingKind.Commission
+        or UndertakingKind.Composition
+        or UndertakingKind.Masterpiece;
 
     /// <summary>Adds one real, chronological step and rejects corrupt causal arcs immediately.</summary>
     public static void AddStep(
@@ -695,6 +746,7 @@ public static class Undertakings
         EntityKind.Religion => world.Religions.Contains(id),
         EntityKind.TradeRoute => world.TradeRoutes.Contains(id),
         EntityKind.HolySite => world.HolySites.Contains(id),
+        EntityKind.HouseOfLetters => world.HousesOfLetters.Contains(id),
         _ => false,
     };
 

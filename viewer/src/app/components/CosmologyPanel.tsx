@@ -1,5 +1,5 @@
 import { useLanguage } from '../i18n/LanguageProvider';
-import { translateIn } from '../i18n/translations.ts';
+import { numberLocale, translateIn } from '../i18n/translations.ts';
 import { useState, type ReactNode } from 'react';
 import type {
   CompanionRole,
@@ -17,6 +17,8 @@ import type {
 } from '../types';
 import { bandMotion, COMPANION_ROLE_LABELS } from '../types';
 import { PageTitle, Panel } from './common';
+import { decimals, phrase } from '../i18n/french.ts';
+import { writtenWorld } from '../i18n/world.ts';
 import { FormationSection } from './Formation';
 import type { World } from '../store';
 import { NightSky } from './NightSky';
@@ -49,7 +51,7 @@ export function CosmologyPage({ world }: { world: World }) {
   }
 
   const c = cosmology;
-  const systemName = systemNameOf(designation);
+  const systemName = systemNameOf(writtenWorld(world).export.world.designation);
 
   return (
     <div className="space-y-5">
@@ -138,7 +140,7 @@ function VitalSigns({
     {
       value: `${c.worldRadiusEarth.toFixed(2)} R⊕`,
       label: kind === 'Moon' ? tr('Moon radius') : tr('Planet radius'),
-      note: `${Math.round(c.worldRadiusEarth * EARTH_KM).toLocaleString()} km`,
+      note: `${Math.round(c.worldRadiusEarth * EARTH_KM).toLocaleString(numberLocale(language))} km`,
     },
     {
       value: `${c.worldMassEarth.toFixed(2)} M⊕`,
@@ -177,11 +179,11 @@ function VitalSigns({
     <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-[var(--rule)] bg-[var(--rule)] sm:grid-cols-4 xl:grid-cols-7">
       {tiles.map((tile) => (
         <div key={tile.label} className="bg-[var(--panel)] px-3 py-2.5">
-          <div className="he-data text-[15px] text-[var(--ink)]">{tile.value}</div>
+          <div className="he-data text-[15px] text-[var(--ink)]">{decimals(language, tile.value)}</div>
           <div className="he-label mt-1">{tile.label}</div>
           {tile.note && (
-            <div className="mt-0.5 truncate text-[11px] text-[var(--ink-faint)]" title={tile.note}>
-              {tile.note}
+            <div className="mt-0.5 truncate text-[11px] text-[var(--ink-faint)]" title={decimals(language, tile.note)}>
+              {decimals(language, tile.note)}
             </div>
           )}
         </div>
@@ -263,9 +265,9 @@ function SystemSection({
       <div className="mt-4 grid grid-cols-2 gap-3 border-t border-[var(--rule)] pt-3 sm:grid-cols-3 lg:grid-cols-6">
         {facts.map((fact) => (
           <div key={fact.label}>
-            <div className="he-data text-sm text-[var(--ink)]">{fact.value}</div>
-            <div className="truncate text-[11px] text-[var(--ink-faint)]" title={fact.label}>
-              {fact.label}
+            <div className="he-data text-sm text-[var(--ink)]">{decimals(language, fact.value)}</div>
+            <div className="truncate text-[11px] text-[var(--ink-faint)]" title={decimals(language, fact.label)}>
+              {decimals(language, fact.label)}
             </div>
           </div>
         ))}
@@ -566,7 +568,7 @@ function CosmicTimeline({
         <div className="min-w-0 flex-1">
           <div className="he-label">{active.tick}</div>
           <div className="mt-1 text-sm font-semibold text-[var(--ink)]">{active.title}</div>
-          <p className="mt-1 text-xs leading-relaxed text-[var(--ink-soft)]">{active.detail}</p>
+          <p className="mt-1 text-xs leading-relaxed text-[var(--ink-soft)]">{decimals(language, active.detail)}</p>
         </div>
         <div className="flex shrink-0 gap-1">
           <StepButton
@@ -757,7 +759,7 @@ function SizeComparison({
         </defs>
         <circle cx={width / 2} cy={26 - starPx} r={starPx} fill="url(#size-star)" opacity="0.92" />
         <text x={12} y={18} fontSize="11" fill="#3b2a08" fontWeight="600">
-          {tr(starLabel(c.starClass))} · {(c.starRadiusSolar ?? 1).toFixed(2)} R☉
+          {tr(starLabel(c.starClass))} · {decimals(language, (c.starRadiusSolar ?? 1).toFixed(2))} R☉
         </text>
         <line
           x1={0}
@@ -774,7 +776,7 @@ function SizeComparison({
             <g key={body.key}>
               <circle cx={cx} cy={baseline - r} r={r} fill={body.color} opacity="0.92" />
               <title>
-                {`${body.label} · ${body.radiusEarth.toFixed(2)} R⊕ · ${formatMassEarth(body.massEarth)}`}
+                {decimals(language, `${body.label} · ${body.radiusEarth.toFixed(2)} R⊕ · ${formatMassEarth(body.massEarth)}`)}
               </title>
               <text
                 x={cx}
@@ -866,12 +868,12 @@ function EarthComparison({ cosmology: c }: { cosmology: ExportCosmology }) {
             <div className="flex items-baseline justify-between gap-2 text-sm">
               <span className="text-[var(--ink-soft)]">{row.label}</span>
               <span className="he-data text-[var(--ink)]">
-                {row.value}
-                <span className="ml-2 text-[var(--ink-faint)]">{row.ratio.toFixed(2)}×</span>
+                {decimals(language, row.value)}
+                <span className="ml-2 text-[var(--ink-faint)]">{decimals(language, row.ratio.toFixed(2))}×</span>
               </span>
             </div>
             <EarthBar ratio={row.ratio} />
-            <div className="mt-1 text-[11px] text-[var(--ink-faint)]">{translateIn(language, 'inline', "Earth")} {row.earth}</div>
+            <div className="mt-1 text-[11px] text-[var(--ink-faint)]">{translateIn(language, 'inline', "Earth")} {decimals(language, row.earth)}</div>
           </li>
         ))}
       </ul>
@@ -921,7 +923,8 @@ function WhyThisWorldWorks({
               {check.passed ? '✓' : '✗'}
             </span>
             <span className={check.passed ? 'text-[var(--ink-soft)]' : 'text-[var(--error)]'}>
-              {tr(plainCheck(check))}
+              {tr(plainCheck(check))
+                || `${tr(check.label)}${language === 'fr' ? ' : ' : ': '}${decimals(language, phrase(language, 'check', check.detail))}`}
             </span>
           </li>
         ))}
@@ -938,7 +941,7 @@ function WhyThisWorldWorks({
 
 /**
  * Engine check labels are terse because they name the constraint; a reader wants the claim. Any
- * label the engine adds later falls through to its own wording rather than being dropped.
+ * label without a claim returns nothing, and its own wording and figure are shown instead.
  */
 function plainCheck(check: ExportCosmologyCheck): string {
   switch (check.label) {
@@ -957,7 +960,7 @@ function plainCheck(check: ExportCosmologyCheck): string {
     case 'Metals for a crust':
       return 'Enough heavy elements for an iron core and workable ores';
     default:
-      return `${check.label}: ${check.detail}`;
+      return '';
   }
 }
 
@@ -1145,7 +1148,7 @@ function GenerationDetails({ cosmology: c }: { cosmology: ExportCosmology }) {
             }`}
           >
             {check.passed ? '✓' : '✗'} <span className="font-semibold">{tr(check.label)}</span> ·{' '}
-            {check.detail}
+            {decimals(language, phrase(language, 'check', check.detail))}
           </li>
         ))}
       </ul>
@@ -1248,7 +1251,7 @@ function PlanetFace({ card }: { card: PlanetCard }) {
           )}
         </span>
         <span className="text-xs text-[var(--ink-faint)]">
-          {card.semiMajorAxisAu.toFixed(2)} AU · {formatMassEarth(card.massEarth)}
+          {decimals(language, card.semiMajorAxisAu.toFixed(2))} AU · {decimals(language, formatMassEarth(card.massEarth))}
         </span>
       </div>
       <div className="mt-2 flex items-center gap-3">
@@ -1286,7 +1289,7 @@ function PlanetFace({ card }: { card: PlanetCard }) {
               {face.storm && (
                 <FaceRow
                   label={tr("Storm")}
-                  value={(translateIn(language, 'inline', "{v0}, {v1}°{v2}, standing {v3} years", { v0: face.storm.name, v1: Math.abs(face.storm.latitudeDeg).toFixed(0), v2: face.storm.latitudeDeg >= 0 ? 'N' : 'S', v3: Math.round(face.storm.ageYears) }))}
+                  value={(translateIn(language, 'inline', "{v0}, {v1}°{v2}, standing {v3} years", { v0: phrase(language, 'storm', face.storm.name), v1: Math.abs(face.storm.latitudeDeg).toFixed(0), v2: face.storm.latitudeDeg >= 0 ? 'N' : 'S', v3: Math.round(face.storm.ageYears) }))}
                 />
               )}
             </>
@@ -1334,10 +1337,11 @@ function RockyDisc({ card }: { card: PlanetCard }) {
 }
 
 function FaceRow({ label, value }: { label: string; value: string }) {
+  const { language } = useLanguage();
   return (
     <div className="flex gap-2">
       <dt className="w-16 shrink-0 text-[var(--ink-faint)]">{label}</dt>
-      <dd className="flex-1">{value}</dd>
+      <dd className="flex-1">{typeof value === 'string' ? decimals(language, value) : value}</dd>
     </div>
   );
 }
@@ -1399,10 +1403,11 @@ function BandedDisc({ appearance }: { appearance: ExportGiantAppearance }) {
 }
 
 function Diag({ label, value }: { label: string; value: string }) {
+  const { language } = useLanguage();
   return (
     <div className="flex justify-between gap-4 border-b border-[var(--rule)] pb-1.5">
       <dt className="text-[var(--ink-faint)]">{label}</dt>
-      <dd className="he-data text-right text-[var(--ink)]">{value}</dd>
+      <dd className="he-data text-right text-[var(--ink)]">{typeof value === 'string' ? decimals(language, value) : value}</dd>
     </div>
   );
 }
@@ -1875,7 +1880,7 @@ function MapKey({
       {items.map((item) => (
         <li key={item.label} className="inline-flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-full" style={{ background: item.color }} />
-          {item.label}
+          {decimals(language, item.label)}
         </li>
       ))}
     </ul>

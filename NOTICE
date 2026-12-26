@@ -7,6 +7,11 @@ version 3 only. The full license is in LICENSE.
 Corresponding source is available at:
 https://github.com/lalmei/historia_extera
 
+Parts of src/HistoryEngine/World/AstraSky.cs and
+src/HistoryEngine/Core/SplitMixRng.cs are adapted from Astra Extera,
+copyright (C) 2026 Leandro G. Almeida, GNU AGPL version 3 only:
+https://github.com/lalmei/astra_extera
+
 Third-party dependencies retain their own licenses. The name corpora retain
 their CC0 1.0 dedication, documented in:
 src/HistoryEngine/Naming/Corpora/LICENSES.md
@@ -14,3 +19,21 @@ src/HistoryEngine/Naming/Corpora/LICENSES.md
 World Orogen Evolution, copyright (C) 2026 Robert Aguilar, is distributed
 under GPL v3 in viewer/public/orogen. See that directory's LICENSE, COPYRIGHT
 and README.md for source attribution, local changes and dependency licenses.
+
+TownGeneratorOS, copyright (C) Oleg Dolya (watabou), GPL v3, commit 7fbc87a:
+https://github.com/watabou/TownGeneratorOS
+The files in viewer/src/app/town/watabou are ported from it to TypeScript and
+changed. They stay under GPL v3: see the LICENSE in that directory.
+
+viewer/src/app/heraldry/shapes.ts is adapted from Fantasy Map Generator and
+Armoria, copyright 2017-2024 Max Haniyeu (Azgaar), under the MIT License, whose
+text is in that file:
+https://github.com/Azgaar/Fantasy-Map-Generator
+viewer/dev/game/fmg-relief.mjs is ported from the same generator's heightmap tools, commit
+3cd1a6b, under the same licence, whose text is in that file too.
+Thirty-three figures in viewer/src/app/heraldry/charges.ts, marked there one by
+one, are by the same author and dedicated to the public domain (CC0 1.0).
+
+The Windows app also contains the .NET runtime (MIT License, copyright .NET Foundation and
+Contributors) and Microsoft Edge WebView2's control and loader (BSD 3-Clause License,
+copyright Microsoft Corporation). Their licences are in the app's licences folder.

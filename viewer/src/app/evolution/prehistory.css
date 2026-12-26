@@ -400,6 +400,26 @@
 .he-prehistory .he-prehistory-layers button {
   font-size: 0.8rem;
 }
+.he-work-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.2rem 0.75rem;
+  margin: 0 0 0.9rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+.he-work-legend i {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.4rem;
+  border-radius: 2px;
+}
+.he-lineages .he-tradition {
+  color: var(--ink);
+}
 /* The slider's handle stops half its width, 8px, short of each end. */
 .he-ice {
   display: block;

@@ -1,5 +1,7 @@
 import { residenceAt } from './residences.ts';
 import { translateIn, type Language } from './i18n/translations.ts';
+import { frenchArticle, phrase } from './i18n/french.ts';
+import { highestPost, lettersTitle } from './letters.ts';
 import { loreLabel, frCount, localizedEpithet, standingSentenceFr } from './i18n/lore.ts';
 import { hasRecordedStops } from './journey.ts';
 import { localizedDataValue, narrate, type NarrationPart } from './narrate.ts';
@@ -61,10 +63,62 @@ export function groupJourneys(journeys: Journey[], throughYear: number): Journey
   return result.sort((a, b) => a.firstYear - b.firstYear || a.key.localeCompare(b.key));
 }
 
-export function visibleBondAt(bond: FigureBond, year: number): boolean {
-  // A later mutation may have added a role or changed its reading. The export does not carry a
-  // historical snapshot, so hiding that bond is the only honest alternative to leaking the future.
-  return bond.sinceYear <= year && bond.lastChangedYear <= year;
+/**
+ * A relationship as it stood at the end of a year, or nothing if it had not begun.
+ *
+ * Exports before schema 71 carry the last state alone. There a relationship that changed later is
+ * nothing too: showing it as it ended would leak a role or a reading from the future, and hiding it
+ * is the only honest alternative. No version is asked for, because an export that does carry the
+ * past always has a state to answer with.
+ */
+export function bondAt(bond: FigureBond, year: number): FigureBond | undefined {
+  if (bond.sinceYear > year) return undefined;
+  if (bond.lastChangedYear <= year) return bond;
+
+  const index = bond.earlier.findLastIndex((state) => state.year <= year);
+  if (index < 0) return undefined;
+
+  const state = bond.earlier[index];
+  return {
+    ...bond,
+    kinds: state.kinds,
+    lastChangedYear: state.year,
+    lastCause: state.cause,
+    lastEventKind: state.sourceKind,
+    lastEntityId: state.sourceEntityId,
+    lastLocationId: undefined,
+    affection: state.affection ?? 0,
+    trust: state.trust ?? 0,
+    obligation: state.obligation ?? 0,
+    fear: state.fear ?? 0,
+    grievance: state.grievance ?? 0,
+    earlier: bond.earlier.slice(0, index),
+  };
+}
+
+/** Everybody a figure had a relationship with in a year, as each stood then. */
+export function bondsAt(figure: Figure, year: number): FigureBond[] {
+  return (figure.bonds ?? [])
+    .map((bond) => bondAt(bond, year))
+    .filter((bond): bond is FigureBond => bond !== undefined);
+}
+
+/** Whether a relationship had begun by a year and the file cannot say how it stood. */
+export function tiesUntoldAt(figure: Figure, year: number): boolean {
+  return (figure.bonds ?? []).some((bond) => bond.sinceYear <= year && !bondAt(bond, year));
+}
+
+/**
+ * The year two people married, or nothing if they never did.
+ *
+ * The first year the relationship had the role, which is not the year it began: friends of ten
+ * years who marry were not married for those ten. An export that carries no past cannot tell the
+ * two apart, and the year it began is the only one it offers.
+ */
+export function weddingYear(bond: FigureBond): number | undefined {
+  if (!bond.kinds.includes('Spouse')) return undefined;
+  if (bond.earlier.length === 0) return bond.sinceYear;
+  return bond.earlier.find((state) => state.kinds.includes('Spouse'))?.year ?? bond.lastChangedYear;
 }
 
 export function visibleMemoryAt(memory: SalientMemory, year: number): boolean {
@@ -82,12 +136,22 @@ export function undertakingAt(
     return { ...undertaking, steps };
   }
 
+  // An heir who kept a commission going is a step, and not a year of work. Until that step the
+  // order was still the first sponsor's, whom the target goes on naming.
+  const heirs = steps.filter((step) => step.sourceKind === 'FigureDied');
   return {
     ...undertaking,
     state: 'Active',
     endYear: undefined,
     outcome: undefined,
-    progress: Math.min(undertaking.requiredProgress, steps.length),
+    productId: undefined,
+    sponsorId: undertaking.kind === 'Commission'
+      ? heirs.at(-1)?.subjectId ?? undertaking.targetId
+      : undertaking.sponsorId,
+    // A search has one stage and its steps are leads, so nothing is done until the thing is found.
+    progress: undertaking.kind === 'Quest'
+      ? 0
+      : Math.min(undertaking.requiredProgress, steps.length - heirs.length),
     steps,
   };
 }
@@ -203,6 +267,7 @@ export function buildBiographyEpisodes(
       undertaking.targetId,
       undertaking.destinationId,
       undertaking.sponsorId,
+      undertaking.productId,
     ]);
     candidates.push({
       key: `undertaking:${undertaking.id}:${undertaking.startYear}`,
@@ -210,7 +275,7 @@ export function buildBiographyEpisodes(
       startYear: undertaking.startYear,
       endYear: undertaking.endYear,
       score: 70 + undertaking.steps.length + (undertaking.state === 'Succeeded' ? 8 : 0),
-      primaryId: undertaking.destinationId ?? undertaking.targetId,
+      primaryId: undertaking.productId ?? undertaking.destinationId ?? undertaking.targetId,
       relatedIds: related,
       sourceEventIds: evidence(events, figure.id, undertaking.startYear, undertaking.endYear, related),
     });
@@ -515,8 +580,8 @@ export function buildLifeArc(
       key: `office:${firstTitle.fromYear}`,
       year: firstTitle.fromYear,
       kind: 'Office',
-      label: loreLabel(ctx.language, firstTitle.title),
-      detail: translateIn(ctx.language, 'inline', "Made {e0} in {e1}", { e0: firstTitle.title, e1: firstTitle.fromYear, f0: loreLabel('fr', firstTitle.title), f1: firstTitle.fromYear }),
+      label: loreLabel(ctx.language, firstTitle.title, figure.sex),
+      detail: translateIn(ctx.language, 'inline', "Made {e0} in {e1}", { e0: firstTitle.title, e1: firstTitle.fromYear, f0: loreLabel('fr', firstTitle.title, figure.sex), f1: firstTitle.fromYear }),
       aboutId: firstTitle.scopeId ?? firstTitle.civilizationId,
       score: 75 + (OFFICE_STANDING[firstTitle.kind] ?? 0),
     });
@@ -526,8 +591,8 @@ export function buildLifeArc(
       key: `office:${highestTitle.fromYear}`,
       year: highestTitle.fromYear,
       kind: 'Office',
-      label: loreLabel(ctx.language, highestTitle.title),
-      detail: translateIn(ctx.language, 'inline', "Raised to {e0} in {e1}", { e0: highestTitle.title, e1: highestTitle.fromYear, f0: loreLabel('fr', highestTitle.title), f1: highestTitle.fromYear }),
+      label: loreLabel(ctx.language, highestTitle.title, figure.sex),
+      detail: translateIn(ctx.language, 'inline', "Raised to {e0} in {e1}", { e0: highestTitle.title, e1: highestTitle.fromYear, f0: loreLabel('fr', highestTitle.title, figure.sex), f1: highestTitle.fromYear }),
       aboutId: highestTitle.scopeId ?? highestTitle.civilizationId,
       score: 85 + (OFFICE_STANDING[highestTitle.kind] ?? 0),
     });
@@ -541,23 +606,38 @@ export function buildLifeArc(
       key: `rank:${topRank.year}`,
       year: topRank.year,
       kind: 'Rank',
-      label: loreLabel(ctx.language, topRank.title),
-      detail: translateIn(ctx.language, 'inline', "Raised to {e0} in {e1}{e2}", { e0: topRank.title, e1: topRank.year, e2: topRank.claim ? `, ${topRank.claim}` : '', f0: loreLabel('fr', topRank.title), f1: topRank.year, f2: topRank.claim ? ` — ${topRank.claim}` : '' }),
+      label: loreLabel(ctx.language, topRank.title, figure.sex),
+      detail: translateIn(ctx.language, 'inline', "Raised to {e0} in {e1}{e2}", { e0: topRank.title, e1: topRank.year, e2: topRank.claim ? `, ${topRank.claim}` : '', f0: loreLabel('fr', topRank.title, figure.sex), f1: topRank.year, f2: topRank.claim ? ` — ${phrase('fr', 'claim', topRank.claim, figure.sex)}` : '' }),
       aboutId: topRank.civilizationId,
       score: 68 + (RANK_STANDING[topRank.rank] ?? 0),
     });
   }
 
+  const post = highestPost(figure);
+  if (post) {
+    const title = lettersTitle(ctx.language, post.title, figure.sex);
+    add({
+      key: `letters:${post.fromYear}`,
+      year: post.fromYear,
+      kind: 'Office',
+      label: title,
+      detail: translateIn(ctx.language, 'inline', "Made {e0} in {e1}", { e0: title, e1: post.fromYear, f0: title, f1: post.fromYear }),
+      aboutId: post.houseId,
+      score: 72,
+    });
+  }
+
   const marriages = figure.bonds
-    .filter((bond) => bond.kinds.includes('Spouse'))
-    .sort((a, b) => a.sinceYear - b.sinceYear);
+    .map((bond) => ({ otherId: bond.otherId, year: weddingYear(bond) }))
+    .filter((marriage): marriage is { otherId: EntityId; year: number } => marriage.year !== undefined)
+    .sort((a, b) => a.year - b.year);
   for (const [index, marriage] of marriages.slice(0, 2).entries()) {
     add({
       key: `marriage:${marriage.otherId}`,
-      year: marriage.sinceYear,
+      year: marriage.year,
       kind: 'Marriage',
       label: fr ? (index === 0 ? 'Mariage' : 'Remariage') : (index === 0 ? 'Marriage' : 'Remarriage'),
-      detail: translateIn(ctx.language, 'inline', "Married {v0} in {v1}", { v0: ctx.nameOf(marriage.otherId), v1: marriage.sinceYear }),
+      detail: translateIn(ctx.language, 'inline', "Married {v0} in {v1}", { v0: ctx.nameOf(marriage.otherId), v1: marriage.year }),
       aboutId: marriage.otherId,
       score: 80 - index * 4,
     });
@@ -629,7 +709,7 @@ export function buildLifeArc(
       year: worstWound.year,
       kind: 'Wound',
       label: fr ? (worstWound.permanent ? 'Mutilation' : 'Blessure') : (worstWound.permanent ? 'Maimed' : 'Wounded'),
-      detail: translateIn(ctx.language, 'inline', "{v0} in {v1}", { v0: worstWound.detail, v1: worstWound.year }),
+      detail: translateIn(ctx.language, 'inline', "{v0} in {v1}", { v0: phrase(ctx.language, 'injury', worstWound.detail), v1: worstWound.year }),
       aboutId: worstWound.causeId,
       score: 64 + (worstWound.permanent ? 6 : 0),
     });
@@ -743,7 +823,7 @@ export function lifeVantages(figure: Figure, arc: LifeArc, ctx: LifeContext): Li
       label: translateIn(ctx.language, 'inline', "At height"),
       year: peak,
       hint: highestOffice(figure)
-        ? (translateIn(ctx.language, 'inline', "The year they first became {e0}", { e0: highestOffice(figure)!.title, f0: loreLabel('fr', highestOffice(figure)!.title) }))
+        ? (translateIn(ctx.language, 'inline', "The year they first became {e0}", { e0: highestOffice(figure)!.title, f0: loreLabel('fr', highestOffice(figure)!.title, figure.sex) }))
         : (translateIn(ctx.language, 'inline', "The year the record has most to say about them")),
     });
   }
@@ -805,7 +885,7 @@ export function standingAt(figure: Figure, requestedYear: number, ctx: LifeConte
   const office = activeOffice(figure, year);
 
   const spouses = figure.bonds
-    .filter((bond) => bond.kinds.includes('Spouse') && bond.sinceYear <= year)
+    .filter((bond) => (weddingYear(bond) ?? Infinity) <= year)
     .map((bond) => ctx.figureOf(bond.otherId));
   const living = spouses.filter(
     (spouse) => spouse && (spouse.deathYear === undefined || spouse.deathYear > year),
@@ -817,8 +897,7 @@ export function standingAt(figure: Figure, requestedYear: number, ctx: LifeConte
     .map((id) => ctx.figureOf(id))
     .filter((child) => child !== undefined && child.birthYear <= year).length;
 
-  const closest = figure.bonds
-    .filter((bond) => visibleBondAt(bond, year))
+  const closest = bondsAt(figure, year)
     .sort((a, b) => relationshipImportance(b) - relationshipImportance(a))[0];
 
   return {
@@ -975,8 +1054,7 @@ export function buildConstellation(
   ctx: LifeContext,
   limit = 8,
 ): ConstellationNode[] {
-  const strongest = figure.bonds
-    .filter((bond) => visibleBondAt(bond, year))
+  const strongest = bondsAt(figure, year)
     .filter((bond) => {
       const other = ctx.figureOf(bond.otherId);
       // Somebody not yet born is not a relationship, and somebody already dead is not one either:
@@ -1111,7 +1189,7 @@ export function knownFor(
       offices.some((title) => title.kind === 'Ruler') ? 98 : 88,
       'offices',
       distinct.size === 1
-        ? (translateIn(ctx.language, 'inline', "{e0} of ", { e0: offices[0].title, f0: loreLabel('fr', offices[0].title) }))
+        ? (translateIn(ctx.language, 'inline', "{e0} of ", { e0: offices[0].title, f0: loreLabel('fr', offices[0].title, figure.sex) }))
         : (translateIn(ctx.language, 'inline', "Held {e0}, latterly in ", { e0: counted(distinct.size, 'office'), f0: frCount(distinct.size, 'fonction'), f1: distinct.size === 1 ? 'exercée' : 'exercées' })),
       offices.at(-1)!.civilizationId,
     );
@@ -1436,6 +1514,8 @@ export function lifeSummary(
   told.forEach((deed, index) => {
     text(index === 0 ? ` ${pronoun} ` : translateIn(lang, 'inline', 'summary.and'));
     text(translateIn(lang, 'inline', SUMMARY_VERBS[deed.key]!));
+    // French names a war or a work with its article: "remporta la Guerre de Sonka".
+    if (lang === 'fr' && (deed.key === 'victory' || deed.key === 'commission')) text(frenchArticle('le', ctx.nameOf(deed.aboutId!)).prefix);
     link(deed.aboutId!);
   });
   if (told.length > 0) text('.');
@@ -1524,7 +1604,7 @@ export function historicalSignificance(
     (sum, title) => sum + (OFFICE_STANDING[title.kind] ?? 1) * 1.6,
     0,
   );
-  contribute(officeWeight, offices.length === 1 ? loreLabel(ctx.language, offices[0].title) : (translateIn(ctx.language, 'inline', "{v0} offices held", { v0: offices.length })));
+  contribute(officeWeight, offices.length === 1 ? loreLabel(ctx.language, offices[0].title, figure.sex) : (translateIn(ctx.language, 'inline', "{v0} offices held", { v0: offices.length })));
 
   const commands = figure.campaigns.filter(
     (campaign) => campaign.year <= throughYear && campaign.role === 'Commanded',
@@ -1551,10 +1631,11 @@ export function historicalSignificance(
   );
   contribute(undertakings.length * 1.2, (fr ? frCount(undertakings.length, 'entreprise') : `${counted(undertakings.length, 'undertaking')}`));
 
-  const rulersKnown = figure.bonds.filter(
-    (bond) =>
-      visibleBondAt(bond, throughYear) &&
-      (ctx.figureOf(bond.otherId)?.titles ?? []).some((title) => title.kind === 'Ruler'),
+  const rulersKnown = bondsAt(figure, throughYear).filter((bond) =>
+    // Somebody who took a throne later was not yet a ruler to know.
+    (ctx.figureOf(bond.otherId)?.titles ?? []).some(
+      (title) => title.kind === 'Ruler' && title.fromYear <= throughYear,
+    ),
   );
   contribute(rulersKnown.length * 1.5, (translateIn(ctx.language, 'inline', "known to {e0}", { e0: counted(rulersKnown.length, 'ruler'), f0: frCount(rulersKnown.length, 'souverain') })));
 

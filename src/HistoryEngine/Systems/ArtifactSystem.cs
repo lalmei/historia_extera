@@ -32,9 +32,6 @@ public sealed class ArtifactSystem : ISystem
     /// <summary>Yearly chance a qualifying settlement makes something, before its character.</summary>
     private const double CreationChance = 0.0022;
 
-    /// <summary>How many objects one settlement can be famous for at once.</summary>
-    private const int TreasuryLimit = 3;
-
     /// <summary>
     /// Baseline appetite, lowered from 0.6 by half of <see cref="ScholarlyAppetite"/>.
     /// </summary>
@@ -74,6 +71,10 @@ public sealed class ArtifactSystem : ISystem
 
         IRng rng = world.Root.Fork(Name, year);
 
+        // Before anything is rolled for, so what is still on somebody's bench or desk holds its
+        // place in the town's limits.
+        OpenWorks open = Commissions.Advance(world, year);
+
         // Built once for the whole world rather than per settlement: creation is rare and the
         // figure list is not, so scanning it inside the settlement loop would cost a full pass
         // over every person alive for each of a handful of objects a century.
@@ -85,6 +86,9 @@ public sealed class ArtifactSystem : ISystem
         // alive — thousands by a thousand years — and is rebuilt every year.
         Dictionary<(EntityId Town, Craft Trade), Figure> guildsmen // det:ok
             = Makers.Guildsmen(world, year);
+
+        // Before anything is written or copied: who can read this year decides both.
+        Literacy.Advance(world, year);
 
         foreach (Civilization civilization in world.ActiveCivilizations())
         {
@@ -107,16 +111,17 @@ public sealed class ArtifactSystem : ISystem
                 // question to ask of a book. A library of twenty is a library, so the two are
                 // counted apart: sharing one budget meant a town holding a crown, a sword and a
                 // relic could never write anything again, for ever.
-                (int books, int objects) = Treasures.HoldingsOf(world, settlement.Id);
-                if (objects >= TreasuryLimit && books >= Tomes.LibraryLimit) continue;
+                (int books, int objects) = open.Promised(world, settlement.Id);
+                int shelf = Shelves.Limit(HousesOfLetters.At(world, settlement.Id));
+                if (objects >= Treasures.TreasuryLimit && books >= shelf) continue;
 
                 ArtifactKind kind = Choose(world, settlement, civilization, values, year, rng);
 
                 // Asked after the choice rather than before it, because which cap applies is not
                 // known until the place has said what it would make.
                 if (kind == ArtifactKind.Tome
-                    ? books >= Tomes.LibraryLimit
-                    : objects >= TreasuryLimit)
+                    ? books >= shelf
+                    : objects >= Treasures.TreasuryLimit)
                 {
                     continue;
                 }
@@ -152,11 +157,31 @@ public sealed class ArtifactSystem : ISystem
             }
         }
 
-        Tomes.Commission(world, year);
+        Tomes.Commission(world, year, open);
+
+        // Last of the things begun: a work takes years, and what the year has just made comes first
+        // for the room a town has left.
+        Commissions.Order(world, year, open);
+        Commissions.Compose(world, year, open);
+        Commissions.Teach(world, year, open);
+
+        // Before the year's copies, which a new house draws. It asks what stood on the shelves when the
+        // year's writing was done.
+        HousesOfLetters.Tick(world, year);
+
+        // After the houses, so that one opened this year can be given somebody to keep it.
+        Letters.Tick(world, year);
         Treasures.SettleEstates(world, year);
         Treasures.ExchangeGifts(world, year);
         Tomes.Distribute(world, year);
         Tomes.Revise(world, year);
+
+        // What the ground gives up comes first, so nobody sets out this year after a thing already found.
+        LostThings.Unearth(world, year);
+
+        // After everything that could have given somebody else a goal this year. The first road is
+        // next year's.
+        Quests.Begin(world, year);
 
         // Written down here rather than in a system of its own, and the reason is that an
         // observation is a made record like the rest of this pass: it needs the year's offices and

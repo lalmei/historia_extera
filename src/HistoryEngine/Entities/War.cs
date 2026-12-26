@@ -33,6 +33,9 @@ public enum CasusBelli
 
     /// <summary>A devout realm carrying a fervent faith against a realm of another faith.</summary>
     ReligiousWar = 6,
+
+    /// <summary>A vassal stopped paying. Only with <see cref="World.WorldFeatures.Vassals"/>.</summary>
+    Homage = 7,
 }
 
 /// <summary>How a war ended. <see cref="Ongoing"/> while it is still being fought.</summary>

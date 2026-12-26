@@ -1,5 +1,6 @@
 import { translateIn } from '../i18n/translations.ts';
 import { useLanguage } from '../i18n/LanguageProvider';
+import { proseHeading } from '../i18n/prose.ts';
 import { readHistoriography } from '../historiography';
 import type { World } from '../store';
 import type { Artifact, Battle } from '../types';
@@ -37,7 +38,7 @@ export function Historiography({ world, artifact }: { world: World; artifact: Ar
               'historiography',
               version.continuation ? 'continuationSections' : 'sections',
             )}
-            {version.sections.map((section) => section.heading).join('; ')}.
+            {version.sections.map((section) => proseHeading(language, section.heading)).join('; ')}.
           </p>
           <Engagements
             world={world}

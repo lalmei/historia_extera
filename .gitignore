@@ -36,3 +36,6 @@ viewer/public/worlds/
 # Python bytecode from the release tooling in tools/.
 __pycache__/
 *.py[cod]
+
+# Authored peoples are private: a pack is somebody's own world.
+/peoples/

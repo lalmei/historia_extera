@@ -108,22 +108,27 @@ public static class LifeStories
     }
 
     public static void AddPatronage(
-        Figure patron, Figure client, int year, EntityId location = default)
+        Figure patron,
+        Figure client,
+        int year,
+        EntityId location = default,
+        EventKind source = EventKind.OfficeGranted,
+        BondCause cause = BondCause.Patronage)
     {
         Relate(
             patron, client,
             BondKind.Patron,
             BondKind.Client,
-            BondCause.Patronage,
+            cause,
             year,
-            EventKind.OfficeGranted,
+            source,
             client.Id,
             location,
             trust: 0.18,
             obligation: 0.10,
             reciprocalObligation: 0.35);
 
-        Remember(client, MemoryKind.Gratitude, year, EventKind.OfficeGranted, patron.Id,
+        Remember(client, MemoryKind.Gratitude, year, source, patron.Id,
             location, 0.55);
     }
 
@@ -132,7 +137,8 @@ public static class LifeStories
         Figure apprentice,
         int year,
         CareerFamily careerFamily,
-        EntityId location = default)
+        EntityId location = default,
+        EventKind source = EventKind.OccupationTaken)
     {
         Relate(
             mentor, apprentice,
@@ -140,7 +146,7 @@ public static class LifeStories
             BondKind.Apprentice,
             BondCause.Mentorship,
             year,
-            EventKind.OccupationTaken,
+            source,
             apprentice.Id,
             location,
             affection: 0.18,
@@ -149,9 +155,9 @@ public static class LifeStories
             reciprocalTrust: 0.35,
             reciprocalObligation: 0.28);
 
-        Remember(apprentice, MemoryKind.Mentorship, year, EventKind.OccupationTaken, mentor.Id,
+        Remember(apprentice, MemoryKind.Mentorship, year, source, mentor.Id,
             location, 0.62);
-        Remember(mentor, MemoryKind.Mentorship, year, EventKind.OccupationTaken, apprentice.Id,
+        Remember(mentor, MemoryKind.Mentorship, year, source, apprentice.Id,
             location, 0.42);
 
         var mentorship = new FigureMentorship(
@@ -255,6 +261,7 @@ public static class LifeStories
         {
             if (bond is null) return;
 
+            bond.BeginChange(year, BondCause.Conflict, source, null, location);
             bond.Grievance = DetMath.Clamp01(bond.Grievance - relief);
             bond.Fear = DetMath.Clamp01(bond.Fear - (relief * 0.5));
             if (warmly)
@@ -262,11 +269,6 @@ public static class LifeStories
                 bond.Affection = DetMath.Clamp(bond.Affection + (relief * 0.35), -1.0, 1.0);
                 bond.Trust = DetMath.Clamp(bond.Trust + (relief * 0.30), -1.0, 1.0);
             }
-
-            bond.LastCause = BondCause.Conflict;
-            bond.LastChangedYear = year;
-            bond.LastEventKind = source;
-            bond.LastLocationId = location;
         }
     }
 
@@ -516,11 +518,8 @@ public static class LifeStories
         FigureBond? bond = BondTo(spurned, other.Id);
         if (bond is not null)
         {
+            bond.BeginChange(year, BondCause.Courtship, source, null, location);
             bond.Affection = DetMath.Clamp(bond.Affection - 0.10, -1.0, 1.0);
-            bond.LastCause = BondCause.Courtship;
-            bond.LastChangedYear = year;
-            bond.LastEventKind = source;
-            bond.LastLocationId = location;
         }
 
         Remember(spurned, MemoryKind.Heartbreak, year, source, other.Id, location, 0.56);
@@ -612,13 +611,15 @@ public static class LifeStories
             leader.Id, intensity: 0.68);
     }
 
+    /// <summary>How the chronicle tells this engagement: a siege that was given up is no battle there.</summary>
+    internal static EventKind RecordOf(Battle battle) =>
+        battle.SiegeOutcome == SiegeOutcome.Lifted ? EventKind.SiegeLifted : EventKind.BattleFought;
+
     /// <summary>Turns one resolved engagement into pride, fear, comradeship and lasting wounds.</summary>
     public static void ResolveBattle(WorldState world, Battle battle, int year)
     {
         var participants = new List<(Figure Figure, CampaignMemory Memory)>();
-        EventKind source = battle.SiegeOutcome == SiegeOutcome.Lifted
-            ? EventKind.SiegeLifted
-            : EventKind.BattleFought;
+        EventKind source = RecordOf(battle);
 
         foreach (EntityId figureId in battle.WitnessIds)
         {
@@ -868,14 +869,7 @@ public static class LifeStories
         EntityId entity,
         EntityId location)
     {
-        FigureBond? bond = BondTo(figure, other);
-        if (bond is null) return;
-
-        bond.LastChangedYear = year;
-        bond.LastCause = BondCause.Guardianship;
-        bond.LastEventKind = source;
-        bond.LastEntityId = entity;
-        bond.LastLocationId = location;
+        BondTo(figure, other)?.BeginChange(year, BondCause.Guardianship, source, entity, location);
     }
 
     private static void Relate(
@@ -1170,12 +1164,8 @@ public static class LifeStories
         double fear,
         double grievance)
     {
+        bond.BeginChange(year, cause, sourceKind, sourceEntity, sourceLocation);
         bond.Kinds |= kinds;
-        bond.LastCause = cause;
-        bond.LastChangedYear = year;
-        bond.LastEventKind = sourceKind;
-        bond.LastEntityId = sourceEntity;
-        bond.LastLocationId = sourceLocation;
         bond.Affection = DetMath.Clamp(bond.Affection + affection, -1.0, 1.0);
         bond.Trust = DetMath.Clamp(bond.Trust + trust, -1.0, 1.0);
         bond.Obligation = DetMath.Clamp01(bond.Obligation + obligation);

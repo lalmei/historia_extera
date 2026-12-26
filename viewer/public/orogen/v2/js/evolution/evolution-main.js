@@ -45,7 +45,6 @@ const IS_TOUCH = matchMedia('(pointer: coarse)').matches;
 const SHARP_AFTER_MS = 300;               // (a scrub draws the lighter texture; the sharper one once it has settled)
 // terrain workers: on a phone a few (each holds its own copy of the meshes: memory), elsewhere one per core but one
 const WORKERS = Number(new URLSearchParams(location.search).get('workers')) || (IS_TOUCH ? 3 : null);
-const SCENE = TERRAIN_SCENES.find(s => s.id === 'cycle');      // the start world, every rule on — its length and ending set here
 
 const $ = id => document.getElementById(id);
 const ui = { canvas: $('canvas'), map: $('mapCanvas'), cont: $('sCont'), len: $('sLen'), ending: $('ending'), sim: $('simCells'), terrain: $('terrainCells'),
@@ -57,7 +56,22 @@ const ui = { canvas: $('canvas'), map: $('mapCanvas'), cont: $('sCont'), len: $(
 ui.ending.innerHTML = ENDINGS.map(e => `<option value="${e.id}">${e.label}</option>`).join('');
 const url = new URLSearchParams(location.search);
 const embedded = url.has('historia');
+// (?scene=lands: three continents placed on purpose; ?legend=1: a north of ice and a south of fire. By link only — Historia
+// Extera, docs/dev/design-legend-planets.md)
+const sceneNamed = id => TERRAIN_SCENES.find(s => s.id === id) ?? TERRAIN_SCENES.find(s => s.id === 'cycle');
+let SCENE = sceneNamed(url.get('scene'));      // the start world, every rule on — its length and ending set here
+let LEGEND = url.get('legend') === '1';               // (a planet file sets both to its own)
+// (&lands=name: a table of one's own for the placed scene, from worlds/name.lands.json beside the worlds of the library)
+let LANDS = null, landsName = /^[\w-]+$/.exec(url.get('lands') ?? '')?.[0] ?? null;
+async function loadLands() {
+    if (!landsName || LANDS) return;
+    const response = await fetch(`/worlds/${landsName}.lands.json`);
+    if (!response.ok) throw new Error(`no table of lands named ${landsName}`);
+    LANDS = await response.json();
+}
 const setIf = (el, v) => { if (v !== null && [...(el.options ?? [])].some(o => o.value === v)) el.value = v; };
+// (such a scene has its own, short length)
+if (SCENE.id !== 'cycle') { ui.len.min = ui.len.value = String(SCENE.maxMyr); ui.len.step = '10'; ui.len.value = String(SCENE.maxMyr); }
 if (url.get('cont')) ui.cont.value = url.get('cont');
 if (url.get('len')) ui.len.value = url.get('len');
 // (Greenhouse, W/m²; an older link's temp= was the same slider in °C steps of 1)
@@ -65,7 +79,7 @@ if (url.get('greenhouse')) ui.tmp.value = url.get('greenhouse'); else if (url.ge
 if (url.get('rain')) ui.prc.value = url.get('rain');
 // The planet's Temperature and Precipitation (as Generate's): the climate's options, for the preview climate and for Add
 // detail — they change the climate only, not the history (plans/V1_NEW_CLIMATE_PLAN.md, phase 7)
-const climateOptions = () => ({ greenhouseWm2: Number(ui.tmp.value), precipScale: Math.max(0, 1 + 0.5 * Number(ui.prc.value)) });
+const climateOptions = () => ({ greenhouseWm2: Number(ui.tmp.value), precipScale: Math.max(0, 1 + 0.5 * Number(ui.prc.value)), ...(LEGEND ? { legend: true } : {}) });
 const climateKey = () => `${Number(ui.tmp.value)}|${Number(ui.prc.value)}`;
 // (a phone builds on 20K plates by default: a 1200 Myr history takes ~40 s on a desktop at 20K, ~85 s at 40K, and a phone's
 // cores are several times slower — plans/V2_FULL_PLANET_PLAN.md, step A)
@@ -157,7 +171,7 @@ $('loadFile').addEventListener('change', e => { const f = e.target.files[0]; e.t
 ui.terrain.addEventListener('change', () => setTerrainDetail());
 // (more: how far the history was kept going — a link rebuilds the same history, run on as far)
 const saveUrl = () => !embedded && history.replaceState(null, '', `?seed=${encodeURIComponent(seedShown())}&cont=${ui.cont.value}&len=${ui.len.value}&end=${ui.ending.value}&sim=${ui.sim.value}&terrain=${ui.terrain.value}` +
-    (Number(ui.tmp.value) ? `&greenhouse=${ui.tmp.value}` : '') + (Number(ui.prc.value) ? `&rain=${ui.prc.value}` : '') + (B?.moreTo ? `&more=${B.moreTo}` : ''));
+    (Number(ui.tmp.value) ? `&greenhouse=${ui.tmp.value}` : '') + (Number(ui.prc.value) ? `&rain=${ui.prc.value}` : '') + (B?.moreTo ? `&more=${B.moreTo}` : '') + (SCENE.id === 'cycle' ? '' : `&scene=${SCENE.id}`) + (landsName ? `&lands=${landsName}` : '') + (LEGEND ? '&legend=1' : ''));
 let linkedMore = Number(url.get('more')) || 0;          // (the first build only: a new world starts at its length)
 // Keep going: the history runs on in pieces this long, until stopped (a multiple of the step grid and of the snapshot
 // interval — pieces of the one history, the same as a single run: tectonics/simulate.js, resume)
@@ -269,10 +283,12 @@ async function build() {
     await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));            // (let the status paint first)
     if (B !== b) return;
     try {
+        await loadLands();
+        if (B !== b) return;
         b.simMesh = simMeshOf(simCells);
         loading.update('start', { label: `Seed ${seedShown()} · building the start world…` });
         const meshReady = terrainMeshAsync(terrainCells);
-        const run = runHistory({ list: 'terrain', scene: SCENE, ending, start: { continentalFraction: cont }, lengthMyr: len, keep: !embedded }, b.simMesh, seed, SNAPSHOT_MYR,
+        const run = runHistory({ list: 'terrain', scene: SCENE, ending, start: { continentalFraction: cont, lands: LANDS }, lengthMyr: len, keep: !embedded }, b.simMesh, seed, SNAPSHOT_MYR,
             t => { if (B === b) progress(b, t); },
             frame => { if (B !== b) return; if (!b.frames.length) console.info(`[evolution] first frame simulated at ${((performance.now() - b.started) / 1000).toFixed(1)} s`); b.frames.push(frame); b.player?.addFrame(frame); if (frame.time > Number(ui.time.max)) setScale(frame.time); rail(); },
             b.controller.signal);
@@ -294,7 +310,8 @@ async function build() {
         if (!b.retexturing) status(b.doneText, 1);
         dirty = true;
         updateCard();
-        if (embedded) {
+        // (a placed scene is about its last moment: shown in detail at once)
+        if (embedded || SCENE.id !== 'cycle') {
             b.moreTo = 0;
             // (the plates still to be watched play on over the detail being added: coverDetail)
             if (SMALL_DEVICE) showFinalFrame();
@@ -407,7 +424,7 @@ async function replayHistory(b) {
     };
     let run = null;
     try {
-        run = await runHistory({ list: 'terrain', scene: SCENE, ending: b.ending, start: { continentalFraction: b.contPct / 100 }, lengthMyr: b.lengthMyr, keep: true, collect: false },
+        run = await runHistory({ list: 'terrain', scene: SCENE, ending: b.ending, start: { continentalFraction: b.contPct / 100, lands: LANDS }, lengthMyr: b.lengthMyr, keep: true, collect: false },
             b.simMesh, b.seed, SNAPSHOT_MYR, onTime, onFrame, ctl.signal);
         // (a history kept going before it was saved: run on as far, in the same pieces)
         let { time, steps } = run;
@@ -492,6 +509,8 @@ async function loadPlanet(file) {
     // (the terrain drawn while scrubbing: as it was, but at most a phone's finest)
     const terrainCells = IS_TOUCH ? Math.min(640000, s.terrain) : s.terrain;
     leaveWorld();
+    SCENE = sceneNamed(s.scene); LEGEND = s.legend === true; LANDS = s.lands ?? null; landsName = null;
+    if (s.len < Number(ui.len.min)) ui.len.min = String(s.len);
     const b = B = newWorld({ simCells: s.sim, endMyr: m.history.toMyr, lengthMyr: s.len, live: false, loading: true, opened: name,
         seed: s.seed, seedText: s.seedText ?? null, contPct: s.cont, ending: s.ending, moreTo: s.more || 0, simMyr: m.history.simMyr, steps: m.history.steps, stopped: m.history.stopped });
     // its settings, and the link to them (the same history again, built here)
@@ -836,7 +855,7 @@ const planetFile = {
         if (b.finishes.get(frame) !== fin) throw new Error('this moment is no longer the detailed one');
         const [greenhouse, rain] = fin.climateKey.split('|').map(Number);
         const { blob } = await savePlanet({
-            settings: { seed: b.seed, ...(b.seedText ? { seedText: b.seedText } : {}), cont: b.contPct, len: b.lengthMyr, ending: b.ending, sim: b.simCells, terrain: b.terrainCells, greenhouse, rain, more: b.moreTo || 0 },
+            settings: { seed: b.seed, ...(b.seedText ? { seedText: b.seedText } : {}), cont: b.contPct, len: b.lengthMyr, ending: b.ending, sim: b.simCells, terrain: b.terrainCells, greenhouse, rain, more: b.moreTo || 0, ...(SCENE.id === 'cycle' ? {} : { scene: SCENE.id }), ...(LANDS ? { lands: LANDS } : {}), ...(LEGEND ? { legend: true } : {}) },
             history: { frames: b.frames, simMesh: b.simMesh, simMyr: b.simMyr, steps: b.steps, stopped: b.stopped ?? null, snapshotMyr: SNAPSHOT_MYR, omit: [...(b.lacking ?? [])] },
             detail: { frame, fin }, onProgress: progress });
         return { blob, name: fileName(['orogen', b.seedText ?? b.seed, `${Math.round(frame.time)}Myr`], 'orogen') };

@@ -28,7 +28,7 @@ namespace HistoryEngine.World;
 /// </remarks>
 public static class HolySites
 {
-    private enum Setting
+    internal enum Setting
     {
         Sea,
         River,
@@ -224,7 +224,7 @@ public static class HolySites
     /// carpentry with it. Climate is allowed a smaller say so a desert congregation of a
     /// northern tongue still raises something that can stand in the wind.
     /// </remarks>
-    private static SacredTradition TraditionOf(
+    internal static SacredTradition TraditionOf(
         WorldState world, Culture culture, Region region, IRng lore)
     {
         int nordic = 0;
@@ -289,7 +289,7 @@ public static class HolySites
         return lore.Pick(tied);
     }
 
-    private static Setting SettingOf(Settlement settlement, Region region, bool independent)
+    internal static Setting SettingOf(Settlement settlement, Region region, bool independent)
     {
         if (settlement.Site is SiteCharacter.Harbour or SiteCharacter.Coastal or SiteCharacter.Estuary
             || region.IsCoastal)

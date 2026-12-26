@@ -4,7 +4,7 @@ import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { paramsFromExport, paramsFromSearch } from './generate.ts';
+import { generatorSearch, paramsFromExport, paramsFromSearch, worldFileName } from './generate.ts';
 import { normalizeExport } from './compat.ts';
 import type { WorldExport } from './types.ts';
 import { rerunSettings } from './rerun.mjs';
@@ -27,6 +27,21 @@ test('renamed imports retain the recorded civilization count, ignoring misleadin
       seed: 42, years: 300, civs: 3, size: 4096, eastWestPeriodic: false,
     });
   }
+});
+
+test('real ways are asked for, named and rerun only where a world has them', () => {
+  const data = fixture();
+  data.meta.generation!.realWays = true;
+  const params = paramsFromExport(data)!;
+  assert.equal(params.realWays, true);
+  assert.equal(worldFileName(params), 'world-s42-y300-c3-z4096-ways.json.gz');
+  assert.deepEqual(paramsFromSearch(generatorSearch(params)), params);
+  assert.ok(!('realWays' in paramsFromSearch('seed=1')!));
+
+  const more = { ...params, features: ['land', 'ruins'] };
+  assert.equal(worldFileName(more), 'world-s42-y300-c3-z4096-ways-f401.json.gz');
+  assert.deepEqual(paramsFromSearch(generatorSearch(more)), more);
+  assert.deepEqual(paramsFromSearch('seed=1&with=ruins,dragons,land')!.features, ['land', 'ruins']);
 });
 
 test('filename-only bookmarks cannot silently substitute defaults', () => {

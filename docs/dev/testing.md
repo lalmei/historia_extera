@@ -89,6 +89,16 @@ changes.
 Local release artifacts are ad-hoc signed. Public distribution also needs Developer ID
 signing and notarization, which the local build does not prove.
 
+The Windows app has its own server, tested with the real engine behind it:
+
+```bash
+dotnet test src/HistoryEngine.LocalServer.Tests
+powershell -ExecutionPolicy Bypass -File tools/build_windows_release.ps1
+```
+
+The first runs everywhere. The second needs Windows. See
+[Native Windows app](viewer.md#native-windows-app) for driving the window from a script.
+
 ## Regenerating the golden
 
 The standard fingerprint uses seed 42, 300 years, 8 civilizations, size 4096, and raster 64:

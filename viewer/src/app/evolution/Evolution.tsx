@@ -2,12 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { RunActions, RunProgress } from '../components/RunProgress';
 import { cancelRun, finishRun, readRun, POLL_MS, type Run, type RunParams } from '../generate';
 import { useLanguage } from '../i18n/LanguageProvider';
+import { errorMessage } from '../i18n/french.ts';
 import { evolutionText } from './labels';
 import {
   evolutionURL,
   planetBody,
+  planetLayers,
   readBirth,
-  planetURL,
+  planetFile,
   startPlanetRun,
   type PlanetBridge,
 } from './planet';
@@ -130,13 +132,12 @@ function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
     try {
       let blob: Blob;
       if (archive) {
-        const response = await fetch(planetURL(archive), { signal });
-        if (!response.ok) throw new Error('Planet · HTTP ' + response.status);
-        blob = await response.blob();
+        blob = (await planetFile(archive, signal)).file;
       } else blob = await bridge.current!.save();
       if (signal.aborted) return;
       const body = planetBody(terrain, blob);
-      const result = await startPlanetRun(params, body, signal, () => window.confirm(tr('replace')), snapshot, terrain.rivers);
+      const result = await startPlanetRun(params, body, signal, () => window.confirm(tr('replace')), snapshot,
+        planetLayers(terrain));
       if (!result) return archive && onClose();
       if (signal.aborted) {
         await cancelRun(result.id);
@@ -274,7 +275,7 @@ function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
         )}
         {error ? (
           <div className="he-evolution-status" role="alert">
-            <p>{error}</p>
+            <p>{errorMessage(language, error)}</p>
             <button onClick={retry}>
               {tr(terrain && !active ? 'resume' : 'retry')}
             </button>

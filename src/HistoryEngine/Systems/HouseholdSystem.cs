@@ -270,6 +270,7 @@ public sealed class HouseholdSystem : ISystem
         if (figure.DynastyId.IsNone && !Offices.HeadsAHousehold(figure, year)) return false;
         if (!InAStandingRealm(world, figure)) return false;
         if (VowedToCelibacy(world, figure)) return false;
+        if (world.History?.KeepsSingle(world, figure, year) == true) return false;
 
         return ranks.TryGetValue(figure.Id, out int rank) && rank <= MarriageableRank;
     }
@@ -507,6 +508,7 @@ public sealed class HouseholdSystem : ISystem
         if (figure.AgeIn(year) < MarriageAge) return false;
         if (!InAStandingRealm(world, figure)) return false;
         if (VowedToCelibacy(world, figure)) return false;
+        if (world.History?.KeepsSingle(world, figure, year) == true) return false;
 
         return !Marriageable(world, figure, ranks, year);
     }
@@ -568,6 +570,7 @@ public sealed class HouseholdSystem : ISystem
                 if (PinnedByOffice(candidate)) continue;
 
                 if (Succession.AreCloseKin(world, figure, candidate)) continue;
+                if (world.History?.Apart(figure.CivilizationId, candidate.CivilizationId, year) == true) continue;
 
                 candidates.Add(candidate);
             }

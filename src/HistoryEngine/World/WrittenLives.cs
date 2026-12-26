@@ -1,0 +1,862 @@
+using System.Globalization;
+using HistoryEngine.Biography;
+using HistoryEngine.Biography.Evidence;
+using HistoryEngine.Biography.Interpretation;
+using HistoryEngine.Biography.Selection;
+using HistoryEngine.Core;
+using HistoryEngine.Entities;
+using HistoryEngine.Events;
+
+namespace HistoryEngine.World;
+
+/// <summary>Who wrote a book and who asked for it. Either may be nobody the record knows.</summary>
+internal readonly record struct BookHands(Figure? Writer, Figure? Patron);
+
+/// <summary>What one account of a life holds, settled before a word of it is written.</summary>
+/// <remarks>
+/// Everything a scribe can get wrong is wrong here already: the years are the years told and the
+/// motive is the one told. The prose only reads it. The few facts a later retelling starts from
+/// (#239) are taken from here too, and not read back out of the sentences.
+/// </remarks>
+internal sealed record LifeTelling(
+    LifeBasis Basis,
+    LifeMotive? Motive,
+    IReadOnlyList<FigureUndertaking> Vows,
+    IReadOnlyList<LifeMoment> Turns,
+    IReadOnlyList<EntityId> Friends,
+    IReadOnlyList<EntityId> Teachers,
+    IReadOnlyList<EntityId> Pupils);
+
+/// <summary>Writes the life of a person as somebody of their world could have written it (#238).</summary>
+/// <remarks>
+/// <para><b>What the writer had to go on decides the book.</b> A daughter remembers four turns of a
+/// life and gets few of them wrong. A scribe with two old books finds two. Somebody with neither
+/// repeats the one thing people still say, and admits that little was known. A thin book is a true
+/// picture of a town that kept nothing.</para>
+///
+/// <para><b>Nothing secret.</b> The turns come from the chronicle and the themes from evidence
+/// filtered by <see cref="PublicRecord"/>, so no book can tell of a plot nobody found out.</para>
+///
+/// <para>Each sentence is one plain template with names in it. The viewer translates books by
+/// matching those templates, so a sentence built from pieces would stay in English.</para>
+/// </remarks>
+internal static class WrittenLives
+{
+    /// <summary>How young somebody can be and still remember a person as a witness.</summary>
+    private const int MemoryAge = 8;
+
+    /// <summary>Works a writer names among those they read. The rest would be a catalogue.</summary>
+    private const int WorksNamed = 3;
+
+    private const int OfficesNamed = 5;
+
+    private const int SharedChildhood = 12;
+
+    private const int ChildrenNamed = 6;
+
+    public static TomeContents Compose(
+        WorldState world,
+        Settlement town,
+        Figure figure,
+        int year,
+        IRng rng,
+        double learning,
+        BookHands hands)
+    {
+        IRng life = rng.Fork("life");
+        PublicRecord known = PublicRecord.Of(world, figure, year);
+        List<Artifact> works = WorksNaming(world, town, figure.Id, year);
+        LifeBasis basis = Basis(figure, year, hands, works);
+
+        var context = new BiographyContext(
+            figure,
+            BiographyContext.StandingYear(figure, year),
+            world.NameOf,
+            id => world.Figures.Contains(id) ? world.Figures[id].Sex : null,
+            known.Events
+                .Where(entry => entry.Kind == EventKind.OccupationTaken && entry.Subject == figure.Id)
+                .Select(entry => entry.Year)
+                .ToList(),
+            known);
+        IReadOnlyList<BiographyInterpretation> themes = InterpretationSelector.Select(
+            InterpretationEngine.Evaluate(context, EvidenceExtractor.Extract(context), InclinationRules.All),
+            maxCount: 4);
+
+        LifeTelling telling = Plan(world, context, known, themes, basis, year, life, learning);
+
+        var sections = new List<TomeSection>();
+        Add(sections, "Origins", Origins(world, figure, known, year, basis));
+        Add(sections, "What they wanted", Wants(figure, telling, year));
+        Add(sections, "Turning points", Turns(telling));
+        Add(sections, "The people around them", People(world, figure, known, telling, year));
+        Add(sections, "Offices and standing", Standing(world, figure, known, themes, telling, year));
+        Add(sections, "How this is known", Closing(world, town, figure, year, hands, basis, works));
+
+        return new TomeContents(TomeContentKind.Biography, figure.Id, EntityId.None, sections, year)
+        {
+            Basis = basis,
+            Told = Told(world, figure, telling, year),
+        };
+    }
+
+    /// <summary>What this account leaves with its reader: its weightiest turn, and one of each other thing.</summary>
+    private static LifeTold Told(WorldState world, Figure figure, LifeTelling telling, int year)
+    {
+        LifeMoment? turn = telling.Turns
+            .OrderByDescending(moment => moment.Weight)
+            .ThenBy(moment => moment.Order)
+            .FirstOrDefault();
+        EntityId companion = telling.Friends
+            .Concat(telling.Teachers)
+            .Concat(telling.Pupils)
+            .Concat(Existing(world, figure.SpouseIds, year))
+            .FirstOrDefault(EntityId.None);
+        return new LifeTold(
+            turn is null ? null : new ToldFact(turn.Clause, turn.References, turn.Year),
+            telling.Motive is { } motive ? new ToldFact(motive.Wanted, motive.References) : null,
+            companion,
+            Death(figure, year, telling.Basis == LifeBasis.Hearsay) is { } death
+                ? new ToldFact(death, Array.Empty<EntityId>(), figure.DeathYear)
+                : null);
+    }
+
+    // -----------------------------------------------------------------------
+    // What the writer had to go on
+    // -----------------------------------------------------------------------
+
+    private static LifeBasis Basis(Figure figure, int year, BookHands hands, List<Artifact> works)
+    {
+        if (hands.Writer is { } writer
+            && (writer.Id == figure.Id
+                || (hands.Patron?.Id == figure.Id && figure.IsAlive)
+                || (Overlapped(writer, figure, year) && Tie(writer, figure) is not null)))
+        {
+            return LifeBasis.Witness;
+        }
+
+        return works.Exists(IsRecord) ? LifeBasis.Record : LifeBasis.Hearsay;
+    }
+
+    /// <summary>
+    /// Whether a work tells a later writer anything. A tale does not, nor a life that was itself hearsay:
+    /// whoever reads one knows what people said, and no more.
+    /// </summary>
+    private static bool IsRecord(Artifact work) =>
+        work.TomeContents is { Kind: not TomeContentKind.Legend, Basis: not LifeBasis.Hearsay };
+
+    /// <summary>Whether the writer was old enough to remember them. Blood alone is no memory.</summary>
+    private static bool Overlapped(Figure writer, Figure figure, int year) =>
+        writer.AgeIn(figure.DeathYear is int death && death <= year ? death : year) >= MemoryAge;
+
+    /// <summary>What the writer was to the person, or null where they were nothing anybody knew of.</summary>
+    /// <remarks>
+    /// A shared conspiracy is a tie too, and is passed over: a book does not say how its writer came
+    /// to know somebody that way.
+    /// </remarks>
+    private static string? Tie(Figure writer, Figure figure)
+    {
+        if (LifeStories.BondTo(writer, figure.Id) is not { } bond) return null;
+
+        bool woman = writer.Sex == Sex.Female;
+        BondKind kinds = bond.Kinds;
+        if ((kinds & BondKind.Spouse) != 0) return woman ? "wife" : "husband";
+        if ((kinds & BondKind.Child) != 0) return woman ? "daughter" : "son";
+        if ((kinds & BondKind.Parent) != 0) return woman ? "mother" : "father";
+        if ((kinds & BondKind.Sibling) != 0) return woman ? "sister" : "brother";
+        if ((kinds & BondKind.Ward) != 0) return "ward";
+        if ((kinds & BondKind.Guardian) != 0) return "guardian";
+        if ((kinds & BondKind.Kin) != 0) return "relative";
+        if ((kinds & BondKind.Friend) != 0) return "friend";
+        if ((kinds & BondKind.Apprentice) != 0) return "pupil";
+        if ((kinds & BondKind.Mentor) != 0) return "teacher";
+        if ((kinds & BondKind.Client) != 0) return "client";
+        if ((kinds & BondKind.Patron) != 0) return "patron";
+        if ((kinds & BondKind.Companion) != 0) return "companion";
+        if ((kinds & (BondKind.Rival | BondKind.Enemy)) != 0) return "enemy";
+        return null;
+    }
+
+    /// <summary>The books and copies a town keeps that name somebody, in the order they were written.</summary>
+    internal static List<Artifact> WorksNaming(WorldState world, Settlement town, EntityId id, int year)
+    {
+        var works = new List<Artifact>();
+        foreach (Artifact artifact in world.Artifacts)
+        {
+            if (artifact.TomeContents is not { } contents || artifact.CreatedYear > year) continue;
+
+            bool kept = (artifact.IsExtant && artifact.HolderId == town.Id)
+                || contents.Copies.Exists(copy => copy.SettlementId == town.Id && copy.SurvivedTo(year));
+            if (!kept) continue;
+
+            if (contents.SubjectId == id
+                || contents.Sections.Exists(section => section.References.Contains(id)))
+            {
+                works.Add(artifact);
+            }
+        }
+
+        return works;
+    }
+
+    // -----------------------------------------------------------------------
+    // What is told, and what is told wrong
+    // -----------------------------------------------------------------------
+
+    private static LifeTelling Plan(
+        WorldState world,
+        BiographyContext context,
+        PublicRecord known,
+        IReadOnlyList<BiographyInterpretation> themes,
+        LifeBasis basis,
+        int year,
+        IRng life,
+        double learning)
+    {
+        Figure figure = context.Figure;
+        int count = basis switch { LifeBasis.Witness => 4, LifeBasis.Record => 2, _ => 1 };
+        int last = context.Year;
+
+        List<FigureUndertaking> vows = Vows(figure, known).Take(count / 2).ToList();
+        List<LifeMoment> moments = LifeMoments.Of(world, figure, known)
+            .Where(moment => !vows.Exists(vow => Keeps(moment, vow, year)))
+            .ToList();
+
+        var turns = new List<LifeMoment>();
+        foreach (LifeMoment moment in LifeMoments.Choose(moments, count))
+        {
+            IRng memory = life.Fork("turn", moment.Order);
+            bool listed = moment.Dated && basis != LifeBasis.Hearsay;
+            int told = !listed && Errs(memory, basis, learning, year - moment.Year)
+                ? Moved(memory, moment.Year, basis, Math.Max(1, figure.BirthYear), last)
+                : moment.Year;
+            turns.Add(moment with { Year = told });
+        }
+
+        turns = turns.OrderBy(moment => moment.Year).ThenBy(moment => moment.Order).ToList();
+
+        int age = year - last;
+        List<LifeMotive> motives = LifeMotives.Of(world, context, themes);
+        LifeMotive? motive = motives.Count == 0 ? null : motives[0];
+        IRng guess = life.Fork("motive");
+        if (motives.Count > 1 && Errs(guess, basis, learning, age))
+        {
+            motive = motives[guess.Fork("other").NextInt(1, motives.Count)];
+        }
+
+        List<EntityId> friends = Friends(figure, known, year);
+        List<EntityId> teachers = Taught(figure, year, teachers: true);
+        List<EntityId> pupils = Taught(figure, year, teachers: false);
+
+        // One of the people around them drops out of the account.
+        IRng forgotten = life.Fork("companion");
+        int companions = friends.Count + teachers.Count + pupils.Count;
+        if (companions > 0 && Errs(forgotten, basis, learning, age))
+        {
+            int gone = forgotten.Fork("who").NextInt(companions);
+            if (gone < friends.Count) friends.RemoveAt(gone);
+            else if (gone < friends.Count + teachers.Count) teachers.RemoveAt(gone - friends.Count);
+            else pupils.RemoveAt(gone - friends.Count - teachers.Count);
+        }
+
+        int named = basis switch { LifeBasis.Witness => 3, LifeBasis.Record => 1, _ => 0 };
+        return new LifeTelling(
+            basis,
+            motive,
+            vows,
+            turns,
+            friends.Take(named).ToList(),
+            teachers.Take(named).ToList(),
+            pupils.Take(named).ToList());
+    }
+
+    /// <summary>The vows this person took aloud: a pilgrimage for the dead, or revenge.</summary>
+    private static IEnumerable<FigureUndertaking> Vows(Figure figure, PublicRecord known) =>
+        figure.Undertakings.Where(goal =>
+            goal.Kind is UndertakingKind.Pilgrimage or UndertakingKind.Revenge
+            && known.Events.Any(entry =>
+                entry.Kind == EventKind.UndertakingStarted
+                && entry.Subject == figure.Id
+                && entry.Year == goal.StartYear
+                && entry.DataValue("objective") == goal.Objective));
+
+    /// <summary>Whether a journey is the keeping of a vow the book has already told.</summary>
+    private static bool Keeps(LifeMoment moment, FigureUndertaking vow, int year) =>
+        moment.Kind == MomentKind.Road
+        && moment.Year >= vow.StartYear
+        && moment.Year <= (vow.EndYear ?? year)
+        && moment.References.Contains(vow.DestinationId);
+
+    /// <summary>
+    /// Whether this fact came down wrong. The odds are those of every other book; what the writer had
+    /// to go on only says how much learning is worth and how long ago it may as well have been.
+    /// </summary>
+    internal static bool Errs(IRng rng, LifeBasis basis, double learning, int age) => basis switch
+    {
+        LifeBasis.Witness => Tomes.Misremembers(rng, DetMath.Clamp01(learning + 0.30), age),
+        LifeBasis.Record => Tomes.Misremembers(rng, learning, age),
+        _ => Tomes.Misremembers(rng, learning * 0.40, Math.Max(age, 80)),
+    };
+
+    private static int Moved(IRng rng, int year, LifeBasis basis, int first, int last)
+    {
+        int reach = basis switch
+        {
+            LifeBasis.Witness => 2,
+            LifeBasis.Record => 5,
+            _ => Tomes.MemoryDriftYears,
+        };
+        IRng drift = rng.Fork("drift");
+        int by = drift.NextInt(1, reach + 1);
+        int told = drift.Chance(0.5) ? year + by : year - by;
+        return Math.Min(Math.Max(told, first), Math.Max(first, last));
+    }
+
+    private static List<EntityId> Friends(Figure figure, PublicRecord known, int year)
+    {
+        var friends = new List<EntityId>();
+        foreach (FigureAffinity affinity in figure.Affinities)
+        {
+            if (!known.Knows(affinity) || friends.Contains(affinity.Other(figure.Id))) continue;
+            if (figure.SpouseIds.Contains(affinity.Other(figure.Id))) continue;
+            if (affinity.Outcome == AffinityOutcome.Betrayed) continue;
+
+            bool declared = affinity.Acts.Exists(act =>
+                act.Year <= year
+                && act.SourceKind == EventKind.AffinityDeepened
+                && act.Stage == AffinityStage.Friendship);
+            if (declared) friends.Add(affinity.Other(figure.Id));
+        }
+
+        return friends;
+    }
+
+    private static List<EntityId> Taught(Figure figure, int year, bool teachers)
+    {
+        var people = new List<EntityId>();
+        foreach (FigureMentorship tie in figure.Mentorships)
+        {
+            if (tie.StartYear > year || (tie.ApprenticeId == figure.Id) != teachers) continue;
+
+            EntityId other = teachers ? tie.MentorId : tie.ApprenticeId;
+            if (!people.Contains(other)) people.Add(other);
+        }
+
+        return people;
+    }
+
+    // -----------------------------------------------------------------------
+    // The sections
+    // -----------------------------------------------------------------------
+
+    /// <summary>A passage being written, and everybody it names.</summary>
+    private sealed class Passage
+    {
+        private readonly List<string> _sentences = new();
+        private readonly List<EntityId> _named = new();
+
+        public bool IsEmpty => _sentences.Count == 0;
+
+        public Passage(params EntityId[] named) => _named.AddRange(named);
+
+        public void Say(string sentence, params EntityId[] named) => Say(sentence, (IEnumerable<EntityId>)named);
+
+        public void Say(string sentence, IEnumerable<EntityId> named)
+        {
+            _sentences.Add(sentence);
+            _named.AddRange(named);
+        }
+
+        public TomeSection Under(string heading) =>
+            Tomes.Section(heading, string.Join(" ", _sentences), _named);
+    }
+
+    private static void Add(List<TomeSection> sections, string heading, Passage passage)
+    {
+        if (!passage.IsEmpty) sections.Add(passage.Under(heading));
+    }
+
+    private static Passage Origins(
+        WorldState world, Figure figure, PublicRecord known, int year, LifeBasis basis)
+    {
+        Pronouns p = Pronouns.Of(figure);
+        var text = new Passage(figure.Id);
+        bool placed = world.Settlements.Contains(figure.BirthSettlementId);
+        string born = basis == LifeBasis.Hearsay ? " is said to have been born " : " was born ";
+        text.Say(
+            figure.FullName + born
+                + (figure.BirthYear < 1 ? "before the years were counted" : "in " + Number(figure.BirthYear))
+                + (placed ? " at " + world.NameOf(figure.BirthSettlementId) : string.Empty) + ".",
+            figure.BirthSettlementId);
+
+        if (basis != LifeBasis.Hearsay)
+        {
+            List<EntityId> parents = Existing(world, figure.Parents(), year);
+            if (parents.Count > 0)
+            {
+                text.Say(
+                    p.Subject + " was the " + (figure.Sex == Sex.Female ? "daughter" : "son") + " of "
+                        + Names(world, parents) + ".",
+                    parents);
+            }
+        }
+
+        bool founder = known.Events.Any(entry =>
+            entry.Kind == EventKind.DynastyFounded && entry.Object == figure.Id);
+        if (world.Dynasties.Contains(figure.DynastyId) && !founder)
+        {
+            text.Say(p.Subject + " belonged to the " + world.NameOf(figure.DynastyId) + " house.", figure.DynastyId);
+        }
+
+        if (basis == LifeBasis.Hearsay)
+        {
+            if (founder && world.Dynasties.Contains(figure.DynastyId))
+            {
+                text.Say("The " + world.NameOf(figure.DynastyId) + " house began with " + p.Him + ".", figure.DynastyId);
+            }
+
+            return text;
+        }
+
+        foreach (HistoryEvent entry in known.Events)
+        {
+            if (entry.Kind != EventKind.OccupationTaken || entry.Subject != figure.Id) continue;
+
+            string how = entry.DataValue(Narration.VoiceDataKey) == "young" ? " was put to " : " took to ";
+            bool there = world.Settlements.Contains(entry.Location);
+            text.Say(
+                p.Subject + how + entry.DataValue("occupation")
+                    + (there ? " at " + world.NameOf(entry.Location) : string.Empty)
+                    + " in " + Number(entry.Year) + ".",
+                entry.Location);
+            break;
+        }
+
+        var homes = new List<EntityId>();
+        foreach (Residence home in figure.Residences)
+        {
+            if (home.FromYear > year
+                || home.SettlementId == figure.BirthSettlementId
+                || homes.Contains(home.SettlementId)
+                || !world.Settlements.Contains(home.SettlementId))
+            {
+                continue;
+            }
+
+            homes.Add(home.SettlementId);
+        }
+
+        if (homes.Count > 0)
+        {
+            homes = homes.Take(3).ToList();
+            text.Say(p.Subject + (placed ? " later lived at " : " lived at ") + Names(world, homes) + ".", homes);
+        }
+
+        return text;
+    }
+
+    private static Passage Wants(Figure figure, LifeTelling telling, int year)
+    {
+        Pronouns p = Pronouns.Of(figure);
+        var text = new Passage(figure.Id);
+
+        if (telling.Motive is { } motive)
+        {
+            string wanted = p.He + " wanted " + motive.Wanted + ".";
+            text.Say(
+                telling.Basis == LifeBasis.Hearsay ? "It is said that " + wanted : Tomes.Capital(wanted),
+                motive.References);
+        }
+        else
+        {
+            text.Say(telling.Basis == LifeBasis.Witness
+                ? p.Subject + " never said what " + p.He + " wanted."
+                : "Nobody wrote down what " + p.He + " wanted.");
+        }
+
+        foreach (FigureUndertaking goal in telling.Vows)
+        {
+            string vow = "In " + Number(goal.StartYear) + " " + p.He + " swore to "
+                + (goal.Kind == UndertakingKind.Revenge ? "take " : "make ") + goal.Objective;
+            bool over = goal.EndYear is int end && end <= year;
+            string outcome = !over ? "."
+                : goal.State == UndertakingState.Succeeded ? ", and did."
+                : ", and never did.";
+            text.Say(vow + outcome, goal.TargetId, goal.DestinationId, goal.ViaId);
+        }
+
+        return text;
+    }
+
+    private static Passage Turns(LifeTelling telling)
+    {
+        var text = new Passage();
+        foreach (LifeMoment turn in telling.Turns)
+        {
+            text.Say(
+                (telling.Basis == LifeBasis.Hearsay ? "It is said that in " : "In ")
+                    + Number(turn.Year) + " " + turn.Clause + ".",
+                turn.References);
+        }
+
+        return text;
+    }
+
+    private static Passage People(
+        WorldState world, Figure figure, PublicRecord known, LifeTelling telling, int year)
+    {
+        Pronouns p = Pronouns.Of(figure);
+        bool rumour = telling.Basis == LifeBasis.Hearsay;
+        var text = new Passage(figure.Id);
+
+        if (!rumour && GrewUpWith(world, figure, year) is { Count: > 0 } siblings)
+        {
+            siblings = siblings.Take(telling.Basis == LifeBasis.Witness ? 4 : 2).ToList();
+            text.Say(p.Subject + " grew up with " + Names(world, siblings) + ".", siblings);
+        }
+
+        List<EntityId> spouses = Existing(world, figure.SpouseIds, year);
+        foreach (EntityId spouse in spouses)
+        {
+            HistoryEvent? wedding = known.Events.FirstOrDefault(entry =>
+                entry.Kind == EventKind.FigureMarried && (entry.Subject == spouse || entry.Object == spouse));
+            text.Say(
+                p.Subject + " married " + world.NameOf(spouse)
+                    + (wedding is null || rumour ? string.Empty : " in " + Number(wedding.Year)) + ".",
+                spouse);
+        }
+
+        List<EntityId> children = Existing(world, figure.ChildIds, year);
+        if (children.Count > 0)
+        {
+            if (rumour)
+            {
+                // The one who ruled, or the first: the name a town would still have.
+                EntityId heir = children.Find(id =>
+                    world.Figures[id].Offices.Exists(office => office.Kind == OfficeKind.Ruler && office.FromYear <= year));
+                if (heir.IsNone) heir = children[0];
+                text.Say(
+                    children.Count == 1
+                        ? p.Subject + " had a child, " + world.NameOf(heir) + "."
+                        : p.Subject + " had children, and only " + world.NameOf(heir) + " is still named.",
+                    heir);
+            }
+            else
+            {
+                List<EntityId> named = children.Take(ChildrenNamed).ToList();
+                text.Say(
+                    children.Count == 1
+                        ? p.Possessive + " only child was " + Names(world, named) + "."
+                        : children.Count == named.Count
+                            ? p.Possessive + " children were " + Names(world, named) + "."
+                            : p.Subject + " had " + Number(children.Count) + " children, the first of them "
+                                + Names(world, named) + ".",
+                    named);
+            }
+        }
+
+        if (telling.Teachers.Count > 0)
+        {
+            text.Say(p.Subject + " learned from " + Names(world, telling.Teachers) + ".", telling.Teachers);
+        }
+
+        if (telling.Pupils.Count > 0)
+        {
+            text.Say(p.Subject + " taught " + Names(world, telling.Pupils) + ".", telling.Pupils);
+        }
+
+        if (telling.Friends.Count > 0)
+        {
+            text.Say(
+                p.Possessive + (telling.Friends.Count == 1 ? " friend was " : " friends were ")
+                    + Names(world, telling.Friends) + ".",
+                telling.Friends);
+        }
+
+        if (text.IsEmpty)
+        {
+            text.Say("Nobody is named beside " + p.Him + ".");
+        }
+
+        return text;
+    }
+
+    /// <summary>Brothers and sisters near enough in age to have shared a house.</summary>
+    private static List<EntityId> GrewUpWith(WorldState world, Figure figure, int year)
+    {
+        var siblings = new List<EntityId>();
+        foreach (EntityId parent in figure.Parents())
+        {
+            if (!world.Figures.Contains(parent)) continue;
+
+            foreach (EntityId id in Existing(world, world.Figures[parent].ChildIds, year))
+            {
+                Figure child = world.Figures[id];
+                if (id == figure.Id || siblings.Contains(id)) continue;
+                if (Math.Abs(child.BirthYear - figure.BirthYear) > SharedChildhood) continue;
+
+                // One who died in the cradle was not grown up with.
+                if (child.AgeAtDeath is int age && age < MemoryAge) continue;
+
+                siblings.Add(id);
+            }
+        }
+
+        return siblings;
+    }
+
+    private static Passage Standing(
+        WorldState world,
+        Figure figure,
+        PublicRecord known,
+        IReadOnlyList<BiographyInterpretation> themes,
+        LifeTelling telling,
+        int year)
+    {
+        Pronouns p = Pronouns.Of(figure);
+        bool rumour = telling.Basis == LifeBasis.Hearsay;
+        var text = new Passage(figure.Id);
+
+        Offices(world, figure, year, rumour, text);
+
+        if (!rumour)
+        {
+            Succeeded(world, figure, year, text);
+
+            RankStep? rank = figure.Service.LastOrDefault(step => step.Year <= year);
+            if (rank is not null && rank.Rank >= MilitaryRank.FileLeader)
+            {
+                text.Say(
+                    p.Subject + " rose to be " + rank.Title + " in the army of "
+                        + world.NameOf(rank.CivilizationId) + ".",
+                    rank.CivilizationId);
+            }
+
+            CraftStep? grade = figure.Grades.LastOrDefault(step => step.Year <= year);
+            if (grade is not null)
+            {
+                text.Say(p.Subject + " was a " + Grades.Phrase(grade.Grade, figure.Craft) + ".", grade.SettlementId);
+            }
+
+            // What they were known for is worth a line only where it says more than what they wanted.
+            if (themes
+                    .Where(theme => theme.Theme != telling.Motive?.Theme)
+                    .Select(LifeMotives.Reputation)
+                    .FirstOrDefault(word => word is not null) is { } name)
+            {
+                text.Say("People knew " + p.Him + " as " + name + ".");
+            }
+
+            if (world.Religions.Contains(figure.ReligionId))
+            {
+                text.Say(p.Subject + " kept the faith of the " + world.NameOf(figure.ReligionId) + ".", figure.ReligionId);
+            }
+
+            int left = 2;
+            foreach (Artifact work in world.Artifacts)
+            {
+                if (work.CreatorId != figure.Id || work.CreatedYear > year) continue;
+
+                text.Say(
+                    p.Subject + (work.Kind == ArtifactKind.Tome ? " wrote the " : " made the ") + work.Name + ".",
+                    work.Id);
+                if (--left == 0) break;
+            }
+        }
+
+        if (Death(figure, year, rumour) is { } death)
+        {
+            text.Say(death);
+
+            HistoryEvent? byname = known.Events.FirstOrDefault(entry =>
+                entry.Kind == EventKind.EpithetEarned && entry.Subject == figure.Id);
+            if (byname?.DataValue("styled") is { } styled)
+            {
+                text.Say("Afterwards people called " + p.Him + " " + styled + ".");
+            }
+        }
+        else
+        {
+            text.Say(p.Subject + " was alive when this was written.");
+        }
+
+        return text;
+    }
+
+    /// <summary>How the book says they died, or null where they were alive when it was written.</summary>
+    private static string? Death(Figure figure, int year, bool rumour)
+    {
+        if (figure.DeathYear is not int death || death > year) return null;
+
+        string subject = Pronouns.Of(figure).Subject;
+        if (rumour) return subject + " is said to have died in " + Number(death) + ".";
+
+        return figure.DeathCause == DeathCause.Execution
+            ? subject + " was put to death in " + Number(death)
+                + (figure.DeathDetail is { } reason ? ", " + reason : string.Empty) + "."
+            : subject + " died in " + Number(death) + ", of "
+                + (figure.DeathDetail ?? Houses.CauseLabel(figure.DeathCause)) + ".";
+    }
+
+    /// <summary>Who came to the throne after them, for each realm they had left.</summary>
+    private static void Succeeded(WorldState world, Figure figure, int year, Passage text)
+    {
+        var realms = new List<EntityId>();
+        foreach (OfficeHolding office in figure.Offices)
+        {
+            if (office.Kind != OfficeKind.Ruler || office.ToYear is not int left || left > year) continue;
+            if (realms.Contains(office.CivilizationId) || !world.Civilizations.Contains(office.CivilizationId)) continue;
+
+            realms.Add(office.CivilizationId);
+            List<EntityId> rulers = world.Civilizations[office.CivilizationId].RulerIds;
+            int next = rulers.IndexOf(figure.Id) + 1;
+            if (next == 0 || next >= rulers.Count || rulers[next] == figure.Id) continue;
+            if (!world.Figures.Contains(rulers[next])
+                || !world.Figures[rulers[next]].Offices.Exists(held =>
+                    held.Kind == OfficeKind.Ruler
+                    && held.CivilizationId == office.CivilizationId
+                    && held.FromYear >= left
+                    && held.FromYear <= year))
+            {
+                continue;
+            }
+
+            text.Say(
+                "After " + Pronouns.Of(figure).Him + " " + world.NameOf(rulers[next]) + " ruled "
+                    + world.NameOf(office.CivilizationId) + ".",
+                rulers[next],
+                office.CivilizationId);
+        }
+    }
+
+    private static void Offices(
+        WorldState world, Figure figure, int year, bool rumour, Passage text)
+    {
+        Pronouns p = Pronouns.Of(figure);
+        List<OfficeHolding> held = figure.Offices.Where(office => office.FromYear <= year).ToList();
+        if (held.Count == 0) return;
+
+        if (rumour)
+        {
+            // The highest is what is still said of somebody. Kinds are numbered from the throne down.
+            OfficeHolding best = held.OrderBy(office => (int)office.Kind).First();
+            text.Say(
+                p.Subject + " was once " + best.Title + " of " + world.NameOf(best.CivilizationId) + ".",
+                best.CivilizationId);
+            return;
+        }
+
+        // One office held three times is one office. A realm that elects its rulers has many of these.
+        var posts = new List<(string Post, List<string> Spans)>();
+        var realms = new List<EntityId>();
+        foreach (OfficeHolding office in held)
+        {
+            // A governor held a town, and the realm only gave it.
+            EntityId seat = world.Settlements.Contains(office.ScopeId) ? office.ScopeId : office.CivilizationId;
+            string post = office.Title + " of " + world.NameOf(seat);
+            string span = office.ToYear is int to && to <= year
+                ? to == office.FromYear ? "in " + Number(to) : "from " + Number(office.FromYear) + " to " + Number(to)
+                : "from " + Number(office.FromYear) + " until this was written";
+
+            int at = posts.FindIndex(item => item.Post == post);
+            if (at >= 0)
+            {
+                posts[at].Spans.Add(span);
+                continue;
+            }
+
+            if (posts.Count == OfficesNamed) break;
+
+            posts.Add((post, new List<string> { span }));
+            realms.Add(office.CivilizationId);
+            realms.Add(office.ScopeId);
+        }
+
+        text.Say(
+            p.Subject + " was " + Tomes.Join(posts
+                .Select(item => item.Post + " (" + string.Join("; ", item.Spans) + ")")
+                .ToList()) + ".",
+            realms);
+    }
+
+    /// <summary>How the writer knew. A reader who wants to weigh the book starts here.</summary>
+    private static Passage Closing(
+        WorldState world,
+        Settlement town,
+        Figure figure,
+        int year,
+        BookHands hands,
+        LifeBasis basis,
+        List<Artifact> works)
+    {
+        Pronouns p = Pronouns.Of(figure);
+        Figure? writer = hands.Writer;
+        var text = new Passage(figure.Id, town.Id, writer?.Id ?? EntityId.None);
+
+        if (basis == LifeBasis.Witness && writer is not null)
+        {
+            if (writer.Id == figure.Id)
+            {
+                text.Say(figure.FullName + " wrote this about " + p.Him + "self, at " + town.Name + ".");
+            }
+            else if (Overlapped(writer, figure, year) && Tie(writer, figure) is { } tie)
+            {
+                text.Say(
+                    "The writer, " + writer.FullName + ", was " + p.His + " " + tie
+                        + " and wrote from memory, at " + town.Name + ".");
+            }
+            else
+            {
+                text.Say(
+                    figure.FullName + " told " + p.His + " life to " + writer.FullName
+                        + ", who wrote it down at " + town.Name + ".");
+            }
+
+            return text;
+        }
+
+        if (basis == LifeBasis.Record)
+        {
+            works = works.Where(IsRecord).ToList();
+            List<Artifact> read = works.Take(WorksNamed).ToList();
+            text.Say(
+                (writer is null
+                    ? "Whoever wrote this did not know " + p.Him
+                    : "The writer, " + writer.FullName + ", did not know " + p.Him)
+                    + ", and worked from books kept at " + town.Name + ": "
+                    + Tomes.Join(read.Select(work => "the " + work.Name).ToList())
+                    + (works.Count > read.Count ? ", among others." : "."),
+                read.Select(work => work.Id));
+        }
+        else
+        {
+            text.Say("Little was known of " + p.Him + " when this was written.");
+            if (works.Count == 0)
+            {
+                text.Say(
+                    "No book kept at " + town.Name + " named " + p.Him + ", so this holds only what people said.");
+            }
+            else
+            {
+                Artifact older = works[^1];
+                text.Say(
+                    "The " + older.Name + ", kept at " + town.Name + ", held only what people said, and so does this.",
+                    older.Id);
+            }
+        }
+
+        if (basis == LifeBasis.Hearsay && writer is not null)
+        {
+            text.Say("The writer, " + writer.FullName + ", did not know " + p.Him + ".");
+        }
+
+        return text;
+    }
+
+    private static List<EntityId> Existing(WorldState world, IEnumerable<EntityId> ids, int year) =>
+        ids.Where(id => world.Figures.Contains(id) && world.Figures[id].BirthYear <= year).ToList();
+
+    private static string Names(WorldState world, IReadOnlyList<EntityId> ids) =>
+        Tomes.Join(ids.Select(world.NameOf).ToList());
+
+    private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
+}

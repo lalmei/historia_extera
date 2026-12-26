@@ -209,6 +209,7 @@ public sealed class OfficeSystem : ISystem
 
         EntityId faith = world.FaithOf(civilization);
         if (!faith.IsNone
+            && world.Religions[faith].NamesHighPriest
             && !Held(world, civilization, OfficeKind.HighPriest)
             && court.Chance(FillChance))
         {

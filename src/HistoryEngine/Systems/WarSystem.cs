@@ -161,7 +161,7 @@ public sealed class WarSystem : ISystem, IEpisodic
                 Warfare.Fight(world, war, now, rng);
             }
 
-            if (closing && ShouldSettle(war, year, rng))
+            if (closing && ShouldSettle(war, year, rng) && world.History?.RunsOn(war, year) != true)
             {
                 if (Warfare.ActiveSiege(world, war) is Battle overtaken)
                 {
@@ -209,7 +209,8 @@ public sealed class WarSystem : ISystem, IEpisodic
         Calendar calendar = world.Config.Calendar;
 
         return Seasons.Campaigning(
-            world.Regions[regionId], season, calendar.SeasonsPerYear, world.Config.WorldSize);
+            world.Regions[regionId], season, calendar.SeasonsPerYear,
+            world.Config.WorldSize, world.Config.Latitudes);
     }
 
     /// <summary>

@@ -363,6 +363,7 @@ public sealed class ExportTests
             EntityKind.War => export.Wars.Count,
             EntityKind.Battle => export.Battles.Count,
             EntityKind.HolySite => export.HolySites.Count,
+            EntityKind.HouseOfLetters => export.Houses.Count,
             _ => -1,
         };
 

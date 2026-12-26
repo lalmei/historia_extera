@@ -402,7 +402,8 @@ public sealed class TravelTests
             // the line already names. Called to a great house, the house is named and is asserted.
             if (kind == JourneyKind.Works && ViaOf(world, entry).IsNone) continue;
 
-            string named = world.NameOf(ViaOf(world, entry));
+            // A search says what was sought where the others say where from, and the person asked is extra.
+            string named = world.NameOf(kind == JourneyKind.Quest ? entry.Object : ViaOf(world, entry));
             Assert.Contains(named, prose);
             rendered++;
         }

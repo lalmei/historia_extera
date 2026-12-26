@@ -292,6 +292,8 @@ public static class Warfare
 
         int attackerForce = Commit(world, attacking, rng);
         int defenderForce = Commit(world, defending, rng);
+        attackerForce += Companies.MenFor(world, war, attacking);
+        defenderForce += Companies.MenFor(world, war, defending);
 
         battle.AttackerStrength = attackerForce;
         battle.DefenderStrength = defenderForce;
@@ -997,10 +999,11 @@ public static class Warfare
         // Copies are not plunder. Nobody carries a town's working library home, so what the fire
         // and the night take is simply gone — which is the only way a reading somebody wrote
         // down can be lost while its town goes on standing.
-        Tomes.LoseCopies(world, target, year, "in the sack", LibrarySurvivesSack, rng);
+        Tomes.LoseCopies(world, target, year, "in the sack", fate: null, LibrarySurvivesSack, rng);
 
         // Nor are workshops. A heavy enough sack ends the learned crafts the town held (#251).
         Practices.Sacked(world, target, lost / (double)before, year);
+        Literacy.Sacked(target, lost / (double)before);
     }
 
     /// <summary>
@@ -1032,7 +1035,11 @@ public static class Warfare
         foreach (Figure figure in world.Figures)
         {
             if (!figure.IsAlive || world.ResidenceOf(figure) != target.Id) continue;
-            if (Campaigns.SackKills(world, battle, figure)) fallen.Add(figure);
+            if (Campaigns.SackKills(world, battle, figure)
+                && world.History?.Spares(figure, world.Year) != true)
+            {
+                fallen.Add(figure);
+            }
         }
 
         return fallen;
@@ -1124,6 +1131,8 @@ public static class Warfare
             {
                 Civilization loser = world.Civilizations[loserId];
                 if (!loser.IsActive) continue;
+
+                if (Vassalage.SwearsAfter(world, war, winners, loser, spoils, year)) continue;
 
                 Civilization? taker = NearestVictor(world, winners, loser);
                 if (taker is null) continue;
@@ -1284,6 +1293,12 @@ public static class Warfare
         WorldState world, War war, Civilization taker, Civilization loser, int count)
     {
         List<Region> front = Diplomacy.Frontline(world, taker, loser);
+        if (world.History is { } history)
+        {
+            int all = front.RemoveAll(region => !history.MayPass(world, region, loser, taker, byRevolt: false));
+            if (all > 0 && front.Count == 0) history.Prevent($"{loser.Name} losing land its history keeps");
+        }
+
         var chosen = new List<Region>();
 
         foreach (EntityId battleId in war.BattleIds)
@@ -1517,6 +1532,7 @@ public static class Warfare
         CasusBelli.Revanche => "to retake what had been lost",
         CasusBelli.RelicClaim => "to seize a sacred relic",
         CasusBelli.ReligiousWar => "in a war of faith",
+        CasusBelli.Homage => "over tribute that was no longer paid",
         _ => "for reasons the record does not give",
     };
 

@@ -62,6 +62,15 @@ public enum JourneyKind
     /// <c>Masons</c>.
     /// </remarks>
     Works = 7,
+
+    /// <summary>
+    /// One leg of a search for something left behind (#229).
+    /// </summary>
+    /// <remarks>
+    /// To somebody who might know, to a book, to a town that once kept the thing, or to the place it
+    /// was lost, which may have nobody in it. The traveller always means to come home.
+    /// </remarks>
+    Quest = 8,
 }
 
 /// <summary>

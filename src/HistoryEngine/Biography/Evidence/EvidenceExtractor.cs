@@ -16,21 +16,22 @@ public static class EvidenceExtractor
     {
         Figure figure = context.Figure;
         int year = context.Year;
+        PublicRecord? known = context.Known;
         var evidence = new List<BiographyEvidence>();
 
         ExtractResidences(figure, year, evidence);
         ExtractOccupation(context, evidence);
-        ExtractAffinities(figure, year, evidence);
-        ExtractBetrayals(figure, year, evidence);
+        ExtractAffinities(figure, year, evidence, known);
+        ExtractBetrayals(figure, year, evidence, known);
         ExtractMentorships(figure, year, evidence);
         ExtractJourneys(figure, year, evidence);
         ExtractOffices(figure, year, evidence);
-        ExtractDisputes(figure, year, evidence);
+        ExtractDisputes(figure, year, evidence, known);
         ExtractCampaigns(figure, year, evidence);
         ExtractUndertakings(figure, year, evidence);
-        ExtractPlots(figure, year, evidence);
+        ExtractPlots(figure, year, evidence, known);
         ExtractStudy(figure, year, evidence);
-        ExtractDiscovery(figure, year, evidence);
+        ExtractDiscovery(figure, year, evidence, known);
 
         return evidence;
     }
@@ -125,11 +126,13 @@ public static class EvidenceExtractor
         }
     }
 
-    private static void ExtractAffinities(Figure figure, int year, List<BiographyEvidence> evidence)
+    private static void ExtractAffinities(
+        Figure figure, int year, List<BiographyEvidence> evidence, PublicRecord? known)
     {
         foreach (FigureAffinity affinity in figure.Affinities)
         {
             if (affinity.StartYear > year) continue;
+            if (known is not null && !known.Knows(affinity)) continue;
 
             int endYear = affinity.EndYear is int end && end <= year ? end : year;
             int span = endYear - affinity.StartYear;
@@ -154,11 +157,13 @@ public static class EvidenceExtractor
         }
     }
 
-    private static void ExtractBetrayals(Figure figure, int year, List<BiographyEvidence> evidence)
+    private static void ExtractBetrayals(
+        Figure figure, int year, List<BiographyEvidence> evidence, PublicRecord? known)
     {
         foreach (FigureBetrayal betrayal in figure.Betrayals)
         {
             if (betrayal.Year > year) continue;
+            if (known is not null && !known.Knows(betrayal)) continue;
             EntityId other = betrayal.BetrayerId == figure.Id
                 ? betrayal.BetrayedId
                 : betrayal.BetrayerId;
@@ -176,6 +181,7 @@ public static class EvidenceExtractor
         {
             if (affinity.Outcome != AffinityOutcome.Betrayed) continue;
             if (affinity.EndYear is not int end || end > year) continue;
+            if (known is not null && !known.Knows(affinity)) continue;
             evidence.Add(new BiographyEvidence(
                 EvidenceKind.Betrayal,
                 0.80,
@@ -250,11 +256,13 @@ public static class EvidenceExtractor
         }
     }
 
-    private static void ExtractDisputes(Figure figure, int year, List<BiographyEvidence> evidence)
+    private static void ExtractDisputes(
+        Figure figure, int year, List<BiographyEvidence> evidence, PublicRecord? known)
     {
         foreach (FigureDispute dispute in figure.Disputes)
         {
             if (dispute.StartYear > year) continue;
+            if (known is not null && !known.Knows(dispute)) continue;
 
             int endYear = dispute.EndYear is int end && end <= year ? end : year;
 
@@ -354,11 +362,13 @@ public static class EvidenceExtractor
         }
     }
 
-    private static void ExtractPlots(Figure figure, int year, List<BiographyEvidence> evidence)
+    private static void ExtractPlots(
+        Figure figure, int year, List<BiographyEvidence> evidence, PublicRecord? known)
     {
         foreach (FigurePlot plot in figure.Plots)
         {
             if (plot.StartYear > year) continue;
+            if (known is not null && !known.Knows(plot)) continue;
             if (plot.LeaderId != figure.Id
                 && !plot.Members.Any(m => m.FigureId == figure.Id && m.Witting))
             {
@@ -395,7 +405,8 @@ public static class EvidenceExtractor
             Tag: scribe ? "Scribe" : observations ? "Observation" : "Claim"));
     }
 
-    private static void ExtractDiscovery(Figure figure, int year, List<BiographyEvidence> evidence)
+    private static void ExtractDiscovery(
+        Figure figure, int year, List<BiographyEvidence> evidence, PublicRecord? known)
     {
         var years = new HashSet<int>();
         foreach (SkyObservation seen in figure.Observations)
@@ -414,6 +425,9 @@ public static class EvidenceExtractor
                 Tag: great ? "Great" : "First"));
             years.Add(seen.Year);
         }
+
+        // What somebody carried of a night and never wrote down is theirs alone.
+        if (known is not null) return;
 
         foreach (SalientMemory memory in figure.Memories)
         {

@@ -34,7 +34,7 @@ public sealed class ClaimTransitionCauseTests
     public void AuthorDeathAndMigrationAreDifferentLosses(bool dies, string expected)
     {
         var (run, author, home, other, work) = Fixture();
-        work.Lose(1, "in a fire");
+        work.Lose(1, "in a fire", LossFate.Destroyed);
         ClaimTransmission.Trace(run.World, 1);
         if (dies) author.DeathYear = 2;
         else author.CivilizationId = other.CivilizationId;
@@ -54,7 +54,7 @@ public sealed class ClaimTransitionCauseTests
         ClaimTransmission.Trace(run.World, 1);
         other.CivilizationId = home.CivilizationId;
         ClaimTransmission.Trace(run.World, 2);
-        work.TomeContents.LoseCopyAt(other.Id, 40, "in the sack");
+        work.TomeContents.LoseCopyAt(other.Id, 40, "in the sack", LossFate.Destroyed);
         var loss = run.ToExport().ClaimTransitions.Single(x => x.Kind == ClaimTransitionKind.Lost);
         Assert.Equal(realm, loss.RealmId);
         Assert.Equal(2, loss.Year);
@@ -74,7 +74,7 @@ public sealed class ClaimTransitionCauseTests
         work.TomeContents!.CopyTo(1, other.Id, home.Id);
         ClaimTransmission.Trace(run.World, 1);
         if (abandoned) other.AbandonedYear = 2;
-        work.TomeContents.LoseCopyAt(other.Id, 2, "in the sack");
+        work.TomeContents.LoseCopyAt(other.Id, 2, "in the sack", LossFate.Destroyed);
         ClaimTransmission.Trace(run.World, 2);
         var loss = run.ToExport().ClaimTransitions.Single(x => x.Kind == ClaimTransitionKind.Lost);
         Assert.Equal(expected, loss.Cause);
@@ -88,7 +88,7 @@ public sealed class ClaimTransitionCauseTests
         author.DeathYear = 1;
         work.TomeContents!.CopyTo(1, other.Id, home.Id);
         ClaimTransmission.Trace(run.World, 1);
-        work.Lose(2, "in a fire");
+        work.Lose(2, "in a fire", LossFate.Destroyed);
         ClaimTransmission.Trace(run.World, 2);
         var loss = run.ToExport().ClaimTransitions.Single(x => x.Kind == ClaimTransitionKind.Lost);
         Assert.Equal("the original work was lost", loss.Cause);
@@ -102,10 +102,10 @@ public sealed class ClaimTransitionCauseTests
         var (run, author, home, other, work) = Fixture();
         author.DeathYear = 1;
         work.TomeContents!.CopyTo(1, other.Id, home.Id);
-        work.TomeContents.LoseCopyAt(other.Id, 2, "in the sack");
+        work.TomeContents.LoseCopyAt(other.Id, 2, "in the sack", LossFate.Destroyed);
         work.MoveTo(other.Id, 3, "a gift");
         ClaimTransmission.Trace(run.World, 3);
-        work.Lose(4, "in a fire");
+        work.Lose(4, "in a fire", LossFate.Destroyed);
         ClaimTransmission.Trace(run.World, 4);
         Assert.Equal("the original work was lost",
             run.ToExport().ClaimTransitions.Single(x => x.Kind == ClaimTransitionKind.Lost).Cause);

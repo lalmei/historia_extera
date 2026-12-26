@@ -18,6 +18,9 @@ namespace HistoryEngine.World;
 /// </remarks>
 public static class Treasures
 {
+    /// <summary>How many objects one settlement can be famous for at once.</summary>
+    public const int TreasuryLimit = 3;
+
     /// <summary>
     /// Makes a thing, and records it.
     /// </summary>
@@ -59,17 +62,22 @@ public static class Treasures
         //
         // The patron rather than the maker, deliberately. "The Crown of Aigionanvos" is the name a
         // chronicler gives a crown, and no chronicler ever named one after the goldsmith.
+        string? title = written is null ? null
+            : written.Kind == TomeContentKind.Legend ? Legends.Title(world, written.SubjectId)
+            : Manuals.Title(written.Kind);
         string qualifier = written is not null
             ? world.NameOf(written.SubjectId)
             : patronId.IsNone || !world.Figures.Contains(patronId)
                 ? settlement.Name
                 : world.Figures[patronId].Name;
 
+        if (written is not null) written.Author = Letters.Of(world, creatorId);
+
         EntityId owner = LivingOwner(world, ownerId.IsNone ? patronId : ownerId);
 
         var artifact = new Artifact(
             id,
-            ArtifactKinds.Noun(kind, id.Index) + " of " + qualifier,
+            (title ?? ArtifactKinds.Noun(kind, id.Index)) + " of " + qualifier,
             kind,
             settlement.Id,
             year,
@@ -105,10 +113,21 @@ public static class Treasures
             // The keeper only when they are not already the object. With no patron the owner is the
             // object, and naming them twice made a figure's page say both "Had it made" and "Came
             // into it" in one breath, run together as one line.
-            extra: owner.IsNone || owner == madeFor ? null : new[] { owner },
+            //
+            // A book somebody asked for has a second person in it, whoever wrote it (#144), and the
+            // line belongs to their life too. The voice is what lets their page say so, since the
+            // plain wording reads a person in this slot as the book's keeper.
+            extra: written is not null && maker is not null
+                ? new[] { creatorId }
+                : owner.IsNone || owner == madeFor ? null : new[] { owner },
             data: maker is null
                 ? Chronicle.Data(("kind", ArtifactKinds.Label(kind)))
-                : Chronicle.Data(("kind", ArtifactKinds.Label(kind)), ("maker", maker)));
+                : written is null
+                    ? Chronicle.Data(("kind", ArtifactKinds.Label(kind)), ("maker", maker))
+                    : Chronicle.Data(
+                        ("kind", ArtifactKinds.Label(kind)),
+                        ("maker", maker),
+                        (Narration.VoiceDataKey, "written")));
 
         return artifact;
     }
@@ -181,13 +200,17 @@ public static class Treasures
         if (!seat.IsActive || seat.Id == sacked.Id) return;
 
         EntityId newOwner = LivingOwner(world, taker.CurrentRulerId);
+        bool housed = HousesOfLetters.At(world, sacked.Id) is not null;
 
         foreach (Artifact artifact in HeldBy(world, sacked.Id))
         {
             // Not everything survives a sack to be carried anywhere.
             if (!rng.Chance(0.65))
             {
-                Lose(world, artifact, year, "in the sack");
+                // What the army leaves on the shelves of a house meets whatever the house meets.
+                if (housed && artifact.Kind == ArtifactKind.Tome) continue;
+
+                Lose(world, artifact, year, "in the sack", FateInSack(world, artifact, sacked, year));
                 continue;
             }
 
@@ -237,22 +260,29 @@ public static class Treasures
     }
 
     /// <summary>Loses everything a settlement was holding — for a place nobody lives in any more.</summary>
-    public static void LoseAll(WorldState world, Settlement settlement, int year, string cause)
+    public static void LoseAll(
+        WorldState world, Settlement settlement, int year, string cause, LossFate fate)
     {
         foreach (Artifact artifact in HeldBy(world, settlement.Id))
         {
-            Lose(world, artifact, year, cause);
+            Lose(world, artifact, year, cause, fate);
         }
     }
 
     /// <summary>Loses one thing a settlement was holding, if it was holding anything.</summary>
+    /// <remarks>Never a book out of a house of letters, which stands or falls as one.</remarks>
     public static void LoseOne(
-        WorldState world, Settlement settlement, int year, string cause, IRng rng)
+        WorldState world, Settlement settlement, int year, string cause, LossFate fate, IRng rng)
     {
         List<Artifact> held = HeldBy(world, settlement.Id);
+        if (HousesOfLetters.At(world, settlement.Id) is not null)
+        {
+            held.RemoveAll(artifact => artifact.Kind == ArtifactKind.Tome);
+        }
+
         if (held.Count == 0) return;
 
-        Lose(world, held[rng.NextInt(held.Count)], year, cause);
+        Lose(world, held[rng.NextInt(held.Count)], year, cause, fate);
     }
 
     /// <summary>
@@ -264,12 +294,12 @@ public static class Treasures
     /// missing on, and the cause says the rest.
     /// </remarks>
     public static bool LoseCarried(
-        WorldState world, Figure figure, int year, string cause, IRng rng)
+        WorldState world, Figure figure, int year, string cause, LossFate fate, IRng rng)
     {
         List<Artifact> owned = OwnedBy(world, figure.Id);
         if (owned.Count == 0) return false;
 
-        Lose(world, owned[rng.NextInt(owned.Count)], year, cause);
+        Lose(world, owned[rng.NextInt(owned.Count)], year, cause, fate);
         return true;
     }
 
@@ -390,7 +420,7 @@ public static class Treasures
         return EntityId.None;
     }
 
-    private static EntityId HeirTo(WorldState world, Figure owner, int year)
+    internal static EntityId HeirTo(WorldState world, Figure owner, int year)
     {
         foreach (Civilization realm in world.Civilizations)
         {
@@ -477,16 +507,37 @@ public static class Treasures
         return new[] { first, second };
     }
 
-    private static void Lose(WorldState world, Artifact artifact, int year, string cause)
+    /// <summary>Whether a thing that did not come out of a sack was burned or left in the ruins.</summary>
+    /// <remarks>
+    /// Half and half, on a stream of its own: the sack has already decided what is lost, and asking
+    /// it a second question would change what every later sack carries off. Shared with the books a
+    /// town was reading, whose copies meet the same night.
+    /// </remarks>
+    internal static LossFate FateInSack(
+        WorldState world, Artifact artifact, Settlement sacked, int year, bool copy = false) =>
+        world.Root
+            .Fork(copy ? "loss.sack.copy" : "loss.sack", artifact.Id.ToDiscriminator())
+            .Fork("town", sacked.Id.ToDiscriminator())
+            .Fork("year", year)
+            .Chance(0.5)
+                ? LossFate.LeftBehind
+                : LossFate.Destroyed;
+
+    private static void Lose(
+        WorldState world, Artifact artifact, int year, string cause, LossFate fate)
     {
         EntityId where = artifact.HolderId;
-        artifact.Lose(year, cause);
+        artifact.Lose(year, cause, fate);
 
         world.Chronicle.Record(
             year,
-            EventKind.ArtifactLost,
+            LossEvent(fate),
             artifact.Id,
             location: where,
             data: Chronicle.Data(("cause", cause)));
     }
+
+    /// <summary>The line the chronicle writes for a loss of this sort.</summary>
+    internal static EventKind LossEvent(LossFate fate) =>
+        fate == LossFate.Destroyed ? EventKind.ArtifactDestroyed : EventKind.ArtifactLost;
 }

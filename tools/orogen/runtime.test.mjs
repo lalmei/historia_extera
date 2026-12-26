@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { surfaceOf, plateMap, platesRow } from '../../viewer/public/orogen/historia.js';
+import { surfaceOf, riverLines, plateMap, platesRow } from '../../viewer/public/orogen/historia.js';
+import { DEPOSITS, METALS } from '../../viewer/public/orogen/v2/js/geology/deposits.js';
 import { projectLayer } from '../../viewer/public/orogen/v2/js/view/projections.js';
 
 test('the offline bundle includes the module workers and their transitive imports', () => {
@@ -44,6 +45,42 @@ test('sampled coast, lake and annual climate preserve the original planet', () =
     assert.deepEqual(corners(s.rainfallMm), [800, 800, 1340, 1340]);
     assert.deepEqual(raster.heightM, [12, -3, -103, 401]);
     assert.throws(() => surfaceOf({ raster, climate: { raster: { ...climate.raster, pAnnual: [] } } }), /missing/);
+});
+
+test('ore is the richest metal worth mining, and is absent without deposits', () => {
+    const rows = DEPOSITS.length + METALS.length, cells = [0, 1, 2, 3], data = new Uint8Array(rows * 4);
+    const put = (metal, cell, v) => { data[(DEPOSITS.length + METALS.findIndex(m => m.id === metal)) * 4 + cell] = v; };
+    put('iron', 0, 250);                              // under the sea
+    put('copper', 1, 40); put('tin', 1, 90);          // the richer of two
+    put('coal', 2, 200); put('salt', 2, 200);         // neither is a metal to mine here
+    put('leadZinc', 3, 120);
+    data[3] = 255;                                    // a system's row, not a metal's
+    const raster = {
+        w: 2, h: 2, heightM: [-5, 10, 10, 10], ocean: [1, 0, 0, 0], water: [2, 0, 0, 0],
+        geology: { rock: [], deposits: { w: 2, h: 2, cells, data, rows } }, farming: { crops: [] },
+    };
+    const climate = { raster: { w: 1, h: 1, tAnnual: [900], pAnnual: [700], koppen: [0], sat: {} } };
+    const at = s => [s.ore[0], s.ore[1023], s.ore.at(-1024), s.ore.at(-1)];
+    assert.deepEqual(at(surfaceOf({ raster, climate })), [0, 90, 0, 120]);
+    raster.geology.deposits.rows = rows - 1;
+    assert.equal(surfaceOf({ raster, climate }).ore, undefined);
+    raster.geology.deposits = null;
+    assert.equal(surfaceOf({ raster, climate }).ore, undefined);
+});
+
+test('rivers keep their direction and meetings, and lose their dry stretches', () => {
+    const rivers = {
+        start: [0, 3, 5], lat: [40, 41, 42, 42, 43, 10, 11, 12, 13], lon: [-180, -170, -160, -160, -150, 0, 1, 2, 3],
+        q: [100, 100, 100, 400, 400, 25, 25, 25, 25], regime: [0, 1, 0, 2, 0, 2, 3, 2, 0],
+    };
+    const lines = riverLines(rivers, 1024, 512);
+    assert.deepEqual(lines.map(l => l.length / 3), [3, 2, 2, 2]);
+    assert.equal(lines[0][0], 0);                                  // the first pixel's centre is the edge
+    assert.deepEqual(lines[0].slice(6, 8), lines[1].slice(0, 2));  // a meeting is one and the same point
+    assert.deepEqual([lines[0][2], lines[1][2], lines[2][2]], [32768, 65535, 16384]);
+    assert.ok(lines[2][4] > lines[3][1]);                          // from the dry point on, a new line
+    assert.equal(riverLines({ ...rivers, q: rivers.q.map(() => 0) }, 1024, 512), undefined);
+    assert.equal(riverLines(undefined, 1024, 512), undefined);
 });
 
 test('plate colors and IDs follow the same meridian without blending adjacent IDs', () => {

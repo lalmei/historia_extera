@@ -122,6 +122,7 @@ public sealed class TradeRouteSystem : ISystem
             double strength = Strength(world, a, b, yards);
             route.Traffic = strength;
             route.Hulled = Hulled(a, b, yards);
+            RouteWays.Keep(world, route, year);
             if (strength > route.PeakTraffic) route.PeakTraffic = strength;
 
             if (strength < DeclineThreshold)
@@ -234,6 +235,7 @@ public sealed class TradeRouteSystem : ISystem
             };
 
             world.TradeRoutes.Add(route);
+            RouteWays.Keep(world, route, year);
             degree[a]++;
             degree[b]++;
             connected[a, b] = true;
@@ -340,13 +342,15 @@ public sealed class TradeRouteSystem : ISystem
     {
         if (!a.IsActive || !b.IsActive || Capacity(a) == 0 || Capacity(b) == 0) return 0.0;
 
+        // The straight line even where the world has real ways (WorldConfig.RealWays): those are
+        // for travel and war.
         double distance = world.Distance(a.X, a.Z, b.X, b.Z);
         if (distance > MaximumDistance) return 0.0;
 
         Civilization realmA = world.Civilizations[a.CivilizationId];
         Civilization realmB = world.Civilizations[b.CivilizationId];
         if (!realmA.IsActive || !realmB.IsActive) return 0.0;
-        if (Diplomacy.AtWar(world, realmA.Id, realmB.Id)) return 0.0;
+        if (Diplomacy.Closed(world, realmA.Id, realmB.Id)) return 0.0;
 
         double distanceScore = 1.0 - DetMath.InverseLerp(world.Config.RegionSize, MaximumDistance, distance);
         double size = (TierWeight(a.Tier) + TierWeight(b.Tier)) * 0.5;
@@ -399,6 +403,8 @@ public sealed class TradeRouteSystem : ISystem
         // unrest system exists to make the world feel — trade is where discontent is paid for. The
         // penalty rides the settlement's banditry and recovers with it, so a route through a
         // quieted country climbs back on its own rather than needing to be re-established.
+        worth = DetMath.Clamp01(worth * Markets.Worth(world, a, b));
+
         double security = Math.Min(Security(a), Security(b));
         return worth * security;
     }

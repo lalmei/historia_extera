@@ -602,10 +602,19 @@ public sealed class PlagueSystem : ISystem, IEpisodic
             }
         }
 
+        Ignite(world, origin, null, year, rng);
+    }
+
+    /// <summary>Starts an outbreak in a town, under a name of its own if one was written for it.</summary>
+    internal static void Ignite(WorldState world, Settlement origin, string? name, int year, IRng rng)
+    {
         IRng naming = rng.Fork("plague", origin.Id.ToDiscriminator());
 
+        // The name is rolled either way, so giving one does not change how deadly the thing is.
+        string rolled = Plagues.Name(naming);
+
         var outbreak = new Outbreak(
-            Plagues.Name(naming),
+            name ?? rolled,
             origin.Id,
             year,
             lethality: naming.NextDouble(0.07, 0.21),

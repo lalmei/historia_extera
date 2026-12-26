@@ -2,6 +2,8 @@ import type { DecodedRaster } from './store';
 import { FLAG_COAST, type Biome } from './types';
 
 export type TerrainLayer = 'biome' | 'height' | 'habitability';
+/** With the two a map can also draw finer than the chronicle's raster. */
+export type GroundLayer = TerrainLayer | 'planet' | 'satellite';
 
 const BIOME_COLOURS: Record<Biome, [number, number, number]> = {
   Ocean: [42, 74, 105],

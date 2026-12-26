@@ -1,11 +1,28 @@
 import { StoneOrigins } from '../evolution/StoneOrigins';
 import { EntityColumns } from '../components/EntityColumns';
+import { useLanguage } from '../i18n/LanguageProvider';
+import { translateIn } from '../i18n/translations';
+import { beforeHouse, lettersTitle } from '../letters.ts';
+import { dataText } from '../narrate';
 import { valueDials } from './valueDials';
-import type { ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { EventList, NarratedEvent } from '../components/EventList';
 import { Historiography } from '../components/Historiography';
 import { HistoryPanels } from '../components/History';
+import { QuestTrail } from '../components/QuestTrail';
 import { CraftSupplyHistory } from './CraftSupplyHistory';
+import { LandPanel } from './Land';
+import { MinesPanel } from './Mines';
+import { TownThroughTheYears } from './TownTrades';
+import { TownHerds } from './Herds';
+import { FaithHeresiesPanel, RealmRumoursPanel, TownFirePanel, TownRumoursPanel, TownTechniquesPanel } from './Living';
+import { ManualTeaching, RealmPractices, TownPractices } from './Practices';
+import { HouseOfLettersTable } from './HouseOfLetters';
+import { housesIn } from '../houseOfLetters';
+import { readersOf } from '../readers';
+import { LegendNote } from '../components/Legends';
+import { RealmPrices, RoutePrices, TownPrices } from '../components/Prices';
+import { RealmCompanies, RealmOaths, WarHelpers } from '../components/Vassals';
 import {
   Badge,
   type Column,
@@ -21,6 +38,13 @@ import {
   Stat,
   yearRange,
 } from '../components/common';
+import { CoatOfArms, PageArms } from '../components/CoatOfArms';
+import { TextExport } from '../components/TextExport';
+import { WarGraphPanel } from '../components/WarGraph';
+import { standingLabel } from '../between';
+import { usePageText, type PageText } from '../i18n/pageText';
+import { proseHeading, proseText, tomePassage } from '../i18n/prose.ts';
+import { writtenWorld } from '../i18n/world.ts';
 import { IconCity, IconClock, IconPeople, IconSwords } from '../components/icons';
 import {
   battlesOf,
@@ -28,6 +52,7 @@ import {
   figureOf,
   figures,
   guildsOf,
+  questsFor,
   regionOf,
   settlementOf,
   tradeRoutesOf,
@@ -36,6 +61,7 @@ import {
   type Guild,
   type World,
 } from '../store';
+import { COPY_LOSS_LABELS, FATE_FACETS, FATE_WORDS, foundInPlace, LOSS_LABELS, lossOf } from '../lost';
 import {
   ARTIFACT_LABELS,
   CAMPAIGN_ROLE_LABELS,
@@ -71,6 +97,7 @@ import {
   type Culture,
   type Dynasty,
   type EntityId,
+  type TomeContents,
   type Figure,
   type Fortunes,
   type FaithCharacter,
@@ -81,9 +108,19 @@ import {
   type Relation,
   type Religion,
   type Settlement,
+  type RouteWay,
   type TradeRoute,
   type War,
+  type FaithCanon,
 } from '../types';
+import { endedWithWorld, endingOf, stoodAtTheEnd } from '../ending';
+import { CultureCustomsPanel, RealmCustomsPanels, TownCustomsPanel } from './Customs';
+import { LegendOfBook, LegendsAbout, LegendsToldHere } from './Legends';
+import { RealmDailyLife, RegionNature, TownDailyLife } from './Nature';
+import { PapersAbout } from './Papers';
+import { SecretsHere } from './Secrets';
+import { RuinPanel } from './Ruins';
+import { RoadsFromHere } from './Travel';
 
 /**
  * The entity pages.
@@ -96,33 +133,41 @@ import {
  */
 
 export function CivilizationPage({ world, civ }: { world: World; civ: Civilization }) {
+  const t = usePageText();
   const culture = cultureOf(world, civ.cultureId);
   const capital = settlementOf(world, civ.capitalId);
   const settlements = civ.settlementIds
     .map((id) => settlementOf(world, id))
     .filter((s): s is Settlement => s !== undefined);
-  const living = settlements.filter((s) => s.abandonedYear === undefined);
+  const living = settlements.filter((s) => stoodAtTheEnd(world, s));
+  const ending = endingOf(world);
+  const wars = useMemo(() => warsOf(world, civ.id), [world, civ.id]);
 
   return (
     <div className="space-y-5">
       <PageTitle
-        eyebrow={culture ? `${culture.government} · ${culture.name}` : 'Civilization'}
+        picture={<PageArms world={world} id={civ.id} />}
+        eyebrow={culture ? `${t(culture.government)} · ${culture.name}` : t('Civilization')}
         title={civ.name}
         meta={
           <>
-            <Badge tone={civ.endedYear === undefined ? 'accent' : 'muted'}>
-              {civ.endedYear === undefined ? 'Standing' : 'Fallen'}
+            <Badge tone={civ.endedYear === undefined && !ending ? 'accent' : 'muted'}>
+              {civ.endedYear === undefined && ending
+                ? t('Stood until {name}', { name: ending.name })
+                : t(civ.endedYear === undefined ? 'Standing' : 'Fallen')}
             </Badge>
             <span className="text-[var(--ink-faint)]">{yearRange(civ.foundedYear, civ.endedYear)}</span>
           </>
         }
       />
 
+      <TextExport world={world} realm={civ.id} />
+
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <Stat label="Population" value={civ.population.toLocaleString()} />
-        <Stat label="Peak" value={civ.peakPopulation.toLocaleString()} />
+        <Stat label="Population" value={t.num(civ.population)} />
+        <Stat label="Peak" value={t.num(civ.peakPopulation)} />
         <Stat label="Settlements" value={`${living.length} / ${settlements.length}`} hint="Active of all ever founded" />
-        <Stat label="Territory" value={`${civ.territoryRegionIds.length} regions`} />
+        <Stat label="Territory" value={t.count(civ.territoryRegionIds.length, '{n} region', '{n} regions')} />
       </div>
 
       <EntityColumns
@@ -141,20 +186,20 @@ export function CivilizationPage({ world, civ }: { world: World; civ: Civilizati
               <EntityLink world={world} id={civ.capitalId} />
               {capital && (
                 <span className="ml-2 text-[var(--ink-faint)]">
-                  {capital.tier}, {capital.population.toLocaleString()} people
+                  {t(capital.tier)}, {t.count(capital.population, '{n} person', '{n} people')}
                 </span>
               )}
             </Field>
             <Field label="Current ruler">
               <EntityLink world={world} id={civ.currentRulerId} />
               {civ.currentRulerId && (
-                <span className="ml-2 text-[var(--ink-faint)]">since {civ.rulerSinceYear}</span>
+                <span className="ml-2 text-[var(--ink-faint)]">{t('since {year}', { year: civ.rulerSinceYear })}</span>
               )}
             </Field>
             {civ.regentId && (
               <Field label="Regent">
                 <EntityLink world={world} id={civ.regentId} />
-                <span className="ml-2 text-[var(--ink-faint)]">governing for a minor</span>
+                <span className="ml-2 text-[var(--ink-faint)]">{t('governing for a minor')}</span>
               </Field>
             )}
             <Field label="Ruling house">
@@ -164,15 +209,15 @@ export function CivilizationPage({ world, civ }: { world: World; civ: Civilizati
               {civ.stateReligionId ? (
                 <EntityLink world={world} id={civ.stateReligionId} />
               ) : (
-                <span className="text-[var(--ink-faint)]">No faith took hold at its seat</span>
+                <span className="text-[var(--ink-faint)]">{t('No faith took hold at its seat')}</span>
               )}
             </Field>
             {culture && (
               <Field label="Succession">
-                {SUCCESSION_LABELS[culture.successionLaw] ?? culture.successionLaw}
+                {t(SUCCESSION_LABELS[culture.successionLaw] ?? culture.successionLaw)}
                 {culture.termYears > 0 && (
                   <span className="ml-2 text-[var(--ink-faint)]">
-                    terms of {culture.termYears} years
+                    {t.count(culture.termYears, 'terms of {n} year', 'terms of {n} years')}
                   </span>
                 )}
               </Field>
@@ -184,7 +229,7 @@ export function CivilizationPage({ world, civ }: { world: World; civ: Civilizati
           <ExtentChart world={world} civ={civ} />
         </Panel>
 
-        <Panel title={`Rulers (${civ.rulerIds.length})`}>
+        <Panel title={`${t('Rulers')} (${civ.rulerIds.length})`}>
           <Succession world={world} rulerIds={civ.rulerIds} />
         </Panel>
 
@@ -192,25 +237,30 @@ export function CivilizationPage({ world, civ }: { world: World; civ: Civilizati
           <DiplomacyPanel world={world} civ={civ} />
         </Panel>
 
+        <RealmOaths world={world} civ={civ} />
+
+        <WarGraphPanel world={world} wars={wars} realm={civ.id} />
+
         <Panel title="Wars">
-          <WarTable world={world} wars={warsOf(world, civ.id)} />
+          <WarTable world={world} wars={wars} />
         </Panel>
+
+        <RealmCompanies world={world} civ={civ} />
+
+        <RealmPrices world={world} realm={civ.id} />
 
         <div className="grid gap-5 lg:grid-cols-2">
           <Panel title="The values it is governed by">
             <Dials dials={valueDials(civ.effectiveValues, culture)} />
             <p className="mt-3 text-xs leading-relaxed text-[var(--ink-faint)]">
-              {culture ? (
-                <>
-                  Its culture&rsquo;s own values, moved toward whoever was governing in{' '}
-                  {world.export.meta.endYear} and then shifted by what the realm had lately been
-                  through. Ticks mark <EntityLink world={world} id={culture.id} />
-                  &rsquo;s reading of the same dial; the gap is the reign. Tradition and learning
-                  never move with a realm&rsquo;s fortunes — a plague leaves nobody less attached to
-                  their ancestral sites.
-                </>
-              ) : (
-                <>The dials the realm was actually governed by in {world.export.meta.endYear}.</>
+              {t.rich(
+                culture
+                  ? 'Its culture’s own values, moved toward whoever was governing in {year} and then shifted by what the realm had lately been through. Ticks mark {culture}’s reading of the same dial; the gap is the reign. Tradition and learning never move with a realm’s fortunes — a plague leaves nobody less attached to their ancestral sites.'
+                  : 'The dials the realm was actually governed by in {year}.',
+                {
+                  year: world.export.meta.endYear,
+                  culture: culture && <EntityLink world={world} id={culture.id} />,
+                },
               )}
             </p>
           </Panel>
@@ -218,9 +268,7 @@ export function CivilizationPage({ world, civ }: { world: World; civ: Civilizati
           <Panel title="What it has lately been through">
             <Dials dials={fortuneDials(civ.fortunes)} />
             <p className="mt-3 text-xs leading-relaxed text-[var(--ink-faint)]">
-              Where the last years left it, not a running total: all four decay, and grievance
-              decays slowest. Being beaten exhausts a realm and being humiliated angers it, which is
-              why weariness and grievance are counted apart.
+              {t('Where the last years left it, not a running total: all four decay, and grievance decays slowest. Being beaten exhausts a realm and being humiliated angers it, which is why weariness and grievance are counted apart.')}
             </p>
           </Panel>
         </div>
@@ -239,9 +287,22 @@ export function CivilizationPage({ world, civ }: { world: World; civ: Civilizati
           </div>
         )}
 
-        <Panel title={`Settlements (${settlements.length})`}>
+        <Panel title={`${t('Settlements')} (${settlements.length})`}>
           <SettlementTable world={world} settlements={settlements} />
         </Panel>
+
+        <RealmPractices world={world} civ={civ} />
+
+        <RealmDailyLife world={world} civ={civ} />
+
+        <RealmRumoursPanel world={world} civ={civ} />
+
+        <RealmCustomsPanels world={world} civ={civ} />
+
+        <LegendsAbout world={world} id={civ.id} />
+
+        <PapersAbout key={civ.id} world={world} ids={[civ.id]} />
+        <SecretsHere world={world} id={civ.id} />
       </EntityColumns>
     </div>
   );
@@ -266,6 +327,7 @@ function SupportBreakdown({
   settlement: Settlement;
   support: NonNullable<Settlement['support']>;
 }) {
+  const t = usePageText();
   const parts = [
     { label: 'Its fields', value: support.fromLand, source: 'Land' as const },
     { label: 'The roads', value: support.fromTrade, source: 'Trade' as const },
@@ -280,22 +342,24 @@ function SupportBreakdown({
   return (
     <div className="space-y-4">
       <p className="text-sm text-[var(--ink-faint)]">
-        {SUPPORT_SUMMARY[support.principal]} It could support{' '}
-        <span className="text-[var(--ink)]">{support.capacity.toLocaleString()}</span> people
-        {filled < 0.85 && (
-          <>
-            {' '}
-            and holds {Math.round(filled * 100)}% of that — it is still growing into the room it
-            has, or lately lost people
-          </>
+        {t(SUPPORT_SUMMARY[support.principal])}{' '}
+        {t.rich(
+          filled < 0.85
+            ? 'It could support {capacity} people and holds {share} of that — it is still growing into the room it has, or lately lost people.'
+            : filled > 1.05
+              ? 'It could support {capacity} people and holds more, which it will shed over the coming years.'
+              : 'It could support {capacity} people.',
+          {
+            capacity: <span className="text-[var(--ink)]">{t.num(support.capacity)}</span>,
+            share: t.percent(filled),
+          },
         )}
-        {filled > 1.05 && <> and holds more, which it will shed over the coming years</>}.
       </p>
 
       <dl className="space-y-2">
         {parts.map((part) => (
           <div key={part.label} className="flex items-center gap-3">
-            <dt className="w-24 shrink-0 text-sm text-[var(--ink-faint)]">{part.label}</dt>
+            <dt className="w-24 shrink-0 text-sm text-[var(--ink-faint)]">{t(part.label)}</dt>
             <dd className="flex min-w-0 flex-1 items-center gap-2">
               <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--rule)]">
                 <div
@@ -308,7 +372,7 @@ function SupportBreakdown({
                 />
               </div>
               <span className="w-16 shrink-0 text-right text-xs tabular-nums text-[var(--ink-faint)]">
-                {part.value.toLocaleString()}
+                {t.num(part.value)}
               </span>
             </dd>
           </div>
@@ -317,26 +381,26 @@ function SupportBreakdown({
 
       <dl>
         <Field label="Share of the fields">
-          {Math.round(support.landShare * 100)}%
+          {t.percent(support.landShare)}
           <span className="ml-2 text-[var(--ink-faint)]">
-            {support.landShare > 0.85
+            {t(support.landShare > 0.85
               ? 'nothing else is near enough to want them'
               : support.landShare > 0.45
                 ? 'shared with its neighbours'
-                : 'most of the country around it is worked from somewhere larger'}
+                : 'most of the country around it is worked from somewhere larger')}
           </span>
         </Field>
         <Field label="Traffic reaching it">
           {support.routeTraffic > 0 ? (
             <>
-              {support.routeTraffic.toFixed(2)}
+              {t.decimal(support.routeTraffic)}
               <span className="ml-2 text-[var(--ink-faint)]">
-                across every live route that reaches it
+                {t('across every live route that reaches it')}
               </span>
             </>
           ) : (
             <span className="text-[var(--ink-faint)]">
-              No live trade route reaches it — it lives on its own land
+              {t('No live trade route reaches it — it lives on its own land')}
             </span>
           )}
         </Field>
@@ -352,29 +416,35 @@ const SUPPORT_SUMMARY: Record<NonNullable<Settlement['support']>['principal'], s
 };
 
 export function SettlementPage({ world, settlement }: { world: World; settlement: Settlement }) {
+  const t = usePageText();
   const region = regionOf(world, settlement.regionId);
   const treasures = treasuresOf(world, settlement.id);
   const routes = tradeRoutesOf(world, settlement.id);
   const holySites = world.export.holySites.filter((site) => site.settlementId === settlement.id);
   const guilds = guildsOf(world, settlement.id);
+  const libraries = housesIn(world, settlement.id);
+  const { language } = useLanguage();
 
   return (
     <div className="space-y-5">
       <PageTitle
-        eyebrow={`${settlement.tier} · ${world.nameOf(settlement.civilizationId)}`}
+        picture={<PageArms world={world} id={settlement.id} />}
+        eyebrow={`${t(settlement.tier)} · ${world.nameOf(settlement.civilizationId)}`}
         title={settlement.name}
         meta={
           <>
-            {settlement.isCapital && <Badge tone="accent">Capital</Badge>}
-            {settlement.isFortified && <Badge>Fortified</Badge>}
+            {settlement.isCapital && <Badge tone="accent">{t('Capital')}</Badge>}
+            {settlement.isFortified && <Badge>{t('Fortified')}</Badge>}
             {settlement.specialization !== 'None' && (
-              <Badge>{SPECIALIZATION_LABELS[settlement.specialization]}</Badge>
+              <Badge>{t(SPECIALIZATION_LABELS[settlement.specialization])}</Badge>
             )}
             {settlement.yearsDepressed > 10 && settlement.abandonedYear === undefined && (
-              <Badge tone="muted">declining {settlement.yearsDepressed}y</Badge>
+              <Badge tone="muted">{t.count(settlement.yearsDepressed, 'declining {n}y', 'declining {n}y')}</Badge>
             )}
             <Badge tone={settlement.abandonedYear === undefined ? 'accent' : 'muted'}>
-              {settlement.abandonedYear === undefined ? 'Inhabited' : 'Abandoned'}
+              {endedWithWorld(world, settlement)
+                ? t('Destroyed in {name}', { name: endingOf(world)!.name })
+                : t(settlement.abandonedYear === undefined ? 'Inhabited' : 'Abandoned')}
             </Badge>
             <span className="text-[var(--ink-faint)]">
               {yearRange(settlement.foundedYear, settlement.abandonedYear)}
@@ -384,8 +454,8 @@ export function SettlementPage({ world, settlement }: { world: World; settlement
       />
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <Stat label="Population" value={settlement.population.toLocaleString()} />
-        <Stat label="Peak" value={settlement.peakPopulation.toLocaleString()} />
+        <Stat label="Population" value={t.num(settlement.population)} />
+        <Stat label="Peak" value={t.num(settlement.peakPopulation)} />
         <Stat label="Founded" value={settlement.foundedYear} />
         <Stat
           label="Position"
@@ -404,17 +474,17 @@ export function SettlementPage({ world, settlement }: { world: World; settlement
       >
         <Panel title="Details">
           <dl>
-            <Field label="Known for">
+            <Field label={t('Known for [settlement]')}>
               {settlement.specialization === 'None' ? (
                 <span className="text-[var(--ink-faint)]">
-                  Too small to have a character of its own
+                  {t('Too small to have a character of its own')}
                 </span>
               ) : (
                 <>
-                  {SPECIALIZATION_LABELS[settlement.specialization]}
+                  {t(SPECIALIZATION_LABELS[settlement.specialization])}
                   {settlement.specializedYear !== undefined && (
                     <span className="ml-2 text-[var(--ink-faint)]">
-                      since {settlement.specializedYear}
+                      {t('since {year}', { year: settlement.specializedYear })}
                     </span>
                   )}
                 </>
@@ -423,10 +493,10 @@ export function SettlementPage({ world, settlement }: { world: World; settlement
             <Field label="Built here for">
               {settlement.site === 'Plain' ? (
                 <span className="text-[var(--ink-faint)]">
-                  Its soil — nothing else marks the spot
+                  {t('Its soil — nothing else marks the spot')}
                 </span>
               ) : (
-                SITE_LABELS[settlement.site]
+                t(SITE_LABELS[settlement.site])
               )}
             </Field>
             <Field label="Civilization">
@@ -441,9 +511,9 @@ export function SettlementPage({ world, settlement }: { world: World; settlement
               <EntityLink world={world} id={settlement.regionId} />
               {region && (
                 <span className="ml-2 text-[var(--ink-faint)]">
-                  {region.biome}
-                  {region.hasRiver && ' · on a river'}
-                  {region.isCoastal && ' · coastal'}
+                  {t(region.biome)}
+                  {region.hasRiver && ` · ${t('on a river')}`}
+                  {region.isCoastal && ` · ${t('coastal')}`}
                 </span>
               )}
             </Field>
@@ -453,16 +523,20 @@ export function SettlementPage({ world, settlement }: { world: World; settlement
                   <EntityLink world={world} id={settlement.religionId} />
                   {settlement.convertedYear !== undefined && (
                     <span className="ml-2 text-[var(--ink-faint)]">
-                      since {settlement.convertedYear}
+                      {t('since {year}', { year: settlement.convertedYear })}
                     </span>
                   )}
                 </>
               ) : (
-                <span className="text-[var(--ink-faint)]">Keeps its own counsel</span>
+                <span className="text-[var(--ink-faint)]">{t('Keeps its own counsel')}</span>
               )}
             </Field>
           </dl>
         </Panel>
+
+        <RuinPanel world={world} id={settlement.id} />
+
+        <TownThroughTheYears key={`years/${settlement.id}`} world={world} settlement={settlement} />
 
         {settlement.support && (
           <Panel title="What supports it">
@@ -471,14 +545,38 @@ export function SettlementPage({ world, settlement }: { world: World; settlement
         )}
 
         <CraftSupplyHistory settlement={settlement} />
+        <MinesPanel world={world} regionId={settlement.regionId} townId={settlement.id} />
+        <LandPanel world={world} regionId={settlement.regionId} />
+
+        <TownPrices world={world} town={settlement.id} />
+
+        <TownPractices world={world} settlement={settlement} />
+
+        <TownHerds world={world} settlement={settlement} />
+        <TownTechniquesPanel world={world} settlement={settlement} />
+
+        <TownFirePanel world={world} settlement={settlement} />
+
+        <TownDailyLife world={world} town={settlement} />
+
+        <RoadsFromHere world={world} id={settlement.id} />
+
+        <TownRumoursPanel world={world} settlement={settlement} />
+
+        <TownCustomsPanel world={world} settlement={settlement} />
+
+        <LegendsAbout world={world} id={settlement.id} />
+
+        <SecretsHere world={world} id={settlement.id} />
+
+        <LegendsToldHere world={world} id={settlement.id} />
+
+        <PapersAbout key={settlement.id} world={world} ids={[settlement.id]} />
 
         <Panel title="What it has lately been through">
           <Dials dials={fortuneDials(settlement.fortunes)} />
           <p className="mt-3 text-xs leading-relaxed text-[var(--ink-faint)]">
-            Where the last years left this place, not a running total: all four decay, and
-            grievance decays slowest. A sack or a lost siege exhausts a town; occupation and
-            cession are the humiliation that outlives the exhaustion. Plague, fire and famine
-            are the hurt it cannot fight.
+            {t('Where the last years left this place, not a running total: all four decay, and grievance decays slowest. A sack or a lost siege exhausts a town; occupation and cession are the humiliation that outlives the exhaustion. Plague, fire and famine are the hurt it cannot fight.')}
           </p>
         </Panel>
 
@@ -492,19 +590,25 @@ export function SettlementPage({ world, settlement }: { world: World; settlement
         )}
 
         {routes.length > 0 && (
-          <Panel title={`Trade routes (${routes.length})`}>
+          <Panel title={`${t('Trade routes')} (${routes.length})`}>
             <TradeRouteTable world={world} routes={routes} />
           </Panel>
         )}
 
+        {libraries.length > 0 && (
+          <Panel title={translateIn(language, 'housesOfLetters', 'Libraries and universities')}>
+            <HouseOfLettersTable world={world} houses={libraries} inTown />
+          </Panel>
+        )}
+
         {guilds.length > 0 && (
-          <Panel title={`Guilds (${guilds.length})`}>
+          <Panel title={`${t('Guilds')} (${guilds.length})`}>
             <GuildTable world={world} guilds={guilds} />
           </Panel>
         )}
 
         {holySites.length > 0 && (
-          <Panel title={`Holy sites (${holySites.length})`}>
+          <Panel title={`${t('Holy sites')} (${holySites.length})`}>
             <HolySiteTable world={world} sites={holySites} />
           </Panel>
         )}
@@ -514,18 +618,19 @@ export function SettlementPage({ world, settlement }: { world: World; settlement
 }
 
 export function TradeRoutePage({ world, route }: { world: World; route: TradeRoute }) {
+  const t = usePageText();
   const a = settlementOf(world, route.settlementAId);
   const b = settlementOf(world, route.settlementBId);
 
   return (
     <div className="space-y-5">
       <PageTitle
-        eyebrow={`${route.mode} trade route`}
+        eyebrow={t(`${route.mode} trade route`)}
         title={`${a?.name ?? route.settlementAId}–${b?.name ?? route.settlementBId}`}
         meta={
           <>
             <Badge tone={route.status === 'Prosperous' ? 'accent' : 'muted'}>
-              {route.status}
+              {t(route.status)}
             </Badge>
             <span className="text-[var(--ink-faint)]">
               {yearRange(route.foundedYear, route.endedYear)}
@@ -535,12 +640,12 @@ export function TradeRoutePage({ world, route }: { world: World; route: TradeRou
       />
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <Stat label="Current traffic" value={`${Math.round(route.traffic * 100)}%`} />
-        <Stat label="Peak traffic" value={`${Math.round(route.peakTraffic * 100)}%`} />
+        <Stat label="Current traffic" value={t.percent(route.traffic)} />
+        <Stat label="Peak traffic" value={t.percent(route.peakTraffic)} />
         <Stat label="Opened" value={route.foundedYear} />
         <Stat
           label="Duration"
-          value={`${(route.endedYear ?? world.export.meta.endYear) - route.foundedYear + 1} years`}
+          value={t.count((route.endedYear ?? world.export.meta.endYear) - route.foundedYear + 1, '{n} year', '{n} years')}
         />
       </div>
 
@@ -558,14 +663,22 @@ export function TradeRoutePage({ world, route }: { world: World; route: TradeRou
               <span className="mx-2 text-[var(--ink-faint)]">↔</span>
               <EntityLink world={world} id={route.settlementBId} />
             </Field>
-            <Field label="Transport">{route.mode}</Field>
+            <Field label="Transport">{t(route.mode)}</Field>
             <Field label="Physical path">
-              <span className="text-[var(--ink-faint)]">
-                Not yet modelled — this route is the demand a future road network can serve
-              </span>
+              {route.ways ? (
+                <RouteWays route={route} />
+              ) : (
+                <span className="text-[var(--ink-faint)]">
+                  {t('Not yet modelled — this route is the demand a future road network can serve')}
+                </span>
+              )}
             </Field>
           </dl>
         </Panel>
+
+        <RoutePrices world={world} route={route} />
+
+        <SecretsHere world={world} id={route.id} />
 
         <HistoryPanels world={world} id={route.id} />
       </EntityColumns>
@@ -573,7 +686,39 @@ export function TradeRoutePage({ world, route }: { world: World; route: TradeRou
   );
 }
 
+const WAY_LABELS: Record<RouteWay['kind'], string> = {
+  Land: 'By land, {length} units, from year {since}',
+  River: 'Along the river, {length} units, from year {since}',
+  Coast: 'Along the coast, {length} units, from year {since}',
+  HighSea: 'Across the high sea, {length} units, from year {since}',
+};
+
+/** The ways the route's traffic took, and the road that replaced them if one was built. */
+function RouteWays({ route }: { route: TradeRoute }) {
+  const t = usePageText();
+  const { ways = [], road } = route;
+
+  return (
+    <ul>
+      {ways.map((way) => (
+        <li key={way.since}>
+          {t(WAY_LABELS[way.kind], { length: t.num(Math.round(way.length)), since: way.since })}
+        </li>
+      ))}
+      {road && (
+        <li>
+          {t('By road, {length} units, from year {since}', {
+            length: t.num(Math.round(road.length)),
+            since: road.builtYear,
+          })}
+        </li>
+      )}
+    </ul>
+  );
+}
+
 export function TradeRouteTable({ world, routes }: { world: World; routes: TradeRoute[] }) {
+  const t = usePageText();
   const columns: Column<TradeRoute>[] = [
     {
       key: 'route',
@@ -596,20 +741,20 @@ export function TradeRouteTable({ world, routes }: { world: World; routes: Trade
     {
       key: 'mode',
       header: 'Transport',
-      cell: (route) => route.mode,
-      sort: (route) => route.mode,
+      cell: (route) => t(route.mode),
+      sort: (route) => t(route.mode),
     },
     {
       key: 'traffic',
       header: 'Traffic',
-      cell: (route) => `${Math.round(route.traffic * 100)}%`,
+      cell: (route) => t.percent(route.traffic),
       sort: (route) => route.traffic,
       align: 'right',
     },
     {
       key: 'peak',
       header: 'Peak',
-      cell: (route) => `${Math.round(route.peakTraffic * 100)}%`,
+      cell: (route) => t.percent(route.peakTraffic),
       sort: (route) => route.peakTraffic,
       align: 'right',
     },
@@ -653,7 +798,7 @@ export function TradeRouteTable({ world, routes }: { world: World; routes: Trade
       columns={columns}
       facets={facets}
       searchText={(route) =>
-        `${world.nameOf(route.settlementAId)} ${world.nameOf(route.settlementBId)} ${route.mode}`
+        `${world.nameOf(route.settlementAId)} ${world.nameOf(route.settlementBId)} ${t(route.mode)}`
       }
       placeholder="Search trade routes…"
       initialSort={{ key: 'traffic', descending: true }}
@@ -670,10 +815,11 @@ export function TradeRouteTable({ world, routes }: { world: World; routes: Trade
  * inferred by opening each reign in turn.
  */
 function Succession({ world, rulerIds }: { world: World; rulerIds: EntityId[] }) {
+  const t = usePageText();
   const rulers = figures(world, rulerIds);
 
   if (rulers.length === 0) {
-    return <p className="text-sm text-[var(--ink-faint)]">None recorded.</p>;
+    return <p className="text-sm text-[var(--ink-faint)]">{t('None recorded.')}</p>;
   }
 
   return (
@@ -700,7 +846,9 @@ function Succession({ world, rulerIds }: { world: World; rulerIds: EntityId[] })
             )}
             {changedHouse && ruler.dynastyId && (
               <span className="text-xs text-[var(--ink-faint)]">
-                — the crown passed to <EntityLink world={world} id={ruler.dynastyId} />
+                {t.rich('— the crown passed to {house}', {
+                  house: <EntityLink world={world} id={ruler.dynastyId} />,
+                })}
               </span>
             )}
           </li>
@@ -711,6 +859,7 @@ function Succession({ world, rulerIds }: { world: World; rulerIds: EntityId[] })
 }
 
 export function DynastyPage({ world, house }: { world: World; house: Dynasty }) {
+  const t = usePageText();
   const members = figures(world, house.memberIds);
   const living = members.filter((member) => member.deathYear === undefined);
   const founder = figureOf(world, house.founderId);
@@ -729,12 +878,13 @@ export function DynastyPage({ world, house }: { world: World; house: Dynasty }) 
   return (
     <div className="space-y-5">
       <PageTitle
-        eyebrow="House"
+        picture={<PageArms world={world} id={house.id} />}
+        eyebrow={t('House')}
         title={house.name}
         meta={
           <>
             <Badge tone={house.endedYear === undefined ? 'accent' : 'muted'}>
-              {house.endedYear === undefined ? 'Extant' : 'Died out'}
+              {t(house.endedYear === undefined ? 'Extant' : 'Died out')}
             </Badge>
             <span className="text-[var(--ink-faint)]">
               {yearRange(house.foundedYear, house.endedYear)}
@@ -776,19 +926,22 @@ export function DynastyPage({ world, house }: { world: World; house: Dynasty }) 
           </dl>
         </Panel>
 
-        <Panel title={`Reigns (${house.rulerIds.length})`}>
+        <Panel title={`${t('Reigns')} (${house.rulerIds.length})`}>
           <Succession world={world} rulerIds={house.rulerIds} />
         </Panel>
 
-        <Panel title={`Members (${members.length})`}>
+        <Panel title={`${t('Members')} (${members.length})`}>
           <MemberTable world={world} members={members} />
         </Panel>
+
+        <SecretsHere world={world} id={house.id} />
       </EntityColumns>
     </div>
   );
 }
 
 function MemberTable({ world, members }: { world: World; members: Figure[] }) {
+  const t = usePageText();
   const columns: Column<Figure>[] = [
     {
       key: 'name',
@@ -796,17 +949,17 @@ function MemberTable({ world, members }: { world: World; members: Figure[] }) {
       cell: (f) => <EntityLink world={world} id={f.id} />,
       sort: (f) => f.name,
     },
-    { key: 'sex', header: 'Sex', cell: (f) => f.sex, sort: (f) => f.sex },
+    { key: 'sex', header: 'Sex', cell: (f) => t(f.sex), sort: (f) => f.sex },
     {
       key: 'title',
-      header: 'Held',
+      header: t('Held [title]'),
       cell: (f) =>
         f.titles.length === 0 ? (
           <span className="text-[var(--ink-faint)]">—</span>
         ) : (
-          f.titles[0].title
+          t.label('title', f.titles[0].title, f.sex)
         ),
-      sort: (f) => f.titles[0]?.title ?? '',
+      sort: (f) => (f.titles[0] ? t.label('title', f.titles[0].title, f.sex) : ''),
     },
     {
       key: 'born',
@@ -822,7 +975,7 @@ function MemberTable({ world, members }: { world: World; members: Figure[] }) {
         f.deathYear === undefined ? (
           <span className="text-[var(--ink-faint)]">—</span>
         ) : (
-          `${f.deathYear}, ${f.deathDetail ?? DEATH_LABELS[f.deathCause] ?? f.deathCause}`
+          `${f.deathYear}, ${t.phrase('cause', f.deathDetail ?? DEATH_LABELS[f.deathCause] ?? f.deathCause)}`
         ),
       sort: (f) => f.deathYear ?? Number.MAX_SAFE_INTEGER,
     },
@@ -839,7 +992,7 @@ function MemberTable({ world, members }: { world: World; members: Figure[] }) {
     <DataTable
       rows={members}
       columns={columns}
-      searchText={(f) => `${f.name} ${f.titles[0]?.title ?? ''}`}
+      searchText={(f) => `${f.name} ${f.titles[0] ? t.phrase('title', f.titles[0].title, f.sex) : ''}`}
       placeholder="Search the house…"
       initialSort={{ key: 'born', descending: false }}
     />
@@ -847,22 +1000,23 @@ function MemberTable({ world, members }: { world: World; members: Figure[] }) {
 }
 
 export function RegionPage({ world, region }: { world: World; region: Region }) {
+  const t = usePageText();
   const settlements = world.export.settlements.filter((s) => s.regionId === region.id);
   const holySites = world.export.holySites.filter((site) => site.regionId === region.id);
 
   return (
     <div className="space-y-5">
       <PageTitle
-        eyebrow={`Region · ${region.biome}`}
+        eyebrow={`${t('Region')} · ${t(region.biome)}`}
         title={region.name}
         meta={
           <>
-            {region.hasRiver && <Badge>River</Badge>}
-            {region.isCoastal && <Badge>Coastal</Badge>}
-            {!region.isLand && <Badge tone="muted">Open water</Badge>}
+            {region.hasRiver && <Badge>{t('River [region]')}</Badge>}
+            {region.isCoastal && <Badge>{t('Coastal')}</Badge>}
+            {!region.isLand && <Badge tone="muted">{t('Open water')}</Badge>}
             {region.owner && (
               <span>
-                claimed by <EntityLink world={world} id={region.owner} />
+                {t.rich('claimed by {realm}', { realm: <EntityLink world={world} id={region.owner} /> })}
               </span>
             )}
           </>
@@ -870,8 +1024,8 @@ export function RegionPage({ world, region }: { world: World; region: Region }) 
       />
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-        <Stat label="Habitability" value={region.habitability.toFixed(2)} />
-        <Stat label="Fertility" value={region.fertility.toFixed(2)} />
+        <Stat label="Habitability" value={t.decimal(region.habitability)} />
+        <Stat label="Fertility" value={t.decimal(region.fertility)} />
         <Stat label="Mean height" value={`${Math.round(region.meanHeight)} m`} />
         <Stat label="Extent" value={`${region.width} × ${region.height}`} />
         <Stat
@@ -890,24 +1044,33 @@ export function RegionPage({ world, region }: { world: World; region: Region }) 
       >
         <Panel title="Ground">
           <dl>
-            <Field label="Biome">{region.biome}</Field>
+            <Field label="Biome">{t(region.biome)}</Field>
             <Field label="Terrain">
-              {region.isLand ? 'Land' : 'Open water'}
-              {region.hasRiver && ' · a river runs through it'}
-              {region.isCoastal && ' · meets the sea'}
-              {!region.hasRiver && !region.isCoastal && region.isLand && ' · no river, no coast'}
+              {t(region.isLand ? 'Land' : 'Open water')}
+              {region.hasRiver && ` · ${t('a river runs through it')}`}
+              {region.isCoastal && ` · ${t('meets the sea')}`}
+              {!region.hasRiver && !region.isCoastal && region.isLand && ` · ${t('no river, no coast')}`}
             </Field>
             <Field label="Claimed by">
               {region.owner ? (
                 <EntityLink world={world} id={region.owner} />
               ) : (
-                <span className="text-[var(--ink-faint)]">Unclaimed at the end of the run</span>
+                <span className="text-[var(--ink-faint)]">{t('Unclaimed at the end of the run')}</span>
               )}
             </Field>
           </dl>
         </Panel>
 
-        <Panel title="Held by">
+        <LandPanel world={world} regionId={region.id} />
+
+        <RegionNature world={world} region={region} />
+
+        <LegendsAbout world={world} id={region.id} />
+
+        <SecretsHere world={world} id={region.id} />
+        <MinesPanel world={world} regionId={region.id} />
+
+        <Panel title={t('Held by [region]')}>
           <Tenures world={world} region={region} />
         </Panel>
 
@@ -943,12 +1106,13 @@ export function RegionPage({ world, region }: { world: World; region: Region }) 
  * region has to say about itself, and the flat field says none of it.
  */
 function Tenures({ world, region }: { world: World; region: Region }) {
+  const t = usePageText();
   const held = world.timeline.historyOf(region.id);
 
   if (held.length === 0) {
     return (
       <p className="text-sm text-[var(--ink-faint)]">
-        No realm ever claimed this ground.
+        {t('No realm ever claimed this ground.')}
       </p>
     );
   }
@@ -968,8 +1132,7 @@ function Tenures({ world, region }: { world: World; region: Region }) {
             {yearRange(tenure.since, tenure.until)}
             {tenure.until !== undefined && (
               <span className="ml-2">
-                {tenure.until - tenure.since}{' '}
-                {tenure.until - tenure.since === 1 ? 'year' : 'years'}
+                {t.count(tenure.until - tenure.since, '{n} year', '{n} years')}
               </span>
             )}
           </span>
@@ -988,6 +1151,7 @@ function Tenures({ world, region }: { world: World; region: Region }) {
  * the bands.
  */
 function ExtentChart({ world, civ }: { world: World; civ: Civilization }) {
+  const t = usePageText();
   const { startYear, endYear } = world.export.meta;
   const series = world.timeline.extentOf(civ.id);
   const wars = warsOf(world, civ.id);
@@ -1043,11 +1207,11 @@ function ExtentChart({ world, civ }: { world: World; civ: Civilization }) {
           {startYear} – {endYear}
         </span>
         <span>
-          <span className="tabular-nums">{peak}</span> regions at its height, in{' '}
-          <span className="tabular-nums">{peakYear}</span>
-          {wars.length > 0 && (
-            <span> · shaded where it was at war</span>
-          )}
+          {t.rich(peak === 1 ? '{n} region at its height, in {year}' : '{n} regions at its height, in {year}', {
+            n: <span className="tabular-nums">{peak}</span>,
+            year: <span className="tabular-nums">{peakYear}</span>,
+          })}
+          {wars.length > 0 && <span> · {t('shaded where it was at war')}</span>}
         </span>
       </div>
     </div>
@@ -1062,8 +1226,9 @@ function ExtentChart({ world, civ }: { world: World; civ: Civilization }) {
  * settlement list underneath cannot.
  */
 export function ReligionPage({ world, religion }: { world: World; religion: Religion }) {
+  const t = usePageText();
   const following = world.export.settlements.filter(
-    (s) => s.religionId === religion.id && s.abandonedYear === undefined,
+    (s) => s.religionId === religion.id && stoodAtTheEnd(world, s),
   );
 
   const faithful = world.export.figures.filter((f) => f.religionId === religion.id);
@@ -1071,19 +1236,23 @@ export function ReligionPage({ world, religion }: { world: World; religion: Reli
   const offshoots = world.export.religions.filter((r) => r.parentId === religion.id);
   const relics = world.export.artifacts.filter((a) => a.religionId === religion.id);
   const holySites = world.export.holySites.filter((site) => site.religionId === religion.id);
+  const canon = religion.canon && (religion.canon.gods.length > 0 || religion.canon.beliefs.length > 0)
+    ? religion.canon
+    : undefined;
 
   return (
     <div className="space-y-5">
       <PageTitle
-        eyebrow={religion.parentId ? 'Faith · an offshoot' : 'Faith'}
+        eyebrow={t(religion.parentId ? 'Faith · an offshoot' : 'Faith')}
         title={religion.name}
         meta={
           <>
             <Badge tone={religion.endedYear === undefined ? 'accent' : 'muted'}>
-              {religion.endedYear === undefined ? 'Followed' : 'Forgotten'}
+              {t(religion.endedYear === undefined ? 'Followed' : 'Forgotten')}
             </Badge>
-            <Badge>{DEITY_LABELS[religion.character.deity]}</Badge>
-            <Badge>{AUTHORITY_LABELS[religion.character.authority]}</Badge>
+            <Badge>{t(DEITY_LABELS[religion.character.deity])}</Badge>
+            {!canon && <Badge>{t(AUTHORITY_LABELS[religion.character.authority])}</Badge>}
+            {canon?.only && <Badge>{t('The one faith of its people')}</Badge>}
             <span className="text-[var(--ink-faint)]">
               {yearRange(religion.foundedYear, religion.endedYear)}
             </span>
@@ -1093,11 +1262,11 @@ export function ReligionPage({ world, religion }: { world: World; religion: Reli
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         <Stat label="Settlements" value={following.length} hint="Following it now" />
-        <Stat label="Figures" value={faithful.length} hint={`${notable.length} held office`} />
+        <Stat label="Figures" value={faithful.length} hint={t('{n} held office', { n: notable.length })} />
         <Stat label="At its height" value={religion.peakSettlements} />
         <Stat
           label="Fervour"
-          value={religion.fervour.toFixed(2)}
+          value={t.decimal(religion.fervour)}
           hint="How hard it presses outwards"
         />
         <Stat label="Offshoots" value={offshoots.length} />
@@ -1114,38 +1283,47 @@ export function ReligionPage({ world, religion }: { world: World; religion: Reli
           <FollowingChart world={world} religion={religion} />
         </Panel>
 
+        {canon ? <WrittenFaith canon={canon} /> : (
+        <>
         <Panel title="Beliefs">
           <dl>
-            <Field label="Gods">{DEITY_LABELS[religion.character.deity]}</Field>
-            <Field label="Afterlife">{AFTERLIFE_LABELS[religion.character.afterlife]}</Field>
-            <Field label="Soul">{SOUL_LABELS[religion.character.soul]}</Field>
-            <Field label="Virtue">{DOGMA_LABELS[religion.character.dogma]}</Field>
+            <Field label="Gods">{t(DEITY_LABELS[religion.character.deity])}</Field>
+            <Field label="Afterlife">{t(AFTERLIFE_LABELS[religion.character.afterlife])}</Field>
+            <Field label="Soul">{t(SOUL_LABELS[religion.character.soul])}</Field>
+            <Field label="Virtue">{t(DOGMA_LABELS[religion.character.dogma])}</Field>
           </dl>
         </Panel>
 
         <Panel title="Church">
           <dl>
-            <Field label="Authority">{AUTHORITY_LABELS[religion.character.authority]}</Field>
+            <Field label="Authority">{t(AUTHORITY_LABELS[religion.character.authority])}</Field>
             <Field label="Clergy">
-              {CLERGY_LABELS[religion.character.clergy]}
-              {religion.character.celibateClergy ? ' · celibate' : ''}
+              {t(CLERGY_LABELS[religion.character.clergy])}
+              {religion.character.celibateClergy ? ` · ${t('celibate')}` : ''}
             </Field>
-            <Field label="Wealth">{WEALTH_LABELS[religion.character.wealth]}</Field>
-            <Field label="Prayer">{PRAYER_LABELS[religion.character.prayer]}</Field>
-            <Field label="Diet">{DIET_LABELS[religion.character.diet]}</Field>
-            <Field label="Dress">{DRESS_LABELS[religion.character.dress]}</Field>
-            <Field label="Festival">{FESTIVAL_LABELS[religion.character.festival]}</Field>
+            <Field label="Wealth">{t(WEALTH_LABELS[religion.character.wealth])}</Field>
+            <Field label="Prayer">{t(PRAYER_LABELS[religion.character.prayer])}</Field>
+            <Field label="Diet">{t(DIET_LABELS[religion.character.diet])}</Field>
+            <Field label="Dress">{t(DRESS_LABELS[religion.character.dress])}</Field>
+            <Field label="Festival">{t(FESTIVAL_LABELS[religion.character.festival])}</Field>
           </dl>
         </Panel>
+
+        <SecretsHere world={world} id={religion.id} />
 
         <Panel title="Temper">
           <Dials dials={faithDials(religion.character)} />
         </Panel>
+        </>
+        )}
 
         <Panel title="Details">
           <dl>
             <Field label="First preached">
-              <EntityLink world={world} id={religion.originSettlementId} /> in {religion.foundedYear}
+              {t.rich('{place} in {year}', {
+                place: <EntityLink world={world} id={religion.originSettlementId} />,
+                year: religion.foundedYear,
+              })}
             </Field>
             <Field label="By">
               <EntityLink world={world} id={religion.founderId} />
@@ -1170,6 +1348,8 @@ export function ReligionPage({ world, religion }: { world: World; religion: Reli
           </dl>
         </Panel>
 
+        <FaithHeresiesPanel world={world} religion={religion} />
+
         {relics.length > 0 && (
           <Panel title="Sacred to it">
             <ArtifactTable world={world} artifacts={relics} />
@@ -1177,19 +1357,19 @@ export function ReligionPage({ world, religion }: { world: World; religion: Reli
         )}
 
         {holySites.length > 0 && (
-          <Panel title={`Holy sites (${holySites.length})`}>
+          <Panel title={`${t('Holy sites')} (${holySites.length})`}>
             <HolySiteTable world={world} sites={holySites} />
           </Panel>
         )}
 
         {notable.length > 0 && (
-          <Panel title={`Notable faithful (${notable.length})`}>
+          <Panel title={`${t('Notable faithful')} (${notable.length})`}>
             <MemberTable world={world} members={notable} />
           </Panel>
         )}
 
         {following.length > 0 && (
-          <Panel title={`Settlements (${following.length})`}>
+          <Panel title={`${t('Settlements')} (${following.length})`}>
             <SettlementTable world={world} settlements={following} />
           </Panel>
         )}
@@ -1198,8 +1378,48 @@ export function ReligionPage({ world, religion }: { world: World; religion: Reli
   );
 }
 
+/** A faith as its author wrote it. The engine's own doctrines are left out: they would stand beside it as if written. */
+function WrittenFaith({ canon }: { canon: FaithCanon }) {
+  const t = usePageText();
+  return (
+    <>
+      {canon.gods.length > 0 && (
+        <Panel title="Gods">
+          <dl className="space-y-4">
+            {canon.gods.map((god) => (
+              <div key={god.name}>
+                <dt className="text-lg font-medium">
+                  {god.name}
+                  {god.title && <span className="text-[var(--ink-faint)]">, {god.title}</span>}
+                </dt>
+                {god.text && <dd className="mt-1 text-sm leading-relaxed whitespace-pre-line">{god.text}</dd>}
+              </div>
+            ))}
+          </dl>
+        </Panel>
+      )}
+      <Panel title="Beliefs">
+        <div className="space-y-4">
+          {canon.beliefs.map((belief) => (
+            <article key={belief.title}>
+              <h3 className="text-lg font-medium">{belief.title}</h3>
+              <p className="mt-1 text-sm leading-relaxed whitespace-pre-line">{belief.text}</p>
+            </article>
+          ))}
+          <p className="text-sm text-[var(--ink-faint)]">
+            {t(!canon.priests ? 'Nobody is a priest of this faith.'
+              : canon.rulerLeads ? 'The ruler is its high priest.'
+              : 'It has priests.')}
+          </p>
+        </div>
+      </Panel>
+    </>
+  );
+}
+
 /** A temple, church or sanctuary, including independent locations beyond settlement walls. */
 export function HolySitePage({ world, site }: { world: World; site: HolySite }) {
+  const t = usePageText();
   // Absent in every export before schema 45. The site itself is still a place with a faith,
   // a region and a chronicle, so the page stands; only the written account of it is missing.
   const { description } = site;
@@ -1211,26 +1431,30 @@ export function HolySitePage({ world, site }: { world: World; site: HolySite }) 
   return (
     <div className="space-y-5">
       <PageTitle
-        eyebrow={`Holy site · ${HOLY_SITE_LABELS[site.kind]}`}
+        eyebrow={`${t('Holy site')} · ${t(HOLY_SITE_LABELS[site.kind])}`}
         title={site.name}
         meta={
           <>
             <Badge tone={site.settlementId ? 'accent' : 'muted'}>
-              {site.settlementId ? 'Within a settlement' : 'Independent location'}
+              {t(site.settlementId ? 'Within a settlement' : 'Independent location')}
             </Badge>
-            {description && <Badge>{SACRED_TRADITION_LABELS[description.tradition]}</Badge>}
+            {description && !description.byAuthor && <Badge>{t(SACRED_TRADITION_LABELS[description.tradition])}</Badge>}
           </>
         }
       />
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <Stat label="Kind" value={HOLY_SITE_LABELS[site.kind]} />
+        <Stat label="Kind" value={t(HOLY_SITE_LABELS[site.kind])} />
         <Stat label="Founded" value={site.foundedYear} />
-        <Stat label="Scale" value={description?.scale ?? '—'} />
-        <Stat
-          label="Dedication"
-          value={description ? HOLY_SITE_DEDICATION_LABELS[description.dedicationKind] : '—'}
-        />
+        {!description?.byAuthor && (
+          <>
+            <Stat label="Scale" value={description ? t(description.scale) : '—'} />
+            <Stat
+              label="Dedication"
+              value={description ? t(HOLY_SITE_DEDICATION_LABELS[description.dedicationKind]) : '—'}
+            />
+          </>
+        )}
       </div>
 
       <EntityColumns
@@ -1240,8 +1464,12 @@ export function HolySitePage({ world, site }: { world: World; site: HolySite }) 
           </Panel>
         }
       >
+        <RuinPanel world={world} id={site.id} />
+
         <Panel title="The place">
-          {description ? (
+          {description?.byAuthor ? (
+            <p className="text-sm leading-relaxed whitespace-pre-line">{description.dedication}</p>
+          ) : description ? (
             <div className="space-y-5">
               <HolySitePassage
                 heading="Dedication"
@@ -1250,14 +1478,15 @@ export function HolySitePage({ world, site }: { world: World; site: HolySite }) 
                 evidence={dedicateeDeed}
                 world={world}
               />
-              <HolySitePassage heading="Style & visuals" text={description.style} />
-              <HolySitePassage heading="Atmosphere" text={description.atmosphere} />
-              <HolySitePassage heading="Size" text={description.capacity} />
+              <HolySitePassage world={world} heading="Style & visuals" text={description.style} />
+              <HolySitePassage world={world} heading="Atmosphere" text={description.atmosphere} />
+              <HolySitePassage world={world} heading="Size" text={description.capacity} />
               <HolySitePassage
+                world={world}
                 heading={description.hasStatue ? 'Statue' : 'Focal point'}
                 text={description.focalPoint}
               />
-              <HolySitePassage heading="Offering area" text={description.offering} />
+              <HolySitePassage world={world} heading="Offering area" text={description.offering} />
             </div>
           ) : (
             <NotInThisExport
@@ -1267,6 +1496,8 @@ export function HolySitePage({ world, site }: { world: World; site: HolySite }) 
             />
           )}
         </Panel>
+
+        <SecretsHere world={world} id={site.id} />
 
         <Panel title="Details">
           <dl>
@@ -1281,13 +1512,15 @@ export function HolySitePage({ world, site }: { world: World; site: HolySite }) 
                 <EntityLink world={world} id={site.settlementId} />
               ) : (
                 <span className="text-[var(--ink-faint)]">
-                  A distinct site outside any settlement
+                  {t('A distinct site outside any settlement')}
                 </span>
               )}
             </Field>
-            <Field label="Tradition">
-              {description ? SACRED_TRADITION_LABELS[description.tradition] : '—'}
-            </Field>
+            {!description?.byAuthor && (
+              <Field label="Tradition">
+                {description ? t(SACRED_TRADITION_LABELS[description.tradition]) : '—'}
+              </Field>
+            )}
             <Field label="Position">
               <span className="tabular-nums">
                 {site.x}, {site.z}
@@ -1311,21 +1544,24 @@ function HolySitePassage({
   text: string;
   mention?: EntityId;
   evidence?: HistoryEvent;
-  world?: World;
+  world: World;
 }) {
+  const t = usePageText();
   return (
     <article>
-      <h3 className="text-lg font-medium">{heading}</h3>
-      <p className="mt-1 text-sm leading-relaxed text-[var(--ink-soft)]">{text}</p>
-      {world && mention && (
+      <h3 className="text-lg font-medium">{t(heading)}</h3>
+      <p className="mt-1 text-sm leading-relaxed text-[var(--ink-soft)]">
+        {proseText(world, t.language, text, { figure: mention })}
+      </p>
+      {mention && (
         <div className="mt-2 space-y-1 text-xs text-[var(--ink-faint)]">
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-            <span className="font-medium tracking-wide uppercase">Honours</span>
+            <span className="font-medium tracking-wide uppercase">{t('Honours')}</span>
             <EntityLink world={world} id={mention} />
           </div>
           {evidence && (
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-              <span className="font-medium tracking-wide uppercase">Recorded deed</span>
+              <span className="font-medium tracking-wide uppercase">{t('Recorded deed')}</span>
               <span className="tabular-nums">{evidence.year}</span>
               <NarratedEvent world={world} event={evidence} viewpoint={mention} />
             </div>
@@ -1338,6 +1574,7 @@ function HolySitePassage({
 
 /** How many settlements followed a faith, year by year. */
 function FollowingChart({ world, religion }: { world: World; religion: Religion }) {
+  const t = usePageText();
   const { startYear, endYear } = world.export.meta;
   const { timeline } = world;
 
@@ -1379,9 +1616,27 @@ function FollowingChart({ world, religion }: { world: World; religion: Religion 
         <span className="tabular-nums">
           {startYear} – {endYear}
         </span>
-        <span className="tabular-nums">{peak} settlements at its height</span>
+        <span className="tabular-nums">{t.count(peak, '{n} settlement at its height', '{n} settlements at its height')}</span>
       </div>
     </div>
+  );
+}
+
+/** Where the scribe who wrote a book stood in letters that year. */
+function AuthorPost({ world, contents, authorId }: { world: World; contents: TomeContents; authorId: EntityId }) {
+  const { language } = useLanguage();
+  const sex = figureOf(world, authorId)?.sex;
+  return (
+    <span className="ml-2 text-[var(--ink-faint)]">
+      {contents.authorHouseId ? (
+        <>
+          {beforeHouse(world, language, contents.authorTitle!, contents.authorHouseId, sex)}
+          <EntityLink world={world} id={contents.authorHouseId} />
+        </>
+      ) : (
+        lettersTitle(language, contents.authorTitle!, sex)
+      )}
+    </span>
   );
 }
 
@@ -1393,41 +1648,58 @@ function FollowingChart({ world, religion }: { world: World; religion: Religion 
  * and every one of them is a link.
  */
 export function ArtifactPage({ world, artifact }: { world: World; artifact: Artifact }) {
+  const t = usePageText();
+  const { language } = useLanguage();
+  // A book's creator is its author, and most authors wrote for themselves: naming them only when
+  // somebody else paid left those books saying whom they were made for and never who wrote them.
+  const byAuthor = artifact.kind === 'Tome' && artifact.creatorId !== undefined;
   const copies = artifact.tomeContents?.copies ?? [];
   const surviving = copies.filter((copy) => copy.lostYear === undefined).length;
+  const loss = lossOf(artifact);
+  const quests = questsFor(world, artifact.id);
   const sections = artifact.tomeContents?.sections ?? [];
-  const subjectMarker = artifact.name.indexOf(' of ');
+  // The subject is read out of the name the engine wrote, not the one on screen.
+  const written = writtenWorld(world);
+  const writtenName = written.nameOf(artifact.id);
+  const subjectMarker = writtenName.indexOf(' of ');
   const briefSubject =
     subjectMarker >= 0
-      ? artifact.name.slice(subjectMarker + 4)
+      ? writtenName.slice(subjectMarker + 4)
       : world.nameOf(artifact.originSettlementId);
   const briefSubjectId =
-    artifact.tomeContents?.subjectId ?? uniqueEntityNamed(world, briefSubject);
-  const briefSubjectRole = briefSubjectId
-    ? (KIND_LABELS[kindOf(briefSubjectId)] ?? 'Entity').toLowerCase()
-    : 'named subject';
+    artifact.tomeContents?.subjectId ?? uniqueEntityNamed(written, briefSubject);
+  const brief = (subject: ReactNode) => t.rich('A brief written account concerning the {role} {subject}.', {
+    role: t(briefSubjectId ? (KIND_LABELS[kindOf(briefSubjectId)] ?? 'Entity') : 'named subject').toLowerCase(),
+    subject,
+  });
 
   return (
     <div className="space-y-5">
       <PageTitle
-        eyebrow={`${ARTIFACT_LABELS[artifact.kind] ?? artifact.kind}${artifact.dyed ? ' · dyed' : ''} · made ${artifact.createdYear}`}
+        eyebrow={[
+          t(ARTIFACT_LABELS[artifact.kind] ?? artifact.kind),
+          ...(artifact.dyed ? [t('dyed')] : []),
+          t('made {year}', { year: artifact.createdYear }),
+        ].join(' · ')}
         title={artifact.name}
         meta={
           artifact.lostYear === undefined ? (
             <>
-              <Badge tone="accent">Held</Badge>
+              <Badge tone="accent">{t('Held [artifact]')}</Badge>
               <span>
-                at <EntityLink world={world} id={artifact.holderId} />
-                {artifact.ownerId ? (
-                  <>
-                    {', claimed by '}
-                    <EntityLink world={world} id={artifact.ownerId} />
-                  </>
-                ) : null}
+                {t.rich(artifact.ownerId ? 'at {place}, claimed by {owner}' : 'at {place}', {
+                  place: <EntityLink world={world} id={artifact.holderId} />,
+                  owner: <EntityLink world={world} id={artifact.ownerId} />,
+                })}
               </span>
             </>
           ) : (
-            <Badge tone="muted">Lost in {artifact.lostYear}</Badge>
+            <>
+              <Badge tone="muted">
+                {translateIn(language, 'inline', LOSS_LABELS[loss?.fate ?? 'Unknown'], { year: artifact.lostYear })}
+              </Badge>
+              {loss?.fate === 'LeftBehind' && <EntityLink world={world} id={loss.placeId} />}
+            </>
           )
         }
       />
@@ -1444,14 +1716,28 @@ export function ArtifactPage({ world, artifact }: { world: World; artifact: Arti
             <Field label="Made at">
               <EntityLink world={world} id={artifact.originSettlementId} />
             </Field>
-            {artifact.creatorId && artifact.creatorId !== artifact.patronId && (
+            {byAuthor ? (
+              <Field label={translateIn(language, 'inline', 'Written by')}>
+                <EntityLink world={world} id={artifact.creatorId} />
+                {artifact.tomeContents?.authorTitle && (
+                  <AuthorPost world={world} contents={artifact.tomeContents} authorId={artifact.creatorId!} />
+                )}
+              </Field>
+            ) : artifact.creatorId && artifact.creatorId !== artifact.patronId && (
               <Field label="Made by">
                 <EntityLink world={world} id={artifact.creatorId} />
               </Field>
             )}
-            <Field label="Made for">
-              <EntityLink world={world} id={artifact.patronId} />
-            </Field>
+            {!(byAuthor && artifact.creatorId === artifact.patronId) && (
+              <Field label="Made for">
+                <EntityLink world={world} id={artifact.patronId} />
+              </Field>
+            )}
+            {artifact.houseId && (
+              <Field label={translateIn(language, 'housesOfLetters', 'Kept in')}>
+                <EntityLink world={world} id={artifact.houseId} />
+              </Field>
+            )}
             {artifact.ownerId && (
               <Field label="Claimed by">
                 <EntityLink world={world} id={artifact.ownerId} />
@@ -1465,7 +1751,7 @@ export function ArtifactPage({ world, artifact }: { world: World; artifact: Arti
             {artifact.tomeContents && (
               <>
                 <Field label="Contents">
-                  {TOME_CONTENT_LABELS[artifact.tomeContents.kind] ?? artifact.tomeContents.kind}
+                  {t(TOME_CONTENT_LABELS[artifact.tomeContents.kind] ?? artifact.tomeContents.kind)}
                 </Field>
                 <Field label="Subject">
                   <EntityLink world={world} id={artifact.tomeContents.subjectId} />
@@ -1475,47 +1761,66 @@ export function ArtifactPage({ world, artifact }: { world: World; artifact: Arti
                     <EntityLink world={world} id={artifact.tomeContents.contextId} />
                   </Field>
                 )}
+                {artifact.tomeContents.basis && (
+                  <Field label="Written from">
+                    {translateIn(language, 'entityPages', `lifeBasis.${artifact.tomeContents.basis}`)}
+                  </Field>
+                )}
                 <Field label="Circulation">
                   {(artifact.tomeContents.copyLimit ?? 0) === 0
-                    ? 'Unique manuscript'
+                    ? t('Unique manuscript')
                     : copies.length === 0
-                      ? 'Not yet copied'
-                      : `${copies.length} additional settlement ${copies.length === 1 ? 'copy' : 'copies'}` +
+                      ? t('Not yet copied')
+                      : t.count(copies.length, '{n} additional settlement copy', '{n} additional settlement copies') +
                         (surviving === copies.length
                           ? ''
-                          : surviving === 0
-                            ? ', none surviving'
-                            : `, ${surviving} surviving`)}
+                          : `, ${surviving === 0
+                            ? t('none surviving')
+                            : t.count(surviving, '{n} surviving [one]', '{n} surviving')}`)}
                 </Field>
               </>
             )}
             <Field label="Changed hands">
-              {artifact.provenance.length - 1}{' '}
-              {artifact.provenance.length === 2 ? 'time' : 'times'}
+              {t.count(artifact.provenance.length - 1, '{n} time', '{n} times')}
             </Field>
           </dl>
         </Panel>
 
+        {artifact.tomeContents?.teaches && (
+          <Panel title={translateIn(language, 'practices', 'manual.title')}>
+            <ManualTeaching world={world} teaches={artifact.tomeContents.teaches} />
+          </Panel>
+        )}
+
+        <LegendOfBook world={world} id={artifact.id} />
+
+        <PapersAbout key={artifact.id} world={world} ids={[artifact.id]} />
+
+        <LegendsAbout world={world} id={artifact.id} />
+
+        <SecretsHere world={world} id={artifact.id} />
+
         {artifact.kind === 'Tome' && (
           <Panel title="Contents">
+            {artifact.tomeContents?.kind === 'Legend' && <LegendNote world={world} artifact={artifact} />}
             {sections.length > 0 ? (
               <div className="space-y-5">
                 {sections.map((section, index) => (
                   <article key={`${section.heading}-${index}`}>
                     <h3 className="text-lg font-medium">
-                      {section.heading}
+                      {proseHeading(t.language, section.heading)}
                       {section.year ? (
                         <span className="ml-2 text-xs font-normal text-[var(--ink-faint)]">
-                          {section.year > artifact.createdYear ? 'Continuation · ' : 'Original account · '}{section.year}
+                          {t(section.year > artifact.createdYear ? 'Continuation' : 'Original account')} · {section.year}
                         </span>
                       ) : null}
                     </h3>
                     <p className="mt-1 text-sm leading-relaxed text-[var(--ink-soft)]">
-                      {section.text}
+                      {tomePassage(world, t.language, artifact, section)}
                     </p>
                     {section.references.length > 0 && (
                       <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs text-[var(--ink-faint)]">
-                        <span className="font-medium tracking-wide uppercase">Mentions</span>
+                        <span className="font-medium tracking-wide uppercase">{t('Mentions')}</span>
                         {section.references.map((id) => (
                           <EntityLink key={id} world={world} id={id} />
                         ))}
@@ -1526,19 +1831,11 @@ export function ArtifactPage({ world, artifact }: { world: World; artifact: Arti
               </div>
             ) : artifact.tomeContents ? (
               <p className="text-sm leading-relaxed text-[var(--ink-soft)]">
-                A brief written account concerning the {briefSubjectRole}{' '}
-                <EntityLink world={world} id={artifact.tomeContents.subjectId} />.
+                {brief(<EntityLink world={world} id={artifact.tomeContents.subjectId} />)}
               </p>
             ) : (
               <p className="text-sm leading-relaxed text-[var(--ink-soft)]">
-                A brief written account concerning the {briefSubjectRole}{' '}
-                {briefSubjectId ? (
-                  <>
-                    <EntityLink world={world} id={briefSubjectId} />.
-                  </>
-                ) : (
-                  <>{briefSubject}.</>
-                )}
+                {brief(briefSubjectId ? <EntityLink world={world} id={briefSubjectId} /> : briefSubject)}
               </p>
             )}
           </Panel>
@@ -1555,13 +1852,34 @@ export function ArtifactPage({ world, artifact }: { world: World; artifact: Arti
                     {copy.year}
                   </span>
                   <span>
-                    Copied at <EntityLink world={world} id={copy.settlementId} /> from the exemplar at{' '}
-                    <EntityLink world={world} id={copy.sourceSettlementId} />
+                    {translateIn(language, 'inline', !copy.recovered
+                      ? 'Copied at'
+                      : foundInPlace(world, copy) ? 'Found again at' : 'Brought to')}{' '}
+                    <EntityLink world={world} id={copy.settlementId} />
+                    {!foundInPlace(world, copy) && (
+                      <>
+                        {translateIn(language, 'inline', copy.recovered ? ' from' : ' from the exemplar at')}{' '}
+                        <EntityLink world={world} id={copy.sourceSettlementId} />
+                      </>
+                    )}
+                    {copy.recovered && translateIn(language, 'inline', ', where it had been left')}
+                    {copy.houseId && copy.lostYear === undefined && (
+                      <>
+                        {translateIn(language, 'housesOfLetters', ', kept in the ')}
+                        <EntityLink world={world} id={copy.houseId} />
+                      </>
+                    )}
                     {copy.lostYear !== undefined && (
                       <span className="text-[var(--ink-faint)]">
                         {' '}
-                        — lost in {copy.lostYear}
-                        {copy.lostCause ? `, ${copy.lostCause}` : ''}
+                        — {translateIn(language, 'inline', COPY_LOSS_LABELS[copy.lostFate ?? 'Unknown'], { year: copy.lostYear })}
+                        {copy.lostCause ? `, ${dataText(language, 'how', copy.lostCause)}` : ''}
+                        {copy.houseId && (
+                          <>
+                            {translateIn(language, 'housesOfLetters', ', with the ')}
+                            <EntityLink world={world} id={copy.houseId} />
+                          </>
+                        )}
                       </span>
                     )}
                   </span>
@@ -1570,6 +1888,31 @@ export function ArtifactPage({ world, artifact }: { world: World; artifact: Arti
             </ol>
           </Panel>
         )}
+
+        {quests.length > 0 && (
+          <Panel title={translateIn(language, 'inline', 'Those who looked for it')}>
+            <ol className="space-y-4">
+              {quests.map(({ seeker, quest }) => (
+                <li key={`${seeker.id}:${quest.id}`} className="border-l border-[var(--line)] pl-3">
+                  <p className="flex flex-wrap items-center gap-2 text-sm">
+                    <span className="tabular-nums text-[var(--ink-faint)]">
+                      {yearRange(quest.startYear, quest.endYear)}
+                    </span>
+                    <EntityLink world={world} id={seeker.id} />
+                    <span className="text-[var(--ink-faint)]">
+                      {quest.outcome
+                        ? dataText(language, quest.state === 'Succeeded' ? 'outcome' : 'cause', quest.outcome)
+                        : translateIn(language, 'inline', 'still looking')}
+                    </span>
+                  </p>
+                  <QuestTrail world={world} steps={quest.steps} />
+                </li>
+              ))}
+            </ol>
+          </Panel>
+        )}
+
+        {artifact.kind === 'Tome' && <Readers world={world} artifact={artifact} />}
 
         <Panel title="Provenance">
           <ol className="space-y-1.5 text-sm">
@@ -1582,7 +1925,9 @@ export function ArtifactPage({ world, artifact }: { world: World; artifact: Arti
                   {holding.settlementId ? (
                     <EntityLink world={world} id={holding.settlementId} />
                   ) : (
-                    <span className="text-[var(--ink-faint)]">lost</span>
+                    <span className="text-[var(--ink-faint)]">
+                      {translateIn(language, 'inline', FATE_WORDS[holding.fate ?? 'Unknown'])}
+                    </span>
                   )}
                   {holding.ownerId && (
                     <>
@@ -1590,7 +1935,13 @@ export function ArtifactPage({ world, artifact }: { world: World; artifact: Arti
                       <EntityLink world={world} id={holding.ownerId} />
                     </>
                   )}
-                  <span className="ml-2 text-[var(--ink-faint)]">{holding.how}</span>
+                  <span className="ml-2 text-[var(--ink-faint)]">{dataText(language, 'how', holding.how)}</span>
+                  {holding.houseId && (
+                    <>
+                      {translateIn(language, 'housesOfLetters', ', with the ')}
+                      <EntityLink world={world} id={holding.houseId} />
+                    </>
+                  )}
                 </span>
               </li>
             ))}
@@ -1598,6 +1949,50 @@ export function ArtifactPage({ world, artifact }: { world: World; artifact: Arti
         </Panel>
       </EntityColumns>
     </div>
+  );
+}
+
+/** Who could read a book, in a year the reader chooses. Absent for worlds that never counted readers. */
+function Readers({ world, artifact }: { world: World; artifact: Artifact }) {
+  const { language } = useLanguage();
+  const { endYear } = world.export.meta;
+  const [year, setYear] = useState(endYear);
+  if (!world.export.series?.some((one) => one.metric === 'literacy')) return null;
+
+  const t = (key: string, values?: Record<string, string | number>) => translateIn(language, 'inline', key, values);
+  const locale = language === 'fr' ? 'fr-FR' : 'en';
+  const towns = readersOf(world, artifact, year);
+  return (
+    <Panel title={t('Who could read it')}>
+      <label className="flex items-center gap-3 text-sm">
+        <span className="shrink-0 tabular-nums text-[var(--ink-faint)]">{t('Year {year}', { year })}</span>
+        <input
+          type="range"
+          min={artifact.createdYear}
+          max={endYear}
+          value={year}
+          onChange={(event) => setYear(Number(event.target.value))}
+          className="w-full accent-[var(--primary)]"
+        />
+      </label>
+      {towns.length === 0 ? (
+        <p className="mt-3 text-sm text-[var(--ink-faint)]">{t('No town held it that year.')}</p>
+      ) : (
+        <ul className="mt-3 space-y-1.5 text-sm">
+          {towns.map((town) => (
+            <li key={town.settlementId} className="flex flex-wrap items-baseline justify-between gap-3">
+              <EntityLink world={world} id={town.settlementId} />
+              <span className="tabular-nums text-[var(--ink-soft)]">
+                {t('{readers} readers, {share} of the town', {
+                  readers: town.readers.toLocaleString(locale),
+                  share: town.share.toLocaleString(locale, { style: 'percent', maximumFractionDigits: 1 }),
+                })}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
   );
 }
 
@@ -1615,6 +2010,9 @@ function uniqueEntityNamed(world: World, name: string): EntityId | undefined {
 }
 
 export function ArtifactTable({ world, artifacts }: { world: World; artifacts: Artifact[] }) {
+  const t = usePageText();
+  const { language } = useLanguage();
+  const fates = present(artifacts.flatMap((a) => lossOf(a)?.fate ?? []));
   const columns: Column<Artifact>[] = [
     {
       key: 'name',
@@ -1625,7 +2023,7 @@ export function ArtifactTable({ world, artifacts }: { world: World; artifacts: A
     {
       key: 'kind',
       header: 'Kind',
-      cell: (a) => ARTIFACT_LABELS[a.kind] ?? a.kind,
+      cell: (a) => t(ARTIFACT_LABELS[a.kind] ?? a.kind),
       sort: (a) => a.kind,
     },
     {
@@ -1648,7 +2046,9 @@ export function ArtifactTable({ world, artifacts }: { world: World; artifacts: A
         a.lostYear === undefined ? (
           <EntityLink world={world} id={a.holderId} />
         ) : (
-          <Badge tone="muted">lost {a.lostYear}</Badge>
+          <Badge tone="muted">
+            {translateIn(language, 'inline', FATE_WORDS[lossOf(a)?.fate ?? 'Unknown'])} {a.lostYear}
+          </Badge>
         ),
       sort: (a) => (a.holderId ? world.nameOf(a.holderId) : '~'),
     },
@@ -1659,7 +2059,7 @@ export function ArtifactTable({ world, artifacts }: { world: World; artifacts: A
         a.ownerId ? (
           <EntityLink world={world} id={a.ownerId} />
         ) : (
-          <span className="text-[var(--ink-faint)]">treasury</span>
+          <span className="text-[var(--ink-faint)]">{t('treasury')}</span>
         ),
       sort: (a) => (a.ownerId ? world.nameOf(a.ownerId) : '~'),
     },
@@ -1688,6 +2088,11 @@ export function ArtifactTable({ world, artifacts }: { world: World; artifacts: A
       options: [
         { value: 'held', label: 'Still held', match: (a) => a.lostYear === undefined },
         { value: 'lost', label: 'Lost', match: (a) => a.lostYear !== undefined },
+        ...fates.map((fate) => ({
+          value: fate,
+          label: translateIn(language, 'inline', FATE_FACETS[fate]),
+          match: (a: Artifact) => lossOf(a)?.fate === fate,
+        })),
         { value: 'moved', label: 'Changed hands', match: (a) => a.provenance.length > 1 },
         { value: 'sacred', label: 'Sacred to a faith', match: (a) => a.religionId !== undefined },
       ],
@@ -1700,8 +2105,8 @@ export function ArtifactTable({ world, artifacts }: { world: World; artifacts: A
       columns={columns}
       facets={facets}
       searchText={(a) =>
-        `${a.name} ${a.kind} ${a.tomeContents?.kind ?? ''} ${
-          a.tomeContents?.sections.map((s) => s.text).join(' ') ?? ''
+        `${a.name} ${t(ARTIFACT_LABELS[a.kind] ?? a.kind)} ${a.tomeContents ? t(TOME_CONTENT_LABELS[a.tomeContents.kind]) : ''} ${
+          a.tomeContents?.sections.map((s) => tomePassage(world, t.language, a, s)).join(' ') ?? ''
         }`
       }
       placeholder="Search artifacts…"
@@ -1759,6 +2164,7 @@ const CULTURE_OFFICE_STYLES: Record<
 };
 
 export function CulturePage({ world, culture }: { world: World; culture: Culture }) {
+  const t = usePageText();
   const civs = world.export.civilizations.filter((civ) => civ.cultureId === culture.id);
   const titleStyles: readonly CultureTitleStyle[] = [
     { office: 'Ruler', titles: [culture.rulerTitle] },
@@ -1772,9 +2178,9 @@ export function CulturePage({ world, culture }: { world: World; culture: Culture
   return (
     <div className="space-y-5">
       <PageTitle
-        eyebrow={`Culture · ${culture.government}`}
+        eyebrow={`${t('Culture')} · ${t(culture.government)}`}
         title={culture.name}
-        meta={<Badge>Rulers styled &ldquo;{culture.rulerTitle}&rdquo;</Badge>}
+        meta={<Badge>{t('Rulers styled “{title}”', { title: t.label('title', culture.rulerTitle) })}</Badge>}
       />
 
       <StoneOrigins world={world} id={culture.id} />
@@ -1789,15 +2195,15 @@ export function CulturePage({ world, culture }: { world: World; culture: Culture
       >
         <Panel title="Details">
           <dl>
-            <Field label="Government">{culture.government}</Field>
+            <Field label="Government">{t(culture.government)}</Field>
             <Field label="Succession">
-              {SUCCESSION_LABELS[culture.successionLaw] ?? culture.successionLaw}
+              {t(SUCCESSION_LABELS[culture.successionLaw] ?? culture.successionLaw)}
             </Field>
             <Field label="Term">
               {culture.termYears > 0 ? (
-                `${culture.termYears} years, then the office is filled again`
+                t.count(culture.termYears, '{n} year, then the office is filled again', '{n} years, then the office is filled again')
               ) : (
-                <span className="text-[var(--ink-faint)]">Held for life</span>
+                <span className="text-[var(--ink-faint)]">{t('Held for life')}</span>
               )}
             </Field>
           </dl>
@@ -1807,7 +2213,7 @@ export function CulturePage({ world, culture }: { world: World; culture: Culture
           <dl>
             {titleStyles.map(({ office, titles }) => (
               <Field key={office} label={office}>
-                {titles.join(' / ')}
+                {titles.map((title) => t.label('title', title)).join(' / ')}
               </Field>
             ))}
           </dl>
@@ -1817,15 +2223,15 @@ export function CulturePage({ world, culture }: { world: World; culture: Culture
           <Panel title="Cultural values">
             <Dials dials={valueDials(culture)} />
             <p className="mt-3 text-xs leading-relaxed text-[var(--ink-faint)]">
-              Fixed at worldgen and read by the systems rather than hard-coded into them. What a
-              realm is actually governed by is this, moved toward its ruler and its recent past —
-              see any of its civilizations below.
+              {t('Fixed at worldgen and read by the systems rather than hard-coded into them. What a realm is actually governed by is this, moved toward its ruler and its recent past — see any of its civilizations below.')}
             </p>
           </Panel>
           <Panel title="Naming language">
             <LexiconPanel culture={culture} />
           </Panel>
         </div>
+
+        <CultureCustomsPanel world={world} culture={culture} />
 
         <Panel title="Civilizations">
           <ul className="space-y-1 text-sm">
@@ -1852,12 +2258,13 @@ export function CulturePage({ world, culture }: { world: World; culture: Culture
  * read "slavic + semitic, b→p" and then see Ekallatograd and understand where it came from.
  */
 function LexiconPanel({ culture }: { culture: Culture }) {
+  const t = usePageText();
   const { lexicon } = culture;
 
   if (!lexicon || lexicon.sources.length === 0) {
     return (
       <p className="text-sm text-[var(--ink-faint)]">
-        This world was generated with placeholder names.
+        {t('This world was generated with placeholder names.')}
       </p>
     );
   }
@@ -1868,12 +2275,12 @@ function LexiconPanel({ culture }: { culture: Culture }) {
     <div className="space-y-3 text-sm">
       <div>
         <div className="mb-1.5 text-[0.7rem] font-medium tracking-wide uppercase text-[var(--ink-faint)]">
-          Roots
+          {t('Roots')}
         </div>
         <div className="space-y-1">
           {lexicon.sources.map((source) => (
             <div key={source.family} className="flex items-center gap-2">
-              <span className="w-20 shrink-0 capitalize">{source.family}</span>
+              <span className="w-20 shrink-0 capitalize">{t.phrase('family', source.family)}</span>
               <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--rule)]">
                 <div
                   className="h-full rounded-full bg-[var(--accent)]"
@@ -1888,7 +2295,7 @@ function LexiconPanel({ culture }: { culture: Culture }) {
       {lexicon.soundShifts.length > 0 && (
         <div>
           <div className="mb-1.5 text-[0.7rem] font-medium tracking-wide uppercase text-[var(--ink-faint)]">
-            Sound shifts
+            {t('Sound shifts')}
           </div>
           <div className="flex flex-wrap gap-1">
             {lexicon.soundShifts.map((shift) => (
@@ -1905,7 +2312,7 @@ function LexiconPanel({ culture }: { culture: Culture }) {
 
       <div>
         <div className="mb-1 text-[0.7rem] font-medium tracking-wide uppercase text-[var(--ink-faint)]">
-          The language would also produce
+          {t('The language would also produce')}
         </div>
         <p className="text-[var(--ink-soft)]">{lexicon.sampleNames.join(' · ')}</p>
         <p className="mt-0.5 text-[var(--ink-soft)]">{lexicon.samplePlaces.join(' · ')}</p>
@@ -1982,6 +2389,7 @@ function fortuneDials(fortunes: Fortunes): Dial[] {
  * say "Smiths" — which is the whole reason the mastery names its craft.
  */
 export function GuildTable({ world, guilds }: { world: World; guilds: Guild[] }) {
+  const t = usePageText();
   return (
     <ul className="space-y-3">
       {guilds.map((guild) => {
@@ -1990,12 +2398,10 @@ export function GuildTable({ world, guilds }: { world: World; guilds: Guild[] })
         return (
           <li key={guild.craft}>
             <div className="flex items-baseline gap-2">
-              <span className="font-medium">{CRAFT_LABELS[guild.craft] ?? guild.craft}</span>
+              <span className="font-medium">{t(CRAFT_LABELS[guild.craft] ?? guild.craft)}</span>
               <span className="text-xs text-[var(--ink-faint)]">
-                {guild.masteries.length === 1
-                  ? '1 master recorded'
-                  : `${guild.masteries.length} masters recorded`}
-                {standing === undefined && ' · none standing'}
+                {t.count(guild.masteries.length, '{n} master recorded', '{n} masters recorded')}
+                {standing === undefined && ` · ${t('none standing')}`}
               </span>
             </div>
             <ul className="mt-1 space-y-0.5 text-sm">
@@ -2003,7 +2409,7 @@ export function GuildTable({ world, guilds }: { world: World; guilds: Guild[] })
                 <li key={`${held.master.id}-${held.title.fromYear}`}>
                   <EntityLink world={world} id={held.master.id} />
                   <span className="ml-2 text-[var(--ink-faint)]">
-                    {held.title.title} · {yearRange(held.title.fromYear, held.title.toYear)}
+                    {t.label('title', held.title.title, held.master.sex)} · {yearRange(held.title.fromYear, held.title.toYear)}
                   </span>
                 </li>
               ))}
@@ -2016,6 +2422,7 @@ export function GuildTable({ world, guilds }: { world: World; guilds: Guild[] })
 }
 
 export function HolySiteTable({ world, sites }: { world: World; sites: HolySite[] }) {
+  const t = usePageText();
   const columns: Column<HolySite>[] = [
     {
       key: 'name',
@@ -2026,20 +2433,20 @@ export function HolySiteTable({ world, sites }: { world: World; sites: HolySite[
     {
       key: 'kind',
       header: 'Kind',
-      cell: (site) => HOLY_SITE_LABELS[site.kind],
+      cell: (site) => t(HOLY_SITE_LABELS[site.kind]),
       sort: (site) => site.kind,
     },
     {
       key: 'dedication',
       header: 'Dedication',
       cell: (site) =>
-        site.description ? HOLY_SITE_DEDICATION_LABELS[site.description.dedicationKind] : '—',
+        site.description ? t(HOLY_SITE_DEDICATION_LABELS[site.description.dedicationKind]) : '—',
       sort: (site) => site.description?.dedicationKind ?? '',
     },
     {
       key: 'tradition',
       header: 'Tradition',
-      cell: (site) => (site.description ? SACRED_TRADITION_LABELS[site.description.tradition] : '—'),
+      cell: (site) => (site.description ? t(SACRED_TRADITION_LABELS[site.description.tradition]) : '—'),
       sort: (site) => site.description?.tradition ?? '',
     },
     {
@@ -2057,7 +2464,7 @@ export function HolySiteTable({ world, sites }: { world: World; sites: HolySite[
         ) : (
           <span>
             <EntityLink world={world} id={site.regionId} />
-            <Badge tone="muted">independent</Badge>
+            <Badge tone="muted">{t('independent')}</Badge>
           </span>
         ),
       sort: (site) => world.nameOf(site.settlementId ?? site.regionId),
@@ -2117,7 +2524,7 @@ export function HolySiteTable({ world, sites }: { world: World; sites: HolySite[
       columns={columns}
       facets={facets}
       searchText={(site) =>
-        `${site.name} ${site.kind} ${site.description?.tradition ?? ''} ${site.description?.dedicationKind ?? ''} ${site.description?.dedication ?? ''} ${site.description?.style ?? ''} ${world.nameOf(site.religionId)} ${world.nameOf(site.settlementId ?? site.regionId)}`
+        `${site.name} ${t(HOLY_SITE_LABELS[site.kind])} ${site.description ? t(SACRED_TRADITION_LABELS[site.description.tradition]) : ''} ${site.description ? t(HOLY_SITE_DEDICATION_LABELS[site.description.dedicationKind]) : ''} ${site.description?.dedication ?? ''} ${site.description?.style ?? ''} ${world.nameOf(site.religionId)} ${world.nameOf(site.settlementId ?? site.regionId)}`
       }
       placeholder="Search holy sites…"
       initialSort={{ key: 'founded', descending: false }}
@@ -2133,25 +2540,27 @@ export function SettlementTable({
   world: World;
   settlements: Settlement[];
 }) {
+  const t = usePageText();
   const columns: Column<Settlement>[] = [
     {
       key: 'name',
       header: 'Name',
       cell: (s) => (
         <span className="flex items-center gap-1.5">
+          <CoatOfArms world={world} id={s.id} />
           <EntityLink world={world} id={s.id} />
-          {s.isCapital && <Badge tone="accent">seat</Badge>}
+          {s.isCapital && <Badge tone="accent">{t('seat')}</Badge>}
         </span>
       ),
       sort: (s) => s.name,
     },
-    { key: 'tier', header: 'Tier', cell: (s) => s.tier, sort: (s) => s.population },
+    { key: 'tier', header: 'Tier', cell: (s) => t(s.tier), sort: (s) => s.population },
     {
       key: 'trade',
-      header: 'Known for',
+      header: t('Known for [settlement]'),
       cell: (s) => (
         <span className={s.specialization === 'None' ? 'text-[var(--ink-faint)]' : ''}>
-          {SPECIALIZATION_LABELS[s.specialization] ?? s.specialization}
+          {t(SPECIALIZATION_LABELS[s.specialization] ?? s.specialization)}
         </span>
       ),
       sort: (s) => s.specialization,
@@ -2159,7 +2568,7 @@ export function SettlementTable({
     {
       key: 'population',
       header: 'Population',
-      cell: (s) => s.population.toLocaleString(),
+      cell: (s) => t.num(s.population),
       sort: (s) => s.population,
       align: 'right',
     },
@@ -2177,7 +2586,7 @@ export function SettlementTable({
         s.abandonedYear === undefined ? (
           <span className="text-[var(--ink-faint)]">—</span>
         ) : (
-          <Badge tone="muted">abandoned {s.abandonedYear}</Badge>
+          <Badge tone="muted">{t('abandoned {year}', { year: s.abandonedYear })}</Badge>
         ),
       sort: (s) => s.abandonedYear ?? Number.MAX_SAFE_INTEGER,
     },
@@ -2205,7 +2614,7 @@ export function SettlementTable({
     },
     {
       key: 'trade',
-      label: 'Known for',
+      label: t('Known for [settlement]'),
       options: present(settlements.map((s) => s.specialization)).map((specialization) => ({
         value: specialization,
         label: SPECIALIZATION_LABELS[specialization] ?? specialization,
@@ -2220,7 +2629,7 @@ export function SettlementTable({
       rows={settlements}
       columns={columns}
       facets={facets}
-      searchText={(s) => `${s.name} ${s.tier} ${s.specialization}`}
+      searchText={(s) => `${s.name} ${t(s.tier)} ${t(SPECIALIZATION_LABELS[s.specialization] ?? s.specialization)}`}
       placeholder="Search settlements…"
       initialSort={{ key: 'population', descending: true }}
     />
@@ -2293,18 +2702,19 @@ function battleSpan(battle: Battle): string {
   return began === ended ? began : `${began}–${ended}`;
 }
 
-function battleOutcome(world: World, battle: Battle): string {
-  if (!battle.wasSiege) return `${world.nameOf(battle.victorId)} prevailed`;
+function battleOutcome(world: World, battle: Battle, t: PageText): string {
+  const say = (key: string, id: EntityId) => t(key, { realm: world.nameOf(id) });
+  if (!battle.wasSiege) return say('{realm} prevailed', battle.victorId);
 
   switch (battle.siegeOutcome) {
     case 'Carried':
-      return `${world.nameOf(battle.attackerId)} carried the siege`;
+      return say('{realm} carried the siege', battle.attackerId);
     case 'Relieved':
-      return `${world.nameOf(battle.defenderId)} relieved the siege`;
+      return say('{realm} relieved the siege', battle.defenderId);
     case 'Lifted':
-      return 'Siege lifted';
+      return t('Siege lifted');
     default:
-      return 'Siege ongoing';
+      return t('Siege ongoing');
   }
 }
 
@@ -2316,6 +2726,7 @@ function battleOutcome(world: World, battle: Battle): string {
  * whether the thing was a border skirmish or twenty years at the same walls.
  */
 export function WarPage({ world, war }: { world: World; war: War }) {
+  const t = usePageText();
   const battles = battlesOf(world, war);
   const events = world.eventsFor(war.id);
   const dead = war.attackerLosses + war.defenderLosses;
@@ -2327,12 +2738,12 @@ export function WarPage({ world, war }: { world: World; war: War }) {
   return (
     <div className="space-y-5 pb-2">
       <PageTitle
-        eyebrow={CAUSE_LABELS[war.cause] ?? 'War'}
+        eyebrow={t(CAUSE_LABELS[war.cause] ?? 'War')}
         title={war.name}
         meta={
           <>
             <Badge tone={war.outcome === 'Ongoing' ? 'accent' : 'muted'}>
-              {OUTCOME_LABELS[war.outcome] ?? war.outcome}
+              {t(OUTCOME_LABELS[war.outcome] ?? war.outcome)}
             </Badge>
             <span className="text-[var(--ink-faint)]">
               {yearRange(war.startYear, war.endYear)}
@@ -2356,8 +2767,8 @@ export function WarPage({ world, war }: { world: World; war: War }) {
           />
           <WarMetric
             icon={<IconPeople />}
-            label="Dead"
-            value={dead.toLocaleString()}
+            label={t('Dead [toll]')}
+            value={t.num(dead)}
             tone="danger"
             hint="Across both coalitions"
           />
@@ -2365,13 +2776,13 @@ export function WarPage({ world, war }: { world: World; war: War }) {
             icon={<IconCity />}
             label="Territory"
             value={war.cededRegionIds.length}
-            unit={war.cededRegionIds.length === 1 ? 'region' : 'regions'}
+            unit={t(war.cededRegionIds.length === 1 ? 'region' : 'regions')}
             hint="Changed hands at the peace"
           />
           <WarMetric
             icon={<IconClock />}
             label="Length"
-            value={`${duration}y`}
+            value={t('{n}y', { n: duration })}
             tone="accent"
           />
         </section>
@@ -2392,7 +2803,7 @@ export function WarPage({ world, war }: { world: World; war: War }) {
             {war.aggressorReligionId && war.defenderReligionId && (
               <Field label="Faiths">
                 <EntityLink world={world} id={war.aggressorReligionId} />
-                {' against '}
+                {` ${t('against')} `}
                 <EntityLink world={world} id={war.defenderReligionId} />
               </Field>
             )}
@@ -2406,8 +2817,9 @@ export function WarPage({ world, war }: { world: World; war: War }) {
                 <Coalition world={world} ids={war.defenders} />
               </Field>
             )}
+            <WarHelpers world={world} war={war} />
             <Field label="Outcome">
-              {OUTCOME_LABELS[war.outcome] ?? war.outcome}
+              {t(OUTCOME_LABELS[war.outcome] ?? war.outcome)}
               {victor && (
                 <>
                   {' — '}
@@ -2426,7 +2838,7 @@ export function WarPage({ world, war }: { world: World; war: War }) {
         <Panel title="Battles">
           {battles.length === 0 ? (
             <p className="p-4 text-sm text-[var(--ink-faint)]">
-              The two sides never came within reach of each other.
+              {t('The two sides never came within reach of each other.')}
             </p>
           ) : (
             <BattleTable world={world} battles={battles} />
@@ -2439,20 +2851,32 @@ export function WarPage({ world, war }: { world: World; war: War }) {
               eyebrow="The peace"
               text={
                 war.cededRegionIds.length === 0
-                  ? 'No region changed hands when the fighting ended.'
-                  : `${war.cededRegionIds.length.toLocaleString()} ${war.cededRegionIds.length === 1 ? 'region changed' : 'regions changed'} hands at the peace.`
+                  ? t('No region changed hands when the fighting ended.')
+                  : t.count(
+                    war.cededRegionIds.length,
+                    '{n} region changed hands at the peace.',
+                    '{n} regions changed hands at the peace.',
+                  )
               }
             />
             <WarConsequence
               eyebrow="The cost"
-              text={`${war.attackerLosses.toLocaleString()} fell among the attackers and ${war.defenderLosses.toLocaleString()} among the defenders.`}
+              text={t('{attackers} fell among the attackers and {defenders} among the defenders.', {
+                attackers: t.num(war.attackerLosses), defenders: t.num(war.defenderLosses),
+              })}
             />
             <WarConsequence
               eyebrow="The campaign"
-              text={`${counted(sieges, 'siege')} and ${counted(fieldBattles, 'field battle')} were recorded across ${duration} ${duration === 1 ? 'year' : 'years'}.`}
+              text={t('{sieges} and {battles} were recorded across {years}.', {
+                sieges: t.count(sieges, '{n} siege', '{n} sieges'),
+                battles: t.count(fieldBattles, '{n} field battle', '{n} field battles'),
+                years: t.count(duration, '{n} year', '{n} years'),
+              })}
             />
           </div>
         </Panel>
+
+        <PapersAbout key={war.id} world={world} ids={[war.id, ...battles.map((battle) => battle.id)]} />
       </EntityColumns>
     </div>
   );
@@ -2473,6 +2897,7 @@ function WarMetric({
   hint?: string;
   tone?: 'neutral' | 'accent' | 'danger';
 }) {
+  const t = usePageText();
   const valueTone = {
     neutral: 'text-[var(--ink)]',
     accent: 'text-[var(--primary)]',
@@ -2481,28 +2906,25 @@ function WarMetric({
 
   return (
     <div
-      title={hint}
+      title={hint === undefined ? undefined : t(hint)}
       className="he-war-metric flex min-h-28 flex-col items-center justify-center px-3 py-4 text-center"
     >
       <span className="mb-1.5 text-xl text-[var(--ink-soft)]">{icon}</span>
       <span className={`he-data text-2xl ${valueTone}`}>{value}</span>
-      <span className="he-label mt-1 text-[10px]">{label}</span>
+      <span className="he-label mt-1 text-[10px]">{t(label)}</span>
       {unit && <span className="text-[11px] text-[var(--ink-faint)]">{unit}</span>}
     </div>
   );
 }
 
 function WarConsequence({ eyebrow, text }: { eyebrow: string; text: string }) {
+  const t = usePageText();
   return (
     <div className="border-b border-[var(--rule)] px-1 py-3 first:pt-0 last:border-b-0 last:pb-0 md:border-b-0 md:px-5 md:py-0 md:first:pl-0 md:last:pr-0">
-      <div className="he-label mb-2 text-[10px]">{eyebrow}</div>
+      <div className="he-label mb-2 text-[10px]">{t(eyebrow)}</div>
       <p className="text-sm leading-relaxed text-[var(--ink-soft)]">{text}</p>
     </div>
   );
-}
-
-function counted(value: number, noun: string): string {
-  return `${value.toLocaleString()} ${noun}${value === 1 ? '' : 's'}`;
 }
 
 /** The winning coalition's principal, or undefined when nobody won. */
@@ -2543,21 +2965,22 @@ function Coalition({ world, ids }: { world: World; ids: EntityId[] }) {
  * house ends.
  */
 export function BattlePage({ world, battle }: { world: World; battle: Battle }) {
+  const t = usePageText();
   const war = warOf(world, battle.warId);
   const present = presentAt(world, battle.id);
 
   return (
     <div className="space-y-5">
       <PageTitle
-        eyebrow={war ? war.name : battle.wasSiege ? 'Siege' : 'Battle'}
+        eyebrow={war ? war.name : t(battle.wasSiege ? 'Siege' : 'Battle')}
         title={battle.name}
         meta={
           <>
             <Badge tone={battle.siegeOutcome === 'Ongoing' ? 'accent' : 'muted'}>
-              {battleOutcome(world, battle)}
+              {battleOutcome(world, battle, t)}
             </Badge>
-            {battle.wasSiege && <Badge>Siege</Badge>}
-            {battle.sacked && <Badge tone="muted">Sacked</Badge>}
+            {battle.wasSiege && <Badge>{t('Siege')}</Badge>}
+            {battle.sacked && <Badge tone="muted">{t('Sacked')}</Badge>}
             <span className="text-[var(--ink-faint)]">{battleSpan(battle)}</span>
           </>
         }
@@ -2566,15 +2989,15 @@ export function BattlePage({ world, battle }: { world: World; battle: Battle }) 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <Stat
           label="Attacker"
-          value={battle.attackerStrength.toLocaleString()}
-          hint={`${world.nameOf(battle.attackerId)} · ${battle.attackerLosses.toLocaleString()} lost`}
+          value={t.num(battle.attackerStrength)}
+          hint={`${world.nameOf(battle.attackerId)} · ${t.count(battle.attackerLosses, '{n} lost', '{n} lost')}`}
         />
         <Stat
           label="Defender"
-          value={battle.defenderStrength.toLocaleString()}
-          hint={`${world.nameOf(battle.defenderId)} · ${battle.defenderLosses.toLocaleString()} lost`}
+          value={t.num(battle.defenderStrength)}
+          hint={`${world.nameOf(battle.defenderId)} · ${t.count(battle.defenderLosses, '{n} lost', '{n} lost')}`}
         />
-        <Stat label="Dead" value={(battle.attackerLosses + battle.defenderLosses).toLocaleString()} />
+        <Stat label={t('Dead [toll]')} value={t.num(battle.attackerLosses + battle.defenderLosses)} />
         <Stat label="When" value={battleSpan(battle)} />
       </div>
 
@@ -2596,14 +3019,14 @@ export function BattlePage({ world, battle }: { world: World; battle: Battle }) 
             <Field label="Defender">
               <EntityLink world={world} id={battle.defenderId} />
             </Field>
-            {battle.wasSiege && <Field label="Outcome">{battleOutcome(world, battle)}</Field>}
+            {battle.wasSiege && <Field label="Outcome">{battleOutcome(world, battle, t)}</Field>}
             <Field label="Ground">
               <EntityLink world={world} id={battle.regionId} />
             </Field>
             {battle.settlementId && (
               <Field label={battle.wasSiege ? 'Besieged' : 'Fought over'}>
                 <EntityLink world={world} id={battle.settlementId} />
-                {battle.sacked && <span className="ml-2 text-[var(--ink-faint)]">put to the sack</span>}
+                {battle.sacked && <span className="ml-2 text-[var(--ink-faint)]">{t('put to the sack')}</span>}
               </Field>
             )}
             {battle.attackerCommanderId && (
@@ -2626,12 +3049,12 @@ export function BattlePage({ world, battle }: { world: World; battle: Battle }) 
                 <li key={`${figure.id}:${campaign.role}`}>
                   <EntityLink world={world} id={figure.id} />
                   <span className="ml-2 text-[var(--ink-faint)]">
-                    {CAMPAIGN_ROLE_LABELS[campaign.role] ?? campaign.role}
+                    {t(CAMPAIGN_ROLE_LABELS[campaign.role] ?? campaign.role)}
                     {campaign.triumphant === undefined
                       ? ''
                       : campaign.triumphant
-                        ? ' · triumphant'
-                        : ' · defeated'}
+                        ? ` · ${t('triumphant')}`
+                        : ` · ${t('defeated')}`}
                   </span>
                 </li>
               ))}
@@ -2644,6 +3067,7 @@ export function BattlePage({ world, battle }: { world: World; battle: Battle }) 
 }
 
 export function BattleTable({ world, battles }: { world: World; battles: Battle[] }) {
+  const t = usePageText();
   const columns: Column<Battle>[] = [
     {
       key: 'name',
@@ -2651,7 +3075,7 @@ export function BattleTable({ world, battles }: { world: World; battles: Battle[
       cell: (b) => (
         <span className="flex items-center gap-1.5">
           <EntityLink world={world} id={b.id} />
-          {b.sacked && <Badge tone="muted">sacked</Badge>}
+          {b.sacked && <Badge tone="muted">{t('sacked')}</Badge>}
         </span>
       ),
       sort: (b) => b.name,
@@ -2666,20 +3090,20 @@ export function BattleTable({ world, battles }: { world: World; battles: Battle[
     {
       key: 'victor',
       header: 'Outcome',
-      cell: (b) => battleOutcome(world, b),
-      sort: (b) => battleOutcome(world, b),
+      cell: (b) => battleOutcome(world, b, t),
+      sort: (b) => battleOutcome(world, b, t),
     },
     {
       key: 'strength',
       header: 'Strength',
-      cell: (b) => `${b.attackerStrength.toLocaleString()} / ${b.defenderStrength.toLocaleString()}`,
+      cell: (b) => `${t.num(b.attackerStrength)} / ${t.num(b.defenderStrength)}`,
       sort: (b) => b.attackerStrength + b.defenderStrength,
       align: 'right',
     },
     {
       key: 'losses',
-      header: 'Dead',
-      cell: (b) => (b.attackerLosses + b.defenderLosses).toLocaleString(),
+      header: t('Dead [toll]'),
+      cell: (b) => t.num(b.attackerLosses + b.defenderLosses),
       sort: (b) => b.attackerLosses + b.defenderLosses,
       align: 'right',
     },
@@ -2742,13 +3166,14 @@ export function BattleTable({ world, battles }: { world: World; battles: Battle[
  * realm comes back for its province a generation later.
  */
 export function DiplomacyPanel({ world, civ }: { world: World; civ: Civilization }) {
+  const t = usePageText();
   const allies = new Map(civ.allies.map((pact) => [pact.civilizationId, pact.sinceYear]));
   const ranked = [...civ.relations].sort((a, b) => b.opinion - a.opinion);
 
   if (ranked.length === 0) {
     return (
       <p className="p-4 text-sm text-[var(--ink-faint)]">
-        No other realm ever came within reach.
+        {t('No other realm ever came within reach.')}
       </p>
     );
   }
@@ -2762,14 +3187,14 @@ export function DiplomacyPanel({ world, civ }: { world: World; civ: Civilization
           </span>
           <OpinionBar opinion={relation.opinion} />
           <span className="w-28 text-right text-xs text-[var(--ink-faint)]">
-            {standingLabel(relation.opinion)}
+            {t(standingLabel(relation.opinion))}
           </span>
           <span className="flex gap-1.5">
             {allies.has(relation.civilizationId) && (
-              <Badge tone="accent">allied since {allies.get(relation.civilizationId)}</Badge>
+              <Badge tone="accent">{t('allied since {year}', { year: allies.get(relation.civilizationId) })}</Badge>
             )}
             {truceHolds(world, relation) && (
-              <Badge tone="muted">truce to {relation.truceUntilYear}</Badge>
+              <Badge tone="muted">{t('truce to {year}', { year: relation.truceUntilYear })}</Badge>
             )}
           </span>
         </li>
@@ -2798,15 +3223,6 @@ function OpinionBar({ opinion }: { opinion: number }) {
   );
 }
 
-function standingLabel(opinion: number): string {
-  if (opinion <= -0.6) return 'implacable';
-  if (opinion <= -0.3) return 'hostile';
-  if (opinion <= -0.1) return 'cold';
-  if (opinion < 0.1) return 'indifferent';
-  if (opinion < 0.28) return 'cordial';
-  return 'friendly';
-}
-
 /** Every war a realm was a belligerent in, oldest first. */
 export function warsOf(world: World, civId: EntityId): War[] {
   return world.export.wars.filter(
@@ -2815,6 +3231,7 @@ export function warsOf(world: World, civId: EntityId): War[] {
 }
 
 export function WarTable({ world, wars }: { world: World; wars: War[] }) {
+  const t = usePageText();
   const columns: Column<War>[] = [
     {
       key: 'name',
@@ -2825,7 +3242,7 @@ export function WarTable({ world, wars }: { world: World; wars: War[] }) {
     {
       key: 'cause',
       header: 'Cause',
-      cell: (w) => CAUSE_LABELS[w.cause] ?? w.cause,
+      cell: (w) => t(CAUSE_LABELS[w.cause] ?? w.cause),
       sort: (w) => w.cause,
     },
     {
@@ -2834,7 +3251,7 @@ export function WarTable({ world, wars }: { world: World; wars: War[] }) {
       cell: (w) => (
         <span className="flex flex-wrap items-center gap-1">
           <EntityLink world={world} id={w.aggressorId} />
-          <span className="text-[var(--ink-faint)]">v</span>
+          <span className="text-[var(--ink-faint)]">{t('v')}</span>
           <EntityLink world={world} id={w.defenderId} />
           {w.attackers.length + w.defenders.length > 2 && (
             <Badge tone="muted">+{w.attackers.length + w.defenders.length - 2}</Badge>
@@ -2861,9 +3278,9 @@ export function WarTable({ world, wars }: { world: World; wars: War[] }) {
       header: 'Outcome',
       cell: (w) =>
         w.outcome === 'Stalemate' ? (
-          <Badge tone="muted">exhaustion</Badge>
+          <Badge tone="muted">{t('exhaustion')}</Badge>
         ) : w.outcome === 'Ongoing' ? (
-          <Badge tone="accent">ongoing</Badge>
+          <Badge tone="accent">{t('ongoing')}</Badge>
         ) : (
           <span className="flex items-center gap-1">
             <EntityLink
@@ -2910,7 +3327,7 @@ export function WarTable({ world, wars }: { world: World; wars: War[] }) {
       rows={wars}
       columns={columns}
       facets={facets}
-      searchText={(w) => `${w.name} ${w.cause} ${world.nameOf(w.aggressorId)} ${world.nameOf(w.defenderId)}`}
+      searchText={(w) => `${w.name} ${t(CAUSE_LABELS[w.cause] ?? w.cause)} ${world.nameOf(w.aggressorId)} ${world.nameOf(w.defenderId)}`}
       placeholder="Search wars…"
       initialSort={{ key: 'span' }}
       emptyMessage="This realm was never at war."

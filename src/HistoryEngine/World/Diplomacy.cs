@@ -1,5 +1,6 @@
 using HistoryEngine.Core;
 using HistoryEngine.Entities;
+using HistoryEngine.Peoples;
 
 namespace HistoryEngine.World;
 
@@ -116,6 +117,19 @@ public static class Diplomacy
             if (other.Id == civilization.Id) continue;
 
             double distance = Proximity(world, civilization, other);
+            if (world.History is { } history)
+            {
+                if (history.Apart(civilization.Id, other.Id, world.Year)) continue;
+
+                // Brought together by an author, two distant realms know of each other and no more:
+                // at the edge of contact there is no friction between them yet.
+                if (!double.IsPositiveInfinity(distance)
+                    && history.Acquainted(civilization.Id, other.Id, world.Year))
+                {
+                    distance = Math.Min(distance, ContactRange);
+                }
+            }
+
             if (distance <= ContactRange) found[other.Id] = distance;
         }
 
@@ -209,6 +223,10 @@ public static class Diplomacy
 
     public static bool AtWar(WorldState world, EntityId a, EntityId b) =>
         WarBetween(world, a, b) is not null;
+
+    /// <summary>True when no trader or traveller goes from one to the other: war, or an author's word.</summary>
+    public static bool Closed(WorldState world, EntityId a, EntityId b) =>
+        AtWar(world, a, b) || world.History?.Apart(a, b, world.Year) == true;
 
     /// <summary>True while these two are fighting the same war on the same side.</summary>
     public static bool FightingTogether(WorldState world, EntityId a, EntityId b)

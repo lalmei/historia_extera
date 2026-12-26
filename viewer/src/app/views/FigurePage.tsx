@@ -1,12 +1,19 @@
 import { DisasterEpisode } from '../components/DisasterEpisode';
 import { ArtifactTable } from './EntityPages';
 import { useLanguage } from '../i18n/LanguageProvider';
+import { dataText } from '../narrate';
 import { loreLabel } from '../i18n/lore.ts';
+import { capital, phrase } from '../i18n/french.ts';
 import { translateIn } from '../i18n/translations.ts';
+import { beforeHouse, lettersAt, lettersTitle } from '../letters.ts';
 import { useEffect, useMemo, useState } from 'react';
 import { disasterForMemory, type DisasterLives } from '../disasterLives';
+import { WithArms } from '../components/CoatOfArms';
 import { EventList } from '../components/EventList';
 import { JourneyDialog } from '../components/JourneyDialog';
+import { QuestTrail } from '../components/QuestTrail';
+import { LaterAccounts } from '../components/Legends';
+import { accountsOf, isLegend } from '../legends';
 import { journeyOutcomeAt, recordedItinerary, type RecordedItinerary } from '../journey';
 import {
   FigureHero,
@@ -19,6 +26,7 @@ import {
 } from './FigureLife';
 import {
   affinityAt,
+  bondsAt,
   buildBiographyEpisodes,
   disputeAt,
   historicalSignificance,
@@ -29,8 +37,8 @@ import {
   plotAt,
   relationshipImportance,
   relationshipReading,
+  tiesUntoldAt,
   undertakingAt,
-  visibleBondAt,
   visibleMemoryAt,
   type BiographyEpisode,
   type LifeContext,
@@ -52,6 +60,7 @@ import {
   treasuresOwnedBy,
   warOf,
   worksMadeBy,
+  booksAbout,
   type World,
 } from '../store';
 import {
@@ -68,6 +77,7 @@ import {
   JOURNEY_OUTCOME_LABELS,
   CLAIM_VERDICT_LABELS,
   DEATH_LABELS,
+  FATE_LABELS,
   DISPUTE_CAUSE_LABELS,
   DISPUTE_OUTCOME_LABELS,
   DISPUTE_STAGE_LABELS,
@@ -96,8 +106,12 @@ import {
   type SalientMemory,
   type Undertaking,
 } from '../types';
+import { specialtyName } from '../trades.ts';
 
 import { EntityColumns } from '../components/EntityColumns';
+import { LegendsAbout } from './Legends';
+import { PapersAbout } from './Papers';
+import { SecretsHere } from './Secrets';
 import { dispositionDials } from './valueDials';
 
 export function FigurePage({ world, figure, disaster }: { world: World; figure: Figure; disaster?: DisasterLives }) {
@@ -153,6 +167,9 @@ export function FigurePage({ world, figure, disaster }: { world: World; figure: 
   const visibleService = figure.service.filter((step) => step.year <= selectedYear);
   const rank = visibleService[visibleService.length - 1];
 
+  const visibleLetters = lettersAt(figure, selectedYear);
+  const post = visibleLetters[visibleLetters.length - 1];
+
   const house = dynastyOf(world, figure.dynastyId);
   const culture = cultureOf(world, figure.cultureId);
   const occupationEvent = [...visibleEvents]
@@ -167,7 +184,7 @@ export function FigurePage({ world, figure, disaster }: { world: World; figure: 
   // "Guild" cannot, and the craft outlives the guild membership that gave it. With a grade it is
   // named the way the rolls named it — "Master mason" — because that is the distinction the
   // ladder exists to draw, and a page that showed only "Mason" would hide it.
-  const craftLabel =
+  const craftName =
     figure.craft && figure.craft !== 'None'
       ? grade && grade.grade !== 'None'
         ? figure.craft === 'Sailor'
@@ -175,6 +192,7 @@ export function FigurePage({ world, figure, disaster }: { world: World; figure: 
           : `${tr(CRAFT_GRADE_LABELS[grade.grade])} ${(tr(CRAFT_LABELS[figure.craft]) ?? figure.craft).toLowerCase()}`
         : (tr(CRAFT_LABELS[figure.craft]) ?? figure.craft)
       : undefined;
+  const craftLabel = craftName && figure.specialty ? `${craftName} · ${specialtyName(figure.specialty, language, world.export.authored?.tradeNames)}` : craftName;
   const trade = atLatest
     ? craftLabel ??
       (figure.occupation && figure.occupation !== 'None'
@@ -195,6 +213,14 @@ export function FigurePage({ world, figure, disaster }: { world: World; figure: 
     () => worksMadeBy(world, figure.id).filter((work) => work.createdYear <= selectedYear),
     [world, figure.id, selectedYear],
   );
+  const writtenAbout = useMemo(
+    () => booksAbout(world, figure.id).filter((book) => book.createdYear <= selectedYear && !isLegend(book)),
+    [world, figure.id, selectedYear],
+  );
+  const accounts = useMemo(
+    () => accountsOf(world, figure.id, selectedYear),
+    [world, figure.id, selectedYear],
+  );
   const arc = useMemo(
     () => buildLifeArc(figure, allEvents, life),
     [figure, allEvents, life],
@@ -209,10 +235,10 @@ export function FigurePage({ world, figure, disaster }: { world: World; figure: 
       return (b.endYear ?? b.startYear) - (a.endYear ?? a.startYear);
     })
     .slice(0, 4);
-  const importantRelationships = (figure.bonds ?? [])
-    .filter((bond) => visibleBondAt(bond, selectedYear))
+  const importantRelationships = bondsAt(figure, selectedYear)
     .sort((a, b) => relationshipImportance(b) - relationshipImportance(a))
     .slice(0, 6);
+  const tiesUntold = tiesUntoldAt(figure, selectedYear);
   const formativeMemories = (figure.memories ?? [])
     .filter((memory) => visibleMemoryAt(memory, selectedYear))
     .sort((a, b) => b.intensity - a.intensity || b.lastReinforcedYear - a.lastReinforcedYear)
@@ -336,7 +362,7 @@ export function FigurePage({ world, figure, disaster }: { world: World; figure: 
         world={world}
         figure={figure}
         standing={standing}
-        eyebrow={[role ? loreLabel(language, role) : (translateIn(language, 'inline', "Figure")), house?.name, culture?.name].filter(Boolean).join(' · ')}
+        eyebrow={[role ? loreLabel(language, role, figure.sex) : (translateIn(language, 'inline', "Figure")), house?.name, culture?.name].filter(Boolean).join(' · ')}
         cultureId={figure.cultureId}
         recordStart={world.export.meta.startYear}
         recordEnd={lastYear}
@@ -351,7 +377,7 @@ export function FigurePage({ world, figure, disaster }: { world: World; figure: 
           {disaster.remembered.includes(figure.id) && <p>{translateIn(language, 'lists', 'remembered')}</p>}
           {disaster.namedDead.includes(figure.id) && <p>{translateIn(language, 'lists', 'namedDead')}</p>}
           {injuries.filter(injury => injury.sourceKind === 'DisasterStruck' && injury.year === disaster.event.year && injury.causeId === disaster.event.subject).map((injury, index) => (
-            <p key={index}>{injury.detail} · {injury.permanent ? tr('permanent') : injury.recoveryYear <= selectedYear
+            <p key={index}>{sentence(language, 'injury', injury.detail)} · {injury.permanent ? tr('permanent') : injury.recoveryYear <= selectedYear
               ? translateIn(language, 'inline', 'recovered by {v0}', { v0: injury.recoveryYear })
               : tr('still recovering')}<TravelRestrictions world={world} figure={figure} injury={injury} year={selectedYear} /></p>
           ))}
@@ -460,7 +486,7 @@ export function FigurePage({ world, figure, disaster }: { world: World; figure: 
               <p className="text-sm">
                 {activeTitle ? (
                   <>
-                    {tr(activeTitle.title)}{translateIn(language, 'inline', " of  [views/EntityPages.tsx:1092]")}
+                    {loreLabel(language, activeTitle.title, figure.sex)}{translateIn(language, 'inline', " of  [views/EntityPages.tsx:1092]")}
                     <EntityLink world={world} id={activeTitle.scopeId ?? activeTitle.civilizationId} />
                   </>
                 ) : (
@@ -471,7 +497,20 @@ export function FigurePage({ world, figure, disaster }: { world: World; figure: 
                 <p className="mt-1 text-xs text-[var(--ink-faint)]">{translateIn(language, 'inline', "Occupation")} · {trade ? tr(trade) : trade}</p>
               )}
               {rank && (
-                <p className="mt-1 text-xs text-[var(--ink-faint)]">{translateIn(language, 'inline', "Rank")} · {tr(rank.title)}</p>
+                <p className="mt-1 text-xs text-[var(--ink-faint)]">{translateIn(language, 'inline', "Rank")} · {loreLabel(language, rank.title, figure.sex)}</p>
+              )}
+              {post && (
+                <p className="mt-1 text-xs text-[var(--ink-faint)]">
+                  {translateIn(language, 'letters', 'In letters')} ·{' '}
+                  {post.houseId ? (
+                    <>
+                      {beforeHouse(world, language, post.title, post.houseId, figure.sex)}
+                      <EntityLink world={world} id={post.houseId} />
+                    </>
+                  ) : (
+                    lettersTitle(language, post.title, figure.sex)
+                  )}
+                </p>
               )}
               {activeTitle && grade && grade.grade !== 'None' && craftLabel && (
                 <p className="mt-1 text-xs text-[var(--ink-faint)]">{translateIn(language, 'inline', "Trade")} · {craftLabel}</p>
@@ -528,7 +567,14 @@ export function FigurePage({ world, figure, disaster }: { world: World; figure: 
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-[var(--ink-faint)]">{tr("No durable relationship is visible yet.")}</p>
+                !tiesUntold && (
+                  <p className="text-sm text-[var(--ink-faint)]">{tr("No durable relationship is visible yet.")}</p>
+                )
+              )}
+              {tiesUntold && (
+                <p className="mt-2 text-xs text-[var(--ink-faint)]">
+                  {translateIn(language, 'entityPages', 'tiesUntold')}
+                </p>
               )}
             </section>
 
@@ -546,7 +592,7 @@ export function FigurePage({ world, figure, disaster }: { world: World; figure: 
                   {injuries.slice(-1).map((injury) => (
                     <li key={`${injury.causeId}:${injury.year}`}>
                       <span className="text-[var(--ink-faint)]">{injury.year} · </span>
-                      {injury.detail}{translateIn(language, 'inline', " at ")}<EntityLink world={world} id={injury.causeId} />
+                      {sentence(language, 'injury', injury.detail)}{translateIn(language, 'inline', " at ")}<EntityLink world={world} id={injury.causeId} />
                     </li>
                   ))}
                 </ul>
@@ -567,7 +613,7 @@ export function FigurePage({ world, figure, disaster }: { world: World; figure: 
                   .slice(0, 2)
                   .map((undertaking) => (
                     <li key={`open-undertaking:${undertaking.id}`}>
-                      {translateIn(language, 'inline', "Undertaking")} · {undertaking.objective}
+                      {translateIn(language, 'inline', "Undertaking")} · {sentence(language, 'objective', undertaking.objective)}
                       {undertaking.targetId && (
                         <>
                           {' · '}
@@ -615,7 +661,7 @@ export function FigurePage({ world, figure, disaster }: { world: World; figure: 
             <Field label={tr("Sex")}>{tr(figure.sex)}</Field>
             <Field label={tr("House")}>
               {house ? (
-                <EntityLink world={world} id={house.id} />
+                <WithArms world={world} id={house.id}><EntityLink world={world} id={house.id} /></WithArms>
               ) : (
                 <span className="text-[var(--ink-faint)]">{tr("Of no recorded house")}</span>
               )}
@@ -651,10 +697,13 @@ export function FigurePage({ world, figure, disaster }: { world: World; figure: 
                 {figure.deathYear}
                 {figure.deathCause !== 'Unknown' && (
                   <span className="ml-2 text-[var(--ink-faint)]">
-                    {translateIn(language, 'inline', "of ")}{figure.deathDetail ?? tr(DEATH_LABELS[figure.deathCause]) ?? figure.deathCause}
+                    {translateIn(language, 'inline', figure.deathCause === 'WorldEnded' ? 'in ' : 'of ')}{(figure.deathDetail && phrase(language, 'cause', figure.deathDetail)) ?? tr(DEATH_LABELS[figure.deathCause]) ?? figure.deathCause}
                   </span>
                 )}
               </Field>
+            )}
+            {figure.fate && selectedYear >= world.export.meta.endYear && (
+              <Field label={world.export.authored?.ending?.name ?? tr('Fate')}>{tr(FATE_LABELS[figure.fate])}</Field>
             )}
             {visibleGrades.length > 0 && (
               <Field label={tr("Trade")}>
@@ -671,7 +720,7 @@ export function FigurePage({ world, figure, disaster }: { world: World; figure: 
                       )}
                       <span className="ml-2 text-[var(--ink-faint)]">{step.year}</span>
                       {step.claim && (
-                        <span className="ml-2 text-[var(--ink-faint)]">{step.claim}</span>
+                        <span className="ml-2 text-[var(--ink-faint)]">{phrase(language, 'claim', step.claim, figure.sex)}</span>
                       )}
                     </li>
                   ))}
@@ -683,10 +732,34 @@ export function FigurePage({ world, figure, disaster }: { world: World; figure: 
                 <ul className="space-y-0.5">
                   {visibleService.map((step, index) => (
                     <li key={index}>
-                      {tr(step.title)}{translateIn(language, 'inline', " of  [views/EntityPages.tsx:1305]")}<EntityLink world={world} id={step.civilizationId} />
+                      {loreLabel(language, step.title, figure.sex)}{translateIn(language, 'inline', " of  [views/EntityPages.tsx:1305]")}<EntityLink world={world} id={step.civilizationId} />
                       <span className="ml-2 text-[var(--ink-faint)]">{step.year}</span>
                       {step.claim && (
-                        <span className="ml-2 text-[var(--ink-faint)]">{step.claim}</span>
+                        <span className="ml-2 text-[var(--ink-faint)]">{phrase(language, 'claim', step.claim, figure.sex)}</span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </Field>
+            )}
+            {visibleLetters.length > 0 && (
+              <Field label={translateIn(language, 'letters', 'In letters')}>
+                <ul className="space-y-0.5">
+                  {visibleLetters.map((step, index) => (
+                    <li key={index}>
+                      {step.houseId ? (
+                        <>
+                          {beforeHouse(world, language, step.title, step.houseId, figure.sex)}
+                          <EntityLink world={world} id={step.houseId} />
+                        </>
+                      ) : (
+                        lettersTitle(language, step.title, figure.sex)
+                      )}
+                      <span className="ml-2 text-[var(--ink-faint)]">{yearRange(step.fromYear, step.toYear)}</span>
+                      {step.cause && (
+                        <span className="ml-2 text-[var(--ink-faint)]">
+                          {translateIn(language, 'letters', 'ended {cause}', { cause: phrase(language, 'cause', step.cause) })}
+                        </span>
                       )}
                     </li>
                   ))}
@@ -700,7 +773,7 @@ export function FigurePage({ world, figure, disaster }: { world: World; figure: 
                 <ul className="space-y-0.5">
                   {visibleTitles.map((title, index) => (
                     <li key={index}>
-                      {tr(title.title)}{translateIn(language, 'inline', " of  [views/EntityPages.tsx:1322]")}<EntityLink world={world} id={title.civilizationId} />
+                      {loreLabel(language, title.title, figure.sex)}{translateIn(language, 'inline', " of  [views/EntityPages.tsx:1322]")}<EntityLink world={world} id={title.civilizationId} />
                       <span className="ml-2 text-[var(--ink-faint)]">
                         {yearRange(title.fromYear, title.toYear)}
                       </span>
@@ -1017,7 +1090,7 @@ export function FigurePage({ world, figure, disaster }: { world: World; figure: 
                               href={href(`/knowledge/${figure.id}/${claim.id}`)}
                               className="underline decoration-[var(--rule)] decoration-1 underline-offset-2 transition-colors hover:text-[var(--accent)]"
                             >
-                              {claim.reading}
+                              {sentence(language, 'reading', claim.reading)}
                             </a>
                           </span>
                           <Badge
@@ -1058,8 +1131,8 @@ export function FigurePage({ world, figure, disaster }: { world: World; figure: 
                     {injuries.map((injury, index) => (
                       <li key={`${injury.causeId}:${injury.year}:${index}`}>
                         <span className="text-[var(--ink-faint)]">{injury.year} · </span>
-                        {injury.detail}{' '}
-                        {injury.sourceKind === 'DuelFought' ? tr('at the hand of') : 'at'}{' '}
+                        {sentence(language, 'injury', injury.detail)}{' '}
+                        {injury.sourceKind === 'DuelFought' ? tr('at the hand of') : tr(' at ').trim()}{' '}
                         <EntityLink world={world} id={injury.causeId} />
                         <span className="ml-2 text-xs text-[var(--ink-faint)]">
                           {injury.permanent
@@ -1107,6 +1180,21 @@ export function FigurePage({ world, figure, disaster }: { world: World; figure: 
             <ArtifactTable world={world} artifacts={works} />
           </Panel>
         )}
+
+        {writtenAbout.length > 0 && (
+          <Panel title={translateIn(language, 'inline', "Written about them")}>
+            <ArtifactTable world={world} artifacts={writtenAbout} />
+          </Panel>
+        )}
+
+        {accounts && (
+          <LaterAccounts world={world} figureId={figure.id} accounts={accounts} year={selectedYear} />
+        )}
+
+        {deadAtPoint && <LegendsAbout world={world} id={figure.id} />}
+
+        <PapersAbout key={figure.id} world={world} ids={[figure.id]} until={selectedYear} />
+        <SecretsHere world={world} id={figure.id} until={selectedYear} />
 
         {/* Only once they are dead: what followed them is not a fact about a living person. */}
         {deadAtPoint && (
@@ -1217,7 +1305,7 @@ function JourneyList({
               <EntityLink world={world} id={journey.toSettlementId} />
               {journey.viaId && (
                 <>
-                  {tr(' via ')}
+                  {journey.kind === 'Quest' ? translateIn(language, 'inline', ' in search of ') : tr(' via ')}
                   <EntityLink world={world} id={journey.viaId} />
                 </>
               )}
@@ -1341,14 +1429,14 @@ function Friendship({
         </p>
       ) : (
         affinity.resolution && (
-          <p className="mt-1 text-xs text-[var(--ink-faint)]">{translateIn(language, 'inline', "Ended when ")}{affinity.resolution}</p>
+          <p className="mt-1 text-xs text-[var(--ink-faint)]">{translateIn(language, 'inline', "Ended when ")}{phrase(language, 'resolution', affinity.resolution)}</p>
         )
       )}
       {affinity.acts.length > 0 && (
         <ol className="mt-2 space-y-1 text-xs text-[var(--ink-faint)]">
           {affinity.acts.map((act, index) => (
             <li key={`${act.year}:${act.stage}:${index}`}>
-              {act.year} · {act.detail}
+              {act.year} · {phrase(language, 'act', act.detail, sexOf(world, act.actorId))}
             </li>
           ))}
         </ol>
@@ -1446,7 +1534,7 @@ function Quarrel({
         )}
       </p>
       {dispute.resolution && (
-        <p className="mt-1 text-xs text-[var(--ink-faint)]">{translateIn(language, 'inline', "Ended when ")}{dispute.resolution}</p>
+        <p className="mt-1 text-xs text-[var(--ink-faint)]">{translateIn(language, 'inline', "Ended when ")}{phrase(language, 'resolution', dispute.resolution)}</p>
       )}
       {dispute.arbiterId && (
         <p className="mt-1 text-sm">
@@ -1457,7 +1545,7 @@ function Quarrel({
         <ol className="mt-2 space-y-1 text-xs text-[var(--ink-faint)]">
           {dispute.acts.map((act, index) => (
             <li key={`${act.year}:${act.stage}:${index}`}>
-              {act.year} · {act.detail}
+              {act.year} · {phrase(language, 'act', act.detail, sexOf(world, act.actorId))}
             </li>
           ))}
         </ol>
@@ -1524,7 +1612,7 @@ function Conspiracy({
           : tr('Never known to the world; recorded here in retrospect')}
       </p>
       {plot.resolution && (
-        <p className="mt-1 text-xs text-[var(--ink-faint)]">{translateIn(language, 'inline', "Ended when ")}{plot.resolution}</p>
+        <p className="mt-1 text-xs text-[var(--ink-faint)]">{translateIn(language, 'inline', "Ended when ")}{phrase(language, 'resolution', plot.resolution)}</p>
       )}
       {plot.members.length > 0 && (
         <ul className="mt-2 space-y-1 text-sm">
@@ -1549,7 +1637,7 @@ function Conspiracy({
         <ol className="mt-2 space-y-1 text-xs text-[var(--ink-faint)]">
           {plot.acts.map((act, index) => (
             <li key={`${act.year}:${act.phase}:${index}`}>
-              {act.year} · {act.detail}
+              {act.year} · {phrase(language, 'act', act.detail, sexOf(world, act.actorId))}
               {!act.known && <span className="ml-1 italic">{tr("— secret at the time")}</span>}
             </li>
           ))}
@@ -1639,7 +1727,7 @@ function LifeUndertaking({ world, undertaking }: { world: World; undertaking: Un
   return (
     <article className="border-l border-[var(--line)] pl-3">
       <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
-        <span>{undertaking.objective}</span>
+        <span>{sentence(language, 'objective', undertaking.objective)}</span>
         <Badge tone={undertaking.state === 'Active' ? 'accent' : 'muted'}>
           {tr(undertaking.state)}
         </Badge>
@@ -1652,14 +1740,25 @@ function LifeUndertaking({ world, undertaking }: { world: World; undertaking: Un
             <EntityLink world={world} id={undertaking.motiveEntityId} />
           </>
         )}
-        {' · '}
-        {undertaking.progress} {translateIn(language, 'inline', "of")} {undertaking.requiredProgress} {translateIn(language, 'inline', "stages")}
+        {undertaking.kind !== 'Quest' && (
+          <>
+            {' · '}
+            {undertaking.progress} {translateIn(language, 'inline', "of")} {undertaking.requiredProgress} {translateIn(language, 'inline', "stages")}
+          </>
+        )}
         {undertaking.state === 'Active' ? (translateIn(language, 'inline', " · due by {v0}", { v0: undertaking.deadlineYear })) : ''}
       </p>
       {undertaking.outcome && (
-        <p className="mt-1 text-xs text-[var(--ink-faint)]">{translateIn(language, 'inline', "Outcome:")} {undertaking.outcome}</p>
+        <p className="mt-1 text-xs text-[var(--ink-faint)]">{translateIn(language, 'inline', "Outcome:")}{' '}
+          {dataText(language, undertaking.state === 'Succeeded' ? 'outcome' : 'cause', undertaking.outcome)}
+        </p>
       )}
-      {undertaking.targetId && (
+      {undertaking.productId && (
+        <p className="mt-1 text-sm">
+          {translateIn(language, 'inline', "Finished work:")} <EntityLink world={world} id={undertaking.productId} />
+        </p>
+      )}
+      {undertaking.targetId && undertaking.targetId !== undertaking.sponsorId && (
         <p className="mt-1 text-sm">
           {translateIn(language, 'inline', "Concerns")} <EntityLink world={world} id={undertaking.targetId} />
         </p>
@@ -1680,11 +1779,12 @@ function LifeUndertaking({ world, undertaking }: { world: World; undertaking: Un
           {translateIn(language, 'inline', "Sponsored by")} <EntityLink world={world} id={undertaking.sponsorId} />
         </p>
       )}
-      {decisive.length > 0 && (
+      {undertaking.kind === 'Quest' && <QuestTrail world={world} steps={undertaking.steps} />}
+      {undertaking.kind !== 'Quest' && decisive.length > 0 && (
         <ol className="mt-2 space-y-1 text-xs text-[var(--ink-faint)]">
           {decisive.map((step, index) => (
             <li key={`${step.year}:${step.sourceKind}:${step.subjectId ?? index}`}>
-              {step.year} · {step.outcome}
+              {step.year} · {phrase(language, 'outcome', step.outcome)}
               {step.subjectId && (
                 <>
                   {' · '}
@@ -1766,7 +1866,7 @@ function TravelRestrictions({ world, figure, injury, year }: {
 function DisasterLink({ world, event }: { world: World; event: HistoryEvent }) {
   const { language } = useLanguage();
   return <a className="text-[var(--accent)] underline" href={`#/disaster/${event.id}`}>
-    {event.year} · {translateIn(language, 'lore', event.data?.kind ?? 'calamity')} · {world.nameOf(event.subject!)}
+    {event.year} · {loreLabel(language, event.data?.kind ?? 'calamity')} · {world.nameOf(event.subject!)}
   </a>;
 }
 
@@ -1852,7 +1952,7 @@ function Relations({
             <EntityLink world={world} id={person.id} />
             <span className="text-xs text-[var(--ink-faint)]">
               {yearRange(person.birthYear, person.deathYear)}
-              {person.titles.length > 0 && ` · ${tr(person.titles[0].title)}`}
+              {person.titles.length > 0 && ` · ${loreLabel(language, person.titles[0].title, person.sex)}`}
               {person.childIds.length > 0 &&
                 (translateIn(language, 'inline', " · {e0} {e1}", { e0: person.childIds.length, e1: person.childIds.length === 1 ? 'child' : 'children', f0: person.childIds.length, f1: person.childIds.length === 1 ? '' : 's' }))}
             </span>
@@ -1861,6 +1961,16 @@ function Relations({
       </ul>
     </div>
   );
+}
+
+function sexOf(world: World, id: EntityId | undefined): string | undefined {
+  return id === undefined ? undefined : (world.byId.get(id) as Figure | undefined)?.sex;
+}
+
+/** An engine phrase standing at the head of its own line, so capitalized once translated. */
+function sentence(language: string, field: string, value: string): string {
+  const found = phrase(language, field, value);
+  return found === value ? value : capital(found);
 }
 
 /** Local presentation labels for figure sections; source enums and prose stay unchanged. */

@@ -60,7 +60,7 @@ before(async () => {
     command: 'dev',
     injectRoute() {},
     updateConfig(config: any) {
-      config.vite.plugins[0].configureServer({
+      config.vite.plugins?.[0].configureServer({
         httpServer: server,
         config: { root: path.join(dir, 'viewer') },
         middlewares: { use(handler: RequestListener) { server.on('request', handler); } },

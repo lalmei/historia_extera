@@ -211,7 +211,7 @@ public sealed class TravelSystem : ISystem
     internal readonly record struct Leg(TradeRoute? Route, EntityId FromSettlementId, EntityId ToSettlementId)
     {
         /// <summary>Whether this leg is the coastal stretch of the trip.</summary>
-        internal bool Afloat => Route is { Mode: TradeRouteMode.Coastal };
+        internal bool Afloat => Route is { IsAtSea: true };
     }
 
     public string Name => "travel";
@@ -262,6 +262,12 @@ public sealed class TravelSystem : ISystem
                 planned.Value.DestinationId,
                 planned.Value.ViaId,
                 planned.Value.Purpose);
+            return;
+        }
+
+        if (active is { Kind: UndertakingKind.Quest })
+        {
+            if (Quests.Next(world, figure, active, home, year) is { } lead) Seek(world, figure, active, lead, home, year);
             return;
         }
 
@@ -502,7 +508,7 @@ public sealed class TravelSystem : ISystem
 
             Civilization ally = world.Civilizations[pact.Key];
             if (!ally.IsActive) continue;
-            if (Diplomacy.AtWar(world, realm.Id, ally.Id)) continue;
+            if (Diplomacy.Closed(world, realm.Id, ally.Id)) continue;
             if (!world.Settlements.Contains(ally.CapitalId)) continue;
             if (!world.Settlements[ally.CapitalId].IsActive) continue;
             if (ally.CapitalId == home) continue;
@@ -527,7 +533,7 @@ public sealed class TravelSystem : ISystem
         {
             if (!settlement.IsActive || settlement.Id == home) continue;
             if (settlement.ReligionId != figure.ReligionId) continue;
-            if (Diplomacy.AtWar(world, figure.CivilizationId, settlement.CivilizationId)) continue;
+            if (Diplomacy.Closed(world, figure.CivilizationId, settlement.CivilizationId)) continue;
             if (!Tomes.HasScriptorium(world, settlement)) continue;
 
             towns.Add(settlement);
@@ -545,7 +551,7 @@ public sealed class TravelSystem : ISystem
             if (!settlement.IsActive || settlement.Id == home) continue;
             if (settlement.ReligionId != figure.ReligionId) continue;
             if (settlement.CivilizationId == figure.CivilizationId) continue;
-            if (Diplomacy.AtWar(world, figure.CivilizationId, settlement.CivilizationId)) continue;
+            if (Diplomacy.Closed(world, figure.CivilizationId, settlement.CivilizationId)) continue;
 
             towns.Add(settlement);
         }
@@ -564,13 +570,7 @@ public sealed class TravelSystem : ISystem
         string purpose,
         Itinerary? way = null)
     {
-        Itinerary? itinerary = way ?? Itineraries.Find(world, from, to, year);
-        int durationDays = DurationDays(world, from, to, itinerary, year);
-        Stamp departed = world.Now;
-        Stamp expectedReturn = world.Config.Calendar.Plus(departed, durationDays);
-        var journey = new Journey(
-            kind, departed, from, to, via, durationDays, expectedReturn, itinerary);
-        figure.Journeys.Add(journey);
+        Journey journey = SetOut(world, figure, kind, year, from, to, via, way);
 
         // A wander is not an undertaking. Every other journey opens a named arc with progress
         // toward a goal, and a journeyman looking for a shop has no such goal — he has a grade.
@@ -622,6 +622,63 @@ public sealed class TravelSystem : ISystem
             Undertakings.NoteJourney(
                 world, figure, undertaking, journey, year, narrated: voice is not null && completes);
         }
+    }
+
+    private static Journey SetOut(
+        WorldState world,
+        Figure figure,
+        JourneyKind kind,
+        int year,
+        EntityId from,
+        EntityId to,
+        EntityId via,
+        Itinerary? way = null)
+    {
+        Itinerary? itinerary = way ?? Itineraries.Find(world, from, to, year);
+        int durationDays = DurationDays(world, from, to, itinerary, year);
+        Stamp departed = world.Now;
+        Stamp expectedReturn = world.Config.Calendar.Plus(departed, durationDays);
+        var journey = new Journey(
+            kind, departed, from, to, via, durationDays, expectedReturn, itinerary);
+        figure.Journeys.Add(journey);
+        return journey;
+    }
+
+    /// <summary>
+    /// One leg of a search for something left behind (#229).
+    /// </summary>
+    /// <remarks>
+    /// Apart from <see cref="Record"/> because arriving is not enough here. The other goals advance
+    /// with every safe arrival; this one advances with what was learned, which <see cref="Quests"/>
+    /// decides. The road is the same road, and nobody settles where they went to ask a question.
+    /// </remarks>
+    private static void Seek(
+        WorldState world, Figure figure, FigureUndertaking quest, Quests.Lead lead, EntityId home, int year)
+    {
+        Journey journey = SetOut(
+            world, figure, JourneyKind.Quest, year, home, lead.DestinationId, quest.TargetId);
+
+        world.Chronicle.Record(
+            year,
+            EventKind.JourneyMade,
+            figure.Id,
+            obj: quest.TargetId,
+            location: lead.DestinationId,
+            extra: lead.SubjectId.IsNone ? new[] { home } : new[] { home, lead.SubjectId },
+            data: Chronicle.Data(
+                ("purpose", "in search of something lost"),
+                ("kind", nameof(JourneyKind.Quest)),
+                (Narration.VoiceDataKey, lead.Leg switch
+                {
+                    QuestLeg.Ask => "questask",
+                    QuestLeg.Read => "questread",
+                    QuestLeg.Go => "questgo",
+                    _ => "questsearch",
+                })),
+            significance: Significance.Routine);
+
+        Resolve(world, figure, journey, year);
+        Quests.NoteJourney(world, figure, quest, lead, journey, year);
     }
 
     /// <summary>
@@ -833,7 +890,7 @@ public sealed class TravelSystem : ISystem
         double fatal = afloat ? WaterFatality : LandFatality;
         if (figure.AgeIn(year) >= FrailAge) fatal += FrailFatality;
 
-        if (road.Chance(fatal))
+        if (road.Chance(fatal) && world.History?.Spares(figure, year) != true)
         {
             journey.Outcome = JourneyOutcome.Lost;
             journey.ReturnSettlementId = EntityId.None;
@@ -857,7 +914,8 @@ public sealed class TravelSystem : ISystem
         // the one way an artifact in this world leaves a settlement without an army arriving.
         if (!afloat && road.Chance(PlunderChance))
         {
-            Treasures.LoseCarried(world, figure, year, "taken from its keeper on the road", road);
+            Treasures.LoseCarried(
+                world, figure, year, "taken from its keeper on the road", LossFate.Taken, road);
         }
     }
 
@@ -946,7 +1004,7 @@ public sealed class TravelSystem : ISystem
         {
             Settlement from = world.Settlements[fromId];
             Settlement to = world.Settlements[toId];
-            double direct = world.Distance(from.X, from.Z, to.X, to.Z);
+            double direct = Itineraries.OverlandDistance(world, from, to);
             return DurationDays(direct, world.Config.UnitsPerTravelDay, TradeRouteMode.Overland, null);
         }
 
@@ -968,6 +1026,7 @@ public sealed class TravelSystem : ISystem
         Settlement from = world.Settlements[fromId];
         Settlement to = world.Settlements[toId];
         double distance = world.Distance(from.X, from.Z, to.X, to.Z);
+        TradeRouteMode mode = corridor?.Mode ?? TradeRouteMode.Overland;
         RoadGrade? grade = null;
 
         if (corridor?.Road is Road road && road.BuiltYear <= year)
@@ -977,12 +1036,13 @@ public sealed class TravelSystem : ISystem
                 ? RoadGrade.Paved
                 : RoadGrade.Track;
         }
+        else if (corridor?.WayAt(year) is { } way)
+        {
+            distance = way.Length;
+            mode = way.Mode;
+        }
 
-        return DurationDays(
-            distance,
-            world.Config.UnitsPerTravelDay,
-            corridor?.Mode ?? TradeRouteMode.Overland,
-            grade);
+        return DurationDays(distance, world.Config.UnitsPerTravelDay, mode, grade);
     }
 
     /// <summary>Pure duration term, exposed so a surface upgrade can be pinned without dice.</summary>
@@ -1028,7 +1088,8 @@ public sealed class TravelSystem : ISystem
     /// whole of the engine's use of road geometry, and it is a use the route's traffic could not
     /// have served — traffic says how much is carried, not how far round the carrying has to go.
     /// A leg with no road yet contributes its straight-line stretch at open-country safety, the same
-    /// answer a lone unroaded corridor always gave.</para>
+    /// answer a lone unroaded corridor always gave. In a world with real ways it contributes the way
+    /// its travellers take.</para>
     /// </remarks>
     internal static double Ground(WorldState world, Itinerary? itinerary, double direct, int year)
     {
@@ -1068,7 +1129,7 @@ public sealed class TravelSystem : ISystem
             return (surface, road.Length);
         }
 
-        return (1.0, legDirect);
+        return (1.0, leg?.WayAt(year)?.Length ?? legDirect);
     }
 
     /// <summary>The detour toll, applied once to the itinerary's actual length against the direct line.</summary>

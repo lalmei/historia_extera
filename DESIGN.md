@@ -414,6 +414,33 @@ death, or its deadline. Only one undertaking may be current at once, and a coold
 terminal arc from immediately becoming a queue of replacement goals. Steps must be chronological, unique, and linked to real entities. Death, an
 invalid destination, exposure, success, failure, or loss of office closes the arc explicitly.
 
+Works are undertakings too, and they stay at home. A recorded master may be asked for an object by
+somebody with a reason the chronicle holds (a crown, a battle, an office, a marriage), and a scribe
+may spend years on the life of somebody they had a tie to, or on a treasure their realm lost. The
+work takes years, holds its place in the town's treasury or library meanwhile, and ends with its
+maker, its town or its sponsor unless the sponsor's heir keeps the order. A journeyman the company
+has accepted makes a masterpiece before he is admitted, and no object is recorded for it.
+
+A lost thing was destroyed, left behind or carried off, and only what was left behind can return.
+Somebody with a recorded tie to it (a descendant of an owner, a friend of one, a cleric of a relic's
+faith, a scribe who has read of it) may spend up to twelve years after it. They know only what their
+tie proves: they ask, read and travel until the trail reaches the last town that kept it, then
+search there once. Each step names the place it points on to, and the next seeker starts from the
+furthest one. About one search in five succeeds. Very rarely, the people of a town come on what lies
+under it with nobody looking. An object returns as the same object, with the gap in its provenance.
+
+A town that has gathered books may be given a house for them: a monastery library, a library, and at the
+greatest a university. Somebody with standing there founds it over several years of peace, and an heir to
+their place may carry it on. A house lets its town keep more works (12 without one, then 20, 30 and 40),
+draws copies to it, and, a monastery's apart, teaches people to read. It also puts every work at one risk.
+A sack or a fire takes the house or leaves it whole; when it takes it, a share of the works drawn evenly
+from none to all is saved. One event names what was lost.
+
+Scribes have a ladder of their own: copyist, secretary, then a post in such a house as its keeper, a master or its
+rector. The first two are years served and change nothing else. A post is one of a few places, and it can be lost:
+it ends with the house, or when its holder moves away or leaves letters, and they are a secretary again. A book
+written by somebody with a post is copied slightly more often.
+
 - **Quarrels** are personal disputes between two named people, from a wrong the chronicle already
   recorded to how it ended. Five causes can start one — an office revoked, a succession lost, a
   relative murdered, an accusation laid, a post given to somebody standing beside them — and
@@ -625,9 +652,9 @@ Beyond the numbered milestones:
   river network that was substantially artefact — before depression filling, 42% of land sat
   within 128 units of a "river" and now 28% does — so the weights were set against a scarcity
   that did not exist.
-- Widen the terrain manifest where it cannot describe somebody else's map: an ocean mask
-  distinct from lakes, a flow layer so a river-aware generator is not rederived worse, and
-  a declared east/west topology the loader can check against the seam.
+- Widen the terrain manifest where it still cannot describe somebody else's map: an ocean mask
+  distinct from lakes, for dry land below sea level. River lines, ore, and an east/west topology
+  checked against the seam are in.
 - Let campaign movement consume road geometry now that travel safety and time both do. The same
   condition applies: it must read something the route's traffic does not already say.
 - Give memories event-specific readable summaries, and widen non-travel undertakings toward

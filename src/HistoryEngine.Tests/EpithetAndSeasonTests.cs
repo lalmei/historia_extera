@@ -125,6 +125,46 @@ public sealed class EpithetAndSeasonTests
         Assert.Equal("autumn", Seasons.Name(south, 1, 4, size));
     }
 
+    /// <summary>A continent cut from the northern half of a planet is northern to its south edge.</summary>
+    [Fact]
+    public void AMapOfPartOfAPlanetKeepsItsOwnHemisphere()
+    {
+        const int size = 4096;
+        var band = new LatitudeSpan(59.0, 20.0);
+        Region top = At(100, 5.0);
+        Region bottom = At(size - 100, 25.0);
+
+        // Read as pole to pole, the same ground would have midsummer at the turn of the year.
+        Assert.Equal("high summer", Seasons.Name(bottom, 0, 4, size));
+
+        Assert.True(Seasons.Warmth(bottom, 0, 4, size, band) < Seasons.Warmth(bottom, 2, 4, size, band));
+        Assert.Equal("the depth of winter", Seasons.Name(top, 0, 4, size, band));
+
+        // Twenty degrees from the equator is too near it for a winter with a name.
+        Assert.Null(Seasons.Name(bottom, 0, 4, size, band));
+
+        // The far side of the equator has its seasons the other way round.
+        Assert.Equal("winter", Seasons.Name(At(size - 100, 20.0), 2, 4, size, new LatitudeSpan(-20.0, -59.0)));
+    }
+
+    [Fact]
+    public void AMapFromPoleToPoleReadsAsItAlwaysDid()
+    {
+        for (int z = 8; z < 4096; z += 37)
+        {
+            for (int season = 0; season < 4; season++)
+            {
+                Assert.Equal(
+                    Seasons.Warmth(At(z, 10.0), season, 4, 4096),
+                    Seasons.Warmth(At(z, 10.0), season, 4, 4096, LatitudeSpan.PoleToPole));
+            }
+        }
+
+        var baseline = new WorldConfig();
+        Assert.Equal(baseline.ConfigHash, (baseline with { Latitudes = new LatitudeSpan(90, -90) }).ConfigHash);
+        Assert.NotEqual(baseline.ConfigHash, (baseline with { Latitudes = new LatitudeSpan(59, 20) }).ConfigHash);
+    }
+
     [Fact]
     public void TheTropicsAndOddCalendarsNameNoSeason()
     {

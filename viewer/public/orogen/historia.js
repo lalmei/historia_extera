@@ -1,31 +1,53 @@
 // Historia Extera, 2026-12-23. Local adaptation of World Orogen Evolution (GPL-3.0).
-import { decHarvests } from './v2/js/farming/farming.js';
+import { decHarvests, farmPlace, hasHarvests, harvestsAt } from './v2/js/farming/farming.js';
 import { GATHER, gatherAt, gatherGround, partsOf } from './v2/js/farming/living.js';
+import { PEOPLE, peopleAt } from './v2/js/farming/people.js';
+import { DEPOSITS, METALS } from './v2/js/geology/deposits.js';
 import { colorByPlate } from './v2/js/view/palettes.js';
 
-// Recorded history gets every river at least this large (m³/s), about the size of the Seine's.
-const RIVER_FLOW = 500;
+// The metals a history before engines would send miners for.
+const MINED = ['iron', 'copper', 'gold', 'silver', 'tin', 'leadZinc'].map(id => METALS.findIndex(m => m.id === id));
 
-/** The planet's rivers as lines running downstream, [u, v, m³/s, …] each, with u and v from the north-west corner. */
-export function riversOf({ rivers }) {
-    if (!rivers?.start || !rivers.q) return undefined;
-    const { start, lat, lon, q } = rivers, lines = [];
-    const round = (value, places) => Number(value.toFixed(places));
+// The richest of those metals on each cell of the deposits' own grid, 0 to 255. Null on a planet
+// detailed before deposits were kept, or saved with another list of kinds.
+function richestMetal(deposits) {
+    const { w, h, cells, data, rows } = deposits ?? {}, K = cells?.length;
+    if (!(w > 0 && h > 0) || !K || rows !== DEPOSITS.length + METALS.length || data?.length !== rows * K) return null;
+    const rich = new Uint8Array(w * h);
+    for (let j = 0; j < K; j++)
+        for (const metal of MINED) rich[cells[j]] = Math.max(rich[cells[j]], data[(DEPOSITS.length + metal) * K + j]);
+    return { w, h, rich };
+}
+
+// The rivers as lines of whole numbers: x, z and width of each point, from 0 to 65535, in the direction
+// of the water. A position is read as Historia reads the planes, from the centre of the first pixel to
+// that of the last. A width is the square root of the share of the planet's largest discharge.
+const DRY = 3; // finish-hydro.js Regime.EPHEMERAL: dry most of the year
+export function riverLines(rivers, width, height) {
+    const { start, lat, lon, q, regime } = rivers ?? {};
+    if (!start?.length || !(lat?.length > 1) || lon?.length !== lat.length || q?.length !== lat.length) return undefined;
+    let most = 0;
+    for (const flow of q) if (flow > most) most = flow;
+    if (!(most > 0)) return undefined;
+    const whole = v => Math.round(Math.min(1, Math.max(0, v)) * 65535);
+    const point = i => [
+        whole(((lon[i] + 180) / 360 * width - 0.5) / (width - 1)),
+        whole(((90 - lat[i]) / 180 * height - 0.5) / (height - 1)),
+        whole(Math.sqrt(q[i] / most)),
+    ];
+    const lines = [];
     for (let r = 0; r < start.length; r++) {
+        const end = r + 1 < start.length ? start[r + 1] : lat.length;
         let line = [];
-        const end = start[r + 1] ?? q.length;
-        for (let i = start[r]; i <= end; i++) {
-            // A river that dries out is not joined to where it flows again.
-            if (i < end && q[i] >= RIVER_FLOW) {
-                const u = Math.max(0, Math.min(1, (lon[i] + 180) / 360)), v = Math.max(0, Math.min(1, (90 - lat[i]) / 180));
-                line.push(round(u, 5), round(v, 5), round(q[i], 0));
-            } else {
-                if (line.length > 3) lines.push(line);
-                line = [];
-            }
+        for (let i = start[r]; i < end; i++) {
+            line.push(...point(i));
+            // A dry stretch ends the line here, and the next point may begin another.
+            if (i + 1 < end && regime?.[i] !== DRY) continue;
+            if (line.length >= 6) lines.push(line);
+            line = [];
         }
     }
-    return lines;
+    return lines.length ? lines : undefined;
 }
 
 // Keep the original planet intact. This small projection is for the Historia sampler and
@@ -40,6 +62,7 @@ export function surfaceOf(fin) {
     const width = 1024, height = 512, n = width * height;
     const heightM = new Int16Array(n), temperatureC = new Float32Array(n), rainfallMm = new Float32Array(n);
     const lake = new Uint8Array(n), ocean = new Uint8Array(n);
+    const metal = richestMetal(r.geology.deposits), ore = metal ? new Uint8Array(n) : undefined;
     // Use the same gathering potential as Orogen's Food view, before it
     // compares gathering with farming or herding. Units are people per km².
     const F = r.farming;
@@ -49,6 +72,10 @@ export function surfaceOf(fin) {
     const crops = hasFood && !ArrayBuffer.isView(F.crops)
         ? Object.values(F.crops).filter(b => b?.length === 2 * F.w * F.h) : [];
     const rainfed = crops.length ? new Float32Array(n) : undefined;
+    // What crops by rain alone, crops on flooded plains and herds would feed, before anyone farms.
+    const farming = hasFood && hasHarvests(F)
+        ? { rain: new Float32Array(n), flood: new Float32Array(n), herd: new Float32Array(n) } : undefined;
+    const harvests = new Float64Array(8), place = {}, byRain = {}, byFlood = { flood: true };
     const grounds = food && gatherGround(r, fin.climate), parts = {}, yieldAt = {};
     // Cell centres, north to south. The numerical height can disagree with the
     // ocean mask near a coast or in an enclosed basin below the datum.
@@ -61,6 +88,7 @@ export function surfaceOf(fin) {
             ocean[i] = r.ocean[a] ? 1 : 0;
             lake[i] = !ocean[i] && r.water[a] ? 1 : 0;
             heightM[i] = ocean[i] ? Math.min(-1, r.heightM[a]) : Math.max(0, r.heightM[a]);
+            if (ore && !ocean[i]) ore[i] = metal.rich[Math.floor(v * metal.h) * metal.w + Math.floor(u * metal.w)];
             if (food && !lake[i] && !ocean[i]) {
                 const j = Math.floor(v * F.h) * F.w + Math.floor(u * F.w);
                 // Even bytes are rainfed harvests. Ignore the irrigated alternative.
@@ -72,6 +100,12 @@ export function surfaceOf(fin) {
                 // Game is already included in wild. Keep wild intact for emergence.
                 food.game[i] = GATHER.gamePeople * (F.pasture[j] / 255);
                 food.fish[i] = yieldAt.fish;
+                if (farming) {
+                    harvestsAt(F.crops, j, harvests);
+                    farming.rain[i] = peopleAt(farmPlace(parts, harvests, 0, byRain, place), parts, byRain);
+                    farming.flood[i] = peopleAt(farmPlace(parts, harvests, 0, byFlood, place), parts, byFlood);
+                    farming.herd[i] = PEOPLE.peoplePerPasture * F.pasture[j] / 255;
+                }
             }
             // Orogen's climate raster measures land. Avoid interpolating its sea
             // sentinel (-32768) into the climate of coastal settlements.
@@ -81,7 +115,8 @@ export function surfaceOf(fin) {
         }
     }
     const travel = { width: r.w, height: r.h, heightM: r.heightM, ocean: r.ocean, water: r.water };
-    return { width, height, heightM, temperatureC, rainfallMm, lake, ocean, food, rainfed, travel, rivers: riversOf(fin) };
+    return { width, height, heightM, temperatureC, rainfallMm, lake, ocean, food, rainfed, farming, travel, ore,
+        rivers: riverLines(fin.rivers, width, height) };
 }
 
 // Evolution's export menu lacks Generate's plates. Use the actual simulation mesh

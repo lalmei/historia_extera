@@ -103,7 +103,13 @@ public sealed class Settlement
 
     public int? AbandonedYear { get; set; }
 
+    /// <summary>Whether it stood until the day its author ended the world.</summary>
+    public bool EndedWithWorld { get; internal set; }
+
     public bool IsActive => AbandonedYear is null;
+
+    /// <summary>Whether people live here in the last year, or did on the eve of the day the world ended.</summary>
+    public bool StoodToTheEnd => IsActive || EndedWithWorld;
 
     /// <summary>
     /// How many people live here now.
@@ -155,6 +161,17 @@ public sealed class Settlement
     {
         if (_craftSupply is null && availability.Required.Length == 0) return;
         (_craftSupply ??= new()).Observe(year, Specialization, availability, fromTrade);
+    }
+
+    private TownTradeHistory? _trades;
+
+    /// <summary>The trades its people lived by, through the years. Worked out, and read by nothing.</summary>
+    internal IReadOnlyList<TownTradeSpan>? TradesIn(WorldState world) => _trades?.Spans(world.TradeTable);
+
+    internal void ObserveTrades(WorldState world, int year, RouteNeighbours routes)
+    {
+        _trades ??= new();
+        if (_trades.Due(year, this)) _trades.Observe(world, this, year, routes);
     }
 
     /// <summary>
@@ -238,6 +255,12 @@ public sealed class Settlement
     /// town's own years rather than only its owner's.
     /// </remarks>
     public RealmFortunes Fortunes { get; } = new();
+
+    /// <summary>
+    /// Share of its people who can read, or null until its first year is counted. Only
+    /// <see cref="World.Literacy"/> moves it.
+    /// </summary>
+    public double? Literacy { get; internal set; }
 
     /// <summary>
     /// What the ground it stands on was chosen for.

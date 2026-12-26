@@ -90,10 +90,20 @@ public static class Itineraries
 
         Settlement a = world.Settlements[aId];
         Settlement b = world.Settlements[bId];
-        double distance = world.Distance(a.X, a.Z, b.X, b.Z);
 
-        return TravelPace.OneWayDays(distance, world.Config.UnitsPerTravelDay, TradeRouteMode.Overland, null);
+        return TravelPace.OneWayDays(
+            OverlandDistance(world, a, b), world.Config.UnitsPerTravelDay, TradeRouteMode.Overland, null);
     }
+
+    /// <summary>How far it is from one town to another with no route to follow.</summary>
+    /// <remarks>
+    /// The straight line, or in a world with real ways the way over open country. Two places parted
+    /// by water keep the straight line there too: an army crosses it somehow, and nothing here knows
+    /// how.
+    /// </remarks>
+    internal static double OverlandDistance(WorldState world, Settlement from, Settlement to) =>
+        (world.Config.RealWays ? world.Wayfinder.OverCountry(from, to) : null)
+        ?? world.Distance(from.X, from.Z, to.X, to.Z);
 }
 
 /// <summary>The pure travel-pace arithmetic shared by a whole trip and by one leg of it.</summary>
@@ -233,7 +243,16 @@ internal sealed class RouteGraph
     /// <summary>What one leg between two active settlements costs, at this year's surface.</summary>
     private static int LegCost(WorldState world, TradeRoute route, Settlement a, Settlement b, int year)
     {
+        (double distance, TradeRouteMode mode, RoadGrade? grade) = Leg(world, route, a, b, year);
+        return TravelPace.OneWayDays(distance, world.Config.UnitsPerTravelDay, mode, grade);
+    }
+
+    /// <summary>How long one leg is that year, and what it runs over.</summary>
+    internal static (double Distance, TradeRouteMode Mode, RoadGrade? Grade) Leg(
+        WorldState world, TradeRoute route, Settlement a, Settlement b, int year)
+    {
         double distance = world.Distance(a.X, a.Z, b.X, b.Z);
+        TradeRouteMode mode = route.Mode;
         RoadGrade? grade = null;
 
         if (route.Road is Road road && road.BuiltYear <= year)
@@ -243,8 +262,13 @@ internal sealed class RouteGraph
                 ? RoadGrade.Paved
                 : RoadGrade.Track;
         }
+        else if (route.WayAt(year) is { } way)
+        {
+            distance = way.Length;
+            mode = way.Mode;
+        }
 
-        return TravelPace.OneWayDays(distance, world.Config.UnitsPerTravelDay, route.Mode, grade);
+        return (distance, mode, grade);
     }
 
     /// <summary>Dijkstra over the settlement graph, returning the cheapest itinerary or null.</summary>

@@ -37,13 +37,16 @@ public sealed record WorldExport(
     IReadOnlyList<ExportBattle> Battles,
     IReadOnlyList<ExportReligion> Religions,
     IReadOnlyList<ExportHolySite> HolySites,
+    IReadOnlyList<ExportHouse> Houses,
     IReadOnlyList<ExportArtifact> Artifacts,
     IReadOnlyList<ExportEvent> Events,
     IReadOnlyList<ExportClaimTransition> ClaimTransitions,
     IReadOnlyList<ExportClaimStanding> ClaimStandings,
     IReadOnlyList<ExportSeries> Series,
     IReadOnlyDictionary<string, string> Narration,
-    System.Text.Json.JsonElement? Prehistory = null)
+    ExportAuthored? Authored = null,
+    System.Text.Json.JsonElement? Prehistory = null,
+    ExportFeatures? Features = null)
 {
     /// <summary>
     /// Bumped when this shape changes. The viewer checks its declared range and refuses politely
@@ -208,7 +211,39 @@ public sealed record WorldExport(
     // master mason called to a built work (#257); and EventKind WorkRaised (#257),
     // DeathbedAttended and PlagueAttended (#274).
     // Version 69 records dated changes in required craft supply and their trade-capacity effect.
-    public const int CurrentSchemaVersion = 69;
+    // Version 70 adds Authored: the eras, facts and instructions of a world made from an author's
+    // pack, and which of its entities and events are theirs rather than the engine's.
+    // Version 70 lists each settlement's learned crafts: when each arrived, from where, and how it
+    // was lost (#210).
+    // Version 71 keeps how each relationship stood at the end of every earlier year that changed it
+    // (#190).
+    // Version 70 adds the works people begin and finish: UndertakingKind Commission, Composition and
+    // Masterpiece, and an undertaking's ProductId, the finished thing (#144).
+    // Version 71 says what became of a lost thing: Fate on a provenance entry and LostFate on a copy,
+    // each Destroyed, LeftBehind or Taken; and TomeCopy.Recovered, a lost copy found again. It adds
+    // UndertakingKind.Quest and JourneyKind.Quest, with the Leg and LeadId of a quest's steps (#229).
+    // Version 72 adds TomeContents.Basis, whether a life was written from memory, from records or
+    // from hearsay (#238).
+    // It also adds the manuals (#240): TomeContentKind SiegeManual, CraftManual and RouteBook, and
+    // TomeContents.Teaches with the craft and the sieges, works or roads behind it.
+    // Version 73 adds houses, the libraries and universities of the world; HouseId on a work, a copy and
+    // a loss, the house that kept it; UndertakingKind.Founding; and the EventKinds
+    // HouseOfLettersFounded and HouseOfLettersLost (#241).
+    // Version 74 adds Letters on a figure, a scribe's career with the posts held and lost; AuthorTitle and
+    // AuthorHouseId on a written work; and the EventKinds LettersPostGranted and LettersPostLost (#242).
+    // Version 75 adds TomeContentKind.Legend, and on TomeContents Told, what an account of a life says,
+    // and Sources, the works a legend was made from (#239).
+    // Version 76 adds what an author writes of a faith (Religion.Canon, HolySiteDescription.ByAuthor) and
+    // the day a world ends: Authored.Ending, Figure.Fate, DeathCause.WorldEnded, and the EventKinds
+    // WorldEnded and FigureOutlived.
+    // Version 77 adds Trades on a settlement, what its people lived by through the years, and Specialty on a
+    // figure, the narrower trade a craftsman kept. A pack that renames or adds trades has its words in
+    // Authored.TradeNames. A world with real ways has Ways on a trade route and RealWays in
+    // Meta.Generation. A world with the early centuries has Groups and Meetings in Authored.Origins and
+    // EarlyCenturies in Meta.Generation.
+    // Version 78 adds Features, what a world made with optional features has beyond the others, their names in
+    // Meta.Generation, and the EventKinds from 740 to 879.
+    public const int CurrentSchemaVersion = 78;
 }
 
 public sealed record ExportMeta(
@@ -748,7 +783,32 @@ public sealed record ExportSettlement(
     SiteCharacter Site,
     ExportFortunes Fortunes,
     ExportSupport? Support,
-    IReadOnlyList<CraftSupplyChange>? CraftSupplyChanges = null);
+    IReadOnlyList<CraftSupplyChange>? CraftSupplyChanges = null,
+    IReadOnlyList<ExportPractice>? Practices = null,
+    IReadOnlyList<TownTradeSpan>? Trades = null);
+
+/// <summary>
+/// One stretch of years in which a settlement held a learned craft (#210).
+/// </summary>
+/// <remarks>
+/// <para>In the order the crafts arrived. A craft lost and learned again is two entries, and a town
+/// that never held one has no list. <see cref="LostYear"/> and <see cref="Loss"/> are absent while
+/// the craft is held.</para>
+///
+/// <para>State, not a proposition: holding a craft is the knowing alone. Whether the town could work
+/// it in a given year also took materials and a market, and this record does not say. Nothing is
+/// written on a realm, which holds nothing itself; what its towns knew is read from them.</para>
+/// </remarks>
+/// <param name="CarrierId">The person who brought it, where one is named.</param>
+/// <param name="FromSettlementId">The town it came from, where the record knows.</param>
+public sealed record ExportPractice(
+    Craft Craft,
+    int SinceYear,
+    PracticeOrigin Origin,
+    EntityId? CarrierId,
+    EntityId? FromSettlementId,
+    int? LostYear,
+    PracticeLoss? Loss);
 
 /// <summary>
 /// What was feeding a settlement when the chronicle closed.
@@ -785,6 +845,9 @@ public sealed record ExportSupport(
 /// <see cref="Road"/> is absent for most routes and always absent for a coastal one, which is
 /// sailed rather than walked. The route is the entity; the road is a fact about how it is served,
 /// so a route that gains, upgrades or outlives a road keeps the same id throughout.
+///
+/// <para><see cref="Ways"/> is present only in a world with real ways
+/// (<see cref="WorldConfig.RealWays"/>).</para>
 /// </remarks>
 public sealed record ExportTradeRoute(
     EntityId Id,
@@ -796,7 +859,15 @@ public sealed record ExportTradeRoute(
     int? EndedYear,
     double Traffic,
     double PeakTraffic,
-    ExportRoad? Road);
+    ExportRoad? Road,
+    IReadOnlyList<ExportRouteWay>? Ways = null);
+
+/// <summary>One of the ways a route's traffic took, from <see cref="Since"/> until the next.</summary>
+/// <remarks>
+/// <see cref="Length"/> is what the route's journeys and marches were charged, except in the years
+/// it had a road: then the road's own length was.
+/// </remarks>
+public sealed record ExportRouteWay(int Since, RouteWayKind Kind, double Length);
 
 /// <summary>
 /// The physical way a route takes, as a polyline over the world.
@@ -844,7 +915,8 @@ public sealed record ExportReligion(
     double Fervour,
     ExportFaithCharacter Character,
     int PeakSettlements,
-    IReadOnlyList<EntityId> SettlementIds);
+    IReadOnlyList<EntityId> SettlementIds,
+    FaithCanon? Canon);
 
 /// <summary>
 /// What a faith is: its gods, its church, its rules, and the dials that move it. Fixed at founding.
@@ -884,6 +956,29 @@ public sealed record ExportHolySite(
     int FoundedYear,
     ExportHolySiteDescription Description);
 
+/// <summary>A library or a university, with the town it stood in and what became of it (#241).</summary>
+/// <param name="HolySiteId">The monastery whose library it is, absent for the other kinds.</param>
+/// <param name="FormerId">The lesser house it took in, absent when it began with nothing before it.</param>
+/// <param name="EndYear">When it ended, absent while it stands.</param>
+/// <param name="Ending">
+/// Whether it was destroyed, abandoned with its town, or raised to a greater house. The event of that
+/// year names the works lost with it.
+/// </param>
+public sealed record ExportHouse(
+    EntityId Id,
+    string Name,
+    HouseOfLettersKind Kind,
+    EntityId SettlementId,
+    EntityId RegionId,
+    EntityId PatronId,
+    EntityId? HolySiteId,
+    EntityId? FormerId,
+    int FoundedYear,
+    int? EndYear,
+    HouseOfLettersEnd? Ending,
+    string? EndCause,
+    HouseOfLettersDescription Description);
+
 /// <summary>
 /// How a holy place looks and what is done there, fixed at founding.
 /// </summary>
@@ -899,7 +994,8 @@ public sealed record ExportHolySiteDescription(
     string FocalPoint,
     string Offering,
     EntityId? DedicateeId,
-    int? DedicateeEventId);
+    int? DedicateeEventId,
+    bool ByAuthor);
 
 /// <summary>
 /// A made thing, and everywhere it has been.
@@ -912,6 +1008,7 @@ public sealed record ExportHolySiteDescription(
 /// <param name="Dyed">
 /// True for a garment whose cloth was dyed (#262), absent otherwise.
 /// </param>
+/// <param name="HouseId">The library or university that keeps the original (#241), absent when none does.</param>
 public sealed record ExportArtifact(
     EntityId Id,
     string Name,
@@ -926,13 +1023,23 @@ public sealed record ExportArtifact(
     EntityId? OwnerId,
     int? LostYear,
     IReadOnlyList<ExportProvenance> Provenance,
-    bool? Dyed = null);
+    bool? Dyed = null,
+    EntityId? HouseId = null);
 
 /// <summary>The subject and passages fixed inside a written artifact when it was made.</summary>
 /// <param name="Carries">
 /// The claims this work set down when it was written, so a reader following a realm's holding
 /// back to where it came from arrives at the text and then at the person.
 /// </param>
+/// <param name="Basis">
+/// What the writer of a biography had to go on (#238). Absent on every other kind of work.
+/// </param>
+/// <param name="AuthorTitle">
+/// Where its author stood in letters in the year it was written (#242). Absent when no scribe wrote it.
+/// </param>
+/// <param name="AuthorHouseId">The library or university they had a post in that year, if they had one.</param>
+/// <param name="Told">What a biography or a legend says of its subject (#239). Absent on the rest.</param>
+/// <param name="Sources">The works a legend was made from (#239). Absent on the rest.</param>
 public sealed record ExportTomeContents(
     TomeContentKind Kind,
     EntityId SubjectId,
@@ -940,7 +1047,24 @@ public sealed record ExportTomeContents(
     int CopyLimit,
     IReadOnlyList<ExportCarriedClaim> Carries,
     IReadOnlyList<ExportTomeCopy> Copies,
-    IReadOnlyList<ExportTomeSection> Sections);
+    IReadOnlyList<ExportTomeSection> Sections,
+    LifeBasis? Basis = null,
+    ExportTomeTeaching? Teaches = null,
+    string? AuthorTitle = null,
+    EntityId? AuthorHouseId = null,
+    ExportLifeTold? Told = null,
+    IReadOnlyList<EntityId>? Sources = null);
+
+/// <summary>The few facts one account of a life gives, to set beside those of another (#239).</summary>
+/// <param name="TurnYear">The year this account gives for the turn. Absent when it gives none.</param>
+/// <param name="Turn">What it calls the turn of the life, as one sentence.</param>
+/// <param name="Motive">What it says they wanted, as one sentence.</param>
+/// <param name="Ending">How it says they ended, as one sentence.</param>
+public sealed record ExportLifeTold(
+    int? TurnYear, string? Turn, string? Motive, EntityId? CompanionId, string? Ending);
+
+/// <summary>What a manual teaches and what it rests on in its author's record (#240).</summary>
+public sealed record ExportTomeTeaching(Craft? Craft, IReadOnlyList<EntityId> Grounds);
 
 /// <summary>A claim a written work carries, named the way a transition names one.</summary>
 public sealed record ExportCarriedClaim(EntityId ClaimantId, int ClaimId);
@@ -953,13 +1077,22 @@ public sealed record ExportCarriedClaim(EntityId ClaimantId, int ClaimId);
 /// <param name="Illuminated">
 /// True for a gilded and painted copy (#273), and absent for a plain one, which is most of them.
 /// </param>
+/// <param name="LostFate">What became of it (#229), absent while it survives.</param>
+/// <param name="Recovered">
+/// True for a lost copy found again (#229): the source is the town that had lost it, and nothing was
+/// copied that year. Absent for a copy that was made.
+/// </param>
+/// <param name="HouseId">The house that keeps it, or that it was lost with (#241). Absent when none did.</param>
 public sealed record ExportTomeCopy(
     int Year,
     EntityId SettlementId,
     EntityId SourceSettlementId,
     int? LostYear = null,
     string? LostCause = null,
-    bool? Illuminated = null);
+    bool? Illuminated = null,
+    LossFate? LostFate = null,
+    bool? Recovered = null,
+    EntityId? HouseId = null);
 
 /// <summary>One passage and the entity links it makes available to a reader.</summary>
 public sealed record ExportTomeSection(
@@ -969,7 +1102,15 @@ public sealed record ExportTomeSection(
     int Year);
 
 /// <summary>Where an artifact was, from a given year, and how it got there.</summary>
-public sealed record ExportProvenance(int Year, EntityId? SettlementId, EntityId? OwnerId, string How);
+/// <param name="Fate">What became of it (#229), on the entry that records a loss and on no other.</param>
+/// <param name="HouseId">The house it was lost with (#241), on such a loss and on no other entry.</param>
+public sealed record ExportProvenance(
+    int Year,
+    EntityId? SettlementId,
+    EntityId? OwnerId,
+    string How,
+    LossFate? Fate = null,
+    EntityId? HouseId = null);
 
 /// <summary>
 /// One person, with enough of the family tree attached to draw it.
@@ -992,6 +1133,7 @@ public sealed record ExportFigure(
     int? DeathYear,
     DeathCause DeathCause,
     string? DeathDetail,
+    FigureFate? Fate,
     string? Epithet,
     EntityId? BirthSettlementId,
     EntityId? ResidenceSettlementId,
@@ -1004,6 +1146,7 @@ public sealed record ExportFigure(
     ExportDisposition Disposition,
     IReadOnlyList<ExportTitle> Titles,
     IReadOnlyList<ExportRankStep> Service,
+    IReadOnlyList<ExportLettersStep> Letters,
     IReadOnlyList<ExportCampaign> Campaigns,
     IReadOnlyList<ExportJourney> Journeys,
     IReadOnlyList<ExportBond> Bonds,
@@ -1022,7 +1165,8 @@ public sealed record ExportFigure(
     EntityId? MotherId,
     EntityId? FatherId,
     IReadOnlyList<EntityId> ChildIds,
-    IReadOnlyList<EntityId> SpouseIds);
+    IReadOnlyList<EntityId> SpouseIds,
+    string? Specialty = null);
 
 /// <summary>Facts known when an already-grown figure first became part of the chronicle.</summary>
 public sealed record ExportBackground(
@@ -1104,6 +1248,19 @@ public sealed record ExportRankStep(
     int Year,
     string? Claim);
 
+/// <summary>One stage of a scribe's career (#242).</summary>
+/// <remarks>Unlike a rank, a post can be lost: the step after it is then a lower one.</remarks>
+/// <param name="HouseId">The library or university the post was in. Absent on the two lower rungs.</param>
+/// <param name="ToYear">When it ended, at their death if nothing ended it before. Absent while it is held.</param>
+/// <param name="Cause">How a post was lost. Absent when they rose from it, died in it or hold it still.</param>
+public sealed record ExportLettersStep(
+    LettersRung Rung,
+    string Title,
+    EntityId? HouseId,
+    int FromYear,
+    int? ToYear,
+    string? Cause);
+
 /// <summary>
 /// One war or engagement a person stood in.
 /// </summary>
@@ -1169,6 +1326,10 @@ public sealed record ExportJourney(
 public sealed record ExportResidence(EntityId SettlementId, int FromYear, ResidenceReason Reason);
 
 /// <summary>One directed relationship, with every role it accumulated.</summary>
+/// <param name="Earlier">
+/// How it stood at the end of each earlier year that changed it, oldest first, and absent if only one
+/// year ever did. The state after the last of them is this record itself.
+/// </param>
 public sealed record ExportBond(
     EntityId OtherId,
     IReadOnlyList<BondKind> Kinds,
@@ -1185,7 +1346,27 @@ public sealed record ExportBond(
     double Trust,
     double Obligation,
     double Fear,
-    double Grievance);
+    double Grievance,
+    IReadOnlyList<ExportBondState>? Earlier = null);
+
+/// <summary>
+/// A relationship as it stood from <see cref="Year"/> until the year of the next state (#190).
+/// </summary>
+/// <remarks>
+/// A state, not a difference, so a reader adds nothing up. A reading left out is zero. The place is
+/// not carried; the source event leads to it.
+/// </remarks>
+public sealed record ExportBondState(
+    int Year,
+    IReadOnlyList<BondKind> Kinds,
+    BondCause Cause,
+    EventKind SourceKind,
+    EntityId? SourceEntityId,
+    double? Affection,
+    double? Trust,
+    double? Obligation,
+    double? Fear,
+    double? Grievance);
 
 /// <summary>One of the bounded experiences still formative at the end of the export.</summary>
 public sealed record ExportMemory(
@@ -1218,6 +1399,10 @@ public sealed record ExportInjury(
     IReadOnlyList<int>? TravelRestrictedYears = null,
     IReadOnlyList<DelayedDeparture>? DelayedDepartures = null);
 
+/// <param name="ProductId">
+/// The object or book the goal ended in. Absent while it is being made, and for every goal that
+/// makes nothing.
+/// </param>
 public sealed record ExportUndertaking(
     int Id,
     UndertakingKind Kind,
@@ -1239,7 +1424,8 @@ public sealed record ExportUndertaking(
     EntityId? SponsorId,
     OfficeKind? RequiredOffice,
     IReadOnlyList<EntityId> ParticipantIds,
-    IReadOnlyList<ExportUndertakingStep> Steps);
+    IReadOnlyList<ExportUndertakingStep> Steps,
+    EntityId? ProductId = null);
 
 /// <summary>
 /// One sighting a named person wrote down, and what their own realm's register let them derive.
@@ -1353,12 +1539,17 @@ public sealed record ExportClaimStanding(
     ClaimStanding To,
     string Cause);
 
+/// <summary>One step of a goal.</summary>
+/// <param name="Leg">What a step of a search was (#229), and absent for every other goal.</param>
+/// <param name="LeadId">The place a step of a search said the thing had been kept, if it said one.</param>
 public sealed record ExportUndertakingStep(
     int Year,
     EventKind SourceKind,
     EntityId? PlaceId,
     EntityId? SubjectId,
-    string Outcome);
+    string Outcome,
+    QuestLeg? Leg = null,
+    EntityId? LeadId = null);
 
 /// <summary>
 /// One quarrel, written the same way on both parties' pages.

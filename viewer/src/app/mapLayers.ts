@@ -1,3 +1,6 @@
+import { seaward } from './town/shore.ts';
+import { hasWalls, type WallSpan } from './walls.ts';
+import { isStanding } from './houseOfLetters.ts';
 import { residenceAt } from './residences.ts';
 import { dynastyOf, figureOf, settlementOf, type DecodedRaster, type World } from './store.ts';
 import type { Standing } from './timeline.ts';
@@ -9,6 +12,7 @@ import {
   type EntityId,
   type ExportRiver,
   type ExportWorld,
+  type HouseOfLetters,
   type Settlement,
   type SiteCharacter,
 } from './types.ts';
@@ -42,6 +46,13 @@ export interface LandmarkMark {
   mx: number;
   my: number;
   site: 'Mine' | 'Pass';
+}
+
+export interface LibraryMark {
+  house: HouseOfLetters;
+  settlement: Settlement;
+  mx: number;
+  my: number;
 }
 
 export type HouseRole = 'seat' | 'home' | 'residence';
@@ -131,38 +142,31 @@ export function landmarkMarks(standing: Standing[], world: ExportWorld): Landmar
   return marks;
 }
 
-/**
- * Year walls were raised, by settlement.
- *
- * Fortification is a chronicle event, not a final-state flag: drawing every walled town as
- * walled from its founding would put ramparts on hamlets that had not yet earned them.
- * Walls that later fell are still shown from the year they went up — the engine does not
- * record the year they came down, and hiding them entirely would erase the years they stood.
- */
-export function fortifiedFromYear(events: { kind: string; year: number; subject?: EntityId }[]): Map<EntityId, number> {
-  const years = new Map<EntityId, number>();
-
-  for (const event of events) {
-    if (event.kind !== 'SettlementFortified' || !event.subject) continue;
-    const previous = years.get(event.subject);
-    if (previous === undefined || event.year < previous) years.set(event.subject, event.year);
+/** The house of letters each town had in a year. A town has one at a time. */
+export function libraryMarks(world: World, year: number): LibraryMark[] {
+  const marks: LibraryMark[] = [];
+  for (const house of world.export.houses) {
+    const settlement = settlementOf(world, house.settlementId);
+    if (!settlement || !isStanding(house, year)) continue;
+    // Up and to the left, across the dot from a mine or a pass.
+    marks.push({
+      house,
+      settlement,
+      mx: toMap(settlement.x, 'x', world.export.world) - 1.2,
+      my: toMap(settlement.z, 'z', world.export.world) - 0.95,
+    });
   }
 
-  return years;
+  return marks;
 }
 
+/** The towns with walls in a year. See `walls.ts` for the years they fell. */
 export function wallsStanding(
   standing: Standing[],
   year: number,
-  raised: Map<EntityId, number>,
+  walls: Map<EntityId, WallSpan[]>,
 ): Standing[] {
-  return standing.filter((entry) => {
-    const from = raised.get(entry.settlement.id);
-    if (from !== undefined) return from <= year;
-    // Older files, or a town the chronicle never announced: trust the final flag only at
-    // the end of the run, never as a claim about the past.
-    return entry.settlement.isFortified && year >= entry.settlement.foundedYear;
-  });
+  return standing.filter((entry) => hasWalls(walls.get(entry.settlement.id), year));
 }
 
 /**
@@ -325,6 +329,9 @@ function waterward(
   raster: DecodedRaster,
   prefer: WaterKind,
 ): { dx: number; dy: number } {
+  const sea = prefer === 'sea' ? seaward(settlement, world, raster) : undefined;
+  if (sea !== undefined) return clampOffset(Math.cos(sea), Math.sin(sea));
+
   const fromRaster = rasterWater(settlement, world, raster, prefer);
   const fromRiver = nearestRiver(settlement, world);
 
@@ -358,7 +365,7 @@ function clampOffset(dx: number, dy: number): { dx: number; dy: number } {
   return { dx: dx * scale, dy: dy * scale };
 }
 
-function rasterWater(
+export function rasterWater(
   settlement: Settlement,
   world: ExportWorld,
   raster: DecodedRaster,
@@ -412,24 +419,6 @@ function rasterWater(
   }
 
   return best;
-}
-
-/** Every reach of a like width in one SVG path, in percent. A planet can have thousands of them. */
-export function riverPaths({ rivers, minX, minZ, width, height }: ExportWorld) {
-  const STEPS = 20;
-  const paths = new Map<number, string>();
-  let last: ExportRiver | undefined, lastStep: number | undefined;
-  for (const reach of rivers) {
-    const step = Math.round(Math.sqrt(reach.strength) * STEPS);
-    const at = (x: number, z: number) =>
-      +((100 * (x - minX)) / width).toFixed(3) + ' ' + +((100 * (z - minZ)) / height).toFixed(3);
-    const joined = last && step === lastStep && last.x2 === reach.x1 && last.z2 === reach.z1;
-    paths.set(step, (paths.get(step) ?? '') +
-      (joined ? '' : 'M' + at(reach.x1, reach.z1)) + 'L' + at(reach.x2, reach.z2));
-    last = reach;
-    lastStep = step;
-  }
-  return [...paths].map(([step, d]) => ({ strength: (step / STEPS) ** 2, d }));
 }
 
 function wrapCol(col: number, resolution: number, periodic: boolean): number | null {

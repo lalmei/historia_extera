@@ -2,6 +2,7 @@ using HistoryEngine.Core;
 using HistoryEngine.Entities;
 using HistoryEngine.Events;
 using HistoryEngine.Terrain;
+using HistoryEngine.Peoples;
 using HistoryEngine.World;
 
 namespace HistoryEngine.Systems;
@@ -127,6 +128,20 @@ public sealed class ReligionSystem : ISystem
 
             foreach (Settlement settlement in world.ActiveSettlementsOf(civilization))
             {
+                if (world.OwnFaithOf(civilization.CultureId) is { } own)
+                {
+                    if (settlement.ReligionId != own.Id) Adopt(world, settlement, own, culture, year, founding: false);
+                    foreach (CanonPlace place in own.Canon!.Places ?? Array.Empty<CanonPlace>())
+                    {
+                        Consecrate(world, settlement, own, place, year);
+                    }
+
+                    continue;
+                }
+
+                // A town taken from such a people keeps the faith it was born to.
+                if (world.Religions.Contains(settlement.ReligionId) && world.Religions[settlement.ReligionId].IsOnly) continue;
+
                 EntityId chosen = Strongest(world, presence, settlement, civilization, out double pull);
                 if (chosen.IsNone || chosen == settlement.ReligionId) continue;
 
@@ -219,7 +234,8 @@ public sealed class ReligionSystem : ISystem
         // DetMap iterates in key order, so the fixed id order breaks exact ties.
         foreach (KeyValuePair<EntityId, double> entry in felt)
         {
-            if (entry.Value > pull)
+            // One people's own faith is not preached to another.
+            if (entry.Value > pull && !world.Religions[entry.Key].IsOnly)
             {
                 pull = entry.Value;
                 best = entry.Key;
@@ -272,11 +288,33 @@ public sealed class ReligionSystem : ISystem
     // Founding and schism
     // -----------------------------------------------------------------------
 
+    /// <summary>Founds the faith a people was written down as having, at its first town.</summary>
+    internal static void FoundAuthored(
+        WorldState world,
+        Civilization civilization,
+        Settlement seat,
+        Culture culture,
+        AuthoredFaith wish,
+        int year,
+        IRng rng)
+    {
+        // Nobody is named as its first preacher: the people arrived with it.
+        Religion faith = Establish(
+            world, seat, culture, EntityId.None, EntityId.None, year, rng.Fork("authored-faith"), wish);
+
+        world.Chronicle.Record(year, EventKind.ReligionFounded, faith.Id, location: seat.Id);
+        Adopt(world, seat, faith, culture, year, founding: true);
+        civilization.StateReligionId = faith.Id;
+    }
+
     private static void Found(WorldState world, int year, IRng rng)
     {
         foreach (Civilization civilization in world.ActiveCivilizations())
         {
             Culture culture = world.CultureOf(civilization);
+
+            // Hemmed in by faiths that take nobody in, a realm with none is the likelier to find its own.
+            double alone = civilization.StateReligionId.IsNone && world.Religions.Any(faith => faith.IsOnly) ? 6.0 : 1.0;
 
             foreach (Settlement settlement in world.ActiveSettlementsOf(civilization))
             {
@@ -287,7 +325,8 @@ public sealed class ReligionSystem : ISystem
                 // requires either — a village with an idea is enough, just far less often.
                 double chance = FoundingChance
                                 * (0.3 + (culture.Values.Piety * 1.8))
-                                * (settlement.Specialization == SettlementSpecialization.Shrine ? 3.0 : 1.0);
+                                * (settlement.Specialization == SettlementSpecialization.Shrine ? 3.0 : 1.0)
+                                * alone;
 
                 if (!rng.Chance(chance)) continue;
 
@@ -313,7 +352,7 @@ public sealed class ReligionSystem : ISystem
 
         foreach (Religion faith in world.ActiveReligions())
         {
-            if (faith.SettlementIds.Count < SchismMinimumFollowing) continue;
+            if (faith.IsOnly || faith.SettlementIds.Count < SchismMinimumFollowing) continue;
 
             foreach (EntityId settlementId in faith.SettlementIds)
             {
@@ -350,6 +389,24 @@ public sealed class ReligionSystem : ISystem
         }
     }
 
+    /// <summary>Lets towns that hold a teaching against their faith leave it for one of their own.</summary>
+    /// <param name="leaving">The towns that go, the one that leads them first.</param>
+    internal static Religion BreakAway(
+        WorldState world, Religion parent, IReadOnlyList<Settlement> leaving, EntityId founder, int year, IRng rng)
+    {
+        Settlement seat = leaving[0];
+        Culture culture = world.CultureOf(world.Civilizations[seat.CivilizationId]);
+        Religion faith = Establish(world, seat, culture, founder, parent.Id, year, rng);
+        world.Chronicle.Record(year, EventKind.ReligionSchism, faith.Id, obj: parent.Id, location: seat.Id);
+        for (int i = 0; i < leaving.Count; i++)
+        {
+            Culture own = world.CultureOf(world.Civilizations[leaving[i].CivilizationId]);
+            Adopt(world, leaving[i], faith, own, year, founding: i == 0);
+        }
+
+        return faith;
+    }
+
     // -----------------------------------------------------------------------
     // Sacred places
     // -----------------------------------------------------------------------
@@ -366,6 +423,12 @@ public sealed class ReligionSystem : ISystem
         int year,
         bool required)
     {
+        if (faith.Canon?.Places is { } places)
+        {
+            foreach (CanonPlace place in places) Consecrate(world, settlement, faith, place, year);
+            return;
+        }
+
         ulong pair = Hash.Combine(
             (ulong)settlement.Id.ToDiscriminator(),
             (ulong)faith.Id.ToDiscriminator());
@@ -435,6 +498,47 @@ public sealed class ReligionSystem : ISystem
                 world, settlement, Masons.Work.House, site.Id,
                 major: site.Description.Scale >= HolySiteScale.Large, year);
         }
+    }
+
+    /// <summary>Gives a town the holy place its people's author wrote of.</summary>
+    /// <remarks>
+    /// The description is the author's or nothing: one composed here would name gods and offerings of its
+    /// own beside theirs.
+    /// </remarks>
+    private static void Consecrate(
+        WorldState world, Settlement settlement, Religion faith, CanonPlace place, int year)
+    {
+        if (place.At is { } only && only != settlement.Name) return;
+        if (place.Since is { } since && year < HistoryLock.YearOf(world.EndYear, since)) return;
+        if (faith.CultureId != world.Civilizations[settlement.CivilizationId].CultureId) return;
+
+        var town = new Point2(settlement.X, settlement.Z);
+        Point2 position = place.Outside ? ChooseIndependentSite(world, settlement) : town;
+        bool outside = position != town;
+        string name = place.Name.Replace("{town}", settlement.Name, StringComparison.Ordinal);
+        foreach (HolySite standing in world.HolySites)
+        {
+            if (standing.ReligionId == faith.Id && standing.Name == name) return;
+        }
+
+        var site = new HolySite(
+            world.HolySites.NextId,
+            name,
+            place.Kind,
+            faith.Id,
+            settlement.RegionId,
+            outside ? EntityId.None : settlement.Id,
+            position.X,
+            position.Z,
+            year,
+            HolySiteDescription.Written(place.Text ?? string.Empty));
+        world.HolySites.Add(site);
+        world.Chronicle.Record(
+            year,
+            EventKind.HolySiteFounded,
+            site.Id,
+            obj: faith.Id,
+            location: outside ? settlement.RegionId : settlement.Id);
     }
 
     /// <summary>
@@ -547,7 +651,8 @@ public sealed class ReligionSystem : ISystem
         EntityId founderId,
         EntityId parentId,
         int year,
-        IRng rng)
+        IRng rng,
+        AuthoredFaith? wish = null)
     {
         EntityId id = world.Religions.NextId;
 
@@ -562,9 +667,11 @@ public sealed class ReligionSystem : ISystem
             : FaithCharacter.FromParent(
                 world.Religions[parentId].Character, character, culture.Values, fervour);
 
+        if (wish is not null) identity = wish.Over(identity);
+
         var faith = new Religion(
             id,
-            world.Names.ForReligion(id, culture),
+            wish?.Name ?? world.Names.ForReligion(id, culture),
             culture.Id,
             settlement.Id,
             year,
@@ -572,6 +679,7 @@ public sealed class ReligionSystem : ISystem
         {
             FounderId = founderId,
             ParentId = parentId,
+            Canon = wish?.Canon(),
         };
 
         world.Religions.Add(faith);
@@ -657,6 +765,9 @@ public sealed class ReligionSystem : ISystem
             EntityId seatFaith = world.Settlements[civilization.CapitalId].ReligionId;
             if (seatFaith == civilization.StateReligionId || seatFaith.IsNone) continue;
 
+            // A seat taken from a people with its own faith does not give it to the realm that took it.
+            if (world.Religions[seatFaith] is { IsOnly: true } own && own.CultureId != civilization.CultureId) continue;
+
             civilization.StateReligionId = seatFaith;
 
             var data = new DetMap<string, string>();
@@ -703,11 +814,18 @@ public sealed class ReligionSystem : ISystem
         {
             if (!figure.IsAlive || !figure.ReligionId.IsNone) continue;
 
+            // Whoever is born to a people with one faith of its own keeps it wherever they live.
+            if (world.OwnFaithOf(figure.CultureId) is { } born)
+            {
+                if (!WouldBreakAVow(world, figure, born.Id)) figure.ReligionId = born.Id;
+                continue;
+            }
+
             EntityId home = world.ResidenceOf(figure);
             if (world.Settlements.Contains(home))
             {
                 EntityId held = world.Settlements[home].ReligionId;
-                if (!held.IsNone)
+                if (!held.IsNone && world.MayHold(figure.CivilizationId, held))
                 {
                     if (WouldBreakAVow(world, figure, held)) continue;
 

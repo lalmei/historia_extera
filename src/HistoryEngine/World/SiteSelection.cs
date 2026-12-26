@@ -218,7 +218,7 @@ public static class SiteSelection
     ///
     /// <para><b>A party sent for ore reads the same ground with four weights moved.</b> Soil is
     /// worth about a third of what it is worth to farmers, because they are not there to farm it,
-    /// and the geologic activity under the candidate is worth nearly what soil is worth to
+    /// and the ore under the candidate is worth nearly what soil is worth to
     /// everybody else. That measure comes from the refinement this decision already performs — the
     /// deposit is scored at 16 units, four times finer than the region field that sent them here,
     /// so the camp stands on the best of the ore rather than merely inside the patch containing
@@ -241,7 +241,7 @@ public static class SiteSelection
         bool forOre = need == FoundingNeed.Ore;
 
         double score = sample.Fertility * (forOre ? OreSoilWeight : SoilWeight);
-        if (forOre) score += sample.GeologicActivity * OreWeight;
+        if (forOre) score += sample.Ore * OreWeight;
 
         // Fresh water, graded by how far it is rather than whether the cell containing this
         // point happens to be flagged. A confluence is worth more than a reach because two
@@ -286,7 +286,7 @@ public static class SiteSelection
     internal static SiteCharacter Characterise(
         Point2 at, TerrainSample sample, Hydrology hydrology, Landform landform, FoundingNeed need)
     {
-        if (need == FoundingNeed.Ore && sample.GeologicActivity >= Specializations.OreThreshold)
+        if (need == FoundingNeed.Ore && sample.Ore >= Specializations.OreThreshold)
         {
             return SiteCharacter.Mine;
         }

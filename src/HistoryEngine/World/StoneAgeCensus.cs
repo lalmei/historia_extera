@@ -37,6 +37,7 @@ public sealed class StoneAgeCensus
     public JsonElement Snapshot { get; }
     internal ulong Digest { get; }
     internal int Realms { get; }
+    private readonly List<string?> _names = new();
     private readonly List<Community> _communities = new();
 
     private static void Require(bool valid)
@@ -67,9 +68,14 @@ public sealed class StoneAgeCensus
             Require(id == born.Count && Date(birth) && Region(c.GetProperty("region").GetInt32()) &&
                     Vector(c.GetProperty("founding"), Skills.Length) &&
                     (uint)c.GetProperty("specialty").GetInt32() < Skills.Length &&
-                    (id == 0 ? parent.ValueKind == JsonValueKind.Null && birth == 0 :
+                    // A people may have begun in several homelands, all of them at the outset.
+                    (parent.ValueKind == JsonValueKind.Null ? birth == 0 :
                         (uint)parent.GetInt32() < id && born[parent.GetInt32()] <= birth));
             born.Add(birth);
+            // A people keeps its own name into the record. Older censuses have none.
+            string? name = c.TryGetProperty("name", out JsonElement own) ? own.GetString() : null;
+            Require(name is null || name.Length is >= 2 and <= 16 && name.All(char.IsAsciiLetter));
+            _names.Add(name is null || _names.Contains(name) ? null : name);
         }
 
         var origins = new List<int>();
@@ -97,7 +103,7 @@ public sealed class StoneAgeCensus
                     (uint)culture < born.Count && (uint)minority < born.Count &&
                     share is >= 0 and <= 0.5 && (share == 0 || minority != culture) &&
                     Vector(skills, Skills.Length) &&
-                    (!c.TryGetProperty("traits", out JsonElement traits) || Vector(traits, 4)));
+                    (!c.TryGetProperty("traits", out JsonElement traits) || Vector(traits, 4) || Vector(traits, 8)));
             last = region;
             string? stage = null;
             if (c.TryGetProperty("farm", out JsonElement farm))
@@ -171,7 +177,7 @@ public sealed class StoneAgeCensus
                 : GovernmentForm.Chiefdom;
             EntityId id = world.Cultures.NextId;
             // The Stone Age has local technologies but no political dispositions or dynasties.
-            var culture = new Culture(id, world.Names.ForCulture(id), world.Names.LanguageSeedFor(id),
+            var culture = new Culture(id, _names[lineage] ?? world.Names.ForCulture(id), world.Names.LanguageSeedFor(id),
                 new CultureValues(.5, .5, .5, .5, .5, .5), government) { Lineage = lineage };
             cultures.Add(lineage, culture);
             world.Cultures.Add(culture);

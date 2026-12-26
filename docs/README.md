@@ -34,6 +34,7 @@ claims, verification boundary, and implementation follow-ups.
 | Viewer compatibility | `viewer/src/app/compat.ts` |
 | Viewer routes and controls | `viewer/src/app/App.tsx`, `views/`, and `components/` |
 | Development generator | `viewer/dev/world-generator.mjs` and `viewer/src/app/generate.ts` |
+| Windows app and its endpoints | `src/HistoryEngine.Windows/`, `src/HistoryEngine.LocalServer/` and `tools/build_windows_release.ps1` |
 | macOS paths and process lifecycle | `macos/HistoriaExteraApp/` and `tools/build_macos_release.sh` |
 
 `DESIGN.md` is the concise living design. `dev/decision-log.md` preserves the reasoning and

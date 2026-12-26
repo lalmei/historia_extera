@@ -1,0 +1,17 @@
+{
+  // Dates count back from the end of the run: -80 is 80 years before it, 0 is the last year.
+  "people": "lampfolk",
+  "eras": [
+    { "id": "kindling", "title": "The Kindling", "from": -200, "to": -80 },
+    { "id": "long-dark", "title": "The Long Dark", "from": -80, "to": 0, "invent": "Minor" }
+  ],
+  "facts": [
+    { "id": "first-lamp", "kind": "Text", "at": -200, "text": "They say the first lamp was lit by a child who was afraid of the wind." },
+    { "id": "oil-law", "kind": "Law", "at": -120, "text": "Nobody may be refused oil in winter." },
+    { "id": "tavel", "kind": "Ruler", "from": -100, "to": -84, "name": "Tavel", "sex": "Male", "text": "Tavel was Lampwarden, and counted every flask of oil himself." },
+    { "id": "oressa", "kind": "Figure", "at": -70, "name": "Oressa", "sex": "Female", "age": 40, "text": "Oressa chose the ground for the new beacon." },
+    { "id": "wickstead", "kind": "TownFounded", "at": -70, "name": "Wickstead", "text": "Wickstead was raised where the ice had put out the old beacon." },
+    { "id": "dim-winters", "kind": "Famine", "from": -33, "to": -31, "loss": 0.15, "text": "Three winters without fish. The lamps were lit one in five." },
+    { "id": "no-revolt", "kind": "Never", "what": ["Revolt"], "from": -33, "to": -20 }
+  ]
+}

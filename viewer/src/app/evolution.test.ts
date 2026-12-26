@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { archiveParams, evolutionURL, planetBody, planetURL, startPlanetRun } from './evolution/planet.ts';
+import { archiveParams, evolutionURL, planetBody, planetFile, planetLayers, planetURL, startPlanetRun } from './evolution/planet.ts';
 import { eraHref, linkedEra } from './router.ts';
 import { translationsIn } from './i18n/translations.ts';
 
@@ -20,6 +20,19 @@ test('new planets use the selected Historia seed and the 1.2 billion year recipe
   }
   assert.equal(evolutionURL(), '/orogen/evolution.html?historia=load');
   assert.equal(planetURL('one world.json.gz'), '/api/worlds/planet/one%20world.json.gz');
+  assert.equal(planetURL('one world.json.gz', false), '/worlds/one%20world.orogen', 'a site without a server has the file itself');
+  assert.equal(planetURL('world-s1-orogen.json.gz', false), '/worlds/world-s1.orogen');
+});
+
+test('a site may hold its planet whole or in parts', async (t) => {
+  const site: Record<string, string> = { '/worlds/cut.orogen.1': 'PK', '/worlds/cut.orogen.2': '..end', '/worlds/whole.orogen': 'PK' };
+  t.mock.method(globalThis, 'fetch', async (url: string) => new Response(site[url] ?? '', { status: url in site ? 200 : 404 }));
+  const { signal } = new AbortController();
+  const cut = await planetFile('cut-orogen.json.gz', signal, false);
+  assert.equal(await cut.file.text(), 'PK..end');
+  assert.equal(cut.href, undefined);
+  assert.equal((await planetFile('whole-orogen.json.gz', signal, false)).href, '/worlds/whole.orogen');
+  await assert.rejects(planetFile('none-orogen.json.gz', signal, false), /404/);
 });
 
 test('the Historia sampler receives four numerical planes followed by the whole original archive', async () => {
@@ -46,6 +59,20 @@ test('the Historia sampler receives four numerical planes followed by the whole 
   assert.equal(bytes.getFloat32(n * 6 + 8, true), 987.5);
   assert.equal(bytes.getUint8(n * 11 - 1), 1);
   assert.deepEqual(await body.slice(11 * n).arrayBuffer(), await archive.arrayBuffer());
+  assert.deepEqual(planetLayers(terrain), {});
+  const ore = new Uint8Array(n).fill(7);
+  const rich = planetBody({ ...terrain, ore }, archive);
+  assert.equal(rich.size, body.size + n);
+  assert.equal(new Uint8Array(await rich.slice(11 * n, 11 * n + 1).arrayBuffer())[0], 7);
+  assert.deepEqual(await rich.slice(12 * n).arrayBuffer(), await archive.arrayBuffer());
+  assert.deepEqual(planetLayers({ ...terrain, ore }), { ore: 'true' });
+  const rivers = [[0, 0, 9, 65535, 65535, 10]];
+  const wet = planetBody({ ...terrain, ore, rivers }, archive);
+  const layers = planetLayers({ ...terrain, ore, rivers });
+  const text = await wet.slice(12 * n, 12 * n + Number(layers.rivers)).text();
+  assert.deepEqual(JSON.parse(text), { lines: rivers });
+  assert.equal(wet.size, rich.size + text.length);
+  assert.throws(() => planetBody({ ...terrain, ore: ore.subarray(1) }, archive));
   assert.throws(() => planetBody({ ...terrain, width: 512 }, archive));
   assert.throws(() => planetBody(terrain, new Blob()));
 });
@@ -69,37 +96,13 @@ test('replacement requires an explicit decision and an unrelated busy run never 
   assert.equal((await startPlanetRun(params, body, signal, () => true))?.id, 'created');
   assert.equal(paths.length, 3);
   assert.equal(paths[2], paths[0] + '&replace=true');
+  await startPlanetRun(params, body, signal, () => true, undefined, { ore: 'true' });
+  assert.equal(paths[3], paths[0] + '&ore=true');
   conflict = 'busy';
   await assert.rejects(
     startPlanetRun(params, body, signal, () => assert.fail('unexpected overwrite')),
     /busy/,
   );
-});
-
-test('a planet hands its larger rivers to history, running downstream', async (t) => {
-  const { riversOf } = await import(new URL('../../public/orogen/historia.js', import.meta.url).href);
-  // A stream too small to pass on, a river that dries up on its way, and one from edge to edge.
-  const lines = riversOf({ rivers: {
-    start: [0, 2, 7],
-    lat: [0, 1, 45, 45, 45, 45, 45, -90, 90],
-    lon: [0, 1, 0, 18, 36, 54, 72, -180, 180],
-    q: [20, 30, 600, 700, 100, 800, 900.4, 5000, 6000],
-  } });
-  assert.deepEqual(lines, [
-    [0.5, 0.25, 600, 0.55, 0.25, 700], [0.65, 0.25, 800, 0.7, 0.25, 900], [0, 1, 5000, 1, 0, 6000],
-  ]);
-  assert.equal(riversOf({}), undefined);
-
-  let sent: { path: string; body: Blob } | undefined;
-  t.mock.method(globalThis, 'fetch', async (path: string, options: RequestInit) => {
-    sent = { path, body: options.body as Blob };
-    return Response.json({ id: 'created' });
-  });
-  const params = { seed: 42, civs: 5, size: 4096, years: 300, eastWestPeriodic: true };
-  await startPlanetRun(params, new Blob(['planes']), new AbortController().signal, () => true, undefined, lines);
-  const size = Number(new URLSearchParams(sent!.path.split('?')[1]).get('riverBytes'));
-  assert.deepEqual(JSON.parse(await sent!.body.slice(0, size).text()), { reaches: lines });
-  assert.equal(await sent!.body.slice(size).text(), 'planes');
 });
 
 test('the evolution workflow has matching English and French labels', () => {
@@ -114,6 +117,8 @@ test('a saved planet can be simulated again with the settings in its name', () =
   assert.deepEqual(archiveParams('world-s7-y300-c5-z4096-ewp-p60000-orogen.json.gz'), settings);
   assert.equal(archiveParams('world-s7-y300-c5-z4096-orogen.json.gz')?.eastWestPeriodic, false);
   assert.equal(archiveParams('world-s7-y300-c5-z4096-ewp.json.gz'), undefined);
+  assert.deepEqual(archiveParams('world-s7-y300-c5-z4096-ewp-ways-p60000-orogen.json.gz'), { ...settings, realWays: true });
+  assert.deepEqual(archiveParams('world-s7-y300-c5-z4096-ewp-f401-orogen.json.gz'), { ...settings, features: ['land', 'ruins'] });
 });
 
 test('changing era keeps the year the map was opened on', () => {

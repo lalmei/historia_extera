@@ -1,6 +1,6 @@
 # Developer overview
 
-Historia Extera has four runtime pieces with one data boundary between the engine and the
+Historia Extera has five runtime pieces with one data boundary between the engine and the
 reader.
 
 ```text
@@ -8,11 +8,12 @@ src/HistoryEngine/       deterministic C# simulation library
 src/HistoryEngine.Cli/   command-line host and JSON writer
 viewer/                  Astro and React export reader
 macos/                   SwiftUI host for the local viewer server
+src/HistoryEngine.Windows/  Windows host, with its server in src/HistoryEngine.LocalServer/
 ```
 
 The viewer consumes the JSON export. It does not call engine classes or own simulation
-rules. The native app supervises local processes and embeds the viewer; it does not
-reimplement the engine in Swift.
+rules. The native apps supervise local processes and embed the viewer; they do not
+reimplement the engine.
 
 ## Repository layout
 
@@ -25,12 +26,15 @@ reimplement the engine in Swift.
 | `src/HistoryEngine/Events/` | factual event log, significance, and narration templates |
 | `src/HistoryEngine/Serialization/` | versioned export and canonical fingerprint |
 | `src/HistoryEngine.Cli/` | argument parsing, terrain loading, progress, summaries, and file output |
+| `src/HistoryEngine.LocalServer/` | pages, worlds folder, and generator endpoints of the Windows app |
+| `src/HistoryEngine.Windows/` | WebView2 window, menu, and settings; built apart from `Legends.slnx` |
 | `src/HistoryEngine.Tests/` | contract, calibration, determinism, terrain, and serialization tests |
 | `viewer/src/app/` | export loading, compatibility, replay, routes, views, and renderers |
 | `viewer/dev/` | development-only generator and world-library middleware |
 | `macos/HistoriaExteraApp/` | process supervision, paths, and `WKWebView` shell |
 | `tools/terrain/` | external-terrain conversion |
 | `tools/build_macos_release.sh` | self-contained macOS packaging |
+| `tools/build_windows_release.ps1` | self-contained Windows packaging |
 | `docs/` | player, reference, developer, and historical documentation |
 
 `DESIGN.md` is the concise current design. `docs/dev/decision-log.md` preserves detailed
@@ -43,7 +47,7 @@ arguments and milestone-era snapshots, including statements that later work supe
 | Engine, CLI, tests | .NET 10 SDK |
 | Engine compatibility build | `net7.0`, retained for the planned Vintage Story boundary and requiring revalidation before that integration |
 | Viewer | Node.js 22.12 or newer and npm |
-| Native shell | macOS and Swift Package Manager |
+| Native shells | macOS and Swift Package Manager; .NET 10 SDK on Windows |
 | Documentation | uv, ProperDocs, and MaterialX |
 
 `HistoryEngine` targets `net7.0;net10.0`, uses C# 11, and has no NuGet runtime
@@ -68,7 +72,16 @@ run the full suite before changing determinism, export, time, terrain, or system
 - [Architecture](architecture.md): initialization, terrain, time, systems, and data flow
 - [Engine integration](integration.md): current callable surfaces and stability limits
 - [Cosmology and scientific scope](cosmology.md): physics, sky records, and approximations
+- [Land that tires and seams that run out](design-land-and-mines.md): two optional features
+- [Slow climates, herds and fisheries](design-climate-and-herds.md): two optional features
+- [Fires, heresies, techniques, signs and rumours](design-living-peoples.md): five optional features
+- [Laws, feasts and sayings](design-customs.md): the optional feature `customs`
+- [Papers of the time](design-papers.md): letters, treaties, trials and notices, each from where its author stood
+- [Secrets, hidden groups and open conflicts](design-secrets.md): two optional features
 - [Viewer internals](viewer.md): loading, replay, routing, and native hosting
+- [Ruins, and the land years after](design-ruins.md): what is left of abandoned places
+- [Beasts, remedies, daily life and roads](design-nature-and-travel.md): two optional features that read the history
 - [Configuration](../reference/configuration.md): every `WorldConfig` default
 - [Export format](../reference/export.md): the C#/TypeScript boundary
+- [Prices, coin and vassals](design-markets-and-vassals.md): two optional features, with their figures
 - [Determinism](determinism.md) and [Testing](testing.md): rules that protect that boundary

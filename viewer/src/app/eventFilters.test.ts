@@ -32,6 +32,19 @@ test('a routine-only year is distinguishable from a year without records', () =>
   assert.deepEqual(eventChoices([birth], true, true).spine, [birth]);
 });
 
+test('what an author wrote is never put away, and an origin narrows the list', () => {
+  const written = { ...birth, id: 9 };
+  const originOf = (event: HistoryEvent) => (event.id === 9 ? 'canon' as const : 'generated' as const);
+  const all = eventChoices([marriage, birth, written], true, false, originOf);
+  assert.deepEqual(all.spine, [marriage, written]);
+  assert.equal(all.routine, 1);
+  assert.equal(all.unhidden, 2);
+  assert.deepEqual([...all.origins], [['generated', 1], ['canon', 1]]);
+  const mine = eventChoices([marriage, birth, written], true, false, originOf, 'canon');
+  assert.deepEqual(mine.spine, [written]);
+  assert.deepEqual([...mine.counts], [['FigureBorn', 1]]);
+});
+
 test('year bounds can be cleared or coincide, and invalid drafts never silently produce an empty range', () => {
   const bounds = { startYear: 1, endYear: 400 };
   assert.deepEqual(eventRange('', '', bounds), { from: 1, to: 400 });

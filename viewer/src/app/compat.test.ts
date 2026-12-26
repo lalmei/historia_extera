@@ -1,3 +1,4 @@
+import { wallsByTown } from './walls.ts';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -16,7 +17,6 @@ import { loadWorld } from './store.ts';
 import { narrate, narrateText } from './narrate.ts';
 import { buildGrid, buildRealms } from './territory.ts';
 import {
-  fortifiedFromYear,
   housesOnMap,
   landmarkMarks,
   wallsStanding,
@@ -274,7 +274,7 @@ for (const { name, data } of retained) {
 
     const grid = buildGrid(world.export.world, world.export.regions);
     const order = world.export.civilizations.map((civ) => civ.id);
-    const raised = fortifiedFromYear(world.export.events);
+    const walls = wallsByTown(world.export.events, world.export.settlements);
 
     for (const year of probeYears(world.export)) {
       buildRealms(grid, world.timeline.ownersAt(year), order);
@@ -282,7 +282,7 @@ for (const { name, data } of retained) {
       const standing = world.timeline.settlementsAt(year);
       waterMarks(standing, world.export.world, world.raster);
       landmarkMarks(standing, world.export.world);
-      wallsStanding(standing, year, raised);
+      wallsStanding(standing, year, walls);
       housesOnMap(world, year, null);
 
       world.timeline.realmsAt(year);
@@ -340,7 +340,7 @@ test('a current export with its empty containers omitted is filled at every dept
       {
         id: 'fig:1',
         name: 'Someone',
-        bonds: [{ otherId: 'fig:2' }],
+        bonds: [{ otherId: 'fig:2', earlier: [{ year: 4 }] }, { otherId: 'fig:3' }],
         plots: [{ id: 1 }],
         disputes: [{ id: 1 }],
         affinities: [{ otherId: 'fig:2' }],
@@ -356,6 +356,8 @@ test('a current export with its empty containers omitted is filled at every dept
 
   assert.deepEqual(filled.figures[0].campaigns, []);
   assert.deepEqual(filled.figures[0].bonds[0].kinds, []);
+  assert.deepEqual(filled.figures[0].bonds[0].earlier[0].kinds, []);
+  assert.deepEqual(filled.figures[0].bonds[1].earlier, []);
   assert.deepEqual(filled.figures[0].plots[0].acts, []);
   assert.deepEqual(filled.figures[0].plots[0].members, []);
   assert.deepEqual(filled.figures[0].disputes[0].acts, []);

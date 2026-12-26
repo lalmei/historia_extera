@@ -99,6 +99,17 @@ test('entity life details use localized templates and plural forms', () => {
   assert.equal(translateIn('fr', 'entityPages', 'revealed'), 'Complot révélé');
 });
 
+test('what a written life rests on is named in every language', () => {
+  for (const { code } of availableLanguages()) {
+    const labels = ['Witness', 'Record', 'Hearsay'].map((basis) =>
+      translateIn(code, 'entityPages', `lifeBasis.${basis}`),
+    );
+    assert.equal(new Set(labels).size, 3);
+    assert.ok(labels.every((label) => !label.includes('lifeBasis')));
+  }
+  assert.equal(translateIn('fr', 'common', 'Written from'), 'Source du récit');
+});
+
 test('cosmology descriptions and time units are localized through their catalog', () => {
   assert.equal(
     translateIn('fr', 'cosmology', 'Cosmic timeline description', { year: 18 }),
@@ -145,6 +156,15 @@ test('lists and overview surfaces resolve their localized labels and interpolate
     translateIn('fr', 'lists', 'narrationSyntaxVersion', { version: 3 }),
     'syntaxe de narration v3',
   );
+});
+
+test('the war graph has the same texts and slots in both catalogs', () => {
+  const english = translationsIn('en', 'warGraph');
+  const french = translationsIn('fr', 'warGraph');
+  const slots = (text: string) => [...text.matchAll(/\{\w+\}/g)].map(([slot]) => slot).sort();
+  assert.ok(Object.keys(english).length > 0);
+  assert.deepEqual(Object.keys(french), Object.keys(english));
+  for (const key of Object.keys(english)) assert.deepEqual(slots(french[key]), slots(english[key]), key);
 });
 
 test('biography interpretation prose is catalog-backed in English and French', () => {
@@ -234,9 +254,9 @@ test('bynames, their reasons and the season are told in French', () => {
   assert.equal(localizedEpithet('fr', 'the Unheard-Of', 'Male'), 'the Unheard-Of');
 
   const plague = {
-    year: 300, kind: 'PlagueBegan', subject: 'set:1', data: { name: 'Grey Cough' },
+    year: 300, kind: 'PlagueBegan', subject: 'set:1', data: { name: 'Grey Fever' },
   } as unknown as HistoryEvent;
-  assert.equal(narrateText(plague, templates, name), 'L’épidémie Grey Cough éclate à <set:1>.');
-  plague.data = { name: 'Grey Cough', season: 'spring' };
-  assert.equal(narrateText(plague, templates, name), 'L’épidémie Grey Cough éclate à <set:1> au printemps.');
+  assert.equal(narrateText(plague, templates, name), 'La Fièvre grise éclate à <set:1>.');
+  plague.data = { name: 'Grey Fever', season: 'spring' };
+  assert.equal(narrateText(plague, templates, name), 'La Fièvre grise éclate à <set:1> au printemps.');
 });

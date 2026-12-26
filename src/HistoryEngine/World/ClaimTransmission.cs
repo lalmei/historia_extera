@@ -303,11 +303,16 @@ public static class ClaimTransmission
             Artifact work = world.Artifacts[held.CarrierId];
             if (held.IsCopy && work.TomeContents is TomeContents contents)
             {
+                // The latest, since a town that found a copy again can lose it a second time.
+                TomeCopy? gone = null;
                 foreach (TomeCopy copy in contents.Copies)
                 {
-                    if (copy.SettlementId == held.SettlementId && copy.LostYear is int lost && lost <= year)
-                        return "its last local copy was lost" + (copy.LostHow is { Length: > 0 } how ? " (" + how + ")" : "");
+                    if (copy.SettlementId != held.SettlementId || copy.LostYear > year) continue;
+                    if (copy.LostYear is not null && (gone is null || copy.LostYear >= gone.LostYear)) gone = copy;
                 }
+
+                if (gone is not null)
+                    return "its last local copy was lost" + (gone.LostHow is { Length: > 0 } how ? " (" + how + ")" : "");
             }
             else if (work.LostYear is int lost && lost <= year)
             {

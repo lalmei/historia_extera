@@ -32,13 +32,17 @@ export interface PlanetTerrain {
   };
   /** Best unassisted harvests per year, absent on old packed crop layers. */
   rainfed?: Float32Array;
-  /** Rivers running downstream: [u, v, m³/s, …] each, from the north-west corner. Absent on older planets. */
-  rivers?: number[][];
   /** Binary masks (0 or 1). */
   lake: Uint8Array;
   ocean: Uint8Array;
+  /** Richness of the richest mined metal, 0 to 255, zero at sea. Absent when the planet has no deposits. */
+  ore?: Uint8Array;
+  /** River stretches in the direction of the water: x, z and relative width of each point, 0 to 65535. */
+  rivers?: number[][];
   /** The planet as from space, drawn when first asked for. */
   space?(): Promise<SpaceView>;
   /** Orogen gathering potential in people/km². Absent on older detailed moments. */
   food?: { wild: Float32Array; game?: Float32Array; fish: Float32Array };
+  /** People/km² that crops by rain, crops on flooded plains, and herds would each feed at their best. */
+  farming?: { rain: Float32Array; flood: Float32Array; herd: Float32Array };
 }

@@ -1,5 +1,6 @@
 using HistoryEngine.Core;
 using HistoryEngine.Entities;
+using HistoryEngine.Peoples;
 
 namespace HistoryEngine.World;
 
@@ -64,6 +65,15 @@ public static class Colonisation
 {
     /// <summary>A new region must be at least this habitable to be worth claiming.</summary>
     private const double MinHabitability = 0.15;
+
+    /// <summary>What a people puts up with in the climate it looks for. Same line as a harsh homeland.</summary>
+    private const double MinHomelikeHabitability = 0.05;
+
+    /// <summary>
+    /// What the climate a people looks for is worth beside soil. Above any difference in soil, so
+    /// such country always goes first where there is any.
+    /// </summary>
+    private const double HomelikeWeight = 1.0;
 
     /// <summary>
     /// How habitable ground taken for its ore has to be.
@@ -223,7 +233,8 @@ public static class Colonisation
             if (march is not null) return new FrontierChoice(march, FoundingNeed.FrontierPost);
         }
 
-        if (WantsOre(world, civilization))
+        if (WantsOre(world, civilization)
+            && world.History?.Forbids(civilization.Id, Prohibition.Mine, world.Year) != true)
         {
             Region? deposit = BestOre(world, civilization);
             if (deposit is not null) return new FrontierChoice(deposit, FoundingNeed.Ore);
@@ -366,7 +377,7 @@ public static class Colonisation
                 Region neighbour = world.Regions[neighbourId];
                 if (!neighbour.IsLand) continue;
 
-                bool open = neighbour.Owner.IsNone;
+                bool open = world.IsOpenTo(civilization, neighbour);
                 if (!open && neighbour.Owner != civilization.Id) continue;
 
                 queue.Add(neighbourId);
@@ -448,6 +459,7 @@ public static class Colonisation
         foreach (Settlement settlement in world.ActiveSettlementsOf(civilization))
         {
             settlements++;
+            if (world.Features.Mines?.WorkedOut(settlement.RegionId) == true) continue;
             if (settlement.Site == SiteCharacter.Mine
                 || settlement.Specialization == SettlementSpecialization.Mining)
             {
@@ -476,11 +488,16 @@ public static class Colonisation
     /// the fixed order <see cref="RegionGrid"/> linked them, so discovery order is reproducible. The
     /// final choice breaks ties on region id, since equal habitability scores are common on uniform
     /// terrain.</para>
+    ///
+    /// <para>A people whose author gave it climates takes all it can reach of those before it takes
+    /// anything else, however good the soil next door. It does go next door in the end: a people
+    /// kept to a pocket of desert has one town in it, and one bad year ends its history.</para>
     /// </remarks>
     private static Region? BestLand(WorldState world, Civilization civilization)
     {
         Region? best = null;
         double bestScore = double.NegativeInfinity;
+        Culture culture = world.CultureOf(civilization);
 
         foreach (EntityId ownedId in civilization.TerritoryRegionIds)
         {
@@ -490,11 +507,20 @@ public static class Colonisation
             {
                 Region neighbour = world.Regions[neighbourId];
 
-                if (!neighbour.Owner.IsNone) continue;
+                if (!world.IsOpenTo(civilization, neighbour)) continue;
                 if (!neighbour.IsLand) continue;
 
-                double score = neighbour.Habitability;
-                if (score < MinHabitability) continue;
+                double score = neighbour.Habitability - (world.Features.Land?.Reluctance(neighbour.Id) ?? 0.0);
+                if (culture.Suits(neighbour))
+                {
+                    if (score < MinHomelikeHabitability) continue;
+                    score += HomelikeWeight;
+                }
+                else
+                {
+                    if (score < MinHabitability) continue;
+                    if (culture.Climates.Count > 0) score += WayHome(world, culture, neighbour);
+                }
 
                 if (Beats(score, bestScore, neighbour, best))
                 {
@@ -505,6 +531,20 @@ public static class Colonisation
         }
 
         return best;
+    }
+
+    /// <summary>
+    /// What foreign ground is worth to a people for the country like its own that lies behind it.
+    /// </summary>
+    private static double WayHome(WorldState world, Culture culture, Region region)
+    {
+        foreach (EntityId nextId in region.AdjacentRegions)
+        {
+            Region next = world.Regions[nextId];
+            if (next.IsLand && world.IsOpen(next) && culture.Suits(next)) return HomelikeWeight * 0.5;
+        }
+
+        return 0.0;
     }
 
     /// <summary>
@@ -555,13 +595,13 @@ public static class Colonisation
                 if (!neighbour.IsLand) continue;
 
                 // Ours or nobody's: walkable, and worth scoring if nobody has it.
-                bool open = neighbour.Owner.IsNone;
+                bool open = world.IsOpenTo(civilization, neighbour);
                 if (!open && neighbour.Owner != civilization.Id) continue;
 
                 queue.Add(neighbourId);
                 if (!open) continue;
 
-                double score = OreScore(neighbour, hops + 1);
+                double score = OreScore(world, neighbour, hops + 1);
                 if (double.IsNegativeInfinity(score)) continue;
 
                 if (Beats(score, bestScore, neighbour, best))
@@ -581,20 +621,20 @@ public static class Colonisation
     /// <remarks>
     /// <para>The gate is <see cref="Specializations.OreThreshold"/> — the same line specialization
     /// draws, so a camp founded to work ore can never be somewhere its own trade would be
-    /// impossible. There is no deposit map underneath this and there should not be one until
-    /// something else needs it: a region above the threshold is where there is ore.</para>
+    /// impossible. On a world with a map of deposits the richness comes from it. Elsewhere geologic
+    /// activity stands in: a region above the threshold is where there is ore.</para>
     ///
     /// <para>Height and ruggedness are read as where rock is exposed and where nobody is farming,
     /// not as ore in themselves. They are capped well below the deposit term so that a bare
     /// mountain never outranks a workable one — the realm is going for the ore, and the mountain is
     /// what it puts up with to get it.</para>
     /// </remarks>
-    private static double OreScore(Region region, int hops)
+    private static double OreScore(WorldState world, Region region, int hops)
     {
-        if (region.GeologicActivity < Specializations.OreThreshold) return double.NegativeInfinity;
+        if (region.OreRichness < Specializations.OreThreshold) return double.NegativeInfinity;
         if (region.Habitability < MinOreHabitability) return double.NegativeInfinity;
 
-        double score = region.GeologicActivity;
+        double score = region.OreRichness + (world.Features.Mines?.Promise(region.Id) ?? 0.0);
         score += DetMath.InverseLerp(400.0, 1800.0, region.MeanHeight) * OreHeightWeight;
         score += region.Ruggedness * OreRuggednessWeight;
         score -= (hops - 1) * HopCost;

@@ -5,7 +5,9 @@ import { translateIn, translationsIn } from '../i18n/translations.ts';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { LiveWorld } from './LiveWorld';
 import type { PlanetTerrain } from '../evolution/terrain';
+import { errorMessage } from '../i18n/french.ts';
 import { narrateText } from '../narrate';
+import { contradictions } from '../newWorld/ownData.ts';
 import {
   RUN_STAGES,
   historyFraction,
@@ -123,6 +125,11 @@ export function RunProgress({
           />
         </div>
         <p role="status" className="mt-2 text-sm text-[var(--ink-soft)]">{doing}</p>
+        {run.attempt && (
+          <p className="mt-1 text-sm text-[var(--tertiary)]">
+            {tr('attempt', { seed: run.params.seed + run.attempt.at - 1, n: run.attempt.at, total: run.attempt.of })}
+          </p>
+        )}
         {startedOver(run) && <p className="mt-1 text-sm text-[var(--tertiary)]">{tr('startedOver')}</p>}
 
         <dl className="mt-5 grid grid-cols-3 gap-x-4 gap-y-3 sm:grid-cols-5">
@@ -276,14 +283,17 @@ export function RunActions({
   const stoppable = run.phase === 'history' && !run.stopping;
   return (
     <div className="flex flex-wrap justify-center gap-3">
-      <button
-        type="button"
-        onClick={onFinish}
-        disabled={!stoppable}
-        className="he-btn-secondary px-4 py-2 text-sm font-medium disabled:opacity-40"
-      >
-        {stoppable ? tr('finishAt', { year: count(run.year ?? 0) }) : tr('finish')}
-      </button>
+      {/* A written history counts back from its last year: cut short, it would contradict itself. */}
+      {!run.params.ownData?.peoples && (
+        <button
+          type="button"
+          onClick={onFinish}
+          disabled={!stoppable}
+          className="he-btn-secondary px-4 py-2 text-sm font-medium disabled:opacity-40"
+        >
+          {stoppable ? tr('finishAt', { year: count(run.year ?? 0) }) : tr('finish')}
+        </button>
+      )}
       <button
         type="button"
         onClick={onDiscard}
@@ -309,7 +319,7 @@ export function RunDialog({
   onDiscard: () => void;
   onDismiss: () => void;
 }) {
-  const { tr, count } = useProgressText();
+  const { tr, count, language } = useProgressText();
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useId();
   const failed = run.status === 'failed';
@@ -355,9 +365,10 @@ export function RunDialog({
 
         {failed && (
           <p role="alert" className="mt-4 rounded border border-[var(--error)] px-3 py-2 text-sm wrap-anywhere text-[var(--error)]">
-            {run.error ?? tr('error')}
+            {run.error ? errorMessage(language, run.error) : tr('error')}
           </p>
         )}
+        {failed && <Contradictions log={run.log} />}
 
         <div className="mt-5">
           {failed ? <EngineLog lines={run.log} open /> : <RunProgress run={run} opening={opening} />}
@@ -377,6 +388,26 @@ export function RunDialog({
         )}
       </div>
     </dialog>
+  );
+}
+
+/** What a world made from written peoples got wrong, when that is why it was refused. */
+function Contradictions({ log }: { log: string[] }) {
+  const { language } = useProgressText();
+  const facts = contradictions(log);
+  if (facts.length === 0) return null;
+  const say = (key: string) => translateIn(language, 'creation', `contradictions.${key}`);
+  const told = (why: string) => (say(why) === `contradictions.${why}` || say(why) === why ? why : say(why));
+  return (
+    <div className="mt-4 text-sm">
+      <p className="font-medium">{say('title')}</p>
+      <ul className="mt-2 space-y-1">
+        {facts.map(({ people, fact, why }) => (
+          <li key={`${people} ${fact}`}><span className="font-medium">{people}</span>, <span className="he-data">{fact}</span> : {told(why)}</li>
+        ))}
+      </ul>
+      <p className="mt-2 text-[var(--ink-soft)]">{say('advice')}</p>
+    </div>
   );
 }
 

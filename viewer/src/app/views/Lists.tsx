@@ -1,9 +1,14 @@
 import { DisasterEpisode } from '../components/DisasterEpisode';
+import { LastDay } from '../components/LastDay';
+import { endingOf, stoodAtTheEnd } from '../ending';
+import { OmensPanel } from './Living';
 import { DisasterAftermathPanel } from '../components/DisasterAftermathPanel';
 import { href, yearHref } from '../router';
 import { useMemo, useState } from 'react';
 import { useLanguage } from '../i18n/LanguageProvider';
-import { translateIn } from '../i18n/translations.ts';
+import { decimals, frenchName, phrase } from '../i18n/french.ts';
+import { loreLabel, terrainFields } from '../i18n/lore.ts';
+import { numberLocale, translateIn } from '../i18n/translations.ts';
 import { discoverFigures, SIGNIFICANCE_BANDS } from '../discovery';
 import { disasterLives, featuredDisaster, type DisasterLives } from '../disasterLives';
 import { eventRange, initialFilters } from '../eventFilters';
@@ -22,6 +27,10 @@ import {
   Stat,
   yearRange,
 } from '../components/common';
+import { WithArms } from '../components/CoatOfArms';
+import { TextExport } from '../components/TextExport';
+import { WarGraphPanel } from '../components/WarGraph';
+import { AllCompanies } from '../components/Vassals';
 import { cultureOf, figures, type World } from '../store';
 import {
   AUTHORITY_LABELS,
@@ -49,6 +58,8 @@ import {
   WarTable,
   warsOf,
 } from './EntityPages';
+import { ClimatePanel } from './Climate';
+import { Murrains } from './Herds';
 
 function useListsTranslations() {
   const { language } = useLanguage();
@@ -90,6 +101,7 @@ export function TradeRouteList({ world }: { world: World }) {
  */
 export function WarList({ world }: { world: World }) {
   const tr = useListsTranslations();
+  const { language } = useLanguage();
   const { wars, battles } = world.export;
   const settled = wars.filter((war) => war.endYear !== undefined);
   const decided = settled.filter((war) => war.outcome !== 'Stalemate');
@@ -107,8 +119,10 @@ export function WarList({ world }: { world: World }) {
           hint={tr('foughtToExhaustion')}
         />
         <Stat label={tr('battles')} value={battles.length} />
-        <Stat label={tr('dead')} value={dead.toLocaleString()} hint={tr('battleDeaths')} />
+        <Stat label={tr('dead')} value={dead.toLocaleString(numberLocale(language))} hint={tr('battleDeaths')} />
       </div>
+
+      <WarGraphPanel world={world} wars={wars} />
 
       <Panel title={tr('wars')}>
         <WarTable world={world} wars={wars} />
@@ -117,6 +131,8 @@ export function WarList({ world }: { world: World }) {
       <Panel title={tr('battles')}>
         <BattleTable world={world} battles={battles} />
       </Panel>
+
+      <AllCompanies world={world} />
     </div>
   );
 }
@@ -128,7 +144,7 @@ export function CivilizationList({ world }: { world: World }) {
     {
       key: 'name',
       header: tr('civilization'),
-      cell: (civ) => <EntityLink world={world} id={civ.id} />,
+      cell: (civ) => <WithArms world={world} id={civ.id}><EntityLink world={world} id={civ.id} /></WithArms>,
       sort: (civ) => civ.name,
     },
     {
@@ -146,7 +162,7 @@ export function CivilizationList({ world }: { world: World }) {
     {
       key: 'population',
       header: tr('population'),
-      cell: (civ) => civ.population.toLocaleString(),
+      cell: (civ) => civ.population.toLocaleString(numberLocale(language)),
       sort: (civ) => civ.population,
       align: 'right',
     },
@@ -187,7 +203,7 @@ export function CivilizationList({ world }: { world: World }) {
       options: distinct(world.export.cultures.map((culture) => culture.government)).map(
         (government) => ({
           value: government,
-          label: translateIn(language, 'lore', government),
+          label: loreLabel(language, government),
           match: (civ: Civilization) => governmentOf(civ) === government,
         }),
       ),
@@ -289,8 +305,10 @@ function plagueHistories(events: HistoryEvent[]): PlagueHistory[] {
 
 export function PlagueList({ world }: { world: World }) {
   const tr = useListsTranslations();
+  const { language } = useLanguage();
   const events = world.export.events.filter((event) => PLAGUE_KINDS.has(event.kind));
-  const histories = plagueHistories(events);
+  const histories = plagueHistories(events).map((plague) =>
+    language === 'fr' ? { ...plague, name: frenchName(plague.name) } : plague);
   const dead = histories.reduce((sum, plague) => sum + plague.dead, 0);
   const afflicted = new Set(
     events
@@ -336,7 +354,7 @@ export function PlagueList({ world }: { world: World }) {
       key: 'dead',
       header: tr('dead'),
       cell: (plague) =>
-        plague.endedYear === undefined ? '—' : plague.dead.toLocaleString(),
+        plague.endedYear === undefined ? '—' : plague.dead.toLocaleString(numberLocale(language)),
       sort: (plague) => plague.dead,
       align: 'right',
     },
@@ -373,7 +391,7 @@ export function PlagueList({ world }: { world: World }) {
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <Stat label={tr('outbreaks')} value={histories.length} />
-        <Stat label={tr('dead')} value={dead.toLocaleString()} hint={tr('reportedAtEnd')} />
+        <Stat label={tr('dead')} value={dead.toLocaleString(numberLocale(language))} hint={tr('reportedAtEnd')} />
         <Stat label={tr('placesAfflicted')} value={afflicted.size} hint={tr('distinctSettlements')} />
         <Stat label={tr('widestReach')} value={widest} hint={tr('settlementBouts')} />
       </div>
@@ -396,6 +414,8 @@ export function PlagueList({ world }: { world: World }) {
           emptyMessage={tr('noPlagues')}
         />
       </Panel>
+
+      <Murrains world={world} />
 
       <Panel title={tr('plagueChronicle')}>
         <EventList world={world} events={events} emptyMessage={tr('noPlagueEvent')} />
@@ -450,7 +470,7 @@ export function DisasterList({ world, record }: { world: World; record?: Disaste
     {
       key: 'kind',
       header: tr('disaster'),
-      cell: (event) => translateIn(language, 'lore', event.data?.kind ?? 'calamity'),
+      cell: (event) => loreLabel(language, event.data?.kind ?? 'calamity'),
       sort: (event) => event.data?.kind ?? '',
     },
     {
@@ -474,7 +494,7 @@ export function DisasterList({ world, record }: { world: World; record?: Disaste
     {
       key: 'dead',
       header: tr('dead'),
-      cell: (event) => eventNumber(event, 'lost').toLocaleString(),
+      cell: (event) => eventNumber(event, 'lost').toLocaleString(numberLocale(language)),
       sort: (event) => eventNumber(event, 'lost'),
       align: 'right',
     },
@@ -504,7 +524,7 @@ export function DisasterList({ world, record }: { world: World; record?: Disaste
       label: tr('disaster'),
       options: kinds.map((kind) => ({
         value: kind,
-        label: translateIn(language, 'lore', kind),
+        label: loreLabel(language, kind),
         match: (event) => (event.data?.kind ?? 'calamity') === kind,
       })),
     },
@@ -534,11 +554,11 @@ export function DisasterList({ world, record }: { world: World; record?: Disaste
       {record && <DisasterAftermathPanel key={record.event.id} world={world} record={record} />}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <Stat label={tr('disasters')} value={events.length} />
-        <Stat label={tr('dead')} value={dead.toLocaleString()} />
+        <Stat label={tr('dead')} value={dead.toLocaleString(numberLocale(language))} />
         <Stat label={tr('placesStruck')} value={struck.size} hint={tr('distinctSettlements')} />
         <Stat
           label={tr('worstToll')}
-          value={worst ? eventNumber(worst, 'lost').toLocaleString() : '—'}
+          value={worst ? eventNumber(worst, 'lost').toLocaleString(numberLocale(language)) : '—'}
           hint={worst?.subject ? world.nameOf(worst.subject) : undefined}
         />
       </div>
@@ -576,7 +596,7 @@ export function ReligionList({ world }: { world: World }) {
 
   const following = (faith: Religion) =>
     world.export.settlements.filter(
-      (s) => s.religionId === faith.id && s.abandonedYear === undefined,
+      (s) => s.religionId === faith.id && stoodAtTheEnd(world, s),
     ).length;
 
   const columns: Column<Religion>[] = [
@@ -614,19 +634,19 @@ export function ReligionList({ world }: { world: World }) {
     {
       key: 'deity',
       header: tr('gods'),
-      cell: (faith) => translateIn(language, 'lore', DEITY_LABELS[faith.character.deity]),
+      cell: (faith) => loreLabel(language, DEITY_LABELS[faith.character.deity]),
       sort: (faith) => faith.character.deity,
     },
     {
       key: 'authority',
       header: tr('church'),
-      cell: (faith) => translateIn(language, 'lore', AUTHORITY_LABELS[faith.character.authority]),
+      cell: (faith) => loreLabel(language, AUTHORITY_LABELS[faith.character.authority]),
       sort: (faith) => faith.character.authority,
     },
     {
       key: 'fervour',
       header: tr('fervour'),
-      cell: (faith) => faith.fervour.toFixed(2),
+      cell: (faith) => decimals(language, faith.fervour.toFixed(2)),
       sort: (faith) => faith.fervour,
       align: 'right',
     },
@@ -837,12 +857,12 @@ function SettlementHierarchy({ world }: { world: World }) {
           return (
             <div key={band.tier} className="flex items-center gap-3">
               <div className="w-16 shrink-0 text-sm text-[var(--ink-faint)]">
-                {translateIn(language, 'lore', band.tier)}
+                {loreLabel(language, band.tier)}
               </div>
               <div className="w-24 shrink-0 text-xs tabular-nums text-[var(--ink-faint)]">
                 {band.to === undefined
-                  ? `${band.from.toLocaleString()}+`
-                  : `${band.from.toLocaleString()}–${(band.to - 1).toLocaleString()}`}
+                  ? `${band.from.toLocaleString(numberLocale(language))}+`
+                  : `${band.from.toLocaleString(numberLocale(language))}–${(band.to - 1).toLocaleString(numberLocale(language))}`}
               </div>
               <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--rule)]">
                 <div
@@ -858,8 +878,8 @@ function SettlementHierarchy({ world }: { world: World }) {
         })}
       </div>
       <p className="mt-3 text-xs text-[var(--ink-faint)]">
-        {tr('standingSettlements', { count: standing.length.toLocaleString() })}
-        {abandoned > 0 && <> · {tr('abandonedSettlements', { count: abandoned.toLocaleString() })}</>} · {tr('hierarchyExplanation')}
+        {tr('standingSettlements', { count: standing.length.toLocaleString(numberLocale(language)) })}
+        {abandoned > 0 && <> · {tr('abandonedSettlements', { count: abandoned.toLocaleString(numberLocale(language)) })}</>} · {tr('hierarchyExplanation')}
       </p>
     </Panel>
   );
@@ -871,7 +891,7 @@ export function DynastyList({ world }: { world: World }) {
     {
       key: 'name',
       header: tr('house'),
-      cell: (house) => <EntityLink world={world} id={house.id} />,
+      cell: (house) => <WithArms world={world} id={house.id}><EntityLink world={world} id={house.id} /></WithArms>,
       sort: (house) => house.name,
     },
     {
@@ -964,7 +984,7 @@ export function DynastyList({ world }: { world: World }) {
 export function FigureList({ world }: { world: World }) {
   const tr = useListsTranslations();
   const { language } = useLanguage();
-  const discovery = discoverFigures(world);
+  const discovery = discoverFigures(world, language);
   const columns: Column<Figure>[] = [
     {
       key: 'name',
@@ -986,8 +1006,8 @@ export function FigureList({ world }: { world: World }) {
       cell: (figure) => {
         const reading = discovery.byId.get(figure.id)!;
         return (
-          <span title={reading.reasons.map((reason) => translateIn(language, 'lore', reason)).join(' · ')}>
-            {translateIn(language, 'lore', reading.band)}
+          <span title={reading.reasons.map((reason) => loreLabel(language, reason)).join(' · ')}>
+            {loreLabel(language, reading.band)}
           </span>
         );
       },
@@ -996,7 +1016,7 @@ export function FigureList({ world }: { world: World }) {
     {
       key: 'title',
       header: tr('title'),
-      cell: (figure) => figure.titles[0]?.title ?? '—',
+      cell: (figure) => figure.titles[0] ? loreLabel(language, figure.titles[0].title, figure.sex) : '—',
       sort: (figure) => figure.titles[0]?.title ?? '',
     },
     {
@@ -1033,7 +1053,7 @@ export function FigureList({ world }: { world: World }) {
       cell: (figure) =>
         figure.occupation === undefined
           ? '—'
-          : translateIn(language, 'lore', OCCUPATION_LABELS[figure.occupation] ?? figure.occupation),
+          : loreLabel(language, OCCUPATION_LABELS[figure.occupation] ?? figure.occupation),
       sort: (figure) => figure.occupation ?? '',
     },
     {
@@ -1058,7 +1078,7 @@ export function FigureList({ world }: { world: World }) {
           <Badge tone="accent">{tr('living')}</Badge>
         ) : (
           <span className="text-[var(--ink-faint)]">
-            {figure.deathDetail ?? translateIn(language, 'lore', DEATH_LABELS[figure.deathCause] ?? figure.deathCause)}
+            {(figure.deathDetail && phrase(language, 'cause', figure.deathDetail)) ?? loreLabel(language, DEATH_LABELS[figure.deathCause] ?? figure.deathCause)}
           </span>
         ),
       sort: (figure) => figure.deathCause,
@@ -1071,7 +1091,7 @@ export function FigureList({ world }: { world: World }) {
       label: tr('significance'),
       options: SIGNIFICANCE_BANDS.map((band) => ({
         value: band,
-        label: translateIn(language, 'lore', band),
+        label: loreLabel(language, band),
         match: (figure: Figure) => discovery.byId.get(figure.id)?.band === band,
       })),
     },
@@ -1084,7 +1104,7 @@ export function FigureList({ world }: { world: World }) {
           world.export.figures.filter((f) => f.deathYear !== undefined).map((f) => f.deathCause),
         ).map((cause) => ({
           value: cause,
-          label: tr('diedOf', { cause: translateIn(language, 'lore', DEATH_LABELS[cause] ?? cause) }),
+          label: tr('diedOf', { cause: loreLabel(language, DEATH_LABELS[cause] ?? cause) }),
           match: (f: Figure) => f.deathYear !== undefined && f.deathCause === cause,
         })),
       ],
@@ -1152,8 +1172,7 @@ export function FigureList({ world }: { world: World }) {
     <div>
       <PageTitle eyebrow={tr('index')} title={tr('figures')} />
       <p className="mb-4 text-sm text-[var(--ink-faint)]">
-        Significance measures how much of the recorded history runs through a life, through its
-        last living year. Hover a band to see what contributed to it.
+        {tr('significanceNote')}
       </p>
       <Panel>
         <DataTable
@@ -1161,8 +1180,8 @@ export function FigureList({ world }: { world: World }) {
           columns={columns}
           facets={facets}
           searchText={(figure) =>
-            `${figure.name} ${bynameText(world, figure.id, language) ?? ''} ${figure.titles[0]?.title ?? ''} ` +
-            `${(figure.occupation && OCCUPATION_LABELS[figure.occupation]) ?? figure.occupation ?? ''} ` +
+            `${figure.name} ${bynameText(world, figure.id, language) ?? ''} ${figure.titles[0] ? loreLabel(language, figure.titles[0].title, figure.sex) : ''} ` +
+            `${figure.occupation ? loreLabel(language, OCCUPATION_LABELS[figure.occupation] ?? figure.occupation) : ''} ` +
             `${figure.dynastyId ? world.nameOf(figure.dynastyId) : ''} ` +
             `${world.nameOf(figure.civilizationId)} ` +
             `${figure.religionId ? world.nameOf(figure.religionId) : ''}`
@@ -1192,11 +1211,11 @@ export function RegionList({ world }: { world: World }) {
       cell: (region) => <EntityLink world={world} id={region.id} />,
       sort: (region) => region.name,
     },
-    { key: 'biome', header: tr('biome'), cell: (region) => translateIn(language, 'lore', region.biome), sort: (region) => region.biome },
+    { key: 'biome', header: tr('biome'), cell: (region) => loreLabel(language, region.biome), sort: (region) => region.biome },
     {
       key: 'habitability',
       header: tr('habitability'),
-      cell: (region) => region.habitability.toFixed(2),
+      cell: (region) => decimals(language, region.habitability.toFixed(2)),
       sort: (region) => region.habitability,
       align: 'right',
     },
@@ -1243,7 +1262,7 @@ export function RegionList({ world }: { world: World }) {
       label: tr('biome'),
       options: distinct(rows.map((region) => region.biome)).map((biome) => ({
         value: biome,
-        label: translateIn(language, 'lore', biome),
+        label: loreLabel(language, biome),
         match: (region: Region) => region.biome === biome,
       })),
     },
@@ -1304,16 +1323,16 @@ export function CultureList({ world }: { world: World }) {
     {
       key: 'government',
       header: tr('government'),
-      cell: (culture) => translateIn(language, 'lore', culture.government),
+      cell: (culture) => loreLabel(language, culture.government),
       sort: (culture) => culture.government,
     },
-    { key: 'title', header: tr('rulerTitle'), cell: (culture) => translateIn(language, 'lore', culture.rulerTitle) },
+    { key: 'title', header: tr('rulerTitle'), cell: (culture) => loreLabel(language, culture.rulerTitle) },
     {
       key: 'succession',
       header: tr('succession'),
       cell: (culture) => (
         <span>
-          {translateIn(language, 'lore', SUCCESSION_LABELS[culture.successionLaw] ?? culture.successionLaw)}
+          {loreLabel(language, SUCCESSION_LABELS[culture.successionLaw] ?? culture.successionLaw)}
           {culture.termYears > 0 && (
             <span className="text-[var(--ink-faint)]"> · {tr('termYears', { years: culture.termYears })}</span>
           )}
@@ -1324,14 +1343,14 @@ export function CultureList({ world }: { world: World }) {
     {
       key: 'aggression',
       header: tr('aggression'),
-      cell: (culture) => culture.aggression.toFixed(2),
+      cell: (culture) => decimals(language, culture.aggression.toFixed(2)),
       sort: (culture) => culture.aggression,
       align: 'right',
     },
     {
       key: 'expansionism',
       header: tr('expansionism'),
-      cell: (culture) => culture.expansionism.toFixed(2),
+      cell: (culture) => decimals(language, culture.expansionism.toFixed(2)),
       sort: (culture) => culture.expansionism,
       align: 'right',
     },
@@ -1344,7 +1363,7 @@ export function CultureList({ world }: { world: World }) {
       options: distinct(world.export.cultures.map((culture) => culture.government)).map(
         (government) => ({
           value: government,
-          label: translateIn(language, 'lore', government),
+          label: loreLabel(language, government),
           match: (culture: Culture) => culture.government === government,
         }),
       ),
@@ -1355,7 +1374,7 @@ export function CultureList({ world }: { world: World }) {
       options: [
         ...distinct(world.export.cultures.map((culture) => culture.successionLaw)).map((law) => ({
           value: law,
-          label: translateIn(language, 'lore', SUCCESSION_LABELS[law] ?? law),
+          label: loreLabel(language, SUCCESSION_LABELS[law] ?? law),
           match: (culture: Culture) => culture.successionLaw === law,
         })),
         { value: 'term', label: tr('fixedTerm'), match: (culture) => culture.termYears > 0 },
@@ -1492,7 +1511,7 @@ export function Timeline({
           type="button"
           className="he-btn-secondary h-10 px-3 text-sm! disabled:opacity-60"
           disabled={civ === 'all' && first === defaults.first && last === defaults.last
-            && filters.kind === 'all' && !filters.showRecord && !filters.showRegister}
+            && filters.kind === 'all' && (filters.origin ?? 'all') === 'all' && !filters.showRecord && !filters.showRegister}
           onClick={() => change(defaults)}
         >
           {translateIn(language, 'eventList', 'reset')}
@@ -1567,7 +1586,7 @@ function OverviewEpisode({ world, episode }: { world: World; episode: DisasterLi
 export function Overview({ world }: { world: World }) {
   const tr = useListsTranslations();
   const { language } = useLanguage();
-  const discovery = discoverFigures(world);
+  const discovery = discoverFigures(world, language);
   const lead = featuredDisaster(disasterLives(world));
   const centralFigures = discovery.ranked.filter((figure) =>
     ['Consequential', 'Influential'].includes(discovery.byId.get(figure.id)!.band),
@@ -1584,13 +1603,14 @@ export function Overview({ world }: { world: World }) {
   } = world.export;
   const { indices } = world;
 
-  const standing = civilizations.filter((civ) => civ.endedYear === undefined);
+  const standing = endingOf(world) ? [] : civilizations.filter((civ) => civ.endedYear === undefined);
   const inhabited = settlements.filter((s) => s.abandonedYear === undefined);
+  const last = settlements.filter((s) => stoodAtTheEnd(world, s));
   const cities = inhabited.filter((s) => s.tier === 'City');
   const living = figures.filter((f) => f.deathYear === undefined);
   const extant = dynasties.filter((house) => house.endedYear === undefined);
 
-  const largest = [...inhabited].sort((a, b) => b.population - a.population).slice(0, 5);
+  const largest = [...last].sort((a, b) => b.population - a.population).slice(0, 5);
   const kindCounts = Object.entries(indices.eventCountsByKind).sort((a, b) => b[1] - a[1]);
 
   // Longest-lived houses by reigns held — the closest thing a world has to a protagonist.
@@ -1616,10 +1636,14 @@ export function Overview({ world }: { world: World }) {
         }
       />
 
+      <TextExport world={world} />
+
+      <LastDay world={world} />
+
       {lead && <OverviewEpisode world={world} episode={lead} />}
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
-        <Stat label={tr('events')} value={events.length.toLocaleString()} />
+        <Stat label={tr('events')} value={events.length.toLocaleString(numberLocale(language))} />
         <Stat label={tr('civilizations')} value={`${standing.length} / ${civilizations.length}`} hint={tr('standingOfFounded')} />
         <Stat label={tr('settlements')} value={inhabited.length} />
         <Stat label={tr('cities')} value={cities.length} />
@@ -1687,11 +1711,11 @@ export function Overview({ world }: { world: World }) {
                 <span>
                   <EntityLink world={world} id={settlement.id} />
                   <span className="ml-2 text-[var(--ink-faint)]">
-                    {translateIn(language, 'lore', settlement.tier)} · <EntityLink world={world} id={settlement.civilizationId} />
+                    {loreLabel(language, settlement.tier)} · <EntityLink world={world} id={settlement.civilizationId} />
                   </span>
                 </span>
                 <span className="shrink-0 tabular-nums">
-                  {settlement.population.toLocaleString()}
+                  {settlement.population.toLocaleString(numberLocale(language))}
                 </span>
               </li>
             ))}
@@ -1699,6 +1723,8 @@ export function Overview({ world }: { world: World }) {
         </Panel>
 
       </div>
+
+      <ClimatePanel world={world} />
 
       {centralFigures.length > 0 && (
         <Panel title={tr('centralFigures')}>
@@ -1709,9 +1735,9 @@ export function Overview({ world }: { world: World }) {
                 <li key={figure.id}>
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <span><EntityLink world={world} id={figure.id} /> · {yearRange(figure.birthYear, figure.deathYear)}</span>
-                    <Badge>{translateIn(language, 'lore', reading.band)}</Badge>
+                    <Badge>{loreLabel(language, reading.band)}</Badge>
                   </div>
-                  <p className="mt-1 text-xs text-[var(--ink-faint)]">{reading.reasons.map((reason) => translateIn(language, 'lore', reason)).join(' · ')}</p>
+                  <p className="mt-1 text-xs text-[var(--ink-faint)]">{reading.reasons.map((reason) => loreLabel(language, reason)).join(' · ')}</p>
                 </li>
               );
             })}
@@ -1720,14 +1746,16 @@ export function Overview({ world }: { world: World }) {
         </Panel>
       )}
 
+      <OmensPanel world={world} />
+
       <Panel title={tr('whatHappened')}>
         {/* Two columns: dynasties roughly tripled the number of distinct event kinds. */}
         <ul className="grid gap-x-8 gap-y-1 text-sm sm:grid-cols-2">
           {kindCounts.map(([kind, count]) => (
             <li key={kind} className="flex items-baseline justify-between gap-3">
-              <span>{translateIn(language, 'lore', humanise(kind))}</span>
+              <span>{humanise(kind, language)}</span>
               <span className="tabular-nums text-[var(--ink-faint)]">
-                {count.toLocaleString()}
+                {count.toLocaleString(numberLocale(language))}
               </span>
             </li>
           ))}
@@ -1738,20 +1766,20 @@ export function Overview({ world }: { world: World }) {
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <Stat
             label={tr('simulation')}
-            value={meta.terrainSampling.simulationSamples.toLocaleString()}
+            value={meta.terrainSampling.simulationSamples.toLocaleString(numberLocale(language))}
             hint={tr('simulationSamplesHint')}
           />
           <Stat
             label={tr('inGameCost')}
-            value={`≈${meta.terrainSampling.estimatedGameSecondsSimulation.toFixed(1)}s`}
+            value={decimals(language, `≈${meta.terrainSampling.estimatedGameSecondsSimulation.toFixed(1)}s`)}
             hint={tr('inGameCostHint')}
           />
           <Stat
             label={tr('mapRaster')}
-            value={meta.terrainSampling.rasterSamples.toLocaleString()}
+            value={meta.terrainSampling.rasterSamples.toLocaleString(numberLocale(language))}
             hint={tr('presentationOnly')}
           />
-          <Stat label={tr('capabilities')} value={<span className="text-xs">{translateIn(language, 'lore', world.export.world.capabilities)}</span>} />
+          <Stat label={tr('capabilities')} value={<span className="text-xs">{terrainFields(language, world.export.world.capabilities)}</span>} />
         </div>
         <p className="mt-3 text-xs leading-relaxed text-[var(--ink-faint)]">
           {tr('riverSamplingExplanation')}
@@ -1777,7 +1805,7 @@ export function Overview({ world }: { world: World }) {
           </Field>
           <Field label={tr('yearsSimulated')}>
             <span className="tabular-nums">
-              {meta.yearsSimulated.toLocaleString()}
+              {meta.yearsSimulated.toLocaleString(numberLocale(language))}
             </span>
             <span className="ml-2 text-[var(--ink-faint)]">
               ({tr('yearRange', { from: meta.startYear, to: meta.endYear })})
@@ -1793,13 +1821,13 @@ export function Overview({ world }: { world: World }) {
           <Field label={tr('mapLattice')}>
             {tr('regionLattice', { size: world.export.world.regionSize })},{' '}
             {tr('terrainSampledEvery')}{' '}
-            <span className="tabular-nums">{world.export.world.terrainStride}</span> units
+            <span className="tabular-nums">{world.export.world.terrainStride}</span> {tr('mapUnits')}
           </Field>
           <Field label={tr('measuresTracked')}>
-            <span className="tabular-nums">{world.export.series.length.toLocaleString()}</span>{' '}
+            <span className="tabular-nums">{world.export.series.length.toLocaleString(numberLocale(language))}</span>{' '}
             {tr('yearlySeriesAcross')}{' '}
             <span className="tabular-nums">
-              {new Set(world.export.series.map((s) => s.entity)).size.toLocaleString()}
+              {new Set(world.export.series.map((s) => s.entity)).size.toLocaleString(numberLocale(language))}
             </span>{' '}
             {tr('entities')}
           </Field>

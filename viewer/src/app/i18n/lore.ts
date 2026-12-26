@@ -1,9 +1,27 @@
 import type { Figure, Sex } from '../types.ts';
 import type { LifeContext, LifeStanding, StandingPart } from '../biography.ts';
+import { capital, frenchPhrase } from './french.ts';
 import { translateIn, type Language } from './translations.ts';
 
-export function loreLabel(language: Language | undefined, value: string): string {
-  return translateIn(language, 'lore', value);
+/**
+ * A label the engine or the viewer words in English, for display on its own.
+ *
+ * `lore` comes first, then the words the pages share, then the phrases the engine composes:
+ * titles, causes of death, grades. `sex` agrees the last of these. Anything unknown, a proper
+ * name above all, is returned as written.
+ */
+export function loreLabel(language: Language | undefined, value: string, sex?: Sex): string {
+  const found = translateIn(language, 'lore', value);
+  if (language !== 'fr' || found !== value) return found;
+
+  const shared = translateIn('fr', 'common', value);
+  if (shared !== value) return shared;
+
+  for (const field of ['title', 'cause', 'grade', 'rank', 'craft']) {
+    const composed = frenchPhrase(field, value, sex);
+    if (composed !== undefined) return capital(composed);
+  }
+  return value;
 }
 
 /**
@@ -52,7 +70,7 @@ export function standingSentenceFr(
 
   text('standing.opening', { age: standing.age, name: figure.name });
   if (standing.position) {
-    text('standing.position', { position: loreLabel('fr', standing.position) });
+    text('standing.position', { position: loreLabel('fr', standing.position, figure.sex) });
     text(place ? 'standing.place' : 'standing.noPlace', place ? { place } : {});
   } else {
     text('standing.noPosition');
@@ -108,4 +126,9 @@ export function standingSentenceFr(
     );
   }
   return parts;
+}
+
+/** The terrain fields a world measured. The engine writes its flag names in one comma-separated list. */
+export function terrainFields(language: Language | undefined, value: string): string {
+  return value.split(', ').map((field) => loreLabel(language, field)).join(', ');
 }

@@ -32,7 +32,7 @@ public static class TradeRoutes
 
     /// <summary>Whether a route is a sea passage somebody's hulls sail this year (#259, #260).</summary>
     public static bool Sailed(TradeRoute route) =>
-        route.IsActive && route.Mode == TradeRouteMode.Coastal && route.Hulled;
+        route.IsActive && route.Mode == TradeRouteMode.Coastal && route.IsAtSea && route.Hulled;
 
     /// <summary>Whether a live coastal route that hulls sail touches a settlement.</summary>
     public static bool Sails(WorldState world, EntityId settlementId)

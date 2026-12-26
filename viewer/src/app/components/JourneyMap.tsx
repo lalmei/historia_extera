@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { translateIn } from '../i18n/translations.ts';
-import { journeyMapPoints, type RecordedItinerary } from '../journey';
+import { drawnAt } from '../ashore.ts';
+import { journeyLegs, journeyMapPoints, type DrawnItinerary } from '../journey';
 import type { World } from '../store';
 import { terrainCanvas } from '../terrainCanvas';
 import type { TradeRouteMode } from '../types';
@@ -12,17 +13,18 @@ export function JourneyMap({
   world, itinerary, selected, traversed, year,
 }: {
   world: World;
-  itinerary: RecordedItinerary;
+  itinerary: DrawnItinerary;
   selected: number;
   traversed: number;
   year: number;
 }) {
   const { language } = useLanguage();
   const canvas = useRef<HTMLCanvasElement>(null);
-  const { stops, modes } = itinerary;
+  const { stops, modes, roads } = itinerary;
   const map = world.export.world;
   const period = map.eastWestPeriodic ? map.width : undefined;
-  const points = useMemo(() => journeyMapPoints(stops, period), [stops, period]);
+  const points = useMemo(() => journeyMapPoints(stops.map((stop) => drawnAt(world, stop)), period), [world, stops, period]);
+  const legs = useMemo(() => journeyLegs(world, stops, points, year, roads), [world, stops, points, year, roads]);
   const terrain = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -42,8 +44,9 @@ export function JourneyMap({
       element.width = Math.round(width * dpr);
       element.height = Math.round(height * dpr);
       context.scale(dpr, dpr);
-      const xs = points.map(point => point.x);
-      const zs = points.map(point => point.z);
+      const all = legs.flat();
+      const xs = all.map(point => point.x);
+      const zs = all.map(point => point.z);
       const minX = Math.min(...xs);
       const maxX = Math.max(...xs);
       const minZ = Math.min(...zs);
@@ -56,7 +59,7 @@ export function JourneyMap({
       const y = (value: number) => height / 2 + (value - (minZ + maxZ) / 2) * scale;
       context.fillStyle = '#1a2635';
       context.fillRect(0, 0, width, height);
-      context.imageSmoothingEnabled = false;
+      context.imageSmoothingQuality = 'high';
       const tileWidth = map.width * scale;
       const tileHeight = map.height * scale;
       const tileLeft = x(map.minX);
@@ -75,12 +78,10 @@ export function JourneyMap({
       const plotted = points.map(point => ({ x: x(point.x), y: y(point.z) }));
       context.lineCap = 'round';
       for (const [leg, mode] of modes.entries()) {
-        const from = plotted[leg];
-        const to = plotted[leg + 1];
         const highlighted = leg < traversed;
         context.beginPath();
-        context.moveTo(from.x, from.y);
-        context.lineTo(to.x, to.y);
+        context.lineJoin = 'round';
+        for (const point of legs[leg]) context.lineTo(x(point.x), y(point.z));
         context.setLineDash(mode ? DASHES[mode] : [1, 5]);
         context.lineWidth = highlighted ? 6 : 4;
         context.strokeStyle = '#141d29';
@@ -121,7 +122,7 @@ export function JourneyMap({
     const resize = new ResizeObserver(draw);
     resize.observe(element);
     return () => resize.disconnect();
-  }, [map, modes, period, points, selected, stops, traversed, world.raster]);
+  }, [map, modes, period, points, legs, selected, stops, traversed, world.raster]);
 
   const tr = (key: string, values?: Record<string, string | number>) =>
     translateIn(language, 'journey', key, values);

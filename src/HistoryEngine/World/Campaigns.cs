@@ -167,7 +167,8 @@ public static class Campaigns
                 battle.Sacked,
                 lossRate);
 
-            if (!sackAlreadyResolved && consequence.Fork("fatal").Chance(fatalRisk))
+            if (!sackAlreadyResolved && consequence.Fork("fatal").Chance(fatalRisk)
+                && world.History?.Spares(figure, year) != true)
             {
                 SetFate(memories, CampaignFate.Killed);
                 Houses.Die(

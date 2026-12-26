@@ -1,18 +1,18 @@
 /**
- * Talking to the dev server's generator.
+ * Talking to the generator behind the page.
  *
- * The endpoint exists only under `astro dev` (see `viewer/dev/world-generator.mjs`), so
- * everything here is gated on `CAN_GENERATE`. That constant is `import.meta.env?.DEV`,
- * which Vite replaces with a literal at build time — the generator UI is therefore not
- * merely hidden in a production build, it is removed from the bundle along with this
- * module. A built viewer remains a static file that opens off disk.
+ * It exists under `astro dev` (see `viewer/dev/world-generator.mjs`) and inside the Windows
+ * app (see `src/HistoryEngine.LocalServer`), so everything here is gated on `CAN_GENERATE`.
+ * Vite replaces both parts of that constant with literals at build time — the generator UI is
+ * therefore not merely hidden in an ordinary production build, it is removed from the bundle
+ * along with this module. A built viewer remains a static file that opens off disk.
  */
 
 import type { HistoryEvent, WorldExport } from './types.ts';
-import { rerunSettings } from './rerun.mjs';
+import { featureTag, readFeatures, rerunSettings } from './rerun.mjs';
 import { isWorldFileName } from './worldBody.ts';
 
-export const CAN_GENERATE: boolean = import.meta.env?.DEV ?? false;
+export const CAN_GENERATE: boolean = (import.meta.env?.DEV || import.meta.env?.HISTORIA_APP) ?? false;
 
 const RUNS = '/api/worlds/runs';
 
@@ -26,6 +26,22 @@ export interface RunParams {
   civs: number;
   size: number;
   eastWestPeriodic: boolean;
+  /** Journeys and marches follow the ground. Absent is off. */
+  realWays?: boolean;
+  /** Optional features, by the names the engine's `--with` takes. */
+  features?: string[];
+  /** Set by the generator when the reader's own files were used: that they were, never where they are. */
+  ownData?: { digest: string; peoples: boolean; terrain: boolean };
+}
+
+/** The reader's own files a world is made from, by their full paths. See `dev/own-data.mjs`. */
+export interface OwnDataRequest {
+  peoples?: string;
+  terrain?: string;
+  planet?: string;
+  earlyCenturies?: boolean;
+  tries?: number;
+  astraSeed?: number;
 }
 
 export type RunStatus = 'running' | 'done' | 'failed' | 'cancelled';
@@ -77,6 +93,8 @@ export interface Run {
   /** Asked to end early, and finishing the year it is on. */
   stopping?: boolean;
   remainingMs?: number;
+  /** Which seed of how many is being tried, once one was turned down. */
+  attempt?: { at: number; of: number };
   /** The world being carried on, as it was. */
   continues?: { name: string; years: number };
 }
@@ -136,8 +154,8 @@ export function minimumSizeFor(civs: number): number {
   return size;
 }
 
-export async function startRun(params: RunParams): Promise<Run> {
-  return request(RUNS, { method: 'POST', body: JSON.stringify(params) });
+export async function startRun(params: RunParams, data?: OwnDataRequest): Promise<Run> {
+  return request(RUNS, { method: 'POST', body: JSON.stringify(data ? { ...params, data } : params) });
 }
 
 /**
@@ -241,7 +259,8 @@ export function randomSeed(): number {
  */
 export function worldFileName(params: RunParams): string {
   const boundary = params.eastWestPeriodic ? '-ewp' : '';
-  return `world-s${params.seed}-y${params.years}-c${params.civs}-z${params.size}${boundary}.json.gz`;
+  const ways = (params.realWays ? '-ways' : '') + featureTag(params.features);
+  return `world-s${params.seed}-y${params.years}-c${params.civs}-z${params.size}${boundary}${ways}.json.gz`;
 }
 
 /** Only a recorded, supported recipe can populate a rerun. Filenames are labels. */
@@ -262,6 +281,8 @@ export function generatorSearch(params: RunParams, from?: string): string {
   query.set('civs', String(params.civs));
   query.set('size', String(params.size));
   if (params.eastWestPeriodic) query.set('ewp', '1');
+  if (params.realWays) query.set('ways', '1');
+  if (params.features?.length) query.set('with', params.features.join(','));
   if (from) query.set('from', from);
   return query.toString();
 }
@@ -286,6 +307,8 @@ export function paramsFromSearch(search: string | URLSearchParams): RunParams | 
     eastWestPeriodic: query.has('ewp')
       ? query.get('ewp') !== '0'
       : DEFAULT_PARAMS.eastWestPeriodic,
+    ...(query.get('ways') === '1' ? { realWays: true } : {}),
+    ...(query.get('with') ? { features: readFeatures(query.get('with')) } : {}),
   };
 }
 

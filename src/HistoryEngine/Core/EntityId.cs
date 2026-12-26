@@ -40,6 +40,8 @@ public readonly record struct EntityId(EntityKind Kind, int Index) : IComparable
 
     public static EntityId HolySite(int i) => new(EntityKind.HolySite, i);
 
+    public static EntityId HouseOfLetters(int i) => new(EntityKind.HouseOfLetters, i);
+
     public override string ToString() =>
         IsNone ? "none" : Kind.Prefix() + ":" + Index.ToString(CultureInfo.InvariantCulture);
 

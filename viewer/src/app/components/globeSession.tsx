@@ -1,5 +1,5 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { Point } from '../mapView';
+import { createContext, useContext, useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from 'react';
+import { mapPoint, type MapView, type Point } from '../mapView';
 
 export interface GlobeView extends Point {
   distance: number;
@@ -40,6 +40,17 @@ export function SharedGlobe({ children }: { children: ReactNode }) {
 export function useGlobeSession(): GlobeSession {
   const own = useNewSession();
   return useContext(Session) ?? own;
+}
+
+/** Leave the part of a flat map that was looked at for the next globe, unless it was the whole. */
+export function useLeftView({ zoom, pan }: MapView, periodic: boolean) {
+  const { view } = useGlobeSession();
+  const leave = useEffectEvent(() => {
+    if (zoom <= 1) return;
+    const { x, y } = mapPoint({ zoom, pan }, { x: 0.5, y: 0.5 }, periodic);
+    view.current = { x, y, distance: Math.min(3.9, 1 + 4.5 / zoom) };
+  });
+  useEffect(() => () => leave(), []);
 }
 
 /** Take up the view the last globe was left at, and leave this one's behind for the next. */

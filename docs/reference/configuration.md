@@ -42,6 +42,8 @@ These defaults apply when the C# library is called directly:
 | `StartYear` | `1` | First civic year and event label. |
 | `WorldSize` | `4096` | Positive side length in world units. |
 | `EastWestPeriodic` | `false` | Makes east and west identical boundaries. |
+| `RealWays` | `false` | Journeys and marches are charged the way over the ground or by sea. Part of `ConfigHash` only when true. |
+| `EarlyCenturies` | `false` | Follows the groups outside the realms year by year. Needs a pack of peoples with origins. Changes nothing else in the history. Part of `ConfigHash` only when true. |
 | `RegionSize` | `128` | Positive region side length, no larger than the world. |
 | `TerrainStride` | `256` | Positive power-of-two coarse terrain spacing. |
 | `HydrologyStride` | `64` | Positive river-derivation grid spacing. |

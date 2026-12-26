@@ -14,13 +14,15 @@ public sealed class BiographyContext
         int year,
         Func<EntityId, string> nameOf,
         Func<EntityId, Sex?>? sexOf = null,
-        IReadOnlyList<int>? occupationTakenYears = null)
+        IReadOnlyList<int>? occupationTakenYears = null,
+        PublicRecord? known = null)
     {
         Figure = figure;
         Year = year;
         NameOf = nameOf;
         SexOf = sexOf ?? (_ => null);
         OccupationTakenYears = occupationTakenYears ?? Array.Empty<int>();
+        Known = known;
     }
 
     public Figure Figure { get; }
@@ -37,6 +39,12 @@ public sealed class BiographyContext
     /// has only figure state — extraction then falls back to birth year.
     /// </summary>
     public IReadOnlyList<int> OccupationTakenYears { get; }
+
+    /// <summary>
+    /// What was public, for a writer inside the world. Null for a reader outside it, who is shown
+    /// the whole life, secrets included.
+    /// </summary>
+    public PublicRecord? Known { get; }
 
     public string Name => Figure.Name;
 

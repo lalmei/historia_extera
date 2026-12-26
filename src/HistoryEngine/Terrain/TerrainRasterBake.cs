@@ -72,9 +72,20 @@ public static class TerrainRasterBake
 
         Directory.CreateDirectory(directory);
 
+        if (sampler.Rivers is not null)
+        {
+            File.WriteAllBytes(Path.Combine(directory, "rivers.json"), RiverLineFile.Write(sampler.Rivers));
+        }
+
+        var raster = sampler as RasterTerrainSampler;
         var manifest = new TerrainRasterManifest
         {
             WorldSize = bounds.Width,
+            Latitudes = raster is null || raster.Latitudes == LatitudeSpan.PoleToPole
+                ? null
+                : new[] { raster.Latitudes.North, raster.Latitudes.South },
+            Rivers = sampler.Rivers is null ? null : "rivers.json",
+            EastWestPeriodic = raster?.EastWestPeriodic,
             Height = WriteHeight(samples, resolution, directory),
             Temperature = Measured(sampler, TerrainCapabilities.Temperature)
                 ? WritePlane(samples, resolution, directory, "temperature.pgm", s => s.Temperature)
@@ -93,6 +104,9 @@ public static class TerrainRasterBake
                 : null,
             Water = Measured(sampler, TerrainCapabilities.Lakes)
                 ? WriteWaterMask(samples, resolution, directory)
+                : null,
+            Ore = Measured(sampler, TerrainCapabilities.Ore)
+                ? WritePlane(samples, resolution, directory, "ore.pgm", s => s.Ore)
                 : null,
         };
 

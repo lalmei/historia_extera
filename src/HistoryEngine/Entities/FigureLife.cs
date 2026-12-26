@@ -71,9 +71,31 @@ public enum BondCause
     Courtship = 14,
 }
 
+/// <summary>
+/// A bond as it stood at the end of a year, set aside when a later year changed it (#190).
+/// </summary>
+/// <remarks>
+/// A whole state rather than what moved: readings are clamped, so adding changes up would not always
+/// arrive at the reading that followed. <see cref="Year"/> is the year it was last written, and it
+/// held until the year of the state after it.
+/// </remarks>
+public sealed record BondState(
+    int Year,
+    BondKind Kinds,
+    BondCause Cause,
+    EventKind EventKind,
+    EntityId EntityId,
+    double Affection,
+    double Trust,
+    double Obligation,
+    double Fear,
+    double Grievance);
+
 /// <summary>A directed, persistent relationship between two recorded people.</summary>
 public sealed class FigureBond
 {
+    private List<BondState>? _earlier;
+
     public FigureBond(
         EntityId otherId,
         int sinceYear,
@@ -98,9 +120,9 @@ public sealed class FigureBond
 
     public int SinceYear { get; }
 
-    public int LastChangedYear { get; set; }
+    public int LastChangedYear { get; private set; }
 
-    public BondCause LastCause { get; set; }
+    public BondCause LastCause { get; private set; }
 
     /// <summary>The stable event facts that first made this relationship historical.</summary>
     public EventKind OriginEventKind { get; }
@@ -110,11 +132,18 @@ public sealed class FigureBond
     public EntityId OriginLocationId { get; }
 
     /// <summary>The stable event facts behind the latest material change.</summary>
-    public EventKind LastEventKind { get; set; }
+    public EventKind LastEventKind { get; private set; }
 
-    public EntityId LastEntityId { get; set; }
+    public EntityId LastEntityId { get; private set; }
 
-    public EntityId LastLocationId { get; set; }
+    public EntityId LastLocationId { get; private set; }
+
+    /// <summary>
+    /// How the bond stood at the end of each earlier year that wrote to it, oldest first. The state
+    /// it stands in now is the bond itself and is not repeated here.
+    /// </summary>
+    /// <remarks>Kept for a reader of the past. Nothing in the simulation may decide by it.</remarks>
+    public IReadOnlyList<BondState> Earlier => _earlier ?? (IReadOnlyList<BondState>)Array.Empty<BondState>();
 
     /// <summary>Warmth or dislike, in [-1, 1].</summary>
     public double Affection { get; set; }
@@ -130,6 +159,33 @@ public sealed class FigureBond
 
     /// <summary>An injury or insult still held against the other person, in [0, 1].</summary>
     public double Grievance { get; set; }
+
+    /// <summary>
+    /// Opens a change to the bond: sets the old state aside if this is a new year, then records what
+    /// the change is owed to.
+    /// </summary>
+    /// <remarks>
+    /// Called before any reading or role moves, never after, or the state set aside would already
+    /// carry the change. It is the only way to date a bond, so a caller cannot date one and lose what
+    /// it was. Several changes in one year leave one state, the one the year ended on.
+    /// </remarks>
+    /// <param name="entity">Whom or what the event was about, or null to leave the last one named.</param>
+    public void BeginChange(
+        int year, BondCause cause, EventKind sourceKind, EntityId? entity, EntityId location)
+    {
+        if (year > LastChangedYear)
+        {
+            (_earlier ??= new List<BondState>()).Add(new BondState(
+                LastChangedYear, Kinds, LastCause, LastEventKind, LastEntityId,
+                Affection, Trust, Obligation, Fear, Grievance));
+        }
+
+        LastChangedYear = year;
+        LastCause = cause;
+        LastEventKind = sourceKind;
+        if (entity is { } named) LastEntityId = named;
+        LastLocationId = location;
+    }
 }
 
 /// <summary>The kinds of experiences a figure may carry forward into later decisions.</summary>
@@ -660,6 +716,21 @@ public enum UndertakingKind
     // 4 was Conspiracy, before a plot became a record of its own with members, phases, secrecy
     // and an outcome an undertaking has nowhere to put. See <see cref="FigurePlot"/>.
     Revenge = 5,
+
+    /// <summary>A master's order for one object, from somebody with a reason to want it.</summary>
+    Commission = 6,
+
+    /// <summary>A scribe writing a book about somebody, or something, they had a tie to.</summary>
+    Composition = 7,
+
+    /// <summary>The piece a journeyman shows the company before it admits him master.</summary>
+    Masterpiece = 8,
+
+    /// <summary>Years spent following something that was left behind (#229).</summary>
+    Quest = 9,
+
+    /// <summary>Raising a library or a university in a town that has earned one (#241).</summary>
+    Founding = 10,
 }
 
 public enum UndertakingState
@@ -670,13 +741,43 @@ public enum UndertakingState
     Abandoned = 3,
 }
 
+/// <summary>What one step of a <see cref="UndertakingKind.Quest"/> was. Part of the export.</summary>
+public enum QuestLeg
+{
+    /// <summary>What the seeker knew before leaving: a tie of their own, or an earlier seeker's trail.</summary>
+    Start = 0,
+
+    /// <summary>A visit to somebody tied to a past owner.</summary>
+    Ask = 1,
+
+    /// <summary>A visit to a town that keeps a book naming the thing.</summary>
+    Read = 2,
+
+    /// <summary>A visit to a town that once kept the thing.</summary>
+    Go = 3,
+
+    /// <summary>A search where the trail ends.</summary>
+    Search = 4,
+}
+
 /// <summary>One event-sized step inside a larger undertaking.</summary>
 public sealed record UndertakingStep(
     int Year,
     EventKind SourceKind,
     EntityId PlaceId,
     EntityId SubjectId,
-    string Outcome);
+    string Outcome)
+{
+    /// <summary>Which part of a search this was, and null for every other goal.</summary>
+    public QuestLeg? Leg { get; init; }
+
+    /// <summary>The place this step says the lost thing was kept, or none when it taught nothing.</summary>
+    /// <remarks>
+    /// The whole of what a seeker learned. How far a trail has gone is read back from these, so
+    /// nothing about it is held anywhere a reader cannot see.
+    /// </remarks>
+    public EntityId LeadId { get; init; } = EntityId.None;
+}
 
 /// <summary>A persistent personal objective and the causal steps taken toward it.</summary>
 public sealed class FigureUndertaking
@@ -756,10 +857,24 @@ public sealed class FigureUndertaking
     public int LastProgressYear { get; set; }
 
     /// <summary>The person who backed the goal, if it was not wholly self-directed.</summary>
-    public EntityId SponsorId { get; }
+    /// <remarks>
+    /// Settable for one case: an heir who keeps the order of whoever placed it. The step of that
+    /// year names them, and <see cref="TargetId"/> goes on naming the first.
+    /// </remarks>
+    public EntityId SponsorId { get; set; }
 
     /// <summary>An office whose loss makes this particular goal impossible.</summary>
     public OfficeKind? RequiredOffice { get; }
+
+    /// <summary>What is being made, for a <see cref="UndertakingKind.Commission"/>.</summary>
+    public ArtifactKind? Making { get; init; }
+
+    /// <summary>The finished work, or none until there is one.</summary>
+    /// <remarks>
+    /// Apart from <see cref="TargetId"/>, which is fixed when the goal opens and so cannot name a
+    /// thing nobody has made yet.
+    /// </remarks>
+    public EntityId ProductId { get; set; } = EntityId.None;
 
     /// <summary>Other people committed to the goal; the owner is implicit.</summary>
     public List<EntityId> ParticipantIds { get; }
