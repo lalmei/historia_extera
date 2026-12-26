@@ -1,6 +1,6 @@
 import { numberLocale, translateIn, translationTree, type Language, type LinkedPart } from '../i18n/translations.ts';
 import type { EntityId, Sex } from '../types.ts';
-import { linkedLine, plainLine, type TaleWorld } from './legends.ts';
+import { fillLine, plainLine, type TaleWorld } from './legends.ts';
 
 /** The fact something grew from. Without an event it is the country itself. */
 export interface WaySource {
@@ -157,9 +157,10 @@ export function customLine(language: Language, world: TaleWorld, custom: Custom,
 
   const told = slot === 'fate' ? fate : undefined;
   const what = slot === 'eat' && type === 'feast' ? `food.${of.food}` : source.what && `what.${source.what}`;
-  return linkedLine(
+  return fillLine(
     language,
     translateIn(language, 'customs', slot === 'fate' ? inTurn(language, key, custom) : key),
+    world.nameOf,
     {
       realm: realm.realmId, foe: source.foeId, from: of.taken?.fromId,
       place: slot === 'held' && type !== 'saying' ? of.heldIn : told ? told.placeId ?? (type !== 'saying' ? of.heldIn : undefined) : source.placeId,
@@ -171,7 +172,6 @@ export function customLine(language: Language, world: TaleWorld, custom: Custom,
       when: String(slot === 'taken' ? of.taken?.year : told?.year ?? ''),
       year: String(type === 'law' ? of.year : type === 'feast' ? of.since : source.year),
     },
-    world.nameOf,
   );
 }
 

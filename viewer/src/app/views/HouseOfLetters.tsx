@@ -16,6 +16,7 @@ import {
   HOUSE_END_LABELS, HOUSE_KIND_LABELS, HOUSES_SINCE, shelfOf, successorOf,
 } from '../houseOfLetters';
 import { RuinPanel } from './Ruins';
+import { SecretsHere } from './Secrets';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { translateIn } from '../i18n/translations';
 import { FATE_WORDS } from '../lost';
@@ -136,6 +137,8 @@ export function HouseOfLettersPage({ world, house }: { world: World; house: Hous
             />
           </Panel>
         )}
+
+        <SecretsHere world={world} id={house.id} />
       </EntityColumns>
     </div>
   );

@@ -220,8 +220,8 @@ public sealed class Simulator
     /// the one it always had.</para>
     /// <para>The climate of the year comes before the harvest that reads it. Land, seams and herds follow, so
     /// that people are counted against what the land can give this year. A heresy grows after the faiths have
-    /// spread, a vassal is made after neighbours have judged each other, and markets read the routes as the
-    /// year left them.</para>
+    /// spread, a vassal is made after neighbours have judged each other, a hidden group stirs a town before it is
+    /// asked whether it rises, and markets read the routes as the year left them.</para>
     /// </remarks>
     public static IReadOnlyList<ISystem> SystemsFor(WorldConfig config)
     {
@@ -248,6 +248,9 @@ public sealed class Simulator
                     break;
                 case DiplomacySystem:
                     if (on.HasFlag(WorldFeatures.Vassals)) systems.Add(new VassalSystem());
+                    break;
+                case WarSystem:
+                    if (on.HasFlag(WorldFeatures.Plots)) systems.Add(new PlotSystem());
                     break;
                 case TradeRouteSystem:
                     if (on.HasFlag(WorldFeatures.Markets)) systems.Add(new MarketSystem());

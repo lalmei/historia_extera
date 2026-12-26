@@ -77,6 +77,7 @@ run the full suite before changing determinism, export, time, terrain, or system
 - [Fires, heresies, techniques, signs and rumours](design-living-peoples.md): five optional features
 - [Laws, feasts and sayings](design-customs.md): the optional feature `customs`
 - [Papers of the time](design-papers.md): letters, treaties, trials and notices, each from where its author stood
+- [Secrets, hidden groups and open conflicts](design-secrets.md): two optional features
 - [Viewer internals](viewer.md): loading, replay, routing, and native hosting
 - [Ruins, and the land years after](design-ruins.md): what is left of abandoned places
 - [Beasts, remedies, daily life and roads](design-nature-and-travel.md): two optional features that read the history

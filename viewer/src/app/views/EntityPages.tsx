@@ -118,6 +118,7 @@ import { CultureCustomsPanel, RealmCustomsPanels, TownCustomsPanel } from './Cus
 import { LegendOfBook, LegendsAbout, LegendsToldHere } from './Legends';
 import { RealmDailyLife, RegionNature, TownDailyLife } from './Nature';
 import { PapersAbout } from './Papers';
+import { SecretsHere } from './Secrets';
 import { RuinPanel } from './Ruins';
 import { RoadsFromHere } from './Travel';
 
@@ -301,6 +302,7 @@ export function CivilizationPage({ world, civ }: { world: World; civ: Civilizati
         <LegendsAbout world={world} id={civ.id} />
 
         <PapersAbout key={civ.id} world={world} ids={[civ.id]} />
+        <SecretsHere world={world} id={civ.id} />
       </EntityColumns>
     </div>
   );
@@ -534,7 +536,7 @@ export function SettlementPage({ world, settlement }: { world: World; settlement
 
         <RuinPanel world={world} id={settlement.id} />
 
-        <TownThroughTheYears key={settlement.id} world={world} settlement={settlement} />
+        <TownThroughTheYears key={`years/${settlement.id}`} world={world} settlement={settlement} />
 
         {settlement.support && (
           <Panel title="What supports it">
@@ -564,6 +566,8 @@ export function SettlementPage({ world, settlement }: { world: World; settlement
         <TownCustomsPanel world={world} settlement={settlement} />
 
         <LegendsAbout world={world} id={settlement.id} />
+
+        <SecretsHere world={world} id={settlement.id} />
 
         <LegendsToldHere world={world} id={settlement.id} />
 
@@ -673,6 +677,8 @@ export function TradeRoutePage({ world, route }: { world: World; route: TradeRou
         </Panel>
 
         <RoutePrices world={world} route={route} />
+
+        <SecretsHere world={world} id={route.id} />
 
         <HistoryPanels world={world} id={route.id} />
       </EntityColumns>
@@ -927,6 +933,8 @@ export function DynastyPage({ world, house }: { world: World; house: Dynasty }) 
         <Panel title={`${t('Members')} (${members.length})`}>
           <MemberTable world={world} members={members} />
         </Panel>
+
+        <SecretsHere world={world} id={house.id} />
       </EntityColumns>
     </div>
   );
@@ -1058,6 +1066,8 @@ export function RegionPage({ world, region }: { world: World; region: Region }) 
         <RegionNature world={world} region={region} />
 
         <LegendsAbout world={world} id={region.id} />
+
+        <SecretsHere world={world} id={region.id} />
         <MinesPanel world={world} regionId={region.id} />
 
         <Panel title={t('Held by [region]')}>
@@ -1299,6 +1309,8 @@ export function ReligionPage({ world, religion }: { world: World; religion: Reli
           </dl>
         </Panel>
 
+        <SecretsHere world={world} id={religion.id} />
+
         <Panel title="Temper">
           <Dials dials={faithDials(religion.character)} />
         </Panel>
@@ -1484,6 +1496,8 @@ export function HolySitePage({ world, site }: { world: World; site: HolySite }) 
             />
           )}
         </Panel>
+
+        <SecretsHere world={world} id={site.id} />
 
         <Panel title="Details">
           <dl>
@@ -1783,6 +1797,8 @@ export function ArtifactPage({ world, artifact }: { world: World; artifact: Arti
         <PapersAbout key={artifact.id} world={world} ids={[artifact.id]} />
 
         <LegendsAbout world={world} id={artifact.id} />
+
+        <SecretsHere world={world} id={artifact.id} />
 
         {artifact.kind === 'Tome' && (
           <Panel title="Contents">

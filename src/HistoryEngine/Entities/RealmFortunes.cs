@@ -138,6 +138,9 @@ public sealed class RealmFortunes
     /// </remarks>
     public void Ease(double amount) => Grievance = Math.Max(0.0, Grievance - amount);
 
+    /// <summary>Somebody went from door to door and made it worse.</summary>
+    public void StirredUp(double amount) => Grievance = Raise(Grievance, amount);
+
     /// <summary>A year passes and the memory dims. Called once a year, before anything reads it.</summary>
     public void Fade()
     {

@@ -7,7 +7,7 @@ import {
   namesOnly, realmCustoms, yearNote,
   type Custom, type CustomSlot, type ExportCustoms, type Feast, type RealmCustoms,
 } from '../features/customs.ts';
-import { linkedLine } from '../features/legends.ts';
+import { fillLine } from '../features/legends.ts';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { translateIn, type LinkedPart } from '../i18n/translations.ts';
 import { href } from '../router';
@@ -38,7 +38,7 @@ function Said({ world, say, ids, texts = {} }: {
   world: World; say: string; ids: Record<string, EntityId>; texts?: Record<string, string>;
 }) {
   const { language, word } = useWords();
-  return <Line world={world} parts={linkedLine(language, word(`page.${say}`), ids, texts, world.nameOf)} />;
+  return <Line world={world} parts={fillLine(language, word(`page.${say}`), world.nameOf, ids, texts)} />;
 }
 
 function Slots({ world, custom, slots }: { world: World; custom: Custom; slots: CustomSlot[] }) {

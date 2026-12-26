@@ -754,6 +754,15 @@ public static class Narration
         Set(EventKind.RumourBetrayed, "In {subject}, they say that {the}{location} was lost by treason, and never to {object}.");
         Set(EventKind.RumourSurvivors, "In {subject}, they say that the last of {object} still live somewhere, and will come back.");
 
+        Set(EventKind.NightKilling, "{subject} was found dead one morning[ at {location}]. Nobody had heard anything.");
+        SetSelf(EventKind.NightKilling, "[{self:subject}{cap}was found dead one morning[ at {location}]. Nobody had heard anything.]");
+        Set(EventKind.ThingStolen, "{cap}{the}{subject} was gone from {location} one morning, and no lock was broken.");
+        Set(EventKind.GoodsSmuggled, "Grain came into {subject} by night, and nobody had paid a toll on it.");
+        Set(EventKind.RisingStirred, "At {subject}, somebody was paying for everybody's drink and asking what {object} had ever done for them.");
+        Set(EventKind.GroupUncovered, "At {subject}, word got out about {data:group}, {data:years} after its first meeting.");
+        Set(EventKind.GroupTried, "{subject} tried those it could find of {data:group}, and {data:dead} died[, {object} among them].");
+        SetSelf(EventKind.GroupTried, "[{self:object}{cap}was tried at {subject} as one of {data:group}.]");
+
         Set(EventKind.Unknown, "Something happened.");
 
         // The person is the implied subject. Nested role-gates wrap the optional clauses so a

@@ -1104,7 +1104,15 @@
     "MineWorkedOut": "The last {data:metal} came out of the mines of {subject}[, after {data:years} of digging].",
     "SeamFound": "The miners of {subject} struck a new seam of {data:metal}[ {data:deep}].",
     "OreFoundAfar": "Prospectors from {location} found {data:metal} in {subject}, where nobody mined.",
-    "MiningRush": "Word of the {data:metal} at {subject} spread, and some {data:people} people came for it."
+    "MiningRush": "Word of the {data:metal} at {subject} spread, and some {data:people} people came for it.",
+    "NightKilling": "{subject} was found dead one morning[ at {location}]. Nobody had heard anything.",
+    "NightKilling.self": "[{self:subject}{cap}was found dead one morning[ at {location}]. Nobody had heard anything.]",
+    "ThingStolen": "{cap}{the}{subject} was gone from {location} one morning, and no lock was broken.",
+    "GoodsSmuggled": "Grain came into {subject} by night, and nobody had paid a toll on it.",
+    "RisingStirred": "At {subject}, somebody was paying for everybody's drink and asking what {object} had ever done for them.",
+    "GroupUncovered": "At {subject}, word got out about {data:group}, {data:years} after its first meeting.",
+    "GroupTried": "{subject} tried those it could find of {data:group}, and {data:dead} died[, {object} among them].",
+    "GroupTried.self": "[{self:object}{cap}was tried at {subject} as one of {data:group}.]"
   },
   "groupTitles": {
     "": "Over time",
@@ -8276,6 +8284,938 @@
       "yearDay": "the {day:ord} day of the year",
       "dated": "{when}, {dating} (year {year})",
       "more": "Show all {n}"
+    }
+  },
+  "secrets": {
+    "title": {
+      "Murder": "The death of {subject}",
+      "Plot": "A quiet year at {place}",
+      "Informer": "How they were found out at {place}",
+      "Road": "What {subject} met on the road",
+      "Theft": "Where {the:subject} went",
+      "LeftBehind": "Why {the:subject} was left at {place}",
+      "Revolt": "Who began it at {place}",
+      "Fire": "How the fire began at {place}",
+      "Heresy": "The silence at {place}",
+      "Conversion": "Why {subject} changed its prayers",
+      "Schism": "What split the faithful at {place}",
+      "Crown": "How {subject} came to the throne",
+      "Deathbed": "The last days of {subject}",
+      "Gate": "How {place} was entered",
+      "War": "The first letter to {subject}",
+      "Well": "The water at {place}",
+      "Hunger": "Where the grain of {place} was",
+      "Chair": "Why {subject} was passed over",
+      "Goods": "What came into {place} by night"
+    },
+    "truth": {
+      "Murder": {
+        "Opened": "{who} held the door. {He} had been told it was for a surprise, and it was.",
+        "Paid": "The hand was from the house, and the money from {other}. It was to be paid in two halves. The second half never came.",
+        "Warned": "A warning had come that morning. {who} read it, and put it in the fire.",
+        "Away": "{who} had known the day for a week, and had arranged to dine elsewhere.",
+        "Group": "It was done for {group}. They had drawn lots, and the one who lost was ill, so another went.",
+        "GroupTwo": "{subject} had asked about {group}, too often and in the wrong houses.",
+        "GroupThree": "{subject} had sat at the table of {group}, long ago, and had begun to write it down.",
+        "GroupFour": "It was a debt, and not a quarrel. They had asked {subject} for it politely, twice, in the name of {group}."
+      },
+      "Plot": {
+        "Kill": "{who} meant to see {subject} dead, and was already looking for a way in. It went no further. {subject} never heard of it.",
+        "Unseat": "{who} had been counting who would stand up if {subject} were to lose the throne. There were not enough of them."
+      },
+      "Informer": {
+        "Informer": "{who} gave them up. {He} had been one of them, and nobody ever asked how {he} knew.",
+        "Overheard": "{who} heard it down a chimney, and had sold it before noon.",
+        "Bill": "They were careless with a wine bill. {who} read it, counted the cups, and asked who the other two were for."
+      },
+      "Road": {
+        "Sold": "{who} sold the day and the road, for the price of a winter coat.",
+        "Letters": "It was the letters they wanted. {who} had them by the next evening.",
+        "Escort": "There should have been an escort. {who} had sent it home the night before.",
+        "Paid": "They were soldiers of {other}, with their coats turned inside out.",
+        "Group": "That season the road belonged to {group}. Nobody had told {subject} what it cost to use it.",
+        "GroupTwo": "{subject} had been carrying something for {group}, and did not know it."
+      },
+      "Theft": {
+        "Sold": "{who} had the keeping of it, and had already sold it. The theft was arranged for the week after.",
+        "Pledged": "{who} had pledged it for a debt and could not say so. The lender simply came for it.",
+        "Shown": "{who} had shown a stranger where it was kept, and was given a pair of gloves for {his} trouble.",
+        "Group": "It was taken for {group}, through a window that somebody had left on the latch.",
+        "GroupTwo": "It went to {group}. Every year it changed houses, carried by somebody who had not been told what was in the box.",
+        "GroupThree": "Nobody wanted it. It was taken for {group}, so that a certain person should know that they could."
+      },
+      "LeftBehind": {
+        "Walled": "{who} had it walled up, so that nobody else should have it.",
+        "Bed": "On the last cart there was room for that or for a bed. {who} took the bed.",
+        "Unsaid": "{who} knew where it had been left, and let them dig up the wrong cellar."
+      },
+      "Revolt": {
+        "Paid": "The first stones were thrown for silver from {other}. The rest were thrown for nothing.",
+        "Granary": "The granary had been half full the whole time. Those who knew were each waiting for another to say so.",
+        "Order": "The order that began it had never been given. {who} had written it, and signed it with another name.",
+        "Group": "The drink, the day and the first shout came from {group}. They were home before the second.",
+        "GroupTwo": "The doors that would open had been marked in chalk. The list came from the house of the tax-gatherer, and the chalk from {group}.",
+        "GroupThree": "Three speakers went from street to street with the same words. They had learned them at the table of {group}."
+      },
+      "Fire": {
+        "Rolls": "It began in the room where the debts were written down, and {who} had the only key.",
+        "Lamp": "It was a lamp of {who}’s. {He} told one person, and asked them to forget it.",
+        "Watch": "{who} had paid the watch to sleep. {He} had meant a smaller fire.",
+        "Group": "It was lit for {group}, to hide that one house was empty. The wind did the rest."
+      },
+      "Heresy": {
+        "Wrote": "{who} had written the teaching {himself}, years before, and spoke against it in public.",
+        "Names": "{who} gave the names, and left one out.",
+        "Group": "The teaching was not gone. It had moved under a floor, with {group}."
+      },
+      "Conversion": {
+        "Dream": "The dream that was read out from the steps had taken {who} two evenings to write.",
+        "Debt": "The crown owed the temple more than it could pay. That week the debt was burned in a dish."
+      },
+      "Schism": {
+        "Seat": "It began over who should sit nearest the lamp. {who} found the doctrine afterwards.",
+        "Letter": "A letter that offered peace had come in time. {who} kept it back until it was too late, and then kept it.",
+        "Group": "Those who left had been meeting for years already, under the name of {group}."
+      },
+      "Crown": {
+        "Line": "The will was one line longer than what was read aloud. {who} did the reading.",
+        "Oath": "{who} swore to have heard the last wishes. {He} was in the stable when they were spoken.",
+        "Group": "It had been settled a month before, at the table of {group}. The quarrel was for the public."
+      },
+      "Deathbed": {
+        "Days": "{subject} had been dead nine days when the bells were rung. {who} had the meals carried up, and carried down again.",
+        "Seal": "Three orders were sealed after {subject} had stopped breathing. {who} held the seal, and the hand.",
+        "Name": "At the end {subject} asked for somebody, and it was not the heir. {who} wrote down that the words were not clear.",
+        "Group": "The physician was changed in the last week. The new one had been chosen by {group}."
+      },
+      "Gate": {
+        "Postern": "The great gate held. The little door beside it was {who}’s to bolt, and it was not bolted.",
+        "Signal": "{who} hung a sheet from an upper window two nights running. On the second it was answered.",
+        "Group": "The soldiers came up through the cellars, and were shown the way by {group}."
+      },
+      "War": {
+        "Letter": "The insult that began it was written at home. {who} had good ink, and a gift for other people’s handwriting.",
+        "Purse": "The treasury was empty, and a war can be paid for later. It was said once, in one room.",
+        "Group": "An envoy had brought terms. They were burned by {group} before anybody who mattered could read them."
+      },
+      "Well": {
+        "Knew": "{who} had known about the water for months, and had been drinking wine.",
+        "Hides": "{who} was having hides washed upstream, at night, because it was forbidden by day."
+      },
+      "Hunger": {
+        "Sold": "The grain had been sold across the border before the harvest failed, and {who} had counted out the sacks.",
+        "Sand": "The granary was full on paper. Behind the first row of sacks there was sand, and {who} had signed for it.",
+        "Group": "There was bread for anybody who knew the door. It was sold by the slice, for {group}.",
+        "GroupTwo": "The carts of grain did set out. They were unloaded one valley too early, for {group}."
+      },
+      "Chair": {
+        "Burned": "There was a letter in favour of {subject}. {who} lit a lamp with it.",
+        "Price": "The post had a price, and it was {who} who named it. {subject} laughed, and that was taken for an answer."
+      },
+      "Goods": {
+        "Officer": "{who} held the lantern, counted the carts, and was paid by the wheel.",
+        "Both": "The captains on both sides took the same share. They had agreed on that before anybody agreed on a border.",
+        "Group": "The sacks were stamped for a mill that had burned down long ago. The stamp was kept by {group}.",
+        "GroupTwo": "It came in coffins, for {group}. The mourners were paid by the day."
+      }
+    },
+    "tell": {
+      "Murder": {
+        "Opened": "The bolt on that door can only be drawn from inside. It had not been forced, and it was not across.",
+        "Paid": "Half a coin lay in the ashes, cut clean, from a mint a long way off.",
+        "Warned": "One grate held a scrap of paper with the end of a word on it. Nobody had asked for a fire that day.",
+        "Away": "A place had been laid at table and then taken away. The cook remembered it because of the good knives."
+      },
+      "Plot": {
+        "Kill": "An old chest has a plan of the house in it, with every stair counted and one door circled.",
+        "Unseat": "There is a list of names, each with a number of men beside it. The sum has been done twice, as if it might improve."
+      },
+      "Informer": {
+        "Informer": "In the list of the accused, one name has been scraped out so well that the parchment shines.",
+        "Overheard": "A purse was paid out “for good ears”, and entered under candles.",
+        "Bill": "The wine bill is still with the papers of the trial. It has five names on it, and seven cups."
+      },
+      "Road": {
+        "Sold": "A tailor wrote down two visits by the same customer: one to ask for credit, and one, a month later, to pay for a winter coat.",
+        "Letters": "The purse was found in a ditch, full. The satchel beside it was empty, and had been buckled again.",
+        "Escort": "Six soldiers ate at the gatehouse that night. The book has them out on the road.",
+        "Paid": "One of the robbers left a belt buckle behind. The crest on it had been filed off."
+      },
+      "Theft": {
+        "Sold": "The lock had been changed a week before, and both keys were signed for in the same hand.",
+        "Pledged": "A lender’s book has a line without a name: “came back to me, as agreed, by the window”.",
+        "Shown": "There were two sets of footprints in the dust. One went straight to the place, and the other followed it."
+      },
+      "LeftBehind": {
+        "Walled": "One wall is thicker than it has any reason to be, and its mortar is better than the rest.",
+        "Bed": "The carter’s list for the last day has one line struck out. Under it, in the same hand: “a bed, with its posts”.",
+        "Unsaid": "They dug up three cellars. At each, somebody brought them bread and never asked what they were looking for."
+      },
+      "Revolt": {
+        "Paid": "For a month, the beer at {place} was paid for in foreign silver. The innkeepers weighed it and said nothing.",
+        "Granary": "The mice of the granary were fat that year. Its keeper wrote it down as a complaint.",
+        "Order": "The order has been kept. The seal is right, the date is right, and the name is spelled wrong."
+      },
+      "Fire": {
+        "Rolls": "After the fire, nobody at {place} owed anything. It took a year for anybody to remark on it.",
+        "Lamp": "Somebody took a lamp to be mended the morning after. It was somebody whose house had not burned.",
+        "Watch": "The watch gave the alarm from the wrong tower, all four of them, in clean boots."
+      },
+      "Heresy": {
+        "Wrote": "An old copy of the teaching survives. Its letters lean the way they do in a sermon against it.",
+        "Names": "The list of names goes street by street. In one street a house is missing."
+      },
+      "Conversion": {
+        "Dream": "There are two drafts of the dream. In the first there is no lion.",
+        "Debt": "The accounts of the temple leave out one week. The dish is still there, burned in the middle."
+      },
+      "Schism": {
+        "Seat": "In the registers they quarrel eleven times about a bench before the word “truth” comes up.",
+        "Letter": "A messenger was paid for a letter that no record speaks of again."
+      },
+      "Crown": {
+        "Line": "The will can be seen by anybody who asks. It has been folded so that the last line is inside the fold.",
+        "Oath": "A groom remembered who had asked him for a horse at that hour. He was given a better place the same week."
+      },
+      "Deathbed": {
+        "Days": "The kitchen sent up nine dinners, and all nine came down cold. The dogs of the house grew fat.",
+        "Seal": "On the last three orders, the wax is a different red.",
+        "Name": "The nurse was asked once about the last word. She said that it was a name, and that she knew nobody who had it."
+      },
+      "Gate": {
+        "Postern": "A small door at {place} was bricked up the year after. The bricks are newer than the reason given for them.",
+        "Signal": "A washerwoman was questioned about a sheet she had not hung."
+      },
+      "War": {
+        "Letter": "The insult is on paper from the court’s own mill. Held to the light, it shows the same jug.",
+        "Purse": "The soldiers were promised land in the first week. Nobody spoke of coin until they asked."
+      },
+      "Well": {
+        "Knew": "One house at {place} had stopped sending for water long before anybody fell ill.",
+        "Hides": "Upstream, the stones of one landing are brown, and nobody will say who works there."
+      },
+      "Hunger": {
+        "Sold": "The toll book has forty carts going out heavy and coming back light, some weeks before.",
+        "Sand": "The floor of the granary has been swept very clean, and there is sand in the cracks."
+      },
+      "Chair": {
+        "Burned": "One letter is entered as received, and never as read.",
+        "Price": "A sum is written on the back of a list of dishes, with a question mark after it."
+      },
+      "Goods": {
+        "Officer": "The hinges of the gate at {place} were oiled that winter. Nobody could remember it being done before.",
+        "Both": "Two captains on opposite sides of a closed border sent each other the same cheese every year."
+      }
+    },
+    "cover": {
+      "Murder": {
+        "0": "{liar} says that it was a stranger, and that the stranger has gone.",
+        "1": "{liar} says that everything has been said at the trial. There were no witnesses at the trial.",
+        "2": "{liar} says that the dead had enemies everywhere, and looks out of the window."
+      },
+      "Plot": {
+        "0": "{liar} says that nothing at all happened that year.",
+        "1": "{liar} says that they met to talk about horses.",
+        "2": "{liar} says that those were suppers between friends, and names friends who were away."
+      },
+      "Informer": {
+        "0": "{liar} says that the court sees everything.",
+        "1": "{liar} says that it came out by chance, over dice.",
+        "2": "{liar} says that there was a search, and cannot say which house."
+      },
+      "Road": {
+        "0": "{liar} says that roads are like that, and always were.",
+        "1": "{liar} says that they were hungry people from over the hills, and that one cannot hang a hill.",
+        "2": "{liar} says that travellers who start late have themselves to blame."
+      },
+      "Theft": {
+        "0": "{liar} says that it was a thief like any other, and has stopped looking.",
+        "1": "{liar} says that it is being cleaned.",
+        "2": "{liar} says that what was taken was a copy. Nobody has seen another."
+      },
+      "LeftBehind": {
+        "0": "{liar} says that there was no time.",
+        "1": "{liar} says that it was on the last cart, and that the last cart was slow.",
+        "2": "{liar} says that nobody remembered it until it rained."
+      },
+      "Revolt": {
+        "0": "{liar} says that it was the drink.",
+        "1": "{liar} says that it was a handful of young people, and gives a number that would fill the square.",
+        "2": "{liar} says that the town has always been loyal, and does not say to whom."
+      },
+      "Fire": {
+        "0": "{liar} says that it was a bakery. There was no bakery in that street.",
+        "1": "{liar} says that it was lightning.",
+        "2": "{liar} says that it was the wind, as if a wind could be tried."
+      },
+      "Heresy": {
+        "0": "{liar} says that they all came back to the faith by themselves.",
+        "1": "{liar} says that there were never more than ten of them.",
+        "2": "{liar} says that it is better not to repeat what they taught, and repeats most of it."
+      },
+      "Conversion": {
+        "0": "{liar} says that it came in a dream.",
+        "1": "{liar} says that the people asked for it.",
+        "2": "{liar} says that nothing has changed except the songs."
+      },
+      "Schism": {
+        "0": "{liar} says that it was about the nature of the holy.",
+        "1": "{liar} says that the others left, and that nobody pushed them.",
+        "2": "{liar} says that it will mend by itself."
+      },
+      "Crown": {
+        "0": "{liar} says that the law is clear, and that the law was never in question.",
+        "1": "{liar} says that there was only one candidate worth the name.",
+        "2": "{liar} says that those who doubted it have all been given something."
+      },
+      "Deathbed": {
+        "0": "{liar} says that it was a peaceful end, at the usual hour.",
+        "1": "{liar} says that everything was done as the dead had wished.",
+        "2": "{liar} says that visitors were turned away because of the draught."
+      },
+      "Gate": {
+        "0": "{liar} says that nobody could have held it.",
+        "1": "{liar} says that there were ten times as many of them.",
+        "2": "{liar} says that the wall was old, and has it repaired where it is sound."
+      },
+      "War": {
+        "0": "{liar} says that there was no other way.",
+        "1": "{liar} says that they began it.",
+        "2": "{liar} says that honour was at stake, and changes the subject."
+      },
+      "Well": {
+        "0": "{liar} says that it was the heat.",
+        "1": "{liar} says that newcomers brought it with them.",
+        "2": "{liar} says that the water is perfectly good, and does not drink any."
+      },
+      "Hunger": {
+        "0": "{liar} says that it was the rain.",
+        "1": "{liar} says that everybody went short, and lets out a belt.",
+        "2": "{liar} says that the granary was opened. It was, at the end."
+      },
+      "Chair": {
+        "0": "{liar} says that there were many good candidates.",
+        "1": "{liar} says that it was a question of age.",
+        "2": "{liar} says that nobody had asked for the post."
+      },
+      "Goods": {
+        "0": "{liar} says that nothing came through.",
+        "1": "{liar} says that it was a gift from a cousin.",
+        "2": "{liar} says that the gate was shut, and it was, by morning."
+      }
+    },
+    "clue": {
+      "Moved": {
+        "0": "{who} left {about} for {at} in {year}. {He} took the cradle and left the good bed.",
+        "1": "{who} moved from {about} to {at} in {year}, and paid a year’s rent in advance on a house {he} had not seen.",
+        "2": "In {year} {who} was living at {at}. The neighbours there were told {he} came from the coast. {He} came from {about}.",
+        "3": "{who} left {about} in {year} with eleven carts, and reached {at} with twelve.",
+        "4": "Since {year}, {who} lived at {at}, and never again went back to {about}, even for a burial."
+      },
+      "Office": {
+        "0": "{who} was given a post in {year}. The roll has a space for the reason, and the space is empty.",
+        "1": "{who} was raised in {year}, ahead of people who had waited longer. None of them complained, which was noted.",
+        "2": "On taking office in {year}, {who} asked for one thing: the old papers of {place}, to put them in order.",
+        "3": "{who} took a post in {year}, and had a lock put on a room that had never had one.",
+        "4": "When {who} was sworn in, in {year}, somebody at the back laughed. Three people wrote it down, and none wrote who."
+      },
+      "Wedding": {
+        "0": "{who} married in {year}. The bill for the feast was settled by somebody who was not invited.",
+        "1": "At the wedding of {who}, in {year}, one table was kept empty all evening and served all the same.",
+        "2": "{who} married in {year}, with a silver dish among the gifts, and no name on it.",
+        "3": "{who} was married in {year}, in a hurry, on a day when the priest had said that he was ill."
+      },
+      "Grave": {
+        "0": "{who} died in {year} and lies at {at}. Somebody has paid for the stone to be turned to face the wall.",
+        "1": "{who} died in {year}. On the grave at {at} the date of birth is right, and there is a second date under it that is not the death.",
+        "2": "{who} was buried at {at} in {year}, with a small key in one hand. The gravedigger tried it on every door he knew.",
+        "3": "{who} died in {year}, at {at}, and talked all night. The nurse was moved to another house the next day.",
+        "4": "Every year a jug of milk is left on the grave of {who}, dead at {at} in {year}. The dairy is paid from elsewhere."
+      },
+      "Journey": {
+        "0": "{who} went to {at} in {year}, on business. {He} came back with new shoes and no business done.",
+        "1": "The gate book of {at} has {who} coming in with two companions in {year}, and leaving with one.",
+        "2": "{who} was at {at} in {year}, and wrote home about the weather, four times in one week.",
+        "3": "In {year}, at {at}, {who} asked an innkeeper to remember that {he} had been there. The innkeeper remembered being asked.",
+        "4": "{who} set out for {at} in {year}, a day earlier than {he} had said."
+      },
+      "Book": {
+        "0": "In {the:at}, a leaf has been cut out close to the thread. The page before it speaks of {when}.",
+        "1": "Somebody has written in the margin of {the:at}, beside the year {when}: “ask who paid”.",
+        "2": "{cap:the:at} falls open by itself at one page. It is a dull page, about {when}.",
+        "3": "Between two leaves of {the:at} there is a pressed flower and a list of six names. Five are crossed out.",
+        "4": "Whoever last read {the:at} at {place} left a hair across the year {when}. It has been moved."
+      },
+      "Work": {
+        "0": "There is a neat scratch under {the:at}, and it is a date: {when}.",
+        "1": "{cap:the:at} was at {place} in {when}. It was wrapped in a cloth that came from another house, and the cloth was kept.",
+        "2": "Those who polish {the:at} leave one spot alone. They were told to, in {when}, and have not been told why.",
+        "3": "In the inventory of {when}, {the:at} is entered twice, in two hands. One of the hands wrote nothing else."
+      },
+      "House": {
+        "0": "The readers’ book of {the:at} has one name for {when} under a drop of ink. The drop is very round.",
+        "1": "{cap:the:at} still holds a box of letters from {when} that was given on one condition: that somebody ask for it by name.",
+        "2": "A scribe of {the:at} copied the same page nine times in {when}. The ninth differs by a word.",
+        "3": "In {when}, somebody asked at {the:at} how long ink takes to look old."
+      },
+      "Shrine": {
+        "0": "Since {when}, somebody has left a candle at {the:at} on the same night every year. It is always half burned already.",
+        "1": "Among the offerings at {the:at} is a purse from {when}, sewn shut. Nobody has liked to open it.",
+        "2": "In {when}, somebody confessed at {the:at} and then asked whether the walls were thick.",
+        "3": "A prayer for the dead has been paid for at {the:at} since {when}. The name to be read is “you know who”."
+      },
+      "Road": {
+        "0": "In {when}, the tolls on this road add up to one cart more than anybody saw.",
+        "1": "A carter on this road was paid, in {when}, for waiting. He did not say for whom, and complained of the cold.",
+        "2": "At a halt on this road, the innkeeper keeps a cloak left behind in {when}. It has been asked for once, by somebody it did not fit.",
+        "3": "The horses hired on this road in {when} came back by another one."
+      },
+      "Maker": {
+        "0": "{who} was asked in {when} for two of the same thing, and told to forget the second.",
+        "1": "The order book of {who} has a job for {when} with a price, a date and no customer.",
+        "2": "{who} was paid well in {when} to mend something, and paid again not to say what was broken.",
+        "3": "In {when} {who} worked three nights with the shutters closed, and gave the apprentices a holiday."
+      },
+      "Kin": {
+        "0": "{who} asked one question in {when}, in front of everybody. {He} was not answered, and never asked again.",
+        "1": "{who} was sent the things of {about} in a box, in {when}. There was one glove too many.",
+        "2": "{who} was offered money in {when}, and would only take half, so as to be able to say so.",
+        "3": "{who} kept the last letter from {about}. It says that all is well, in a hand that is not quite steady.",
+        "4": "For years after {when}, {who} greeted everybody at {place} except one house."
+      },
+      "Wall": {
+        "0": "On the inner side of the wall at {at}, at the height of a kneeling person, somebody has cut the year {when}.",
+        "1": "One stone in the wall at {at} is loose, and has been put back carefully ever since {when}.",
+        "2": "The guard list at {at} for {when} has the same man on two towers at once.",
+        "3": "A torch ring on the wall at {at} was moved a hand’s breadth in {when}. From there one sees a different street."
+      },
+      "Ledger": {
+        "0": "The accounts of {at} for {when} have a payment “for silence in the street”. They mean straw, says the clerk.",
+        "1": "In the accounts of {at}, one week of {when} is written in a better hand than all the others.",
+        "2": "In {when}, {at} paid a man for ringing a bell, and another for not hearing it.",
+        "3": "The town of {at} bought forty candles in {when}, for a council that lasted, by its own minutes, a quarter of an hour.",
+        "4": "A fine was paid at {at} in {when}, in full, by somebody who had not yet been accused.",
+        "5": "The register of {at} for {when} got wet. Only that year, and only in the middle."
+      },
+      "Stone": {
+        "0": "There is a flat stone at {at} with {when} cut into it and nothing else. People step around it.",
+        "1": "At {at}, one doorstep is worn on the wrong side: people came to that house from the back.",
+        "2": "Under a hearth at {at} there is a jar, and in the jar {when} on a slip of lead.",
+        "3": "A tree was planted at {at} in {when}, very close to a wall, by people who were not gardeners.",
+        "4": "The path behind {at} makes a bend around nothing. It has done so since {when}."
+      },
+      "Witness": {
+        "0": "{who} was there in {when}, and told it many times. The number of people in the room changed. The one by the door did not.",
+        "1": "{who} swore in {when} to have seen nothing, and described very well where {he} had been standing.",
+        "2": "{who} was heard in {when}, for a whole afternoon. The record of it is four lines long.",
+        "3": "{who} was asleep that night, by {his} own account, and can say at what hour the dogs barked.",
+        "4": "In {when}, {who} was asked what the stranger looked like, and answered before anybody had said that there was a stranger.",
+        "5": "{who} could name everybody who was there in {when}, and always counted one more than were named.",
+        "6": "After {when}, {who} would not take the short way through {place} any more.",
+        "7": "{who} had a story about {when}, and stopped in the same place each time to look for a word."
+      },
+      "Sign": {
+        "0": "Low on a doorpost at {at}, somebody has scratched {sign}.",
+        "1": "On the back of the report there is a small drawing: {sign}. The report does not mention it.",
+        "2": "A carpenter at {at} was asked to plane something off a door. It was {sign}.",
+        "3": "Children at {at} draw {sign} on the ground and jump over it. They cannot say who taught them.",
+        "4": "{cap:sign}: it was found baked into a loaf at {at}, and the baker was as surprised as anybody.",
+        "5": "In {when} a seal at {at} left the wrong mark in the wax: {sign}. The letter was sent all the same.",
+        "6": "There is {sign} on the underside of a bench at {at}, where only somebody hiding would see it."
+      }
+    },
+    "lead": {
+      "Moved": {
+        "0": "It leads to {who}, who did not stay.",
+        "1": "Ask, then, why {who} packed."
+      },
+      "Office": {
+        "0": "Then look at what {who} was given.",
+        "1": "{who} did well out of that year."
+      },
+      "Wedding": {
+        "0": "There was a wedding soon after.",
+        "1": "{who} had something to celebrate."
+      },
+      "Grave": {
+        "0": "The next thing to read is a gravestone.",
+        "1": "{who} knew more, and is buried with it."
+      },
+      "Journey": {
+        "0": "Somebody was on the road just then.",
+        "1": "See where {who} went."
+      },
+      "Book": {
+        "0": "There is a book that should have said so.",
+        "1": "The rest was written down, once."
+      },
+      "Work": {
+        "0": "Something that was in the room can still be looked at.",
+        "1": "Then turn {the:at} over."
+      },
+      "House": {
+        "0": "Somebody had asked for books about it.",
+        "1": "The papers went to {the:at}."
+      },
+      "Shrine": {
+        "0": "Somebody has it on their conscience.",
+        "1": "It is being prayed for, too."
+      },
+      "Road": {
+        "0": "Whoever came had to come by a road.",
+        "1": "The horses remember more than the riders."
+      },
+      "Maker": {
+        "0": "Somebody had to make the thing.",
+        "1": "{who} had an order that week."
+      },
+      "Kin": {
+        "0": "The family never let it rest.",
+        "1": "{who} was told something else."
+      },
+      "Wall": {
+        "0": "The wall has something to add.",
+        "1": "Go and look at the wall, on the inner side."
+      },
+      "Ledger": {
+        "0": "Somebody paid for it, and it was written down.",
+        "1": "The town keeps its accounts."
+      },
+      "Stone": {
+        "0": "There is a mark on the ground.",
+        "1": "The place itself has kept something."
+      },
+      "Witness": {
+        "0": "Somebody else was there.",
+        "1": "{who} has told it before, and not always the same way."
+      },
+      "Sign": {
+        "0": "What is left is a drawing.",
+        "1": "One thing more, and it has no words."
+      },
+      "Tell": {
+        "0": "One thing is left, and it is small.",
+        "1": "After that, only this remains."
+      },
+      "Next": {
+        "0": "The same people come back in {year}, at {place}.",
+        "1": "It does not end here. There is the year {year}, and {place}."
+      }
+    },
+    "sign": {
+      "WetRope": "a knot with both ends cut off",
+      "NinthDoor": "nine strokes, the last one lying down",
+      "SaltedHands": "an open hand without a thumb",
+      "LeftGlove": "a left hand with a cross in the palm",
+      "EmptyChair": "a chair seen from behind",
+      "Lanterns": "a lantern with a bar across it",
+      "OwedBread": "a round loaf with a quarter gone",
+      "FourNails": "four dots in a square, one of them hollow",
+      "Threshers": "a flail under a thin moon",
+      "Tallow": "a candle burning at the wrong end",
+      "DryFord": "three waves and a footprint",
+      "Cuckoos": "an egg too large for its nest",
+      "LongSpoons": "a spoon twice as long as it should be",
+      "BlindMule": "the head of a mule without an eye",
+      "SecondSupper": "two plates, one on top of the other",
+      "HollowLoaf": "a loaf with a ring drawn inside it",
+      "EelPot": "a basket with one curved line in it",
+      "ShortTally": "a tally stick with one notch too many",
+      "LampBelow": "a lamp upside down",
+      "NamelessDay": "seven strokes and a gap",
+      "WellListeners": "an ear inside a circle",
+      "AshMothers": "a grey thumbprint",
+      "Moth": "a moth with one wing",
+      "SwallowedKey": "a key inside a mouth",
+      "TurnedFaces": "a face with nothing on it",
+      "SleepersTable": "a table with closed eyes all around it",
+      "ThirdBell": "three bells, the third without a clapper",
+      "GreenWax": "a drop, coloured green",
+      "BackStairs": "a stair that goes down to the left",
+      "TableForSix": "six dots around a line",
+      "FoldedLetter": "a square with one corner folded in",
+      "ColdKitchen": "a cooking pot with a star in it",
+      "HoodedBird": "a bird with a bag over its head",
+      "SilverThimble": "a thimble with a hole in it",
+      "BlueCurtain": "a curtain with two feet under it",
+      "GoodCousins": "two hands, each wearing the other’s ring"
+    },
+    "aim": {
+      "Brotherhood": {
+        "0": "to see that whoever has robbed {place} by law is robbed by night",
+        "1": "to pay each other’s debts, and then to call on those who hold them",
+        "2": "to have a say in who governs {place}, without ever sitting at the table",
+        "3": "to settle what the courts of {place} will not hear",
+        "4": "to keep an old promise that only the eldest of them can recite"
+      },
+      "Smugglers": {
+        "0": "to bring into {place} whatever is forbidden, dear or late",
+        "1": "never to pay a toll, on principle first and for profit second",
+        "2": "to keep one road open whoever is at war",
+        "3": "to own the price of salt at {place}",
+        "4": "to be needed, so as never to be hanged"
+      },
+      "Cult": {
+        "0": "to keep awake something that they say sleeps under {place}",
+        "1": "to pray in the old words, which nobody is allowed to translate",
+        "2": "to wait for a day that they have already had to put off twice",
+        "3": "to gather the dead who were refused a grave, and give them names",
+        "4": "to prove that the faith of {place} was once theirs"
+      },
+      "Cabal": {
+        "0": "to choose who comes next, and to have him thank somebody else for it",
+        "1": "to have every letter read before the one it is written to",
+        "2": "to keep the throne weak, and the stewards rich",
+        "3": "to bring back a house that they say was cheated",
+        "4": "to see to it that no war ends before it has paid"
+      }
+    },
+    "open": {
+      "War": {
+        "title": "{a} at war with {b}",
+        "a": "{a} wants a peace that says it was right to begin.",
+        "b": "{b} wants its land quiet again, and somebody else to pay for it.",
+        "why": "They have been fighting since {year}, over {cause}.",
+        "may": {
+          "0": "Whoever runs short of men first may offer terms, and call them generous.",
+          "1": "An ally on either side may find that it has reasons to go home.",
+          "2": "A town near the fighting may open its gates to save its roofs."
+        }
+      },
+      "Land": {
+        "title": "{a} and {b} over {c}",
+        "a": "{a} wants {c} back.",
+        "b": "{b} wants everybody to forget that {c} was ever anything else.",
+        "why": "{b} took {c} from {a} in {year}.",
+        "may": {
+          "0": "Those who live there may be asked whom they pay, and may have to answer twice.",
+          "1": "A marriage may be proposed, with {c} as the dowry.",
+          "2": "A border stone may move one night, and a war with it.",
+          "3": "An old map may be found, very old and very clean.",
+          "4": "The harvest there may be cut by one side and carted by the other.",
+          "5": "{b} may offer half of it, the half with the marsh."
+        }
+      },
+      "Relic": {
+        "title": "{a} and {b} over {the:c}",
+        "a": "{a} wants {the:c} returned.",
+        "b": "{b} wants to keep {the:c}, and to be thanked for the care taken.",
+        "why": "It came to {b} in {year}. {a} has not forgotten it.",
+        "may": {
+          "0": "Somebody may offer to steal it back.",
+          "1": "A copy may be handed over with great ceremony.",
+          "2": "It may be lent for a feast, and not come home.",
+          "3": "It may be broken on the way home, and each side will know who did it.",
+          "4": "Pilgrims may settle the matter by walking to where it is.",
+          "5": "Somebody may say that it was never real, and be thanked by nobody."
+        }
+      },
+      "Hatred": {
+        "title": "{a} and {b} watch each other",
+        "a": "{a} wants {b} smaller.",
+        "b": "{b} wants {a} to stop counting its towns.",
+        "why": "Their last war ended in {year}. Nothing else did.",
+        "may": {
+          "0": "An insult at a wedding may be enough.",
+          "1": "Merchants may keep the peace that the courts do not.",
+          "2": "A third realm may gain by carrying messages between them, slowly.",
+          "3": "Letters may be opened on both sides, and complained of on both sides.",
+          "4": "A shared bad year may make them civil, until the harvest.",
+          "5": "A ferryman may be arrested as a spy, and turn out to be one."
+        }
+      },
+      "Homage": {
+        "title": "{a} under {b}",
+        "a": "{a} wants to stop kneeling.",
+        "b": "{b} wants the tribute on the day it is due.",
+        "why": "{a} has been the vassal of {b} since {year}.",
+        "may": {
+          "0": "The tribute may come late, to see what happens.",
+          "1": "{b} may ask for soldiers at a bad moment.",
+          "2": "A new ruler on either side may have the oath read again, and hear something different in it."
+        }
+      },
+      "Throne": {
+        "title": "{a} and the throne of {c}",
+        "a": "{a} wants the throne that went to {b}.",
+        "b": "{b} wants to reign without hearing the word “lawful”.",
+        "why": "{a} disputed the succession of {b} in {year}, and lost.",
+        "may": {
+          "0": "{a} may be given a post a long way off.",
+          "1": "A neighbour may discover that it always believed {a}.",
+          "2": "They may be reconciled in public, with their hands on their swords."
+        }
+      },
+      "Regency": {
+        "title": "Who holds {c}",
+        "a": "{a} wants the regency to last.",
+        "b": "{b} wants to be let in when the council meets.",
+        "why": "{a} governs {c} in the name of {b}, who is {n}.",
+        "may": {
+          "0": "The day of majority may be found to have been counted wrong.",
+          "1": "Those at court may begin to greet the child first.",
+          "2": "{a} may be glad to give it up, and nobody will believe it."
+        }
+      },
+      "House": {
+        "title": "{cap:the:a} without a throne",
+        "a": "{cap:the:a} want back the throne of {c}.",
+        "b": "{cap:the:b} want the old portraits taken down.",
+        "why": "{cap:the:b} took the throne of {c} from them in {year}.",
+        "may": {
+          "0": "A marriage may join the two, and settle it for as long as it lasts.",
+          "1": "An old servant may turn up with a seal.",
+          "2": "One of the fallen house may prefer to be left alone, and not be allowed to.",
+          "3": "Somebody may count the generations again, and get another number.",
+          "4": "A neighbour may lodge one of them, and call it a visit.",
+          "5": "A child may be named after the last of the old line, on either side."
+        }
+      },
+      "Taken": {
+        "title": "{a} between {c} and {b}",
+        "a": "{a} remembers that it was founded by {c}, and wants to be asked.",
+        "b": "{b} wants its taxes, and no songs.",
+        "why": "{a} was founded by {c}. {b} has held it since {year}.",
+        "may": {
+          "0": "{c} may send a gift for the town’s feast, and wait to see whether it is refused.",
+          "1": "The governor may learn the old songs, which would work better than the garrison.",
+          "2": "A rising may begin with a flag that everybody thought was lost.",
+          "3": "{b} may move the market to another town, and say it was for the bridge.",
+          "4": "Half the council may write to {c}, and the other half may read the letter first.",
+          "5": "The town may decide that it belongs to nobody, and learn what that costs."
+        }
+      },
+      "Creed": {
+        "title": "What {a} prays to",
+        "a": "{a} wants to keep {the:c}.",
+        "b": "{b} wants its towns to pray to {the:d}.",
+        "why": "{a} follows {the:c}. The court of {b} follows {the:d}.",
+        "may": {
+          "0": "A temple may be offered as a gift, and be hard to refuse.",
+          "1": "Both feasts may be kept, by people who are fond of feasts.",
+          "2": "A priest may be sent who listens, which has been tried less often.",
+          "3": "The court may count who comes on feast days, and the town may send its cousins.",
+          "4": "Two families may stop marrying each other, and then ten.",
+          "5": "The town may change its prayers and keep the old candles."
+        }
+      },
+      "Heresy": {
+        "title": "What is taught at {a}",
+        "a": "Some at {a} want to go on teaching that {claim}.",
+        "b": "The elders of {the:b} want them to stop, or at least to whisper.",
+        "why": "It has been taught there since {year}.",
+        "may": {
+          "0": "A court may forbid it, and make it better known.",
+          "1": "The faith may take it in, and say that it always thought so.",
+          "2": "Those who hold it may leave, and take the best singers with them.",
+          "3": "Somebody may write it down, which would make it easier to carry.",
+          "4": "The one who teaches it best may be offered a good post, far away.",
+          "5": "They may split in two over a detail, and save the elders the trouble."
+        }
+      },
+      "Schism": {
+        "title": "{cap:the:a} and {the:b}",
+        "a": "Those who follow {the:a} want it called a faith, and not a quarrel.",
+        "b": "Those who follow {the:b} want their people back, or their bells.",
+        "why": "{cap:the:a} broke away from {the:b} in {year}.",
+        "may": {
+          "0": "A town that has both may have to choose which way its gate faces.",
+          "1": "A ruler may take sides for reasons that have nothing to do with prayer.",
+          "2": "They may share a holy place by the hour, and quarrel over the clock.",
+          "3": "One may take the other’s songs, and change the last verse.",
+          "4": "A learned meeting may be held, and end with a third faith.",
+          "5": "Both may claim the same dead, and tend the graves twice."
+        }
+      },
+      "Revolt": {
+        "title": "{a} after the rising",
+        "a": "{a} wants what it rose for in {year}.",
+        "b": "{b} wants it called a misunderstanding.",
+        "why": "{a} rose against {b} in {year}.",
+        "may": {
+          "0": "An amnesty may be read out with some names left off.",
+          "1": "The next bad harvest may be blamed on the court, whoever is to blame.",
+          "2": "Somebody may put up a stone for the dead, and the court will have to decide whether it can read.",
+          "3": "The tax may be halved, and collected twice.",
+          "4": "Those who opened the gates to the soldiers may find it hard to sell anything.",
+          "5": "A new governor may ask what happened, and be told eleven stories."
+        }
+      },
+      "Chair": {
+        "title": "{a}, {b} and one post",
+        "a": "{a} wants the post, or an apology.",
+        "b": "{b} wants to be judged by the work.",
+        "why": "In {year}, {a} was passed over in favour of {b}.",
+        "may": {
+          "0": "Those who supported {a} may do their work slowly.",
+          "1": "Another post may be found, with a longer title.",
+          "2": "A mistake of {b} may be remembered longer than it deserves.",
+          "3": "{a} may ask for the accounts to be read aloud.",
+          "4": "{b} may ask {a} for advice, which would be either kind or clever.",
+          "5": "The post itself may be done away with."
+        }
+      },
+      "Rivals": {
+        "title": "{a} against {b}",
+        "a": "{a} wants {b} to say it aloud, in front of the same people.",
+        "b": "{b} wants to be left out of it.",
+        "why": "It goes back to {year}.",
+        "may": {
+          "0": "A friend of both may arrange a dinner, and regret it.",
+          "1": "One may need the other’s signature.",
+          "2": "It may pass to their children, who do not know what it was about.",
+          "3": "One may fall ill, and find the other at the door with soup.",
+          "4": "A third person may repeat something, with improvements.",
+          "5": "Both may be put in charge of the same bridge."
+        }
+      },
+      "Revenge": {
+        "title": "What {a} has sworn",
+        "a": "{a} wants to be avenged.",
+        "b": "{b} wants to grow old.",
+        "why": "{a} has been set on it since {year}.",
+        "may": {
+          "0": "{a} may find {b}, and find somebody older than expected.",
+          "1": "A price may be agreed on, as is done in such cases.",
+          "2": "Somebody else may get there first."
+        }
+      },
+      "Robbers": {
+        "title": "The roads around {a}",
+        "a": "{cap:company} wants to be paid, by a lord or by the road.",
+        "b": "{a} wants its carts to arrive.",
+        "why": "{cap:company} has been without a war since {year}, and lives off the road.",
+        "may": {
+          "0": "Somebody may hire them, which would only move the trouble.",
+          "1": "Winter may do what the levies have not.",
+          "2": "Some of them may ask for land, and turn out to be good neighbours."
+        }
+      }
+    },
+    "warCause": {
+      "BorderDispute": "a frontier",
+      "Conquest": "land it had not held before",
+      "DynasticClaim": "a claim to a throne",
+      "Revanche": "land lost in an earlier war",
+      "RelicClaim": "a holy thing in the wrong hands",
+      "ReligiousWar": "the faith",
+      "Homage": "a tribute that was not paid",
+      "Unknown": "a reason nobody wrote down"
+    },
+    "lever": {
+      "realm": "{n} towns, and {m} people",
+      "realmOne": "one town, and {m} people",
+      "ally": "an alliance with {x}",
+      "vassal": "{x}, its vassal",
+      "holds": "being there, and holding it",
+      "walls": "walls",
+      "people": "{n} people",
+      "roads": "{n} trade roads that everybody needs",
+      "creed": "{x}, which prays as it does",
+      "founder": "{x}, which founded it and still stands",
+      "title": "the post of {title}",
+      "kin": "blood ties to {x}",
+      "house": "the name of {the:x}",
+      "friends": "{n} friends who would come if asked",
+      "patience": "patience, at {n}",
+      "members": "{n} living members",
+      "reigned": "{n} rulers in its past",
+      "one": "one ruler in its past",
+      "faithTowns": "{n} towns that follow it",
+      "faithTown": "one town that follows it",
+      "court": "the court of {x}",
+      "share": "about {n} in a hundred of the faithful there",
+      "men": "{n} men who know their trade",
+      "nothing": "nothing but being in the right, as it sees it"
+    },
+    "truceNote": "A truce holds between them until {year}.",
+    "groupKind": {
+      "Brotherhood": "Brotherhood",
+      "Smugglers": "Smugglers",
+      "Cult": "Hidden cult",
+      "Cabal": "Cabal"
+    },
+    "role": {
+      "Founder": "began it",
+      "Purse": "kept the money",
+      "Hand": "did what was asked",
+      "Ear": "listened"
+    },
+    "end": {
+      "DiedOut": "The last of them stopped coming in {year}.",
+      "Uncovered": "They were found out, and tried in {year}.",
+      "Scattered": "They scattered in {year}, when {place} was left.",
+      "None": "They still meet."
+    },
+    "kind": {
+      "Murder": "Murder",
+      "Plot": "Plot",
+      "Informer": "Informer",
+      "Road": "Ambush",
+      "Theft": "Theft",
+      "LeftBehind": "Lost thing",
+      "Revolt": "Rising",
+      "Fire": "Fire",
+      "Heresy": "Heresy",
+      "Conversion": "Conversion",
+      "Schism": "Schism",
+      "Crown": "Throne",
+      "Deathbed": "Deathbed",
+      "Gate": "Betrayed town",
+      "War": "Cause of a war",
+      "Well": "Foul water",
+      "Hunger": "Hunger",
+      "Chair": "Post refused",
+      "Goods": "Smuggling"
+    },
+    "page": {
+      "title": "Secrets",
+      "intro": "What nobody says aloud in {year}, and how to find it out. The events are those of the chronicle. What is behind them was made up to fit, and is covered until you ask for it.",
+      "without": "This world was made without its secrets.",
+      "badge": "Secret",
+      "trails": "Trails",
+      "groups": "Hidden groups",
+      "conflicts": "Open conflicts",
+      "trailsIntro": "Each clue can be read without giving the truth away, and leads to the next.",
+      "groupsIntro": "Who they are, and what is laid at their door, stays covered until you ask.",
+      "conflictsIntro": "What the year {year} leaves unsettled, as the history has it. What may come of it is only what might.",
+      "fact": "What the chronicle says",
+      "noFact": "The chronicle has nothing about it.",
+      "said": "What is said",
+      "trail": "The trail",
+      "reveal": "Uncover the truth",
+      "hide": "Cover it again",
+      "covered": "The truth is covered.",
+      "truth": "The truth",
+      "knows": "Who knows",
+      "lies": "Who lies about it",
+      "nobody": "Nobody alive.",
+      "dead": "died in {year}",
+      "deadF": "died in {year}",
+      "alive": "still alive",
+      "recorded": "Held by the history itself",
+      "recordedHint": "The history holds this. Only the words were added.",
+      "imagined": "Made up to fit",
+      "imaginedHint": "The history does not say this. It fits what the history does say.",
+      "aim": "What they want",
+      "sign": "Their sign",
+      "home": "At {place}, since {year}.",
+      "members": "Members",
+      "deeds": "Laid at their door",
+      "openGroup": "Uncover the group",
+      "since": "since {year}",
+      "behind": "Behind it: {group}",
+      "who": "What each has to press with",
+      "may": "What may happen",
+      "clueHere": "A clue is kept here",
+      "clueOf": "Follow the trail",
+      "openAbout": "Unsettled",
+      "groupsAt": "Hidden at {place}",
+      "all": "All",
+      "search": "Search…",
+      "none": "Nothing matches.",
+      "more": "Show {n} more",
+      "still": "Still open"
     }
   }
 }

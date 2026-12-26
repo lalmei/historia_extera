@@ -73,6 +73,7 @@ import { LegendsPage } from './views/Legends';
 import { NaturePage } from './views/Nature';
 import { TravelPage } from './views/Travel';
 import { PaperPage, PapersPage } from './views/Papers';
+import { SecretsPage } from './views/Secrets';
 import { RuinsPage } from './views/Ruins';
 import { ClaimPage, KnowledgePage } from './views/Knowledge';
 import { MapPage } from './views/MapPage';
@@ -313,6 +314,8 @@ function renderRoute(world: World, { path, params }: Route) {
       return <CustomsPage world={world} />;
     case 'papers':
       return <PapersPage world={world} />;
+    case 'secrets':
+      return <SecretsPage world={world} params={params} />;
     case 'art':
       return <ArtifactList world={world} />;
     case 'plague':

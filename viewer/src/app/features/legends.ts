@@ -53,10 +53,10 @@ export const taleWorld = (world: World): TaleWorld => ({
   isEmpty: (town) => settlementOf(world, town)?.abandonedYear !== undefined,
 });
 
-const PRONOUNS: Record<Language, Record<'Male' | 'Female', Record<string, string>>> = {
+export const PRONOUNS: Record<Language, Record<'Male' | 'Female', Record<string, string>>> = {
   en: {
-    Male: { he: 'he', He: 'He', his: 'his', His: 'His', him: 'him' },
-    Female: { he: 'she', He: 'She', his: 'her', His: 'Her', him: 'her' },
+    Male: { he: 'he', He: 'He', his: 'his', His: 'His', him: 'him', himself: 'himself' },
+    Female: { he: 'she', He: 'She', his: 'her', His: 'Her', him: 'her', himself: 'herself' },
   },
   fr: {
     Male: { il: 'il', Il: 'Il', le: 'le', lui: 'lui', e: '' },
@@ -115,13 +115,17 @@ export function taleLine(language: Language, world: TaleWorld, legend: Legend, t
   };
 
   const of = `${legend.subjectId}/${legend.aboutYear}${slot === 'opening' ? telling.tellerId : ''}`;
-  return linkedLine(language, translateIn(language, 'folklore', variant(language, key, of)), ids, texts, world.nameOf);
+  return fillLine(language, translateIn(language, 'folklore', variant(language, key, of)), world.nameOf, ids, texts);
 }
 
-/** A sentence with its names cut out for linking. `ids` are the names in it, `texts` its other words. */
-export function linkedLine(
-  language: Language, template: string, ids: Record<string, EntityId | undefined>, texts: Record<string, string>,
-  nameOf: (id: EntityId) => string,
+/**
+ * Fills the slots of one sentence. `ids` become links and `texts` are said as they are.
+ *
+ * An article before a slot joins what follows in French, and is "the" in English: `{de:who}`, `{the:thing}`.
+ */
+export function fillLine(
+  language: Language, template: string, nameOf: (id: EntityId) => string,
+  ids: Readonly<Record<string, EntityId | undefined>>, texts: Readonly<Record<string, string | undefined>>,
 ): LinkedPart[] {
   const parts: LinkedPart[] = [];
   const say = (text: string) => {
@@ -130,14 +134,14 @@ export function linkedLine(
     else if (text) parts.push({ type: 'text', text });
   };
   let end = 0;
-  for (const token of template.matchAll(/\{(cap:)?(?:(le|de|a):)?(\w+)\}/g)) {
+  for (const token of template.matchAll(/\{(cap:)?(?:(le|de|a|the):)?(\w+)\}/g)) {
     say(template.slice(end, token.index));
     end = token.index + token[0].length;
     const [whole, cap, article, name] = token;
     const id = ids[name];
     if (!id) {
-      const word = texts[name] ?? whole;
-      const text = article && language === 'fr' ? withArticle(article === 'a' ? 'au' : article as ArticleMark, word) : word;
+      const said = texts[name] ?? whole;
+      const text = article && article !== 'the' && language === 'fr' ? withArticle(article === 'a' ? 'au' : article as ArticleMark, said) : said;
       say(cap ? capital(text) : text);
       continue;
     }

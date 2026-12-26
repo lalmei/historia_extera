@@ -1235,7 +1235,15 @@
     "MineWorkedOut": "Le dernier minerai {de}{frdata:metal:mines} sort des mines {de}{subject}[, après {frdata:years} d’extraction].",
     "SeamFound": "Les mineurs {de}{subject} découvrent un nouveau filon {de}{frdata:metal:mines}[ {frdata:deep:mines}].",
     "OreFoundAfar": "Des prospecteurs {de}{location} trouvent du minerai {de}{frdata:metal:mines} dans le pays {de}{subject}, où personne n’exploitait de mine.",
-    "MiningRush": "Le bruit d’un riche filon {de}{frdata:metal:mines} à {subject} se répand, et environ {frdata:people} personnes accourent."
+    "MiningRush": "Le bruit d’un riche filon {de}{frdata:metal:mines} à {subject} se répand, et environ {frdata:people} personnes accourent.",
+    "NightKilling": "Un matin, on trouve {subject} {fr:subject:mort|morte|sans vie}[ à {location}]. Personne n’a rien entendu.",
+    "NightKilling.self": "[{self:subject}{cap}est {fr:self:trouvé mort|trouvée morte|trouvé sans vie} un matin[ à {location}]. Personne n’a rien entendu.]",
+    "ThingStolen": "Un matin, {le}{subject} n’est plus à {location}, et aucune serrure n’est forcée.",
+    "GoodsSmuggled": "Du grain entre de nuit à {subject}, et personne n’a payé de péage.",
+    "RisingStirred": "À {subject}, quelqu’un paie à boire à tout le monde, et demande à qui sert {object}.",
+    "GroupUncovered": "À {subject}, on découvre {frdata:group}, {frdata:years} après leur première réunion.",
+    "GroupTried": "{subject} juge ce qu’on a pu trouver {de}{frdata:group} : {frdata:dead:heresy}[, dont {object}].",
+    "GroupTried.self": "[{self:object}{cap}est {fr:self:jugé|jugée|jugé(e)} à {subject} pour avoir fait partie {de}{frdata:group}.]"
   },
   "eventLabels": {
     "WorldCreated": "Début des archives",
@@ -1375,6 +1383,12 @@
     "HeresyTried": "Procès d’hérétiques",
     "HeresyAccepted": "Enseignement admis",
     "HeresyEnded": "Fin d’une hérésie",
+    "NightKilling": "Meurtre dans la nuit",
+    "ThingStolen": "Vol",
+    "GoodsSmuggled": "Contrebande",
+    "RisingStirred": "Agitation",
+    "GroupUncovered": "Groupe découvert",
+    "GroupTried": "Procès d’un groupe caché",
     "TownBurned": "Grand incendie",
     "TownRebuilt": "Reconstruction",
     "WaterSickened": "Eau malsaine",
@@ -4591,6 +4605,7 @@
       "drowning at sea": "une noyade en mer",
       "poison in the cup": "le poison versé dans sa coupe",
       "a blade at court": "un coup de lame à la cour",
+      "a knife in the dark": "un coup de couteau dans la nuit",
       "defending the seat against the rising": "la défense du siège contre les insurgés",
       "an earthquake": "un tremblement de terre",
       "an eruption": "une éruption",
@@ -4636,6 +4651,7 @@
       "years of decline": "des années de déclin",
       "abandoned with the town": "avec l’abandon de la localité",
       "in the sack": "pendant le sac de la localité",
+      "carried off in the night": "emporté dans la nuit",
       "time": "le temps",
       "the sack": "le sac",
       "the town's abandonment": "l’abandon de la localité",
@@ -4808,6 +4824,7 @@
       "for {n} wars won and none lost": "pour {n} guerres gagnées sans aucune perdue",
       "for {n} wars lost and none won": "pour {n} guerres perdues sans aucune gagnée",
       "for {n} pilgrimages made": "pour {n} pèlerinages accomplis",
+      "for what was done in secret": "pour ce qui fut fait en secret",
       "for teaching against the faith": "pour avoir enseigné contre la foi"
     },
     "number": {
@@ -5801,6 +5818,44 @@
       "is [from, to], from 0 at the north edge to 1 at the south": "deux nombres, de 0 au bord nord à 1 au bord sud",
       "counts years before the end, from 1": "se compte en années avant la fin, à partir de 1",
       "cannot be negative; 0 is for life": "ne peut pas être négatif ; 0 veut dire à vie"
+    },
+    "group": {
+      "the Brothers of the Wet Rope": "les Frères de la corde mouillée",
+      "the Ninth Door": "la Neuvième Porte",
+      "the Salted Hands": "les Mains salées",
+      "the Left Glove": "le Gant gauche",
+      "the Guests of the Empty Chair": "les Convives de la chaise vide",
+      "the Shuttered Lanterns": "les Lanternes closes",
+      "the Owed Bread": "le Pain dû",
+      "the Four Nails": "les Quatre Clous",
+      "the Night Threshers": "les Batteurs de nuit",
+      "the Tallow Road": "la Route du suif",
+      "the People of the Dry Ford": "les Gens du gué sec",
+      "the Cuckoos": "les Coucous",
+      "the Long Spoons": "les Longues Cuillères",
+      "the Blind Mule": "la Mule aveugle",
+      "the Second Supper": "le Second Souper",
+      "the Hollow Loaf": "le Pain creux",
+      "the Eel Pot": "la Nasse à anguilles",
+      "the Short Tally": "le Compte court",
+      "the Lamp Below": "la Lampe d’en bas",
+      "the Nameless Day": "le Jour sans nom",
+      "the Listeners at the Well": "les Écouteurs du puits",
+      "the Ash Mothers": "les Mères de la cendre",
+      "the House of the Moth": "la Maison du papillon gris",
+      "the Swallowed Key": "la Clé avalée",
+      "the Turned Faces": "les Visages tournés",
+      "the Table of the Sleepers": "la Table des dormeurs",
+      "the Third Bell": "la Troisième Cloche",
+      "the Green Wax": "la Cire verte",
+      "the Back Stairs": "les Marches de derrière",
+      "the Table for Six": "la Table pour six",
+      "the Folded Letter": "la Lettre pliée",
+      "the Cold Kitchen": "la Cuisine froide",
+      "the Hooded Bird": "les Amis de l’oiseau aveugle",
+      "the Silver Thimble": "le Dé d’argent",
+      "the Blue Curtain": "le Rideau bleu",
+      "the Good Cousins": "les Bons Cousins"
     }
   },
   "inline": {
@@ -13105,6 +13160,938 @@
       "yearDay": "le {day:ord} jour de l’année",
       "dated": "{when}, {dating} (an {year})",
       "more": "Tout afficher ({n})"
+    }
+  },
+  "secrets": {
+    "title": {
+      "Murder": "La mort {de:subject}",
+      "Plot": "Une année calme à {place}",
+      "Informer": "Comment on les découvrit à {place}",
+      "Road": "Ce que {subject} rencontra sur la route",
+      "Theft": "Où passa {le:subject}",
+      "LeftBehind": "Pourquoi {le:subject} resta à {place}",
+      "Revolt": "Qui commença, à {place}",
+      "Fire": "Comment le feu prit à {place}",
+      "Heresy": "Le silence {de:place}",
+      "Conversion": "Pourquoi {subject} changea de prières",
+      "Schism": "Ce qui divisa les fidèles à {place}",
+      "Crown": "Comment {subject} monta sur le trône",
+      "Deathbed": "Les derniers jours {de:subject}",
+      "Gate": "Comment on entra dans {place}",
+      "War": "La première lettre à {subject}",
+      "Well": "L’eau {de:place}",
+      "Hunger": "Où était le grain {de:place}",
+      "Chair": "Pourquoi {subject} fut écarté{se}",
+      "Goods": "Ce qui entra de nuit à {place}"
+    },
+    "truth": {
+      "Murder": {
+        "Opened": "{who} tint la porte. On lui avait parlé d’une surprise, et c’en fut une.",
+        "Paid": "La main était de la maison, et l’argent venait {de:other}. Il devait être versé en deux fois. La seconde moitié ne vint jamais.",
+        "Warned": "Un avertissement était arrivé le matin. {who} le lut, et le mit au feu.",
+        "Away": "{who} savait le jour depuis une semaine, et avait prévu de dîner ailleurs.",
+        "Group": "Ce fut fait pour {group}. On avait tiré au sort. Celui qui perdit était malade, et un autre y alla.",
+        "GroupTwo": "{subject} avait posé des questions sur {group}, trop souvent et dans les mauvaises maisons.",
+        "GroupThree": "{subject} avait mangé autrefois à la table {de:group}, et commençait à l’écrire.",
+        "GroupFour": "C’était une dette, et non une querelle. On l’avait réclamée à {subject} poliment, deux fois, de la part {de:group}."
+      },
+      "Plot": {
+        "Kill": "{who} voulait la mort {de:subject}, et cherchait déjà par où entrer. Cela n’alla pas plus loin. {subject} n’en sut jamais rien.",
+        "Unseat": "{who} comptait ceux qui se lèveraient si {subject} perdait le trône. Il n’y en avait pas assez."
+      },
+      "Informer": {
+        "Informer": "C’est {who} qui les livra. {Il} en était, et personne ne lui demanda jamais d’où {il} le savait.",
+        "Overheard": "{who} l’entendit par le conduit d’une cheminée, et l’avait vendu avant midi.",
+        "Bill": "Ils furent négligents avec une note de vin. {who} la lut, compta les coupes, et demanda pour qui étaient les deux autres."
+      },
+      "Road": {
+        "Sold": "{who} vendit le jour et la route, pour le prix d’un manteau d’hiver.",
+        "Letters": "C’étaient les lettres qu’on voulait. {who} les avait en main le lendemain soir.",
+        "Escort": "Il aurait dû y avoir une escorte. {who} l’avait renvoyée la veille.",
+        "Paid": "C’étaient des soldats {de:other}, la casaque retournée.",
+        "Group": "Cette saison-là, la route était {a:group}. Personne n’avait dit à {subject} ce qu’il en coûtait d’y passer.",
+        "GroupTwo": "{subject} transportait quelque chose pour {group}, et n’en savait rien."
+      },
+      "Theft": {
+        "Sold": "{who} avait la garde de l’objet, et l’avait déjà vendu. Le vol fut arrangé pour la semaine suivante.",
+        "Pledged": "{who} avait mis l’objet en gage, et ne pouvait pas le dire. Le prêteur vint simplement le chercher.",
+        "Shown": "{who} avait montré à un inconnu où l’on gardait l’objet, et reçut une paire de gants pour sa peine.",
+        "Group": "L’objet fut pris pour {group}, par une fenêtre que quelqu’un n’avait pas fermée.",
+        "GroupTwo": "L’objet alla {a:group}. Il changeait de maison chaque année, porté par quelqu’un à qui l’on n’avait pas dit ce que contenait la caisse.",
+        "GroupThree": "Personne n’en voulait. L’objet fut pris pour {group}, afin que quelqu’un sache que c’était possible."
+      },
+      "LeftBehind": {
+        "Walled": "{who} fit murer l’objet, pour que personne d’autre ne l’ait.",
+        "Bed": "Sur la dernière charrette, il y avait de la place pour cela ou pour un lit. {who} prit le lit.",
+        "Unsaid": "{who} savait où l’objet était resté, et laissa creuser la mauvaise cave."
+      },
+      "Revolt": {
+        "Paid": "Les premières pierres furent jetées pour de l’argent {de:other}. Les autres, pour rien.",
+        "Granary": "Le grenier était à moitié plein depuis le début. Ceux qui le savaient attendaient chacun qu’un autre le dise.",
+        "Order": "L’ordre par lequel tout commença n’avait jamais été donné. {who} l’avait écrit, et signé d’un autre nom.",
+        "Group": "Le vin, le jour et le premier cri venaient {de:group}. Au deuxième, ils étaient déjà rentrés.",
+        "GroupTwo": "On avait marqué à la craie les portes qui s’ouvriraient. La liste venait de chez le percepteur, et la craie {de:group}.",
+        "GroupThree": "Trois orateurs allaient de rue en rue avec les mêmes mots. Ils les avaient appris à la table {de:group}."
+      },
+      "Fire": {
+        "Rolls": "Le feu prit dans la salle où l’on inscrivait les dettes, et {who} en avait la seule clé.",
+        "Lamp": "C’était une lampe {de:who}. {Il} le dit à une seule personne, et lui demanda de l’oublier.",
+        "Watch": "{who} avait payé le guet pour dormir. {Il} avait prévu un feu plus petit.",
+        "Group": "Le feu fut mis pour {group}, afin de cacher qu’une seule maison était vide. Le vent fit le reste."
+      },
+      "Heresy": {
+        "Wrote": "{who} avait écrit cet enseignement de sa main, des années plus tôt, et parlait contre en public.",
+        "Names": "{who} donna les noms, sauf un.",
+        "Group": "L’enseignement n’avait pas disparu. Il était passé sous un plancher, avec {group}."
+      },
+      "Conversion": {
+        "Dream": "Le songe qu’on lut sur les marches avait coûté à {who} deux soirées d’écriture.",
+        "Debt": "La couronne devait au temple plus qu’elle ne pouvait payer. Cette semaine-là, la dette brûla dans un plat."
+      },
+      "Schism": {
+        "Seat": "Tout commença pour savoir qui s’assiérait le plus près de la lampe. {who} trouva la doctrine ensuite.",
+        "Letter": "Une lettre qui offrait la paix était arrivée à temps. {who} la retint jusqu’à ce qu’il soit trop tard, puis la garda.",
+        "Group": "Ceux qui partirent se réunissaient depuis des années déjà, sous le nom {de:group}."
+      },
+      "Crown": {
+        "Line": "Le testament avait une ligne de plus que ce qu’on en lut. C’est {who} qui lisait.",
+        "Oath": "{who} jura avoir entendu les dernières volontés. {Il} était à l’écurie quand elles furent dites.",
+        "Group": "Tout avait été réglé un mois plus tôt, à la table {de:group}. La querelle était pour le public."
+      },
+      "Deathbed": {
+        "Days": "La mort {de:subject} datait de neuf jours quand on sonna les cloches. {who} faisait monter les repas, et les faisait redescendre.",
+        "Seal": "Trois ordres furent scellés après le dernier souffle {de:subject}. {who} tenait le sceau, et la main.",
+        "Name": "À la fin, {subject} demanda quelqu’un, et ce n’était pas l’héritier. {who} écrivit que les paroles n’étaient pas claires.",
+        "Group": "On changea de médecin la dernière semaine. Le nouveau avait été choisi par {group}."
+      },
+      "Gate": {
+        "Postern": "La grande porte tint bon. La petite, à côté, c’était à {who} de la verrouiller, et elle ne l’était pas.",
+        "Signal": "{who} pendit un drap à une fenêtre haute deux nuits de suite. La seconde, on y répondit.",
+        "Group": "Les soldats montèrent par les caves, et le chemin leur fut montré par {group}."
+      },
+      "War": {
+        "Letter": "L’insulte qui commença tout fut écrite sur place. {who} avait de la bonne encre, et le don d’imiter les écritures.",
+        "Purse": "Le trésor était vide, et une guerre peut se payer plus tard. Cela fut dit une seule fois, dans une seule pièce.",
+        "Group": "Un envoyé avait apporté des conditions. Elles furent brûlées par {group} avant d’être lues par ceux qui comptaient."
+      },
+      "Well": {
+        "Knew": "{who} savait pour l’eau depuis des mois, et buvait du vin.",
+        "Hides": "{who} faisait laver des peaux en amont, de nuit, parce que de jour c’était interdit."
+      },
+      "Hunger": {
+        "Sold": "Le grain avait été vendu de l’autre côté de la frontière avant la mauvaise récolte, et {who} avait compté les sacs.",
+        "Sand": "Le grenier était plein sur le papier. Derrière la première rangée de sacs, il y avait du sable, et {who} avait signé.",
+        "Group": "Il y avait du pain pour qui connaissait la porte. On le vendait à la tranche, pour {group}.",
+        "GroupTwo": "Les chariots de grain étaient bien partis. Ils furent déchargés une vallée trop tôt, pour {group}."
+      },
+      "Chair": {
+        "Burned": "Il y avait une lettre en faveur {de:subject}. {who} s’en servit pour allumer une lampe.",
+        "Price": "La place avait un prix, et c’est {who} qui l’annonça. {subject} en rit, et on prit cela pour une réponse."
+      },
+      "Goods": {
+        "Officer": "{who} tenait la lanterne, comptait les chariots, et se faisait payer à la roue.",
+        "Both": "Les capitaines des deux côtés prenaient la même part. Ils s’étaient entendus là-dessus avant qu’on s’entende sur une frontière.",
+        "Group": "Les sacs portaient la marque d’un moulin brûlé depuis longtemps. La marque était gardée par {group}.",
+        "GroupTwo": "Tout passa dans des cercueils, pour {group}. Les pleureuses étaient payées à la journée."
+      }
+    },
+    "tell": {
+      "Murder": {
+        "Opened": "Le verrou de cette porte ne se tire que de l’intérieur. Il n’était ni forcé, ni mis.",
+        "Paid": "Il y avait dans les cendres la moitié d’une pièce, coupée net, frappée très loin de là.",
+        "Warned": "Dans un âtre, il restait un bout de papier, avec la fin d’un mot. Personne n’avait demandé de feu ce jour-là.",
+        "Away": "On avait mis un couvert à table, puis on l’avait ôté. La cuisinière s’en souvenait à cause des bons couteaux."
+      },
+      "Plot": {
+        "Kill": "Un vieux coffre contient un plan de la maison, toutes les marches comptées et une porte entourée.",
+        "Unseat": "Il existe une liste de noms, chacun suivi d’un nombre d’hommes. L’addition est faite deux fois, comme si elle pouvait s’améliorer."
+      },
+      "Informer": {
+        "Informer": "Dans la liste des accusés, un nom a été gratté avec tant de soin que le parchemin brille.",
+        "Overheard": "Une bourse fut versée « pour de bonnes oreilles », et inscrite au chapitre des chandelles.",
+        "Bill": "La note de vin est encore dans les papiers du procès. Elle porte cinq noms, et sept coupes."
+      },
+      "Road": {
+        "Sold": "Un tailleur nota deux visites du même client : l’une pour demander crédit, l’autre, un mois après, pour payer un manteau d’hiver.",
+        "Letters": "On retrouva la bourse dans un fossé, pleine. La sacoche, à côté, était vide, et on l’avait rebouclée.",
+        "Escort": "Six soldats dînèrent au corps de garde ce soir-là. Le registre les disait sur la route.",
+        "Paid": "L’un des brigands perdit une boucle de ceinture. L’écusson en avait été limé."
+      },
+      "Theft": {
+        "Sold": "On avait changé la serrure une semaine plus tôt, et la même main avait signé pour les deux clés.",
+        "Pledged": "Le livre d’un prêteur a une ligne sans nom : « m’est revenu comme convenu, par la fenêtre ».",
+        "Shown": "Il y avait deux séries de pas dans la poussière. L’une allait droit à l’endroit, et l’autre la suivait."
+      },
+      "LeftBehind": {
+        "Walled": "Un mur est plus épais qu’il n’a de raison de l’être, et son mortier est meilleur que le reste.",
+        "Bed": "La liste du charretier, pour le dernier jour, a une ligne rayée. Dessous, de la même main : « un lit, avec ses montants ».",
+        "Unsaid": "On retourna trois caves. À chacune, quelqu’un apporta du pain, sans jamais demander ce qu’on cherchait."
+      },
+      "Revolt": {
+        "Paid": "Pendant un mois, à {place}, la bière fut payée en argent étranger. Les aubergistes le pesèrent, et ne dirent rien.",
+        "Granary": "Cette année-là, les souris du grenier étaient grasses. Le gardien l’inscrivit comme une plainte.",
+        "Order": "L’ordre a été conservé. Le sceau est juste, la date est juste, et le nom est mal écrit."
+      },
+      "Fire": {
+        "Rolls": "Après l’incendie, personne à {place} ne devait plus rien. Il fallut un an pour que quelqu’un en fasse la remarque.",
+        "Lamp": "Le lendemain matin, quelqu’un porta une lampe à réparer. C’était quelqu’un dont la maison n’avait pas brûlé.",
+        "Watch": "Le guet donna l’alarme depuis la mauvaise tour, à quatre, les bottes propres."
+      },
+      "Heresy": {
+        "Wrote": "Une vieille copie de l’enseignement existe encore. Les lettres y penchent comme dans un sermon qui le condamne.",
+        "Names": "La liste des noms suit les rues. Dans l’une d’elles, il manque une maison."
+      },
+      "Conversion": {
+        "Dream": "Il existe deux brouillons du songe. Dans le premier, il n’y a pas de lion.",
+        "Debt": "Les comptes du temple sautent une semaine. Le plat est toujours là, brûlé au milieu."
+      },
+      "Schism": {
+        "Seat": "Dans les registres, on se querelle onze fois pour un banc avant que le mot « vérité » n’apparaisse.",
+        "Letter": "Un messager fut payé pour une lettre dont aucun registre ne reparle."
+      },
+      "Crown": {
+        "Line": "On montre le testament à qui le demande. Il est plié de telle façon que la dernière ligne est dans le pli.",
+        "Oath": "Un palefrenier se rappelait qui lui avait demandé un cheval à cette heure-là. On lui donna une meilleure place la même semaine."
+      },
+      "Deathbed": {
+        "Days": "La cuisine monta neuf dîners, et les neuf redescendirent froids. Les chiens de la maison engraissèrent.",
+        "Seal": "Sur les trois derniers ordres, la cire n’est pas du même rouge.",
+        "Name": "On demanda une fois à la garde quel avait été le dernier mot. Elle dit que c’était un nom, et qu’elle ne connaissait personne qui le portait."
+      },
+      "Gate": {
+        "Postern": "À {place}, une petite porte fut murée l’année suivante. Les briques sont plus récentes que la raison qu’on en donne.",
+        "Signal": "On interrogea une lavandière au sujet d’un drap qu’elle n’avait pas pendu."
+      },
+      "War": {
+        "Letter": "L’insulte est écrite sur du papier du moulin de la cour. À la lumière, on y voit la même cruche.",
+        "Purse": "On promit des terres aux soldats dès la première semaine. Personne ne parla d’argent avant qu’ils le demandent."
+      },
+      "Well": {
+        "Knew": "À {place}, une maison n’envoyait plus chercher d’eau bien avant que quelqu’un tombe malade.",
+        "Hides": "En amont, les pierres d’un ponton sont brunes, et personne ne veut dire qui y travaille."
+      },
+      "Hunger": {
+        "Sold": "Le registre du péage compte quarante chariots partis lourds et revenus légers, quelques semaines plus tôt.",
+        "Sand": "Le sol du grenier a été balayé avec grand soin, et il reste du sable dans les fentes."
+      },
+      "Chair": {
+        "Burned": "Une lettre est inscrite comme reçue, et jamais comme lue.",
+        "Price": "Une somme est écrite au dos d’une liste de plats, suivie d’un point d’interrogation."
+      },
+      "Goods": {
+        "Officer": "Cet hiver-là, on huila les gonds de la porte {de:place}. Personne ne se rappelait que cela eût jamais été fait.",
+        "Both": "Deux capitaines, de part et d’autre d’une frontière fermée, s’envoyaient chaque année le même fromage."
+      }
+    },
+    "cover": {
+      "Murder": {
+        "0": "{liar} dit que c’était un étranger, et que l’étranger est parti.",
+        "1": "{liar} dit que tout a été dit au procès. Il n’y avait pas de témoins au procès.",
+        "2": "{liar} dit que les morts ont toujours des ennemis partout, et regarde par la fenêtre."
+      },
+      "Plot": {
+        "0": "{liar} dit qu’il ne se passa rien du tout cette année-là.",
+        "1": "{liar} dit qu’on se réunissait pour parler de chevaux.",
+        "2": "{liar} parle de soupers entre amis, et nomme des amis qui étaient en voyage."
+      },
+      "Informer": {
+        "0": "{liar} dit que la cour voit tout.",
+        "1": "{liar} dit que cela se sut par hasard, à une partie de dés.",
+        "2": "{liar} dit qu’il y eut une fouille, et ne sait plus dans quelle maison."
+      },
+      "Road": {
+        "0": "{liar} dit que les routes sont ainsi, et l’ont toujours été.",
+        "1": "{liar} parle d’affamés venus de derrière les collines, et ajoute qu’on ne pend pas une colline.",
+        "2": "{liar} dit que les voyageurs qui partent tard n’ont qu’à s’en prendre à eux-mêmes."
+      },
+      "Theft": {
+        "0": "{liar} parle d’un voleur comme les autres, et ne cherche plus.",
+        "1": "{liar} dit que l’objet est au nettoyage.",
+        "2": "{liar} dit qu’on n’a pris qu’une copie. Personne n’a vu d’original."
+      },
+      "LeftBehind": {
+        "0": "{liar} dit que le temps manquait.",
+        "1": "{liar} dit que l’objet était sur la dernière charrette, et que la dernière charrette était lente.",
+        "2": "{liar} dit que personne n’y pensa avant la pluie."
+      },
+      "Revolt": {
+        "0": "{liar} dit que c’était la boisson.",
+        "1": "{liar} parle d’une poignée de jeunes gens, et donne un nombre qui remplirait la place.",
+        "2": "{liar} dit que la ville a toujours été fidèle, sans dire à qui."
+      },
+      "Fire": {
+        "0": "{liar} dit que c’était une boulangerie. Il n’y avait pas de boulangerie dans cette rue.",
+        "1": "{liar} dit que c’était la foudre.",
+        "2": "{liar} accuse le vent, comme si l’on pouvait juger un vent."
+      },
+      "Heresy": {
+        "0": "{liar} dit que tous revinrent d’eux-mêmes à la foi.",
+        "1": "{liar} dit qu’ils ne furent jamais plus de dix.",
+        "2": "{liar} dit qu’il vaut mieux ne pas répéter ce qu’ils enseignaient, et en répète l’essentiel."
+      },
+      "Conversion": {
+        "0": "{liar} dit que cela vint en songe.",
+        "1": "{liar} dit que le peuple le demandait.",
+        "2": "{liar} dit que rien n’a changé, sauf les chants."
+      },
+      "Schism": {
+        "0": "{liar} dit qu’il s’agissait de la nature du sacré.",
+        "1": "{liar} dit que les autres sont partis, et que personne ne les a poussés.",
+        "2": "{liar} dit que cela se raccommodera tout seul."
+      },
+      "Crown": {
+        "0": "{liar} dit que la loi est claire, et que personne n’en doutait.",
+        "1": "{liar} dit qu’il n’y avait qu’un seul prétendant digne de ce nom.",
+        "2": "{liar} dit que ceux qui en doutaient ont tous reçu quelque chose."
+      },
+      "Deathbed": {
+        "0": "{liar} parle d’une fin paisible, à une heure convenable.",
+        "1": "{liar} dit que tout fut fait selon les dernières volontés.",
+        "2": "{liar} dit qu’on renvoya les visiteurs à cause des courants d’air."
+      },
+      "Gate": {
+        "0": "{liar} dit que personne n’aurait pu tenir.",
+        "1": "{liar} dit qu’ils étaient dix fois plus nombreux.",
+        "2": "{liar} dit que le mur était vieux, et le fait réparer là où il est solide."
+      },
+      "War": {
+        "0": "{liar} dit qu’il n’y avait pas d’autre moyen.",
+        "1": "{liar} dit que ce sont les autres qui ont commencé.",
+        "2": "{liar} dit qu’il y allait de l’honneur, et parle d’autre chose."
+      },
+      "Well": {
+        "0": "{liar} dit que c’était la chaleur.",
+        "1": "{liar} dit que des nouveaux venus l’avaient apporté.",
+        "2": "{liar} dit que l’eau est très bonne, et n’en boit pas."
+      },
+      "Hunger": {
+        "0": "{liar} dit que c’était la pluie.",
+        "1": "{liar} dit que tout le monde se priva, et desserre sa ceinture.",
+        "2": "{liar} dit qu’on ouvrit le grenier. On l’ouvrit, à la fin."
+      },
+      "Chair": {
+        "0": "{liar} dit qu’il y avait beaucoup de bons candidats.",
+        "1": "{liar} dit que c’était une question d’âge.",
+        "2": "{liar} dit que personne n’avait demandé la place."
+      },
+      "Goods": {
+        "0": "{liar} dit que rien n’est passé.",
+        "1": "{liar} parle d’un cadeau d’un cousin.",
+        "2": "{liar} dit que la porte était fermée. Elle l’était, au matin."
+      }
+    },
+    "clue": {
+      "Moved": {
+        "0": "{who} quitta {about} pour {at} en {year}. {Il} emporta le berceau et laissa le bon lit.",
+        "1": "{who} passa {de:about} à {at} en {year}, et paya d’avance un an de loyer pour une maison qu’{il} n’avait pas vue.",
+        "2": "En {year}, {who} habitait {at}. On y dit aux voisins qu’{il} arrivait de très loin. {Il} arrivait {de:about}.",
+        "3": "{who} quitta {about} en {year} avec onze charrettes, et arriva à {at} avec douze.",
+        "4": "Depuis {year}, {who} habitait {at}, et ne retourna jamais à {about}, même pour un enterrement."
+      },
+      "Office": {
+        "0": "{who} reçut une charge en {year}. Le registre prévoit une place pour le motif, et la place est vide.",
+        "1": "{who} obtint son poste en {year}, avant des gens qui attendaient depuis plus longtemps. Aucun ne se plaignit, et cela fut noté.",
+        "2": "En entrant en charge, en {year}, {who} ne demanda qu’une chose : les vieux papiers {de:place}, pour les ranger.",
+        "3": "{who} prit une charge en {year}, et fit poser une serrure à une pièce qui n’en avait jamais eu.",
+        "4": "Quand {who} prêta serment, en {year}, quelqu’un rit au fond de la salle. Trois personnes l’écrivirent, et aucune n’écrivit qui."
+      },
+      "Wedding": {
+        "0": "{who} se maria en {year}. La note du banquet fut réglée par quelqu’un qu’on n’avait pas invité.",
+        "1": "Au mariage {de:who}, en {year}, une table resta vide toute la soirée, et fut servie quand même.",
+        "2": "{who} se maria en {year}. Il y avait parmi les cadeaux un plat d’argent, sans nom.",
+        "3": "{who} se maria en {year}, en hâte, un jour où le prêtre s’était dit malade."
+      },
+      "Grave": {
+        "0": "{who} mourut en {year} et repose à {at}. Quelqu’un a payé pour que la pierre soit tournée vers le mur.",
+        "1": "{who} mourut en {year}. Sur la tombe, à {at}, la naissance est juste. Dessous, il y a une seconde date, et ce n’est pas celle de la mort.",
+        "2": "{who} fut enterré{e} à {at} en {year}, une petite clé dans la main. Le fossoyeur l’essaya sur toutes les portes qu’il connaissait.",
+        "3": "{who} mourut en {year}, à {at}, après avoir parlé toute la nuit. Le lendemain, on envoya la garde dans une autre maison.",
+        "4": "Chaque année, on laisse un pot de lait sur la tombe {de:who}, à {at}. La mort est de {year}, et la laiterie est payée d’ailleurs."
+      },
+      "Journey": {
+        "0": "{who} alla à {at} en {year}, pour affaires. {Il} en revint avec des souliers neufs, et sans affaire conclue.",
+        "1": "Le registre des portes {de:at} note l’entrée {de:who} avec deux compagnons en {year}, et sa sortie avec un seul.",
+        "2": "{who} était à {at} en {year}, et écrivit chez {lui} pour parler du temps, quatre fois en une semaine.",
+        "3": "En {year}, à {at}, {who} pria un aubergiste de se rappeler son passage. L’aubergiste se rappela surtout la prière.",
+        "4": "{who} partit pour {at} en {year}, un jour plus tôt qu’{il} ne l’avait dit."
+      },
+      "Book": {
+        "0": "Dans {le:at}, une page a été coupée au ras du fil. Celle d’avant parle de l’an {when}.",
+        "1": "Dans la marge {de:at}, en face de l’an {when}, quelqu’un a écrit : « demander qui a payé ».",
+        "2": "{cap:le:at} s’ouvre toujours à la même page. C’est une page ennuyeuse, sur l’an {when}.",
+        "3": "Entre deux pages {de:at}, il y a une fleur séchée et une liste de six noms. Cinq sont rayés.",
+        "4": "Le dernier lecteur {de:at}, à {place}, avait laissé un cheveu en travers de l’an {when}. Le cheveu a bougé."
+      },
+      "Work": {
+        "0": "Sous {le:at}, il y a une rayure soignée. C’est une date : {when}.",
+        "1": "{cap:le:at} était à {place} en {when}. Un linge venu d’une autre maison l’enveloppait, et l’on garda le linge.",
+        "2": "Ceux qui font briller {le:at} laissent un endroit terni. On le leur a demandé en {when}, sans leur dire pourquoi.",
+        "3": "Dans l’inventaire de {when}, {le:at} figure deux fois, de deux mains. L’une des deux n’a rien écrit d’autre."
+      },
+      "House": {
+        "0": "Le registre des lecteurs {de:at} a, pour {when}, un nom sous une goutte d’encre. La goutte est très ronde.",
+        "1": "{cap:le:at} garde une boîte de lettres de {when}, donnée à une condition : qu’on la demande par son nom.",
+        "2": "Un scribe {de:at} copia neuf fois la même page en {when}. La neuvième diffère d’un mot.",
+        "3": "En {when}, quelqu’un vint demander {a:at} combien de temps il faut à l’encre pour paraître vieille."
+      },
+      "Shrine": {
+        "0": "Depuis {when}, quelqu’un laisse une bougie {a:at}, la même nuit chaque année. Elle est toujours déjà à moitié brûlée.",
+        "1": "Parmi les offrandes {de:at}, il y a une bourse de {when}, cousue. Personne n’a eu le cœur de l’ouvrir.",
+        "2": "En {when}, quelqu’un se confessa {a:at}, puis demanda si les murs étaient épais.",
+        "3": "Une prière pour les morts est payée {a:at} depuis {when}. Le nom à lire est « vous savez qui »."
+      },
+      "Road": {
+        "0": "En {when}, les péages de cette route comptent un chariot de plus que tous les témoins.",
+        "1": "En {when}, un charretier de cette route fut payé pour attendre. Il ne dit pas qui, et se plaignit du froid.",
+        "2": "À une halte de cette route, l’aubergiste garde un manteau oublié en {when}. Quelqu’un est venu le réclamer, à qui il n’allait pas.",
+        "3": "Les chevaux loués sur cette route en {when} revinrent par une autre."
+      },
+      "Maker": {
+        "0": "En {when}, on commanda à {who} deux fois la même pièce, en lui disant d’oublier la seconde.",
+        "1": "Le livre de commandes {de:who} a, pour {when}, un travail avec un prix, une date, et pas de client.",
+        "2": "En {when}, {who} fut bien payé{e} pour une réparation, et encore une fois pour ne pas dire ce qui était cassé.",
+        "3": "En {when}, {who} travailla trois nuits volets fermés, et donna congé aux apprentis."
+      },
+      "Kin": {
+        "0": "{who} posa une question en {when}, devant tout le monde. On ne lui répondit pas, et {il} ne la posa plus.",
+        "1": "En {when}, {who} reçut dans une caisse les affaires {de:about}. Il y avait un gant de trop.",
+        "2": "En {when}, on offrit de l’argent à {who}, qui n’en prit que la moitié, pour pouvoir le dire.",
+        "3": "{who} garda la dernière lettre {de:about}. Elle dit que tout va bien, d’une main qui tremble un peu.",
+        "4": "Pendant des années après {when}, {who} salua tout le monde à {place}, sauf une maison."
+      },
+      "Wall": {
+        "0": "Sur la face intérieure du mur {de:at}, à hauteur de quelqu’un à genoux, on a gravé l’an {when}.",
+        "1": "Une pierre du mur {de:at} est descellée. On la remet en place avec soin depuis {when}.",
+        "2": "La liste de garde {de:at}, pour {when}, place le même homme sur deux tours à la fois.",
+        "3": "En {when}, à {at}, on déplaça d’une main un anneau de torche sur le mur. De là, on voit une autre rue."
+      },
+      "Ledger": {
+        "0": "Les comptes {de:at}, pour {when}, ont un paiement « pour le silence dans la rue ». Il s’agit de paille, dit le greffier.",
+        "1": "Dans les comptes {de:at}, une semaine de {when} est écrite d’une plus belle main que toutes les autres.",
+        "2": "En {when}, {at} paya un homme pour sonner une cloche, et un autre pour ne pas l’entendre.",
+        "3": "La ville {de:at} acheta quarante bougies en {when}, pour un conseil qui dura, d’après son registre, un quart d’heure.",
+        "4": "Une amende fut payée à {at} en {when}, en entier, par quelqu’un qu’on n’avait pas encore accusé.",
+        "5": "Le registre {de:at}, pour {when}, a pris l’eau. Cette année-là seulement, et seulement au milieu."
+      },
+      "Stone": {
+        "0": "Il y a à {at} une pierre plate où l’on a gravé {when}, et rien d’autre. Les gens la contournent.",
+        "1": "À {at}, un seuil est usé du mauvais côté. On venait à cette maison par derrière.",
+        "2": "Sous un foyer, à {at}, il y a un pot, et dans le pot un bout de plomb marqué {when}.",
+        "3": "Un arbre fut planté à {at} en {when}, tout contre un mur, par des gens qui n’étaient pas jardiniers.",
+        "4": "Derrière {at}, le sentier fait un détour autour de rien. Il en est ainsi depuis {when}."
+      },
+      "Witness": {
+        "0": "{who} était là en {when}, et le raconta souvent. Le nombre de gens dans la pièce changeait. Celui près de la porte, jamais.",
+        "1": "En {when}, {who} jura n’avoir rien vu, et décrivit très bien l’endroit d’où {il} n’avait rien vu.",
+        "2": "On entendit {who} en {when}, tout un après-midi. Le procès-verbal fait quatre lignes.",
+        "3": "Cette nuit-là, {who} dormait, à l’entendre, et sait à quelle heure les chiens ont aboyé.",
+        "4": "En {when}, on demanda à {who} à quoi ressemblait l’inconnu. La réponse vint avant qu’on ait parlé d’un inconnu.",
+        "5": "{who} savait nommer tous ceux qui étaient là en {when}, et en comptait toujours un de plus.",
+        "6": "Après {when}, {who} ne voulut plus traverser {place} par le plus court chemin.",
+        "7": "{who} avait une histoire sur l’an {when}, et s’arrêtait toujours au même endroit pour chercher un mot."
+      },
+      "Sign": {
+        "0": "Au bas d’un montant de porte, à {at}, quelqu’un a gravé {sign}.",
+        "1": "Au dos du rapport, il y a un petit dessin : {sign}. Le rapport n’en parle pas.",
+        "2": "On demanda à un menuisier {de:at} de raboter une porte. Il en ôta un dessin : {sign}.",
+        "3": "À {at}, les enfants dessinent par terre {sign}, et sautent par-dessus. Ils ne savent pas qui le leur a appris.",
+        "4": "{cap:sign} : on trouva cela en creux dans un pain, à {at}, et le boulanger s’en étonna autant que les autres.",
+        "5": "En {when}, à {at}, un sceau laissa dans la cire une marque qui n’était pas la bonne : {sign}. La lettre partit quand même.",
+        "6": "Sous un banc, à {at}, on a dessiné {sign}. Il faut s’y cacher pour le voir."
+      }
+    },
+    "lead": {
+      "Moved": {
+        "0": "Cela mène à {who}, qui ne resta pas.",
+        "1": "Reste à savoir pourquoi {who} fit ses bagages."
+      },
+      "Office": {
+        "0": "Voir ensuite ce que reçut {who}.",
+        "1": "Cette année-là réussit à {who}."
+      },
+      "Wedding": {
+        "0": "Il y eut un mariage peu après.",
+        "1": "{who} avait quelque chose à fêter."
+      },
+      "Grave": {
+        "0": "La suite se lit sur une tombe.",
+        "1": "{who} en savait plus, et l’a emporté dans sa tombe."
+      },
+      "Journey": {
+        "0": "Quelqu’un était justement sur la route.",
+        "1": "Voir où alla {who}."
+      },
+      "Book": {
+        "0": "Il y a un livre qui aurait dû le dire.",
+        "1": "La suite a été écrite, un jour."
+      },
+      "Work": {
+        "0": "Un objet qui était dans la pièce se regarde encore.",
+        "1": "Il faut alors retourner {le:at}."
+      },
+      "House": {
+        "0": "Quelqu’un avait demandé des livres là-dessus.",
+        "1": "Les papiers allèrent {a:at}."
+      },
+      "Shrine": {
+        "0": "Quelqu’un a cela sur la conscience.",
+        "1": "On prie aussi pour cela."
+      },
+      "Road": {
+        "0": "Qui venait devait bien venir par une route.",
+        "1": "Les chevaux en disent plus que les cavaliers."
+      },
+      "Maker": {
+        "0": "Il fallut bien que quelqu’un fabrique la chose.",
+        "1": "{who} eut une commande cette semaine-là."
+      },
+      "Kin": {
+        "0": "La famille n’a jamais lâché l’affaire.",
+        "1": "On dit autre chose à {who}."
+      },
+      "Wall": {
+        "0": "Le mur a quelque chose à ajouter.",
+        "1": "Aller voir le mur, du côté intérieur."
+      },
+      "Ledger": {
+        "0": "Quelqu’un a payé, et on l’a inscrit.",
+        "1": "La ville garde ses comptes."
+      },
+      "Stone": {
+        "0": "Il y a une marque par terre.",
+        "1": "Le lieu lui-même a gardé quelque chose."
+      },
+      "Witness": {
+        "0": "Quelqu’un d’autre était là.",
+        "1": "{who} l’a déjà raconté, et pas toujours de la même façon."
+      },
+      "Sign": {
+        "0": "Il ne reste qu’un dessin.",
+        "1": "Encore une chose, et elle est sans paroles."
+      },
+      "Tell": {
+        "0": "Il reste une chose, et elle est petite.",
+        "1": "Après cela, il n’y a plus que ceci."
+      },
+      "Next": {
+        "0": "Les mêmes gens reviennent en {year}, à {place}.",
+        "1": "Cela ne finit pas ici. Il y a l’an {year}, et {place}."
+      }
+    },
+    "sign": {
+      "WetRope": "un nœud aux deux bouts coupés",
+      "NinthDoor": "neuf traits, le dernier couché",
+      "SaltedHands": "une main ouverte sans pouce",
+      "LeftGlove": "une main gauche, une croix dans la paume",
+      "EmptyChair": "une chaise vue de dos",
+      "Lanterns": "une lanterne barrée d’un trait",
+      "OwedBread": "une miche ronde à laquelle manque un quart",
+      "FourNails": "quatre points en carré, l’un d’eux creux",
+      "Threshers": "un fléau à blé sous une lune mince",
+      "Tallow": "une chandelle qui brûle par le mauvais bout",
+      "DryFord": "trois vagues et l’empreinte d’un pied",
+      "Cuckoos": "un œuf trop grand pour son nid",
+      "LongSpoons": "une cuillère deux fois trop longue",
+      "BlindMule": "une tête de mule sans œil",
+      "SecondSupper": "deux assiettes, l’une sur l’autre",
+      "HollowLoaf": "un pain avec un anneau dessiné dedans",
+      "EelPot": "un panier, avec une seule ligne courbe dedans",
+      "ShortTally": "un bâton de compte avec une encoche de trop",
+      "LampBelow": "une lampe à l’envers",
+      "NamelessDay": "sept traits et un vide",
+      "WellListeners": "une oreille dans un cercle",
+      "AshMothers": "une empreinte de pouce, grise",
+      "Moth": "un papillon de nuit à une seule aile",
+      "SwallowedKey": "une clé dans une bouche",
+      "TurnedFaces": "un visage sans rien dessus",
+      "SleepersTable": "une table entourée d’yeux fermés",
+      "ThirdBell": "trois cloches, la troisième sans battant",
+      "GreenWax": "une goutte, coloriée en vert",
+      "BackStairs": "un escalier qui descend vers la gauche",
+      "TableForSix": "six points autour d’un trait",
+      "FoldedLetter": "un carré au coin replié",
+      "ColdKitchen": "une marmite avec une étoile dedans",
+      "HoodedBird": "un oiseau, un sac sur la tête",
+      "SilverThimble": "un dé à coudre percé",
+      "BlueCurtain": "un rideau, avec deux pieds dessous",
+      "GoodCousins": "deux mains, chacune portant la bague de l’autre"
+    },
+    "aim": {
+      "Brotherhood": {
+        "0": "que ceux qui volent {place} selon la loi soient volés la nuit",
+        "1": "payer les dettes les uns des autres, puis rendre visite à ceux qui les détiennent",
+        "2": "avoir leur mot à dire sur qui gouverne {place}, sans jamais s’asseoir à la table",
+        "3": "régler ce que les juges {de:place} refusent d’entendre",
+        "4": "tenir une vieille promesse que seul le plus âgé sait réciter"
+      },
+      "Smugglers": {
+        "0": "faire entrer à {place} ce qui est interdit, cher ou en retard",
+        "1": "ne jamais payer de péage, par principe d’abord, par intérêt ensuite",
+        "2": "garder une route ouverte, quels que soient ceux qui se font la guerre",
+        "3": "être maîtres du prix du sel à {place}",
+        "4": "être nécessaires, pour n’être jamais pendus"
+      },
+      "Cult": {
+        "0": "tenir éveillé quelque chose qui dort, disent-ils, sous {place}",
+        "1": "prier avec les anciens mots, que personne n’a le droit de traduire",
+        "2": "attendre un jour qu’ils ont déjà dû reporter deux fois",
+        "3": "recueillir les morts à qui l’on a refusé une tombe, et leur donner un nom",
+        "4": "prouver que la foi {de:place} fut d’abord la leur"
+      },
+      "Cabal": {
+        "0": "choisir qui viendra ensuite, et laisser croire que c’est l’œuvre d’un autre",
+        "1": "lire chaque lettre avant celui à qui elle est écrite",
+        "2": "garder le trône faible et les intendants riches",
+        "3": "ramener une maison qui, disent-ils, fut trompée",
+        "4": "veiller à ce qu’aucune guerre ne finisse avant d’avoir rapporté"
+      }
+    },
+    "open": {
+      "War": {
+        "title": "{a} en guerre contre {b}",
+        "a": "{a} veut une paix qui dise qu’il avait raison de commencer.",
+        "b": "{b} veut retrouver la paix sur ses terres, aux frais d’un autre.",
+        "why": "Ils se battent depuis {year}, pour {cause}.",
+        "may": {
+          "0": "Le premier à manquer d’hommes pourrait proposer des conditions, et les dire généreuses.",
+          "1": "Un allié, d’un côté ou de l’autre, pourrait se trouver des raisons de rentrer.",
+          "2": "Une ville proche des combats pourrait ouvrir ses portes pour sauver ses toits."
+        }
+      },
+      "Land": {
+        "title": "{a} et {b}, au sujet {de:c}",
+        "a": "{a} veut reprendre {c}.",
+        "b": "{b} veut qu’on oublie que {c} fut un jour à quelqu’un d’autre.",
+        "why": "{b} prit {c} à {a} en {year}.",
+        "may": {
+          "0": "On pourrait demander aux habitants à qui ils paient l’impôt, et il leur faudrait répondre deux fois.",
+          "1": "On pourrait proposer un mariage, avec {c} pour dot.",
+          "2": "Une borne pourrait bouger une nuit, et une guerre avec elle.",
+          "3": "On pourrait retrouver une vieille carte, très vieille et très propre.",
+          "4": "La moisson pourrait y être coupée par les uns et rentrée par les autres.",
+          "5": "{b} pourrait en offrir la moitié, celle du marais."
+        }
+      },
+      "Relic": {
+        "title": "{a} et {b}, au sujet {de:c}",
+        "a": "{a} veut qu’on lui rende {le:c}.",
+        "b": "{b} veut garder {le:c}, et qu’on l’en remercie.",
+        "why": "L’objet arriva à {b} en {year}. {a} ne l’a pas oublié.",
+        "may": {
+          "0": "Quelqu’un pourrait proposer de le reprendre par le vol.",
+          "1": "Une copie pourrait être rendue en grande cérémonie.",
+          "2": "Il pourrait être prêté pour une fête, et ne pas revenir.",
+          "3": "Il pourrait se briser sur le chemin du retour, et chacun saurait par la faute de qui.",
+          "4": "Les pèlerins pourraient trancher, en allant là où il se trouve.",
+          "5": "Quelqu’un pourrait dire qu’il a toujours été faux, et personne ne l’en remercierait."
+        }
+      },
+      "Hatred": {
+        "title": "{a} et {b} se surveillent",
+        "a": "{a} veut voir {b} plus petit.",
+        "b": "{b} veut que {a} cesse de compter ses villes.",
+        "why": "Leur dernière guerre finit en {year}. Le reste, non.",
+        "may": {
+          "0": "Une insulte à un mariage pourrait suffire.",
+          "1": "Les marchands pourraient garder la paix que les cours ne gardent pas.",
+          "2": "Un troisième royaume pourrait gagner à porter leurs messages, lentement.",
+          "3": "On pourrait ouvrir les lettres des deux côtés, et s’en plaindre des deux côtés.",
+          "4": "Une mauvaise année commune pourrait les rendre polis, jusqu’à la moisson.",
+          "5": "Un passeur pourrait être arrêté comme espion, et se révéler en être un."
+        }
+      },
+      "Homage": {
+        "title": "{a} sous {b}",
+        "a": "{a} veut cesser de plier le genou.",
+        "b": "{b} veut le tribut au jour dit.",
+        "why": "{a} est vassal {de:b} depuis {year}.",
+        "may": {
+          "0": "Le tribut pourrait arriver en retard, pour voir.",
+          "1": "{b} pourrait demander des soldats au mauvais moment.",
+          "2": "Un nouveau souverain, d’un côté ou de l’autre, pourrait faire relire le serment, et y entendre autre chose."
+        }
+      },
+      "Throne": {
+        "title": "{a} et le trône {de:c}",
+        "a": "{a} veut le trône qui est allé à {b}.",
+        "b": "{b} veut régner sans plus entendre le mot « légitime ».",
+        "why": "{a} contesta la succession {de:b} en {year}, et perdit.",
+        "may": {
+          "0": "{a} pourrait recevoir une charge très loin de là.",
+          "1": "Un voisin pourrait découvrir qu’il a toujours cru {a}.",
+          "2": "Ils pourraient se réconcilier en public, la main sur l’épée."
+        }
+      },
+      "Regency": {
+        "title": "Qui tient {c}",
+        "a": "{a} veut que la régence dure.",
+        "b": "{b} veut qu’on {lb} laisse entrer quand le conseil se réunit.",
+        "why": "{a} gouverne {c} au nom {de:b}, qui a {n} ans.",
+        "may": {
+          "0": "On pourrait s’apercevoir qu’on a mal compté le jour de la majorité.",
+          "1": "La cour pourrait se mettre à saluer l’enfant en premier.",
+          "2": "{a} pourrait être soulagé{ea} de rendre le pouvoir, et personne n’y croirait."
+        }
+      },
+      "House": {
+        "title": "{cap:le:a} sans son trône",
+        "a": "{cap:le:a} veut retrouver le trône {de:c}.",
+        "b": "{cap:le:b} veut qu’on décroche les vieux portraits.",
+        "why": "{cap:le:b} lui prit le trône {de:c} en {year}.",
+        "may": {
+          "0": "Un mariage pourrait unir les deux, et tout régler le temps qu’il durera.",
+          "1": "Un vieux serviteur pourrait reparaître avec un sceau.",
+          "2": "Quelqu’un de la maison déchue pourrait préférer qu’on le laisse en paix, et ne pas y avoir droit.",
+          "3": "Quelqu’un pourrait recompter les générations, et trouver un autre nombre.",
+          "4": "Un voisin pourrait en loger un, et parler d’une visite.",
+          "5": "Un enfant pourrait recevoir le nom du dernier de la vieille lignée, d’un côté comme de l’autre."
+        }
+      },
+      "Taken": {
+        "title": "{a}, entre {c} et {b}",
+        "a": "{a} se souvient d’avoir été {de:c}, et veut qu’on lui demande son avis.",
+        "b": "{b} veut ses impôts, et pas de chansons.",
+        "why": "{a} fut fondé par {c}. {b} tient la place depuis {year}.",
+        "may": {
+          "0": "{c} pourrait envoyer un cadeau pour la fête de la ville, et attendre de voir si on le refuse.",
+          "1": "Le gouverneur pourrait apprendre les vieilles chansons, et ferait mieux ainsi qu’avec la garnison.",
+          "2": "Une révolte pourrait commencer par un drapeau qu’on croyait perdu.",
+          "3": "{b} pourrait déplacer le marché dans une autre ville, et dire que c’est à cause du pont.",
+          "4": "La moitié du conseil pourrait écrire à {c}, et l’autre moitié lire la lettre avant.",
+          "5": "La ville pourrait décider qu’elle n’est à personne, et apprendre ce que cela coûte."
+        }
+      },
+      "Creed": {
+        "title": "Ce que l’on prie à {a}",
+        "a": "{a} veut garder {le:c}.",
+        "b": "{b} veut que ses villes suivent {le:d}.",
+        "why": "{a} suit {le:c}. La cour {de:b} suit {le:d}.",
+        "may": {
+          "0": "On pourrait offrir un temple, difficile à refuser.",
+          "1": "On pourrait célébrer les deux fêtes, entre gens qui aiment les fêtes.",
+          "2": "On pourrait envoyer un prêtre qui écoute, ce qui s’est moins souvent essayé.",
+          "3": "La cour pourrait compter ceux qui viennent les jours de fête, et la ville envoyer ses cousins.",
+          "4": "Deux familles pourraient cesser de se marier entre elles, puis dix.",
+          "5": "La ville pourrait changer de prières et garder les vieilles bougies."
+        }
+      },
+      "Heresy": {
+        "title": "Ce qu’on enseigne à {a}",
+        "a": "Certains, à {a}, veulent continuer d’enseigner que {claim}.",
+        "b": "Les anciens {de:b} veulent qu’ils se taisent, ou au moins qu’ils parlent plus bas.",
+        "why": "On l’enseigne là depuis {year}.",
+        "may": {
+          "0": "Une cour pourrait l’interdire, et le faire connaître.",
+          "1": "La foi pourrait l’adopter, et dire qu’elle l’a toujours pensé.",
+          "2": "Ceux qui y croient pourraient partir, et emmener les meilleurs chanteurs.",
+          "3": "Quelqu’un pourrait l’écrire, ce qui le rendrait plus facile à emporter.",
+          "4": "On pourrait offrir à qui l’enseigne le mieux une bonne place, au loin.",
+          "5": "Ils pourraient se diviser pour un détail, et épargner cette peine aux anciens."
+        }
+      },
+      "Schism": {
+        "title": "{cap:le:a} et {le:b}",
+        "a": "Ceux qui suivent {le:a} veulent qu’on parle d’une foi, et non d’une querelle.",
+        "b": "Ceux qui suivent {le:b} veulent retrouver leurs fidèles, ou leurs cloches.",
+        "why": "{cap:le:a} se sépara {de:b} en {year}.",
+        "may": {
+          "0": "Une ville qui a les deux pourrait devoir choisir vers où s’ouvre sa porte.",
+          "1": "Un souverain pourrait choisir son camp pour des raisons sans rapport avec la prière.",
+          "2": "Elles pourraient se partager un lieu saint heure par heure, et se disputer le sablier.",
+          "3": "L’une pourrait prendre les chants de l’autre, et changer le dernier couplet.",
+          "4": "On pourrait réunir des savants, et finir avec une troisième foi.",
+          "5": "Elles pourraient réclamer les mêmes morts, et entretenir les tombes deux fois."
+        }
+      },
+      "Revolt": {
+        "title": "{a} après la révolte",
+        "a": "{a} veut ce pour quoi la ville se souleva en {year}.",
+        "b": "{b} veut qu’on parle d’un malentendu.",
+        "why": "{a} se souleva contre {b} en {year}.",
+        "may": {
+          "0": "On pourrait lire une amnistie où il manquerait des noms.",
+          "1": "La prochaine mauvaise récolte pourrait être mise sur le dos de la cour, à tort ou à raison.",
+          "2": "Quelqu’un pourrait dresser une pierre pour les morts, et la cour devrait décider si elle sait lire.",
+          "3": "L’impôt pourrait être réduit de moitié, et levé deux fois.",
+          "4": "Ceux qui ouvrirent les portes aux soldats pourraient avoir du mal à vendre quoi que ce soit.",
+          "5": "Un nouveau gouverneur pourrait demander ce qui s’est passé, et entendre onze histoires."
+        }
+      },
+      "Chair": {
+        "title": "{a}, {b} et une seule place",
+        "a": "{a} veut la place, ou des excuses.",
+        "b": "{b} veut qu’on {lb} juge à l’ouvrage.",
+        "why": "En {year}, on préféra {b} à {a}.",
+        "may": {
+          "0": "Ceux qui soutenaient {a} pourraient travailler lentement.",
+          "1": "On pourrait trouver une autre place, au titre plus long.",
+          "2": "Une erreur {de:b} pourrait être retenue plus longtemps qu’elle ne le mérite.",
+          "3": "{a} pourrait demander qu’on lise les comptes à voix haute.",
+          "4": "{b} pourrait demander conseil à {a}, par bonté ou par adresse.",
+          "5": "La place elle-même pourrait être supprimée."
+        }
+      },
+      "Rivals": {
+        "title": "{a} contre {b}",
+        "a": "{a} veut que {b} le dise tout haut, devant les mêmes gens.",
+        "b": "{b} veut qu’on ne lui en parle plus.",
+        "why": "Cela remonte à {year}.",
+        "may": {
+          "0": "Un ami commun pourrait organiser un dîner, et le regretter.",
+          "1": "L’un pourrait avoir besoin de la signature de l’autre.",
+          "2": "Cela pourrait passer à leurs enfants, qui ne sauraient pas de quoi il s’agissait.",
+          "3": "L’un pourrait tomber malade, et trouver l’autre à la porte avec une soupe.",
+          "4": "Un tiers pourrait répéter quelque chose, en l’améliorant.",
+          "5": "On pourrait leur confier à tous deux le même pont."
+        }
+      },
+      "Revenge": {
+        "title": "Ce que {a} a juré",
+        "a": "{a} veut se venger.",
+        "b": "{b} veut vieillir.",
+        "why": "{a} y pense depuis {year}.",
+        "may": {
+          "0": "{a} pourrait trouver {b}, et trouver quelqu’un de plus vieux que prévu.",
+          "1": "On pourrait convenir d’un prix, comme cela se fait.",
+          "2": "Quelqu’un d’autre pourrait arriver avant."
+        }
+      },
+      "Robbers": {
+        "title": "Les routes autour {de:a}",
+        "a": "{cap:company} veut être payée, par un seigneur ou par la route.",
+        "b": "{a} veut que ses chariots arrivent.",
+        "why": "{cap:company} est sans guerre depuis {year}, et vit de la route.",
+        "may": {
+          "0": "Quelqu’un pourrait les engager, ce qui déplacerait seulement l’ennui.",
+          "1": "L’hiver pourrait faire ce que les levées n’ont pas fait.",
+          "2": "Certains pourraient demander des terres, et se révéler bons voisins."
+        }
+      }
+    },
+    "warCause": {
+      "BorderDispute": "une frontière",
+      "Conquest": "des terres nouvelles",
+      "DynasticClaim": "des droits sur un trône",
+      "Revanche": "des terres perdues dans une autre guerre",
+      "RelicClaim": "une chose sainte tombée en d’autres mains",
+      "ReligiousWar": "la foi",
+      "Homage": "un tribut impayé",
+      "Unknown": "une raison que personne n’a écrite"
+    },
+    "lever": {
+      "realm": "{n} villes et {m} habitants",
+      "realmOne": "une seule ville et {m} habitants",
+      "ally": "une alliance avec {x}",
+      "vassal": "{x}, son vassal",
+      "holds": "être sur place, et tenir la chose",
+      "walls": "des murs",
+      "people": "{n} habitants",
+      "roads": "{n} routes marchandes dont tout le monde a besoin",
+      "creed": "{x}, qui prie de la même façon",
+      "founder": "{x}, qui fonda la ville et existe encore",
+      "title": "sa charge : {title}",
+      "kin": "des liens de sang avec {x}",
+      "house": "le nom {de:x}",
+      "friends": "{n} amis qui viendraient si on les appelait",
+      "patience": "de la patience, à {n} ans",
+      "members": "{n} membres en vie",
+      "reigned": "{n} souverains dans son passé",
+      "one": "un souverain dans son passé",
+      "faithTowns": "{n} villes qui la suivent",
+      "faithTown": "une ville qui la suit",
+      "court": "la cour {de:x}",
+      "share": "environ {n} fidèles sur cent dans la ville",
+      "men": "{n} hommes qui connaissent leur métier",
+      "nothing": "rien d’autre que son bon droit, à l’entendre"
+    },
+    "truceNote": "Une trêve tient entre eux jusqu’en {year}.",
+    "groupKind": {
+      "Brotherhood": "Confrérie",
+      "Smugglers": "Contrebandiers",
+      "Cult": "Culte caché",
+      "Cabal": "Cabale"
+    },
+    "role": {
+      "Founder": "à l’origine",
+      "Purse": "tenait la bourse",
+      "Hand": "faisait ce qu’on demandait",
+      "Ear": "écoutait"
+    },
+    "end": {
+      "DiedOut": "Les derniers cessèrent de venir en {year}.",
+      "Uncovered": "Ils furent découverts, et jugés en {year}.",
+      "Scattered": "Ils se dispersèrent en {year}, quand {place} fut abandonné.",
+      "None": "Ils se réunissent encore."
+    },
+    "kind": {
+      "Murder": "Meurtre",
+      "Plot": "Complot",
+      "Informer": "Délation",
+      "Road": "Embuscade",
+      "Theft": "Vol",
+      "LeftBehind": "Chose perdue",
+      "Revolt": "Révolte",
+      "Fire": "Incendie",
+      "Heresy": "Hérésie",
+      "Conversion": "Conversion",
+      "Schism": "Schisme",
+      "Crown": "Trône",
+      "Deathbed": "Lit de mort",
+      "Gate": "Ville livrée",
+      "War": "Cause d’une guerre",
+      "Well": "Eau malsaine",
+      "Hunger": "Disette",
+      "Chair": "Place refusée",
+      "Goods": "Contrebande"
+    },
+    "page": {
+      "title": "Secrets",
+      "intro": "Ce que personne ne dit tout haut en {year}, et comment l’apprendre. Les événements sont ceux de la chronique. Ce qu’il y a derrière a été imaginé pour s’y accorder, et reste couvert tant qu’on ne le demande pas.",
+      "without": "Ce monde a été créé sans ses secrets.",
+      "badge": "Secret",
+      "trails": "Pistes",
+      "groups": "Groupes cachés",
+      "conflicts": "Conflits ouverts",
+      "trailsIntro": "Chaque indice se lit sans livrer la vérité, et mène au suivant.",
+      "groupsIntro": "Qui ils sont, et ce qu’on leur attribue, reste couvert tant qu’on ne le demande pas.",
+      "conflictsIntro": "Ce que l’an {year} laisse en suspens, d’après l’histoire. La suite n’est faite que de possibilités.",
+      "fact": "Ce que dit la chronique",
+      "noFact": "La chronique n’en dit rien.",
+      "said": "Ce qu’on en dit",
+      "trail": "La piste",
+      "reveal": "Découvrir la vérité",
+      "hide": "La recouvrir",
+      "covered": "La vérité est couverte.",
+      "truth": "La vérité",
+      "knows": "Qui le sait",
+      "lies": "Qui ment là-dessus",
+      "nobody": "Personne de vivant.",
+      "dead": "mort en {year}",
+      "deadF": "morte en {year}",
+      "alive": "en vie",
+      "recorded": "Tenu par l’histoire elle-même",
+      "recordedHint": "L’histoire contient ce fait. Seuls les mots ont été ajoutés.",
+      "imagined": "Imaginé pour s’accorder",
+      "imaginedHint": "L’histoire ne le dit pas. Cela s’accorde avec ce qu’elle dit.",
+      "aim": "Ce qu’ils veulent",
+      "sign": "Leur signe",
+      "home": "À {place}, depuis {year}.",
+      "members": "Membres",
+      "deeds": "Ce qu’on leur attribue",
+      "openGroup": "Découvrir le groupe",
+      "since": "depuis {year}",
+      "behind": "Derrière tout cela : {group}",
+      "who": "Ce que chacun a pour lui",
+      "may": "Ce qui pourrait arriver",
+      "clueHere": "Un indice se trouve ici",
+      "clueOf": "Suivre la piste",
+      "openAbout": "En suspens",
+      "groupsAt": "Caché à {place}",
+      "all": "Tout",
+      "search": "Rechercher…",
+      "none": "Rien ne correspond.",
+      "more": "Afficher {n} de plus",
+      "still": "Encore actifs"
     }
   }
 }
