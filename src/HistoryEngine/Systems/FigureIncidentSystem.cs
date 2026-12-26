@@ -120,7 +120,7 @@ public sealed class FigureIncidentSystem : ISystem
     }
 
     /// <summary>
-    /// A court that named someone in a murder may later put them to death for it.
+    /// A court may put to death somebody accused of a murder, of a plot, or by an enemy in a quarrel.
     /// </summary>
     /// <remarks>
     /// Only residents. A foreign ruler named as the hand behind a wartime poisoning is a
@@ -142,11 +142,14 @@ public sealed class FigureIncidentSystem : ISystem
 
             if (!fate.Chance(DetMath.Clamp01(risk))) continue;
 
-            string detail = "for the murder";
-            if (world.Figures.Contains(figure.AccusedOfId))
+            // Only a murder is known to have left somebody dead.
+            string wronged = world.Figures[figure.AccusedOfId].FullName;
+            string detail = figure.AccusedFor switch
             {
-                detail = "for the death of " + world.Figures[figure.AccusedOfId].FullName;
-            }
+                Charge.Murder => "for the death of " + wronged,
+                Charge.Plot => "for plotting against " + wronged,
+                _ => "on the accusation of " + wronged,
+            };
 
             Houses.Die(world, figure, year, DeathCause.Execution, detail);
         }
