@@ -148,6 +148,6 @@ export function sheetMarkdown(
 }
 
 /** Names are free text: keep one from turning into markup. */
-function escaped(text: string): string {
+export function escaped(text: string): string {
   return text.replace(/[\\`*_[\]<>#|]/g, '\\$&').replace(/\s*\n\s*/g, ' ');
 }

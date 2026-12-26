@@ -19,6 +19,7 @@ import {
   OUTCOME_LABELS, type Authored, type AuthoredEra, type AuthoredFact, type AuthoredPeople,
   type Instruction,
 } from '../types';
+import { SummaryLink } from './SummarySheet';
 
 const VERDICTS: Readonly<Record<AuthoredFact['verdict'], { label: string; hint: string }>> = {
   Kept: { label: 'Held [fact]', hint: 'It happened in the simulation, or what it forbids did not' },
@@ -131,6 +132,7 @@ export function AuthoredPeoplePage({
                 <EntityLink world={world} id={people.cultureId} />
               </span>
             )}
+            <SummaryLink id={people.civilizationId} />
             <a href={href('/authored')} className={LINK}>{t('All written peoples')}</a>
           </>
         }

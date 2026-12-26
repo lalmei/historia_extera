@@ -1498,6 +1498,212 @@
     "with": "with ",
     "at": "at"
   },
+  "sheet": {
+    "link": "Summary sheet",
+    "back": "Full page",
+    "print": "Print",
+    "copy": "Copy as text",
+    "copied": "Copied",
+    "failed": "The browser did not allow it",
+    "from": "{kind} · {world}, year {year}",
+    "kind": {
+      "civ": "Realm",
+      "set": "Town",
+      "fig": "Person"
+    },
+    "head": {
+      "state": "In {year}",
+      "dates": "Dates that mattered",
+      "people": "Who matters",
+      "told": "What is told, and may not be true",
+      "hooks": "Story hooks"
+    },
+    "hooksNote": "What {year} leaves open. Nothing here says how it ends.",
+    "more": "and {n} more",
+    "count": {
+      "year": {
+        "one": "{n} year",
+        "other": "{n} years"
+      },
+      "age": {
+        "one": "aged {n}",
+        "other": "aged {n}"
+      }
+    },
+    "foe": {
+      "enemy": {
+        "male": "an enemy",
+        "female": "an enemy"
+      },
+      "rival": {
+        "male": "a rival",
+        "female": "a rival"
+      }
+    },
+    "list": {
+      "atWar": "At war:",
+      "heirs": "Its towns are now held by"
+    },
+    "role": {
+      "ruler": {
+        "one": "Ruler",
+        "other": "Rulers"
+      },
+      "regent": {
+        "one": "Regent",
+        "other": "Regents"
+      },
+      "marshal": {
+        "one": "Marshal",
+        "other": "Marshals"
+      },
+      "highPriest": {
+        "one": "High priest",
+        "other": "High priests"
+      },
+      "heirs": {
+        "one": "Child of the ruler",
+        "other": "Children of the ruler"
+      },
+      "house": {
+        "one": "House",
+        "other": "Houses"
+      },
+      "overlord": {
+        "one": "Overlord",
+        "other": "Overlords"
+      },
+      "vassals": {
+        "one": "Vassal",
+        "other": "Vassals"
+      },
+      "allies": {
+        "one": "Ally",
+        "other": "Allies"
+      },
+      "foes": {
+        "one": "Enemy",
+        "other": "Enemies"
+      },
+      "neighbours": {
+        "one": "Neighbour",
+        "other": "Neighbours"
+      },
+      "lastRuler": {
+        "one": "Last ruler",
+        "other": "Last rulers"
+      },
+      "governor": {
+        "one": "Governor",
+        "other": "Governors"
+      },
+      "lord": {
+        "one": "Ruler of the realm",
+        "other": "Rulers of the realm"
+      },
+      "guilds": {
+        "one": "Master of a guild",
+        "other": "Masters of guilds"
+      },
+      "trade": {
+        "one": "Trades with",
+        "other": "Trades with"
+      },
+      "nearby": {
+        "one": "Nearest town",
+        "other": "Nearest towns"
+      },
+      "refuge": {
+        "one": "Where most went",
+        "other": "Where most went"
+      },
+      "parents": {
+        "one": "Parent",
+        "other": "Parents"
+      },
+      "spouses": {
+        "one": "Married to",
+        "other": "Married to"
+      },
+      "children": {
+        "one": "Child",
+        "other": "Children"
+      },
+      "friends": {
+        "one": "Friend",
+        "other": "Friends"
+      },
+      "patrons": {
+        "one": "Patron or master",
+        "other": "Patrons and masters"
+      },
+      "realm": {
+        "one": "Realm",
+        "other": "Realms"
+      }
+    }
+  },
+  "sheetText": {
+    "realmWho": "{cap}{a}{data:form}, founded in {data:year}[ at {location}].",
+    "realmCulture": "Its culture is {object}.",
+    "realmPast": "Reigns so far: {data:rulers}. Wars: {data:wars}.",
+    "realmFallen": "It came to an end in {data:year}.",
+    "realmCount": "Population: {data:people}, against {data:peak} at its height. Inhabited places: {data:towns}.",
+    "realmRuler": "{subject} has ruled since {data:year}[ ({data:title})].",
+    "realmSeat": "The seat of government is {location}.",
+    "faith": "Faith: {object}.",
+    "worldEnded": "{data:name} ended this world that year. What is said here is how things stood before it.",
+    "atPeace": "No war is being fought.",
+    "era": "The author calls these years “{data:title}”.",
+    "townWho": "{cap}{a}{data:tier} of {object}, founded in {data:year}[ by {location}].",
+    "townSeat": "It is the seat of government.",
+    "townKnown": "What it is known for: {data:what}.",
+    "townCount": "Population: {data:people}, against {data:peak} at its height.",
+    "townWalls": "It is walled.",
+    "townEmpty": "Nobody has lived there since {data:year}. At its height it had {data:peak} people.",
+    "townLeft": "Still to be seen: {data:left}.",
+    "townState": "What is left of it: {data:state}.",
+    "townOver": "{object} stands on the same spot now.",
+    "figureOffice": "{cap}{data:title} of {subject} since {data:year}.",
+    "figureHome": "Home: {location}.",
+    "figureFaith": "Faith: {object}.",
+    "figureWound": "Has never recovered from a wound taken in {data:year}.",
+    "figureDead": "{subject} has been dead for {data:years}.",
+    "figureChildren": "Children still living: {data:n}.",
+    "hookWar": "{the}{subject} is still being fought, {object} against {location}, since {data:year}.",
+    "hookTruce": "A truce forbids war between {subject} and {object} until {data:year}. Nothing holds them after it.",
+    "hookLand": "{object} lost {subject} in {data:year}, and {location} still holds it.",
+    "hookRelic": "{object} lost {the}{subject} in {data:year}, and {location} still has it.",
+    "hookAlliance": "The alliance between {subject} and {object} was broken in {data:year} and never sworn again.",
+    "hookHatred": "There is ill will between {subject} and {object}, and no truce binds them.",
+    "hookHomage": "{subject} has owed homage and tribute to {object} since {data:year}[, {data:cause}].",
+    "hookThrone": "{subject} holds the throne of {object} after a disputed succession. {location}, who lost it in {data:year}, is still alive.",
+    "hookRegency": "{subject} governs {object} for {location}, {data:age}.",
+    "hookPlot": "{subject} has been plotting against {object} since {data:year}, and it is not over.",
+    "hookVacant": "Nobody holds the throne of {subject}.",
+    "hookHeir": "{subject}, {data:age}, rules {object} and has no living child.",
+    "hookRobbing": "{cap}{data:company} is robbing the roads around {subject}.",
+    "hookIdle": "{cap}{data:company} is at {subject}, {data:men} soldiers strong, with nobody to pay it.",
+    "hookHeresy": "At {subject}, some still teach that {data:claim}, against the faith of {the}{object}[. {location} has forbidden it].",
+    "hookPlague": "{the}{data:name} broke out in {subject} in {data:year}, and no end of it is recorded.",
+    "hookRevolt": "{subject} rose against {object} in {data:year}, and {object} still holds it.",
+    "hookBrigands": "Brigands took to the roads around {subject} in {data:year}, and nothing says they are gone.",
+    "hookHunger": "{subject} went hungry in {data:year}.",
+    "hookTaken": "{subject} was founded by {object}, and is now in the hands of {location}.",
+    "hookDecline": "For {data:years}, {subject} has had fewer than half the people of its best days: {data:people}, against {data:peak}.",
+    "hookFire": "{data:share} of the houses of {subject} burned in {data:year} and were never built again.",
+    "hookFields": "The fields of {subject} are worn: {data:share} of their fertility is left.",
+    "hookMine": "The ore known at {subject} is nearly gone: the best seam has {data:share} left.",
+    "hookLost": "{subject} was left behind at {object} in {data:year}, and nobody has brought it back[. Other things lost there: {data:more}].",
+    "hookQuest": "{subject} is looking for {object}[, last known to be at {location}].",
+    "hookPlan": "{subject} has had this in hand since {data:year}: {data:objective}.",
+    "hookQuarrel": "{subject} and {object} have been at odds since {data:year}[ ({data:cause})], and nothing is settled.",
+    "hookRival": "{subject} counts {object} as {data:kind}.",
+    "hookCreed": "{subject} follows {the}{object}, while the seat of its realm follows {the}{location}.",
+    "hookSeat": "No governor of {subject} is recorded since {object}, in {data:year}.",
+    "hookSky": "{subject} foretold that a comet would return in {data:year}. Nobody has seen yet whether it does.",
+    "hookWard": "{subject} has the care of {object}, {data:age}."
+  },
   "practices": {
     "townTitle": "Crafts it knew",
     "realmTitle": "Crafts its towns knew",

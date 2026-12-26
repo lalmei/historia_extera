@@ -180,6 +180,20 @@ function suffered(world: World, event: HistoryEvent, realm: EntityId, by: Entity
   }
 }
 
+const UNSETTLING: ReadonlySet<string> = new Set([
+  'RegionCeded', 'ArtifactTaken', 'ArtifactClaimed', 'AllianceFormed', 'AllianceBroken',
+]);
+
+/** Only what is still unsettled between two realms, without reading the whole chronicle for it. */
+export function quarrelsBetween(world: World, one: Civilization, other: Civilization): Quarrel[] {
+  const both = (set: Set<EntityId>) => set.has(one.id) && set.has(other.id);
+  const events = new Map([...world.eventsFor(one.id), ...world.eventsFor(other.id)]
+    .filter((event) => UNSETTLING.has(event.kind) && both(realmsOf(world, event)))
+    .map((event) => [event.id, event]));
+  const wars = world.export.wars.filter((war) => both(new Set([war.aggressorId, war.defenderId])));
+  return quarrels(world, one, other, wars, [...events.values()].sort((a, b) => a.id - b.id));
+}
+
 function quarrels(
   world: World, one: Civilization, other: Civilization, wars: War[], dealings: HistoryEvent[],
 ): Quarrel[] {

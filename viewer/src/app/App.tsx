@@ -12,6 +12,8 @@ import { AuthoredOverview, AuthoredPeoplePage } from './views/Authored';
 import { PeopleForm } from './views/PeopleForm';
 import { ScheduleForm } from './views/ScheduleForm';
 import { TensionSheet } from './views/TensionSheet';
+import { SummaryLink, SummaryPage } from './views/SummarySheet';
+import { hasSummary } from './summarySheet.ts';
 import { loadWorld, WorldLoadError, type LoadProgress, type World } from './store';
 import { LanguageProvider, useLanguage } from './i18n/LanguageProvider';
 import { errorMessage } from './i18n/french.ts';
@@ -161,7 +163,8 @@ function AppContent() {
   // Every entity page now reads as facts beside a chronicle, which is the layout the war page
   // was widened for — so they all get the same width rather than the old 720px prose column,
   // which squeezed two columns into one column's worth of room.
-  const isEntity = route.path.includes(':') && !route.path.startsWith('/authored/');
+  const isSummary = route.path.startsWith('/summary/');
+  const isEntity = route.path.includes(':') && !route.path.startsWith('/authored/') && !isSummary;
   const innerWidth = isMap || route.path === '/timeline'
     ? 'w-full'
     : isEntity || route.path.startsWith('/authored/')
@@ -169,7 +172,7 @@ function AppContent() {
       : 'mx-auto w-full max-w-6xl';
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden">
+    <div className="he-app flex h-dvh flex-col overflow-hidden">
       <SiteNav active="reading" />
       <button
         type="button"
@@ -179,7 +182,7 @@ function AppContent() {
         {t('nav.skip')}
       </button>
       <OlderSchemaBanner world={world} />
-      <div className="flex min-h-0 flex-1 flex-col sm:flex-row">
+      <div className="he-app-body flex min-h-0 flex-1 flex-col sm:flex-row">
         <WorldNav world={world} activePath={route.path} />
         <main
           ref={mainRef}
@@ -208,6 +211,7 @@ function AppContent() {
           ) : (
             <div className={innerWidth}>
               {isEntity && <OriginNote world={world} id={route.path.replace(/^\//, '')} />}
+              {isEntity && <SummaryNote world={world} id={route.path.replace(/^\//, '')} />}
               {renderRoute(world, route)}
             </div>
           )}
@@ -216,6 +220,13 @@ function AppContent() {
       <SiteFooter fluid />
     </div>
   );
+}
+
+/** A culture has no sheet of its own: its realm has one, when there is only one realm. */
+function SummaryNote({ world, id }: { world: World; id: string }) {
+  const realms = id.startsWith('cul:') ? world.export.civilizations.filter(({ cultureId }) => cultureId === id) : [];
+  const about = realms.length === 1 ? realms[0].id : id;
+  return hasSummary(about) ? <p className="mb-3 text-right text-sm"><SummaryLink id={about} /></p> : null;
 }
 
 /** Keep the warning visible without pushing the chronicle off small screens. */
@@ -315,6 +326,11 @@ function renderRoute(world: World, { path, params }: Route) {
       const [one, two] = [people, other].map((side) => world.byId.get(side.civilizationId ?? ''));
       if (one && two) return <TensionSheet world={world} one={one as Civilization} other={two as Civilization} />;
     } else if (people && target.split('/').length === 2) return <AuthoredPeoplePage key={people.id} world={world} authored={authored} people={people} />;
+  }
+
+  if (target.startsWith('summary/')) {
+    const about = target.slice('summary/'.length);
+    return hasSummary(about) && world.byId.has(about) ? <SummaryPage key={about} world={world} id={about} /> : <NotFound id={target} />;
   }
 
   // A claim has no entity id of its own — it is numbered within the life that made it — so the
