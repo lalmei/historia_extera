@@ -4130,7 +4130,8 @@
     "Written history": "Histoire écrite",
     "Libraries": "Bibliothèques",
     "Ruins": "Ruines",
-    "Legends": "Légendes"
+    "Legends": "Légendes",
+    "Customs": "Coutumes"
   },
   "skyCaptions": {
     "Galactic longitude −180° to +180° · nucleus at 0° · latitude +90° (top) to −90°": "Longitude galactique de −180° à +180° · noyau à 0° · latitude de +90° (en haut) à −90°",
@@ -8905,6 +8906,1690 @@
       "advice": "Essayez plus de graines dans « Mes données », ou assouplissez un de ces faits.",
       "it did not happen": "cela ne s’est pas produit",
       "it never appeared": "n’est jamais apparu"
+    }
+  },
+  "customs": {
+    "laws": {
+      "OpenGranary": {
+        "name": "Le grenier ouvert",
+        "rule": "Une année de disette, aucun grenier ne se ferme la nuit, et qui n’y prend que ses deux mains pleines n’est pas un voleur.",
+        "broken": "Des marchands posent un verrou et accusent les rats. Le verrou leur coûte le grain qu’il gardait."
+      },
+      "StolenBucket": {
+        "name": "Le seau volé",
+        "rule": "Voler un seau, une corde ou une échelle se juge comme voler un cheval.",
+        "broken": "Ceux qui empruntent et oublient. Ils portent l’eau de toute la rue jusqu’à la lune nouvelle."
+      },
+      "NoLooting": {
+        "name": "Ce qui gît dans les décombres",
+        "rule": "Pendant neuf jours, on ne ramasse rien dans une maison effondrée, pas même ce qui était à soi, afin que personne n’ait à s’expliquer.",
+        "broken": "Des enfants en quête de clous. Leurs parents relèvent un mur chez un autre."
+      },
+      "SellHelp": {
+        "name": "Le prix d’un sauvetage",
+        "rule": "On ne réclame rien pour avoir tiré quelqu’un de l’eau, de la neige ou des pierres ; réclamer est le crime, non recevoir.",
+        "broken": "Des passeurs, qui se contentent de regarder leur paume vide. Celui qui demande à voix haute perd son embarcadère."
+      },
+      "RoadBlood": {
+        "name": "Le sang de la route",
+        "rule": "Le village le plus proche d’un voyageur dépouillé rembourse la perte, à moins d’amener le voleur avant le marché suivant.",
+        "broken": "Des villages, qui portent le voyageur de nuit sur les terres du voisin. Si la chose se sait, les deux paient."
+      },
+      "TwoWitnesses": {
+        "name": "Deux qui ne s’aiment pas",
+        "rule": "Nul n’est condamné sur la parole d’un seul, ni de deux amis : il faut des témoins brouillés entre eux.",
+        "broken": "Des juges pressés. On relit la sentence à l’envers, et le juge la purge."
+      },
+      "Whisper": {
+        "name": "La porte close",
+        "rule": "Trois personnes qui ne sont pas parentes ne siègent pas à porte close dans la maison du souverain.",
+        "broken": "Tout le monde, l’hiver. Le serviteur qui ouvre la porte est payé par ceux qui sont dedans."
+      },
+      "KnifeAtTable": {
+        "name": "Lames et tables",
+        "rule": "Une lame tirée à table est brisée sur-le-champ, à qui qu’elle soit, et clouée sous le plateau.",
+        "broken": "De jeunes héritiers. Certaines grandes tables ne se retournent plus, tant il y a de lames."
+      },
+      "SilentThree": {
+        "name": "Trois jours muets",
+        "rule": "Avant de se battre pour l’honneur, deux personnes passent trois jours sous le même toit sans se parler. Si elles y tiennent encore, nul ne les arrête.",
+        "broken": "Ceux qui se battent sur l’heure. Le vainqueur nourrit sept ans la maison de l’autre."
+      },
+      "ExileMark": {
+        "name": "Le chemin du dehors",
+        "rule": "Un rebelle qui se rend est mené à la frontière par les voisins qui l’ont nourri, et ce sont eux qui choisissent laquelle.",
+        "broken": "Des parents qui marchent lentement. Passé la troisième nuit, eux non plus ne reviennent pas."
+      },
+      "Slander": {
+        "name": "Qui l’a perdue",
+        "rule": "On ne nomme pas celui qui a perdu une bataille avant que ceux qui en sont revenus aient parlé.",
+        "broken": "Les tavernes. L’hôte balaie la place autant de jours qu’on a compté de morts à sa table."
+      },
+      "FalseScale": {
+        "name": "La balance commune",
+        "rule": "Chaque marché a une balance qui n’est à personne, et l’acheteur peut y repeser ce qu’il veut. Un poids trop court se rend trois fois.",
+        "broken": "Les boulangers. On pend le pain à leur porte jusqu’à ce qu’il soit assez dur pour y frapper."
+      },
+      "BreadFirst": {
+        "name": "Le pain d’avant midi",
+        "rule": "Jusqu’à midi, le pain se vend à ceux qui le mangent, une miche par main ; les revendeurs et leurs charrettes attendent la cloche.",
+        "broken": "Des revendeurs envoient neuf cousins. On fait manger les cousins sur place."
+      },
+      "CutCoin": {
+        "name": "La pièce coupée",
+        "rule": "Un vendeur peut trancher toute pièce pour voir ce qu’elle contient, et doit ensuite l’accepter pour entière.",
+        "broken": "Des changeurs, qui portent une pièce déjà tranchée. Pendant un an, on les paie en moitiés."
+      },
+      "WageInGrain": {
+        "name": "Le salaire en grain",
+        "rule": "Un journalier peut demander sa paie en grain, au prix du jour où l’ouvrage a commencé.",
+        "broken": "Des maîtres qui se souviennent d’un autre prix. On les envoie le demander au meunier, à voix haute, un jour de marché."
+      },
+      "SaltShare": {
+        "name": "La part de sel",
+        "rule": "Chaque barque qui accoste verse une mesure de sel dans un coffre qu’on n’ouvre qu’en mauvaise année.",
+        "broken": "Des patrons qui accostent de nuit. On ravaude leurs filets en dernier."
+      },
+      "CartPromise": {
+        "name": "La moitié du charretier",
+        "rule": "Une marchandise perdue en route l’est pour les deux : l’acheteur paie la moitié, le charretier l’autre, et aucun ne plaide.",
+        "broken": "Des charretiers qui perdent deux fois le même tonneau. Ils portent des pierres pour la route, sur le dos."
+      },
+      "BridgeToll": {
+        "name": "Le retour franc",
+        "rule": "Le péage se paie à l’aller et jamais au retour, afin que nul ne soit retenu loin de chez lui faute d’une pièce.",
+        "broken": "Des péagers qui demandent de quel côté est la maison. La question leur coûte la recette de la semaine."
+      },
+      "NoCredit": {
+        "name": "Les dettes à voix haute",
+        "rule": "Une dette qui n’a pas été dite tout haut devant un tiers n’est pas une dette.",
+        "broken": "Les timides, qui y perdent. Le prêteur n’a personne à qui se plaindre, et en général il le sait."
+      },
+      "MineTithe": {
+        "name": "Le panier des veuves",
+        "rule": "Le premier panier remonté le matin revient à celles et ceux que la mine a laissés veufs ou orphelins.",
+        "broken": "Des contremaîtres, qui remontent un panier de pierres. Ils descendent remplir eux-mêmes le suivant."
+      },
+      "StrangersPrice": {
+        "name": "Un seul prix",
+        "rule": "Le prix demandé à un étranger est celui qu’on demande à un cousin, et l’étranger peut exiger d’entendre le cousin payer.",
+        "broken": "Tous les aubergistes des bonnes routes. L’amende est une nuit offerte aux six étrangers suivants."
+      },
+      "SickHerd": {
+        "name": "La bête sans clochette",
+        "rule": "Une bête se vend avec sa clochette ; si la clochette manque, la bête était malade et la vente est nulle.",
+        "broken": "Des bouviers, qui vendent la clochette et la toux avec. Ils ramènent la bête à pied, en plein jour."
+      },
+      "WoodDebt": {
+        "name": "Bois pour bois",
+        "rule": "Qui abat un arbre en doit deux, et les montre en feuilles avant d’en abattre un autre.",
+        "broken": "Des charpentiers de marine, qui montrent chaque printemps les deux mêmes pousses. On brûle leur marque sur le bois."
+      },
+      "CoveredEmbers": {
+        "name": "Le foyer désert",
+        "rule": "Un feu ne brûle pas dans une maison vide. Tout voisin peut entrer, l’éteindre, et manger ce qui était dans la marmite.",
+        "broken": "Les distraits. C’est surtout de la marmite qu’ils se plaignent."
+      },
+      "WaterBarrel": {
+        "name": "Le tonneau de la porte",
+        "rule": "Chaque porte garde un tonneau plein à côté d’elle, et le guet l’éprouve en y plongeant le bras jusqu’à l’épaule.",
+        "broken": "Des brasseurs, pour qui un tonneau est un tonneau. Le guet boit ce qu’il trouve et se tait, et c’est là toute l’amende."
+      },
+      "FalseAlarm": {
+        "name": "La cloche pour rien",
+        "rule": "Qui sonne l’alarme pour rien monte les dix gardes suivantes au même endroit, la cloche au cou.",
+        "broken": "Des jeunes, sur un pari. À en croire les capitaines, c’est aussi ainsi qu’ont débuté deux des meilleurs."
+      },
+      "GateSleep": {
+        "name": "La porte a deux clés",
+        "rule": "Les deux clés d’une porte sont tenues par deux familles qui ne s’allient pas entre elles.",
+        "broken": "Des amoureux. L’une des familles doit alors rendre sa clé, et l’on a pleuré pour savoir laquelle."
+      },
+      "WallHands": {
+        "name": "Une pierre par an",
+        "rule": "Quiconque dort dans les murs {de:place} y porte une pierre chaque année, les riches compris.",
+        "broken": "Les riches, par valet interposé. La pierre portée par un valet compte pour le valet."
+      },
+      "LanternRoad": {
+        "name": "La dernière lampe",
+        "rule": "La dernière maison de chaque village garde une lampe à la fenêtre qui donne sur la route, et le village paie l’huile.",
+        "broken": "Des dernières maisons, qui brûlent l’huile à table. Le village avance alors la lampe d’une porte, et l’honneur avec."
+      },
+      "HornSea": {
+        "name": "La corne dans la brume",
+        "rule": "Tant que dure la brume, chaque rue sonne la corne à tour de rôle, et nul n’est relevé avant l’heure.",
+        "broken": "Ceux qui sonnent depuis leur lit. La rue reconnaît le son d’une corne sous une couverture."
+      },
+      "DikeDay": {
+        "name": "La corvée d’eau",
+        "rule": "Quand la rivière dépasse la pierre entaillée, tous les métiers s’arrêtent et creusent, et ce qui se gâte dans les échoppes n’est la faute de personne.",
+        "broken": "Les plaideurs. Ils creusent les derniers et discutent de l’entaille."
+      },
+      "SickDoor": {
+        "name": "La paille à la porte",
+        "rule": "Une maison où l’on est malade noue de la paille à sa porte. Nul n’y entre, et nul ne passe sans laisser de quoi manger.",
+        "broken": "Ceux qui passent de l’autre côté de la rue. Elle a deux côtés, et les deux ont déjà payé."
+      },
+      "SnowPath": {
+        "name": "De porte à porte",
+        "rule": "Avant de manger, chaque maison déblaie la neige jusqu’à la porte du voisin, non jusqu’à la sienne.",
+        "broken": "Des voisins brouillés. C’est au sentier entre eux que tout le monde le voit."
+      },
+      "BeastWatch": {
+        "name": "Le cri du berger",
+        "rule": "Qui entend un berger appeler la nuit doit répondre, fût-ce de son lit, pour que la bête sache combien nous sommes.",
+        "broken": "Des gens de la ville en visite. On leur apprend le cri au petit déjeuner, debout sur la table."
+      },
+      "ThreeRoofs": {
+        "name": "Trois toits",
+        "rule": "Avant une noce, on doit avoir vu le couple manger sous trois toits : celui de l’une, celui de l’autre, et celui de quelqu’un qui est contre.",
+        "broken": "Les couples à qui personne ne s’oppose. Il leur faut payer un oncle pour cela."
+      },
+      "PeaceBride": {
+        "name": "La noce de la frontière",
+        "rule": "Une noce avec quelqu’un {de:foe} se tient à midi, en plein air ; qui a un grief peut le dire là, une fois, et plus jamais.",
+        "broken": "Des tantes, qui le redisent. À toutes les fêtes suivantes, on les place près de la porte."
+      },
+      "WarWedding": {
+        "name": "La lance à la noce",
+        "rule": "Qui se marie dans l’année d’une bataille laisse à table la place d’un des morts, et ne choisit pas lequel.",
+        "broken": "Ceux qui la prennent faute de chaises. Le convive doit alors à la mère du mort un jour d’ouvrage par mois."
+      },
+      "SaltedBread": {
+        "name": "Le pain de disette",
+        "rule": "Le jour des noces, le couple mange d’abord un pain fait comme l’année de la faim, écorce comprise, sans grimacer.",
+        "broken": "Presque tout le monde grimace. On doit alors une coupe à chaque convive qui l’a vu."
+      },
+      "SecondHearth": {
+        "name": "Le second foyer",
+        "rule": "Qui se remarie après un deuil apporte la chaise du premier conjoint, et personne n’en fait la remarque.",
+        "broken": "De nouveaux époux, à la hache. On remet la chaise, et elle grince pour toujours."
+      },
+      "NewFaithWed": {
+        "name": "Mariés deux fois",
+        "rule": "Un couple qui n’a pas la même foi se marie deux fois dans la journée, et c’est la plus vieille des grand-mères qui dit par où commencer.",
+        "broken": "Les couples sans grand-mères. Ils attendent la pluie, et le premier qui court s’abriter passe en second."
+      },
+      "DowryTools": {
+        "name": "Une chose qui sert",
+        "rule": "On n’apporte pas d’or dans un mariage, seulement une chose qui sert : charrue, métier, barque ou chien.",
+        "broken": "De riches pères dorent la charrue. La dorure va au tronc des pauvres, et la charrue va aux champs."
+      },
+      "NameKept": {
+        "name": "Le nom qui finirait",
+        "rule": "Quand un nom n’a plus qu’un porteur, qui l’épouse prend ce nom, prince ou vacher.",
+        "broken": "Des maisons fières, qui recomptent et trouvent un cousin. On prie le cousin de venir se montrer."
+      },
+      "FairDivorce": {
+        "name": "Comme on s’est unis",
+        "rule": "Un mariage prend fin comme une alliance : les deux le disent tout haut sur le même seuil, et chacun part par une autre route.",
+        "broken": "Ceux qui partent par la même route. On tient qu’ils ont changé d’avis."
+      },
+      "KeyToYoungest": {
+        "name": "La clé de la maison",
+        "rule": "La maison revient à l’enfant resté pendant la dernière maladie, quel que soit son âge ; les autres se partagent ce qui se porte.",
+        "broken": "Ceux qui rentrent pour la dernière semaine. On demande aux voisins qui rentrait le bois."
+      },
+      "WellShare": {
+        "name": "Ce qui ne se lègue pas",
+        "rule": "Un puits, un chemin et une vue ne se lèguent à personne. Ils restent à ceux qui en ont l’usage.",
+        "broken": "Des vieillards qui ont un bon puits. On lit le testament, et cette ligne-là en dernier, avec une petite toux."
+      },
+      "SwordFirst": {
+        "name": "Les armes passent à côté",
+        "rule": "Les armes d’un soldat mort vont au camarade qui se tenait à sa gauche, non aux héritiers, à qui l’on paie le fer.",
+        "broken": "Des héritiers qui s’y connaissent en belles lames. Ils gardent l’arme s’ils prennent la place dans le rang."
+      },
+      "DebtDies": {
+        "name": "Trois dettes",
+        "rule": "Les héritiers doivent trois des dettes du mort, les trois plus petites, et l’on enterre le reste.",
+        "broken": "Des prêteurs, qui découpent un prêt en petits. Un prêt en plus de trois morceaux est un cadeau."
+      },
+      "HeirSpeaks": {
+        "name": "L’héritier qui en veut le moins",
+        "rule": "Quand deux personnes réclament la même maison, chacune dit ce qu’elle donnerait à l’autre pour qu’elle s’en aille. La plus offrante garde la maison, et paie.",
+        "broken": "Ceux qui bluffent. C’est la seule loi qui ait vidé des palais sans bruit."
+      },
+      "LostTown": {
+        "name": "Les héritiers {de:place}",
+        "rule": "Qui peut nommer une rue {de:place} d’après un aïeul y possède encore une porte, et ne peut la vendre.",
+        "broken": "Des marchands de portes. Le commerce existe, et tout y est nul."
+      },
+      "FieldRest": {
+        "name": "Le champ au repos",
+        "rule": "On hérite d’un champ avec son année de repos ; l’héritier qui le sème cette année-là perd la récolte au profit de la commune.",
+        "broken": "Des héritiers endettés. La commune n’a jamais refusé la récolte."
+      },
+      "BooksWhole": {
+        "name": "Les livres ne se partagent pas",
+        "rule": "Une étagère de livres s’hérite entière ou pas du tout, et celui qui la prend nourrit ceux qui viennent lire.",
+        "broken": "Des héritiers qui sortent un livre à la fois, et pas de soupe. Les déçus viennent leur faire la lecture à voix haute."
+      },
+      "SevenNames": {
+        "name": "L’appel {de:place}",
+        "rule": "On nomme ensemble les morts d’une mauvaise année, une fois l’an, dans l’ordre où se tenaient leurs portes.",
+        "broken": "Les maisons qui ont déménagé depuis. On revient devant l’ancienne porte pour être nommé."
+      },
+      "NoBlackCloth": {
+        "name": "L’habit de deuil",
+        "rule": "Le deuil se porte à l’envers : le même manteau, retourné, pendant quarante jours, afin que le chagrin ne coûte rien.",
+        "broken": "Les coquets, qui se font tailler un manteau d’apparence retournée. Cela se voit aux coutures."
+      },
+      "EmptyBoat": {
+        "name": "La barque qui attend",
+        "rule": "Pour qui se perd en mer, on amarre une petite barque devant le port pendant un an, et nul ne s’en sert, fût-ce pour s’épargner la marche.",
+        "broken": "Des pêcheurs pressés. On leur donne l’amarre à tenir jusqu’au soir."
+      },
+      "StoneOnRoad": {
+        "name": "Le tas du bord de route",
+        "rule": "Là où un voyageur fut tué, chaque passant ajoute une pierre ; quand le tas a la taille du mort, le deuil est fini.",
+        "broken": "Des familles qui apportent une charretée de nuit. On ferme les yeux si elles pleuraient en déchargeant."
+      },
+      "FoeGrave": {
+        "name": "La part de l’ennemi",
+        "rule": "On enterre d’abord les morts de l’ennemi et les siens après, parce que les siens attendront.",
+        "broken": "Des soldats, un jour de chaleur. Le capitaine creuse avec eux, ce qui a raccourci bien des discours."
+      },
+      "RulerDays": {
+        "name": "Les jours sans souverain",
+        "rule": "À la mort d’un souverain, on n’obéit plus pendant neuf jours aux ordres donnés en son nom, et l’on n’en donne pas de nouveaux.",
+        "broken": "Des percepteurs, qui se hâtent les huit jours d’avant. Ce qu’ils ont pris se déduit de l’année suivante."
+      },
+      "LoudGrief": {
+        "name": "Une nuit de bruit",
+        "rule": "Le chagrin fait du bruit une nuit, avec des pots et des couvercles ; ensuite on ne demande plus aux gens en deuil comment ils vont, on les invite à souper.",
+        "broken": "Les bonnes âmes. On le leur dit, avec bonté."
+      },
+      "UnburiedName": {
+        "name": "Le dernier qui savait",
+        "rule": "Qui est le dernier à se souvenir d’un mort doit en dire une chose à un enfant, vraie et sans flatterie.",
+        "broken": "Les flatteurs. L’enfant a droit à une seconde question."
+      },
+      "MinersLamp": {
+        "name": "La lampe d’en bas",
+        "rule": "On laisse brûler sous terre une lampe pour chaque mineur qu’on n’a pas remonté, et l’huile s’inscrit aux comptes parmi les salaires.",
+        "broken": "Des propriétaires, une fois par siècle environ. Les mineurs s’assoient jusqu’à ce que la lampe soit rallumée."
+      },
+      "ThreeNights": {
+        "name": "Trois nuits",
+        "rule": "On ne demande pas son nom à un étranger avant la troisième nuit, ni de partir avant le quatrième matin.",
+        "broken": "Des hôtes, qui parlent fort du beau temps qu’il fait sur la route. L’étranger peut rester pour le beau temps."
+      },
+      "FoodFirst": {
+        "name": "Le bol de l’invité",
+        "rule": "L’invité est servi le premier et le cuisinier le dernier, et nul ne demande s’il y en aura assez.",
+        "broken": "Les cuisiniers qui soupirent. L’invité doit alors rendre le bol, et c’est la pire honte des deux."
+      },
+      "EnemyAtDoor": {
+        "name": "Quelqu’un {de:foe}",
+        "rule": "Une personne {de:foe} qui vient sans armes a droit à de l’eau, à un siège et à un mensonge : que personne ici n’a perdu quelqu’un.",
+        "broken": "Ceux qui disent la vérité. Ils doivent alors le lit en plus."
+      },
+      "KnifeAtDoor": {
+        "name": "Ce qui reste sur le seuil",
+        "rule": "L’invité laisse à la porte une chaussure, non une arme : on ne croit pas aux armes rendues, et l’on court mal avec une seule chaussure.",
+        "broken": "Les invités bottés. On les laisse manger, mais près du feu, où il fait chaud."
+      },
+      "PilgrimBed": {
+        "name": "Le lit du pèlerin",
+        "rule": "Dans chaque auberge, un lit est gardé pour les pèlerins et reste vide s’il n’en vient pas, même les jours de foire.",
+        "broken": "Des aubergistes, les jours de foire. Ils ont peine à retrouver la prière quand on leur demande de la dire."
+      },
+      "ExilesTable": {
+        "name": "La table des sans-toit",
+        "rule": "Ceux qui ont perdu leur ville mangent à la table la plus riche de la ville voisine jusqu’à la fin des récoltes.",
+        "broken": "Les plus riches, qui envoient cette semaine-là leur vaisselle à un cousin. Le cousin est alors le plus riche, et reçoit les convives."
+      },
+      "SailorsShirt": {
+        "name": "Une chemise sèche",
+        "rule": "Qui sort de la mer reçoit une chemise sèche avant toute question, et la chemise ne se réclame jamais.",
+        "broken": "Des baigneurs, l’été. Il y a dans les ports des gens qui n’ont jamais acheté de chemise."
+      },
+      "DryWell": {
+        "name": "L’eau n’a pas de maître",
+        "rule": "On donne de l’eau à quiconque, et d’abord à la bête qui l’a porté.",
+        "broken": "Des maîtres de bons puits, qui disent la corde rompue. Le voyageur peut payer la corde et l’emporter."
+      },
+      "EnvoyChair": {
+        "name": "La chaise de l’envoyé",
+        "rule": "Un envoyé s’assied avant tout le monde et ne se presse pas ; le conseil reste debout tant qu’il n’a pas fini d’être fatigué.",
+        "broken": "Des envoyés, qui en abusent. L’un d’eux fut fatigué un jour et demi, et on le cite encore."
+      },
+      "HarvestGuest": {
+        "name": "Le bras des moissons",
+        "rule": "Qui prête la main à la moisson mange à la ferme jusqu’à la lune suivante, bien que seul le premier jour fût du travail.",
+        "broken": "Les paresseux, avec art : ils arrivent le dernier soir, un râteau à la main."
+      },
+      "NoRedDoor": {
+        "name": "Pas de porte rouge",
+        "rule": "On ne peint aucune porte en rouge.",
+        "broken": "Les nouveaux venus, à qui tout le monde le dit aussitôt, et qui trouvent un pot de vert sur le seuil."
+      },
+      "NameOfPlague": {
+        "name": "La maladie sans nom",
+        "rule": "On ne dit pas le nom de la maladie sous un toit. Qui doit en parler sort, et le dit au vent.",
+        "broken": "Les médecins. On les prie de sortir au milieu d’une phrase."
+      },
+      "FishRest": {
+        "name": "Le mois des filets secs",
+        "rule": "Un mois par an, aucun filet ne va à l’eau, et l’on retourne les barques pour que les poissons le voient.",
+        "broken": "Les affamés, avec une ligne et un livre. Sur la jetée, qui n’a pas de livre paie l’amende du pêcheur."
+      },
+      "WhistleNight": {
+        "name": "Siffler la nuit",
+        "rule": "Nul ne siffle après la tombée du jour : le vent pourrait se croire appelé, et d’autres choses aussi.",
+        "broken": "Les mitrons et les gamins. Il leur faut sortir et dire, poliment, qu’on n’appelait personne."
+      },
+      "LastTree": {
+        "name": "Les arbres qui restent",
+        "rule": "On parle à un arbre plus vieux que son village avant d’y toucher, et l’on n’y touche pas.",
+        "broken": "Les arpenteurs. Ils doivent faire leurs excuses à la souche, par son nom si l’arbre en avait un."
+      },
+      "CometShears": {
+        "name": "Sous l’astre à queue",
+        "rule": "Tant qu’une comète se voit, on ne coupe ni cheveux, ni drap, ni arbre.",
+        "broken": "Ceux qui ont une noce à habiller. On les reconnaît sans peine cette année-là, et on leur pardonne."
+      },
+      "OldAshes": {
+        "name": "La cendre est aux morts",
+        "rule": "On ne balaie pas la cendre par la porte, on la porte dehors dans les mains, et jamais un jour de vent.",
+        "broken": "Les servantes et les valets, par la fenêtre. Cette semaine-là ils lavent le linge de tous, et pour cause."
+      },
+      "OldFields": {
+        "name": "Le coin qu’on ne fauche pas",
+        "rule": "On laisse debout un coin de chaque champ, et personne ne dit pour qui.",
+        "broken": "Les fermiers à bail court. Le coin fauché repousse l’année suivante, aux frais de leur caution."
+      },
+      "BeastName": {
+        "name": "Celui des collines",
+        "rule": "On n’appelle pas la bête du pays par son nom quand c’est sa saison, mais « celui des collines ».",
+        "broken": "Des enfants, exprès. Cette nuit-là ils dorment au milieu du lit, et en sont bien aises."
+      },
+      "CrackedCup": {
+        "name": "La coupe fêlée",
+        "rule": "On ne boit pas dans une coupe fêlée, et on n’en tend pas une à autrui ; on la casse comme il faut, par terre, avec des excuses.",
+        "broken": "Les économes. On leur offre des coupes à chaque fête, et ils comprennent très bien."
+      },
+      "IdolFace": {
+        "name": "Les anciens visages",
+        "rule": "Les images saintes d’une foi plus ancienne se tournent contre le mur et ne se brisent pas, car on ne sait jamais qui écoute.",
+        "broken": "Des zélés à marteau. Ils paient le plâtre, et l’on prie devant ce mur plus qu’avant."
+      },
+      "TwinCrown": {
+        "name": "Le siège vide",
+        "rule": "On ne s’assied pas pour rire à la place du souverain, sur aucune chaise, dans aucune maison.",
+        "broken": "Les enfants et les ivrognes. On leur demande de rendre justice, et on les garde là jusqu’à ce que la sentence soit bonne."
+      },
+      "FoeColour": {
+        "name": "La couleur {de:foe}",
+        "rule": "On ne porte pas les couleurs {de:foe} dans la capitale.",
+        "broken": "Des teinturiers qui ont du stock, et lui donnent un autre nom. Il faut alors écrire ce nom sur la manche."
+      },
+      "OathOnBread": {
+        "name": "Juré sur le pain",
+        "rule": "On prête serment sur une miche, et c’est l’autre qui la mange ensuite.",
+        "broken": "Les menteurs de bon appétit. On tient que la croûte leur reste dans la gorge."
+      },
+      "OathOnGate": {
+        "name": "Juré à la porte",
+        "rule": "Qui prend une charge prête serment adossé à la porte {de:place}, ouverte, afin que chacun voie sur quoi elle donne.",
+        "broken": "Les nominations d’hiver. Une porte à demi ouverte fait un demi-serment, et des avocats en ont vécu."
+      },
+      "WrittenOath": {
+        "name": "Le serment gardé par l’autre",
+        "rule": "Un traité s’écrit deux fois, et chaque partie garde la copie où elle promet le plus.",
+        "broken": "Des secrétaires, qui les intervertissent. C’est la première chose qu’on vérifie et la dernière qu’on avoue."
+      },
+      "HandInWater": {
+        "name": "La main dans l’eau",
+        "rule": "Un témoin parle une main dans l’eau froide, et s’arrête quand il doit l’en retirer.",
+        "broken": "Les bavards. Les procès d’hiver ont la réputation d’être honnêtes et courts."
+      },
+      "OathToChild": {
+        "name": "Juré à un enfant",
+        "rule": "Un serment fait à un enfant lie deux fois, puisque c’est l’enfant qui s’en souviendra le plus longtemps.",
+        "broken": "Les régents, surtout. Il n’y a pas d’amende : l’enfant grandit."
+      },
+      "RebelsPardon": {
+        "name": "Le pardon qui se porte",
+        "rule": "Qui est gracié porte sa grâce cousue dans le manteau, et la montre quand on la lui demande.",
+        "broken": "Ceux qui vendent le manteau. L’acheteur répond de ce que le manteau a fait."
+      },
+      "ShieldOath": {
+        "name": "Le serment de la gauche",
+        "rule": "Les soldats prêtent serment à celui qui se tient à leur gauche, non au souverain, que l’on se borne à prévenir.",
+        "broken": "Des souverains, en déplaçant les rangs. Des armées se sont assises pour cela."
+      },
+      "StarOath": {
+        "name": "Jusqu’à son retour",
+        "rule": "Un vœu fait sous une comète tient jusqu’à son retour, et on l’apprend aux enfants, au cas où.",
+        "broken": "Les vœux d’ivrogne. On les apprend aussi aux enfants."
+      },
+      "JudgeBarefoot": {
+        "name": "Le juge pieds nus",
+        "rule": "Un juge prononce une peine lourde debout et pieds nus, sur le sol tel qu’il est.",
+        "broken": "Les juges qui font apporter un tapis. Le tapis va au condamné."
+      },
+      "OpenCouncil": {
+        "name": "Les lois à la fenêtre",
+        "rule": "Une loi se lit tout haut d’une fenêtre ouverte ; si personne en bas ne l’a comprise, ce n’en est pas encore une.",
+        "broken": "Des greffiers, qui lisent vite un jour de pluie. La loi vaut alors les jours de pluie."
+      },
+      "CutTongues": {
+        "name": "Un livre n’est pas un criminel",
+        "rule": "On peut enfermer un livre, non le brûler, et qui l’enferme doit l’avoir lu.",
+        "broken": "Des dévots, qui n’ont lu que le titre. On les interroge sur le reste."
+      },
+      "TradeRespite": {
+        "name": "La semaine ouverte",
+        "rule": "Une semaine par an, chaque métier enseigne son ouvrage à qui le demande, pour rien.",
+        "broken": "Des maîtres, qui montrent le mauvais bout. Les élèves reviennent s’asseoir dans l’atelier jusqu’à ce qu’on leur montre le bon."
+      },
+      "SharedNet": {
+        "name": "La dixième part",
+        "rule": "Un dixième de la pêche, de la récolte ou du chargement revient à qui n’a rien eu ce jour-là, et il vient le chercher lui-même.",
+        "broken": "Les fiers, qui ne viennent pas. Quelqu’un frappe alors et feint de s’être trompé de maison."
+      },
+      "MovedSeat": {
+        "name": "Les nouveaux {de:place}",
+        "rule": "{cap:a:place}, on ne demande pas depuis quand une famille est là, car la maison du souverain y perdrait.",
+        "broken": "Les plus vieilles familles. On les prie, très poliment, de le dire devant le souverain."
+      },
+      "VassalsBread": {
+        "name": "Le tribut en plein jour",
+        "rule": "Le tribut traverse les rues à découvert, afin que ceux qui le paient sachent ce qu’on envoie.",
+        "broken": "Des intendants, avec un drap. Tout enfant qui le demande soulève le drap."
+      },
+      "QuietFeet": {
+        "name": "Gagné, mais tout bas",
+        "rule": "La nouvelle d’une victoire se dit d’abord dans les maisons qui ont perdu quelqu’un, et nul ne crie de joie avant que ces portes se rouvrent.",
+        "broken": "Les tambours. Les familles en deuil gardent leurs caisses jusqu’à la guerre suivante."
+      }
+    },
+    "feasts": {
+      "FirstStake": {
+        "name": "Le Premier Pieu",
+        "rite": "On plante un pieu {a:place}, le plus jeune qui en ait la force l’arrache, et l’on remplit le trou de bière."
+      },
+      "ManyDoors": {
+        "name": "Le Jour des portes",
+        "rite": "Toutes les portes restent ouvertes dès l’aube, et l’on traverse des maisons qui ne sont pas la sienne, de la rue à la cour."
+      },
+      "OldWalk": {
+        "name": "Le Grand Tour",
+        "rite": "Les plus vieux et les plus jeunes mènent tout le monde autour des limites {de:place}, et l’on dit à chaque borne qui sont ses voisines."
+      },
+      "FirstLoaf": {
+        "name": "La Première Miche",
+        "rite": "La première miche de la farine nouvelle traverse les rues et nul n’a le droit d’en demander ; on la donne, miette à miette, à ceux qui détournent les yeux."
+      },
+      "EmptyPots": {
+        "name": "Les Marmites vides",
+        "rite": "À midi, chacun sort et frappe sur une marmite vide. Le soir, les mêmes marmites ressortent pleines."
+      },
+      "Granary": {
+        "name": "Le Balayage des greniers",
+        "rite": "Les greniers sont balayés par ceux qui n’en ont pas, et qui gardent ce qu’ils ramassent."
+      },
+      "RiverSupper": {
+        "name": "Le Souper des toits",
+        "rite": "On soupe sur les toits, ou aussi haut que chacun peut grimper, et l’on retire les échelles derrière soi."
+      },
+      "BackToRiver": {
+        "name": "La Part de la rivière",
+        "rite": "Chaque maison {de:place} rend à l’eau une chose que l’eau avait laissée : une planche, un soulier, une cuillère."
+      },
+      "ColdHearth": {
+        "name": "Les Foyers froids",
+        "rite": "On éteint tous les feux au crépuscule, et la ville reste dans le noir jusqu’à ce qu’une flamme venue de la ferme la plus éloignée les ait tous rallumés."
+      },
+      "BucketRace": {
+        "name": "La Chaîne des seaux",
+        "rite": "Deux files, l’une de maîtres, l’autre de valets, remontent l’eau le long de la grand-rue. De mémoire d’homme, les maîtres n’ont jamais gagné."
+      },
+      "StandStill": {
+        "name": "L’Heure debout",
+        "rite": "Tout le monde sort et reste debout, sans un mot, le temps qu’une chandelle brûle d’un doigt. Puis quelqu’un saute, et tous les enfants avec."
+      },
+      "AshMarket": {
+        "name": "Le Marché gris",
+        "rite": "On vend de jeunes plants dans des bols de cendre, un par personne, et nul ne marchande."
+      },
+      "Shutters": {
+        "name": "La Nuit des volets",
+        "rite": "On décroche les volets, on les lave, et l’on peint à l’intérieur ce que la famille espère cacher au mauvais temps."
+      },
+      "SnowKing": {
+        "name": "La Dernière Neige",
+        "rite": "On charrie la dernière neige sur la place, on l’habille en juge, on l’accuse de tout ce qui est allé de travers, et on l’abandonne au soleil."
+      },
+      "Woodpile": {
+        "name": "Le Tas commun",
+        "rite": "Chaque maison apporte une bûche au tas, et qui manque de bois cet hiver-là s’y sert la nuit, quand personne ne regarde, d’un commun accord."
+      },
+      "OpenWindows": {
+        "name": "Le Grand Air",
+        "rite": "On porte dehors, pour la journée, les lits, les couvertures et les grands-parents, et les maisons restent seules, fenêtres ouvertes."
+      },
+      "StrawBurning": {
+        "name": "La Nuit de la paille",
+        "rite": "En souvenir de la paille aux portes des malades, on en brûle une botte à chaque carrefour. On saute par-dessus en tenant la main d’un inconnu."
+      },
+      "CountedDead": {
+        "name": "L’Appel {de:place}",
+        "rite": "Des enfants qui ne les ont pas connus lisent les noms, et à chaque nom quelqu’un répond « présent »."
+      },
+      "HerdsHome": {
+        "name": "Le Compte des bêtes",
+        "rite": "On mène les troupeaux devant le feu en les comptant tout haut, et toute la ville reprend le nombre, juste ou non."
+      },
+      "FirstNet": {
+        "name": "Le Premier Filet",
+        "rite": "Le premier filet de la saison part sans une chanson. S’il revient plein, on chante jusqu’au matin."
+      },
+      "WellDressing": {
+        "name": "La Parure des puits",
+        "rite": "On pend des rubans aux puits et l’on goûte l’eau, la personne la plus importante d’abord."
+      },
+      "WallNight": {
+        "name": "La Nuit des murs",
+        "rite": "Tout le monde dort sur les murs {de:place}, ou essaie, et le guet dénonce les ronfleurs par leur nom, à pleine voix."
+      },
+      "GateSlam": {
+        "name": "La Porte au nez",
+        "rite": "On ferme la porte {de:place} au nez d’un capitaine de paille, qui supplie, qu’on refuse, qui offre ses bottes, et qu’on laisse entrer pour les bottes."
+      },
+      "BrokenThings": {
+        "name": "Les Choses recousues",
+        "rite": "Les gens {de:place} exposent ce qu’ils possèdent de réparé, et la plus belle réparation gagne une chose neuve, dont personne ne veut."
+      },
+      "HiddenSpoon": {
+        "name": "La Cuillère cachée",
+        "rite": "Chaque maison cache une bonne cuillère et oublie exprès où elle est. Ceux qui en retrouvent une ancienne fêtent le jour deux fois."
+      },
+      "KeyReturn": {
+        "name": "Le Retour de la clé",
+        "rite": "On perd la clé {de:place} à l’aube, et tout le monde la cherche jusqu’au soir, sauf la personne qui l’a."
+      },
+      "SpearsDown": {
+        "name": "Les Lances en clôture",
+        "rite": "On plante de vieilles lances en rang, et elles servent de clôture un jour durant. Aux chèvres de dire si elle est bonne."
+      },
+      "LeftHand": {
+        "name": "Le Jour de la main gauche",
+        "rite": "Les soldats mangent de la main gauche, en mémoire de ceux qui se tenaient de ce côté, et leurs officiers les servent."
+      },
+      "TwoArmies": {
+        "name": "La Bataille encore",
+        "rite": "On refait le combat contre {foe}, à coups de linges mouillés. Tout le monde veut être {foe}, qui a le droit de tricher."
+      },
+      "OtherBank": {
+        "name": "Ceux qui sont rentrés",
+        "rite": "On dresse un repas au bord du dernier champ. Qui s’y assied dit le nom de quelqu’un qu’on n’a pas ramené, et rien d’autre."
+      },
+      "LongTable": {
+        "name": "La Longue Table",
+        "rite": "On dresse une seule table au milieu de la rue, faite des tables de tout le monde, et elle n’est jamais droite."
+      },
+      "WornBoots": {
+        "name": "Les Vieilles Bottes",
+        "rite": "On pend de vieilles bottes aux arbres, à la sortie de la ville, et chacun peut prendre une paire meilleure que la sienne."
+      },
+      "SwornCup": {
+        "name": "La Coupe à deux anses",
+        "rite": "Une coupe à deux anses fait le tour, et nul ne peut la lever seul. Les premiers à boire sont des hôtes {de:foe}, s’il s’en trouve."
+      },
+      "LooseKnot": {
+        "name": "Le Nœud défait",
+        "rite": "La veille, on fait un énorme nœud sur la place ; qui veut aider vient le défaire, et cela prend presque toute la journée."
+      },
+      "SilentTribute": {
+        "name": "La Charrette muette",
+        "rite": "On conduit une charrette vide à travers les rues avec mille précautions, et les gens se découvrent devant elle."
+      },
+      "ChildCrown": {
+        "name": "Le Jour de l’enfant",
+        "rite": "Pendant un jour, on obéit aux ordres des enfants, pourvu que trois d’entre eux soient d’accord."
+      },
+      "NightWatch": {
+        "name": "La Nuit des lampes",
+        "rite": "On allume une lampe dans chaque pièce, même vide, afin que personne dans le pays ne se tienne dans le noir derrière un autre."
+      },
+      "TwoStraws": {
+        "name": "La Longue Paille",
+        "rite": "On tire à la paille les corvées de l’année dans chaque maison, et la maison du souverain tire la première, en public."
+      },
+      "Grievances": {
+        "name": "Le Mât des griefs",
+        "rite": "{cap:a:place}, on noue des plaintes à un mât pendant une semaine, sans les signer. Le dernier jour, la personne la plus souvent nommée les lit à voix haute."
+      },
+      "OwnDoor": {
+        "name": "La Porte à soi",
+        "rite": "Chaque famille repeint sa porte, sans demander l’avis de personne. On le lui donne."
+      },
+      "LongReign": {
+        "name": "Les Années {de:who}",
+        "rite": "On compte à voix haute une fève par année de règne, dans un bocal. Qui se trompe recommence, et quelqu’un se trompe toujours."
+      },
+      "WiseQuestion": {
+        "name": "Le Jour des questions",
+        "rite": "Chacun peut poser une question à n’importe qui, quel que soit son rang, et doit recevoir une réponse. L’usage veut que les meilleures soient envoyées la veille par écrit."
+      },
+      "WalkOf": {
+        "name": "Le Mille pieds nus",
+        "rite": "Ceux qui le peuvent font pieds nus le dernier mille jusqu’au lieu saint, et les autres portent leurs chaussures."
+      },
+      "ShrineLight": {
+        "name": "Les Lampes {de:place}",
+        "rite": "On porte des lampes au lieu saint {de:place} et on les y laisse éteintes ; les prêtres les allument quand tous sont rentrés, afin que nul ne voie laquelle brûle le plus longtemps."
+      },
+      "NewName": {
+        "name": "Le Second Nom",
+        "rite": "Pendant un jour, chacun porte un autre nom, et répond de ce que fait cette personne-là."
+      },
+      "OldSong": {
+        "name": "Le Chant fredonné",
+        "rite": "On fredonne, sans les paroles, un vieil hymne qui n’est plus permis, et tout le monde s’y met, prêtres compris."
+      },
+      "GoodSilver": {
+        "name": "Le Tintement",
+        "rite": "Toute la matinée, on laisse tomber des pièces sur la pierre du marché pour les entendre sonner, et l’on cloue les sourdes à un poteau."
+      },
+      "FirstCart": {
+        "name": "La Première Charrette",
+        "rite": "Tous ceux qui attendent quelque chose vont au-devant de la première charrette de la saison, et l’escortent comme une mariée."
+      },
+      "GuildWalk": {
+        "name": "La Marche des métiers",
+        "rite": "Les métiers {de:place} défilent dans l’ordre de ceux qu’on a le moins insultés dans l’année, et ils en débattent."
+      },
+      "LampBelow": {
+        "name": "La Remontée des lampes",
+        "rite": "Les mineurs remontent au crépuscule, lampes allumées, l’un derrière l’autre, et rentrent chez eux par le chemin le plus long."
+      },
+      "SeaBread": {
+        "name": "Le Pain à la mer",
+        "rite": "On confie une miche à la marée descendante, pour ceux qui ne sont pas rentrés. Si elle revient, qui la trouve la mange, et cela porte bonheur."
+      },
+      "RoadFires": {
+        "name": "Les Feux de la route",
+        "rite": "On allume des feux le long de la route, chacun en vue du suivant, et l’on marche de l’un à l’autre toute la nuit, parce que pour une fois on le peut."
+      },
+      "LongStar": {
+        "name": "La Nuit sans toit",
+        "rite": "Tout le monde dort dehors et raconte aux enfants ce qu’on vit dans le ciel cette année-là. Les récits ne s’accordent pas."
+      },
+      "OldTown": {
+        "name": "La Visite {a:place}",
+        "rite": "Ceux dont la famille venait {de:place} y retournent avec des balais, nettoient la rue, y mangent, et ne ferment rien en partant."
+      },
+      "Planting": {
+        "name": "La Plantation",
+        "rite": "Chacun plante un arbre sous lequel il ne vivra pas assez vieux pour s’asseoir, et un ancien lui dit que c’est trop profond."
+      },
+      "BeastSupper": {
+        "name": "Le Souper de la bête",
+        "rite": "On laisse un bon souper à la lisière des terres sauvages. Au matin, chacun convient que c’est bien elle qui l’a mangé, et personne ne parle des chiens."
+      },
+      "Harvest": {
+        "name": "La Dernière Gerbe",
+        "rite": "On ne coupe pas la dernière gerbe, on la poursuit : on lui laisse de l’avance, et le plus lent la porte."
+      },
+      "PaperDay": {
+        "name": "La Lecture dehors",
+        "rite": "Qui sait lire lit dans la rue ce qu’il possède, et qui ne sait pas s’assied et le reprend."
+      },
+      "EmptyThrone": {
+        "name": "La Chaise vide",
+        "rite": "On porte dehors la meilleure chaise de chaque maison, et nul ne s’y assied de tout le jour. Le soir, elle va à celui qui a le plus travaillé."
+      },
+      "HardFool": {
+        "name": "Le Jour des mauvais ordres",
+        "rite": "On choisit quelqu’un pour donner les pires ordres possibles, et tout le monde les exécute avec zèle jusqu’au coucher du soleil."
+      }
+    },
+    "food": {
+      "OnionSoup": "une soupe d’oignons, sans sel jusqu’à minuit",
+      "FlatBread": "des galettes cuites sur une pierre que personne n’a nettoyée",
+      "BeanStew": "des fèves, dont l’une est un caillou",
+      "HoneyCake": "un gâteau au miel coupé au fil, jamais au couteau",
+      "SourMilk": "du lait aigre et des croûtes brûlées",
+      "EggsHard": "des œufs teints à la pelure d’oignon, échangés jusqu’à ne plus savoir à qui ils sont",
+      "Porridge": "une bouillie d’orge, mangée dans un seul pot avec autant de cuillères qu’il en tient",
+      "CheeseWheel": "un fromage qu’on a roulé jusque-là à la main, avec ce qui s’y est collé",
+      "RootPie": "une tourte aux racines, à la croûte aussi dure que l’année",
+      "SmokedEel": "de l’anguille fumée, roulée dans les feuilles qui l’ont fumée",
+      "Herring": "du petit poisson frit entier, tête comprise",
+      "Mussels": "des coquillages, dont les coquilles pavent la place jusqu’à la pluie suivante",
+      "FishSoup": "une soupe des poissons qu’on n’a pas pu vendre",
+      "RoastGoat": "de la chèvre rôtie dans une fosse, creusée la veille par ceux qui seront en retard",
+      "Dates": "des fruits secs et de l’eau, l’eau en dernier",
+      "SheepsHead": "du mouton bouilli avec ses os, la moelle allant au plus vieux",
+      "FrozenBerries": "des baies gelées battues avec de la graisse",
+      "Mushrooms": "des champignons cueillis par une seule famille, qui les goûte la première",
+      "Boar": "du sanglier aux châtaignes, ou des châtaignes avec une histoire de sanglier",
+      "Nuts": "des noix cassées contre le montant de la porte",
+      "RiceMilk": "du grain cuit au lait sucré, assez épais pour tenir une fleur debout",
+      "SpicedFruit": "des fruits verts au sel et à quelque chose qui fait pleurer",
+      "Goose": "de l’oie, si quelqu’un de plus de soixante ans l’attrape",
+      "Sausage": "une seule très longue saucisse, servie par les deux bouts",
+      "BlackPudding": "du boudin aux pommes, pour ceux qui sont venus aider",
+      "PoorBroth": "un bouillon fait d’un seul os qui passe de maison en maison",
+      "Beer": "de la bière nouvelle, bue dans un soulier par qui demande ce qu’elle contient",
+      "HotWine": "du vin chaud au poivre, contre le froid et les discours",
+      "Cider": "le cidre de l’an passé, avec des excuses pour celui de l’année",
+      "Mead": "de l’hydromel, une gorgée par personne, versée par qui se fie le moins à soi-même",
+      "Pancakes": "des crêpes, dont la première finit sur le toit",
+      "Cabbage": "du chou de toutes les façons connues, c’est-à-dire deux",
+      "SaltedButter": "du beurre salé à la cuillère, sur rien du tout",
+      "SeedCakes": "des gâteaux aux graines marqués du pouce du boulanger",
+      "CrustSoup": "une soupe de vieilles croûtes, que chaque maison prétend réussir mieux que les autres",
+      "PeasePudding": "des pois jaunes, bouillis jusqu’à ce qu’ils ne discutent plus"
+    },
+    "wear": {
+      "CoatInside": "On porte son manteau à l’envers.",
+      "RedThread": "On noue un fil rouge au poignet, et on le laisse tomber de lui-même.",
+      "OldestClothes": "Chacun met ce qu’il a de plus vieux.",
+      "OneShoe": "Les jeunes portent des souliers dépareillés.",
+      "StrawHat": "On tresse le matin même des chapeaux de paille, quand on ne sait pas le faire.",
+      "AshMark": "On trace un trait de cendre sur sa manche.",
+      "WhiteScarf": "On porte une écharpe blanche, et on la prête à qui pleure.",
+      "Aprons": "Tout le monde est en tablier, le souverain aussi.",
+      "Bells": "On coud des grelots aux enfants, et on leur demande d’être sages.",
+      "GreenSprig": "On porte un brin vert à l’oreille, et l’hiver un brin peint.",
+      "Borrowed": "Un vêtement doit être emprunté, et l’on ne dit pas au prêteur lequel.",
+      "Masks": "Des masques d’écorce sont portés par ceux qui doivent de l’argent.",
+      "BarePlain": "On laisse chez soi bagues et chaînes.",
+      "FishScales": "On porte les filets en châle.",
+      "FurOut": "On porte les fourrures poil dehors, et l’on grogne un peu.",
+      "WetSleeves": "On trempe ses manches dans la rivière, et on les laisse sécher sur soi.",
+      "YellowCloth": "On s’habille de jaune, couleur du sol, afin que le ciel ne voie pas qui est là.",
+      "Leaves": "On s’épingle des feuilles dans le dos, une par mensonge avoué.",
+      "FathersBelt": "On porte la ceinture de quelqu’un qui est mort.",
+      "Patches": "On coud une pièce de couleur vive, trou ou pas."
+    },
+    "ban": {
+      "Counting": "Il est interdit de compter de l’argent.",
+      "Iron": "On ne touche à aucun fer de l’aube au soir.",
+      "RulerName": "On ne prononce pas le nom du souverain, afin qu’il se repose.",
+      "Sitting": "Nul ne s’assied avant le plus vieux.",
+      "Refuse": "On ne refuse rien de ce qui est demandé en vers.",
+      "Sweeping": "On ne balaie pas : ce qui tombe reste.",
+      "Doors": "On ne ferme pas les portes, quel que soit le temps.",
+      "Judging": "Aucun tribunal ne siège, et une querelle née ce jour-là ne compte pas.",
+      "Riding": "Nul ne monte ni n’attelle ; les bêtes ont la journée.",
+      "Goodbye": "Il est interdit de dire au revoir. On s’en va, voilà tout.",
+      "Thanks": "Il est interdit de remercier, puisque personne n’a rien donné : c’était là.",
+      "Fire": "On n’allume aucun feu nouveau.",
+      "Weather": "On ne se plaint pas du temps qu’il fait.",
+      "Whisper": "Il est interdit de chuchoter : on le dit tout haut, ou pas du tout.",
+      "Names": "On ne gronde pas un enfant par son nom entier.",
+      "Selling": "On ne vend rien ; on peut laisser les choses là où quelqu’un les trouvera.",
+      "Knives": "Aucun couteau ne vient à table.",
+      "Alone": "Nul ne mange seul, et l’on envoie des gens vérifier.",
+      "Boast": "Nul ne vante sa propre cuisine.",
+      "Water": "On ne lave rien à la rivière jusqu’au lendemain.",
+      "Boats": "Aucune barque ne quitte le port.",
+      "Lamps": "On n’allume pas de lampe avant que le jour soit tout à fait parti.",
+      "YearOld": "On ne parle plus des morts passé midi.",
+      "LastPiece": "On laisse le dernier morceau dans le plat. Tout le monde le regarde."
+    },
+    "sayings": {
+      "TwoHands": {
+        "text": "Deux mains suffisent pour avoir faim.",
+        "meaning": "Mieux vaut partager avant de compter. Se dit quand quelqu’un se met à compter."
+      },
+      "BarkBread": {
+        "text": "L’écorce n’a pas de croûte.",
+        "meaning": "Même la misère ne mérite pas qu’on l’exagère. Se dit à ceux qui se vantent d’avoir été pauvres."
+      },
+      "SeedCorn": {
+        "text": "Il mange le mois des semailles.",
+        "meaning": "Il use aujourd’hui ce qu’il lui faudra demain. Se dit de qui vend ses outils, ses graines ou ses amis."
+      },
+      "FullMill": {
+        "text": "Moulin vide tourne à grand bruit.",
+        "meaning": "Qui n’a rien à dire se fait le mieux entendre. Se dit pendant les discours, non après."
+      },
+      "DryRoof": {
+        "text": "Un toit sec est une barque qui a su attendre.",
+        "meaning": "La prudence a l’air sotte, jusqu’au jour où elle ne l’a plus. Se dit en montant quelque chose de lourd à l’étage."
+      },
+      "NotchedStone": {
+        "text": "Demande à la pierre {de:place}.",
+        "meaning": "L’affaire est déjà tranchée, par quelqu’un qui ne discute pas. Se dit pour clore une dispute sur ce que furent les mauvais jours."
+      },
+      "SmokeFirst": {
+        "text": "La fumée n’est à personne tant qu’elle n’a pas de maison.",
+        "meaning": "On néglige le danger tant qu’on ne sait pas chez qui il est. Se dit en se levant pour aller voir."
+      },
+      "BurntKey": {
+        "text": "Il a gardé la clé.",
+        "meaning": "Se dit de qui veille encore sur une chose disparue. On le dit doucement, des vieilles gens et des vieilles querelles."
+      },
+      "NewBeams": {
+        "text": "Poutre neuve se plaint.",
+        "meaning": "Ce qu’on vient de réparer grince ; il faut le laisser en paix. Se dit aux jeunes mariés et aux nouveaux maîtres."
+      },
+      "GroundListens": {
+        "text": "Bâtis comme si le sol écoutait.",
+        "meaning": "Travaille bien même là où nul ne verra. Se dit entre maçons, et par les belles-mères aux maçons."
+      },
+      "AshGarden": {
+        "text": "D’abord la cendre, ensuite les fèves.",
+        "meaning": "Il vient toujours quelque chose après, rarement ce qu’on demandait. Se dit en revenant d’un enterrement."
+      },
+      "ShortDays": {
+        "text": "L’hiver ne sait pas lire.",
+        "meaning": "Ni titre ni papier n’y feront rien. Se dit aux fonctionnaires qui se présentent par gros temps."
+      },
+      "WoodCount": {
+        "text": "Compte tes bûches de jour.",
+        "meaning": "Une mauvaise nouvelle se regarde de bonne heure. Se dit à qui remet sa visite au prêteur."
+      },
+      "RopeShort": {
+        "text": "Une corde a la longueur du jour où il l’a fallu.",
+        "meaning": "Seul compte ce qu’on avait alors. Se dit à ceux qui expliquent ce qu’ils auraient fait."
+      },
+      "HarbourWife": {
+        "text": "La bouilloire le sait avant le port.",
+        "meaning": "Ceux qui restent sentent la mauvaise nouvelle avant qu’on la dise. Se dit quand quelqu’un met un bol de trop."
+      },
+      "StrawDoor": {
+        "text": "La paille à la porte ne nourrit pas la maison.",
+        "meaning": "La pitié sans soupe ne sert à rien. Se dit aux visiteurs venus les mains vides."
+      },
+      "HealthyNeighbour": {
+        "text": "Tousse à ta table.",
+        "meaning": "Garde tes ennuis pour toi, ou apporte-les doucement. Se dit aux invités qui commencent par leurs maux."
+      },
+      "LastCow": {
+        "text": "Une seule vache est un troupeau qui a un nom.",
+        "meaning": "Le peu qui reste mérite plus de soin. Se dit aux enfants qui rient d’une petite ferme."
+      },
+      "EmptyNet": {
+        "text": "La mer est rentrée chez elle.",
+        "meaning": "Il n’y a plus rien à prendre ici, inutile d’insister. Se dit des oncles riches."
+      },
+      "FishCount": {
+        "text": "Remercie le poisson que tu n’as pas pris.",
+        "meaning": "La retenue rapporte, plus tard, et à un autre. Se dit aux apprentis qui vident tous les plats."
+      },
+      "WellTalk": {
+        "text": "L’eau claire vient aussi de quelque part.",
+        "meaning": "Avant de profiter d’une bonne chose, demande d’où elle sort. Se dit des fortunes subites."
+      },
+      "WallsAndSoup": {
+        "text": "C’est à la soupe qu’on a tenu {place}.",
+        "meaning": "Les grandes choses se font grâce à ceux qui nourrissent les autres. Se dit en cuisine, une fois par jour."
+      },
+      "SiegeTime": {
+        "text": "Tout le monde est brave jusqu’au deuxième mois.",
+        "meaning": "Attends avant de louer. Se dit des nouveaux valets, des nouveaux souverains et des souliers neufs."
+      },
+      "GateAsk": {
+        "text": "À {place} aussi, ils avaient frappé.",
+        "meaning": "La politesse ne dit rien des intentions. Se dit d’un inconnu trop bien élevé."
+      },
+      "SackedSpoon": {
+        "text": "Ce qu’ils ont laissé, c’est ce qui ne servait pas.",
+        "meaning": "Se dit pour faire bonne figure après une perte, et tout le monde le comprend ainsi."
+      },
+      "TookBack": {
+        "text": "{place} est revenue toute seule.",
+        "meaning": "Quelqu’un se fait gloire de sa chance. Se dit dans le dos des capitaines."
+      },
+      "VictoryBoots": {
+        "text": "Le vainqueur aussi rentre à pied.",
+        "meaning": "Le succès fatigue, et il faut ranger ensuite. Se dit à qui vient de monter en grade."
+      },
+      "WhoCounted": {
+        "text": "Demande qui a compté.",
+        "meaning": "Les gros chiffres servent quelqu’un. Se dit après tout récit de bataille, et la plupart des récits de pêche."
+      },
+      "RainThatDay": {
+        "text": "Il pleuvait {a:place}.",
+        "meaning": "Une excuse que chacun connaît. Se dit à tout retardataire, quel que soit le temps."
+      },
+      "OldPeace": {
+        "text": "La paix est signée par ceux qui savent encore écrire.",
+        "meaning": "La fin d’une affaire appartient à ceux qui restent. Se dit quand une querelle de famille s’éteint."
+      },
+      "FriendBridge": {
+        "text": "Un ami est un pont : on y marche, on n’y saute pas.",
+        "meaning": "N’éprouve pas une amitié pour voir si elle tient. Se dit à qui emprunte deux fois."
+      },
+      "AllyCloak": {
+        "text": "Un manteau {de:foe}.",
+        "meaning": "Une promesse qui ne tient chaud qu’en été. Se dit de toute aide offerte quand on n’en a plus besoin."
+      },
+      "BentKnee": {
+        "text": "Un genou plie dans les deux sens.",
+        "meaning": "Celui qui obéit aujourd’hui apprend. Se dit tout bas, et jamais à un intendant."
+      },
+      "EmptyCart": {
+        "text": "La charrette part pleine et revient polie.",
+        "meaning": "On paie, on est remercié, et c’est tout. Se dit des impôts, des tributs et de certains cousins."
+      },
+      "TwoCrowns": {
+        "text": "À deux pour porter une chaise, on tombe dans l’escalier.",
+        "meaning": "Commander à deux, c’est ne pas commander. Se dit par celui qui veut la chaise."
+      },
+      "SmallCrown": {
+        "text": "Petit chapeau cache bien des têtes.",
+        "meaning": "Cherche qui commande pour de bon. Se dit des jeunes maîtres qui ont de vieux valets."
+      },
+      "CupBearer": {
+        "text": "N’aie soif qu’entre amis.",
+        "meaning": "Prends garde à qui te tend les choses. Se dit quand le vin est meilleur que prévu."
+      },
+      "StairsUp": {
+        "text": "L’escalier est le même pour descendre.",
+        "meaning": "Sois courtois en montant. Se dit à qui étrenne des souliers dans une vieille charge."
+      },
+      "ShoutTogether": {
+        "text": "Un seul crie, dix fredonnent, et ce sont les dix qui gagnent.",
+        "meaning": "Une affaire se décide par ceux qui ne bougent pas et n’empêchent rien. Se dit entre vieux rebelles."
+      },
+      "OwnSoup": {
+        "text": "Soupe claire, mais dans son bol.",
+        "meaning": "Mieux vaut être pauvre et son maître. S’est dit fièrement la première année, et depuis en haussant les épaules."
+      },
+      "LongReign": {
+        "text": "Depuis la jeunesse {de:who}.",
+        "meaning": "Depuis si longtemps que nul n’a connu autre chose. Se dit des mauvaises routes et des bonnes auberges."
+      },
+      "ShortReign": {
+        "text": "Le temps d’un règne {de:who}.",
+        "meaning": "Très peu de temps. Se dit des congés, des redoux et des bonnes intentions."
+      },
+      "WisePen": {
+        "text": "{who} aurait posé la question.",
+        "meaning": "Ne décide pas avant d’avoir demandé à qui sait. Se dit aux gens trop sûrs d’eux."
+      },
+      "PeaceBread": {
+        "text": "La paix fait les chiens gras et les récits maigres.",
+        "meaning": "Réjouis-toi qu’il n’arrive rien. Se dit aux jeunes qui s’ennuient."
+      },
+      "HardBroom": {
+        "text": "{who} a bien balayé, et l’on a vu le plancher.",
+        "meaning": "La sévérité montre ce que cachait le tapis et ne répare rien. Se dit des maîtres trop stricts."
+      },
+      "UnluckyDice": {
+        "text": "Ne prête pas ton cheval {a:who}.",
+        "meaning": "La personne est de bonne foi et le perdra. Se dit des parents malchanceux, quel que soit leur nom."
+      },
+      "MovedStove": {
+        "text": "Porte le poêle avant le drapeau.",
+        "meaning": "Quand on déménage, l’utile d’abord. Se dit aux jeunes mariés et aux gens nouvellement nommés."
+      },
+      "TwoPrayers": {
+        "text": "Prie avec les mots nouveaux et pense les anciens.",
+        "meaning": "En public, fais comme tout le monde. Se dit par les grand-mères, le doigt levé."
+      },
+      "HolyMud": {
+        "text": "Les pèlerins apportent aussi la boue.",
+        "meaning": "Toute bonne chose laisse du ménage. Se dit chez les aubergistes de la route sainte."
+      },
+      "ThinCoin": {
+        "text": "Mords-la, puis salue.",
+        "meaning": "Vérifie d’abord, sois poli ensuite. Se dit avant de rencontrer un personnage."
+      },
+      "GoodRing": {
+        "text": "Elle sonne juste.",
+        "meaning": "Le plus grand éloge d’une personne, d’une miche ou d’une raison : elle est bien ce qu’elle dit être."
+      },
+      "PavedRoad": {
+        "text": "Lisse comme la route {de:place}.",
+        "meaning": "Trop facile pour être honnête. Se dit d’un marché que personne n’a discuté."
+      },
+      "RobbersTen": {
+        "text": "Voyage en dixième, pas en premier.",
+        "meaning": "Laisse les autres essayer. Se dit à qui veut tâter d’une route, d’un plat ou d’un médecin inconnus."
+      },
+      "MarketGhost": {
+        "text": "Les étals sont encore debout {a:place}.",
+        "meaning": "On a gardé les apparences, et rien d’autre. Se dit des familles bien habillées."
+      },
+      "LastSeam": {
+        "text": "Toute colline fut pleine un jour.",
+        "meaning": "Ne méprise pas ce qui est épuisé : cette maison en est sortie. Se dit aux petits-enfants, à propos des grands-parents."
+      },
+      "RushPick": {
+        "text": "Vends les pelles.",
+        "meaning": "Là où tout le monde court, vis de ceux qui courent. Se dit de boutiquier à fils de boutiquier."
+      },
+      "TiredField": {
+        "text": "Même le champ s’assied.",
+        "meaning": "Le repos n’est pas la paresse. Se dit par la personne qui vient de s’asseoir."
+      },
+      "ShadeOwner": {
+        "text": "L’ombre, il faut qu’un autre l’ait plantée.",
+        "meaning": "Nous vivons de ce que d’autres ont fait. Se dit en donnant pour une école."
+      },
+      "CometLate": {
+        "text": "L’astre a assez de queue pour tout le monde.",
+        "meaning": "On peut l’accuser de tout, alors partageons. Se dit quand trois personnes expliquent le même accident."
+      },
+      "BurntBook": {
+        "text": "C’était dans le livre qui a brûlé.",
+        "meaning": "La preuve manque, et cela tombe bien. Se dit entre savants, d’un autre savant."
+      },
+      "NewTool": {
+        "text": "La première roue fut jugée mauvais traîneau.",
+        "meaning": "On juge le neuf à l’aune du vieux. Se dit chez les inventeurs, souvent."
+      },
+      "DuelProof": {
+        "text": "Le mort aussi avait raison.",
+        "meaning": "Gagner prouve seulement qu’on a gagné. Se dit à qui vient de faire taire une tablée."
+      },
+      "FellWell": {
+        "text": "Devant, comme {who}.",
+        "meaning": "Mène, ou laisse la place. Se dit aux officiers qui commandent du haut d’une colline."
+      },
+      "LastOfHouse": {
+        "text": "Grande maison, petit déjeuner.",
+        "meaning": "Les grands noms finissent sans bruit. Se dit en passant devant un manoir où brille une seule fenêtre."
+      },
+      "BeastManners": {
+        "text": "{cap:what} ne frappe pas à la porte.",
+        "meaning": "Certains ennuis ne préviennent pas. Se dit quand une porte s’ouvre toute seule."
+      },
+      "BeastHalf": {
+        "text": "Laisse la moitié pour {what}.",
+        "meaning": "Ne prends pas tout, ou quelque chose viendra voir pourquoi. Se dit devant une assiette trop pleine."
+      },
+      "TwoSeasons": {
+        "text": "Connais-le mouillé, connais-le sec.",
+        "meaning": "Un métier s’apprend aussi les mauvais jours. Se dit aux apprentis qui demandent quand ils auront fini."
+      },
+      "FirstRoof": {
+        "text": "{place} a commencé par un toit qui fuyait.",
+        "meaning": "N’aie pas honte d’un pauvre début. Se dit à l’ouverture d’une petite boutique."
+      },
+      "ByGate": {
+        "text": "Par la porte {de:place} !",
+        "meaning": "Un juron solide, qui sert quand quelque chose ne ferme pas."
+      },
+      "ByAsh": {
+        "text": "Cendres et clous !",
+        "meaning": "Ce qui reste d’une maison. Un juron léger, permis devant les enfants."
+      },
+      "ByWater": {
+        "text": "Jusqu’au rebord !",
+        "meaning": "Juron de surprise, quand il y a soudain trop de quelque chose."
+      },
+      "ByLoaf": {
+        "text": "Que je compte mes miettes !",
+        "meaning": "Se jure pour prouver sa bonne foi : que le menteur ait faim. Les boutiquiers le disent toute la journée."
+      },
+      "ByStraw": {
+        "text": "De la paille dessus !",
+        "meaning": "Se dit pour clore un sujet à jamais, comme on ferme une maison."
+      },
+      "ByRuler": {
+        "text": "Par la dernière nuit {de:who} !",
+        "meaning": "Un juron lourd. Il veut dire qu’on en sait plus qu’on n’en dit, et il arrête une conversation."
+      },
+      "BySalt": {
+        "text": "Du sel dans mon puits !",
+        "meaning": "Le pire qui puisse arriver à un honnête homme. Se jure quand on promet de l’argent."
+      },
+      "ByRoad": {
+        "text": "Que je la fasse seul !",
+        "meaning": "Juron de charretiers et d’amoureux : si je mens, que je prenne la route de nuit, sans personne."
+      },
+      "BySea": {
+        "text": "Noyez la bouilloire !",
+        "meaning": "Juron de cuisinier, adopté par tous. Il veut dire que plus rien ne peut aller mal, et il se trompe en général."
+      },
+      "ByStar": {
+        "text": "Et la queue avec !",
+        "meaning": "Entièrement, avec tout ce qui s’ensuit. Se dit en acceptant une chose imprudente."
+      },
+      "ByShrine": {
+        "text": "Sur la marche {de:place} !",
+        "meaning": "Se jure sans bouger, comme devant la porte sainte. Nul ne le jure deux fois pour rire."
+      },
+      "ByCoin": {
+        "text": "Pile comme face !",
+        "meaning": "Se jure sur un marché : les deux côtés se valent, il n’y a rien de caché."
+      },
+      "ByPick": {
+        "text": "Descendre et remonter !",
+        "meaning": "Juron de mineur, et souhait. Ne se dit pas à qui ne fait que descendre."
+      },
+      "BySpear": {
+        "text": "Sur ma gauche !",
+        "meaning": "Se jure par le camarade qui s’y tient. Hors de l’armée, cela veut dire : j’ai un témoin."
+      },
+      "ByRope": {
+        "text": "Porte ouverte !",
+        "meaning": "Se jure pour montrer qu’on n’a rien à chuchoter. Ceux qui chuchotent le disent le plus fort."
+      },
+      "ByBeast": {
+        "text": "Que {what} prenne mes souliers !",
+        "meaning": "Se jure la nuit sur une route. Si le serment est faux, on n’en aura plus besoin."
+      },
+      "ByFirst": {
+        "text": "Par le premier pieu {de:place} !",
+        "meaning": "Le plus vieux juron en usage. Il ne sert plus guère qu’à parler des meubles."
+      },
+      "ByChair": {
+        "text": "Chaise vide !",
+        "meaning": "Personne ne décide de ce qui se décide. Se dit en quittant une longue réunion."
+      },
+      "ByGround": {
+        "text": "Tiens-toi, la terre !",
+        "meaning": "Se dit la main sur la table quand quelque chose tombe, et par les vieilles gens en se levant."
+      },
+      "ByFrost": {
+        "text": "Souffle blanc !",
+        "meaning": "Aussi sûr que je suis en vie. Se jure dehors, où cela se vérifie."
+      },
+      "GateLicker": {
+        "text": "Gratte-porte",
+        "meaning": "Quelqu’un qui redemande après un refus. Vient de l’armée {de:foe}, restée dehors {a:place}."
+      },
+      "SpoonThief": {
+        "text": "Compteur de cuillères",
+        "meaning": "Quelqu’un qui regarde ta maison avec trop d’attention. Vient des soldats {de:foe}, {a:place}."
+      },
+      "KeyGuest": {
+        "text": "Un invité qui a tes clés",
+        "meaning": "Quelqu’un qui se met trop à l’aise. Vient du temps où {foe} tenait {place}."
+      },
+      "SummerFriend": {
+        "text": "Cousin d’été",
+        "meaning": "Un ami présent au souper des moissons et absent de la moisson. S’est d’abord dit {de:foe}."
+      },
+      "LongSpoon": {
+        "text": "Soulève-couvercle",
+        "meaning": "Quelqu’un qui passe à l’heure des repas et demande ce qui sent si bon."
+      },
+      "CoinShaver": {
+        "text": "Rogneur de pièces",
+        "meaning": "Quelqu’un qui donne chaque fois un peu moins que promis, et prend l’air surpris."
+      },
+      "WetPowder": {
+        "text": "Seau percé",
+        "meaning": "Quelqu’un qui arrive le dernier pour aider et en parle le premier."
+      },
+      "FogBell": {
+        "text": "Cloche à brume",
+        "meaning": "Quelqu’un qui met en garde contre tout et ne se trouve jamais là où est le danger."
+      },
+      "StrawCaptain": {
+        "text": "Capitaine de paille",
+        "meaning": "Quelqu’un qui commande dans une cuisine qui n’est pas la sienne."
+      },
+      "HillWatcher": {
+        "text": "Assis-sur-la-colline",
+        "meaning": "Quelqu’un qui regarde les autres travailler et leur raconte comment c’était."
+      },
+      "WallCandle": {
+        "text": "Souffle-rideau",
+        "meaning": "Quelqu’un qui écoute derrière les tentures. Se dit tourné vers la tenture."
+      },
+      "DryTeacher": {
+        "text": "Liseur de titres",
+        "meaning": "Quelqu’un qui juge un livre à son dos."
+      },
+      "StoneBasket": {
+        "text": "Panier de pierres",
+        "meaning": "Une chose, ou quelqu’un, qui pèse lourd en route et ne vaut rien à l’arrivée."
+      },
+      "WeatherSeller": {
+        "text": "Marchand de vent",
+        "meaning": "Une personne qui promet ce qui n’est pas à elle. Se dit des marieuses et des envoyés."
+      },
+      "NineCousins": {
+        "text": "Neuf cousins",
+        "meaning": "Quelqu’un qui vient toujours plus nombreux qu’on ne l’a invité."
+      },
+      "LampEater": {
+        "text": "Mangeur de lampe",
+        "meaning": "Quelqu’un qui épargne la lumière des autres. Se dit des avares et de certains conseils."
+      },
+      "MapFolder": {
+        "text": "Plieur de cartes",
+        "meaning": "Quelqu’un qui a un plan et te laisse faire les bagages."
+      },
+      "TurnedCoat": {
+        "text": "Manteau à deux endroits",
+        "meaning": "Quelqu’un qui s’est habillé ce matin pour le camp qui gagnerait."
+      },
+      "BellSeller": {
+        "text": "Vendeur de toux",
+        "meaning": "Quelqu’un qui vante une chose un peu trop longtemps avant de s’en défaire."
+      },
+      "CinderTown": {
+        "text": "La Deux-fois-bâtie",
+        "meaning": "{place}, qui brûla et qu’on remit à la même place. Ses gens le disent avec fierté, les autres quand la cheminée fume."
+      },
+      "WetTown": {
+        "text": "Chaussettes-Mouillées",
+        "meaning": "{place}, depuis l’inondation. Se dit à qui en vient et entre sans s’essuyer les pieds."
+      },
+      "SwayTown": {
+        "text": "La Balançoire",
+        "meaning": "{place}. On dit de ses gens qu’ils posent leur coupe deux fois, la première pour voir si la table est là."
+      },
+      "StrawTown": {
+        "text": "Portes-de-Paille",
+        "meaning": "{place}, pour la paille qui pendait à ses portes la mauvaise année. Ne se dit pas dans la ville même."
+      },
+      "ThinTown": {
+        "text": "La Table maigre",
+        "meaning": "{place}, où l’on dit qu’un invité reçoit un sourire, puis un second sourire."
+      },
+      "StubbornTown": {
+        "text": "La Porte close",
+        "meaning": "{place}, où {foe} n’a pas pu entrer. Se dit aussi de ses boutiquiers, passé midi."
+      },
+      "OpenTown": {
+        "text": "La Ville aux courants d’air",
+        "meaning": "{place}. Ceux qui y vivent en rient ; ceux qui n’y étaient pas feraient mieux de s’abstenir."
+      },
+      "RoarTown": {
+        "text": "La Grande-Gueule",
+        "meaning": "{place}, qui dit un jour ce qu’elle pensait, tout entière. Les percepteurs y arrivent encore de bonne heure et en repartent de même."
+      },
+      "SeatTown": {
+        "text": "Le Manteau neuf",
+        "meaning": "{place}, depuis que la capitale y est. Les villes plus anciennes trouvent les manches trop longues."
+      },
+      "HoleTown": {
+        "text": "Le Fromage creux",
+        "meaning": "{place}, sur ses galeries vides. Ses gens répondent qu’un fromage se paie au poids, et qu’on les a payés."
+      },
+      "RushTown": {
+        "text": "La Cousine de tous",
+        "meaning": "{place}, où tant de monde vint d’un coup que nul ne sait plus qui en est."
+      },
+      "FishTown": {
+        "text": "L’Odeur de l’argent",
+        "meaning": "{place}, qui vit du poisson. Le nom se voulait méchant, et on l’a peint au-dessus de la porte du port."
+      },
+      "MarketTown": {
+        "text": "Deux-Prix",
+        "meaning": "{place}. Le premier se dit aux visiteurs, le second aux voisins."
+      },
+      "CraftTown": {
+        "text": "La Ville aux coudes",
+        "meaning": "{place}, toujours à l’ouvrage, et où il n’y a jamais de place pour un visiteur au bord de l’établi."
+      },
+      "MineTown": {
+        "text": "La Colline à l’envers",
+        "meaning": "{place}, qui a plus de rues dessous que dessus, et moins boueuses."
+      },
+      "FarmTown": {
+        "text": "Le Couche-tôt",
+        "meaning": "{place}, endormie une heure après la nuit. Le reste du pays mange grâce à elle, et rit quand même."
+      },
+      "HerdTown": {
+        "text": "La Ville à quatre pattes",
+        "meaning": "{place}, où un recensement dure trois jours de trop, à cause de ceux qu’on y compte."
+      },
+      "HolyTown": {
+        "text": "La Ville à genoux",
+        "meaning": "{place}. Les pèlerins le disent avec respect, les charretiers à cause des arches basses."
+      },
+      "WarTown": {
+        "text": "La Botte",
+        "meaning": "{place}, pleine de soldats. On est dedans ou dessous, disent ceux qui y vendent."
+      },
+      "GhostTown": {
+        "text": "Le Dernier-Sorti",
+        "meaning": "{place}, où plus personne n’habite. Se dit de toute maison dont la porte ne ferme pas."
+      },
+      "BookTown": {
+        "text": "La Page blanche",
+        "meaning": "{place}, pour les livres qu’elle a perdus. Les savants baissent la voix, puis demandent quels livres."
+      },
+      "FineRoad": {
+        "text": "Roues-Propres",
+        "meaning": "{place}, au bout de la bonne route. Se dit avec envie, depuis un fossé."
+      },
+      "WellTown": {
+        "text": "Le Deuxième Verre",
+        "meaning": "{place}, où l’invité regarde boire son hôte d’abord."
+      },
+      "MarketDead": {
+        "text": "La Table pliée",
+        "meaning": "{place}, depuis que son marché a sombré. Les marchands qui en viennent le disent avant qu’on ne le leur dise."
+      },
+      "ShavedCoins": {
+        "text": "les Rogneurs",
+        "meaning": "{cap:foe}, depuis la mauvaise monnaie. Se dit en soupesant leur argent dans l’autre main."
+      },
+      "LoudHouse": {
+        "text": "la Maison aux murs minces",
+        "meaning": "{cap:foe}, dont on entend les querelles depuis la route. Se dit quand on crie chez le voisin."
+      },
+      "RulerEaters": {
+        "text": "les Courtes-Nuits",
+        "meaning": "{cap:foe}, où l’on ne retrouve pas toujours le souverain au matin. Ne se dit pas dans les réceptions, ou une seule fois."
+      },
+      "BreadAskers": {
+        "text": "les Paniers vides",
+        "meaning": "{cap:foe}, dont on vit les gens à tous les marchés l’année chère. Les bonnes âmes se rappellent qu’ils ont payé."
+      },
+      "NetMenders": {
+        "text": "les Ravaudeurs",
+        "meaning": "{cap:foe}, où l’on met du poisson dans tout, gâteaux compris, à en croire ceux qui y vendent la farine."
+      },
+      "Hagglers": {
+        "text": "les Pouce-sur-la-Balance",
+        "meaning": "{cap:foe}, chez qui l’on recompte sa monnaie, puis ses bagues."
+      },
+      "Ploughers": {
+        "text": "les Ourlets-Boueux",
+        "meaning": "{cap:foe}, dont les gens laisseraient un traité à moitié signé si le temps tournait à la pluie."
+      },
+      "Goatherds": {
+        "text": "les Siffleurs",
+        "meaning": "{cap:foe}, où l’on appelle, dit-on, enfants et bêtes du même sifflet, et où les bêtes arrivent les premières."
+      },
+      "Diggers": {
+        "text": "les Taupes",
+        "meaning": "{cap:foe}, dont les gens regardent une belle colline et y voient une porte."
+      },
+      "Benchers": {
+        "text": "les Lime-et-Marteau",
+        "meaning": "{cap:foe}, où l’on ne s’assoit pas sur une chaise sans l’avoir d’abord retournée pour voir dessous."
+      },
+      "Kneelers": {
+        "text": "les Marchands de cierges",
+        "meaning": "{cap:foe}, où toute bénédiction a un prix, et le prix est sur la porte."
+      },
+      "Marchers": {
+        "text": "les Une-Deux",
+        "meaning": "{cap:foe}, dont les enfants, dit-on, marchent au pas pour voler des pommes."
+      },
+      "GateLeft": {
+        "text": "les Gens du dehors",
+        "meaning": "{cap:foe}, dont les soldats vinrent jusqu’aux murs {de:place} et eurent tout le temps de les regarder."
+      },
+      "BootSellers": {
+        "text": "les Bons-Marcheurs",
+        "meaning": "{cap:foe}, dont les soldats coururent bien {a:place}. Leur version parle surtout du terrain."
+      },
+      "GoodHandwriting": {
+        "text": "les Belles-Plumes",
+        "meaning": "{cap:foe}, où l’on écrit dans une langue superbe ce que d’autres auront à payer."
+      },
+      "ColdHands": {
+        "text": "les Nœuds-Défaits",
+        "meaning": "{cap:foe}, dont les envoyés jurèrent, puis découvrirent qu’ils avaient juré autre chose."
+      },
+      "SpoonsBack": {
+        "text": "les Emprunteurs",
+        "meaning": "{cap:foe}, où l’on garde depuis cette année-là diverses choses {de:place}, sans avoir dit quand on les rendrait."
+      },
+      "LongTable": {
+        "text": "la Chaise en plus",
+        "meaning": "{cap:foe}, pour qui l’on ajoute un couvert sans rien demander. De tous ces noms, le seul qu’on leur dise en face."
+      },
+      "FreshPaint": {
+        "text": "les Repeints",
+        "meaning": "{cap:foe}, où l’on voit, quand il pleut, le drapeau de l’an passé sous celui de cette année."
+      },
+      "SkyGapers": {
+        "text": "les Genoux-Neufs",
+        "meaning": "{cap:foe}, depuis qu’on y a changé de foi, car l’étoffe n’a pas encore eu le temps de s’user."
+      },
+      "SevenHeirs": {
+        "text": "les Sept-Chaises",
+        "meaning": "{cap:foe}, où chacun est l’héritier de quelqu’un. Se dit quand nul ne s’accorde sur qui paiera."
+      },
+      "ChildKing": {
+        "text": "la Chambre d’enfants",
+        "meaning": "{cap:foe}, qu’un enfant gouverna jadis. Se dit quand une décision revient à qui pleure le plus longtemps."
+      },
+      "WetFeet": {
+        "text": "les Gens d’en haut",
+        "meaning": "{cap:foe}, où, dit-on, l’on garde les bonnes chaises à l’étage."
+      }
+    },
+    "taken": {
+      "Secession": "Vient {de:from}, d’avant la séparation de {when}.",
+      "Annexed": "Vient des gens {de:from}, réunis à ce pays en {when}.",
+      "Homage": "Vient {de:from}, et des années du tribut, après {when}.",
+      "Ally": "Vient {de:from}, pays allié depuis {when}."
+    },
+    "what": {
+      "bread": "le pain",
+      "iron": "le fer",
+      "cloth": "la toile",
+      "salt": "le sel",
+      "timber": "le bois",
+      "WhiteBear": "l’ours blanc",
+      "Wolf": "le loup",
+      "Boar": "le sanglier",
+      "Hound": "le chien noir",
+      "Serpent": "le serpent",
+      "Cat": "le grand chat",
+      "Ape": "le singe gris",
+      "Eel": "le vieux brochet",
+      "Goat": "le bouc noir"
+    },
+    "state": {
+      "Kept": "Observée",
+      "Bent": "À demi observée",
+      "Forgotten": "Oubliée",
+      "Reversed": "Abolie"
+    },
+    "season": {
+      "Winter": "en hiver",
+      "Spring": "au printemps",
+      "Summer": "en été",
+      "Autumn": "en automne"
+    },
+    "part": {
+      "0": {
+        "Winter": "début de l’hiver",
+        "Spring": "début du printemps",
+        "Summer": "début de l’été",
+        "Autumn": "début de l’automne"
+      },
+      "1": {
+        "Winter": "milieu de l’hiver",
+        "Spring": "milieu du printemps",
+        "Summer": "milieu de l’été",
+        "Autumn": "milieu de l’automne"
+      },
+      "2": {
+        "Winter": "fin de l’hiver",
+        "Spring": "fin du printemps",
+        "Summer": "fin de l’été",
+        "Autumn": "fin de l’automne"
+      }
+    },
+    "page": {
+      "title": "Coutumes",
+      "intro": "Des lois, des fêtes et des dictons nés de ce qui s’est passé, tels qu’ils sont en {year}. Le simulateur les a inventés. La chronique, elle, contient l’événement d’où chacun est sorti, et il est montré.",
+      "without": "Ce monde a été créé sans ses coutumes.",
+      "none": "Rien ne correspond.",
+      "all": "Tout",
+      "allRealms": "Tous les royaumes",
+      "search": "Rechercher…",
+      "more": "Afficher {n} de plus",
+      "laws": "Lois et coutumes",
+      "feasts": "Fêtes",
+      "sayings": "Dictons et jurons",
+      "calendar": "L’année : {realm}",
+      "of": "Coutumes",
+      "here": "Coutumes du lieu",
+      "realmToo": "Et celles de tout le royaume : {realm}.",
+      "since": "En vigueur depuis {year}, au temps {de:ruler}.",
+      "sincePlain": "En vigueur depuis {year}.",
+      "kept": "Célébrée depuis {year}.",
+      "only": "Seulement {a:place}",
+      "whole": "Dans tout le pays",
+      "broken": "Qui l’enfreint :",
+      "fact": "D’où cela vient",
+      "country": "Le pays lui-même, où l’on craint {what}.",
+      "eat": "À table : {what}.",
+      "date": "{when}, jour {day} sur {days}",
+      "dateNoSeason": "jour {day} sur {days}",
+      "dated": "Le jour est celui que donne la chronique.",
+      "settled": "La chronique ne donne que l’année. Le jour est celui dont on est convenu.",
+      "together": "Tombe le même jour que « {other} ».",
+      "near": "À {n} jours de « {other} ».",
+      "nearOne": "À un jour de « {other} ».",
+      "faithFeast": "Le grand rassemblement de la foi {faith} se tient aussi {season}. Aux prêtres d’en dire le jour.",
+      "year": "La chronique compte {days} jours dans l’année.",
+      "yearSeasons": "La chronique compte {days} jours dans l’année, en {seasons} saisons.",
+      "noSeasons": "Dans la capitale {realm}, l’année n’a pas de saisons dignes d’un nom.",
+      "sky": "Le monde lui-même met {n} jours terrestres à faire le tour de son étoile, et ce compte n’en suit pas la course.",
+      "meaning": "Sens",
+      "formerly": "Ce royaume n’est plus. Voici ce qu’on y observait en son temps.",
+      "openAll": "Toutes les coutumes",
+      "Winter": "Hiver",
+      "Spring": "Printemps",
+      "Summer": "Été",
+      "Autumn": "Automne",
+      "day": "jour {day}",
+      "realm": "Royaume",
+      "feastsHere": "Fêtes de tout le royaume : "
+    },
+    "lawState": {
+      "Kept": {
+        "Plain": {
+          "0": "On l’observe encore à la lettre.",
+          "1": "On l’observe en maugréant, et c’est à cela qu’on voit qu’on l’observe.",
+          "2": "Personne, ces derniers temps, n’a songé à l’enfreindre.",
+          "3": "Les enfants l’apprennent avant de savoir compter.",
+          "4": "On l’observe, et l’on en parle aux étrangers dès le premier repas.",
+          "5": "On l’observe, à une ou deux exceptions près pour les cousins.",
+          "6": "Tout le monde l’observe, et personne ne se souvient d’avoir dit oui.",
+          "7": "On l’observe sans qu’il faille de garde."
+        },
+        "Strict": {
+          "0": "On l’observe plus strictement qu’au temps où elle fut faite.",
+          "1": "Les anciens veillent à ce qu’on l’observe, et ils ont du temps."
+        }
+      },
+      "Bent": {
+        "Time": {
+          "0": "Elle figure toujours dans les registres. En pratique, une pièce arrange l’affaire.",
+          "1": "On l’observe les jours de fête et on l’oublie le reste de l’année.",
+          "2": "On l’observe encore, mais peu de gens sauraient dire pourquoi.",
+          "3": "Les mots sont restés, et l’amende n’est plus qu’un verre de quelque chose."
+        },
+        "Throne": {
+          "0": "Quand {who} prit le pouvoir, en {when}, la loi resta debout, et non l’amende.",
+          "1": "Elle s’est adoucie après l’arrivée {de:who} au pouvoir, en {when} : la première faute est désormais pardonnée."
+        },
+        "Faith": {
+          "0": "Les prêtres de la foi {what} ferment les yeux depuis {when}, et presque tout le monde avec eux.",
+          "1": "Depuis {when}, quand le pays prit la foi {what}, on l’observe chez soi et non au tribunal."
+        },
+        "War": {
+          "0": "Après la défaite de {when}, il n’y avait plus personne pour la faire respecter, et ce n’est plus qu’une affaire de savoir-vivre.",
+          "1": "La guerre perdue en {when} l’a laissée à moitié observée."
+        },
+        "Fell": {
+          "0": "{realm} n’est plus depuis {when}. Dans quelques maisons, on suit encore cette loi sans l’appeler ainsi.",
+          "1": "Elle a survécu {a:realm}, qui prit fin en {when}, mais à l’état de bonnes manières."
+        }
+      },
+      "Forgotten": {
+        "Time": {
+          "0": "Plus personne ne l’observe. On la trouve encore dans les vieux livres, entre deux meilleures.",
+          "1": "On ne l’a jamais abolie. Il y a seulement bien longtemps que nul n’a payé l’amende.",
+          "2": "Seuls les très vieux s’en souviennent, et chacun d’une version différente."
+        },
+        "Empty": {
+          "0": "Personne ne l’observe depuis qu’on a quitté {place}, en {when}.",
+          "1": "Elle a disparu avec {place}, déserte depuis {when}."
+        },
+        "Fell": {
+          "0": "Elle a pris fin avec {realm}, en {when}.",
+          "1": "Aucun tribunal ne la connaît plus depuis la fin {de:realm}, en {when}."
+        }
+      },
+      "Reversed": {
+        "Throne": {
+          "0": "{who} l’abolit en {when}, parmi les tout premiers actes du règne.",
+          "1": "Elle fut défaite en {when}, sous {who}. C’est désormais le contraire qui passe pour poli."
+        },
+        "Faith": {
+          "0": "Elle fut abolie en {when}, quand le pays prit la foi {what}.",
+          "1": "La foi {what} ne l’admet pas, et depuis {when} la loi non plus."
+        },
+        "Revolt": {
+          "0": "Le soulèvement {de:place}, en {when}, l’avait mise sur sa liste, et on ne l’a plus lue depuis.",
+          "1": "On y renonça en {when} pour apaiser {place}."
+        }
+      }
+    },
+    "feastState": {
+      "Bent": {
+        "Throne": {
+          "0": "{who} prit le pouvoir en {when} et la réduisit à une demi-journée. On travaille l’autre.",
+          "1": "Depuis que {who} a pris le pouvoir, en {when}, la maison du souverain ne paie plus, et cela se voit dans les assiettes."
+        },
+        "Time": {
+          "0": "Elle s’est réduite à une soirée.",
+          "1": "Ce sont les vieux qui la gardent, et les enfants, qu’on paie en gâteau.",
+          "2": "La moitié des gens la fêtent le mauvais jour."
+        },
+        "Faith": {
+          "0": "La foi {what} a déplacé les prières en {when}. Le repas est resté.",
+          "1": "Depuis que le pays a pris la foi {what}, en {when}, on la célèbre sans prêtres."
+        },
+        "War": {
+          "0": "On la fête à voix basse depuis la défaite de {when}.",
+          "1": "Depuis la guerre perdue en {when}, il y a moins à mettre sur la table, et on l’y met tout de même."
+        },
+        "Fell": {
+          "0": "{realm} a pris fin en {when}. On garde encore la fête, en disant que ce n’est qu’un souper."
+        }
+      },
+      "Forgotten": {
+        "Time": {
+          "0": "On ne la fête plus. Des familles font encore le plat et ne savent plus quel jour c’est.",
+          "1": "Plus personne ne la garde, mais ce jour-là, on a toujours l’impression d’oublier quelque chose."
+        },
+        "Empty": {
+          "0": "On ne l’a plus fêtée depuis qu’on a quitté {place}, en {when}."
+        },
+        "Fell": {
+          "0": "On la fêta pour la dernière fois au temps {de:realm}, qui prit fin en {when}."
+        }
+      },
+      "Reversed": {
+        "Throne": {
+          "0": "{who} l’interdit en {when}. Elle coûtait trop cher, dit-on, et l’on s’y amusait trop."
+        },
+        "Faith": {
+          "0": "Le pays prit la foi {what} en {when}, et l’on mit à la place un jour de silence."
+        },
+        "Revolt": {
+          "0": "Elle est interdite depuis le soulèvement {de:place}, en {when}, commencé un jour où tout le monde était déjà dans la rue.",
+          "1": "On la raya du calendrier après le soulèvement {de:place}, en {when}. Nul ne protesta ; nul n’avait le cœur à la fête."
+        }
+      }
+    },
+    "sayingKind": {
+      "Proverb": "Proverbe",
+      "Insult": "Insulte",
+      "Oath": "Juron",
+      "Town": "Surnom de ville",
+      "People": "Surnom de voisins"
+    },
+    "lawKind": {
+      "Crime": "Crimes et juges",
+      "Marriage": "Mariage",
+      "Inheritance": "Héritage",
+      "Mourning": "Deuil",
+      "Hospitality": "Hospitalité",
+      "Taboo": "Interdits",
+      "Oath": "Serments",
+      "Trade": "Commerce et poids",
+      "Watch": "Guet et feu"
     }
   }
 }

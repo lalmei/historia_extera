@@ -96,6 +96,15 @@ reads the history.
 In a world made from a [pack of peoples](peoples.md), no legend is about the peoples, the towns and the people an author wrote,
 blames them, or is told by them. `--with free-legends` lifts that. `--with all` does not include it.
 
+## Laws, feasts and sayings
+
+`--with customs` gives each people its own laws, feasts and sayings. Every one grows from something the chronicle holds, such
+as a flood, a siege or a wise ruler, and the world file carries the id of that event. Two peoples share one only where one took
+it from the other. A law or a feast may since have been softened, forgotten or struck out. It only reads the history.
+
+In a world made from a [pack of peoples](peoples.md), a people whose history an author wrote gets none, and no other people's
+customs name it. `--with customs,free-peoples` lifts that. `--with all` does not.
+
 ## Early centuries
 
 A history made from a [pack with origins](peoples.md#what-came-before) starts in a country full of people, yet the

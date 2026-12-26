@@ -804,6 +804,22 @@ names given here.
 | `tellings[]` | One for each town, the first to tell it first: `tellerId`, `year`, `reason`, `marvel`, `custom`. |
 | `tellings[].foeId`, `said`, `bookId` | The realm it blames, how many died as they tell it, and the book it is written in. |
 
+## Laws, feasts and sayings (schema 78, `features.customs`)
+
+The sentences are in the viewer's language files, under `customs`, by the names given here. Everything here is invented; the events it
+names are not.
+
+| Field | Meaning |
+|---|---|
+| `daysPerYear`, `seasonsPerYear` | The year as the chronicle counts it, which is not the time the world takes to go around its star. |
+| `realms[].realmId`, `seasons` | The realm, and what each part of the year is at its capital. `seasons` is absent where the year has none, near the equator. |
+| `realms[].laws[]` | `kind`, `line`, `year` it was made, `rulerId` who reigned, and `heldIn`, the only town where it holds. |
+| `realms[].feasts[]` | `line`, `since`, `day` of the year from 0, `dated`, `food`, `wear`, `ban` and `heldIn`. `dated` is true where the day is the chronicle's. |
+| `realms[].sayings[]` | `kind` (`Proverb`, `Insult`, `Oath`, `Town` or `People`) and `line`. |
+| `source` | On all three: `fact`, such as `Flood`, `eventId`, `year`, `placeId`, `whoId`, `foeId` and `what`. Only `Beast`, the country itself, has no `eventId`. |
+| `fate` | On laws and feasts, in the last year: `state` (`Kept`, `Bent`, `Forgotten` or `Reversed`) and `why`. Where an event changed it, also `year`, `eventId`, `byId` (a ruler or a faith) and `placeId`. |
+| `taken` | On what came from another people: `fromId`, `through` (`Secession`, `Annexed`, `Homage` or `Ally`), `year` and `eventId`. |
+
 ## Signs and rumours (schema 78, `features.omens` and `features.rumours`)
 
 `features.omens` has `from`, the first year a sign could be seen, and `count`. The signs are events, `OmenSeen` and

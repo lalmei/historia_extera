@@ -75,6 +75,7 @@ run the full suite before changing determinism, export, time, terrain, or system
 - [Land that tires and seams that run out](design-land-and-mines.md): two optional features
 - [Slow climates, herds and fisheries](design-climate-and-herds.md): two optional features
 - [Fires, heresies, techniques, signs and rumours](design-living-peoples.md): five optional features
+- [Laws, feasts and sayings](design-customs.md): the optional feature `customs`
 - [Viewer internals](viewer.md): loading, replay, routing, and native hosting
 - [Ruins, and the land years after](design-ruins.md): what is left of abandoned places
 - [Configuration](../reference/configuration.md): every `WorldConfig` default
