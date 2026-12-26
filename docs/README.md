@@ -13,14 +13,15 @@ make docs-serve   # or: make docs-build
 ## Audiences
 
 - `guide/` is for people generating and reading histories.
+- `simulation/` explains what each part of the engine models, for readers who do not read the code.
 - `reference/` records configuration and export contracts.
 - `dev/` explains architecture, integration seams, tests, and historical decisions.
 
 Keep immediate usage instructions in the guides. Put implementation contracts in developer
 or reference pages and link to them instead of making the viewer guide carry both audiences.
 
-The [September 2026 audit](dev/documentation-audit.md) records the reviewed scope, corrected
-claims, verification boundary, and implementation follow-ups.
+The [documentation audits](dev/documentation-audit.md) of September and December 2026 record the reviewed scope,
+corrected claims, verification boundary, and implementation follow-ups.
 
 ## Source-of-truth map
 
@@ -29,6 +30,8 @@ claims, verification boundary, and implementation follow-ups.
 | CLI flags and defaults | `src/HistoryEngine.Cli/Program.cs` |
 | Library configuration | `src/HistoryEngine/World/WorldConfig.cs` |
 | Simulation order and cadence | `src/HistoryEngine/Systems/Simulator.cs` and each system's `Cadence` |
+| Pages in `simulation/` | The files in the table that ends each page |
+| Optional features | `src/HistoryEngine/World/WorldFeatures.cs` and `Simulator.SystemsFor` |
 | Terrain manifest | `src/HistoryEngine/Terrain/RasterTerrainSampler.cs` |
 | Export schema | `src/HistoryEngine/Serialization/WorldExport.cs` |
 | Viewer compatibility | `viewer/src/app/compat.ts` |

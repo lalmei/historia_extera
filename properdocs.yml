@@ -59,6 +59,18 @@ nav:
       - Stone Age evidence: stone-age-evidence.md
       - CLI: guide/cli.md
       - Your own peoples: guide/peoples.md
+  - Simulation:
+      - How it works: simulation/index.md
+      - Land, water and sky: simulation/terrain.md
+      - Before the realms: simulation/prehistory.md
+      - People and towns: simulation/settlements.md
+      - Plague, disaster and hardship: simulation/calamities.md
+      - Realms and war: simulation/realms-and-war.md
+      - People and their lives: simulation/people.md
+      - Faith and culture: simulation/faith-and-culture.md
+      - Trade, roads and crafts: simulation/trade-and-crafts.md
+      - Works, books and knowledge: simulation/works-and-knowledge.md
+      - Optional features: simulation/optional-features.md
   - Reference:
       - Configuration: reference/configuration.md
       - Export format: reference/export.md
@@ -71,16 +83,32 @@ nav:
       - Campaign account comparisons: dev/historiography.md
       - Determinism: dev/determinism.md
       - Testing: dev/testing.md
-      - Ruins and the land years after: dev/design-ruins.md
-      - Beasts, remedies, daily life and roads: dev/design-nature-and-travel.md
       - Makefile: guide/makefile.md
       - Terrain trial: dev/terrain-trial.md
-      - "Design: land and mines": dev/design-land-and-mines.md
-      - "Design: climate and herds": dev/design-climate-and-herds.md
-      - Prices, coin and vassals: dev/design-markets-and-vassals.md
-      - "Design: fires, heresies, techniques, signs, rumours and legends": dev/design-living-peoples.md
-      - "Design: laws, feasts and sayings": dev/design-customs.md
-      - "Design: papers of the time": dev/design-papers.md
-      - "Design: secrets, hidden groups and open conflicts": dev/design-secrets.md
+      - Design notes:
+          - "Optional: land and mines": dev/design-land-and-mines.md
+          - "Optional: climate and herds": dev/design-climate-and-herds.md
+          - "Optional: prices, coin and vassals": dev/design-markets-and-vassals.md
+          - "Optional: fires, heresies, techniques, signs, rumours and legends": dev/design-living-peoples.md
+          - "Optional: laws, feasts and sayings": dev/design-customs.md
+          - "Optional: papers of the time": dev/design-papers.md
+          - "Optional: secrets and hidden groups": dev/design-secrets.md
+          - "Optional: beasts, remedies, daily life and roads": dev/design-nature-and-travel.md
+          - "Optional: ruins and the land years after": dev/design-ruins.md
+          - Written peoples: dev/design-custom-peoples.md
+          - Planet rivers: dev/design-planet-rivers.md
+          - Ore deposits: dev/design-ore-deposits.md
+          - Trades that make: dev/design-issue-144-trades-that-make.md
+          - Bond history: dev/design-issue-190-bond-history.md
+          - Practices and holdings: dev/design-issue-210-practice-holdings.md
+          - Lost things: dev/design-issue-229-lost-things.md
+          - Books, readers and houses: dev/design-issues-237-242-books.md
+          - Realm names: dev/design-realm-names.md
+          - Coats of arms: dev/design-coats-of-arms.md
+          - Graph of the wars: dev/design-war-graph.md
+          - Town plans: dev/design-town-plans.md
+          - Legend planets: dev/design-legend-planets.md
+          - Maps for a game: dev/design-game-maps.md
+      - Translation audit: dev/i18n-audit.md
       - Decision log: dev/decision-log.md
       - Documentation audit: dev/documentation-audit.md
