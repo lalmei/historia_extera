@@ -233,6 +233,12 @@
     }
   },
   "evolution": {
+    "satellite": "Satellite",
+    "satelliteHint": "The planet from space. Ice sheets and sea ice spread and melt with each ice age.",
+    "clouds": "Clouds",
+    "drawing": "Drawing the planet from space…",
+    "noPicture": "The picture from space could not be drawn.",
+    "underIce": "ice on {share} of land",
     "source": "Terrain generator",
     "fast": "Quick terrain",
     "fastInfo": "Generate procedural terrain and go straight to recorded history.",

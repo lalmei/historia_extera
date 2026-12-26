@@ -182,6 +182,25 @@ public sealed class ExpansionSystem : ISystem
     {
         Region target = frontier.Region;
 
+        // Settlers come out of somewhere. Conjuring them made expansion free, so a realm could
+        // seed a continent without ever feeling it; taking them from the nearest town means a
+        // frontier is paid for by the places behind it.
+        Settlement? parent = Departure(world, civilization, target);
+        int settlers = parent is null
+            ? SettlerCount
+            : Math.Min(SettlerCount, parent.Population - MinimumLeftBehind);
+        bool going = parent is null || settlers >= MinimumParty;
+
+        // Before anything is claimed: the party may arrive and find open water. Read only when somebody
+        // is going, because choosing the ground is what refines the terrain, and a party too small to
+        // leave used to have its site surveyed and thrown away.
+        SiteChoice? found = going ? SiteSelection.Best(world, target, SitesPerAxis, frontier.Need) : null;
+        if (going && found is null)
+        {
+            target.FoundUnderWater(world.Terrain);
+            return;
+        }
+
         target.Owner = civilization.Id;
         civilization.TerritoryRegionIds.Add(target.Id);
 
@@ -201,23 +220,8 @@ public sealed class ExpansionSystem : ISystem
             data: claim.Count == 0 ? null : claim,
             significance: Significance.Routine);
 
-        // Settlers come out of somewhere. Conjuring them made expansion free, so a realm could
-        // seed a continent without ever feeling it; taking them from the nearest town means a
-        // frontier is paid for by the places behind it.
-        Settlement? parent = Departure(world, civilization, target);
-        int settlers = SettlerCount;
-
-        if (parent is not null)
-        {
-            settlers = Math.Min(SettlerCount, parent.Population - MinimumLeftBehind);
-            if (settlers < MinimumParty) return;
-
-            parent.Population -= settlers;
-        }
-
-        // Read only once somebody is going. Choosing the ground is what refines the terrain, and a party
-        // too small to leave used to have its site surveyed and thrown away.
-        SiteChoice site = SiteSelection.Best(world, target, SitesPerAxis, frontier.Need);
+        if (found is not { } site) return;
+        if (parent is not null) parent.Population -= settlers;
 
         // A cadet ranked out of the line is precisely who is sent: the heir is needed at home,
         // and a fourth son with no prospect of a throne has every reason to take one. This is the

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { century, found, stoneAge, type Habitat } from './evolution/stoneAgeModel.ts';
 import { CHARACTER, mutate, neutral, shape, trait, type Trait } from './evolution/stoneCharacter.ts';
-import { climate, cooling, glacialDepth, glaciations } from './evolution/stoneClimate.ts';
+import { climate, cooling, glacialDepth, glaciations, iceOnset, seaIceOnset } from './evolution/stoneClimate.ts';
 import { foodSupply, harvest, survival } from './evolution/stoneEcology.ts';
 import { journey } from './evolution/stoneMigration.ts';
 import { BASIC, breadth, focus, index, practice, SKILLS } from './evolution/stoneSkills.ts';
@@ -49,6 +49,23 @@ test('ice empties cold land, hurts mild land and spares hot land', () => {
     assert.ok(now.rainfed! < land[i].rainfed!);
   }
   assert.equal(mild.temperature, 14, 'the planet itself is never changed');
+});
+
+test('sheets need cold and snow, and reach further near the poles', () => {
+  assert.ok(iceOnset(0, 800, 0.1) < iceOnset(5, 800, 0.1));
+  assert.ok(iceOnset(0, 800, 0.1) < iceOnset(0, 50, 0.1));
+  assert.ok(iceOnset(0, 800, 0.05) < iceOnset(0, 800, 0.3));
+  assert.ok(seaIceOnset(2, 0.05) < seaIceOnset(8, 0.05));
+});
+
+test('nobody can live on an ice sheet, and the same land recovers when it melts', () => {
+  const place = cell({ y: 0.08, quality: 0.6, temperature: -4, rain: 900 });
+  assert.ok(iceOnset(place.temperature, place.rain, place.y) < 0.8);
+  const [buried] = climate([place], 1);
+  assert.equal(buried.quality, 0);
+  assert.equal(buried.wild, 0);
+  assert.equal(buried.fish, 0);
+  assert.equal(climate([place], 0)[0], place);
 });
 
 test('a ruined herd recovers slower than a thinned one, and never quite dies out', () => {

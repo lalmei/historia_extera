@@ -112,7 +112,7 @@ public sealed class AuthoredFounding
         for (int i = 0; i < pack.Peoples.Count; i++)
         {
             AuthoredPeople people = pack.Peoples[i];
-            Region home = plan.ChooseHomeland(world, people, taken);
+            Region home = plan.ChooseDryHomeland(world, people, taken);
             taken.Add(home);
 
             int start = world.Config.StartYear;
@@ -207,6 +207,20 @@ public sealed class AuthoredFounding
             if (from.IsNone || to.IsNone) continue;
 
             Diplomacy.SetRelation(world.Civilizations[from], world.Civilizations[to], relation.Opinion);
+        }
+    }
+
+    /// <summary>A homeland that turns out to be under water is struck off and the choice made again.</summary>
+    private Region ChooseDryHomeland(WorldState world, AuthoredPeople people, List<Region> taken)
+    {
+        while (true)
+        {
+            int notes = _notes.Count;
+            Region home = ChooseHomeland(world, people, taken);
+            if (!WorldBuilder.IsDrowned(world, home)) return home;
+
+            home.FoundUnderWater(world.Terrain);
+            _notes.RemoveRange(notes, _notes.Count - notes);
         }
     }
 

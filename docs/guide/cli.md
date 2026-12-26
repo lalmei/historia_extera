@@ -197,7 +197,8 @@ the program that started it.
   "worldSize": 4096,
   "height": { "file": "height.pgm", "min": -900, "max": 2400, "seaLevel": 0.2 },
   "temperature": { "file": "temperature.pgm", "min": -25, "max": 32 },
-  "rainfall": { "file": "rainfall.pgm" }
+  "rainfall": { "file": "rainfall.pgm" },
+  "rivers": { "file": "rivers.json" }
 }
 ```
 
@@ -242,8 +243,17 @@ map row and elevation, then derives geology, forest, and shrub density. Modeled 
 not reported as measured capabilities. Missing lake data stays missing rather than turning
 every height depression into a lake.
 
+`rivers` may also be written `{ "file": "rivers.json" }`, and its file may give flows instead of widths. Each
+reach is then a line running downstream, as repeated triples of `u`, `v` and flow in m³ a second. `u` and `v` are fractions of the map from its northwest corner:
+
+```json
+{ "reaches": [[0.41, 0.20, 900, 0.42, 0.23, 1400], [0.45, 0.22, 600, 0.42, 0.23, 1400]] }
+```
+
+With it, history uses these rivers instead of deriving its own.
+
 `--terrain` takes world size from the manifest and ignores a conflicting `--size` with a
-note. The manifest bytes and every named PGM contribute to terrain provenance, so changing
+note. The manifest bytes and every named file contribute to terrain provenance, so changing
 the pixels changes the configuration hash even when the paths stay the same.
 
 The format does not currently accept a separate ocean mask. Without river lines, hydrology

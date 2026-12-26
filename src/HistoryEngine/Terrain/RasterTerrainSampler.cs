@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using HistoryEngine.Core;
 
 namespace HistoryEngine.Terrain;
@@ -77,7 +78,10 @@ public sealed record TerrainRasterManifest
     /// <summary>Optional richness of the deposits worth mining. Zero is none, one the richest.</summary>
     public RasterLayerSpec? Ore { get; init; }
 
-    /// <summary>Optional file of river lines. See <see cref="RiverLineFile"/>.</summary>
+    /// <summary>
+    /// Optional file of river lines, by its name or as <c>{"file": name}</c>. See <see cref="RiverLineFile"/>.
+    /// </summary>
+    [JsonConverter(typeof(RiverFileName))]
     public string? Rivers { get; init; }
 
     /// <summary>

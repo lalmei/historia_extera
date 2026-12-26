@@ -25,10 +25,13 @@ import {
   type Options,
 } from './stoneAgeModel.ts';
 import { CHARACTER, characters, trait as traitIndex, type Trait } from './stoneCharacter.ts';
-import { climate, cooling, glacialDepth, glaciations } from './stoneClimate.ts';
+import { climate, cooling, GLOBAL_COOLING, glacialDepth, glaciations } from './stoneClimate.ts';
+import { iceShare } from './satellite.ts';
+import { useSatellite } from './useSatellite.ts';
 import { recover } from './stoneEcology.ts';
 import { techniques, index, type Skill } from './stoneSkills.ts';
 import { EMPHASES, emphasisText, leading, traditionNames } from './traditions.ts';
+import { evolutionText } from './labels';
 import { Farming } from './Farming';
 import { Subsistence } from './Subsistence';
 import { SkillTree } from './SkillTree';
@@ -38,7 +41,7 @@ import type { PlanetTerrain } from './terrain.ts';
 import './prehistory.css';
 
 const layers = [
-  'groups', 'density', 'routes', 'culture', 'emphasis', 'character', 'mixing', 'food', 'farming', 'skills',
+  'groups', 'density', 'routes', 'culture', 'emphasis', 'character', 'mixing', 'food', 'farming', 'skills', 'satellite',
 ] as const;
 type Layer = (typeof layers)[number];
 /** Where the first people appear. */
@@ -319,7 +322,10 @@ interface Props {
 
 export function Prehistory({ terrain, seed, eastWestPeriodic, note, homes, share, onStartHistory, visible, settled = false }: Props) {
   const { language } = useLanguage();
-  const l = language === 'fr' ? french : en;
+  const tr = evolutionText(language);
+  const l = {
+    ...(language === 'fr' ? french : en), satellite: tr('satellite'), 'satellite-hint': tr('satelliteHint'),
+  };
   const fmt = new Intl.NumberFormat(language, { maximumFractionDigits: 0 }).format;
   const percent = new Intl.NumberFormat(language, { style: 'percent', maximumFractionDigits: 0 }).format;
   const cells = useMemo(() => habitats(terrain, eastWestPeriodic), [terrain, eastWestPeriodic]);
@@ -348,6 +354,7 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, note, homes, share
   const [speed, setSpeed] = useState(1);
   const [step, setStep] = useState(1);
   const [layer, setLayer] = useState<Layer>('groups');
+  const [clouds, setClouds] = useState(false);
   const fr = language === 'fr';
   const [panel, setPanel] = useState<Panel>('events');
   const [skill, setSkill] = useState<Skill>('foraging');
@@ -401,9 +408,12 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, note, homes, share
   const previous = stone && time > 0 ? age(time - 1) : null;
   const prevSummary = useMemo(() => previous && describe(previous), [previous]);
   const overlay = useMemo(
-    () => (stone ? distribution(now, frame, layer, skill, trait, ceiling) : undefined),
+    () => (stone && layer !== 'satellite' ? distribution(now, frame, layer, skill, trait, ceiling) : undefined),
     [frame, now, stone, layer, skill, trait, ceiling],
   );
+  const fromSpace = stone && layer === 'satellite';
+  const space = useSatellite(terrain, fromSpace && visible, frame.cold, clouds, round);
+  const underIce = useMemo(() => iceShare(terrain, frame.cold), [terrain, frame.cold]);
   const initialFocus = cells[life.origin];
   const show = selected === null ? null : cells[selected];
   const local = selected === null ? null : frame.bands.get(selected);
@@ -593,6 +603,7 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, note, homes, share
           initialFocus={initialFocus}
           focus={focus}
           overlay={overlay}
+          surface={fromSpace ? space.surface : undefined}
           active={visible}
           timeControls={playback}
           onPick={(i) => {
@@ -641,7 +652,7 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, note, homes, share
                         if (k === 'food' || k === 'density') setPanel('food');
                         else if (k === 'routes' || k === 'groups') setPanel('events');
                         else if (k === 'mixing' || k === 'emphasis' || k === 'character') setPanel('culture');
-                        else setPanel(k);
+                        else if (k !== 'satellite') setPanel(k);
                       }}
                     >
                       {l[k]}
@@ -675,6 +686,15 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, note, homes, share
                 </option>
               ))}
             </select>
+          )}
+          {fromSpace && (
+            <div className="he-switches">
+              <label>
+                <input type="checkbox" checked={clouds} onChange={(e) => setClouds(e.target.checked)} />
+                {tr('clouds')}
+              </label>
+              {!space.surface && <span role="status">{tr(space.failed ? 'noPicture' : 'drawing')}</span>}
+            </div>
           )}
           {hint && <p className="he-prehistory-hint">{hint}</p>}
           {stone && layer === 'emphasis' && (
@@ -713,8 +733,10 @@ export function Prehistory({ terrain, seed, eastWestPeriodic, note, homes, share
                   ? 'Période chaude'
                   : 'Warm period'
                 : (fr ? 'Glaciation · ' : 'Ice age · ') +
-                  new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(6 * frame.cold) +
+                  new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(GLOBAL_COOLING * frame.cold) +
                   (fr ? ' °C de moins en moyenne' : ' °C colder on average')}
+              {' · '}
+              {tr('underIce', { share: percent(underIce) })}
             </p>
           )}
           {note && <p className="he-prehistory-note">{note}</p>}

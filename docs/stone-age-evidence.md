@@ -44,25 +44,27 @@ to basic competence here instead of vanishing. Foragers are generalists who exce
 
 ## Ice, herds and character
 
-Six degrees of cooling at a full ice age is close to common estimates for Earth. The dates and depths vary by
-planet and imitate no real record. Falling seas are not modelled. Overhunting follows logistic growth, in which
+Seven degrees of cooling at a full ice age is close to common estimates for Earth. How far the ice sheets
+reach was set by area: at full depth they grow from about a tenth of the land to a fifth or a quarter on planets
+with polar land, roughly as Earth's did. They follow temperature, snowfall and latitude, not the flow of ice.
+The dates and depths vary by planet and imitate no real record. Falling seas are not modelled. Overhunting follows logistic growth, in which
 herds recover from what is left. The eight character traits are a game device, not a finding about real
-societies. Every trait costs something. In 16 runs with varied starting characters no trait shifted by
-more than 0.04 on average.
+societies. Every trait costs something. In 16 runs with varied starting characters,
+made before the ice was strengthened, no trait shifted by more than 0.04 on average.
 
 On planet seed 199485411, over eight trials each:
 
 | Run | People | Regions emptied | First farming |
 | --- | --- | --- | --- |
-| Everything on | 325,000 | 212 | year 60,000 |
+| Everything on | 220,000 | 249 | year 82,000 |
 | No ice ages | 807,000 | 147 | year 44,000 |
-| No depletion | 236,000 | 78 | none |
+| No depletion | 234,000 | 95 | none |
 | Neither | 441,000 | 61 | year 84,000 |
-| No focus limit | 886,000 | 194 | year 41,000 |
+| No focus limit | 896,000 | 234 | year 42,000 |
 
-Farming dates average the first cultivation, counting a run without any as year 100,000. Depletion
-empties the most land, and the ice adds to it. The number of people on the move does not rise: about
-1.05 million per run with everything on, and 1.3 million with neither. Depletion also hastens farming, because people here experiment with
+Farming dates average the first cultivation, counting a run without any as year 100,000. Ice and
+depletion each empty land, and together they empty the most. The number of people on the move does not rise: about
+1.02 million per run with everything on, and 1.3 million with neither. Depletion also hastens farming, because people here experiment with
 plants mostly when wild food runs short.
 
 ## Food and population

@@ -1,10 +1,12 @@
 import type { DecodedRaster } from './store.ts';
 import type { Point } from './mapView.ts';
-import type { PlanetTerrain } from './evolution/terrain.ts';
+import type { CloudCover, PlanetTerrain } from './evolution/terrain.ts';
 
 export interface Surface {
   surface: HTMLCanvasElement;
   sea?: HTMLCanvasElement;
+  /** Over the globe, drifting. */
+  clouds?: CloudCover;
   /** Draws what is seen from near, finer than the surface. */
   fine?: FineGround;
   /** Heights and pictures of any window of the ground, for the relief. */

@@ -101,6 +101,11 @@ public sealed class Ancestry
             AncientPlace place = _before.Places[index];
             if (taken.Contains(place.Culture) || Ground(world, place) is not { } ground) continue;
             if (ground.Habitability < LivableGround || Near(world, ground, seats, apart)) continue;
+            if (WorldBuilder.IsDrowned(world, ground))
+            {
+                ground.FoundUnderWater(world.Terrain);
+                continue;
+            }
 
             taken.Add(place.Culture);
             seats.Add(ground);

@@ -500,8 +500,17 @@ public sealed class HistoryLock
 
         if (Realm(world, entry) is not { } realm) return;
 
-        Region? ground = Ground(world, realm, entry.Fact, year);
-        if (ground is null)
+        // Ground that turns out to be under water is struck off and the choice made again.
+        Region? ground;
+        SiteChoice? found = null;
+        while ((ground = Ground(world, realm, entry.Fact, year)) is not null)
+        {
+            found = SiteSelection.Best(world, ground, SitesPerAxis);
+            if (found is not null) break;
+            ground.FoundUnderWater(world.Terrain);
+        }
+
+        if (ground is null || found is not { } site)
         {
             entry.Failure = "there was no ground left for it";
             return;
@@ -526,7 +535,7 @@ public sealed class HistoryLock
         IRng rng = Stream(world, entry, year);
         Settlement town = WorldBuilder.FoundSettlement(
             world, realm, world.CultureOf(realm), ground,
-            SiteSelection.Best(world, ground, SitesPerAxis), year, Settlers, rng, parent,
+            site, year, Settlers, rng, parent,
             name: entry.Fact.Name);
         entry.Ward.Kept.Add(town.Id);
         entry.Done = true;
