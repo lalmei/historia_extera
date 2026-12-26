@@ -110,6 +110,7 @@ import { specialtyName } from '../trades.ts';
 
 import { EntityColumns } from '../components/EntityColumns';
 import { LegendsAbout } from './Legends';
+import { SecretsHere } from './Secrets';
 import { dispositionDials } from './valueDials';
 
 export function FigurePage({ world, figure, disaster }: { world: World; figure: Figure; disaster?: DisasterLives }) {
@@ -1190,6 +1191,8 @@ export function FigurePage({ world, figure, disaster }: { world: World; figure: 
         )}
 
         {deadAtPoint && <LegendsAbout world={world} id={figure.id} />}
+
+        <SecretsHere world={world} id={figure.id} until={selectedYear} />
 
         {/* Only once they are dead: what followed them is not a fact about a living person. */}
         {deadAtPoint && (

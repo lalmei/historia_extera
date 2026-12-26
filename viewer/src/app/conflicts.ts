@@ -1,7 +1,7 @@
 import { quarrelsBetween } from './between.ts';
 import { fillLine, PRONOUNS } from './features/legends.ts';
 import { phrase } from './i18n/french.ts';
-import { numberLocale, translateIn, type Language, type LinkedPart } from './i18n/translations.ts';
+import { numberLocale, translateIn, translationTree, type Language, type LinkedPart } from './i18n/translations.ts';
 import { dataText } from './narrate.ts';
 import { civOf, figureOf, religionOf, settlementOf, type World } from './store.ts';
 import { lastYearOf, rulerOf, type LastYear } from './summaryIndex.ts';
@@ -67,8 +67,13 @@ function read(world: World): Conflict[] {
   faiths(world, last, end, add);
   people(world, last, end, add);
 
+  // Three relics between the same two courts are one quarrel, and the first is enough to tell it.
   const counts = new Map<string, number>();
-  return all.sort((one, other) => other.weight - one.weight).filter(({ kind }) => {
+  const told = new Set<string>();
+  return all.sort((one, other) => other.weight - one.weight).filter(({ kind, a, b, c }) => {
+    const quarrel = [`${kind}/${a}/${b}`, ...(kind === 'Relic' ? [`${kind}/${c}`] : [])];
+    if (quarrel.some((one) => told.has(one))) return false;
+    for (const one of quarrel) told.add(one);
     counts.set(kind, (counts.get(kind) ?? 0) + 1);
     return counts.get(kind)! <= MOST;
   });
@@ -257,7 +262,17 @@ function people(world: World, last: LastYear, end: number, add: Add): void {
 
 // In words -----------------------------------------------------------------------------------------
 
-export type ConflictSlot = 'title' | 'a' | 'b' | 'why' | 'may.0' | 'may.1' | 'may.2';
+export type ConflictSlot = 'title' | 'a' | 'b' | 'why' | `may.${number}`;
+
+/** The three possibilities to tell of a conflict, of all that are written for its kind, always the same for the same one. */
+export function mayOf(one: Conflict): ConflictSlot[] {
+  const kinds = translationTree('en', 'secrets').open as unknown as Record<string, { may: Record<string, string> }>;
+  const count = Object.keys(kinds[one.kind].may).length;
+  let sum = one.year ?? 0;
+  for (const letter of `${one.a}/${one.b}/${one.c}`) sum = (sum * 31 + letter.charCodeAt(0)) % 9973;
+  const step = count > 3 && sum % 2 === 1 ? 2 : 1;
+  return [0, 1, 2].map((index) => `may.${(sum + index * step) % count}` as const);
+}
 
 export function conflictLine(language: Language, world: World, one: Conflict, slot: ConflictSlot): LinkedPart[] {
   const sex = (id: EntityId) => (figureOf(world, id)?.sex === 'Female' ? 'Female' : 'Male');

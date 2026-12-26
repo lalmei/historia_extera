@@ -5598,6 +5598,44 @@
       "three quarters of what it had been": "les trois quarts de sa valeur",
       "two thirds of what it had been": "les deux tiers de sa valeur"
     },
+    "group": {
+      "the Brothers of the Wet Rope": "les Frères de la corde mouillée",
+      "the Ninth Door": "la Neuvième Porte",
+      "the Salted Hands": "les Mains salées",
+      "the Left Glove": "le Gant gauche",
+      "the Guests of the Empty Chair": "les Convives de la chaise vide",
+      "the Shuttered Lanterns": "les Lanternes closes",
+      "the Owed Bread": "le Pain dû",
+      "the Four Nails": "les Quatre Clous",
+      "the Night Threshers": "les Batteurs de nuit",
+      "the Tallow Road": "la Route du suif",
+      "the People of the Dry Ford": "les Gens du gué sec",
+      "the Cuckoos": "les Coucous",
+      "the Long Spoons": "les Longues Cuillères",
+      "the Blind Mule": "la Mule aveugle",
+      "the Second Supper": "le Second Souper",
+      "the Hollow Loaf": "le Pain creux",
+      "the Eel Pot": "la Nasse à anguilles",
+      "the Short Tally": "le Compte court",
+      "the Lamp Below": "la Lampe d’en bas",
+      "the Nameless Day": "le Jour sans nom",
+      "the Listeners at the Well": "les Écouteurs du puits",
+      "the Ash Mothers": "les Mères de la cendre",
+      "the House of the Moth": "la Maison du papillon gris",
+      "the Swallowed Key": "la Clé avalée",
+      "the Turned Faces": "les Visages tournés",
+      "the Table of the Sleepers": "la Table des dormeurs",
+      "the Third Bell": "la Troisième Cloche",
+      "the Green Wax": "la Cire verte",
+      "the Back Stairs": "les Marches de derrière",
+      "the Table for Six": "la Table pour six",
+      "the Folded Letter": "la Lettre pliée",
+      "the Cold Kitchen": "la Cuisine froide",
+      "the Hooded Bird": "les Amis de l’oiseau aveugle",
+      "the Silver Thimble": "le Dé d’argent",
+      "the Blue Curtain": "le Rideau bleu",
+      "the Good Cousins": "les Bons Cousins"
+    },
     "company": {
       "the Grey Company of {name}": "la Compagnie grise {de:name}",
       "the Black Company of {name}": "la Compagnie noire {de:name}",
@@ -7878,7 +7916,7 @@
         "Granary": "Le grenier était à moitié plein depuis le début. Ceux qui le savaient attendaient chacun qu’un autre le dise.",
         "Order": "L’ordre par lequel tout commença n’avait jamais été donné. {who} l’avait écrit, et signé d’un autre nom.",
         "Group": "Le vin, le jour et le premier cri venaient {de:group}. Au deuxième, ils étaient déjà rentrés.",
-        "GroupTwo": "On avait marqué à la craie les portes qui s’ouvriraient. La liste venait du bureau des taxes, et la craie {de:group}.",
+        "GroupTwo": "On avait marqué à la craie les portes qui s’ouvriraient. La liste venait de chez le percepteur, et la craie {de:group}.",
         "GroupThree": "Trois orateurs allaient de rue en rue avec les mêmes mots. Ils les avaient appris à la table {de:group}."
       },
       "Fire": {
@@ -8233,14 +8271,19 @@
         "1": "En {when}, {who} jura n’avoir rien vu, et décrivit très bien l’endroit d’où {il} n’avait rien vu.",
         "2": "On entendit {who} en {when}, tout un après-midi. Le procès-verbal fait quatre lignes.",
         "3": "Cette nuit-là, {who} dormait, à l’entendre, et sait à quelle heure les chiens ont aboyé.",
-        "4": "Après {when}, {who} ne voulut plus traverser {place} par le plus court chemin.",
-        "5": "{who} avait une histoire sur l’an {when}, et s’arrêtait toujours au même endroit pour chercher un mot."
+        "4": "En {when}, on demanda à {who} à quoi ressemblait l’inconnu. La réponse vint avant qu’on ait parlé d’un inconnu.",
+        "5": "{who} savait nommer tous ceux qui étaient là en {when}, et en comptait toujours un de plus.",
+        "6": "Après {when}, {who} ne voulut plus traverser {place} par le plus court chemin.",
+        "7": "{who} avait une histoire sur l’an {when}, et s’arrêtait toujours au même endroit pour chercher un mot."
       },
       "Sign": {
         "0": "Au bas d’un montant de porte, à {at}, quelqu’un a gravé {sign}.",
         "1": "Au dos du rapport, il y a un petit dessin : {sign}. Le rapport n’en parle pas.",
         "2": "On demanda à un menuisier {de:at} de raboter une porte. Il en ôta un dessin : {sign}.",
-        "3": "À {at}, les enfants dessinent par terre {sign}, et sautent par-dessus. Ils ne savent pas qui le leur a appris."
+        "3": "À {at}, les enfants dessinent par terre {sign}, et sautent par-dessus. Ils ne savent pas qui le leur a appris.",
+        "4": "{cap:sign} : on trouva cela en creux dans un pain, à {at}, et le boulanger s’en étonna autant que les autres.",
+        "5": "En {when}, à {at}, un sceau laissa dans la cire une marque qui n’était pas la bonne : {sign}. La lettre partit quand même.",
+        "6": "Sous un banc, à {at}, on a dessiné {sign}. Il faut s’y cacher pour le voir."
       }
     },
     "lead": {
@@ -8318,7 +8361,7 @@
       },
       "Next": {
         "0": "Les mêmes gens reviennent en {year}, à {place}.",
-        "1": "Cela ne finit pas ici. Il y a {year}, et {place}."
+        "1": "Cela ne finit pas ici. Il y a l’an {year}, et {place}."
       }
     },
     "sign": {
@@ -8409,18 +8452,24 @@
         "may": {
           "0": "On pourrait demander aux habitants à qui ils paient l’impôt, et il leur faudrait répondre deux fois.",
           "1": "On pourrait proposer un mariage, avec {c} pour dot.",
-          "2": "Une borne pourrait bouger une nuit, et une guerre avec elle."
+          "2": "Une borne pourrait bouger une nuit, et une guerre avec elle.",
+          "3": "On pourrait retrouver une vieille carte, très vieille et très propre.",
+          "4": "La moisson pourrait y être coupée par les uns et rentrée par les autres.",
+          "5": "{b} pourrait en offrir la moitié, celle du marais."
         }
       },
       "Relic": {
         "title": "{a} et {b}, au sujet {de:c}",
         "a": "{a} veut qu’on lui rende {le:c}.",
         "b": "{b} veut garder {le:c}, et qu’on l’en remercie.",
-        "why": "L’objet passa {de:a} à {b} en {year}.",
+        "why": "L’objet arriva à {b} en {year}. {a} ne l’a pas oublié.",
         "may": {
           "0": "Quelqu’un pourrait proposer de le reprendre par le vol.",
           "1": "Une copie pourrait être rendue en grande cérémonie.",
-          "2": "Il pourrait être prêté pour une fête, et ne pas revenir."
+          "2": "Il pourrait être prêté pour une fête, et ne pas revenir.",
+          "3": "Il pourrait se briser sur le chemin du retour, et chacun saurait par la faute de qui.",
+          "4": "Les pèlerins pourraient trancher, en allant là où il se trouve.",
+          "5": "Quelqu’un pourrait dire qu’il a toujours été faux, et personne ne l’en remercierait."
         }
       },
       "Hatred": {
@@ -8431,7 +8480,10 @@
         "may": {
           "0": "Une insulte à un mariage pourrait suffire.",
           "1": "Les marchands pourraient garder la paix que les cours ne gardent pas.",
-          "2": "Un troisième royaume pourrait gagner à porter leurs messages, lentement."
+          "2": "Un troisième royaume pourrait gagner à porter leurs messages, lentement.",
+          "3": "On pourrait ouvrir les lettres des deux côtés, et s’en plaindre des deux côtés.",
+          "4": "Une mauvaise année commune pourrait les rendre polis, jusqu’à la moisson.",
+          "5": "Un passeur pourrait être arrêté comme espion, et se révéler en être un."
         }
       },
       "Homage": {
@@ -8475,7 +8527,10 @@
         "may": {
           "0": "Un mariage pourrait unir les deux, et tout régler le temps qu’il durera.",
           "1": "Un vieux serviteur pourrait reparaître avec un sceau.",
-          "2": "Quelqu’un de la maison déchue pourrait préférer qu’on le laisse en paix, et ne pas y avoir droit."
+          "2": "Quelqu’un de la maison déchue pourrait préférer qu’on le laisse en paix, et ne pas y avoir droit.",
+          "3": "Quelqu’un pourrait recompter les générations, et trouver un autre nombre.",
+          "4": "Un voisin pourrait en loger un, et parler d’une visite.",
+          "5": "Un enfant pourrait recevoir le nom du dernier de la vieille lignée, d’un côté comme de l’autre."
         }
       },
       "Taken": {
@@ -8486,7 +8541,10 @@
         "may": {
           "0": "{c} pourrait envoyer un cadeau pour la fête de la ville, et attendre de voir si on le refuse.",
           "1": "Le gouverneur pourrait apprendre les vieilles chansons, et ferait mieux ainsi qu’avec la garnison.",
-          "2": "Une révolte pourrait commencer par un drapeau qu’on croyait perdu."
+          "2": "Une révolte pourrait commencer par un drapeau qu’on croyait perdu.",
+          "3": "{b} pourrait déplacer le marché dans une autre ville, et dire que c’est à cause du pont.",
+          "4": "La moitié du conseil pourrait écrire à {c}, et l’autre moitié lire la lettre avant.",
+          "5": "La ville pourrait décider qu’elle n’est à personne, et apprendre ce que cela coûte."
         }
       },
       "Creed": {
@@ -8497,7 +8555,10 @@
         "may": {
           "0": "On pourrait offrir un temple, difficile à refuser.",
           "1": "On pourrait célébrer les deux fêtes, entre gens qui aiment les fêtes.",
-          "2": "On pourrait envoyer un prêtre qui écoute, ce qui s’est moins souvent essayé."
+          "2": "On pourrait envoyer un prêtre qui écoute, ce qui s’est moins souvent essayé.",
+          "3": "La cour pourrait compter ceux qui viennent les jours de fête, et la ville envoyer ses cousins.",
+          "4": "Deux familles pourraient cesser de se marier entre elles, puis dix.",
+          "5": "La ville pourrait changer de prières et garder les vieilles bougies."
         }
       },
       "Heresy": {
@@ -8508,18 +8569,24 @@
         "may": {
           "0": "Une cour pourrait l’interdire, et le faire connaître.",
           "1": "La foi pourrait l’adopter, et dire qu’elle l’a toujours pensé.",
-          "2": "Ceux qui y croient pourraient partir, et emmener les meilleurs chanteurs."
+          "2": "Ceux qui y croient pourraient partir, et emmener les meilleurs chanteurs.",
+          "3": "Quelqu’un pourrait l’écrire, ce qui le rendrait plus facile à emporter.",
+          "4": "On pourrait offrir à qui l’enseigne le mieux une bonne place, au loin.",
+          "5": "Ils pourraient se diviser pour un détail, et épargner cette peine aux anciens."
         }
       },
       "Schism": {
         "title": "{cap:le:a} et {le:b}",
-        "a": "{cap:le:a} veut passer pour une foi, et non pour une querelle.",
-        "b": "{cap:le:b} veut retrouver ses fidèles, ou ses cloches.",
-        "why": "{cap:le:a} s’en sépara en {year}.",
+        "a": "Ceux qui suivent {le:a} veulent qu’on parle d’une foi, et non d’une querelle.",
+        "b": "Ceux qui suivent {le:b} veulent retrouver leurs fidèles, ou leurs cloches.",
+        "why": "{cap:le:a} se sépara {de:b} en {year}.",
         "may": {
           "0": "Une ville qui a les deux pourrait devoir choisir vers où s’ouvre sa porte.",
           "1": "Un souverain pourrait choisir son camp pour des raisons sans rapport avec la prière.",
-          "2": "Elles pourraient se partager un lieu saint heure par heure, et se disputer le sablier."
+          "2": "Elles pourraient se partager un lieu saint heure par heure, et se disputer le sablier.",
+          "3": "L’une pourrait prendre les chants de l’autre, et changer le dernier couplet.",
+          "4": "On pourrait réunir des savants, et finir avec une troisième foi.",
+          "5": "Elles pourraient réclamer les mêmes morts, et entretenir les tombes deux fois."
         }
       },
       "Revolt": {
@@ -8530,7 +8597,10 @@
         "may": {
           "0": "On pourrait lire une amnistie où il manquerait des noms.",
           "1": "La prochaine mauvaise récolte pourrait être mise sur le dos de la cour, à tort ou à raison.",
-          "2": "Quelqu’un pourrait dresser une pierre pour les morts, et la cour devrait décider si elle sait lire."
+          "2": "Quelqu’un pourrait dresser une pierre pour les morts, et la cour devrait décider si elle sait lire.",
+          "3": "L’impôt pourrait être réduit de moitié, et levé deux fois.",
+          "4": "Ceux qui ouvrirent les portes aux soldats pourraient avoir du mal à vendre quoi que ce soit.",
+          "5": "Un nouveau gouverneur pourrait demander ce qui s’est passé, et entendre onze histoires."
         }
       },
       "Chair": {
@@ -8541,7 +8611,10 @@
         "may": {
           "0": "Ceux qui soutenaient {a} pourraient travailler lentement.",
           "1": "On pourrait trouver une autre place, au titre plus long.",
-          "2": "Une erreur {de:b} pourrait être retenue plus longtemps qu’elle ne le mérite."
+          "2": "Une erreur {de:b} pourrait être retenue plus longtemps qu’elle ne le mérite.",
+          "3": "{a} pourrait demander qu’on lise les comptes à voix haute.",
+          "4": "{b} pourrait demander conseil à {a}, par bonté ou par adresse.",
+          "5": "La place elle-même pourrait être supprimée."
         }
       },
       "Rivals": {
@@ -8552,7 +8625,10 @@
         "may": {
           "0": "Un ami commun pourrait organiser un dîner, et le regretter.",
           "1": "L’un pourrait avoir besoin de la signature de l’autre.",
-          "2": "Cela pourrait passer à leurs enfants, qui ne sauraient pas de quoi il s’agissait."
+          "2": "Cela pourrait passer à leurs enfants, qui ne sauraient pas de quoi il s’agissait.",
+          "3": "L’un pourrait tomber malade, et trouver l’autre à la porte avec une soupe.",
+          "4": "Un tiers pourrait répéter quelque chose, en l’améliorant.",
+          "5": "On pourrait leur confier à tous deux le même pont."
         }
       },
       "Revenge": {

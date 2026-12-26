@@ -177,7 +177,7 @@ internal static class Secrets
     internal static readonly (string Kind, int Lines)[] ClueLines =
     {
         ("Moved", 5), ("Office", 5), ("Wedding", 4), ("Grave", 5), ("Journey", 5), ("Book", 5), ("Work", 4), ("House", 4), ("Shrine", 4),
-        ("Road", 4), ("Maker", 4), ("Kin", 5), ("Wall", 4), ("Ledger", 6), ("Stone", 5), ("Witness", 6), ("Sign", 4),
+        ("Road", 4), ("Maker", 4), ("Kin", 5), ("Wall", 4), ("Ledger", 6), ("Stone", 5), ("Witness", 8), ("Sign", 7),
     };
 
     /// <summary>The clue nearest to the truth, by the truth. It has one line.</summary>
@@ -802,14 +802,15 @@ internal static class Secrets
         var trail = new List<SecretClue>();
         foreach (SecretClue clue in chosen)
         {
-            int lines = Array.Find(ClueLines, one => one.Kind == clue.Kind).Lines;
-            trail.Add(clue with { Line = Least("clue." + clue.Kind, lines, used, rng.Fork(clue.Kind)) });
+            trail.Add(clue with { Line = Least("clue." + clue.Kind, LinesOf(clue.Kind), used, rng.Fork(clue.Kind)) });
         }
 
         trail.Add(seed.Group >= 0
-            ? new SecretClue("Sign", Least("clue.Sign", 4, used, rng.Fork("sign")), place.Id, EntityId.None, EntityId.None, seed.Year, -1)
+            ? new SecretClue("Sign", Least("clue.Sign", LinesOf("Sign"), used, rng.Fork("sign")), place.Id, EntityId.None, EntityId.None, seed.Year, -1)
             : new SecretClue(Tell, 0, place.Id, EntityId.None, EntityId.None, seed.Year, -1));
         return trail;
+
+        static int LinesOf(string kind) => Array.Find(ClueLines, one => one.Kind == kind).Lines;
 
         void Found(List<SecretClue> into, string kind, EntityId at) =>
             into.Add(new SecretClue(kind, 0, at, EntityId.None, EntityId.None, seed.Year, -1));

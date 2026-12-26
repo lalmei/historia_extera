@@ -3172,7 +3172,7 @@
         "Granary": "The granary had been half full the whole time. Those who knew were each waiting for another to say so.",
         "Order": "The order that began it had never been given. {who} had written it, and signed it with another name.",
         "Group": "The drink, the day and the first shout came from {group}. They were home before the second.",
-        "GroupTwo": "The doors that would open had been marked in chalk. The list came from the tax office, and the chalk from {group}.",
+        "GroupTwo": "The doors that would open had been marked in chalk. The list came from the house of the tax-gatherer, and the chalk from {group}.",
         "GroupThree": "Three speakers went from street to street with the same words. They had learned them at the table of {group}."
       },
       "Fire": {
@@ -3527,14 +3527,19 @@
         "1": "{who} swore in {when} to have seen nothing, and described very well where {he} had been standing.",
         "2": "{who} was heard in {when}, for a whole afternoon. The record of it is four lines long.",
         "3": "{who} was asleep that night, by {his} own account, and can say at what hour the dogs barked.",
-        "4": "After {when}, {who} would not take the short way through {place} any more.",
-        "5": "{who} had a story about {when}, and stopped in the same place each time to look for a word."
+        "4": "In {when}, {who} was asked what the stranger looked like, and answered before anybody had said that there was a stranger.",
+        "5": "{who} could name everybody who was there in {when}, and always counted one more than were named.",
+        "6": "After {when}, {who} would not take the short way through {place} any more.",
+        "7": "{who} had a story about {when}, and stopped in the same place each time to look for a word."
       },
       "Sign": {
         "0": "Low on a doorpost at {at}, somebody has scratched {sign}.",
         "1": "On the back of the report there is a small drawing: {sign}. The report does not mention it.",
         "2": "A carpenter at {at} was asked to plane something off a door. It was {sign}.",
-        "3": "Children at {at} draw {sign} on the ground and jump over it. They cannot say who taught them."
+        "3": "Children at {at} draw {sign} on the ground and jump over it. They cannot say who taught them.",
+        "4": "{cap:sign}: it was found baked into a loaf at {at}, and the baker was as surprised as anybody.",
+        "5": "In {when} a seal at {at} left the wrong mark in the wax: {sign}. The letter was sent all the same.",
+        "6": "There is {sign} on the underside of a bench at {at}, where only somebody hiding would see it."
       }
     },
     "lead": {
@@ -3612,7 +3617,7 @@
       },
       "Next": {
         "0": "The same people come back in {year}, at {place}.",
-        "1": "It does not end here. There is {year}, and {place}."
+        "1": "It does not end here. There is the year {year}, and {place}."
       }
     },
     "sign": {
@@ -3703,18 +3708,24 @@
         "may": {
           "0": "Those who live there may be asked whom they pay, and may have to answer twice.",
           "1": "A marriage may be proposed, with {c} as the dowry.",
-          "2": "A border stone may move one night, and a war with it."
+          "2": "A border stone may move one night, and a war with it.",
+          "3": "An old map may be found, very old and very clean.",
+          "4": "The harvest there may be cut by one side and carted by the other.",
+          "5": "{b} may offer half of it, the half with the marsh."
         }
       },
       "Relic": {
         "title": "{a} and {b} over {the:c}",
         "a": "{a} wants {the:c} returned.",
         "b": "{b} wants to keep {the:c}, and to be thanked for the care taken.",
-        "why": "It passed from {a} to {b} in {year}.",
+        "why": "It came to {b} in {year}. {a} has not forgotten it.",
         "may": {
           "0": "Somebody may offer to steal it back.",
           "1": "A copy may be handed over with great ceremony.",
-          "2": "It may be lent for a feast, and not come home."
+          "2": "It may be lent for a feast, and not come home.",
+          "3": "It may be broken on the way home, and each side will know who did it.",
+          "4": "Pilgrims may settle the matter by walking to where it is.",
+          "5": "Somebody may say that it was never real, and be thanked by nobody."
         }
       },
       "Hatred": {
@@ -3725,7 +3736,10 @@
         "may": {
           "0": "An insult at a wedding may be enough.",
           "1": "Merchants may keep the peace that the courts do not.",
-          "2": "A third realm may gain by carrying messages between them, slowly."
+          "2": "A third realm may gain by carrying messages between them, slowly.",
+          "3": "Letters may be opened on both sides, and complained of on both sides.",
+          "4": "A shared bad year may make them civil, until the harvest.",
+          "5": "A ferryman may be arrested as a spy, and turn out to be one."
         }
       },
       "Homage": {
@@ -3762,14 +3776,17 @@
         }
       },
       "House": {
-        "title": "{the:a} without its throne",
-        "a": "{the:a} wants back the throne of {c}.",
-        "b": "{the:b} wants the old portraits taken down.",
-        "why": "{the:b} took the throne of {c} from it in {year}.",
+        "title": "{cap:the:a} without a throne",
+        "a": "{cap:the:a} want back the throne of {c}.",
+        "b": "{cap:the:b} want the old portraits taken down.",
+        "why": "{cap:the:b} took the throne of {c} from them in {year}.",
         "may": {
           "0": "A marriage may join the two, and settle it for as long as it lasts.",
           "1": "An old servant may turn up with a seal.",
-          "2": "One of the fallen house may prefer to be left alone, and not be allowed to."
+          "2": "One of the fallen house may prefer to be left alone, and not be allowed to.",
+          "3": "Somebody may count the generations again, and get another number.",
+          "4": "A neighbour may lodge one of them, and call it a visit.",
+          "5": "A child may be named after the last of the old line, on either side."
         }
       },
       "Taken": {
@@ -3780,7 +3797,10 @@
         "may": {
           "0": "{c} may send a gift for the town’s feast, and wait to see whether it is refused.",
           "1": "The governor may learn the old songs, which would work better than the garrison.",
-          "2": "A rising may begin with a flag that everybody thought was lost."
+          "2": "A rising may begin with a flag that everybody thought was lost.",
+          "3": "{b} may move the market to another town, and say it was for the bridge.",
+          "4": "Half the council may write to {c}, and the other half may read the letter first.",
+          "5": "The town may decide that it belongs to nobody, and learn what that costs."
         }
       },
       "Creed": {
@@ -3791,7 +3811,10 @@
         "may": {
           "0": "A temple may be offered as a gift, and be hard to refuse.",
           "1": "Both feasts may be kept, by people who are fond of feasts.",
-          "2": "A priest may be sent who listens, which has been tried less often."
+          "2": "A priest may be sent who listens, which has been tried less often.",
+          "3": "The court may count who comes on feast days, and the town may send its cousins.",
+          "4": "Two families may stop marrying each other, and then ten.",
+          "5": "The town may change its prayers and keep the old candles."
         }
       },
       "Heresy": {
@@ -3802,18 +3825,24 @@
         "may": {
           "0": "A court may forbid it, and make it better known.",
           "1": "The faith may take it in, and say that it always thought so.",
-          "2": "Those who hold it may leave, and take the best singers with them."
+          "2": "Those who hold it may leave, and take the best singers with them.",
+          "3": "Somebody may write it down, which would make it easier to carry.",
+          "4": "The one who teaches it best may be offered a good post, far away.",
+          "5": "They may split in two over a detail, and save the elders the trouble."
         }
       },
       "Schism": {
-        "title": "{the:a} and {the:b}",
-        "a": "{the:a} wants to be called a faith and not a quarrel.",
-        "b": "{the:b} wants its people back, or its bells.",
-        "why": "{the:a} broke away in {year}.",
+        "title": "{cap:the:a} and {the:b}",
+        "a": "Those who follow {the:a} want it called a faith, and not a quarrel.",
+        "b": "Those who follow {the:b} want their people back, or their bells.",
+        "why": "{cap:the:a} broke away from {the:b} in {year}.",
         "may": {
           "0": "A town that has both may have to choose which way its gate faces.",
           "1": "A ruler may take sides for reasons that have nothing to do with prayer.",
-          "2": "They may share a holy place by the hour, and quarrel over the clock."
+          "2": "They may share a holy place by the hour, and quarrel over the clock.",
+          "3": "One may take the other’s songs, and change the last verse.",
+          "4": "A learned meeting may be held, and end with a third faith.",
+          "5": "Both may claim the same dead, and tend the graves twice."
         }
       },
       "Revolt": {
@@ -3824,7 +3853,10 @@
         "may": {
           "0": "An amnesty may be read out with some names left off.",
           "1": "The next bad harvest may be blamed on the court, whoever is to blame.",
-          "2": "Somebody may put up a stone for the dead, and the court will have to decide whether it can read."
+          "2": "Somebody may put up a stone for the dead, and the court will have to decide whether it can read.",
+          "3": "The tax may be halved, and collected twice.",
+          "4": "Those who opened the gates to the soldiers may find it hard to sell anything.",
+          "5": "A new governor may ask what happened, and be told eleven stories."
         }
       },
       "Chair": {
@@ -3835,7 +3867,10 @@
         "may": {
           "0": "Those who supported {a} may do their work slowly.",
           "1": "Another post may be found, with a longer title.",
-          "2": "A mistake of {b} may be remembered longer than it deserves."
+          "2": "A mistake of {b} may be remembered longer than it deserves.",
+          "3": "{a} may ask for the accounts to be read aloud.",
+          "4": "{b} may ask {a} for advice, which would be either kind or clever.",
+          "5": "The post itself may be done away with."
         }
       },
       "Rivals": {
@@ -3846,7 +3881,10 @@
         "may": {
           "0": "A friend of both may arrange a dinner, and regret it.",
           "1": "One may need the other’s signature.",
-          "2": "It may pass to their children, who do not know what it was about."
+          "2": "It may pass to their children, who do not know what it was about.",
+          "3": "One may fall ill, and find the other at the door with soup.",
+          "4": "A third person may repeat something, with improvements.",
+          "5": "Both may be put in charge of the same bridge."
         }
       },
       "Revenge": {
@@ -3887,7 +3925,7 @@
       "realmOne": "one town, and {m} people",
       "ally": "an alliance with {x}",
       "vassal": "{x}, its vassal",
-      "holds": "it is there, and holds it",
+      "holds": "being there, and holding it",
       "walls": "walls",
       "people": "{n} people",
       "roads": "{n} trade roads that everybody needs",

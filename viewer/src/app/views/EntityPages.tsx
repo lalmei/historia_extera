@@ -115,6 +115,7 @@ import {
 } from '../types';
 import { endedWithWorld, endingOf, stoodAtTheEnd } from '../ending';
 import { LegendOfBook, LegendsAbout, LegendsToldHere } from './Legends';
+import { SecretsHere } from './Secrets';
 import { RuinPanel } from './Ruins';
 
 /**
@@ -291,6 +292,8 @@ export function CivilizationPage({ world, civ }: { world: World; civ: Civilizati
         <RealmRumoursPanel world={world} civ={civ} />
 
         <LegendsAbout world={world} id={civ.id} />
+
+        <SecretsHere world={world} id={civ.id} />
       </EntityColumns>
     </div>
   );
@@ -549,6 +552,8 @@ export function SettlementPage({ world, settlement }: { world: World; settlement
 
         <LegendsAbout world={world} id={settlement.id} />
 
+        <SecretsHere world={world} id={settlement.id} />
+
         <LegendsToldHere world={world} id={settlement.id} />
 
         <Panel title="What it has lately been through">
@@ -655,6 +660,8 @@ export function TradeRoutePage({ world, route }: { world: World; route: TradeRou
         </Panel>
 
         <RoutePrices world={world} route={route} />
+
+        <SecretsHere world={world} id={route.id} />
 
         <HistoryPanels world={world} id={route.id} />
       </EntityColumns>
@@ -909,6 +916,8 @@ export function DynastyPage({ world, house }: { world: World; house: Dynasty }) 
         <Panel title={`${t('Members')} (${members.length})`}>
           <MemberTable world={world} members={members} />
         </Panel>
+
+        <SecretsHere world={world} id={house.id} />
       </EntityColumns>
     </div>
   );
@@ -1038,6 +1047,8 @@ export function RegionPage({ world, region }: { world: World; region: Region }) 
         <LandPanel world={world} regionId={region.id} />
 
         <LegendsAbout world={world} id={region.id} />
+
+        <SecretsHere world={world} id={region.id} />
         <MinesPanel world={world} regionId={region.id} />
 
         <Panel title={t('Held by [region]')}>
@@ -1279,6 +1290,8 @@ export function ReligionPage({ world, religion }: { world: World; religion: Reli
           </dl>
         </Panel>
 
+        <SecretsHere world={world} id={religion.id} />
+
         <Panel title="Temper">
           <Dials dials={faithDials(religion.character)} />
         </Panel>
@@ -1464,6 +1477,8 @@ export function HolySitePage({ world, site }: { world: World; site: HolySite }) 
             />
           )}
         </Panel>
+
+        <SecretsHere world={world} id={site.id} />
 
         <Panel title="Details">
           <dl>
@@ -1761,6 +1776,8 @@ export function ArtifactPage({ world, artifact }: { world: World; artifact: Arti
         <LegendOfBook world={world} id={artifact.id} />
 
         <LegendsAbout world={world} id={artifact.id} />
+
+        <SecretsHere world={world} id={artifact.id} />
 
         {artifact.kind === 'Tome' && (
           <Panel title="Contents">
