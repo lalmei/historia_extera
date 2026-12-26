@@ -718,7 +718,7 @@ public static class Commissions
             if (!figure.IsAlive || figure.Occupation is not (Occupation.Soldiery or Occupation.Guild)) continue;
             if (Bench(world, figure, year) is not { } town) continue;
             if (Manuals.PlanFor(world, figure, town, year) is not { } plan) continue;
-            if (open.Promised(world, town.Id).Books >= Tomes.LibraryLimit) continue;
+            if (open.Promised(world, town.Id).Books >= Shelves.Limit(HousesOfLetters.At(world, town.Id))) continue;
 
             int years = Turn(world, "manual", figure, year).Fork("years").NextInt(2, 7);
             open.Add(Undertakings.Start(

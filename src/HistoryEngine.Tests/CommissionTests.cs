@@ -216,6 +216,43 @@ public sealed class CommissionTests
         }
     }
 
+    /// <summary>A manual finds room in a university past the twelve works of a town without a house.</summary>
+    [Fact]
+    public void AManualIsHeldToTheLimitOfTheHouseItIsWrittenIn()
+    {
+        const int years = 40;
+        WorldState world = HistoryRun.Execute(TestWorlds.Standard(7)).World;
+        foreach (Settlement town in world.Settlements)
+        {
+            if (!town.IsActive || HousesOfLetters.At(world, town.Id) is not null) continue;
+            Figure ruler = world.Figures[world.Civilizations[town.CivilizationId].RulerIds[^1]];
+            HousesOfLetters.Found(world, town, HouseOfLettersKind.University, ruler, world.EndYear);
+        }
+
+        int before = Works(world).Count();
+        Ask(town => Shelves.Limit(HousesOfLetters.At(world, town)));
+        Assert.Equal(before, Works(world).Count());
+
+        Ask(_ => Tomes.LibraryLimit);
+        Assert.True(Works(world).Count() > before, "nobody wrote a manual in a university with room for it");
+
+        void Ask(Func<EntityId, int> books)
+        {
+            var open = new OpenWorks();
+            foreach (Settlement town in world.Settlements)
+            {
+                int kept = Shelves.Of(world, town.Id).Count;
+                for (int i = kept; i < books(town.Id); i++) open.Add(Goal(UndertakingKind.Composition, town.Id));
+            }
+
+            for (int year = world.EndYear + 1; year <= world.EndYear + years; year++)
+            {
+                world.Now = new Stamp(year, 0);
+                Commissions.Teach(world, year, open);
+            }
+        }
+    }
+
     [Fact]
     public void ADeadSponsorsHeirKeepsTheOrderOrDropsIt()
     {
