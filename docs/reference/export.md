@@ -804,6 +804,31 @@ names given here.
 | `tellings[]` | One for each town, the first to tell it first: `tellerId`, `year`, `reason`, `marvel`, `custom`. |
 | `tellings[].foeId`, `said`, `bookId` | The realm it blames, how many died as they tell it, and the book it is written in. |
 
+## Beasts, remedies and daily life (schema 78, `features.nature`)
+
+Names of species, remedies and lines are keys of the viewer's language files, under `nature`.
+
+| Field | Meaning |
+|---|---|
+| `species[]` | Every species of this world: `name`, `kind`, `season`, and `use` and `danger` where it has one. |
+| `countries[]` | A list of species for one `kind` of ground (`Land`, `River`, `Coast`, `Heights`). `species` are places in the list above and `regions` places in the world's `regions`. A region may be in several. |
+| `remedies[]` | What the people of `realmId` take in `regions`: `cures[]` with `ail`, `way`, `of` (a species), `effect` (`Helps`, `Nothing`, `Harms`), `keeper` and `keeperId`. Made up. |
+| `towns[]` | Each living town in the last year. Facts: `crop`, `herd`, `wealth` with `why` and `whyEvent`, and `lacks[]` with `what`, `price` and `left` in percent, `since` and `eventId`. |
+| `towns[].drink` to `day` | Names of lines, and the species they speak of (`fish`, `game`, `greens`, `fruit`, `fur`, `dye`, `spice`). Made up, and absent for a people an author wrote. |
+
+## Roads (schema 78, `features.travel`)
+
+| Field | Meaning |
+|---|---|
+| `unitsPerDay` | World units walked in a day. |
+| `roads[]` | One for each trade route in use, by its `id`, from its first town to its second: `days` one way as the engine counts them, `length`, `by` (`Land`, `River`, `Sea`), `surface`, and `crossing` when it leaves sight of land. |
+| `roads[].winter`, `bar` | Days in winter in percent, and what shuts it: `Snow` for wheels, `Ice` for ships. |
+| `roads[].met[]` | What is met, `at` so many days from the first town: `kind`, `days` for a stretch of country, `id`, and `from`, the realm left at a border. |
+| `roads[].halts[]` | Where to sleep between two towns: `at`, `kind`, `name`. |
+| `roads[].beast`, `waylaid`, `waylaidEvent` | A beast to fear, and the journeys of the last fifty years that ended badly on this road. |
+| `towns[]` | `inns[]` (`host`, `sign`, `note`), the events of `brigands` and `plague` still there, and `lordId`, who holds the gate. |
+| `unsaid` | Realms an author wrote, of which nothing is made up. Absent with `free-peoples`. |
+
 ## Signs and rumours (schema 78, `features.omens` and `features.rumours`)
 
 `features.omens` has `from`, the first year a sign could be seen, and `count`. The signs are events, `OmenSeen` and

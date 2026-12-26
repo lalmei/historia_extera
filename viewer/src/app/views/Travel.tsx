@@ -3,49 +3,22 @@ import { Badge, EntityLink, Field, PageTitle, Panel } from '../components/common
 import { JourneyMap } from '../components/JourneyMap';
 import { TruthBadge } from '../components/TruthBadge';
 import {
-  byText, daysText, innName, journeyText, legDays, MEANS, ROAD_SEASONS, RoadNet, totalDays,
+  byText, daysText, innName, journeyText, legDays, MEANS, ROAD_SEASONS, totalDays,
   type Going, type Inn, type RoadWorld, type StageText, type Step,
 } from '../features/travel.ts';
+import { roadsOf } from '../features/roads.ts';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { capital } from '../i18n/french.ts';
 import { translateIn } from '../i18n/translations.ts';
 import { href, navigate, yearHref } from '../router';
-import { settlementOf, tradeRouteOf, type World } from '../store';
-import type { EntityId, Region, Settlement } from '../types';
+import { settlementOf, type World } from '../store';
+import type { EntityId, Settlement } from '../types';
 import { Fact, Line, Lines } from './Nature';
 
 function useWords() {
   const { language } = useLanguage();
   const t = (key: string, values?: Record<string, string | number>) => translateIn(language, 'travel', key, values);
   return { language, t, p: (key: string, values?: Record<string, string | number>) => t(`page.${key}`, values) };
-}
-
-interface Roads { net: RoadNet; known: RoadWorld }
-const found = new WeakMap<World, Roads | null>();
-
-/** The network of a world, built the first time somebody asks. */
-function roadsOf(world: World): Roads | null {
-  const ready = found.get(world);
-  if (ready !== undefined) return ready;
-  const travel = world.export.features?.travel;
-  let made: Roads | null = null;
-  if (travel) {
-    const ends = (id: EntityId) => {
-      const route = tradeRouteOf(world, id);
-      return route && { a: route.settlementAId, b: route.settlementBId };
-    };
-    made = {
-      net: new RoadNet(travel, ends, world.export.settlements.length),
-      known: {
-        travel, ends, nameOf: world.nameOf,
-        realmOf: (id) => settlementOf(world, id)?.civilizationId ?? (world.byId.get(id) as Region | undefined)?.owner,
-        leftIn: (id) => settlementOf(world, id)?.abandonedYear,
-        wars: world.export.wars.filter((one) => one.endYear === undefined),
-      },
-    };
-  }
-  found.set(world, made);
-  return made;
 }
 
 function Inns({ inns }: { inns: Inn[] }) {

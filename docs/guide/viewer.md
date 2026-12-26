@@ -536,6 +536,25 @@ map a vassal's border has the colour of its overlord threaded through it.
 Soldiers left over from a long war may stay together as a company, with a captain, and fight for whoever pays. The page of a war
 says who came as a vassal and who came for pay. All companies are listed under **Wars**, and those of one realm on its page.
 
+### Beasts, plants, remedies and daily life
+
+In a world made with `--with nature`, the page of a region lists what lives and grows there, what it is good for, what is dangerous
+and when. Below is what its people take for a fever, a wound, a cough, a bad stomach or a sick herd, and whether it helps. These
+are remedies of an invented world, not advice.
+
+The page of a town shows its fields and herds, whether it is rich and why, what is short in the last year, and what stands on a poor
+and a rich table. The page of a realm sums up its towns. **Beasts and plants**, in the menu, has all of it with a search.
+
+### Roads and journeys
+
+In a world made with `--with travel`, the page of a town has **Roads from here**: the days to each neighbour, in summer and in winter,
+and its inns. **Travel**, in the menu, works out a journey between two towns. Choose the season, and whether to walk, take a cart or
+ride. Each stage says what is met, on which day, who takes a toll, what to fear and where to sleep. The address keeps
+the two towns, so a journey can be shared as a link.
+
+The days on foot and by boat are those the travellers of the chronicle took. Carts, horses and winter are worked out from them.
+What is invented has the label **Generated**.
+
 ## Figure pages and historical knowledge
 
 A figure page combines exported facts with the event ledger. Its year control is also a
