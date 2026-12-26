@@ -45,11 +45,13 @@ public sealed class TownFireSystem : ISystem
             if (!town.IsActive || town.Tier < SettlementTier.Town) continue;
 
             Region region = world.Regions[town.RegionId];
-            if (!state.Towns.TryGetValue(town.Id, out TownFabric? fabric))
+            if (!state.Towns.TryGetValue(town.Id, out TownFabric? known))
             {
-                fabric = new TownFabric { Stone = StoneAtFirst(region) };
-                state.Towns[town.Id] = fabric;
+                known = new TownFabric { Stone = StoneAtFirst(region) };
+                state.Towns[town.Id] = known;
             }
+
+            TownFabric fabric = known;
 
             IRng own = rng.Fork("town", town.Id.ToDiscriminator());
             if (own.Chance(FireRisk(world, town, region, fabric, year))) Burn(world, state, town, fabric, year, own);
