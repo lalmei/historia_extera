@@ -1,4 +1,4 @@
-import { capital, frenchArticle, type ArticleMark } from '../i18n/french.ts';
+import { capital, frenchArticle, withArticle, type ArticleMark } from '../i18n/french.ts';
 import { translateIn, translationTree, type Language, type LinkedPart } from '../i18n/translations.ts';
 import type { EntityId, Sex } from '../types.ts';
 
@@ -46,10 +46,10 @@ export interface TaleWorld {
   isEmpty(town: EntityId): boolean;
 }
 
-const PRONOUNS: Record<Language, Record<'Male' | 'Female', Record<string, string>>> = {
+export const PRONOUNS: Record<Language, Record<'Male' | 'Female', Record<string, string>>> = {
   en: {
-    Male: { he: 'he', He: 'He', his: 'his', His: 'His', him: 'him' },
-    Female: { he: 'she', He: 'She', his: 'her', His: 'Her', him: 'her' },
+    Male: { he: 'he', He: 'He', his: 'his', His: 'His', him: 'him', himself: 'himself' },
+    Female: { he: 'she', He: 'She', his: 'her', His: 'Her', him: 'her', himself: 'herself' },
   },
   fr: {
     Male: { il: 'il', Il: 'Il', le: 'le', lui: 'lui', e: '' },
@@ -107,36 +107,48 @@ export function taleLine(language: Language, world: TaleWorld, legend: Legend, t
     said: telling.said?.toLocaleString(language === 'fr' ? 'fr-FR' : 'en') ?? '',
   };
 
+  const of = `${legend.subjectId}/${legend.aboutYear}${slot === 'opening' ? telling.tellerId : ''}`;
+  return fillLine(language, translateIn(language, 'folklore', variant(language, key, of)), world.nameOf, ids, texts);
+}
+
+/**
+ * Fills the slots of one sentence. `ids` become links and `texts` are said as they are.
+ *
+ * An article before a slot joins what follows in French, and is "the" in English: `{de:who}`, `{the:thing}`.
+ */
+export function fillLine(
+  language: Language, template: string, nameOf: (id: EntityId) => string,
+  ids: Readonly<Record<string, EntityId | undefined>>, texts: Readonly<Record<string, string | undefined>>,
+): LinkedPart[] {
   const parts: LinkedPart[] = [];
   const say = (text: string) => {
     const last = parts.at(-1);
     if (last?.type === 'text') last.text += text;
     else if (text) parts.push({ type: 'text', text });
   };
-  const of = `${legend.subjectId}/${legend.aboutYear}${slot === 'opening' ? telling.tellerId : ''}`;
-  const template = translateIn(language, 'folklore', variant(language, key, of));
   let end = 0;
-  for (const token of template.matchAll(/\{(cap:)?(?:(le|de|a):)?(\w+)\}/g)) {
+  for (const token of template.matchAll(/\{(cap:)?(?:(le|de|a|the):)?(\w+)\}/g)) {
     say(template.slice(end, token.index));
     end = token.index + token[0].length;
     const [whole, cap, article, name] = token;
     const id = ids[name];
     if (!id) {
-      const text = texts[name] ?? whole;
+      const said = texts[name] ?? whole;
+      const text = article && article !== 'the' && language === 'fr' ? withArticle(article === 'a' ? 'au' : article as ArticleMark, said) : said;
       say(cap ? capital(text) : text);
       continue;
     }
 
     let prefix = '';
     if (article && language === 'fr') {
-      const joined = frenchArticle(article === 'a' ? 'au' : article as ArticleMark, world.nameOf(id));
+      const joined = frenchArticle(article === 'a' ? 'au' : article as ArticleMark, nameOf(id));
       prefix = joined.prefix;
       if (joined.drop) {
         // "Le premier gardien" loses its article to the "du" before it, and a link always shows the whole name.
-        say((cap ? capital(prefix) : prefix) + world.nameOf(id).slice(joined.drop));
+        say((cap ? capital(prefix) : prefix) + nameOf(id).slice(joined.drop));
         continue;
       }
-    } else if (article && !/^the /i.test(world.nameOf(id))) prefix = 'the ';
+    } else if (article && !/^the /i.test(nameOf(id))) prefix = 'the ';
     say(cap ? capital(prefix) : prefix);
     parts.push({ type: 'entity', id });
   }
