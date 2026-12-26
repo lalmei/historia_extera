@@ -22,7 +22,7 @@ internal static class PaperLines
         ("open.close", "Ink Owe Slow Pray?Devout Clerk?Learned Sheet?Mercantile Grief?Grieving Eyes?Old Snow Quiet"),
         ("open.equal", "Speaks Cold Aloud Holy?Devout Plain"),
         ("open.petition", "Kneel Council Cross Seldom Whole"),
-        ("open.notice", "Gate?!Ruler Board?!Ruler Cry?!Ruler Order?Ruler Name?Ruler Walls"),
+        ("open.notice", "Gate?!Ruler Board?Council Cry?!Ruler Order?Ruler Name?Ruler Walls"),
         ("open.trial", "Clerk Present Shouting Bench"),
         ("open.will", "Sound Pray?Devout Books?Mercantile Home?Soldier Plain Ruled?Ruler"),
         ("open.travel", "Book Reckon Feet"),
@@ -33,7 +33,7 @@ internal static class PaperLines
         ("close.close", "Write Keep Burn Door Watch?Devout Hand?Dictated Well"),
         ("close.equal", "Wait Read Seal Holy?Devout"),
         ("close.petition", "Remain Table Patience Bearer"),
-        ("close.notice", "Stands Told Council?!Ruler Seal?Ruler"),
+        ("close.notice", "Stands Told Council?Council Seal?Ruler"),
         ("close.trial", "Read Rose Leaves"),
         ("close.will", "Witness Earlier Pray?Devout Keys"),
         ("close.travel", "End Shoes Again"),
@@ -89,7 +89,7 @@ internal static class PaperLines
         // Before judges
         ("Trial.Heresy", "@open.trial / charge Held Taught / said Laughed Repeat Bread Mother / judge Priest Offer / end Sentence Ropes / @close.trial"),
         ("Trial.Plot", "@open.trial / charge Kill?Kill Depose?Depose / found Letter Given?Given Servant / said Leader Member Silent / end Sentence Kept / @close.trial"),
-        ("Trial.Charge", "@open.trial / charge Brought Swore / cause Post?Post Office?Office Throne?Lost Kin?Kin Word?Word Old?!Post+!Office+!Lost+!Kin+!Word / said Denied Witness Cousin / end Adjourned Costs / @close.trial"),
+        ("Trial.Charge", "@open.trial / charge Brought Swore / cause Post?Post Chair?Post Office?Office Throne?Lost Kin?Kin Word?Word Old?!Post+!Office+!Lost+!Kin+!Word / said Denied Witness Cousin / end Adjourned Costs / @close.trial"),
 
         // Nailed to a gate
         ("Notice.Robbers", "@open.notice / fact Crossing Road / look Voices Horse Scar / pay Silver Goods / @close.notice"),

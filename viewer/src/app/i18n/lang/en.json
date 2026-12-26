@@ -3896,7 +3896,7 @@
         },
         "equal": {
           "Speaks": "{cap:authorFull}, who speaks for {realm}, to {toFull}, who speaks for {toRealm}.",
-          "Cold": "{toCall}, we have never sat at one table, and this letter will not lay it.",
+          "Cold": "{cap:toCall}, we have never sat at one table, and this letter will not lay it.",
           "Aloud": "To {toFull}, from {place}. Have this read aloud before your people, and let nobody soften it for you.",
           "Holy": "To {toFull}. I have laid this letter where I pray and left it there a night. I took back nothing in the morning.",
           "Plain": "To {toFull}. My clerks prepared a page of greetings. I have kept the page and send you the rest."
@@ -4116,9 +4116,9 @@
         },
         "Defied": {
           "open": {
-            "Got": "{toCall}, your letter came. I read it twice, once for the matter and once for the spelling.",
-            "Read": "{toCall}, I had your letter read out in the hall, as it seemed to wish for an audience.",
-            "Hall": "{toCall}, your messenger has eaten, slept and been given a better horse. He did nothing but carry it."
+            "Got": "{cap:toCall}, your letter came. I read it twice, once for the matter and once for the spelling.",
+            "Read": "{cap:toCall}, I had your letter read out in the hall, as it seemed to wish for an audience.",
+            "Hall": "{cap:toCall}, your messenger has eaten, slept and been given a better horse. He did nothing but carry it."
           },
           "cause": {
             "Map": "You speak of the border as if you had found it in a field. It was agreed. If your stones have moved, look at your own neighbours, or at your own frost.",
@@ -4768,7 +4768,8 @@
             "Throne": "The cause is a succession. {one} drew up the family on the table with beans. A bean was contested.",
             "Kin": "The cause is a death in the family of {one}. When it was named, those standing took off their hats, and {other} was the first to do so.",
             "Word": "The cause is a word said before witnesses. The court asked to hear the word. It was brought to the bench on paper, and passed along, and the paper was kept.",
-            "Old": "The cause goes back so far that both had to be reminded of it, and they then disagreed about whose turn it had been."
+            "Old": "The cause goes back so far that both had to be reminded of it, and they then disagreed about whose turn it had been.",
+            "Chair": "The cause is a chair that two people wanted, and only one chair was made. The court has heard this case before, with other people in it."
           },
           "said": {
             "Denied": "{other} denied it all, and then denied some of it, and at the end asked who had told them.",
@@ -4997,7 +4998,7 @@
       }
     },
     "bend": {
-      "None": "Nothing: the chronicle nowhere speaks against it.",
+      "None": "Nothing. The chronicle nowhere speaks against it.",
       "FewerDead": "The report says {told} dead. The chronicle counts {dead}.",
       "MoreDead": "The letter says {told} dead. The chronicle counts {dead}. Those who ask for help seldom round down.",
       "TownLeft": "{town} stands empty today. It was left {years:years} after this was written.",
@@ -5026,7 +5027,7 @@
       "FamineOften": "It was not the first time: {town} had gone hungry {times} times in the thirty years before.",
       "MineYears": "The mine had been worked for {years:years}. Nobody can say that there had been no time to think of the end.",
       "RoadShut": "The road was closed for good that year.",
-      "RoadThin": "The chronicle notes that trade thinned on that road. It says nothing of the innkeeper.",
+      "RoadThin": "The chronicle notes that trade thinned on that road. It does not say whose fault that was.",
       "FireCause": "How the fire began is the town’s own story. The chronicle does not know.",
       "AnswerSilent": "The chronicle keeps no trace of what was promised here, nor of whether it was done.",
       "GriefHow": "The letter does not say how. The chronicle does: {death}.",

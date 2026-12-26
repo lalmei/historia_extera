@@ -140,7 +140,8 @@ export function PapersAbout({ world, ids, until }: { world: World; ids: readonly
 /** One paper at its own address, to read, print or take away. */
 export function PaperPage({ world, index }: { world: World; index: number }) {
   const { language, t } = useWords();
-  const paper = world.export.features!.papers!.all[index];
+  const all = world.export.features!.papers!.all!;
+  const paper = all[index];
   const { text, plain } = useMemo(() => {
     const known = readers(world);
     return { text: paperText(language, known, paper), plain: paperPlainText(language, known, paper) };
@@ -150,7 +151,7 @@ export function PaperPage({ world, index }: { world: World; index: number }) {
   const { events } = world.export;
   const facts = paper.eventIds.flatMap((id) => events[id] ?? []);
   const cause = paper.damageEventId === undefined ? undefined : events[paper.damageEventId];
-  const other = paper.answersTo === undefined ? undefined : world.export.features!.papers!.all[paper.answersTo];
+  const other = paper.answersTo === undefined ? undefined : all[paper.answersTo];
 
   const copy = () => {
     copyText(plain).then((done) => {

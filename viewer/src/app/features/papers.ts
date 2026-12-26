@@ -40,7 +40,8 @@ export interface Paper {
 
 /** What the engine writes of this feature. Mirrors ExportPapers.cs. */
 export interface ExportPapers {
-  all: Paper[];
+  /** Absent where there is none. */
+  all?: Paper[];
 }
 
 /** What the sentences need to know of a world. */
@@ -273,7 +274,7 @@ function signature(paper: Paper): string[] {
   if (kind === 'Travel' || kind === 'Account') return [];
   if (kind === 'Trial') return ['Clerk'];
   if (kind === 'Petition') return ['Town'];
-  if (kind === 'Notice') return [authorId.startsWith('set:') ? 'TownSeal' : said?.authorTitle && name !== 'Notice.Missing' ? 'Seal' : 'Hand'];
+  if (kind === 'Notice') return [authorId.startsWith('set:') ? 'TownSeal' : said?.authorTitle ? 'Seal' : 'Hand'];
   if (name === 'Letter.Plot') return ['None'];
   if (kind === 'Treaty' || ['Letter.Defiance', 'Letter.Defied', 'Letter.Break', 'Letter.Answer'].includes(name)) return ['Seal'];
   return [lines.includes('close.close.Hand') ? 'Mark' : 'Hand'];

@@ -79,7 +79,7 @@ internal static partial class Papers
     private const int MostPapers = 90;
 
     /// <summary>What a copyist may write underneath: <c>note</c> in the language files.</summary>
-    private const int CopyistNotes = 7;
+    internal const int CopyistNotes = 7;
 
     /// <summary>Papers for each kind out of a hundred, in the order of <see cref="PaperKind"/>.</summary>
     private static readonly double[] Share = { 34, 9, 9, 13, 6, 6, 10, 8, 5 };
@@ -320,6 +320,7 @@ internal static partial class Papers
         Titled(world, facts, draft, "to", draft.To);
         Titled(world, facts, draft, "author", draft.Author);
         draft.Tag(draft.To.Kind == EntityKind.Settlement, "Town");
+        draft.Tag(draft.Author.Kind == EntityKind.Settlement, "Council");
         if (draft.Author.Kind != EntityKind.Figure) return;
 
         Figure who = world.Figures[draft.Author];
@@ -517,7 +518,7 @@ internal static partial class Papers
         if (keeper == PaperKeeper.Ruin)
         {
             double luck = rng.NextDouble();
-            return luck < 0.3 ? (null, -1) : (luck < 0.65 ? "Damp" : "Torn", Last(EventKind.SettlementAbandoned));
+            return luck < 0.5 ? (null, -1) : (luck < 0.75 ? "Damp" : "Torn", Last(EventKind.SettlementAbandoned));
         }
 
         if (keeper != PaperKeeper.Family)

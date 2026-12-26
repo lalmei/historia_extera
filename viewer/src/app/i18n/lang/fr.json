@@ -8594,7 +8594,7 @@
         },
         "equal": {
           "Speaks": "{cap:authorFull}, qui parle pour {realm}, {a:toFull}, qui parle pour {toRealm}.",
-          "Cold": "{toCall}, nous n’avons jamais partagé une table, et ce n’est pas cette lettre qui la mettra.",
+          "Cold": "{cap:toCall}, nous n’avons jamais partagé une table, et ce n’est pas cette lettre qui la mettra.",
           "Aloud": "{cap:a:toFull}, {de:place}. Faites lire ceci à voix haute devant les vôtres, et que personne ne vous l’adoucisse.",
           "Holy": "{cap:a:toFull}. J’ai posé cette lettre là où je prie et je l’y ai laissée une nuit. Au matin, je n’en ai rien retiré.",
           "Plain": "{cap:a:toFull}. Mes clercs avaient préparé une page de salutations. J’ai gardé la page et je vous envoie le reste."
@@ -8814,9 +8814,9 @@
         },
         "Defied": {
           "open": {
-            "Got": "{toCall}, votre lettre est arrivée. Je l’ai lue deux fois, l’une pour le fond et l’autre pour l’orthographe.",
-            "Read": "{toCall}, j’ai fait lire votre lettre dans la grande salle, puisqu’elle semblait vouloir un public.",
-            "Hall": "{toCall}, votre messager a mangé, dormi, et reçu un meilleur cheval. Lui n’a fait que porter la chose."
+            "Got": "{cap:toCall}, votre lettre est arrivée. Je l’ai lue deux fois, l’une pour le fond et l’autre pour l’orthographe.",
+            "Read": "{cap:toCall}, j’ai fait lire votre lettre dans la grande salle, puisqu’elle semblait vouloir un public.",
+            "Hall": "{cap:toCall}, votre messager a mangé, dormi, et reçu un meilleur cheval. Lui n’a fait que porter la chose."
           },
           "cause": {
             "Map": "Vous parlez de la frontière comme si vous l’aviez trouvée dans un champ. Elle fut convenue. Si vos bornes ont bougé, voyez vos autres voisins, ou votre gel.",
@@ -9227,7 +9227,7 @@
           },
           "loss": {
             "Count": "Je peux répondre de {told} morts. D’autres manquent, et pour l’instant je les laisse manquer.",
-            "Roll": "À l’appel, {told} n’ont pas répondu. J’ai fait appeler chaque nom deux fois, parce que la première personne n’y croyait.",
+            "Roll": "À l’appel, {told} n’ont pas répondu. J’ai fait appeler chaque nom deux fois, parce que la première fois personne n’y a cru.",
             "Names": "Nous en avons enterré {told}, ceux que nous avons pu aller reprendre. {enemy} nous a laissés venir avec une charrette, et nous a aidés à la sortir de la boue."
           },
           "blame": {
@@ -9466,7 +9466,8 @@
             "Throne": "La cause est une succession. {one} exposa la famille sur la table avec des fèves. Une fève fut contestée.",
             "Kin": "La cause est une mort dans la famille {de:one}. Quand on la nomma, l’assistance se découvrit, et {other} avant tout le monde.",
             "Word": "La cause est un mot dit devant témoins. Le tribunal demanda à l’entendre. On le lui apporta sur un papier, qui passa de juge en juge, et qu’on garda.",
-            "Old": "La cause est si ancienne qu’il fallut la rappeler aux deux parties, qui ne s’entendirent pas alors sur celle dont c’était le tour."
+            "Old": "La cause est si ancienne qu’il fallut la rappeler aux deux parties, qui ne s’entendirent pas alors sur celle dont c’était le tour.",
+            "Chair": "La cause est un siège que deux personnes voulaient, et il n’y en avait qu’un. Le tribunal a déjà entendu cette affaire, avec d’autres gens dedans."
           },
           "said": {
             "Denied": "{other} nia tout, puis nia une partie, et demanda pour finir qui l’avait raconté.",
@@ -9497,17 +9498,17 @@
         },
         "Lost": {
           "fact": {
-            "Sack": "Perdu : {le:thing}. C’était ici, puis les troubles sont venus, puis ce n’était plus ici.",
-            "Taken": "{cap:le:thing} a disparu {de:place}. Nous ne disons pas : volé. Nous disons que cela ne marche pas tout seul."
+            "Sack": "{thing|Perdu|Perdue} : {le:thing}. C’était ici, puis les troubles sont venus, puis ce n’était plus ici.",
+            "Taken": "{cap:le:thing} a disparu {de:place}. Nous ne disons pas : {thing|volé|volée}. Nous disons que cela ne marche pas tout seul."
           },
           "look": {
             "Mark": "On ne peut pas s’y tromper. Si vous vous demandez si c’est bien cela, ce n’est pas cela.",
-            "Weight": "Trois personnes d’ici peuvent le décrire. Elles s’accordent sur le poids et sur rien d’autre. Apportez-le, et nous les laisserons se disputer.",
+            "Weight": "Trois personnes d’ici peuvent {thing|le|la} décrire. Elles s’accordent sur le poids et sur rien d’autre. Apportez-{thing|le|la}, et nous les laisserons se disputer.",
             "Book": "C’est un livre. Pour qui n’en a pas vu : c’est plat, cela ne s’ouvre que d’un côté, et cela ne sert pas à allumer le feu."
           },
           "pay": {
             "Silver": "La récompense est en argent, et déjà mise de côté. On peut la regarder, les jours de marché, derrière la vitre.",
-            "Quiet": "On ne posera aucune question à qui le rapportera. Il a fallu trois séances au conseil pour s’accorder sur cette phrase. Profitez-en."
+            "Quiet": "On ne posera aucune question à qui {thing|le|la} rapportera. Il a fallu trois séances au conseil pour s’accorder sur cette phrase. Profitez-en."
           }
         },
         "Forbidden": {
@@ -9651,7 +9652,7 @@
             "Keys": "{spouse} aura les clés, et que personne ne les lui demande avant un an, même gentiment."
           },
           "thing": {
-            "Thing": "Qu’on ne vende pas {le:thing}, qu’on ne le prête pas, qu’on ne le montre pas à des invités qui ont bu. J’ai fait les trois."
+            "Thing": "Qu’on ne vende pas {le:thing}, qu’on ne {thing|le|la} prête pas, qu’on ne {thing|le|la} montre pas à des invités qui ont bu. J’ai fait les trois."
           },
           "other": {
             "Second": "{cap:a:second}, le champ et la mule. Je sais ce qu’on dira de la mule. Le champ est bon.",
@@ -9695,7 +9696,7 @@
       }
     },
     "bend": {
-      "None": "Rien : la chronique ne le contredit nulle part.",
+      "None": "Rien. La chronique ne le contredit nulle part.",
       "FewerDead": "Le rapport dit {told} morts. La chronique en compte {dead}.",
       "MoreDead": "La lettre dit {told} morts. La chronique en compte {dead}. Qui demande de l’aide arrondit rarement vers le bas.",
       "TownLeft": "{town} est déserte aujourd’hui. On l’a quittée {years:years} après cet écrit.",
@@ -9724,7 +9725,7 @@
       "FamineOften": "Ce n’était pas la première fois : {town} avait eu faim {times} fois dans les trente années précédentes.",
       "MineYears": "La mine avait servi {years:years}. On ne peut pas dire que le temps manquait pour penser à la fin.",
       "RoadShut": "La route fut fermée pour de bon cette année-là.",
-      "RoadThin": "La chronique note que le commerce s’est fait rare sur cette route. Elle ne dit rien de l’aubergiste.",
+      "RoadThin": "La chronique note que le commerce s’est fait rare sur cette route. Elle ne dit pas à qui la faute.",
       "FireCause": "Sur le départ du feu, c’est la ville qui parle. La chronique n’en sait rien.",
       "AnswerSilent": "La chronique ne garde pas trace de ce qui est promis ici, ni de ce qui fut tenu.",
       "GriefHow": "La lettre ne dit pas comment. La chronique, si : {death}.",
@@ -9750,11 +9751,11 @@
       "RobbedOften": "Le conseil ne dit pas combien de fois cela arrive. La chronique en compte {times} au même endroit en quinze ans.",
       "RobbersNever": "La chronique ne dit nulle part que quelqu’un fut pris.",
       "MissingDead": "{who} était déjà {who|mort|morte} quand ceci fut affiché : {way}.",
-      "ThingFound": "On l’a retrouvé {later:after}.",
-      "ThingNever": "On ne l’a pas retrouvé, jusqu’à la dernière année de la chronique.",
+      "ThingFound": "On l’a {thing|retrouvé|retrouvée} {later:after}.",
+      "ThingNever": "On ne l’a pas {thing|retrouvé|retrouvée}, jusqu’à la dernière année de la chronique.",
       "ForbiddenTried": "On n’en est pas resté aux amendes. Il y eut un procès {later:after}, et des gens furent mis à mort.",
       "ForbiddenAccepted": "Ce même enseignement fut admis {later:after}.",
-      "CoinWorth": "La nouvelle monnaie valait {worth}.",
+      "CoinWorth": "La nouvelle monnaie n’avait gardé que {worth}.",
       "LoveMarried": "La lettre ne dit pas que son auteur était {author|marié|mariée}, à {wed}.",
       "LoveSoon": "Les deux se marièrent la même année.",
       "LoveWed": "Les deux se marièrent {later:after}.",

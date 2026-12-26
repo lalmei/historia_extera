@@ -339,7 +339,7 @@ function renderRoute(world: World, { path, params }: Route) {
   // Nor has a paper: it is addressed by its place in the list, which other papers name it by.
   if (target.startsWith('papers/')) {
     const index = Number(target.slice('papers/'.length));
-    return world.export.features?.papers?.all[index] ? <PaperPage key={index} world={world} index={index} /> : <NotFound id={target} />;
+    return world.export.features?.papers?.all?.[index] ? <PaperPage key={index} world={world} index={index} /> : <NotFound id={target} />;
   }
 
   // A claim has no entity id of its own — it is numbered within the life that made it — so the
