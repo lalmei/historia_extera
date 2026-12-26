@@ -3066,6 +3066,1055 @@
     },
     "layerNote": "Nothing is drawn over country in good condition."
   },
+  "nature": {
+    "page": {
+      "title": "Beasts, plants and remedies",
+      "intro": "What lives and grows in each country of this world, and what people make of it when they are ill.",
+      "without": "This world was made without its beasts and plants. Choose “Beasts, plants and daily life” when you make one.",
+      "here": "What lives and grows here",
+      "remedies": "What people take here",
+      "warning": "These are remedies of an invented world, not medical advice.",
+      "made": "Generated for the story",
+      "fromLand": "From the climate and the land",
+      "ofRealm": "Remedies of {realm}",
+      "all": "All",
+      "search": "Search a beast, a plant or a remedy",
+      "none": "Nothing found.",
+      "regions": {
+        "one": "in one region",
+        "other": "in {n} regions"
+      },
+      "where": "Where",
+      "less": "and {n} more",
+      "allLiving": "Beasts and plants",
+      "shown": "{n} more",
+      "daily": "Daily life",
+      "realm": "How people live there",
+      "crop": "On the fields",
+      "herd": "In the pens",
+      "poor": "A poor table",
+      "rich": "A rich table",
+      "drink": "To drink",
+      "dress": "Clothes",
+      "house": "Houses",
+      "day": "The day",
+      "wealth": "Means",
+      "lack": "Short in {year}",
+      "enough": "Nothing in the records is short.",
+      "share": "in {n} of {all} towns",
+      "noCrop": "nothing worth sowing",
+      "goTo": "All beasts, plants and remedies",
+      "asIn": "As at {town}"
+    },
+    "ground": {
+      "Land": "Open country",
+      "River": "On the rivers",
+      "Coast": "On the coast",
+      "Heights": "In the heights"
+    },
+    "kind": {
+      "Beast": "Beasts",
+      "Bird": "Birds",
+      "Fish": "Fish",
+      "Small": "Small creatures",
+      "Tree": "Trees",
+      "Plant": "Plants"
+    },
+    "use": {
+      "Meat": "eaten",
+      "Catch": "caught for food",
+      "Fruit": "fruit or nuts",
+      "Greens": "eaten green",
+      "Fur": "fur",
+      "Hide": "hide",
+      "Feathers": "feathers",
+      "Fat": "fat and oil",
+      "Ivory": "ivory",
+      "Mounts": "caught and tamed",
+      "Hunting": "hunts for people",
+      "Honey": "honey and wax",
+      "Timber": "timber",
+      "Resin": "resin",
+      "Fibre": "thread and rope",
+      "Dye": "dye",
+      "Spice": "spice",
+      "Medicine": "in remedies",
+      "Thatch": "roofs",
+      "Fodder": "fodder",
+      "Water": "shows or holds water",
+      "Bark": "bark"
+    },
+    "danger": {
+      "Attack": "kills people",
+      "Flocks": "takes from the herds",
+      "Crops": "spoils the fields",
+      "Stores": "spoils the stores",
+      "Poison": "can poison",
+      "Bite": "venomous bite",
+      "Sting": "stings",
+      "Fever": "brings fever",
+      "Flood": "floods the fields",
+      "Timber": "eats houses"
+    },
+    "season": {
+      "Year": "all year",
+      "Spring": "spring",
+      "Summer": "summer",
+      "Autumn": "autumn",
+      "Winter": "winter",
+      "Rains": "the rains",
+      "Dry": "the dry season"
+    },
+    "ail": {
+      "Fever": "Against a fever",
+      "Wound": "For a wound",
+      "Cough": "For a cough",
+      "Stomach": "For a bad stomach",
+      "Beasts": "For a sick herd"
+    },
+    "effect": {
+      "Helps": "helps",
+      "Nothing": "does nothing",
+      "Harms": "harms"
+    },
+    "remedy": {
+      "Fever": {
+        "BarkTea": "Strips of {plant} bark are boiled until the water turns brown. It is drunk too hot to be tasted.",
+        "LeafTea": "A pot of {plant} tea stands by the bed, and nobody may sweep the room until it is empty.",
+        "Sour": "The sick are given {food} crushed in cold water. Children like it, and are often feverish.",
+        "Pillow": "A pillow stuffed with {plant} goes under the head. Afterwards it is thrown into running water, with the fever in it.",
+        "Smoke": "A pan of smouldering {plant} is carried three times round the bed.",
+        "WetSheet": "The sick are wrapped in a wet sheet, which is changed each time it grows warm.",
+        "Sweat": "Every blanket in the house goes on the bed, the shutters are closed and the fire is fed all night.",
+        "Leeches": "Leeches are set on the arms until the patient is too pale to argue."
+      },
+      "Wound": {
+        "Press": "Fresh {plant} is crushed, laid on the cut and bound with a clean strip of shirt.",
+        "Moss": "The wound is packed with dry {plant}, which drinks up the blood.",
+        "Resin": "{cap:plant} resin is softened between the palms and pressed over the cut.",
+        "Honey": "Honey is spread on linen and left on for days. Flies are the main difficulty.",
+        "Dung": "Warm dung from the byre is plastered over the wound. It is said to be best fresh.",
+        "Web": "Cobwebs from the stable are rolled with chewed bread and pushed into the cut.",
+        "Ash": "The wound is rubbed with {plant} ash. Whoever cries out gets a second handful.",
+        "Grease": "Old grease from {plant} is rubbed around the wound, never in it. The pot is handed down in the family.",
+        "Blade": "The blade that did it is washed, oiled and laid in a cloth. The wound is expected to follow its example."
+      },
+      "Cough": {
+        "Syrup": "{cap:plant} is boiled down with honey into a syrup that almost has to be chewed.",
+        "Steam": "The patient sits under a cloth, over a basin of hot water with {plant} in it, and sulks.",
+        "MossTea": "{cap:plant} scraped from the rocks is boiled twice. The first water is thrown away and the second is drunk without pleasure.",
+        "ChestFat": "The chest is rubbed with grease from {plant} and covered with the wool of a black animal.",
+        "Pipe": "Dried {plant} is smoked in a clay pipe, to frighten the cough out.",
+        "Snails": "Live snails are swallowed whole. Others do it for a bet.",
+        "Milk": "Warm milk, from an animal that has never been sold.",
+        "Stairs": "Whoever coughs is made to run up the nearest slope until the cough gives up."
+      },
+      "Stomach": {
+        "Tea": "{cap:plant} tea, drunk standing, because the pain settles in those who lie down.",
+        "Bitter": "{cap:plant} is steeped until it is bitter enough to end any complaint.",
+        "Dried": "Dried {food}, chewed slowly through the night.",
+        "Clay": "White clay stirred into water, to give the stomach something to hold.",
+        "Stone": "A stone is warmed by the fire, wrapped in wool and held on the belly. Each family has its own, and it is inherited.",
+        "Fast": "Nothing to eat and nothing to drink until the stomach says it is sorry.",
+        "SeaWater": "Sea water, drunk at the turn of the tide with the eyes shut.",
+        "Belt": "A belt cut from the skin of {plant}, worn against the belly and never lent."
+      },
+      "Beasts": {
+        "SmokeDoor": "{cap:plant} is burnt at the gate and the herd driven through the smoke, twice if the neighbours are watching.",
+        "Tar": "Sore feet are painted with {plant} tar. The herder’s own get what is left.",
+        "Collar": "A collar of {plant} is hung on the leading animal. The others are expected to understand.",
+        "Drench": "A brew of {plant} is poured down the throat from a horn. It takes three people and some bad language.",
+        "Apart": "The sick animal is led to a far pen and fed by somebody who keeps no beasts.",
+        "Round": "The herd is walked three times around the houses, always with the sun, and nobody may count it on the way.",
+        "Swim": "The herd is driven into the cold river and kept there until the herder has counted it both ways.",
+        "Salt": "A block of salt is hung in the pen, and the sick are left alone with it.",
+        "Bury": "The first animal to die is buried upright under the gate of the pen."
+      }
+    },
+    "keeper": {
+      "Apothecary": {
+        "0": "The apothecaries of {keeper} sell it under a longer name.",
+        "1": "The apothecaries of {keeper} claim to have thought of it.",
+        "2": "At {keeper} the apothecaries keep it on the top shelf, for people who ask twice.",
+        "3": "The apothecaries of {keeper} will make it, but not on a feast day."
+      },
+      "House": {
+        "0": "It is written down at {the:keeper}, by somebody who had plainly never been ill.",
+        "1": "A page about it lies at {the:keeper}, more stained than the others.",
+        "2": "Those who read at {the:keeper} know three versions of it.",
+        "3": "It is copied at {the:keeper} for anybody who brings the paper."
+      },
+      "Book": {
+        "0": "It is set down in {keeper}, a book on the apothecary’s craft.",
+        "1": "{keeper} has a page on it, for those who can read."
+      },
+      "Herbalist": {
+        "0": "A herbalist of {keeper} gathers what it takes, and does not say where.",
+        "1": "The herbalists of {keeper} make it, and look at your tongue first.",
+        "2": "In {keeper} it is sold in the street, tied with red thread.",
+        "3": "The herbalists of {keeper} teach it to one pupil at a time."
+      },
+      "Midwife": {
+        "0": "The midwives of {keeper} know it, and ask nothing the first time.",
+        "1": "In {keeper} one sends for the midwife, who does this too.",
+        "2": "The midwives of {keeper} make it while talking of something else.",
+        "3": "A midwife of {keeper} is the one to ask, and she will want to see the kitchen."
+      },
+      "Physician": {
+        "0": "A physician of {keeper} prescribes it to those who can pay, and rest to the others.",
+        "1": "The physicians of {keeper} recommend it in long sentences.",
+        "2": "The physicians of {keeper} laugh at it, and take it at home.",
+        "3": "A physician of {keeper} has it made by his cook."
+      },
+      "Shrine": {
+        "0": "Those who keep {the:keeper} give it to whoever sweeps the steps.",
+        "1": "It can be had at {the:keeper}, after a prayer or instead of one.",
+        "2": "People fetch it from {the:keeper}, and say it works better on the way home.",
+        "3": "Somebody at {the:keeper} knows how, and thinks it beneath them."
+      },
+      "Grandmothers": {
+        "0": "Grandmothers know how, and disagree.",
+        "1": "It goes from mother to daughter, never to a daughter-in-law.",
+        "2": "The oldest woman of the street decides who needs it.",
+        "3": "Nobody learns it before they have a grandchild."
+      },
+      "Herders": {
+        "0": "The herders know it, and try it on their beasts first.",
+        "1": "The herders do it, usually too late.",
+        "2": "It belongs to the herders, who say their dogs taught them.",
+        "3": "One herder in each valley does it best, and is told so too often."
+      },
+      "Soldiers": {
+        "0": "Old soldiers swear by it and show the scar.",
+        "1": "The garrison uses it, and has the most practice."
+      },
+      "Sailors": {
+        "0": "It came ashore with sailors, who had nothing else on board.",
+        "1": "Sailors know it, and pay for drinks with it.",
+        "2": "The boats carry some, under the bench, with the bread."
+      },
+      "Everybody": {
+        "0": "Everybody knows it. Nobody remembers who said so first.",
+        "1": "Any neighbour can explain it, and will.",
+        "2": "Children play at doing it.",
+        "3": "There is a rhyme for it, which leaves out one step."
+      }
+    },
+    "does": {
+      "Helps": {
+        "0": "It does some good.",
+        "1": "It works more often than not.",
+        "2": "It helps, if it is begun early.",
+        "3": "It eases things, and time does the rest.",
+        "4": "Those who are treated so mend sooner.",
+        "5": "It does help, though not for the reason given."
+      },
+      "Nothing": {
+        "0": "It changes nothing.",
+        "1": "The sick get well, or do not, just as they would have.",
+        "2": "It keeps the household busy while the illness decides.",
+        "3": "Nothing comes of it but the feeling of having done something.",
+        "4": "It has never been seen to work, and nobody says so aloud.",
+        "5": "It is harmless, which cannot be said of everything here."
+      },
+      "Harms": {
+        "0": "It makes things worse.",
+        "1": "More die of it than are spoken of.",
+        "2": "It weakens those who had a chance.",
+        "3": "The strong live through it, and so it keeps its good name.",
+        "4": "It does harm, and the dead do not complain.",
+        "5": "Without it, most would have been up again sooner."
+      }
+    },
+    "poor": {
+      "Pot": "One pot serves morning and evening: {crop} porridge with {greens}, and no salt by the end of the month.",
+      "Crust": "The {crop} bread is baked every other week. By the end it is cut with a hatchet.",
+      "Heads": "They buy the heads of the {fish}, and leave the rest to those who pay.",
+      "Nuts": "When the {crop} runs low, the flour is stretched with dried {fruit}.",
+      "Blood": "In spring they bleed the {herd} rather than kill one, and fry the blood with {crop}.",
+      "Whey": "The milk is for selling. What stays at home is the whey, with {crop} stirred into it.",
+      "Snare": "Meat is whatever the snares hold, {game} as a rule, and nobody says where the snares are.",
+      "Soup": "A soup of {greens} and yesterday’s {crop}. When a guest comes, more water goes in.",
+      "Beans": "Beans four days out of seven, {crop} on the others, and a quarrel over the onion.",
+      "Roof": "{cap:fish} is dried on the roof, and eaten until nobody in the house can smell it any more.",
+      "Weevils": "Last year’s {crop} is eaten first, weevils and all, so that the new harvest can be sold.",
+      "Meal": "One meal a day when there is no work, two when there is. It is {crop} either way.",
+      "Husks": "The {crop} is eaten with its husks, which fill the stomach and wear down the teeth.",
+      "Market": "On market days the children go under the stalls for what has dropped, and supper depends on them.",
+      "Cold": "{cap:crop} is cooked at dawn and eaten cold at night, because one fire a day is enough.",
+      "Bones": "The same bones are boiled until they are white, then lent to the neighbours.",
+      "Shavings": "Dried {meat} is shaved into hot water. When it is gone, there is the hot water.",
+      "Broth": "{cap:fish} broth with the scales in it, from a pot that is never quite empty.",
+      "Tallow": "Melted tallow, drunk from the pan, with a pinch of whatever is green.",
+      "Marrow": "Marrow from {herd} that died by themselves. It is not asked when."
+    },
+    "rich": {
+      "Roast": "A whole side of {meat} on feast days, and the bones are carried out by the front door.",
+      "Sifted": "Bread of {crop} flour sifted twice, which the cook keeps under lock and key.",
+      "Wine": "Wine at both meals, watered for the children and for one uncle.",
+      "Pepper": "{cap:spice} in every dish, including those it spoils.",
+      "Venison": "{cap:game}, hung until the neighbours mention it.",
+      "Honey": "Honey cakes at the end, and a servant who counts them.",
+      "Butter": "Fresh butter, kept down the well and brought up for guests of a certain rank.",
+      "Three": "Three dishes at supper. One is {fish}, and the last is for show.",
+      "Guests": "They eat plainly until guests come. Then there are five dishes and shouting in the kitchen.",
+      "Salt": "Salt stands on the table in a covered dish, and guests are invited to admire it.",
+      "Young": "Meat from young animals, which the poor call a waste.",
+      "Sweet": "{cap:fruit} in honey, from a jar with its own lock.",
+      "Left": "What is left goes out to the door each evening, {crop} mostly. Those who wait there know the menu of every house.",
+      "Cellar": "A cellar stocked for two winters, and one key, which is never lent.",
+      "Foreign": "Something from far away is always on the table, and is mentioned by name."
+    },
+    "dress": {
+      "Layers": "{cap:fabric} over {fabric}, and the whole wardrobe at once when the wind turns.",
+      "Mittens": "Mittens hang on a cord around the neck. A lost one can cost a finger.",
+      "Boots": "Boots are stuffed with dry grass, which is changed every evening and argued over.",
+      "Smoke": "Clothes hang in the smoke at night, against the lice. Strangers are known by their clean smell.",
+      "Cloak": "One {fabric} cloak serves for rain, for sleep and for the grave.",
+      "Clogs": "Clogs in the yard, bare feet in the house, and shoes for funerals.",
+      "Hood": "A hood of undyed {fabric} all year. Only the mad and bridegrooms go bareheaded.",
+      "Patch": "{cap:fabric}, patched. A coat without a patch is a wedding coat or a stolen one.",
+      "Two": "Two sets of {fabric}, one worn and one drying.",
+      "Belt": "A {fabric} tunic and a belt, from which hangs everything a person owns.",
+      "Hat": "Straw hats from sowing to harvest. The angle says how the year is going.",
+      "Sleeves": "Short sleeves for work. For visits, long ones are tied on with ribbons.",
+      "Loose": "Loose {fabric} to the ankles, tucked up for walking and let down for talking.",
+      "Veil": "When the wind blows, everybody covers the mouth, and greetings are done with the eyes.",
+      "White": "Undyed {fabric}, seldom washed for want of water and often beaten.",
+      "Wrap": "One length of {fabric}, wrapped according to age, work and mood.",
+      "Bare": "Bare feet and bare shoulders by day, and {fabric} at dusk for the insects.",
+      "Knee": "Nothing hangs below the knee, because of the thorns and the mud.",
+      "Straw": "Woven hats, so wide that two people cannot whisper under them."
+    },
+    "finery": {
+      "Fur": "The rich wear {fur} at the collar, indoors as well.",
+      "Dyed": "Cloth dyed with {dye} costs a season’s work, and is worn to ask for credit.",
+      "Hem": "A hem dyed with {dye} means land. A second hem means debts.",
+      "Buttons": "The rich have buttons. Others have knots.",
+      "Silver": "The town’s goldsmiths make silver pins, and sell the most in bad years.",
+      "Shoes": "Good shoes are carried as far as the door and put on there.",
+      "Chest": "Fine clothes stay in the chest, and are aired once a year in front of everybody.",
+      "Rings": "A ring on the finger means a house that is paid for. A ring on the thumb means that somebody else paid.",
+      "Weight": "Wealth is counted in folds: the more cloth, the better the year.",
+      "Clean": "What marks the rich is a clean pair of cuffs.",
+      "Lining": "{cap:fur} is worn on the inside, with the coat left open.",
+      "Feather": "A feather in the hat on feast days, the longer the better, until the wind rises."
+    },
+    "house": {
+      "TimberCold0": "Log houses with the door to the south, and a second door behind the first.",
+      "TimberCold1": "Logs, moss in the cracks, and beds built against the hearth.",
+      "TimberCold2": "Low log houses, half sunk in the ground, with the animals behind a plank wall for their warmth.",
+      "Timber0": "Timber frames filled with clay and straw, which lean a little more each generation.",
+      "Timber1": "Planks and thatch. The whole street mends the roof, and the owner mends the walls.",
+      "Timber2": "Wooden houses whose upper floors hang over the street, near enough to pass a loaf across.",
+      "Timber3": "One long wooden room, a hearth in the middle, and no agreement about the smoke.",
+      "TimberHot0": "Houses on posts, with the animals under the floor and the ladder drawn up at night.",
+      "TimberHot1": "Woven walls, which let in the air and the neighbours’ conversation.",
+      "TimberHot2": "A broad roof of leaves, and hardly any wall under it.",
+      "Stone0": "Stone houses with small windows, cool in summer and never quite dry.",
+      "Stone1": "Walls of rough stone, an arm thick. One generation builds them and the next puts on the roof.",
+      "Stone2": "Stone below for the stores and the animals, and people above.",
+      "Stone3": "Rows of stone houses that share their side walls, so that every repair is a family matter for four families.",
+      "EarthCold0": "Walls and roof of turf. In summer something is usually grazing up there.",
+      "EarthCold1": "Houses dug into the slope, with grass on top. Strangers walk over them without knowing.",
+      "Earth0": "Walls of beaten earth, whitened every spring. A grey house is in mourning.",
+      "Earth1": "Clay and straw over woven branches, smoothed by hand, with the hands still showing.",
+      "Earth2": "Earth houses under thick thatch, where the mice are older than the owners.",
+      "EarthHot0": "Mud brick around a yard, and no window on the street.",
+      "EarthHot1": "Flat earth roofs, where people sleep, dry their food and quarrel.",
+      "EarthHot2": "Round houses of mud, one for each grown person, inside one wall.",
+      "since": "It has been rebuilt in stone since the fire, in {year}."
+    },
+    "day": {
+      "Farming0": "The day begins with the animals and ends when it is too dark to tell a weed from {crop}.",
+      "Farming1": "Strips of field are shared out again each spring, and each spring two families stop speaking.",
+      "Farming2": "At harvest everybody is in the fields, the priest and the thieves included.",
+      "Pastoral0": "Half the people follow the {herd} to the summer grass, and come back with three months of news.",
+      "Pastoral1": "Children learn to count on the {herd}, and know them by their ears.",
+      "Fishing0": "The boats leave in the dark, and nobody on the shore wishes them luck.",
+      "Fishing1": "Nets are mended in the street, which then belongs to whoever has the biggest one.",
+      "Mining0": "The bell rings for the shift, not for the hour.",
+      "Mining1": "Washing is dried indoors, because the dust of the workings settles on everything.",
+      "Trade0": "The place rises early on market days, and lies in on the others.",
+      "Trade1": "Most houses let a room, and know what the guest paid for his goods.",
+      "Trade2": "News is worth a meal here, if nobody has heard it yet.",
+      "Crafts0": "Each street has its own noise, and people give directions by it.",
+      "Crafts1": "Apprentices fetch the water, and so they know everything first.",
+      "Crafts2": "Work stops when the light does. Candles are dearer than hands.",
+      "Shrine0": "Half the shops sell candles. The other half sell what pilgrims forget at home.",
+      "Shrine1": "The day is cut up by prayers, and appointments are made between two of them.",
+      "Military0": "The gate closes at dusk, whoever is still outside.",
+      "Military1": "The garrison eats first. The town eats what the garrison did not find.",
+      "None0": "Everybody does a little of everything, with borrowed tools.",
+      "None1": "Nothing is done alone: not ploughing, not roofing, not keeping a secret.",
+      "None2": "Work is paid for in work, and the accounts go back to the grandfathers."
+    },
+    "drink": {
+      "Water": {
+        "0": "Water, and broth when there is wood."
+      },
+      "Ale": {
+        "0": "Ale from {crop}, brewed at home and thin enough for children.",
+        "1": "{cap:crop} ale, cloudy, and drunk before it turns.",
+        "2": "{cap:crop} ale. Each brewer says that the others use ditch water."
+      },
+      "Wine": {
+        "0": "Wine from the slopes around, sour in most years.",
+        "1": "A dark wine that is drunk with water, except by people in a hurry.",
+        "2": "New wine from autumn to spring. After that people take what they find."
+      },
+      "Cider": {
+        "0": "Rough cider, one barrel to a household.",
+        "1": "Cider, from apples nobody would eat."
+      },
+      "Mead": {
+        "0": "Mead at weddings and burials, and water in between.",
+        "1": "Mead, sweet when it is young and dangerous when it is not."
+      },
+      "SourMilk": {
+        "0": "Soured milk, shaken in a skin that hangs by the door. Whoever passes gives it a push."
+      },
+      "RiceBeer": {
+        "0": "Rice beer, drunk warm from the bowl it was made in.",
+        "1": "Rice beer from one jar, through as many straws as there are guests."
+      },
+      "MilletBeer": {
+        "0": "Beer from {crop}, thick, and eaten as much as drunk.",
+        "1": "{cap:crop} beer, made by the women and sold through a window."
+      },
+      "PalmWine": {
+        "0": "Palm wine, tapped at dawn and too strong by night.",
+        "1": "Palm wine. Good climbers never pay for it."
+      }
+    },
+    "wealth": {
+      "Poor": {
+        "Sacked": {
+          "0": "It was sacked, and has not got back what was carried off."
+        },
+        "Hungry": {
+          "0": "A famine has just gone through it, and savings went into bread.",
+          "1": "Hunger has emptied the chests. What can be sold has been.",
+          "2": "After the famine, even those with land live like those without."
+        },
+        "Empty": {
+          "0": "It has been losing people for years, and houses cost less than their doors."
+        },
+        "Held": {
+          "0": "It is held by a foreign garrison, which has to be fed."
+        }
+      },
+      "Rich": {
+        "Roads": {
+          "0": "Trade comes in by several roads, and leaves some money behind.",
+          "1": "It lives well off the traffic of its roads.",
+          "2": "Carts bring more than the town needs, and it sells the rest on.",
+          "3": "What goes past on the road pays for much of what stands beside it."
+        },
+        "Seat": {
+          "0": "The realm is ruled from here, and those who rule it spend here."
+        },
+        "Ore": {
+          "0": "The mine pays for everything, including the complaints about the mine."
+        }
+      },
+      "Middling": {
+        "Alone": {
+          "0": "No trade road reaches it. It lives on what it makes.",
+          "1": "Without a trade road, there is little to buy and little to envy."
+        },
+        "Town": {
+          "0": "There are a few rich households, and everybody can name them.",
+          "1": "Most have enough, and one bad harvest would change that."
+        },
+        "Village": {
+          "0": "Nobody is rich here, and nobody has to beg.",
+          "1": "Wealth here is a second animal and a roof that does not leak.",
+          "2": "It has one trade road, and depends on who comes down it."
+        }
+      },
+      "grade": {
+        "Poor": "Poor",
+        "Middling": "Neither rich nor poor",
+        "Rich": "Rich"
+      }
+    },
+    "lack": {
+      "Grain": "Grain",
+      "Metal": "Iron",
+      "Cloth": "Cloth",
+      "Salt": "Salt",
+      "Timber": "Timber",
+      "Meat": "Meat",
+      "Fish": "Fish",
+      "price": "it sells at {price}% of the usual price",
+      "herd": "{left}% of the usual herd is left",
+      "fish": "{left}% of the fish is left in the water",
+      "felled": "the last wood was felled in {since}"
+    },
+    "noun": {
+      "whiteBears": "white bears",
+      "foxes": "foxes",
+      "reindeer": "reindeer",
+      "muskOxen": "musk oxen",
+      "lemmings": "lemmings",
+      "seals": "seals",
+      "walruses": "walruses",
+      "whales": "whales",
+      "elk": "elk",
+      "wolves": "wolves",
+      "bears": "bears",
+      "lynxes": "lynxes",
+      "beavers": "beavers",
+      "martens": "martens",
+      "wolverines": "wolverines",
+      "hares": "hares",
+      "deer": "deer",
+      "boars": "boars",
+      "badgers": "badgers",
+      "squirrels": "squirrels",
+      "wildCattle": "wild cattle",
+      "bison": "bison",
+      "wildHorses": "wild horses",
+      "antelopes": "antelopes",
+      "marmots": "marmots",
+      "otters": "otters",
+      "wildGoats": "wild goats",
+      "chamois": "chamois",
+      "snowLeopards": "snow leopards",
+      "jackals": "jackals",
+      "hyenas": "hyenas",
+      "gazelles": "gazelles",
+      "wildAsses": "wild asses",
+      "bigCats": "leopards",
+      "elephants": "elephants",
+      "riverHorses": "river horses",
+      "crocodiles": "crocodiles",
+      "monkeys": "monkeys",
+      "apes": "great apes",
+      "wildPigs": "bush pigs",
+      "tapirs": "tapirs",
+      "anteaters": "anteaters",
+      "porcupines": "porcupines",
+      "wildBuffalo": "wild buffalo",
+      "rats": "rats",
+      "fruitBats": "fruit bats",
+      "geese": "geese",
+      "grouse": "grouse",
+      "ravens": "ravens",
+      "eagles": "eagles",
+      "owls": "owls",
+      "cranes": "cranes",
+      "herons": "herons",
+      "ducks": "ducks",
+      "swans": "swans",
+      "storks": "storks",
+      "partridges": "partridges",
+      "bustards": "bustards",
+      "larks": "larks",
+      "falcons": "falcons",
+      "vultures": "vultures",
+      "crows": "crows",
+      "woodpeckers": "woodpeckers",
+      "nightingales": "nightingales",
+      "kingfishers": "kingfishers",
+      "gulls": "gulls",
+      "puffins": "puffins",
+      "pelicans": "pelicans",
+      "flamingos": "flamingos",
+      "parrots": "parrots",
+      "hornbills": "hornbills",
+      "ostriches": "ostriches",
+      "guineaFowl": "guinea fowl",
+      "jungleFowl": "jungle fowl",
+      "sandgrouse": "sandgrouse",
+      "trout": "trout",
+      "salmon": "salmon",
+      "pike": "pike",
+      "eels": "eels",
+      "perch": "perch",
+      "carp": "carp",
+      "sturgeon": "sturgeon",
+      "catfish": "catfish",
+      "herring": "herring",
+      "cod": "cod",
+      "mackerel": "mackerel",
+      "sardines": "sardines",
+      "tunny": "tunny",
+      "flatfish": "flatfish",
+      "mullet": "mullet",
+      "sharks": "sharks",
+      "oysters": "oysters",
+      "mussels": "mussels",
+      "crabs": "crabs",
+      "cuttlefish": "cuttlefish",
+      "seaTurtles": "sea turtles",
+      "jellyfish": "jellyfish",
+      "crayfish": "crayfish",
+      "vipers": "vipers",
+      "snakes": "snakes",
+      "scorpions": "scorpions",
+      "mosquitoes": "mosquitoes",
+      "horseflies": "horseflies",
+      "bees": "bees",
+      "wasps": "wasps",
+      "locusts": "locusts",
+      "ticks": "ticks",
+      "leeches": "leeches",
+      "termites": "termites",
+      "frogs": "frogs",
+      "tortoises": "tortoises",
+      "snails": "snails",
+      "dwarfWillows": "dwarf willow",
+      "pines": "pine",
+      "spruces": "spruce",
+      "larches": "larch",
+      "birches": "birch",
+      "firs": "fir",
+      "oaks": "oak",
+      "beeches": "beech",
+      "ashTrees": "ash",
+      "limeTrees": "lime blossom",
+      "alders": "alder",
+      "willows": "willow",
+      "poplars": "poplar",
+      "hazels": "hazel",
+      "hawthorns": "hawthorn",
+      "appleTrees": "crab apple",
+      "chestnuts": "chestnut",
+      "walnuts": "walnut",
+      "yews": "yew",
+      "junipers": "juniper",
+      "oliveTrees": "olive",
+      "figTrees": "fig",
+      "acacias": "acacia",
+      "tamarisks": "tamarisk",
+      "datePalms": "date palm",
+      "baobabs": "baobab",
+      "butterTrees": "butter tree",
+      "tamarinds": "tamarind",
+      "ebonyTrees": "ebony",
+      "ironwoods": "ironwood",
+      "oilPalms": "oil palm",
+      "mangroves": "mangrove",
+      "bamboos": "bamboo",
+      "bananas": "banana",
+      "breadfruit": "breadfruit",
+      "camphorTrees": "camphor",
+      "cinnamonTrees": "cinnamon",
+      "rattans": "rattan",
+      "mosses": "bog moss",
+      "lichens": "lichen",
+      "cloudberries": "cloudberries",
+      "bilberries": "bilberries",
+      "cranberries": "cranberries",
+      "heather": "heather",
+      "cottonGrass": "cotton grass",
+      "angelica": "angelica",
+      "yarrow": "yarrow",
+      "nettles": "nettles",
+      "chamomile": "chamomile",
+      "ribwort": "ribwort",
+      "mint": "water mint",
+      "thyme": "thyme",
+      "sage": "sage",
+      "wormwood": "wormwood",
+      "wildGarlic": "wild garlic",
+      "mushrooms": "mushrooms",
+      "brambles": "blackberries",
+      "foxgloves": "foxglove",
+      "hemlock": "hemlock",
+      "monkshood": "monkshood",
+      "gentians": "gentian",
+      "madder": "madder",
+      "woad": "woad",
+      "saffron": "saffron",
+      "wildFlax": "wild flax",
+      "wildHemp": "wild hemp",
+      "reeds": "reeds",
+      "liquorice": "liquorice",
+      "rhubarb": "rhubarb",
+      "featherGrass": "feather grass",
+      "tulips": "wild tulips",
+      "wildOnions": "wild onions",
+      "camelThorn": "camel thorn",
+      "aloes": "aloe",
+      "bitterMelons": "desert melon",
+      "capers": "capers",
+      "myrrhBushes": "myrrh",
+      "incenseTrees": "incense",
+      "saltbush": "saltbush",
+      "indigo": "indigo",
+      "wildCotton": "wild cotton",
+      "ginger": "ginger",
+      "turmeric": "turmeric",
+      "pepper": "pepper",
+      "wildYams": "wild yams",
+      "hibiscus": "hibiscus",
+      "elephantGrass": "elephant grass",
+      "papyrus": "papyrus",
+      "waterLilies": "water lilies",
+      "samphire": "samphire",
+      "seaweed": "seaweed"
+    },
+    "food": {
+      "reindeer": "reindeer",
+      "muskOxen": "musk ox",
+      "elk": "elk",
+      "hares": "hare",
+      "deer": "venison",
+      "boars": "boar",
+      "antelopes": "antelope",
+      "wildGoats": "wild goat",
+      "gazelles": "gazelle",
+      "wildPigs": "bush pig",
+      "tapirs": "tapir",
+      "porcupines": "porcupine",
+      "geese": "wild goose",
+      "grouse": "grouse",
+      "ducks": "duck",
+      "partridges": "partridge",
+      "bustards": "bustard",
+      "puffins": "puffin",
+      "guineaFowl": "guinea fowl",
+      "jungleFowl": "jungle fowl",
+      "seaTurtles": "turtle",
+      "hazels": "hazelnuts",
+      "appleTrees": "small sour apples",
+      "chestnuts": "chestnuts",
+      "walnuts": "walnuts",
+      "figTrees": "figs",
+      "datePalms": "dates",
+      "baobabs": "baobab fruit",
+      "tamarinds": "tamarind pods",
+      "bananas": "bananas",
+      "breadfruit": "breadfruit",
+      "cloudberries": "cloudberries",
+      "bilberries": "bilberries",
+      "cranberries": "cranberries",
+      "nettles": "nettles",
+      "brambles": "blackberries",
+      "capers": "capers",
+      "waterLilies": "water lily roots"
+    },
+    "pelt": {
+      "whiteBears": "white bear",
+      "foxes": "fox",
+      "wolves": "wolf",
+      "bears": "bear",
+      "lynxes": "lynx",
+      "beavers": "beaver",
+      "martens": "marten",
+      "wolverines": "wolverine",
+      "squirrels": "squirrel",
+      "snowLeopards": "snow leopard",
+      "bigCats": "leopard",
+      "otters": "otter"
+    },
+    "crop": {
+      "None": "nothing",
+      "Rye": "rye",
+      "Barley": "barley",
+      "Oats": "oats",
+      "Wheat": "wheat",
+      "Spelt": "spelt",
+      "Buckwheat": "buckwheat",
+      "Millet": "millet",
+      "Sorghum": "sorghum",
+      "Rice": "rice",
+      "Yams": "yams",
+      "Dates": "dates"
+    },
+    "herd": {
+      "Cattle": "cows",
+      "Sheep": "sheep",
+      "Goats": "goats",
+      "Swine": "pigs",
+      "Horses": "horses",
+      "Camels": "camels",
+      "Reindeer": "reindeer",
+      "Buffalo": "buffalo"
+    },
+    "meat": {
+      "Cattle": "beef",
+      "Sheep": "mutton",
+      "Goats": "goat",
+      "Swine": "pork",
+      "Horses": "horse meat",
+      "Camels": "camel",
+      "Reindeer": "reindeer",
+      "Buffalo": "buffalo"
+    },
+    "fabric": {
+      "Wool": "wool",
+      "Linen": "linen",
+      "Cotton": "cotton",
+      "Hide": "hide",
+      "Felt": "felt",
+      "Bark": "bark cloth"
+    }
+  },
+  "travel": {
+    "page": {
+      "title": "Travel",
+      "intro": "Choose where to leave from and where to go. The roads, the days and the dangers are those of {year}.",
+      "without": "This world was made without travel. Choose “Travel” when you make one.",
+      "from": "From",
+      "to": "To",
+      "pick": "Type the name of a town",
+      "swap": "The way back",
+      "means": "Travelling",
+      "season": "Season",
+      "unknown": "No living town has this name.",
+      "noWay": "No road in use joins {from} and {to}.",
+      "noWayNow": "No way is open for this traveller. Another season or other means may do.",
+      "dry": "Keep to dry land",
+      "total": {
+        "one": "One day in all",
+        "other": "{n} days in all"
+      },
+      "days": {
+        "one": "{n} day",
+        "other": "{n} days"
+      },
+      "ofWater": "of which {n} by water",
+      "compare": "The same way otherwise",
+      "shut": "shut",
+      "engine": "These are the days that the travellers of the chronicle took on the same roads, one way.",
+      "guess": "The chronicle only counts days for people on foot and in ships. Carts, horses and winter are worked out from them.",
+      "stage": "Stage {n}",
+      "onMap": "See {town} on the map",
+      "map": "The way on the map",
+      "route": "The road",
+      "sleep": "To sleep",
+      "noInn": "No inn. One asks at a door.",
+      "met": "On the way",
+      "fear": "To fear",
+      "tolls": "Tolls",
+      "quiet": "Nothing on this stretch is written down.",
+      "here": "Roads from here",
+      "inns": "Inns",
+      "plan": "Plan a journey from here",
+      "toHere": "{days}, {by}",
+      "day": "Day {n}",
+      "arrival": "Arrival",
+      "start": "Departure",
+      "nowhere": "No road in use leads here.",
+      "table": {
+        "to": "To",
+        "summer": "On foot",
+        "winter": "In winter",
+        "road": "Way"
+      },
+      "neighbour": "Go"
+    },
+    "means": {
+      "Foot": "on foot",
+      "Cart": "with a cart",
+      "Horse": "on horseback"
+    },
+    "season": {
+      "Summer": "in summer",
+      "Winter": "in winter"
+    },
+    "by": {
+      "Land": {
+        "Path": "by footpath",
+        "Track": "by a made road",
+        "Paved": "by a paved road"
+      },
+      "River": "by river boat",
+      "Sea": "by ship",
+      "HighSea": "by ship, out of sight of land"
+    },
+    "went": {
+      "Land": {
+        "Path": {
+          "0": "A path, made by feet and kept open by them.",
+          "1": "There is no road, only the way that everybody takes.",
+          "2": "A path. Where it splits, the deeper ruts are right more often than not."
+        },
+        "Track": {
+          "0": "A made road of earth and gravel, good until it rains.",
+          "1": "A cut road, wide enough for a cart and for the opinions of its driver.",
+          "2": "The road is marked and mended, by somebody, in some years."
+        },
+        "Paved": {
+          "0": "The road is paved, and one hears the others coming.",
+          "1": "Paving stones all the way, worn in two grooves.",
+          "2": "A paved road. Mules prefer the grass beside it."
+        }
+      },
+      "River": {
+        "0": "A boat goes down with the water and is hauled back up it.",
+        "1": "By boat. The boatman knows each sandbank by the name of whoever sat on it."
+      },
+      "Sea": {
+        "0": "The ship keeps the coast in sight and waits in the bays for wind.",
+        "1": "By sea along the shore, with the cargo getting the dry places."
+      },
+      "HighSea": {
+        "0": "The ship leaves the land behind. For days there is nothing to look at but the crew.",
+        "1": "Open water. The captain says how far it is, and the sailors say something else."
+      }
+    },
+    "winter": {
+      "Snow": "In winter the snow stops anything on wheels.",
+      "Ice": "In winter the ice keeps the ships in harbour.",
+      "Same": "Winter changes little on this road.",
+      "Slow": "Winter makes it longer."
+    },
+    "met": {
+      "Border": {
+        "0": "One leaves {the:from} and enters {the:id}.",
+        "1": "The land of {the:id} begins here. Nothing marks it but a change of temper.",
+        "2": "A row of stones: {the:from} behind, {the:id} ahead.",
+        "3": "The people of {the:id} are asked the way from here on, and those of {the:from} no longer know it."
+      },
+      "Empty": {
+        "0": "{cap:days} through country that no realm holds.",
+        "1": "Nobody rules here. For {days} one brings one’s own bread.",
+        "2": "Empty land for {days}. Smoke on the horizon is either good news or bad.",
+        "3": "For {days} there is no law but the pace of the slowest."
+      },
+      "River": {
+        "0": "A river has to be forded.",
+        "1": "A river, and no bridge. One waits for somebody to go first.",
+        "2": "The way goes through a river. Boots are carried around the neck.",
+        "3": "A ford, marked by two posts, one of which has moved."
+      },
+      "Bridge": {
+        "0": "A bridge carries the paved road over a river.",
+        "1": "A stone bridge over a river, with a bench for those who count the traffic."
+      },
+      "Pass": {
+        "0": "A pass. The weather on the other side is a surprise each time.",
+        "1": "The road climbs to a pass, and conversation stops."
+      },
+      "Marsh": {
+        "0": "{cap:days} of marsh. One walks where the last one walked.",
+        "1": "Marsh for {days}, with branches laid over the worst of it."
+      },
+      "Desert": {
+        "0": "{cap:days} of desert, crossed from well to well.",
+        "1": "Desert for {days}. One leaves at dusk and stops at noon."
+      },
+      "Ice": {
+        "0": "{cap:days} over ice, one behind the other, on a rope.",
+        "1": "Ice for {days}. What is dropped is not looked for."
+      },
+      "Ruin": {
+        "0": "{id} can be seen from here. Nobody has lived there since {year}.",
+        "1": "One passes what is left of {id}, empty since {year}. Some sleep there, to save the price of a bed.",
+        "2": "The walls of {id} stand off the road, empty since {year}. Drivers look the other way."
+      }
+    },
+    "toll": {
+      "Border": {
+        "0": "{cap:the:id} takes a toll here: for each head, and more for each hoof.",
+        "1": "A guard of {the:id} counts the bales and is paid by the bale.",
+        "2": "At the post one pays {the:id} for the right to have come.",
+        "3": "The toll of {the:id} is lower for people who do not argue."
+      },
+      "Bridge": {
+        "0": "Whoever keeps the bridge is paid on the near side.",
+        "1": "The bridge has a toll. The ford below it has a guard."
+      },
+      "Gate": {
+        "0": "At the gate of {town} the toll goes to {lord}, who holds the town.",
+        "1": "{lord} holds {town}, and has a share of whatever comes in by the gate.",
+        "2": "One pays at the gate of {town}, in the name of {lord}."
+      }
+    },
+    "halt": {
+      "Inn": "the inn at {name}",
+      "Ford": "the ford at {name}",
+      "Spring": "the spring at {name}",
+      "Well": "the well at {name}",
+      "Hut": "the hut at {name}",
+      "Barn": "the barn at {name}",
+      "Cairn": "the cairn at {name}",
+      "Tree": "the great tree at {name}",
+      "Jetty": "the landing at {name}"
+    },
+    "plain": {
+      "Inn": "an inn",
+      "Ford": "a ford where people camp",
+      "Spring": "a spring",
+      "Well": "a well",
+      "Hut": "a hut left open for travellers",
+      "Barn": "a barn",
+      "Cairn": "a cairn, with a dry place behind it",
+      "Tree": "a great tree, black with old fires",
+      "Jetty": "a landing"
+    },
+    "sign": {
+      "Lamp": "{host}’s Lamp",
+      "Kettle": "{host}’s Kettle",
+      "Bench": "{host}’s Bench",
+      "Door": "{host}’s Door",
+      "Well": "{host}’s Well",
+      "Stair": "{host}’s Stair",
+      "Cellar": "{host}’s Cellar",
+      "Stable": "{host}’s Stable",
+      "Chimney": "{host}’s Chimney",
+      "Bell": "{host}’s Bell",
+      "Table": "{host}’s Table",
+      "Boot": "{host}’s Boot",
+      "Barrel": "{host}’s Barrel",
+      "Hook": "{host}’s Hook",
+      "Blanket": "{host}’s Blanket",
+      "Oven": "{host}’s Oven",
+      "Ladder": "{host}’s Ladder",
+      "Shutter": "{host}’s Shutter",
+      "Spoon": "{host}’s Spoon",
+      "Candle": "{host}’s Candle",
+      "Anchor": "{host}’s Anchor",
+      "Oar": "{host}’s Oar",
+      "Net": "{host}’s Net",
+      "Rope": "{host}’s Rope"
+    },
+    "note": {
+      "TwoBeds": "Two beds for eight people, and the wall is the best place.",
+      "Stew": "The stew has not been off the fire for years.",
+      "Dog": "The dog decides who gets the chair by the hearth.",
+      "Widow": "The landlady asks where you are going, and tells the next guest.",
+      "Straw": "The straw is changed on the first of the month. Arrive on the second.",
+      "Cards": "No cards, no knives, no songs about the neighbours.",
+      "Early": "Everybody is woken when the first one leaves.",
+      "Songs": "A song pays for the soup, if it is a new one.",
+      "Boots": "Boots stay at the door, and do not always wait.",
+      "Ledger": "Debts are chalked up on the wall, where all can read them.",
+      "Goose": "A goose keeps the yard. It has bitten better people than you.",
+      "Stairs": "The upstairs room costs double, because it has a door.",
+      "Silent": "The landlord does not speak. Point at what you want.",
+      "Mule": "The stable is warmer than the house, and regulars know it.",
+      "Water": "The beer is good. The water is not discussed.",
+      "Sheets": "There are sheets. They are shown to guests on arrival, and put away again.",
+      "Roof": "The roof leaks over the corner table, which is cheaper.",
+      "Cat": "One pays for the cat’s dinner. It is on the bill, by name.",
+      "Window": "The window by the bar shows the whole road, so nobody arrives by surprise.",
+      "Letters": "Letters can be left here. Some have been waiting a long time.",
+      "Honest": "It is known as an honest house, by those who have tried the others.",
+      "Smoke": "The chimney draws badly, and people talk with their eyes shut.",
+      "Salt": "Supper is salted so that the beer will sell.",
+      "Cousin": "If it is full, a cousin has a barn, and the same prices."
+    },
+    "fear": {
+      "war": "A war is being fought: {war}.",
+      "brigands": "There are brigands around {town}.",
+      "plague": "The plague is in {town}.",
+      "waylaid": {
+        "one": "One journey on this road came to a bad end in the last fifty years.",
+        "other": "{n} journeys on this road came to a bad end in the last fifty years."
+      },
+      "beast": {
+        "0": "There are {beast} in this country.",
+        "1": "People here do not go out alone at dusk, because of the {beast}.",
+        "2": "Of the beasts here, travellers ask first about the {beast}."
+      }
+    }
+  },
   "mines": {
     "title": "Seams",
     "open": {

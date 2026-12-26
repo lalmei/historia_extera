@@ -96,7 +96,7 @@ internal static class DailyLife
 
     internal static readonly Line[] Poor = Lines(
         "Pot:crop,greens Crust:bread Heads:crop,fish Nuts:bread,fruit Blood:bleeds,crop Whey:milk,crop Snare:crop,game Soup:greens,crop "
-        + "Beans:crop Roof:fish Weevils:crop Meal:crop Husks:crop Market:crop,market Cold:crop,timber "
+        + "Beans:crop Roof:fish Weevils:crop Meal:crop Husks:bread Market:crop,market Cold:crop,timber "
         + "Bones: Shavings:nocrop Broth:nocrop,fish Tallow:nocrop Marrow:nocrop");
 
     internal static readonly Line[] Rich = Lines(
@@ -117,7 +117,7 @@ internal static class DailyLife
         + "Earth0:earth,temperate Earth1:earth,temperate Earth2:earth,temperate EarthHot0:earth,hot EarthHot1:earth,hot EarthHot2:earth,hot");
 
     internal static readonly Line[] Days = Lines(
-        "Farming0:Farming Farming1:Farming Farming2:Farming Pastoral0:Pastoral Pastoral1:Pastoral Fishing0:Fishing Fishing1:Fishing "
+        "Farming0:Farming,crop Farming1:Farming Farming2:Farming Pastoral0:Pastoral Pastoral1:Pastoral Fishing0:Fishing Fishing1:Fishing "
         + "Mining0:Mining Mining1:Mining Trade0:Trade Trade1:Trade Trade2:Trade Crafts0:Crafts Crafts1:Crafts Crafts2:Crafts "
         + "Shrine0:Shrine Shrine1:Shrine Military0:Military Military1:Military None0:None None1:None None2:None");
 
@@ -218,7 +218,7 @@ internal static class DailyLife
         WorldState world, Settlement town, Region region, List<Species> wild, Crop crop, Beast herd, DetMap<string, int> used)
     {
         IRng rng = world.Root.Fork("daily", town.Id.ToDiscriminator());
-        Species? fish = One("fish", WildUse.Catch), game = One("game", WildUse.Meat), greens = One("greens", WildUse.Greens);
+        Species? fish = One("fish", WildUse.Catch, WildKind.Fish), game = One("game", WildUse.Meat, WildKind.Beast, WildKind.Bird), greens = One("greens", WildUse.Greens);
         Species? fruit = One("fruit", WildUse.Fruit), fur = One("fur", WildUse.Fur), dye = One("dye", WildUse.Dye), spice = One("spice", WildUse.Spice);
         int? stone = world.Features.TownFires?.Calamities.FirstOrDefault(one => one.SettlementId == town.Id && one.InStone)?.AnsweredYear;
         Drink drink = DrinkOf(region, crop, herd, wild, rng.Fork("drink"));
@@ -276,9 +276,9 @@ internal static class DailyLife
         // Only what one of the lines speaks of.
         Species? Said(string need, Species? one) => spoken.Contains("," + need + ",", StringComparison.Ordinal) ? one : null;
 
-        Species? One(string slot, WildUse use)
+        Species? One(string slot, WildUse use, params WildKind[] kinds)
         {
-            List<Species> may = wild.Where(one => one.Use == use).ToList();
+            List<Species> may = wild.Where(one => one.Use == use && (kinds.Length == 0 || kinds.Contains(one.Kind))).ToList();
             return may.Count == 0 ? null : rng.Fork(slot).Pick(may);
         }
     }
