@@ -328,10 +328,10 @@ internal static class Folklore
         return Written(world, seed.SubjectId) || Written(world, seed.WhoId);
     }
 
-    private static bool Written(WorldState world, Settlement town) =>
+    internal static bool Written(WorldState world, Settlement town) =>
         IsWritten(world, town.CivilizationId) || IsWritten(world, town.FoundedBy);
 
-    private static bool Written(WorldState world, EntityId id) => id.Kind switch
+    internal static bool Written(WorldState world, EntityId id) => id.Kind switch
     {
         EntityKind.Figure when world.Figures.Contains(id) =>
             IsWritten(world, world.Figures[id].CivilizationId) || world.History?.Casting.IsCast(world.Figures[id]) == true,
@@ -343,7 +343,7 @@ internal static class Folklore
         _ => false,
     };
 
-    private static bool IsWritten(WorldState world, EntityId realm) => world.Peoples?.IsWritten(realm) == true;
+    internal static bool IsWritten(WorldState world, EntityId realm) => world.Peoples?.IsWritten(realm) == true;
 
     // -----------------------------------------------------------------------
     // The telling
