@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { frenchName } from './i18n/french.ts';
+import { frenchName, withArticle } from './i18n/french.ts';
 import { fileURLToPath } from 'node:url';
 import {
   HOUSE_END_LABELS, HOUSE_KIND_LABELS, housesIn, isStanding, shelfOf, successorOf, worksLostIn,
@@ -107,6 +107,7 @@ test('the pages, the lines and every phrase of the engine have a French wording'
 test('a house has its name in French', () => {
   assert.equal(frenchName('Library of Dunmere'), 'Bibliothèque de Dunmere');
   assert.equal(frenchName('New Library of Dunmere'), 'Nouvelle bibliothèque de Dunmere');
+  assert.equal(withArticle('de', 'Nouvelle bibliothèque de Dunmere'), 'de la Nouvelle bibliothèque de Dunmere');
   assert.equal(frenchName('Library of the Monastery of Dunmere'), 'Bibliothèque du Monastère de Dunmere');
 });
 

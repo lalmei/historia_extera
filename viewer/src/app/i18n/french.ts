@@ -72,7 +72,7 @@ export function frenchArticle(mark: ArticleMark, text: string): { prefix: string
 
   const [first = '', second = ''] = text.split(/\s+/, 2);
   const gender = genders.get(first) ??
-    (/^(?:\d+e|\p{Lu}\p{L}+ième)$/u.test(first) ? genders.get(capital(second)) : undefined);
+    (/^(?:\d+e|\p{Lu}\p{L}+ième|Nouve(?:au|l|lle))$/u.test(first) ? genders.get(capital(second)) : undefined);
   const elided = vowel.test(text);
 
   if (gender) {

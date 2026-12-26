@@ -95,6 +95,15 @@ reads the history.
 In a world made from a [pack of peoples](peoples.md), no legend is about the peoples, the towns and the people an author wrote,
 blames them, or is told by them. `--with free-legends` lifts that. `--with all` does not include it.
 
+## Papers
+
+`--with papers` adds what people of the time wrote: letters, treaties, records of a trial, notices, travel notes, wills, reports,
+petitions and merchants' accounts. There are about 50 in 500 years, and never more than 90. Each rests on events of the chronicle and is
+written from where its author stood, so it may flatter, complain or lie. It only reads the history.
+
+In a world made from a [pack of peoples](peoples.md), no paper is by, to or about the peoples, the towns and the people an
+author wrote. `--with free-peoples` lifts that. `--with all` does not include it.
+
 ## Early centuries
 
 A history made from a [pack with origins](peoples.md#what-came-before) starts in a country full of people, yet the

@@ -570,6 +570,19 @@ The page also reports:
 The portrait mark is a sigil. The simulation exports no physical appearance, so the viewer
 does not fabricate one.
 
+## Papers of the time
+
+In a world made with `--with papers`, the **Knowledge** menu has **Papers**: letters, treaties, trials, notices, travel notes,
+wills, reports, petitions and accounts. The list can be narrowed by kind, realm and century, and searched by the words of
+the papers themselves. The address is `#/papers`, and each paper has its own, such as `#/papers/12`.
+
+A paper says what its author wanted to say. Beside it stand the events as the chronicle has them, and one line on what
+the author leaves out, bends or could not know. Below it is where the paper is kept in the last year, and in what state. A letter and its reply,
+or two reports of one battle, lead to each other.
+
+**Print** gives the paper alone on one page, black on white. **Copy as text** gives it as plain text. The pages of people, towns, realms, wars and
+lost things list the papers by them or about them.
+
 ## Knowledge
 
 The **Knowledge** section reads the claim record: what people in the world said about it, on
