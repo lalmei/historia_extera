@@ -8857,3 +8857,27 @@ does not ask for it.
 
 **Whole sentences, not a grammar.** A few hundred lines written by hand in each language read better than sentences built from parts.
 The cost is that lines come back in a long history.
+
+## Summary sheets and levels of truth (26 December 2026)
+
+**Pure data first.** A sheet is built from the last year of the export, apart from the page, so that the page and its Markdown
+draw the same sections.
+
+**Five levels of truth.** They keep the existing Canon, Scheduled and Generated labels, and add Rumour and Legend for what people
+tell. What the file does not settle counts as generated, never as the author's.
+
+**A hook has no outcome.** It is a recorded state or event that nothing recorded later closes. Several people with one aim are one
+hook.
+
+**A rumour does not correct itself.** It used to end with the true figure. The chronicle's own line now stands beside it.
+
+## A world as text files (26 December 2026)
+
+**One folder for each realm.** Towns, rulers and wars hang on realms, so the folders do too, and the summary names the culture. What
+belongs to nobody has a folder of its own.
+
+**Every dated line says how far to rely on it**, with ids that never change.
+
+**Routine events are left out**, and a century keeps 35, so that a page stays under about 30 KB.
+
+**A small ZIP writer of our own**, without compression, to avoid a dependency.

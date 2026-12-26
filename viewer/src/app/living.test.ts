@@ -43,8 +43,8 @@ test('techniques, heresies, fires, signs and rumours are told in both languages'
       'At Dunmere, dead fish covered the shore.',
       'À Dunmere, des poissons morts couvrent le rivage.'],
     [{ kind: 'RumourGrown', subject: 'civ:2', location: 'set:1', data: { said: '400', true: '137' } },
-      'In Sorrel, they say that 400 people died at Dunmere. There were 137.',
-      'Chez Sorrel, on raconte que 400 personnes sont mortes à Dunmere. Il y en eut 137.'],
+      'In Sorrel, they say that 400 people died at Dunmere.',
+      'Chez Sorrel, on raconte que 400 personnes sont mortes à Dunmere.'],
   ];
   for (const [event, english, french] of cases) {
     assert.equal(told('en', event), english);

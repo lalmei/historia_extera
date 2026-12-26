@@ -27,7 +27,7 @@ export const TRUTH_HINTS: Readonly<Record<Truth, string>> = {
   scheduled: ORIGIN_HINTS.scheduled,
   generated: ORIGIN_HINTS.generated,
   rumour: 'Told in a realm about what happened elsewhere. It may be wrong',
-  legend: 'A tale written down long after. It may be wrong',
+  legend: 'A tale told long after. It may be wrong',
 };
 
 export const truthOfOrigin = (origin: Origin | undefined): Truth =>

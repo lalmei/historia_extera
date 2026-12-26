@@ -2,15 +2,15 @@ import { useMemo, useState } from 'react';
 import { Badge, EntityLink, PageTitle, Panel } from '../components/common';
 import { NarratedEvent } from '../components/EventList';
 import {
-  isAbout, isForgotten, LEGEND_KINDS, plainLine, presentTelling, taleLine,
+  isAbout, isForgotten, LEGEND_KINDS, plainLine, presentTelling, taleLine, taleWorld,
   type Legend, type LegendKind, type TaleSlot, type TaleWorld, type Telling,
 } from '../features/legends.ts';
 import { useLanguage } from '../i18n/LanguageProvider';
 import type { Language, LinkedPart } from '../i18n/translations.ts';
 import { translateIn } from '../i18n/translations.ts';
 import { href } from '../router';
-import { figureOf, type World } from '../store';
-import type { EntityId, Settlement } from '../types';
+import type { World } from '../store';
+import type { EntityId } from '../types';
 
 const BODY: TaleSlot[] = ['opening', 'core', 'reason', 'said', 'marvel', 'custom'];
 const PAGE = 24;
@@ -20,12 +20,6 @@ function useWords() {
   return { language, t: (key: string, values?: Record<string, string | number>) => translateIn(language, 'folklore', `page.${key}`, values) };
 }
 
-const tellers = (world: World): TaleWorld => ({
-  nameOf: world.nameOf,
-  sexOf: (id) => figureOf(world, id)?.sex,
-  isEmpty: (town) => (world.byId.get(town) as Settlement | undefined)?.abandonedYear !== undefined,
-});
-
 function Line({ world, parts }: { world: World; parts: LinkedPart[] }) {
   return parts.map((part, index) => (part.type === 'text'
     ? <span key={index}>{part.text}</span>
@@ -34,7 +28,7 @@ function Line({ world, parts }: { world: World; parts: LinkedPart[] }) {
 
 function Lines({ world, legend, telling, slots }: { world: World; legend: Legend; telling: Telling; slots: TaleSlot[] }) {
   const { language } = useLanguage();
-  const known = tellers(world);
+  const known = taleWorld(world);
   return slots.map((slot) => {
     const parts = taleLine(language, known, legend, telling, slot);
     return parts.length > 0 && <span key={slot}><Line world={world} parts={parts} />{' '}</span>;
@@ -51,7 +45,7 @@ function changed(telling: Telling, from: Telling | undefined): TaleSlot[] {
 /** One legend as it is told now, the fact under it, and how the tale went from town to town. */
 function Tale({ world, legend }: { world: World; legend: Legend }) {
   const { language, t } = useWords();
-  const known = tellers(world);
+  const known = taleWorld(world);
   const now = presentTelling(legend, known);
   const { events } = world.export;
   const facts = (legend.eventIds ?? []).flatMap((id) => events[id] ?? []);
@@ -123,7 +117,7 @@ export function LegendsPage({ world }: { world: World }) {
   const [kind, setKind] = useState<LegendKind | null>(null);
   const [search, setSearch] = useState('');
   const texts = useMemo(() => {
-    const known = tellers(world);
+    const known = taleWorld(world);
     return (made?.all ?? []).map((legend) => ({ legend, text: textOf(legend, language, known) }));
   }, [world, made, language]);
   const wanted = search.trim().toLocaleLowerCase();

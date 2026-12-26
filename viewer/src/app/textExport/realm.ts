@@ -8,6 +8,7 @@ import {
 import { bondsAt, historicalSignificance, knownFor, lifeSummary, relationshipImportance, relationshipReading, type LifeContext } from '../biography.ts';
 import { livingOf, waterWord } from '../features/herds.ts';
 import { landAt, soilWord, woodsWord } from '../features/land.ts';
+import { plainLine, presentTelling, taleLine, taleWorld, type TaleSlot, type Telling } from '../features/legends.ts';
 import { asEvent, rumoursToldIn, type Rumour } from '../features/rumours.ts';
 import { HOUSE_END_LABELS, HOUSE_KIND_LABELS } from '../houseOfLetters.ts';
 import { capital } from '../i18n/french.ts';
@@ -25,7 +26,7 @@ import { frenchName } from '../i18n/french.ts';
 import {
   centuries, isLived, keepBest, keptLine, MOST_PER_CENTURY, siteOf, standsAtTheEnd, weightOf, type Context, type Truth,
 } from './context.ts';
-import { entry, line, link, plain, words, type Block, type Page, type Section } from './markdown.ts';
+import { entry, line, link, plain, plainPart, words, type Block, type Page, type Section } from './markdown.ts';
 
 /**
  * The pages of one realm. Each function writes one theme from what the file holds, and leaves out a section that would
@@ -565,13 +566,25 @@ function bookOf(ctx: Context, book: Artifact, truth = ctx.truthOf(book.id)): Blo
 
 const MOST_RUMOURS = 20;
 
-/**
- * The place for `features.legends`, which this export does not read yet: the tales towns tell of a person, a ruin or a
- * disaster. Give an `entry`-like heading for each legend of the realm, then a `ctx.dated(telling.year, text, 'legend',
- * [legend.subjectId, telling.tellerId])` for each telling, written with `taleLine`. An empty list writes no section.
- */
-function folkTales(_ctx: Context, _realm: Civilization): Block[] {
-  return [];
+/** The tales of a realm's people and places: each as it is told now, what the chronicle has of it, and who else told it. */
+function folkTales(ctx: Context, realm: Civilization): Block[] {
+  const { world, w } = ctx;
+  const known = taleWorld(world);
+  const own = new Set([realm.id, ...[...ctx.townsOf(realm.id), ...ctx.emptyOf(realm.id)].map(({ id }) => id)]);
+  return (world.export.features?.legends?.all ?? []).filter(({ placeId, subjectId }) => own.has(placeId) || own.has(subjectId)).flatMap((legend) => {
+    const now = presentTelling(legend, known);
+    const say = (telling: Telling, slots: readonly TaleSlot[]) => slots
+      .map((slot) => taleLine(w.language, known, legend, telling, slot).map((part) => (part.type === 'text' ? plainPart(part.text) : ctx.name(part.id))).join(''))
+      .filter(Boolean).join(' ');
+    const facts = (legend.eventIds ?? []).flatMap((id) => world.export.events[id] ?? []);
+    return [
+      { text: plain(plainLine(taleLine(w.language, known, legend, now, 'title'), known)), heading: 1 },
+      words(`${say(now, ['opening', 'core', 'reason', 'said', 'marvel', 'custom'])} ${ctx.mark('legend')}`),
+      ...facts.map((event) => line(w.pair(w.t('chronicleSays'), `**${event.year}** · ${ctx.tell(event)} ${ctx.mark(ctx.truthOfEvent(event))}`))),
+      ...legend.tellings.filter((one) => one !== now)
+        .map((one) => ctx.dated(one.year, say(one, ['reason', 'said', 'marvel', 'custom']), 'legend', [one.tellerId])),
+    ];
+  });
 }
 
 export function legends(ctx: Context, realm: Civilization): Page {

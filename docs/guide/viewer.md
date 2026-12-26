@@ -460,7 +460,7 @@ A badge says how far to rely on something. Point at it for a line of explanation
 
 - **Canon**, **Scheduled** and **Generated** are the three labels of [Written history](#written-history).
 - **Rumour**: told in one realm about what happened elsewhere, in a world made with `rumours`.
-- **Legend**: a tale written down long after, in a book of that kind.
+- **Legend**: a tale told long after, in a book of that kind or in a world made with `legends`.
 
 On a town or a person you named, **Canon** covers the name and that it exists. The dates below have labels of their own.
 In a world with no author, entity pages have no badge, except the book of a legend.

@@ -1,5 +1,6 @@
 import { capital, frenchArticle, type ArticleMark } from '../i18n/french.ts';
 import { translateIn, translationTree, type Language, type LinkedPart } from '../i18n/translations.ts';
+import { figureOf, settlementOf, type World } from '../store.ts';
 import type { EntityId, Sex } from '../types.ts';
 
 export type LegendKind = 'Person' | 'Ruin' | 'Disaster' | 'Beast' | 'LostThing' | 'Origin';
@@ -45,6 +46,12 @@ export interface TaleWorld {
   /** Whether nobody lives in the town any more. */
   isEmpty(town: EntityId): boolean;
 }
+
+export const taleWorld = (world: World): TaleWorld => ({
+  nameOf: world.nameOf,
+  sexOf: (id) => figureOf(world, id)?.sex,
+  isEmpty: (town) => settlementOf(world, town)?.abandonedYear !== undefined,
+});
 
 const PRONOUNS: Record<Language, Record<'Male' | 'Female', Record<string, string>>> = {
   en: {

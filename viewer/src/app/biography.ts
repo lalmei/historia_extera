@@ -1,6 +1,6 @@
 import { residenceAt } from './residences.ts';
 import { translateIn, type Language } from './i18n/translations.ts';
-import { phrase } from './i18n/french.ts';
+import { frenchArticle, phrase } from './i18n/french.ts';
 import { highestPost, lettersTitle } from './letters.ts';
 import { loreLabel, frCount, localizedEpithet, standingSentenceFr } from './i18n/lore.ts';
 import { hasRecordedStops } from './journey.ts';
@@ -1514,6 +1514,8 @@ export function lifeSummary(
   told.forEach((deed, index) => {
     text(index === 0 ? ` ${pronoun} ` : translateIn(lang, 'inline', 'summary.and'));
     text(translateIn(lang, 'inline', SUMMARY_VERBS[deed.key]!));
+    // French names a war or a work with its article: "remporta la Guerre de Sonka".
+    if (lang === 'fr' && (deed.key === 'victory' || deed.key === 'commission')) text(frenchArticle('le', ctx.nameOf(deed.aboutId!)).prefix);
     link(deed.aboutId!);
   });
   if (told.length > 0) text('.');

@@ -745,10 +745,10 @@ public static class Narration
         Set(EventKind.OmenSeen, "At {subject}, {data:sign}.");
         Set(EventKind.OmenRemembered, "At {subject}, {data:what} would later be told as a warning.");
 
-        Set(EventKind.RumourGrown, "In {subject}, they say that {data:said} people died at {location}. There were {data:true}.");
+        Set(EventKind.RumourGrown, "In {subject}, they say that {data:said} people died at {location}.");
         Set(EventKind.RumourBlamed, "In {subject}, they say that {object} had a hand in what befell {location}.");
         Set(EventKind.RumourPunished, "In {subject}, they say that {location} paid for not following {the}{extra:rel}.");
-        Set(EventKind.RumourMisplaced, "In {subject}, they tell it of {object}. It was {location}.");
+        Set(EventKind.RumourMisplaced, "In {subject}, they say that it happened to {object}, and nobody there names {location}.");
         Set(EventKind.RumourDenied, "In {subject}, nobody will say what was done at {location}.");
         Set(EventKind.RumourWon, "In {subject}, they say that they won {the}{location} against {object}.");
         Set(EventKind.RumourBetrayed, "In {subject}, they say that {the}{location} was lost by treason, and never to {object}.");

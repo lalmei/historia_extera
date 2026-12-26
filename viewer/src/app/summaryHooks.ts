@@ -16,6 +16,8 @@ interface Hook {
   kind: string;
   /** What to tell first. */
   weight: number;
+  /** What a plan is for: several people may set out for the same thing. */
+  aim?: string;
   parts: NarrationPart[];
 }
 
@@ -36,14 +38,16 @@ function reading(world: World, words: SheetWords): Reading {
   return {
     world, words, last: lastYearOf(world), end: world.export.meta.endYear, hooks,
     add: (kind, weight, slots, sentence = kind) => {
-      hooks.push({ kind, weight, parts: words.say(`hook${sentence}`, slots) });
+      hooks.push({ kind, weight, aim: slots.data?.objective?.toString(), parts: words.say(`hook${sentence}`, slots) });
     },
   };
 }
 
 /** The strongest of each kind, then a second of a kind while there are too few. */
 function chosen(hooks: Hook[]): NarrationPart[][] {
-  const sorted = [...hooks].sort((a, b) => b.weight - a.weight);
+  const aims = new Set<string>();
+  const sorted = [...hooks].sort((a, b) => b.weight - a.weight)
+    .filter(({ aim }) => aim === undefined || (!aims.has(aim) && aims.add(aim)));
   const kinds = new Set<string>();
   const first = sorted.filter(({ kind }) => !kinds.has(kind) && kinds.add(kind));
   const more = sorted.filter((hook) => !first.includes(hook)).slice(0, Math.max(0, FEW - first.length));

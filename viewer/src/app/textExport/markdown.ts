@@ -61,6 +61,9 @@ export function plain(text: string): string {
   return text.replace(/[\uE000-\uE002]/g, '').replace(/\s—\s/g, ', ').replace(/[\\`*_[\]<>|]/g, '\\$&').replace(/\s*\n\s*/g, ' ').trim().replace(/^([#+-]|\d+[.)])(?=\s)/, '\\$1');
 }
 
+/** A piece from inside a sentence: the same, with the spaces at its ends kept. */
+export const plainPart = (text: string): string => `${/^\s/.test(text) ? ' ' : ''}${plain(text)}${/\S\s$/.test(text) ? ' ' : ''}`;
+
 export const line = (text: string, ...holds: EntityId[]): Block => ({ text: `- ${text}`, holds });
 export const words = (text: string): Block => ({ text });
 export const entry = (id: EntityId, name: string): Block => ({ text: name, heading: 1, id });

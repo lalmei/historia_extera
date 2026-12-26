@@ -1,5 +1,6 @@
 import { lifeSummary, type LifeContext } from './biography.ts';
 import { endingOf } from './ending.ts';
+import { isAbout, presentTelling, taleLine, taleWorld } from './features/legends.ts';
 import { asEvent, rumoursAbout } from './features/rumours.ts';
 import { stateName, stillThere } from './features/ruinText.ts';
 import { loreLabel } from './i18n/lore.ts';
@@ -448,12 +449,9 @@ function rumoursOf({ world, language, templates }: Making, id: EntityId): Summar
     });
 }
 
-/**
- * The legends about this place, realm or person. Any other source of legends belongs here, each as a line
- * whose truth is `legend`, within `MOST_LEGENDS`: the badge, the page and the text follow by themselves.
- */
+/** The legends about this place, realm or person: the books first, then what is only told. */
 function legendsOf({ world, language, last }: Making, id: EntityId): SummaryLine[] {
-  return last.legends
+  const books = last.legends
     .filter(({ tomeContents: contents }) => contents!.subjectId === id
       || (kindOf(id) !== 'fig' && contents!.sections[0]?.references?.includes(id)))
     .slice(0, MOST_LEGENDS)
@@ -464,6 +462,19 @@ function legendsOf({ world, language, last }: Making, id: EntityId): SummaryLine
       ],
       truth: truthOfPassage(world, { book }),
     }));
+
+  const known = taleWorld(world);
+  const tales = (world.export.features?.legends?.all ?? [])
+    .filter((legend) => isAbout(legend, id) && !legend.tellings.some(({ bookId }) => bookId !== undefined))
+    .slice(0, MOST_LEGENDS - books.length)
+    .map((legend): SummaryLine => {
+      const telling = presentTelling(legend, known);
+      return {
+        parts: joinParts((['opening', 'core', 'marvel'] as const).map((slot) => taleLine(language, known, legend, telling, slot))),
+        truth: 'legend',
+      };
+    });
+  return [...books, ...tales];
 }
 
 // As text -------------------------------------------------------------------------------------------
