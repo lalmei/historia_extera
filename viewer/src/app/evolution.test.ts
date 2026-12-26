@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { archiveParams, evolutionURL, planetBody, planetLayers, planetURL, startPlanetRun } from './evolution/planet.ts';
+import { archiveParams, evolutionURL, planetBody, planetFile, planetLayers, planetURL, startPlanetRun } from './evolution/planet.ts';
 import { eraHref, linkedEra } from './router.ts';
 import { translationsIn } from './i18n/translations.ts';
 
@@ -21,6 +21,18 @@ test('new planets use the selected Historia seed and the 1.2 billion year recipe
   assert.equal(evolutionURL(), '/orogen/evolution.html?historia=load');
   assert.equal(planetURL('one world.json.gz'), '/api/worlds/planet/one%20world.json.gz');
   assert.equal(planetURL('one world.json.gz', false), '/worlds/one%20world.orogen', 'a site without a server has the file itself');
+  assert.equal(planetURL('world-s1-orogen.json.gz', false), '/worlds/world-s1.orogen');
+});
+
+test('a site may hold its planet whole or in parts', async (t) => {
+  const site: Record<string, string> = { '/worlds/cut.orogen.1': 'PK', '/worlds/cut.orogen.2': '..end', '/worlds/whole.orogen': 'PK' };
+  t.mock.method(globalThis, 'fetch', async (url: string) => new Response(site[url] ?? '', { status: url in site ? 200 : 404 }));
+  const { signal } = new AbortController();
+  const cut = await planetFile('cut-orogen.json.gz', signal, false);
+  assert.equal(await cut.file.text(), 'PK..end');
+  assert.equal(cut.href, undefined);
+  assert.equal((await planetFile('whole-orogen.json.gz', signal, false)).href, '/worlds/whole.orogen');
+  await assert.rejects(planetFile('none-orogen.json.gz', signal, false), /404/);
 });
 
 test('the Historia sampler receives four numerical planes followed by the whole original archive', async () => {

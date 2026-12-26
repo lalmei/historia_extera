@@ -49,7 +49,23 @@ const BASE = (import.meta.env?.BASE_URL ?? '/').replace(/\/?$/, '/');
 /** The planet beside a history. A published site has no server to ask, only the two files. */
 export const planetURL = (name: string, server = CAN_GENERATE || !import.meta.env) => (server
   ? '/api/worlds/planet/' + encodeURIComponent(name)
-  : BASE + 'worlds/' + encodeURIComponent(name.replace(/\.json(\.gz)?$/, '.orogen')));
+  : BASE + 'worlds/' + encodeURIComponent(name.replace(/(-orogen)?\.json(\.gz)?$/, '.orogen')));
+
+/** The planet's file, and where it can be downloaded. Hosts that refuse files over a hundred
+ * megabytes hold it cut into `.orogen.1`, `.orogen.2` and so on, which are joined here. */
+export async function planetFile(name: string, signal: AbortSignal, server = CAN_GENERATE || !import.meta.env) {
+  const href = planetURL(name, server);
+  const whole = await fetch(href, { signal, cache: server ? 'no-store' : 'default' });
+  if (whole.ok) return { file: await whole.blob(), href };
+  const parts: Blob[] = [];
+  while (!server) {
+    const part = await fetch(`${href}.${parts.length + 1}`, { signal });
+    if (!part.ok) break;
+    parts.push(await part.blob());
+  }
+  if (!parts.length) throw new Error('Planet · HTTP ' + whole.status);
+  return { file: new Blob(parts), href: undefined };
+}
 
 /** The settings a saved planet's history was run with, which its file name records. */
 export function archiveParams(name: string): RunParams | undefined {
@@ -78,9 +94,8 @@ export async function readBirth(seed: number, signal: AbortSignal): Promise<Worl
 }
 
 export async function openPlanet(bridge: PlanetBridge, name: string, signal: AbortSignal) {
-  const res = await fetch(planetURL(name), { signal, cache: 'no-store' });
-  if (!res.ok) throw new Error('Planet · HTTP ' + res.status);
-  await bridge.load(await res.blob(), planetURL(name));
+  const { file, href } = await planetFile(name, signal);
+  await bridge.load(file, href);
   return bridge.ready;
 }
 

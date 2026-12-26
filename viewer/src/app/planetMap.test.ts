@@ -13,6 +13,9 @@ test('only a local library export may load the matching saved planet', () => {
   for (const source of ['worlds/world.json', 'other/' + name, 'https://example.org/worlds/' + name]) {
     assert.equal(companionName(source, base), undefined);
   }
+  const site = 'https://example.org/my-site/#/map';
+  assert.equal(companionName('/my-site/worlds/' + name, site, '/my-site/'), name, 'a site under its own folder');
+  assert.equal(companionName('/worlds/' + name, site, '/my-site/'), undefined);
 });
 
 test('the globe preserves the north-west origin, elevations and water of a standalone export', () => {
