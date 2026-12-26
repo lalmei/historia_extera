@@ -1949,7 +1949,8 @@
       "dates": "Dates marquantes",
       "people": "Qui compte",
       "told": "Ce qu’on raconte, et qui peut être faux",
-      "hooks": "Accroches de jeu"
+      "hooks": "Accroches de jeu",
+      "ways": "Comment on y vit"
     },
     "hooksNote": "Ce que l’an {year} laisse ouvert. Rien ici ne dit comment cela finit.",
     "more": "et {n} de plus",
@@ -2074,6 +2075,16 @@
         "one": "Royaume",
         "other": "Royaumes"
       }
+    },
+    "way": {
+      "law": "Loi",
+      "feast": "Fête",
+      "saying": "Dicton",
+      "poor": "À table",
+      "drink": "À boire",
+      "inn": "Auberge",
+      "paper": "Papier",
+      "clue": "Indice"
     }
   },
   "sheetText": {
@@ -8440,7 +8451,11 @@
       "plagues": "epidemies",
       "disasters": "catastrophes",
       "techniques": "techniques",
-      "ruins": "ruines"
+      "ruins": "ruines",
+      "customs": "lois-et-fetes",
+      "papers": "papiers",
+      "secrets": "secrets",
+      "truths": "secrets-la-verite"
     },
     "page": {
       "summary": "Résumé",
@@ -8460,7 +8475,11 @@
       "plagues": "Épidémies et maladies des bêtes",
       "disasters": "Catastrophes et terres épuisées",
       "techniques": "Techniques",
-      "ruins": "Ruines"
+      "ruins": "Ruines",
+      "customs": "Lois, fêtes et dictons",
+      "papers": "Papiers de l’époque",
+      "secrets": "Secrets et conflits ouverts",
+      "truths": "La vérité sur les secrets"
     },
     "about": {
       "written": "ce que l’auteur a écrit et demandé",
@@ -8472,7 +8491,11 @@
       "trade": "routes, prix, monnaie, métiers, mines",
       "books": "ce qui s’y est écrit, et ce que l’on y garde",
       "legends": "ce que l’on raconte, vrai ou faux",
-      "daily": "travail, nourriture, terres, maisons, usages"
+      "daily": "travail, nourriture, terres, maisons, usages",
+      "customs": "ce qui est permis, ce que l’on fête, ce que l’on dit",
+      "papers": "lettres, traités, procès et avis",
+      "secrets": "qui veut quoi, pistes d’indices, groupes cachés",
+      "truths": "les réponses. À ne pas ouvrir si vous voulez les chercher"
     },
     "section": {
       "glance": "En bref",
@@ -8517,7 +8540,6 @@
       "food": "Troupeaux, pêche et famine",
       "land": "Champs et forêts",
       "homes": "Maisons et eau",
-      "customs": "Usages de la foi",
       "world": "Le monde",
       "biomes": "Terres",
       "comets": "Comètes",
@@ -8534,7 +8556,21 @@
       "example": "Exemple",
       "folders": "Comment les dossiers sont rangés",
       "marks": "Comment lire les marques",
-      "leftOut": "Ce qui a été laissé de côté"
+      "leftOut": "Ce qui a été laissé de côté",
+      "laws": "Lois et coutumes",
+      "feasts": "Fêtes",
+      "sayings": "Dictons et jurons",
+      "tables": "Comment on y mange, s’habille et vit",
+      "remedies": "Remèdes",
+      "wild": "Bêtes et plantes du pays",
+      "journeys": "À combien de jours sont les voisins, à pied",
+      "inns": "Auberges",
+      "papers": "Par ordre de date",
+      "open": "Conflits ouverts en {year}",
+      "trails": "Pistes",
+      "groups": "Groupes cachés",
+      "truths": "Ce qui s’est vraiment passé",
+      "faithWays": "Usages de la foi"
     },
     "fact": {
       "years": "Années",
@@ -8799,7 +8835,19 @@
     "hunger": {
       "one": "Une seule famine en cent ans, en {last}, à {town}.",
       "other": "En cent ans, la famine a frappé {n} fois une localité ou une autre. La dernière remonte à {last}, à {town}."
-    }
+    },
+    "customsIntro": "Chacun est né de quelque chose que contient la chronique, et qui est donné en dessous.",
+    "papersIntro": "Chacun fut écrit par quelqu’un qui n’en savait pas plus, et qui voulait quelque chose. Ce que dit la chronique est en dessous.",
+    "secretsIntro": "Rien ici ne donne de réponse. Les événements sont ceux de la chronique ; ce qu’il y a derrière a été imaginé pour s’y accorder.",
+    "truthsIntro": "Cette page dévoile tout.",
+    "notAdvice": "Ce sont les remèdes d’un monde inventé, pas des conseils de santé.",
+    "otherSide": "L’autre côté de l’affaire",
+    "clue": "Indice {n}",
+    "leadsTo": "Mène à",
+    "truthThere": "dans un fichier à part",
+    "levers": "En main",
+    "otherCountry": "{n} autres",
+    "town": "Sa notice"
   },
   "creation": {
     "layout": {

@@ -27,31 +27,15 @@ import {
   centuries, isLived, keepBest, keptLine, MOST_PER_CENTURY, siteOf, standsAtTheEnd, weightOf, type Context, type Truth,
 } from './context.ts';
 import { entry, line, link, plain, plainPart, words, type Block, type Page, type Section } from './markdown.ts';
+import { capped, joined, page, section } from './parts.ts';
+import { living } from './stories.ts';
 
 /**
  * The pages of one realm. Each function writes one theme from what the file holds, and leaves out a section that would
  * be empty: a page with no section is not written at all.
  */
-export type Theme = 'written' | 'chronology' | 'people' | 'places' | 'faith' | 'neighbours' | 'trade' | 'books' | 'legends' | 'daily';
-
-const page = (ctx: Context, key: string, sections: (Section | undefined)[], intro?: string): Page => ({
-  name: ctx.w.t(`file.${key}`),
-  title: ctx.w.t(`page.${key}`),
-  intro,
-  sections: sections.filter((section): section is Section => section !== undefined && section.blocks.length > 0),
-});
-
-const section = (ctx: Context, key: string, blocks: readonly (Block | undefined)[], values?: Record<string, string | number>): Section => ({
-  title: ctx.w.t(`section.${key}`, values), blocks: blocks.filter((block): block is Block => block !== undefined),
-});
-
-/** The first of a list, and a last line that says how many there were when some are left out. */
-function capped<T>(ctx: Context, items: readonly T[], most: number, write: (item: T) => Block | Block[], key = 'more'): Block[] {
-  const shown = items.slice(0, most).flatMap(write);
-  return items.length > most ? [...shown, words(`*${ctx.w.t(key, { shown: ctx.w.num(most), all: ctx.w.num(items.length) })}*`)] : shown;
-}
-
-const joined = (parts: readonly (string | undefined | false)[], by = '. ') => parts.filter(Boolean).join(by);
+export type Theme = 'written' | 'chronology' | 'people' | 'places' | 'faith' | 'neighbours' | 'trade' | 'books' | 'legends' | 'customs' | 'daily'
+  | 'papers' | 'secrets' | 'truths';
 
 // ---- Summary ----
 
@@ -685,6 +669,7 @@ export function daily(ctx: Context, realm: Civilization): Page {
       line(w.t('stone', { share: w.percent(stone) })),
       line(clean === 0 ? w.t('wells') : w.t('cleanWater', { n: w.num(clean), all: w.num(fabric.length) })),
     ] : []),
-    section(ctx, 'customs', state && !state.canon?.only ? [line(`${customsOf(ctx, state)}. ${w.t('customsOf', { name: ctx.name(state.id) })}`)] : []),
+    ...living(ctx, realm),
+    section(ctx, 'faithWays', state && !state.canon?.only ? [line(`${customsOf(ctx, state)}. ${w.t('customsOf', { name: ctx.name(state.id) })}`)] : []),
   ], w.t('dailyIntro', { year: eve }));
 }

@@ -197,6 +197,15 @@ button {
   border-radius: 0.25rem;
 }
 
+/* In a layer, so that a button may still ask for its own padding. */
+@layer components {
+  .he-btn-primary,
+  .he-btn-secondary {
+    padding: 0.375rem 0.75rem;
+    font-size: 0.875rem;
+  }
+}
+
 .he-btn-secondary:hover:not(:disabled) {
   border-color: var(--primary);
   color: var(--primary);

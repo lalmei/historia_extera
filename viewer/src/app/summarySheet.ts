@@ -1,12 +1,17 @@
 import { lifeSummary, type LifeContext } from './biography.ts';
 import { endingOf } from './ending.ts';
+import { CUSTOM_TYPES, customLine, customName, customsOf, customsOfTown, isGone, namesOnly, realmCustoms } from './features/customs.ts';
 import { isAbout, presentTelling, taleLine, taleWorld } from './features/legends.ts';
 import { asEvent, rumoursAbout } from './features/rumours.ts';
 import { stateName, stillThere } from './features/ruinText.ts';
+import { lifeLine } from './features/nature.ts';
+import { papersAbout, paperTitle } from './features/papers.ts';
+import { clueLine, secretLine, trailsAt } from './features/secrets.ts';
+import { innName } from './features/travel.ts';
 import { loreLabel } from './i18n/lore.ts';
 import { getNarrationTemplates } from './i18n/narration.ts';
 import { tomePassage } from './i18n/prose.ts';
-import type { Language } from './i18n/translations.ts';
+import { translateIn, type Language } from './i18n/translations.ts';
 import { narrate, type NarrationPart } from './narrate.ts';
 import { isInEra, peopleOf } from './origins.ts';
 import { civOf, cultureOf, figureOf, settlementOf, warOf, type World } from './store.ts';
@@ -35,7 +40,7 @@ export interface SummarySheet {
   sections: SummarySection[];
 }
 
-export type SectionKey = 'state' | 'dates' | 'people' | 'told' | 'hooks';
+export type SectionKey = 'state' | 'dates' | 'people' | 'ways' | 'told' | 'hooks';
 
 export interface SummarySection {
   key: SectionKey;
@@ -79,8 +84,9 @@ export function summarySheet(world: World, id: EntityId, language: Language): Su
       ...section('state', [...ended(at), ...made.state]),
       ...section('dates', datesOf(at, id)),
       ...section('people', made.people.filter(({ parts }) => parts.length > 0)),
+      ...section('ways', waysOf(at, id)),
       ...section('told', toldOf(at, id)),
-      ...section('hooks', made.hooks.map((parts) => ({ parts }))),
+      ...section('hooks', [...made.hooks.map((parts) => ({ parts })), ...cluesOf(at, id)]),
     ],
   };
 }
@@ -370,12 +376,13 @@ const TOWN_DATES: Weights = {
   TownBurned: 65, SiegeBegan: 60, ReligionFounded: 60, SettlementRestored: 60, PlagueBegan: 60, TechniqueFound: 60, RevoltBroke: 55,
   DisasterStruck: 55, MineWorkedOut: 55, RegionCeded: 50, HistoryWritten: 50, HouseOfLettersLost: 50, HouseOfLettersFounded: 45,
   ReligionSchism: 45, BattleFought: 45, MiningRush: 42, SettlementPromoted: 40, SettlementFortified: 40, PlagueSpread: 40,
+  GroupUncovered: 55, RisingStirred: 50, GroupTried: 48, NightKilling: 45, ThingStolen: 38, GoodsSmuggled: 34,
   WaterSickened: 40, HolySiteFounded: 36, HeresyArose: 36, ReligionAdopted: 30, SettlementFamine: 25, SettlementDeclined: 20,
 };
 
 const FIGURE_DATES: Weights = {
   FigureDied: 100, RulerCrowned: 95, RulerDeposed: 90, ReligionFounded: 90, DynastyFounded: 85, FigureBorn: 80, SettlementFounded: 80,
-  ConspiracyAttempted: 80, ConspiracyExposed: 80, DuelFought: 75, TechniqueFound: 70, SuccessionDisputed: 70, RegencyBegan: 60,
+  NightKilling: 90, GroupTried: 80, ConspiracyAttempted: 80, ConspiracyExposed: 80, DuelFought: 75, TechniqueFound: 70, SuccessionDisputed: 70, RegencyBegan: 60,
   HeresyArose: 60, SpouseBetrayed: 55, FriendshipBetrayed: 55, RulerTermEnded: 52, HistoryWritten: 50, OfficeGranted: 50,
   ArtifactCreated: 45, FigureWounded: 45, FigureMarried: 45, UndertakingCompleted: 42, BattleFought: 40, JourneyWaylaid: 35,
   SkyClaimMade: 35, CraftAdvanced: 25, RankGranted: 22, OccupationTaken: 15,
@@ -429,11 +436,15 @@ function told(world: World, event: HistoryEvent, templates: Record<string, strin
 const MOST_RUMOURS = 4;
 const MOST_LEGENDS = 3;
 
-const toldOf = (at: Making, id: EntityId): SummaryLine[] => [...legendsOf(at, id), ...rumoursOf(at, id)];
+/** Papers take the place of rumours, so that a sheet stays a page. */
+function toldOf(at: Making, id: EntityId): SummaryLine[] {
+  const papers = papersOf(at, id);
+  return [...legendsOf(at, id), ...papers, ...rumoursOf(at, id, MOST_RUMOURS - papers.length)];
+}
 
-function rumoursOf({ world, language, templates }: Making, id: EntityId): SummaryLine[] {
+function rumoursOf({ world, language, templates }: Making, id: EntityId, most: number): SummaryLine[] {
   const happened = new Map(world.eventsFor(id).map((event) => [event.id, event]));
-  return rumoursAbout(world.export.features?.rumours, id, world.eventsFor(id)).slice(-MOST_RUMOURS)
+  return rumoursAbout(world.export.features?.rumours, id, world.eventsFor(id)).slice(-most)
     .map((rumour): SummaryLine => {
       const event = asEvent(rumour);
       // Many tellings name a place and not what befell it, so what did happen follows.
@@ -475,6 +486,71 @@ function legendsOf({ world, language, last }: Making, id: EntityId): SummaryLine
       };
     });
   return [...books, ...tales];
+}
+
+const MOST_PAPERS = 2;
+
+/** What people of the time wrote: their own papers before those that only name them. */
+function papersOf({ world, language, words }: Making, id: EntityId): SummaryLine[] {
+  const known = { nameOf: world.nameOf, sexOf: (one: EntityId) => figureOf(world, one)?.sex };
+  return papersAbout(world.export.features?.papers, id)
+    .map(({ paper }) => ({ paper, near: Number(paper.authorId === id) * 2 + Number(paper.toId === id) }))
+    .sort((a, b) => b.near - a.near || b.paper.year - a.paper.year).slice(0, MOST_PAPERS)
+    .map(({ paper }) => ({
+      role: words.t('way.paper'), parts: [{ type: 'text', text: `${paperTitle(language, known, paper)} (${paper.year})` }], truth: 'generated',
+    }));
+}
+
+const MOST_CLUES = 2;
+
+/** Where a trail can be picked up. The truth it leads to is never on a sheet. */
+function cluesOf({ world, language, words }: Making, id: EntityId): SummaryLine[] {
+  const made = world.export.features?.secrets;
+  if (!made) return [];
+  const known = taleWorld(world);
+  const here = trailsAt(made, id);
+  // A realm holds no clue itself: its trails are those that start in its towns.
+  const trails = kindOf(id) !== 'civ' ? here : (made.all ?? []).flatMap((secret, index) =>
+    settlementOf(world, secret.placeId ?? '')?.civilizationId === id ? [{ secret, index, clue: secret.clues[0] }] : []);
+  return trails.filter(({ clue }) => clue).sort((a, b) => b.secret.year - a.secret.year).slice(0, MOST_CLUES).map(({ secret, clue }) => ({
+    role: words.t('way.clue'),
+    parts: [
+      ...secretLine(language, known, made, secret, 'title'), { type: 'text', text: ` (${secret.year}). ` },
+      ...clueLine(language, known, made, secret, clue!),
+    ],
+  }));
+}
+
+// How they live ------------------------------------------------------------------------------------
+
+/** One law, one feast and one saying still in use, and what is on the table. */
+function waysOf({ world, language, words }: Making, id: EntityId): SummaryLine[] {
+  const { customs, nature } = world.export.features ?? {};
+  const realm = kindOf(id) === 'civ' ? id : undefined;
+  if (!realm && kindOf(id) !== 'set') return [];
+  const names = namesOnly(world.nameOf);
+  const own = realmCustoms(customs, realm ?? '');
+  const all = (realm ? own && customsOf(own) : customs && customsOfTown(customs, id)) ?? [];
+  const lines = CUSTOM_TYPES.flatMap((type): SummaryLine[] => {
+    const custom = all.find((one) => one.type === type && !isGone(one));
+    if (!custom) return [];
+    const text = customLine(language, names, custom, 'text');
+    return [{
+      role: words.t(`way.${type}`),
+      parts: type === 'saying' ? text : [{ type: 'text', text: `${customName(language, names, custom)}. ` }, ...text],
+      truth: 'generated',
+    }];
+  });
+
+  const seat = realm ? civOf(world, realm)?.capitalId : id;
+  const life = nature?.towns?.find((one) => one.id === seat);
+  for (const slot of life ? (['poor', 'drink'] as const) : []) {
+    const parts = lifeLine(language, life!, slot, world.nameOf);
+    if (parts.length) lines.push({ role: words.t(`way.${slot}`), parts, truth: 'generated' });
+  }
+  const inn = realm ? undefined : world.export.features?.travel?.towns?.find((one) => one.id === id)?.inns?.[0];
+  if (inn) lines.push({ role: words.t('way.inn'), parts: [{ type: 'text', text: `${innName(language, inn)}. ${translateIn(language, 'travel', `note.${inn.note}`)}` }], truth: 'generated' });
+  return lines;
 }
 
 // As text -------------------------------------------------------------------------------------------

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { translationsIn } from './i18n/translations.ts';
+import { translationsIn, translationTree } from './i18n/translations.ts';
 import { buildWorld, type World } from './store.ts';
 import { MOST_PER_CENTURY } from './textExport/context.ts';
 import { exportName, findRealm, textExport, type TextFile } from './textExport/index.ts';
@@ -192,4 +192,24 @@ test('the ZIP holds each file as it is, with its checksum', () => {
     at += 46 + length;
   }
   assert.equal(at, end);
+});
+
+test('the truth of a secret is in a file of its own, even for a small realm', () => {
+  const data = sample().export;
+  data.features!.secrets = {
+    groups: [{ kind: 'Brotherhood', key: 'LeftGlove', name: 'the Left Glove', townId: 'set:0', aim: 0, year: 50, endedYear: 90, end: 'DiedOut', members: [{ figureId: 'fig:0', role: 'Founder', year: 50 }] }],
+    all: [{ kind: 'Murder', year: 60, placeId: 'set:0', subjectId: 'fig:0', truth: 'Warned', whoId: 'fig:0', liarId: 'fig:0', cover: 0, clues: [{ kind: 'Tell', line: 0, atId: 'set:0', year: 60 }] }],
+  };
+  data.features!.papers = { all: [] };
+  const shown = buildWorld(data);
+  for (const [language, folder, secret, truth] of [['en', 'lantern-coast', 'secrets', 'secrets-the-truth'], ['fr', 'lantern-coast', 'secrets', 'secrets-la-verite']] as const) {
+    const files = textExport(shown, { language });
+    const answer = file(files, `${folder}/${truth}.md`);
+    const told = translationTree(language, 'secrets') as unknown as { truth: { Murder: { Warned: string } } };
+    const [piece] = told.truth.Murder.Warned.split(/\{[^}]*\}/).filter((text) => text.length > 12);
+    assert.ok(answer.includes(piece.trim()), `${language}: ${piece}`);
+    for (const one of files) if (one.path !== `${folder}/${truth}.md`) assert.ok(!one.text.includes(piece.trim()), `${one.path} gives it away`);
+    assert.ok(files.some(({ path, text }) => path !== `${folder}/${truth}.md` && text.includes(`${truth}.md#`)), `nothing leads to the truth (${secret})`);
+    assert.deepEqual(deadLinks(files), []);
+  }
 });

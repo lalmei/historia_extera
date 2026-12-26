@@ -429,6 +429,10 @@ Every dated line ends with how far it can be trusted and with the ids of what it
 Rumours and legends have a page of their own and are never told among the facts. Routine events are left out, and a century keeps at most 35
 events; the page says so when it leaves some out.
 
+A world made with the optional features has more pages: laws, feasts and sayings, papers of the time, and secrets with what is still
+open. Meals, remedies, beasts and roads join the page on daily life. **The truth of the secrets is always in a file of its own**, so
+that it can be kept from players, or left unread.
+
 The same export from the command line, in the `viewer` folder:
 
 ```bash
@@ -445,12 +449,13 @@ writes a story or runs a game in this world. A people's page and its culture's p
 The address is `#/summary/` and the id, for example `#/summary/civ:3`, and can be opened directly.
 
 A sheet says who or what it is, how things stand in the last year, up to seven dates that mattered, who matters around
-it, and what is told of it, kept apart from the facts. A heading with nothing under it is left out.
+it, how people live there, and what is told of it, kept apart from the facts. A heading with nothing under it is left out.
 
 **Story hooks** are up to five situations the last year leaves open: a war or a truce, land one realm lost and another
 still holds, a throne somebody disputed, a vassal's debt of homage, a sickness with no recorded end, a book left behind in a
 ruin, somebody who seeks it, a plan or a quarrel not finished. Each rests on what the file records and links to it. None
-says how it will end. A quiet place or an ordinary life may have none.
+says how it will end. A quiet place or an ordinary life may have none. In a world with `secrets`, up to two clues follow them: where
+a trail can be picked up, and never what it leads to.
 
 **Print** gives the sheet alone, black on white. **Copy as text** gives the same sheet as Markdown.
 

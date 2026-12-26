@@ -8896,3 +8896,32 @@ place. Both servers list folders to their own page only.
 **No path leaves the request.** The run report says that own data was used, and the file name carries a digest of it.
 
 **Estimates are learned.** The shape comes from measured worlds, the speed from the middle of the last twelve made on the computer.
+
+---
+
+## Stories read off the history: customs, nature, travel, papers, secrets (2026-12-26)
+
+**They read the finished history and never feed it.** The one exception is `plots`, which is told apart: its groups kill, steal and stir
+up towns, so it changes the course of events. No `plots` group strikes a ruler, an heir or a written people.
+
+**The file holds facts and names of lines; the language files hold the sentences.** A new language needs no engine work, and a file
+stays small.
+
+**An event stands beside whatever was made up about it.** A law, a paper or a secret carries the ids of the events it rests on, and every
+page shows them.
+
+**Two peoples share a custom only where one took it from the other**, and the file says how. Feasts use the chronicle's calendar, and
+say when the day itself is not in the chronicle.
+
+**A paper may lie, and is never shown alone.** What only its author says, such as a price, is not a fact, and no other feature may read
+it as one.
+
+**A secret never denies its event.** The last clue of a trail names nobody, no page gives its culprit away before a click, and the text
+export keeps the truth in a file of its own, whatever the size of the realm.
+
+**Open conflicts are read in the viewer**, from the facts the story hooks of a summary sheet use. Nothing is stored for them.
+
+**Journeys over several roads are worked out in the viewer**, so the file has no table of pairs. The pace of carts and horses is a viewer
+rule, because the chronicle has neither.
+
+**Written peoples get nothing invented** unless `free-peoples` is on. `all` leaves it off.

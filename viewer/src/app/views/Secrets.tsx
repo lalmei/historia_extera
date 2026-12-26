@@ -23,7 +23,7 @@ const groupPath = (index: number) => href(`/secrets?part=groups&one=${index}`);
 function useWords() {
   const { language } = useLanguage();
   const say = (key: string, values?: Record<string, string | number>) => translateIn(language, 'secrets', key, values);
-  return { language, say, t: (key: string, values?: Record<string, string | number>) => say(`page.${key}`, values) };
+  return { language, say, colon: language === 'fr' ? '\u00a0:' : ':', t: (key: string, values?: Record<string, string | number>) => say(`page.${key}`, values) };
 }
 
 const tellers = (world: World): TaleWorld => ({
@@ -135,7 +135,7 @@ function Trail({ world, made, secret }: { world: World; made: ExportSecrets; sec
 }
 
 function Truth({ world, made, secret }: { world: World; made: ExportSecrets; secret: Secret }) {
-  const { language, t } = useWords();
+  const { language, t, colon } = useWords();
   const known = tellers(world);
   const group = secret.group === undefined ? undefined : made.groups?.[secret.group];
   const others = (secret.knows ?? []).filter((id) => id !== secret.liarId);
@@ -146,11 +146,11 @@ function Truth({ world, made, secret }: { world: World; made: ExportSecrets; sec
       </p>
       <Known by={t} recorded={secret.recorded} />
       <p>
-        <span className={label}>{t('knows')}: </span>
+        <span className={label}>{t('knows')}{colon} </span>
         {others.length === 0 && t('nobody')}
         {others.map((id, index) => <span key={id}>{index > 0 && ', '}<Somebody world={world} id={id} /></span>)}
       </p>
-      <p><span className={label}>{t('lies')}: </span><Somebody world={world} id={secret.liarId} /></p>
+      <p><span className={label}>{t('lies')}{colon} </span><Somebody world={world} id={secret.liarId} /></p>
       {group && (
         <p>
           <a href={groupPath(secret.group!)} className="text-[var(--primary)] hover:underline">
@@ -167,7 +167,7 @@ function capitalised(text: string): string {
 }
 
 function Group({ world, group }: { world: World; group: HiddenGroup }) {
-  const { language, say, t } = useWords();
+  const { language, say, t, colon } = useWords();
   const known = tellers(world);
   const [before, after] = t('home', { year: group.year }).split('{place}');
   return (
@@ -181,11 +181,11 @@ function Group({ world, group }: { world: World; group: HiddenGroup }) {
         {before}<EntityLink world={world} id={group.townId} />{after}{' '}
         <Line world={world} parts={endLine(language, known, group)} />
       </p>
-      <p><span className={label}>{t('sign')}: </span>{say(`sign.${group.key}`)}</p>
+      <p><span className={label}>{t('sign')}{colon} </span>{say(`sign.${group.key}`)}</p>
       <Covered label={t('openGroup')}>
         {() => (
           <>
-            <p><span className={label}>{t('aim')}: </span><Line world={world} parts={aimLine(language, known, group)} /></p>
+            <p><span className={label}>{t('aim')}{colon} </span><Line world={world} parts={aimLine(language, known, group)} /></p>
             <Known by={t} recorded={group.acted} />
             {(group.members ?? []).length > 0 && (
               <div>

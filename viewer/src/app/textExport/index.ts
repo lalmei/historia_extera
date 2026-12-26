@@ -5,6 +5,7 @@ import type { Civilization, EntityId } from '../types.ts';
 import { contextOf, MOST_PER_CENTURY, sortEvents, standsAtTheEnd, TRUTHS, type Context } from './context.ts';
 import { FEW_BYTES, folderNames, gathered, line, pageCost, plain, slug, words, written, type Folder, type Page, type TextFile } from './markdown.ts';
 import { books, chronology, daily, faith, legends, neighbours, people, places, summary, trade, writtenHistory, type Theme } from './realm.ts';
+import { customs, papers, secrets, truths } from './stories.ts';
 import { worldPages } from './world.ts';
 
 export type { TextFile } from './markdown.ts';
@@ -53,7 +54,11 @@ export function* textExportSteps(world: World, { language, realm }: TextExportOp
     yield step();
     add('books', books(ctx, one));
     add('legends', legends(ctx, one));
+    add('customs', customs(ctx, one));
     add('daily', daily(ctx, one));
+    add('papers', papers(ctx, one));
+    add('secrets', secrets(ctx, one));
+    add('truths', truths(ctx, one));
     yield step();
     folders.push({ path: names.get(one.id)!, pages: bound(ctx, one, pages) });
   }
@@ -83,11 +88,12 @@ export function textExport(world: World, options: TextExportOptions): TextFile[]
 
 /** A realm nobody has much to say of keeps everything on one page, and its chronology beside it when that is long. */
 function bound(ctx: Context, realm: Civilization, pages: readonly { page: Page; key: Theme }[]): Page[] {
-  const themes = pages.filter(({ key }) => key !== 'chronology');
+  const themes = pages.filter(({ key }) => key !== 'chronology' && key !== 'truths');
   const small = themes.reduce((sum, { page }) => sum + pageCost(page), 0) <= FEW_BYTES || !standsAtTheEnd(ctx, realm) && pageCostOf(themes) <= FEW_BYTES * 2;
   const titled = (page: Page): Page => ({ ...page, title: `${plain(realm.name)}: ${page.title.charAt(0).toLocaleLowerCase(ctx.w.language)}${page.title.slice(1)}`.replace(': ', ctx.w.language === 'fr' ? '\u00a0: ' : ': ') });
   if (!small) return [summary(ctx, realm, pages), ...pages.map(({ page }) => page)].map(titled);
-  const long = pages.filter(({ page, key }) => key === 'chronology' && pageCost(page) > FEW_BYTES / 2);
+  // The answers stay in a file of their own, or they would stand beside the questions.
+  const long = pages.filter(({ page, key }) => key === 'truths' || (key === 'chronology' && pageCost(page) > FEW_BYTES / 2));
   const rest = pages.filter((one) => !long.includes(one)).map(({ page }) => page);
   return [gathered(summary(ctx, realm, long), rest), ...long.map(({ page }) => page)].map(titled);
 }

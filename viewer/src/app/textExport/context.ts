@@ -173,6 +173,7 @@ const WEIGHTS: Readonly<Record<string, number>> = {
   MurrainBegan: 1.8, ClimatePeriodBegan: 2.6, AshDimmedSun: 2.8, OmenSeen: 2.8, OmenRemembered: 2.2, DearYear: 2, CoinDebased: 2.2,
   CoinReformed: 1.8, MarketRuined: 1.8, CompanyRaised: 2, CompanyTurnedRobber: 2.2, BrigandageWorsened: 1.6, ArtifactTaken: 2.4,
   ArtifactLost: 1.6, ArtifactDestroyed: 2, ArtifactClaimed: 2.4, ArtifactRecovered: 2, RoadPaved: 1, EpithetEarned: 1,
+  NightKilling: 2.6, ThingStolen: 2, GoodsSmuggled: 1.4, RisingStirred: 2.6, GroupUncovered: 2.8, GroupTried: 2.6,
   // Told on the pages of people, trade and books, or a second telling of an event that is kept.
   FigureBorn: 0, FigureMarried: 0, OfficeGranted: 0, OfficeRevoked: 0.5, UndertakingStarted: 0, UndertakingCompleted: 0.5, UndertakingFailed: 0,
   JourneyMade: 0, JourneyWaylaid: 0, ArtifactGiven: 0, ArtifactCopied: 0, ArtifactRevised: 0, ArtifactCopyLost: 0, ArtifactCreated: 0,

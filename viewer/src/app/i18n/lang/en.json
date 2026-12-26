@@ -1600,7 +1600,8 @@
       "dates": "Dates that mattered",
       "people": "Who matters",
       "told": "What is told, and may not be true",
-      "hooks": "Story hooks"
+      "hooks": "Story hooks",
+      "ways": "How they live"
     },
     "hooksNote": "What {year} leaves open. Nothing here says how it ends.",
     "more": "and {n} more",
@@ -1725,6 +1726,16 @@
         "one": "Realm",
         "other": "Realms"
       }
+    },
+    "way": {
+      "law": "Law",
+      "feast": "Feast",
+      "saying": "Saying",
+      "poor": "On the table",
+      "drink": "To drink",
+      "inn": "Inn",
+      "paper": "Paper",
+      "clue": "Clue"
     }
   },
   "sheetText": {
@@ -3564,7 +3575,11 @@
       "plagues": "plagues",
       "disasters": "disasters",
       "techniques": "techniques",
-      "ruins": "ruins"
+      "ruins": "ruins",
+      "customs": "laws-and-feasts",
+      "papers": "papers",
+      "secrets": "secrets",
+      "truths": "secrets-the-truth"
     },
     "page": {
       "summary": "Summary",
@@ -3584,7 +3599,11 @@
       "plagues": "Plagues and sickness of beasts",
       "disasters": "Disasters and worn land",
       "techniques": "Techniques",
-      "ruins": "Ruins"
+      "ruins": "Ruins",
+      "customs": "Laws, feasts and sayings",
+      "papers": "Papers of the time",
+      "secrets": "Secrets and open conflicts",
+      "truths": "The truth of the secrets"
     },
     "about": {
       "written": "what the author wrote and asked for",
@@ -3596,7 +3615,11 @@
       "trade": "roads, prices, coin, crafts, mines",
       "books": "what was written there, and what is treasured",
       "legends": "what is told, true or not",
-      "daily": "work, food, land, homes, customs"
+      "daily": "work, food, land, homes, customs",
+      "customs": "what is allowed, celebrated and said",
+      "papers": "letters, treaties, trials and notices",
+      "secrets": "who wants what, trails of clues, hidden groups",
+      "truths": "the answers. Do not open it if you want to look for them"
     },
     "section": {
       "glance": "At a glance",
@@ -3641,7 +3664,6 @@
       "food": "Herds, fish and hunger",
       "land": "Fields and woods",
       "homes": "Homes and water",
-      "customs": "Customs of the faith",
       "world": "The world",
       "biomes": "Land",
       "comets": "Comets",
@@ -3658,7 +3680,21 @@
       "example": "Example",
       "folders": "How the folders are arranged",
       "marks": "How to read the marks",
-      "leftOut": "What was left out"
+      "leftOut": "What was left out",
+      "laws": "Laws and customs",
+      "feasts": "Feasts",
+      "sayings": "Sayings and oaths",
+      "tables": "How they eat, dress and live",
+      "remedies": "Remedies",
+      "wild": "Beasts and plants of the country",
+      "journeys": "How far the neighbours are, on foot",
+      "inns": "Inns",
+      "papers": "In order of date",
+      "open": "Open conflicts in {year}",
+      "trails": "Trails",
+      "groups": "Hidden groups",
+      "truths": "What really happened",
+      "faithWays": "Customs of the faith"
     },
     "fact": {
       "years": "Years",
@@ -3923,7 +3959,19 @@
     "hunger": {
       "one": "Famine struck once in the last hundred years, in {last}, at {town}.",
       "other": "In the last hundred years, famine struck one town or another {n} times. The last was in {last}, at {town}."
-    }
+    },
+    "customsIntro": "Each grew from something the chronicle holds, given below it.",
+    "papersIntro": "Each was written by somebody who knew only so much, and wanted something. What the chronicle says stands below.",
+    "secretsIntro": "Nothing here gives an answer away. The events are those of the chronicle; what is behind them was made up to fit.",
+    "truthsIntro": "This page gives everything away.",
+    "notAdvice": "The remedies of an invented world, and no medical advice.",
+    "otherSide": "The other side of the matter",
+    "clue": "Clue {n}",
+    "leadsTo": "Leads on to",
+    "truthThere": "in a file of its own",
+    "levers": "In hand",
+    "otherCountry": "{n} more",
+    "town": "Its entry"
   },
   "creation": {
     "layout": {
