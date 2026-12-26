@@ -38,7 +38,6 @@ Everything runs on your computer, and nothing is sent anywhere. The pages are in
 - [What is true, what is told, what is made up](#what-is-true-what-is-told-what-is-made-up)
 - [Taking a world elsewhere](#taking-a-world-elsewhere)
 - [Settings](#settings)
-- [What this fork adds](#what-this-fork-adds)
 - [Documentation](#documentation)
 - [License](#license)
 
@@ -57,8 +56,7 @@ Open the address it prints, usually `http://localhost:4321`, and choose **New wo
 
 ### Windows app
 
-**[Download the app](https://github.com/Tiisma/historia_extera/releases/latest)** for Windows 10 or 11, 64-bit. It is a zip that needs nothing
-installed. Or build the same zip, with its checksum, in `build/release/`:
+A folder that needs nothing installed. Build it as one zip, with its checksum, in `build/release/`:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools/build_windows_release.ps1
@@ -308,25 +306,6 @@ Anybody who builds on a world needs to know what to rely on, so labels say where
 
 A seed alone does not reproduce a world. You also need the same years, peoples, size, wrapping, options, terrain and engine version.
 Every file records them. A continued history is identical to one simulated in a single run.
-
-## What this fork adds
-
-This is a fork of [lalmei/historia_extera](https://github.com/lalmei/historia_extera), where the engine, the viewer, the prehistory and
-the macOS app come from. It follows the original up to `a0f6f0a`, with its pull requests
-[413](https://github.com/lalmei/historia_extera/pull/413) and [414](https://github.com/lalmei/historia_extera/pull/414) merged. Here is what is new, for whoever wants to take some of it back.
-
-| Theme | Added here |
-|---|---|
-| Authored worlds | Packs of peoples, facts, schedule, branches, adoption, written faiths, endings, origins, editors in the viewer, levels of truth |
-| Simulation | Ten options that change history, houses of letters, crafts held by towns, lost things and searches, trades by household |
-| Stories | Rumours, legends, customs, secrets, papers, ruins, daily life, journeys |
-| Map | Relief in 3D, satellite colours, towns in 3D, plans of towns, borders that follow the ground, roads that follow the relief |
-| Reading | French throughout, coats of arms, graph of wars, summary sheets, text export, the **New world** page |
-| Machines | The Windows app, several threads, picture quality for modest graphics cards |
-
-With every option off, a seed gives another history here than in the original, because houses of letters, crafts and searches are always
-on. The pinned history of seed 42 moved with them. Options never move it. What was chosen and why is in the
-[decision log](docs/dev/decision-log.md), and the designs are under [Developer](docs/dev/index.md).
 
 ## Documentation
 
