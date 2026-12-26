@@ -1,4 +1,5 @@
 using HistoryEngine.Core;
+using HistoryEngine.Entities;
 using HistoryEngine.Events;
 using HistoryEngine.Peoples;
 using HistoryEngine.Serialization;
@@ -78,6 +79,31 @@ public sealed class RuinsTests
                 world.HolySites.Where(site => site.SettlementId == place.Id).Select(site => (EntityId?)site.Id),
                 place.Remains.Where(part => part.Kind == RemainKind.Temple).Select(part => part.Of));
         }
+    }
+
+    /// <summary>A fire, worn fields and a dead mine are told of the town, so its ruin can show them.</summary>
+    [Fact]
+    public void WhatTheLandAndTheFiresDidIsToldOfTheirTown()
+    {
+        HistoryRun run = HistoryRun.Execute(
+            Config(WorldFeatures.Ruins | WorldFeatures.TownFires | WorldFeatures.Land | WorldFeatures.Mines) with { Seed = 3 });
+        WorldExport world = run.ToExport();
+        IReadOnlyList<ExportRuin> places = world.Features!.Ruins!.Places;
+        Assert.Contains(places, place => place.Traces.Any(trace => trace.Kind == TraceKind.Burned));
+
+        // A library that burned with half its town names the loss and then the fire.
+        List<ExportRuin> burned = places.Where(place => place.Cause == RuinCause.Fire && place.Id.Kind != EntityKind.Settlement).ToList();
+        Assert.NotEmpty(burned);
+        Assert.All(burned, place => Assert.Equal(
+            new[] { EventKind.HouseOfLettersLost, EventKind.TownBurned },
+            place.CauseEventIds.Select(id => world.Events[id].Kind)));
+
+        // One of each after the export, because no short history is sure to have all four.
+        EventKind[] kinds = { EventKind.TownBurned, EventKind.FieldsWornOut, EventKind.MineWorkedOut, EventKind.SeamFound };
+        Settlement town = run.World.Settlements.First();
+        int before = run.World.Chronicle.Events.Count;
+        foreach (EventKind kind in kinds) run.World.Chronicle.Record(run.World.EndYear, kind, town.Id);
+        Assert.Equal(kinds, new Remains(run.World).Told(town).Where(entry => entry.Id >= before).Select(entry => entry.Kind));
     }
 
     [Fact]

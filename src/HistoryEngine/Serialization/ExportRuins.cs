@@ -2,6 +2,7 @@ using System.Globalization;
 using HistoryEngine.Core;
 using HistoryEngine.Entities;
 using HistoryEngine.Events;
+using HistoryEngine.Systems;
 using HistoryEngine.World;
 
 namespace HistoryEngine.Serialization;
@@ -169,14 +170,21 @@ public sealed record ExportRuins
         foreach (HistoryEvent entry in remains.Told(town))
         {
             if (entry.Year != year) continue;
-            if (house.Ending == HouseOfLettersEnd.Destroyed && entry.Kind is EventKind.SettlementSacked or EventKind.DisasterStruck)
+            if (entry.Kind == EventKind.HouseOfLettersLost && entry.Subject == house.Id)
+            {
+                events.Add(entry.Id);
+            }
+            else if (house.EndCause == TownFireSystem.GreatFire)
+            {
+                // Told after the loss it caused, unlike a sack or a disaster, so the loss stays with it.
+                if (entry.Kind != EventKind.TownBurned) continue;
+                cause = RuinCause.Fire;
+                events.Add(entry.Id);
+            }
+            else if (house.Ending == HouseOfLettersEnd.Destroyed && entry.Kind is EventKind.SettlementSacked or EventKind.DisasterStruck)
             {
                 cause = entry.Kind == EventKind.SettlementSacked ? RuinCause.Sack : RuinCause.Disaster;
                 events.Clear();
-                events.Add(entry.Id);
-            }
-            else if (entry.Kind == EventKind.HouseOfLettersLost && entry.Subject == house.Id)
-            {
                 events.Add(entry.Id);
             }
         }
@@ -365,7 +373,7 @@ public sealed record ExportRuins
         foreach (HistoryEvent entry in told)
         {
             if (entry.Year < from || entry.Year > until) continue;
-            if (entry.Kind is not (EventKind.SettlementFamine or EventKind.SettlementSacked or EventKind.DisasterStruck)) continue;
+            if (entry.Kind is not (EventKind.SettlementFamine or EventKind.SettlementSacked or EventKind.DisasterStruck or EventKind.TownBurned)) continue;
             sum -= Lost(entry);
         }
 

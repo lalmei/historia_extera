@@ -24,10 +24,11 @@ house took their place. A site or a library of an abandoned town is a part of th
 
 The engine gives up a town when its people have become too few. The event says no more, so the cause is found in the fall
 that led there. `ExportRuins` takes the last fall from the town's highest number to its end, and counts what famine, plague,
-sacks and disasters took of it, from the numbers their events carry.
+sacks, disasters and town fires took of it, from the numbers their events carry.
 
 - The one that took most is the cause when it took at least 30 % of the fall.
 - A sack within the last three years is the cause in any case.
+- When the abandonment itself names worn-out fields or the end of the mines, that is the cause, unless a sack came last.
 - Otherwise it is slow decline, resting on the years the town shrank and the trade routes it lost.
 - With `land` or `mines`, worn-out fields or an empty mine is the cause when the abandonment itself says so.
 - On the author's last day the cause is the ending.
