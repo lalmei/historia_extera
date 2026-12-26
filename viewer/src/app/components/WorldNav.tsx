@@ -27,6 +27,8 @@ import {
   IconRoute,
   IconFlame,
   IconRuin,
+  IconLeaf,
+  IconSignpost,
   IconStar,
   IconSwords,
   IconTimeline,
@@ -86,6 +88,8 @@ const NAV_GROUPS = [
       { path: '/hol', label: 'Holy sites', Icon: IconLandmark },
       { path: '/lib', label: 'Libraries', Icon: IconBook },
       { path: '/ruins', label: 'Ruins', Icon: IconRuin },
+      { path: '/nature', label: 'Beasts and plants', Icon: IconLeaf },
+      { path: '/travel', label: 'Travel', Icon: IconSignpost },
     ],
   },
   {
@@ -222,6 +226,8 @@ export function WorldNav({ world, activePath }: { world: World; activePath: stri
               {group.items.filter((item) => (item.path !== '/authored' || world.export.authored)
                 && (item.path !== '/ruins' || world.export.features?.ruins)
                 && (item.path !== '/legends' || world.export.features?.legends)
+                && (item.path !== '/nature' || world.export.features?.nature)
+                && (item.path !== '/travel' || world.export.features?.travel)
                 && (item.path !== '/customs' || world.export.features?.customs)).map((item) => {
                 const active = navIsActive(item.path, activePath);
                 return (

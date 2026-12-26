@@ -78,6 +78,7 @@ run the full suite before changing determinism, export, time, terrain, or system
 - [Laws, feasts and sayings](design-customs.md): the optional feature `customs`
 - [Viewer internals](viewer.md): loading, replay, routing, and native hosting
 - [Ruins, and the land years after](design-ruins.md): what is left of abandoned places
+- [Beasts, remedies, daily life and roads](design-nature-and-travel.md): two optional features that read the history
 - [Configuration](../reference/configuration.md): every `WorldConfig` default
 - [Export format](../reference/export.md): the C#/TypeScript boundary
 - [Prices, coin and vassals](design-markets-and-vassals.md): two optional features, with their figures

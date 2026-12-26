@@ -116,7 +116,9 @@ import {
 import { endedWithWorld, endingOf, stoodAtTheEnd } from '../ending';
 import { CultureCustomsPanel, RealmCustomsPanels, TownCustomsPanel } from './Customs';
 import { LegendOfBook, LegendsAbout, LegendsToldHere } from './Legends';
+import { RealmDailyLife, RegionNature, TownDailyLife } from './Nature';
 import { RuinPanel } from './Ruins';
+import { RoadsFromHere } from './Travel';
 
 /**
  * The entity pages.
@@ -288,6 +290,8 @@ export function CivilizationPage({ world, civ }: { world: World; civ: Civilizati
         </Panel>
 
         <RealmPractices world={world} civ={civ} />
+
+        <RealmDailyLife world={world} civ={civ} />
 
         <RealmRumoursPanel world={world} civ={civ} />
 
@@ -547,6 +551,10 @@ export function SettlementPage({ world, settlement }: { world: World; settlement
         <TownTechniquesPanel world={world} settlement={settlement} />
 
         <TownFirePanel world={world} settlement={settlement} />
+
+        <TownDailyLife world={world} town={settlement} />
+
+        <RoadsFromHere world={world} id={settlement.id} />
 
         <TownRumoursPanel world={world} settlement={settlement} />
 
@@ -1041,6 +1049,8 @@ export function RegionPage({ world, region }: { world: World; region: Region }) 
         </Panel>
 
         <LandPanel world={world} regionId={region.id} />
+
+        <RegionNature world={world} region={region} />
 
         <LegendsAbout world={world} id={region.id} />
         <MinesPanel world={world} regionId={region.id} />

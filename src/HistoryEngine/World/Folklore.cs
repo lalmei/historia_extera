@@ -328,7 +328,7 @@ internal static class Folklore
         return Written(world, seed.SubjectId) || Written(world, seed.WhoId);
     }
 
-    private static bool Written(WorldState world, Settlement town) =>
+    internal static bool Written(WorldState world, Settlement town) =>
         IsWritten(world, town.CivilizationId) || IsWritten(world, town.FoundedBy);
 
     internal static bool Written(WorldState world, EntityId id) => id.Kind switch

@@ -72,6 +72,7 @@ nav:
       - Determinism: dev/determinism.md
       - Testing: dev/testing.md
       - Ruins and the land years after: dev/design-ruins.md
+      - Beasts, remedies, daily life and roads: dev/design-nature-and-travel.md
       - Makefile: guide/makefile.md
       - Terrain trial: dev/terrain-trial.md
       - "Design: land and mines": dev/design-land-and-mines.md

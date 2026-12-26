@@ -4131,7 +4131,9 @@
     "Libraries": "Bibliothèques",
     "Ruins": "Ruines",
     "Legends": "Légendes",
-    "Customs": "Coutumes"
+    "Customs": "Coutumes",
+    "Beasts and plants": "Bêtes et plantes",
+    "Travel": "Voyages"
   },
   "skyCaptions": {
     "Galactic longitude −180° to +180° · nucleus at 0° · latitude +90° (top) to −90°": "Longitude galactique de −180° à +180° · noyau à 0° · latitude de +90° (en haut) à −90°",
@@ -10590,6 +10592,1060 @@
       "Oath": "Serments",
       "Trade": "Commerce et poids",
       "Watch": "Guet et feu"
+    }
+  },
+  "nature": {
+    "page": {
+      "title": "Bêtes, plantes et remèdes",
+      "intro": "Ce qui vit et pousse dans chaque pays de ce monde, et ce que les gens en font quand ils sont malades.",
+      "without": "Ce monde a été créé sans ses bêtes ni ses plantes. Choisis « Bêtes, plantes et vie quotidienne » en créant un monde.",
+      "here": "Ce qui vit et pousse ici",
+      "cures": "Remèdes",
+      "eyebrow": "Le pays et ses gens",
+      "remedies": "Ce qu’on prend ici quand on est malade",
+      "warning": "Ce sont les remèdes d’un monde inventé, pas des conseils de santé.",
+      "fromLand": "D’après le climat et le terrain",
+      "all": "Tout",
+      "search": "Chercher une bête, une plante ou un remède",
+      "none": "Rien trouvé.",
+      "regions": {
+        "one": "dans une région",
+        "other": "dans {n} régions"
+      },
+      "less": "et {n} de plus",
+      "allLiving": "Bêtes et plantes",
+      "shown": "{n} de plus",
+      "daily": "La vie quotidienne",
+      "realm": "Comment on y vit",
+      "crop": "Dans les champs",
+      "herd": "Dans les enclos",
+      "poor": "À la table des pauvres",
+      "rich": "À la table des riches",
+      "drink": "À boire",
+      "dress": "Vêtements",
+      "house": "Maisons",
+      "day": "Au fil des jours",
+      "wealth": "Moyens",
+      "lack": "Ce qui manque en {year}",
+      "enough": "Rien ne manque, d’après les registres.",
+      "share": "dans {n} localités sur {all}",
+      "noCrop": "rien qui vaille d’être semé",
+      "goTo": "Toutes les bêtes, plantes et remèdes",
+      "asIn": "Comme à {town}"
+    },
+    "ground": {
+      "Land": "Les terres",
+      "River": "Au bord des rivières",
+      "Coast": "Sur la côte",
+      "Heights": "Sur les hauteurs"
+    },
+    "kind": {
+      "Beast": "Bêtes",
+      "Bird": "Oiseaux",
+      "Fish": "Poissons",
+      "Small": "Petites bêtes",
+      "Tree": "Arbres",
+      "Plant": "Plantes"
+    },
+    "use": {
+      "Meat": "viande",
+      "Catch": "pêche",
+      "Fruit": "fruits",
+      "Greens": "verdure",
+      "Fur": "fourrure",
+      "Hide": "cuir",
+      "Feathers": "plumes",
+      "Fat": "graisse et huile",
+      "Ivory": "ivoire",
+      "Mounts": "à dresser",
+      "Hunting": "pour la chasse",
+      "Honey": "miel et cire",
+      "Timber": "bois d’œuvre",
+      "Resin": "résine",
+      "Fibre": "fil et corde",
+      "Dye": "teinture",
+      "Spice": "épice",
+      "Medicine": "dans les remèdes",
+      "Thatch": "toitures",
+      "Fodder": "fourrage",
+      "Water": "signe d’eau",
+      "Bark": "écorce"
+    },
+    "danger": {
+      "Attack": "peut tuer",
+      "Flocks": "danger pour les troupeaux",
+      "Crops": "danger pour les champs",
+      "Stores": "danger pour les réserves",
+      "Poison": "peut empoisonner",
+      "Bite": "morsure venimeuse",
+      "Sting": "peut piquer",
+      "Fever": "peut apporter la fièvre",
+      "Flood": "peut inonder les champs",
+      "Timber": "danger pour les maisons"
+    },
+    "season": {
+      "Year": "toute l’année",
+      "Spring": "printemps",
+      "Summer": "été",
+      "Autumn": "automne",
+      "Winter": "hiver",
+      "Rains": "saison des pluies",
+      "Dry": "saison sèche"
+    },
+    "ail": {
+      "Fever": "Contre la fièvre",
+      "Wound": "Pour une plaie",
+      "Cough": "Pour la toux",
+      "Stomach": "Pour le ventre",
+      "Beasts": "Pour un troupeau malade"
+    },
+    "effect": {
+      "Helps": "aide",
+      "Nothing": "ne fait rien",
+      "Harms": "fait du mal"
+    },
+    "remedy": {
+      "Fever": {
+        "BarkTea": "On fait bouillir des lanières d’écorce {de:plant} jusqu’à ce que l’eau brunisse. Elle se boit trop chaude pour qu’on en sente le goût.",
+        "LeafTea": "Un pot de tisane {de:plant} reste près du lit, et personne ne balaie la chambre avant qu’il soit vide.",
+        "Sour": "On donne au malade {du:food} en purée dans de l’eau froide. Les enfants aiment cela, et ont souvent la fièvre.",
+        "Pillow": "On glisse sous la tête un oreiller bourré {de:plant}. Ensuite, on le jette à l’eau courante, avec la fièvre dedans.",
+        "Smoke": "On fait trois fois le tour du lit avec une poêle où se consume {du:plant}.",
+        "WetSheet": "On enveloppe le malade dans un drap mouillé, qu’on change dès qu’il tiédit.",
+        "Sweat": "On entasse sur le lit toutes les couvertures de la maison, on ferme les volets et on nourrit le feu toute la nuit.",
+        "Leeches": "On pose des sangsues sur les bras jusqu’à ce que le malade soit trop pâle pour discuter."
+      },
+      "Wound": {
+        "Press": "On écrase {du:plant}, on l’étale sur la plaie et on serre avec une bande de chemise propre.",
+        "Moss": "On bourre la plaie {de:plant} bien sèche, qui boit le sang.",
+        "Resin": "On amollit de la résine {de:plant} entre les paumes et on en bouche l’entaille.",
+        "Honey": "On étale du miel sur un linge, qu’on laisse plusieurs jours. Le plus dur est de tenir les mouches à distance.",
+        "Dung": "On recouvre la plaie de fumier tiède. Le plus frais passe pour le meilleur.",
+        "Web": "On roule des toiles d’araignée de l’étable avec du pain mâché, et on en bourre l’entaille.",
+        "Ash": "On frotte la plaie avec de la cendre {de:plant}. Qui crie en reçoit une deuxième poignée.",
+        "Grease": "On frotte le tour de la plaie, jamais l’intérieur, avec de la vieille graisse {de:plant}. Le pot se transmet dans la famille.",
+        "Blade": "On lave la lame coupable, on la huile et on la couche dans un linge. La plaie n’a plus qu’à suivre l’exemple."
+      },
+      "Cough": {
+        "Syrup": "On fait réduire {du:plant} avec du miel, jusqu’à obtenir un sirop qu’il faut presque mâcher.",
+        "Steam": "Le malade s’assied sous un linge, au-dessus d’une bassine d’eau chaude où trempe {du:plant}, et boude.",
+        "MossTea": "On racle {du:plant} sur les rochers et on le fait bouillir deux fois. La première eau se jette, la seconde se boit sans plaisir.",
+        "ChestFat": "On frotte la poitrine avec de la graisse {de:plant}, puis on la couvre de la laine d’une bête noire.",
+        "Pipe": "On fume {du:plant} dans une pipe de terre, pour faire peur à la toux.",
+        "Snails": "On avale des escargots vivants. D’autres le font par pari.",
+        "Milk": "Du lait chaud, tiré d’une bête qui n’a jamais été vendue.",
+        "Stairs": "On fait courir le malade sur la première pente venue, jusqu’à ce que la toux renonce."
+      },
+      "Stomach": {
+        "Tea": "Une tisane {de:plant}, bue debout, parce que la douleur s’installe chez ceux qui se couchent.",
+        "Bitter": "On laisse infuser {du:plant} jusqu’à ce que ce soit assez amer pour faire taire toute plainte.",
+        "Dried": "On fait sécher {du:food}, que le malade mâche lentement toute la nuit.",
+        "Clay": "De l’argile blanche délayée dans l’eau, pour que le ventre ait quelque chose à tenir.",
+        "Stone": "On chauffe une pierre près du feu, on l’enveloppe de laine et on la tient sur le ventre. Chaque famille a la sienne, et on en hérite.",
+        "Fast": "Ni manger ni boire, jusqu’à ce que le ventre demande pardon.",
+        "SeaWater": "De l’eau de mer, bue les yeux fermés quand la marée tourne.",
+        "Belt": "Une ceinture en peau {de:plant}, portée à même le ventre et jamais prêtée."
+      },
+      "Beasts": {
+        "SmokeDoor": "On brûle {du:plant} à l’entrée de l’enclos et on fait passer le troupeau dans la fumée, deux fois si les voisins regardent.",
+        "Tar": "On badigeonne les pieds malades de goudron {de:plant}. Ceux du gardien reçoivent ce qui reste.",
+        "Collar": "On pend un collier {de:plant} au cou de la bête de tête. Les autres sont censées comprendre.",
+        "Drench": "On verse une décoction {de:plant} dans le gosier avec une corne. Il faut être trois, et jurer un peu.",
+        "Apart": "On mène la bête malade dans un enclos éloigné, et elle est nourrie par quelqu’un qui n’a pas de troupeau.",
+        "Round": "On fait faire au troupeau trois fois le tour des maisons, dans le sens du soleil, et personne ne doit le compter en route.",
+        "Swim": "On pousse le troupeau dans la rivière froide et on l’y garde le temps de le compter dans les deux sens.",
+        "Salt": "On pend un bloc de sel dans l’enclos, et on laisse les malades seuls avec lui.",
+        "Bury": "La première bête morte est enterrée debout sous la porte de l’enclos."
+      }
+    },
+    "keeper": {
+      "Apothecary": {
+        "0": "Les apothicaires {de:keeper} le conseillent quand ils n’ont rien de mieux à vendre.",
+        "1": "Les apothicaires {de:keeper} prétendent l’avoir inventé.",
+        "g0": "Les apothicaires {de:keeper} le vendent sous un nom plus long.",
+        "g2": "À {keeper}, les apothicaires le gardent sur l’étagère du haut, pour ceux qui insistent.",
+        "g3": "Les apothicaires {de:keeper} le préparent, sauf les jours de fête."
+      },
+      "Shrine": {
+        "0": "Les gardiens {de:keeper} l’enseignent entre deux prières.",
+        "3": "Quelqu’un {au:keeper} sait le faire, et trouve cela indigne de lui.",
+        "g0": "Les gardiens {de:keeper} le donnent à qui balaie les marches.",
+        "g1": "On peut l’obtenir {au:keeper}, après une prière ou à sa place.",
+        "g2": "On va le chercher {au:keeper}, et l’on dit qu’il agit surtout sur le chemin du retour."
+      },
+      "Sailors": {
+        "0": "Il est arrivé avec des marins, qui n’avaient rien d’autre à bord.",
+        "1": "Les marins le font en mer, où il n’y a personne d’autre à qui demander.",
+        "g1": "Les marins le connaissent, et s’en servent pour payer à boire.",
+        "g2": "Les bateaux en emportent, sous le banc, avec le pain."
+      },
+      "House": {
+        "0": "Il est consigné {au:keeper}, par quelqu’un qui n’avait visiblement jamais été malade.",
+        "1": "Une page en parle {au:keeper}, plus tachée que les autres.",
+        "2": "Ceux qui lisent {au:keeper} en connaissent trois versions.",
+        "3": "On le recopie {au:keeper} pour qui apporte le papier."
+      },
+      "Book": {
+        "0": "Il figure dans {keeper}, un livre sur le métier d’apothicaire.",
+        "1": "{keeper} lui consacre une page, pour ceux qui savent lire."
+      },
+      "Herbalist": {
+        "0": "À {keeper}, une herboriste sait ce qu’il faut et où le trouver, et ne le dit à personne.",
+        "3": "Les herboristes {de:keeper} ne l’enseignent qu’à un élève à la fois.",
+        "g1": "Les herboristes {de:keeper} le préparent, après avoir regardé la langue.",
+        "g2": "À {keeper}, il se vend dans la rue, noué d’un fil rouge."
+      },
+      "Midwife": {
+        "0": "Les sages-femmes {de:keeper} le connaissent, et ne demandent rien la première fois.",
+        "1": "À {keeper}, on fait venir la sage-femme, qui s’occupe aussi de cela.",
+        "3": "Il faut demander à une sage-femme {de:keeper}, et elle voudra voir la cuisine.",
+        "g2": "Les sages-femmes {de:keeper} le préparent en parlant d’autre chose."
+      },
+      "Physician": {
+        "0": "Un médecin {de:keeper} le prescrit à ceux qui paient, et du repos aux autres.",
+        "1": "Les médecins {de:keeper} le recommandent en longues phrases.",
+        "2": "Les médecins {de:keeper} s’en moquent, et font de même chez eux.",
+        "g3": "Un médecin {de:keeper} le fait préparer par sa cuisinière."
+      },
+      "Grandmothers": {
+        "0": "Les grands-mères savent le faire, et se contredisent.",
+        "1": "Il passe de mère en fille, jamais à une belle-fille.",
+        "2": "La plus vieille femme de la rue décide qui en a besoin.",
+        "3": "Personne ne l’apprend avant d’être grand-mère."
+      },
+      "Herders": {
+        "0": "Les gardiens de troupeaux le connaissent, et en discutent à chaque rencontre.",
+        "1": "Ce sont les gardiens de troupeaux qui le font, en général trop tard.",
+        "2": "Il appartient aux gardiens de troupeaux, qui disent le tenir de leurs chiens.",
+        "3": "Dans chaque vallée, un gardien de troupeau le fait mieux que les autres, et on le lui dit trop."
+      },
+      "Soldiers": {
+        "0": "Les vieux soldats ne jurent que par lui et montrent la cicatrice.",
+        "1": "La garnison s’en sert, et c’est elle qui a le plus d’expérience."
+      },
+      "Everybody": {
+        "0": "Tout le monde le connaît. Personne ne sait plus qui l’a dit le premier.",
+        "1": "N’importe quel voisin peut l’expliquer, et ne s’en prive pas.",
+        "2": "Les enfants jouent à le faire.",
+        "3": "Une comptine l’explique, en oubliant une étape."
+      }
+    },
+    "does": {
+      "Helps": {
+        "0": "Cela fait du bien.",
+        "1": "Cela réussit plus souvent que cela n’échoue.",
+        "2": "Cela aide, si l’on s’y prend tôt.",
+        "3": "Cela soulage, et le temps fait le reste.",
+        "4": "Ceux qu’on soigne ainsi se remettent plus vite.",
+        "5": "Cela aide vraiment, mais pas pour la raison qu’on donne."
+      },
+      "Nothing": {
+        "0": "Cela ne change rien.",
+        "1": "Les malades guérissent, ou non, comme ils l’auraient fait sans cela.",
+        "2": "Cela occupe la maison pendant que la maladie se décide.",
+        "3": "Il n’en sort rien, sinon le sentiment d’avoir fait quelque chose.",
+        "4": "On ne l’a jamais vu agir, et personne ne le dit tout haut.",
+        "5": "C’est sans danger, ce qu’on ne peut pas dire de tout ici."
+      },
+      "Harms": {
+        "0": "Cela aggrave le mal.",
+        "1": "On en meurt plus qu’on ne le dit.",
+        "2": "Cela affaiblit ceux qui avaient une chance.",
+        "3": "Les plus robustes y survivent, et sa réputation aussi.",
+        "4": "Cela fait du mal, et les morts ne se plaignent pas.",
+        "5": "Sans cela, la plupart auraient été debout plus tôt."
+      }
+    },
+    "poor": {
+      "Pot": "Une seule marmite sert matin et soir : une bouillie {de:crop} avec {du:greens}, sans sel à la fin du mois.",
+      "Crust": "On cuit le pain {de:crop} toutes les deux semaines. À la fin, il se coupe à la hachette.",
+      "Heads": "On achète des têtes {de:fish}, et on laisse le reste à ceux qui paient.",
+      "Nuts": "Quand la réserve {de:crop} baisse, on allonge la farine avec {du:fruit} en poudre.",
+      "Blood": "Au printemps, on saigne {le:herd} plutôt que d’en tuer, et on fait frire le sang avec {du:crop}.",
+      "Whey": "Le lait est pour la vente. Il reste à la maison le petit-lait, où l’on délaie {du:crop}.",
+      "Snare": "La viande, c’est ce que donnent les pièges, {du:game} le plus souvent, et personne ne dit où ils sont posés.",
+      "Soup": "Une soupe avec {du:greens} et {du:crop} de la veille. Quand vient un invité, on rajoute de l’eau.",
+      "Beans": "Des fèves quatre jours sur sept, {du:crop} les autres jours, et une dispute pour l’oignon.",
+      "Roof": "On fait sécher {du:fish} sur le toit, et on en mange jusqu’à ne plus en sentir l’odeur.",
+      "Weevils": "On finit d’abord {le:crop} de l’an passé, charançons compris, pour pouvoir vendre la nouvelle récolte.",
+      "Meal": "Un repas par jour quand il n’y a pas d’ouvrage, deux quand il y en a. Dans les deux cas, {du:crop}.",
+      "Husks": "On mange {le:crop} avec son enveloppe, qui remplit le ventre et use les dents.",
+      "Market": "Les jours de marché, les enfants ramassent sous les étals ce qui est tombé, et le souper dépend d’eux.",
+      "Cold": "On cuit {le:crop} à l’aube et on finit froid le soir, parce qu’un feu par jour suffit.",
+      "Bones": "On fait bouillir les mêmes os jusqu’à ce qu’ils soient blancs, puis on les prête aux voisins.",
+      "Shavings": "On râpe de la viande séchée dans de l’eau chaude. Quand il n’y en a plus, il reste l’eau chaude.",
+      "Broth": "Du bouillon {de:fish}, avec les écailles, tiré d’une marmite jamais tout à fait vide.",
+      "Tallow": "Du suif fondu, bu à même la poêle, avec une pincée de ce qui se trouve de vert.",
+      "Marrow": "De la moelle des bêtes mortes toutes seules. On ne demande pas quand."
+    },
+    "rich": {
+      "Roast": "Tout un quartier {de:meat} les jours de fête, et l’on sort les os par la grande porte.",
+      "Sifted": "Du pain de farine {de:crop} tamisée deux fois, que la cuisinière garde sous clé.",
+      "Wine": "Du vin aux deux repas, coupé d’eau pour les enfants et pour un certain oncle.",
+      "Pepper": "{cap:du:spice} dans tous les plats, même ceux que cela gâte.",
+      "Venison": "{cap:du:game}, qu’on laisse pendre jusqu’à ce que les voisins en parlent.",
+      "Honey": "Des gâteaux au miel pour finir, et un domestique qui les compte.",
+      "Butter": "Du beurre frais, gardé au fond du puits et remonté pour les invités d’un certain rang.",
+      "Three": "Trois plats au souper. L’un est {du:fish}, et le dernier est là pour la montre.",
+      "Guests": "On mange simplement, sauf quand il vient du monde. Il y a alors cinq plats, et des cris à la cuisine.",
+      "Salt": "Le sel est servi dans une boîte à couvercle, que les invités sont priés d’admirer.",
+      "Young": "De la viande de jeunes bêtes, ce que les pauvres appellent du gâchis.",
+      "Sweet": "{cap:du:fruit} au miel, dans un pot qui a sa propre serrure.",
+      "Left": "Chaque soir, les restes vont à la porte, {du:crop} surtout. Ceux qui attendent là connaissent le menu de chaque maison.",
+      "Cellar": "Une cave garnie pour deux hivers, et une seule clé, jamais prêtée.",
+      "Foreign": "Il y a toujours à table quelque chose qui vient de loin, et l’on en répète le nom."
+    },
+    "dress": {
+      "Layers": "{cap:du:fabric} par-dessus {du:fabric}, et toute la garde-robe à la fois quand le vent tourne.",
+      "Mittens": "Les moufles pendent à un cordon autour du cou. En perdre une peut coûter un doigt.",
+      "Boots": "On bourre les bottes d’herbe sèche, changée chaque soir et souvent disputée.",
+      "Smoke": "La nuit, les habits pendent dans la fumée, contre les poux. On reconnaît les étrangers à leur odeur de propre.",
+      "Cloak": "Un même manteau {de:fabric} sert pour la pluie, pour la nuit et pour la tombe.",
+      "Clogs": "Des sabots dans la cour, les pieds nus dans la maison, et des souliers pour les enterrements.",
+      "Hood": "Un capuchon {de:fabric} sans teinture, toute l’année. Seuls les fous et les jeunes mariés vont tête nue.",
+      "Patch": "{cap:du:fabric}, avec des pièces. Un manteau sans pièce est un manteau de noces, ou un manteau volé.",
+      "Two": "Deux tenues {de:fabric}, l’une sur le dos, l’autre qui sèche.",
+      "Belt": "Une tunique {de:fabric} et une ceinture, où pend tout ce que l’on possède.",
+      "Hat": "Des chapeaux de paille des semailles à la moisson. L’inclinaison dit comment va l’année.",
+      "Sleeves": "Des manches courtes pour travailler. Pour les visites, on en attache de longues avec des rubans.",
+      "Loose": "{cap:du:fabric} ample jusqu’aux chevilles, qu’on relève pour marcher et qu’on laisse tomber pour parler.",
+      "Veil": "Quand le vent souffle, chacun se couvre la bouche, et l’on se salue des yeux.",
+      "White": "{cap:du:fabric} sans teinture, qu’on lave rarement faute d’eau et qu’on bat souvent.",
+      "Wrap": "Une seule pièce {de:fabric}, drapée selon l’âge, le métier et l’humeur.",
+      "Bare": "Pieds nus et épaules nues le jour, et {du:fabric} au crépuscule à cause des insectes.",
+      "Knee": "Rien ne descend sous le genou, à cause des épines et de la boue.",
+      "Straw": "Des chapeaux tressés, si larges que deux personnes ne peuvent pas se parler à l’oreille."
+    },
+    "finery": {
+      "Fur": "Les riches portent {du:fur} au col, même à l’intérieur.",
+      "Dyed": "Une étoffe teinte avec {du:dye} coûte une saison de travail, et se porte pour demander crédit.",
+      "Hem": "Un ourlet teint avec {du:dye} annonce des terres. Un deuxième ourlet annonce des dettes.",
+      "Buttons": "Les riches ont des boutons. Les autres ont des nœuds.",
+      "Silver": "Les orfèvres du lieu font des épingles d’argent, et en vendent surtout les mauvaises années.",
+      "Shoes": "On porte ses beaux souliers à la main jusqu’à la porte, et c’est là qu’on les met.",
+      "Chest": "Les beaux habits restent au coffre, et prennent l’air une fois l’an devant tout le monde.",
+      "Rings": "Une bague au doigt annonce une maison payée. Une bague au pouce, que quelqu’un d’autre a payé.",
+      "Weight": "La richesse se compte en plis : plus il y a d’étoffe, meilleure est l’année.",
+      "Clean": "On reconnaît les riches à leurs poignets propres.",
+      "Lining": "{cap:le:fur} se porte en doublure, et le manteau reste ouvert.",
+      "Feather": "Une plume au chapeau les jours de fête, la plus longue possible, tant que le vent ne se lève pas."
+    },
+    "house": {
+      "TimberCold0": "Des maisons de rondins, la porte au sud, et une deuxième porte derrière la première.",
+      "TimberCold1": "Des rondins, de la mousse dans les fentes, et des lits bâtis contre le foyer.",
+      "TimberCold2": "Des maisons basses en rondins, à demi enterrées, avec les bêtes derrière une cloison pour leur chaleur.",
+      "Timber0": "Des charpentes garnies d’argile et de paille, qui penchent un peu plus à chaque génération.",
+      "Timber1": "Des planches et du chaume. Toute la rue répare le toit, et le propriétaire répare les murs.",
+      "Timber2": "Des maisons de bois dont l’étage avance sur la rue, assez près pour se passer un pain.",
+      "Timber3": "Une longue pièce en bois, le foyer au milieu, et personne d’accord sur la fumée.",
+      "TimberHot0": "Des maisons sur pilotis, les bêtes sous le plancher et l’échelle retirée la nuit.",
+      "TimberHot1": "Des murs tressés, qui laissent passer l’air et la conversation des voisins.",
+      "TimberHot2": "Un large toit de feuilles, et presque pas de murs dessous.",
+      "Stone0": "Des maisons de pierre à petites fenêtres, fraîches l’été et jamais tout à fait sèches.",
+      "Stone1": "Des murs de pierre brute, épais comme un bras. Une génération les monte et la suivante pose le toit.",
+      "Stone2": "En bas, la pierre, les réserves et les bêtes. En haut, les gens.",
+      "Stone3": "Des rangées de maisons de pierre aux murs mitoyens, où chaque réparation est l’affaire de quatre familles.",
+      "EarthCold0": "Des murs et un toit de mottes d’herbe. L’été, il y a souvent une bête qui broute là-haut.",
+      "EarthCold1": "Des maisons creusées dans la pente, sous l’herbe. Les étrangers marchent dessus sans le savoir.",
+      "Earth0": "Des murs de terre battue, blanchis chaque printemps. Une maison grise est en deuil.",
+      "Earth1": "De l’argile et de la paille sur des branches tressées, lissées à la main, et l’on voit encore les mains.",
+      "Earth2": "Des maisons de terre sous un chaume épais, où les souris étaient là avant les propriétaires.",
+      "EarthHot0": "De la brique crue autour d’une cour, et aucune fenêtre sur la rue.",
+      "EarthHot1": "Des toits plats en terre, où l’on dort, où l’on fait sécher la nourriture et où l’on se dispute.",
+      "EarthHot2": "Des maisons rondes en terre, une par adulte, à l’intérieur d’un même mur.",
+      "since": "On rebâtit en pierre depuis l’incendie de {year}."
+    },
+    "day": {
+      "Farming0": "La journée commence avec les bêtes et finit quand il fait trop noir pour distinguer une mauvaise herbe {du:crop}.",
+      "Farming1": "On repartage les parcelles chaque printemps, et chaque printemps deux familles ne se parlent plus.",
+      "Farming2": "À la moisson, tout le monde est aux champs, le prêtre et les voleurs compris.",
+      "Pastoral0": "La moitié des gens suivent {le:herd} aux pâturages d’été, et reviennent avec trois mois de nouvelles.",
+      "Pastoral1": "Les enfants apprennent à compter sur {le:herd}, qu’ils reconnaissent aux oreilles.",
+      "Fishing0": "Les bateaux partent dans le noir, et personne sur la rive ne leur souhaite bonne chance.",
+      "Fishing1": "On répare les filets dans la rue, qui appartient alors à celui qui a le plus grand.",
+      "Mining0": "La cloche sonne la relève, pas l’heure.",
+      "Mining1": "On sèche le linge à l’intérieur, parce que la poussière de la mine se pose partout.",
+      "Trade0": "On se lève tôt les jours de marché, et on se rattrape les autres jours.",
+      "Trade1": "Presque chaque maison loue une chambre, et sait ce que l’hôte a payé sa marchandise.",
+      "Trade2": "Une nouvelle vaut un repas, si personne ne l’a encore entendue.",
+      "Crafts0": "Chaque rue a son bruit, et c’est ainsi qu’on indique le chemin.",
+      "Crafts1": "Les apprentis vont à l’eau, et sont donc au courant de tout avant les autres.",
+      "Crafts2": "Le travail s’arrête avec la lumière. Les chandelles coûtent plus cher que les bras.",
+      "Shrine0": "La moitié des boutiques vend des cierges. L’autre moitié vend ce que les pèlerins ont oublié chez eux.",
+      "Shrine1": "Les prières découpent la journée, et l’on se donne rendez-vous entre deux.",
+      "Military0": "La porte ferme au crépuscule, tant pis pour ceux qui sont dehors.",
+      "Military1": "La garnison mange d’abord. La ville mange ce que la garnison n’a pas trouvé.",
+      "None0": "Chacun fait un peu de tout, avec des outils empruntés.",
+      "None1": "Rien ne se fait seul : ni labourer, ni couvrir un toit, ni garder un secret.",
+      "None2": "Le travail se paie en travail, et les comptes remontent aux grands-pères."
+    },
+    "drink": {
+      "Water": {
+        "0": "De l’eau, et du bouillon quand il y a du bois."
+      },
+      "Ale": {
+        "0": "De la bière {de:crop}, brassée à la maison et assez légère pour les enfants.",
+        "1": "De la bière {de:crop}, trouble, bue avant qu’elle ne tourne.",
+        "2": "De la bière {de:crop}. Chaque brasseur dit que les autres la font à l’eau du fossé."
+      },
+      "Wine": {
+        "0": "Du vin des coteaux voisins, aigre la plupart des années.",
+        "1": "Un vin sombre, qu’on coupe d’eau, sauf quand on est pressé.",
+        "2": "Du vin nouveau de l’automne au printemps. Ensuite, on prend ce qu’on trouve."
+      },
+      "Cider": {
+        "0": "Un cidre rude, un tonneau par maison.",
+        "1": "Du cidre, fait de pommes que personne ne mangerait."
+      },
+      "Mead": {
+        "0": "De l’hydromel aux noces et aux enterrements, et de l’eau entre les deux.",
+        "1": "De l’hydromel, doux quand il est jeune et traître quand il ne l’est plus."
+      },
+      "SourMilk": {
+        "0": "Du lait aigre, battu dans une outre pendue près de la porte. Qui passe lui donne un coup."
+      },
+      "RiceBeer": {
+        "0": "De la bière de riz, bue tiède dans le bol où elle a été faite.",
+        "1": "De la bière de riz, bue à la même jarre, avec autant de pailles que d’invités."
+      },
+      "MilletBeer": {
+        "0": "De la bière {de:crop}, épaisse, qui se mange autant qu’elle se boit.",
+        "1": "De la bière {de:crop}, faite par les femmes et vendue par une fenêtre."
+      },
+      "PalmWine": {
+        "0": "Du vin de palme, tiré à l’aube et trop fort le soir.",
+        "1": "Du vin de palme. Ceux qui grimpent bien ne le paient jamais."
+      }
+    },
+    "wealth": {
+      "Poor": {
+        "Sacked": {
+          "0": "La ville a été mise à sac, et n’a pas retrouvé ce qu’on lui a pris."
+        },
+        "Hungry": {
+          "0": "Une famine vient de passer, et les économies sont parties en pain.",
+          "1": "La faim a vidé les coffres. Ce qui pouvait se vendre est vendu.",
+          "2": "Après la famine, même ceux qui ont des terres vivent comme ceux qui n’en ont pas."
+        },
+        "Empty": {
+          "0": "On s’en va depuis des années, et les maisons valent moins que leurs portes."
+        },
+        "Held": {
+          "0": "Une garnison étrangère tient la place, et il faut la nourrir."
+        }
+      },
+      "Rich": {
+        "Roads": {
+          "0": "Le commerce arrive par plusieurs routes, et laisse de l’argent au passage.",
+          "1": "On y vit bien du passage sur les routes.",
+          "2": "Les chariots apportent plus qu’il n’en faut, et l’on revend le reste.",
+          "3": "Ce qui passe sur la route paie une bonne part de ce qui est bâti au bord."
+        },
+        "Seat": {
+          "0": "Le pays se gouverne d’ici, et ceux qui le gouvernent dépensent ici."
+        },
+        "Ore": {
+          "0": "La mine paie tout, y compris les plaintes contre la mine."
+        }
+      },
+      "Middling": {
+        "Alone": {
+          "0": "Aucune route de commerce n’y mène. On y vit de ce qu’on fait soi-même.",
+          "1": "Sans route de commerce, il y a peu à acheter et peu à envier."
+        },
+        "Town": {
+          "0": "Il y a quelques maisons riches, et chacun peut les nommer.",
+          "1": "La plupart ont assez, et une mauvaise récolte suffirait à changer cela."
+        },
+        "Village": {
+          "0": "Personne n’est riche ici, et personne n’a besoin de mendier.",
+          "1": "La richesse, ici, c’est une deuxième bête et un toit qui ne fuit pas.",
+          "2": "Le lieu a un peu de commerce, et dépend de qui passe."
+        }
+      },
+      "grade": {
+        "Poor": "Pauvre",
+        "Middling": "Ni riche ni pauvre",
+        "Rich": "Riche"
+      }
+    },
+    "lack": {
+      "Grain": "Le grain",
+      "Metal": "Le fer",
+      "Cloth": "Le tissu",
+      "Salt": "Le sel",
+      "Timber": "Le bois",
+      "Meat": "La viande",
+      "Fish": "Le poisson",
+      "price": "il se vend à {price} % du prix habituel",
+      "herd": "il reste {left} % du troupeau habituel",
+      "fish": "il reste {left} % du poisson dans ses eaux",
+      "felled": "la dernière forêt a été abattue en {since}"
+    },
+    "noun": {
+      "whiteBears": "les ours blancs",
+      "foxes": "les renards",
+      "reindeer": "les rennes",
+      "muskOxen": "les bœufs musqués",
+      "lemmings": "les lemmings",
+      "seals": "les phoques",
+      "walruses": "les morses",
+      "whales": "les baleines",
+      "elk": "les élans",
+      "wolves": "les loups",
+      "bears": "les ours",
+      "lynxes": "les lynx",
+      "beavers": "les castors",
+      "martens": "les martres",
+      "wolverines": "les gloutons",
+      "hares": "les lièvres",
+      "deer": "les cerfs",
+      "boars": "les sangliers",
+      "badgers": "les blaireaux",
+      "squirrels": "les écureuils",
+      "wildCattle": "les aurochs",
+      "bison": "les bisons",
+      "wildHorses": "les chevaux sauvages",
+      "antelopes": "les antilopes",
+      "marmots": "les marmottes",
+      "otters": "les loutres",
+      "wildGoats": "les chèvres sauvages",
+      "chamois": "les chamois",
+      "snowLeopards": "les panthères des neiges",
+      "jackals": "les chacals",
+      "hyenas": "les hyènes",
+      "gazelles": "les gazelles",
+      "wildAsses": "les ânes sauvages",
+      "bigCats": "les léopards",
+      "elephants": "les éléphants",
+      "riverHorses": "les hippopotames",
+      "crocodiles": "les crocodiles",
+      "monkeys": "les singes",
+      "apes": "les grands singes",
+      "wildPigs": "les cochons sauvages",
+      "tapirs": "les tapirs",
+      "anteaters": "les fourmiliers",
+      "porcupines": "les porcs-épics",
+      "wildBuffalo": "les buffles sauvages",
+      "rats": "les rats",
+      "fruitBats": "les roussettes",
+      "geese": "les oies sauvages",
+      "grouse": "les tétras",
+      "ravens": "les grands corbeaux",
+      "eagles": "les aigles",
+      "owls": "les chouettes",
+      "cranes": "les grues",
+      "herons": "les hérons",
+      "ducks": "les canards",
+      "swans": "les cygnes",
+      "storks": "les cigognes",
+      "partridges": "les perdrix",
+      "bustards": "les outardes",
+      "larks": "les alouettes",
+      "falcons": "les faucons",
+      "vultures": "les vautours",
+      "crows": "les corneilles",
+      "woodpeckers": "les pics",
+      "nightingales": "les rossignols",
+      "kingfishers": "les martins-pêcheurs",
+      "gulls": "les goélands",
+      "puffins": "les macareux",
+      "pelicans": "les pélicans",
+      "flamingos": "les flamants",
+      "parrots": "les perroquets",
+      "hornbills": "les calaos",
+      "ostriches": "les autruches",
+      "guineaFowl": "les pintades",
+      "jungleFowl": "les coqs sauvages",
+      "sandgrouse": "les gangas",
+      "trout": "la truite",
+      "salmon": "le saumon",
+      "pike": "le brochet",
+      "eels": "l’anguille",
+      "perch": "la perche",
+      "carp": "la carpe",
+      "sturgeon": "l’esturgeon",
+      "catfish": "le silure",
+      "herring": "le hareng",
+      "cod": "la morue",
+      "mackerel": "le maquereau",
+      "sardines": "la sardine",
+      "tunny": "le thon",
+      "flatfish": "la plie",
+      "mullet": "le mulet",
+      "sharks": "les requins",
+      "oysters": "les huîtres",
+      "mussels": "les moules",
+      "crabs": "les crabes",
+      "cuttlefish": "la seiche",
+      "seaTurtles": "les tortues de mer",
+      "jellyfish": "les méduses",
+      "crayfish": "les écrevisses",
+      "vipers": "les vipères",
+      "snakes": "les serpents",
+      "scorpions": "les scorpions",
+      "mosquitoes": "les moustiques",
+      "horseflies": "les taons",
+      "bees": "les abeilles",
+      "wasps": "les guêpes",
+      "locusts": "les criquets",
+      "ticks": "les tiques",
+      "leeches": "les sangsues",
+      "termites": "les termites",
+      "frogs": "les grenouilles",
+      "tortoises": "les tortues",
+      "snails": "les escargots",
+      "dwarfWillows": "le saule nain",
+      "pines": "le pin",
+      "spruces": "l’épicéa",
+      "larches": "le mélèze",
+      "birches": "le bouleau",
+      "firs": "le sapin",
+      "oaks": "le chêne",
+      "beeches": "le hêtre",
+      "ashTrees": "le frêne",
+      "limeTrees": "le tilleul",
+      "alders": "l’aulne",
+      "willows": "le saule",
+      "poplars": "le peuplier",
+      "hazels": "le noisetier",
+      "hawthorns": "l’aubépine",
+      "appleTrees": "le pommier sauvage",
+      "chestnuts": "le châtaignier",
+      "walnuts": "le noyer",
+      "yews": "l’if",
+      "junipers": "le genévrier",
+      "oliveTrees": "l’olivier",
+      "figTrees": "le figuier",
+      "acacias": "l’acacia",
+      "tamarisks": "le tamaris",
+      "datePalms": "le palmier dattier",
+      "baobabs": "le baobab",
+      "butterTrees": "l’arbre à beurre",
+      "tamarinds": "le tamarinier",
+      "ebonyTrees": "l’ébénier",
+      "ironwoods": "le bois de fer",
+      "oilPalms": "le palmier à huile",
+      "mangroves": "le palétuvier",
+      "bamboos": "le bambou",
+      "bananas": "le bananier",
+      "breadfruit": "l’arbre à pain",
+      "camphorTrees": "le camphrier",
+      "cinnamonTrees": "la cannelle",
+      "rattans": "le rotin",
+      "mosses": "la mousse des tourbières",
+      "lichens": "le lichen",
+      "cloudberries": "la ronce des tourbières",
+      "bilberries": "la myrtille",
+      "cranberries": "la canneberge",
+      "heather": "la bruyère",
+      "cottonGrass": "la linaigrette",
+      "angelica": "l’angélique",
+      "yarrow": "l’achillée",
+      "nettles": "l’ortie",
+      "chamomile": "la camomille",
+      "ribwort": "le plantain",
+      "mint": "la menthe",
+      "thyme": "le thym",
+      "sage": "la sauge",
+      "wormwood": "l’absinthe",
+      "wildGarlic": "l’ail des ours",
+      "mushrooms": "les champignons",
+      "brambles": "la ronce",
+      "foxgloves": "la digitale",
+      "hemlock": "la ciguë",
+      "monkshood": "l’aconit",
+      "gentians": "la gentiane",
+      "madder": "la garance",
+      "woad": "le pastel",
+      "saffron": "le safran",
+      "wildFlax": "le lin sauvage",
+      "wildHemp": "le chanvre sauvage",
+      "reeds": "le roseau",
+      "liquorice": "la réglisse",
+      "rhubarb": "la rhubarbe",
+      "featherGrass": "la stipe plumeuse",
+      "tulips": "la tulipe sauvage",
+      "wildOnions": "l’oignon sauvage",
+      "camelThorn": "l’épine à chameau",
+      "aloes": "l’aloès",
+      "bitterMelons": "le melon du désert",
+      "capers": "le câprier",
+      "myrrhBushes": "la myrrhe",
+      "incenseTrees": "l’encens",
+      "saltbush": "l’arroche",
+      "indigo": "l’indigo",
+      "wildCotton": "le coton sauvage",
+      "ginger": "le gingembre",
+      "turmeric": "le curcuma",
+      "pepper": "le poivre",
+      "wildYams": "l’igname sauvage",
+      "hibiscus": "l’hibiscus",
+      "elephantGrass": "l’herbe à éléphant",
+      "papyrus": "le papyrus",
+      "waterLilies": "le nénuphar",
+      "samphire": "la salicorne",
+      "seaweed": "le varech"
+    },
+    "food": {
+      "reindeer": "le renne",
+      "muskOxen": "le bœuf musqué",
+      "elk": "l’élan",
+      "hares": "le lièvre",
+      "deer": "le cerf",
+      "boars": "le sanglier",
+      "antelopes": "l’antilope",
+      "wildGoats": "la chèvre sauvage",
+      "gazelles": "la gazelle",
+      "wildPigs": "le cochon sauvage",
+      "tapirs": "le tapir",
+      "porcupines": "le porc-épic",
+      "geese": "l’oie sauvage",
+      "grouse": "le tétras",
+      "ducks": "le canard",
+      "partridges": "la perdrix",
+      "bustards": "l’outarde",
+      "puffins": "le macareux",
+      "guineaFowl": "la pintade",
+      "jungleFowl": "le coq sauvage",
+      "seaTurtles": "la tortue",
+      "hazels": "les noisettes",
+      "appleTrees": "les petites pommes aigres",
+      "chestnuts": "les châtaignes",
+      "walnuts": "les noix",
+      "figTrees": "les figues",
+      "datePalms": "les dattes",
+      "baobabs": "les fruits du baobab",
+      "tamarinds": "les gousses de tamarin",
+      "bananas": "les bananes",
+      "breadfruit": "les fruits de l’arbre à pain",
+      "cloudberries": "les mûres des tourbières",
+      "bilberries": "les myrtilles",
+      "cranberries": "les canneberges",
+      "nettles": "les orties",
+      "brambles": "les mûres",
+      "capers": "les câpres",
+      "waterLilies": "les racines de nénuphar"
+    },
+    "pelt": {
+      "badgers": "le blaireau",
+      "marmots": "la marmotte",
+      "seals": "le phoque",
+      "geese": "l’oie",
+      "snakes": "le serpent",
+      "vipers": "la vipère",
+      "eels": "l’anguille",
+      "crocodiles": "le crocodile",
+      "whiteBears": "l’ours blanc",
+      "foxes": "le renard",
+      "wolves": "le loup",
+      "bears": "l’ours",
+      "lynxes": "le lynx",
+      "beavers": "le castor",
+      "martens": "la martre",
+      "wolverines": "le glouton",
+      "squirrels": "l’écureuil",
+      "snowLeopards": "la panthère des neiges",
+      "bigCats": "le léopard",
+      "otters": "la loutre"
+    },
+    "crop": {
+      "None": "rien",
+      "Rye": "le seigle",
+      "Barley": "l’orge",
+      "Oats": "l’avoine",
+      "Wheat": "le blé",
+      "Spelt": "l’épeautre",
+      "Buckwheat": "le sarrasin",
+      "Millet": "le mil",
+      "Sorghum": "le sorgho",
+      "Rice": "le riz",
+      "Yams": "les ignames",
+      "Dates": "les dattes"
+    },
+    "herd": {
+      "Cattle": "les vaches",
+      "Sheep": "les moutons",
+      "Goats": "les chèvres",
+      "Swine": "les cochons",
+      "Horses": "les chevaux",
+      "Camels": "les chameaux",
+      "Reindeer": "les rennes",
+      "Buffalo": "les buffles"
+    },
+    "meat": {
+      "Cattle": "le bœuf",
+      "Sheep": "le mouton",
+      "Goats": "la chèvre",
+      "Swine": "le porc",
+      "Horses": "le cheval",
+      "Camels": "le chameau",
+      "Reindeer": "le renne",
+      "Buffalo": "le buffle"
+    },
+    "fabric": {
+      "Wool": "la laine",
+      "Linen": "le lin",
+      "Cotton": "le coton",
+      "Hide": "la peau",
+      "Felt": "le feutre",
+      "Bark": "l’écorce battue"
+    }
+  },
+  "travel": {
+    "page": {
+      "title": "Voyager",
+      "intro": "Choisis d’où partir et où aller. Les routes, les jours et les dangers sont ceux de l’an {year}.",
+      "without": "Ce monde a été créé sans les voyages. Choisis « Voyages » en créant un monde.",
+      "from": "Départ",
+      "to": "Arrivée",
+      "pick": "Écris le nom d’une localité",
+      "swap": "Le retour",
+      "unknown": "Aucune localité habitée ne porte ce nom.",
+      "noWay": "Aucune route fréquentée ne relie {from} et {to}.",
+      "noWayNow": "Aucun chemin n’est ouvert à ce voyageur. Essaie une autre saison ou un autre moyen.",
+      "dry": "Éviter la mer",
+      "total": {
+        "one": "Un jour en tout",
+        "other": "{n} jours en tout"
+      },
+      "days": {
+        "one": "{n} jour",
+        "other": "{n} jours"
+      },
+      "ofWater": "dont {n} par l’eau",
+      "compare": "Le même chemin autrement",
+      "shut": "fermé",
+      "engine": "Ce sont les jours que mettaient les voyageurs de la chronique sur les mêmes routes, à l’aller.",
+      "guess": "La chronique ne compte les jours que pour les gens à pied et les bateaux. Les chariots, les chevaux et l’hiver en sont déduits.",
+      "stage": "Étape {n}",
+      "onMap": "Ouvrir la carte de l’an {year}",
+      "eyebrow": "Les routes de l’an {year}",
+      "map": "Le chemin sur la carte",
+      "route": "La route",
+      "sleep": "Pour dormir",
+      "noInn": "Pas d’auberge. On frappe à une porte.",
+      "met": "En chemin",
+      "fear": "À craindre",
+      "tolls": "Péages",
+      "here": "Les routes au départ d’ici",
+      "inns": "Auberges",
+      "plan": "Préparer un voyage d’ici",
+      "day": "Jour {n}",
+      "nowhere": "Aucune route fréquentée ne mène ici.",
+      "table": {
+        "to": "Vers",
+        "summer": "À pied",
+        "winter": "En hiver",
+        "road": "Voie"
+      },
+      "neighbour": "Y aller"
+    },
+    "means": {
+      "Foot": "à pied",
+      "Cart": "avec un chariot",
+      "Horse": "à cheval"
+    },
+    "season": {
+      "Summer": "en été",
+      "Winter": "en hiver"
+    },
+    "by": {
+      "Land": {
+        "Path": "par un sentier",
+        "Track": "par une route tracée",
+        "Paved": "par une route pavée"
+      },
+      "River": "en bateau sur la rivière",
+      "Sea": "en bateau, par la mer",
+      "HighSea": "en bateau, loin des côtes"
+    },
+    "went": {
+      "Land": {
+        "Path": {
+          "0": "Un sentier, tracé par les pas et entretenu par eux.",
+          "1": "Il n’y a pas de route, juste le passage que tout le monde prend.",
+          "2": "Un sentier. Là où il se divise, les traces les plus profondes ont en général raison."
+        },
+        "Track": {
+          "0": "Une route de terre et de gravier, bonne tant qu’il ne pleut pas.",
+          "1": "Une route tracée, assez large pour un chariot et pour les avis de son conducteur.",
+          "2": "La route est balisée et réparée, par quelqu’un, certaines années."
+        },
+        "Paved": {
+          "0": "La route est pavée, et l’on entend venir les autres.",
+          "1": "Des pavés tout du long, usés en deux sillons.",
+          "2": "Une route pavée. Les mules préfèrent l’herbe du bord."
+        }
+      },
+      "River": {
+        "0": "Le bateau descend avec l’eau et remonte à la corde.",
+        "1": "En bateau. Le batelier donne à chaque banc de sable le nom de qui s’y est échoué."
+      },
+      "Sea": {
+        "0": "Le navire garde la côte en vue et attend le vent dans les baies.",
+        "1": "Par la mer, le long du rivage, et c’est la cargaison qui a les places au sec."
+      },
+      "HighSea": {
+        "0": "Le navire quitte la terre des yeux. Pendant des jours, on n’a que l’équipage à regarder.",
+        "1": "La haute mer. Le capitaine dit combien il reste, et les marins disent autre chose."
+      }
+    },
+    "winter": {
+      "Snow": "En hiver, la neige arrête tout ce qui roule.",
+      "Ice": "En hiver, la glace retient les navires au port.",
+      "Same": "L’hiver change peu de chose au voyage.",
+      "Slow": "L’hiver allonge le voyage."
+    },
+    "met": {
+      "Border": {
+        "0": "On quitte {le:from} et on entre sur les terres {de:id}.",
+        "1": "Ici commencent les terres {de:id}. Rien ne l’indique, sinon le ton des gens.",
+        "2": "Une rangée de pierres : derrière, les terres {de:from}, devant, celles {de:id}.",
+        "3": "À partir d’ici, on demande son chemin aux gens {de:id}. Ceux {de:from} ne le connaissent plus."
+      },
+      "Empty": {
+        "0": "{cap:days} à travers un pays qu’aucun royaume ne tient.",
+        "1": "Personne ne règne ici. Pendant {days}, on apporte son pain.",
+        "2": "Des terres vides pendant {days}. Une fumée à l’horizon est une bonne nouvelle, ou une mauvaise.",
+        "3": "Pendant {days}, il n’y a pas d’autre loi que le pas du plus lent."
+      },
+      "River": {
+        "0": "Il faut passer une rivière à gué.",
+        "1": "Une rivière, et pas de pont. On attend que quelqu’un passe le premier.",
+        "2": "Le chemin traverse une rivière. On porte ses bottes autour du cou.",
+        "3": "Un gué, marqué par deux piquets, dont l’un a bougé."
+      },
+      "Bridge": {
+        "0": "Un pont fait passer la route pavée par-dessus une rivière.",
+        "1": "Un pont de pierre sur une rivière, avec un banc pour ceux qui comptent les passants."
+      },
+      "Pass": {
+        "0": "Un col. Le temps de l’autre côté est chaque fois une surprise.",
+        "1": "La route monte vers un col, et la conversation s’arrête."
+      },
+      "Marsh": {
+        "0": "{cap:days} de marais. On met les pieds où le précédent les a mis.",
+        "1": "Du marais pendant {days}, avec des branches posées aux pires endroits."
+      },
+      "Desert": {
+        "0": "{cap:days} de désert, de puits en puits.",
+        "1": "Du désert pendant {days}. On part au crépuscule et on s’arrête à midi."
+      },
+      "Ice": {
+        "0": "{cap:days} sur la glace, les uns derrière les autres, à la corde.",
+        "1": "De la glace pendant {days}. Ce qu’on laisse tomber, on ne le cherche pas."
+      },
+      "Ruin": {
+        "0": "D’ici, on voit {id}. Personne n’y vit depuis {year}.",
+        "1": "On longe ce qui reste {de:id}, vide depuis {year}. Certains y dorment, pour économiser un lit.",
+        "2": "Les murs {de:id} se dressent à l’écart, vides depuis {year}. Les conducteurs regardent ailleurs."
+      }
+    },
+    "toll": {
+      "Border": {
+        "0": "{cap:le:id} perçoit un péage ici : tant par tête, et plus par sabot.",
+        "1": "Un garde {de:id} compte les ballots et se fait payer au ballot.",
+        "2": "Au poste, on paie {au:id} le droit d’être venu.",
+        "3": "Le péage {de:id} est moins cher pour ceux qui ne discutent pas."
+      },
+      "Bridge": {
+        "0": "On paie le gardien du pont avant de passer.",
+        "1": "Le pont a son péage. Le gué, en dessous, a son garde."
+      },
+      "Gate": {
+        "0": "À la porte {de:town}, le péage revient à {lord}, qui tient la ville.",
+        "1": "{lord} tient {town}, et prend sa part de tout ce qui passe la porte.",
+        "2": "On paie à la porte {de:town}, au nom {de:lord}."
+      }
+    },
+    "halt": {
+      "Inn": "l’auberge {de:name}",
+      "Ford": "le gué {de:name}",
+      "Spring": "la source {de:name}",
+      "Well": "le puits {de:name}",
+      "Hut": "le refuge {de:name}",
+      "Barn": "la grange {de:name}",
+      "Cairn": "le cairn {de:name}",
+      "Tree": "le grand arbre {de:name}",
+      "Jetty": "le débarcadère {de:name}"
+    },
+    "plain": {
+      "Inn": "une auberge",
+      "Ford": "un gué où l’on campe",
+      "Spring": "une source",
+      "Well": "un puits",
+      "Hut": "un refuge laissé ouvert aux voyageurs",
+      "Barn": "une grange",
+      "Cairn": "un cairn, avec un coin sec derrière",
+      "Tree": "un grand arbre, noirci par les feux",
+      "Jetty": "un débarcadère"
+    },
+    "sign": {
+      "Lamp": "La Lampe {de:host}",
+      "Kettle": "Le Chaudron {de:host}",
+      "Bench": "Le Banc {de:host}",
+      "Door": "La Porte {de:host}",
+      "Well": "Le Puits {de:host}",
+      "Stair": "L’Escalier {de:host}",
+      "Cellar": "La Cave {de:host}",
+      "Stable": "L’Écurie {de:host}",
+      "Chimney": "La Cheminée {de:host}",
+      "Bell": "La Cloche {de:host}",
+      "Table": "La Table {de:host}",
+      "Boot": "La Botte {de:host}",
+      "Barrel": "Le Tonneau {de:host}",
+      "Hook": "Le Crochet {de:host}",
+      "Blanket": "La Couverture {de:host}",
+      "Oven": "Le Four {de:host}",
+      "Ladder": "L’Échelle {de:host}",
+      "Shutter": "Le Volet {de:host}",
+      "Spoon": "La Cuillère {de:host}",
+      "Candle": "La Chandelle {de:host}",
+      "Anchor": "L’Ancre {de:host}",
+      "Oar": "La Rame {de:host}",
+      "Net": "Le Filet {de:host}",
+      "Rope": "La Corde {de:host}"
+    },
+    "note": {
+      "TwoBeds": "Deux lits pour huit personnes, et la meilleure place est contre le mur.",
+      "Stew": "Le ragoût n’a pas quitté le feu depuis des années.",
+      "Dog": "C’est le chien qui décide qui aura la chaise près du feu.",
+      "Widow": "La patronne demande où vous allez, et le raconte au client suivant.",
+      "Straw": "La paille est changée le premier du mois. Mieux vaut arriver le deux.",
+      "Cards": "Ni cartes, ni couteaux, ni chansons sur les voisins.",
+      "Early": "Tout le monde est réveillé quand le premier s’en va.",
+      "Songs": "Une chanson paie la soupe, à condition d’être nouvelle.",
+      "Boots": "Les bottes restent à la porte, et n’attendent pas toujours.",
+      "Ledger": "Les dettes sont écrites à la craie sur le mur, où chacun peut les lire.",
+      "Goose": "Une oie garde la cour. Elle a mordu des gens plus importants que vous.",
+      "Stairs": "La chambre du haut coûte le double, parce qu’elle a une porte.",
+      "Silent": "Le patron ne parle pas. Montrez du doigt ce que vous voulez.",
+      "Mule": "Il fait plus chaud à l’écurie que dans la maison, et les habitués le savent.",
+      "Water": "La bière est bonne. De l’eau, on ne parle pas.",
+      "Sheets": "Il y a des draps. On les montre aux clients à l’arrivée, puis on les range.",
+      "Roof": "Le toit fuit au-dessus de la table du coin, qui coûte moins cher.",
+      "Cat": "On paie le dîner du chat. Il figure sur la note, à son nom.",
+      "Window": "La fenêtre du comptoir donne sur toute la route, et personne n’arrive à l’improviste.",
+      "Letters": "On peut y laisser des lettres. Certaines attendent depuis longtemps.",
+      "Honest": "La maison passe pour honnête, auprès de ceux qui ont essayé les autres.",
+      "Smoke": "La cheminée tire mal, et l’on parle les yeux fermés.",
+      "Salt": "Le souper est salé pour que la bière se vende.",
+      "Cousin": "Quand c’est plein, un cousin a une grange, aux mêmes prix."
+    },
+    "fear": {
+      "war": "Une guerre est en cours : {war}.",
+      "brigands": "Des brigands tiennent les environs {de:town}.",
+      "plague": "La peste est {au:town}.",
+      "waylaid": {
+        "one": "En cinquante ans, un voyage a mal fini sur cette route.",
+        "other": "En cinquante ans, {n} voyages ont mal fini sur cette route."
+      },
+      "beast": {
+        "0": "Il y a {du:beast} dans ce pays.",
+        "1": "Ici, on ne sort pas seul au crépuscule, à cause {du:beast}.",
+        "2": "Avant de partir, les voyageurs se renseignent surtout sur {le:beast}."
+      }
     }
   }
 }

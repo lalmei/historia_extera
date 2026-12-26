@@ -96,6 +96,15 @@ reads the history.
 In a world made from a [pack of peoples](peoples.md), no legend is about the peoples, the towns and the people an author wrote,
 blames them, or is told by them. `--with free-legends` lifts that. `--with all` does not include it.
 
+## Beasts, daily life and roads
+
+`--with nature` adds the beasts and plants of every region, the remedies people take, and how each town eats, dresses and
+builds. `--with travel` adds what is met on every road, how long it takes, where to sleep and what to fear. Both only read the
+history.
+
+In a world made from a [pack of peoples](peoples.md), the peoples an author wrote have no invented remedies, meals, inns or
+tolls. `--with free-peoples` lifts that. Beasts, distances and dangers are always there.
+
 ## Laws, feasts and sayings
 
 `--with customs` gives each people its own laws, feasts and sayings. Every one grows from something the chronicle holds, such

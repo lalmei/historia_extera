@@ -70,6 +70,8 @@ import { FigurePage } from './views/FigurePage';
 import { HouseOfLettersList, HouseOfLettersPage } from './views/HouseOfLetters';
 import { CustomsPage } from './views/Customs';
 import { LegendsPage } from './views/Legends';
+import { NaturePage } from './views/Nature';
+import { TravelPage } from './views/Travel';
 import { RuinsPage } from './views/Ruins';
 import { ClaimPage, KnowledgePage } from './views/Knowledge';
 import { MapPage } from './views/MapPage';
@@ -302,6 +304,10 @@ function renderRoute(world: World, { path, params }: Route) {
       return <RuinsPage world={world} />;
     case 'legends':
       return <LegendsPage world={world} />;
+    case 'nature':
+      return <NaturePage world={world} />;
+    case 'travel':
+      return <TravelPage world={world} params={params} />;
     case 'customs':
       return <CustomsPage world={world} />;
     case 'art':
