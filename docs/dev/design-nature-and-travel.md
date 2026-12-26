@@ -65,6 +65,16 @@ Halting places stand every six days or so, three at most. Their names never repe
 A journey over several roads is found in the viewer when somebody asks. `RoadNet` repeats the search of `RouteGraph`, tie rule
 included, so on foot in summer it gives the days of the engine. The file never holds a table of all pairs.
 
+That search changes road only in towns, and so do the travellers of the chronicle. The page then makes a second search that may also
+change where two land roads meet, and stop at a living town within two days' walk of a road. It takes the second way only when that
+way has fewer days, so a journey on the page can be shorter than one in the chronicle. `crossroads.ts` finds the meetings once per
+world, on the lines that the maps draw. Those lines follow the cells of the map raster, so a crossing is as exact as one cell. A part
+of a road costs its share of the days, and never less than the straight line would. Only what lies on that part is told, and a
+crossing has no toll and no inn. Whole roads keep the days of the engine.
+
+Measured on seed 7 after 500 years, raster 256: 63 % of the pairs of towns are joined, against 54 % by whole roads. A search takes
+2 to 3 ms, and the first one about 60 ms.
+
 The chronicle has no carts and no riders. Their pace, against somebody on foot:
 
 | | Path | Made road | Paved road |

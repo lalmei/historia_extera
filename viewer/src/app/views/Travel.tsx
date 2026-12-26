@@ -6,10 +6,12 @@ import {
   byText, daysText, innName, journeyText, legDays, MEANS, ROAD_SEASONS, totalDays,
   type Going, type Inn, type RoadWorld, type StageText, type Step,
 } from '../features/travel.ts';
+import { isCrossing } from '../features/crossroads.ts';
 import { roadsOf } from '../features/roads.ts';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { capital } from '../i18n/french.ts';
 import { translateIn } from '../i18n/translations.ts';
+import type { Stop } from '../journey';
 import { href, navigate, yearHref } from '../router';
 import { settlementOf, type World } from '../store';
 import type { EntityId, Settlement } from '../types';
@@ -128,7 +130,9 @@ function Stage({ world, known, step, text, number, start }: {
   world: World; known: RoadWorld; step: Step; text: StageText; number: number; start: number;
 }) {
   const { language, p } = useWords();
-  const { met, halts, tolls, fears } = text;
+  const { met, halts, tolls, fears, turns } = text;
+  const crossing = isCrossing(step.to);
+  const place = (id: string) => (isCrossing(id) ? p('crossing') : <EntityLink world={world} id={id} />);
   const inns = known.travel.towns?.find((one) => one.id === step.to)?.inns ?? [];
   const realm = known.realmOf(step.to);
   const silent = realm !== undefined && known.travel.unsaid?.includes(realm);
@@ -138,12 +142,12 @@ function Stage({ world, known, step, text, number, start }: {
     <article className="border-t border-[var(--rule)] pt-4 first:border-0 first:pt-0">
       <header className="mb-1 flex flex-wrap items-baseline gap-2">
         <span className="he-label">{p('stage', { n: number })}</span>
-        <h3 className="font-medium"><EntityLink world={world} id={step.from} /> → <EntityLink world={world} id={step.to} /></h3>
+        <h3 className="font-medium">{place(step.from)} → {place(step.to)}</h3>
         <Badge tone="accent">{daysText(language, step.days)}</Badge>
         <span className="text-sm text-[var(--ink-soft)]">{byText(language, step.leg)}</span>
       </header>
       <dl>
-        <Field label={p('route')}>{text.road}</Field>
+        <Field label={p('route')}>{text.road} <Lines world={world} lines={turns} /></Field>
         {met.length > 0 && (
           <Field label={p('met')}>
             {met.map((one, i) => <div key={i}>{day(one.at ?? 0)} <Line world={world} parts={one.parts} /></div>)}
@@ -157,11 +161,11 @@ function Stage({ world, known, step, text, number, start }: {
             {fears.map((one, i) => <div key={i}><Line world={world} parts={one.parts} /><Fact world={world} id={one.eventId} /></div>)}
           </Field>
         )}
-        {(halts.length > 0 || inns.length > 0 || !silent) && (
+        {(halts.length > 0 || (!crossing && (inns.length > 0 || !silent))) && (
           <Field label={p('sleep')}>
             {halts.map((one) => <div key={one.at}>{day(one.at)} {capital(one.text)}</div>)}
-            <div className="mt-1">{day(step.days)} <EntityLink world={world} id={step.to} /></div>
-            {inns.length > 0 ? <Inns inns={inns} /> : !silent && <div>{p('noInn')}</div>}
+            {!crossing && <div className="mt-1">{day(step.days)} <EntityLink world={world} id={step.to} /></div>}
+            {inns.length > 0 ? <Inns inns={inns} /> : !silent && !crossing && <div>{p('noInn')}</div>}
             {(inns.length > 0 || halts.length > 0) && <TruthBadge truth="generated" />}
           </Field>
         )}
@@ -189,9 +193,11 @@ export function TravelPage({ world, params }: { world: World; params: URLSearchP
     : null), [roads, from, to, going.dry]);
   const steps = ways?.[MEANS.indexOf(going.means)][ROAD_SEASONS.indexOf(going.season)] ?? null;
   const itinerary = useMemo(() => (steps && {
-    stops: [steps[0].from, ...steps.map((one) => one.to)].map((id) => settlementOf(world, id)!),
+    stops: [steps[0].from, ...steps.map((one) => one.to)].map((id): Stop =>
+      settlementOf(world, id) ?? { id, name: translateIn(language, 'travel', 'page.crossing'), ...roads!.net.placeOf(id)! }),
+    roads: steps.map((one) => one.leg.id),
     modes: steps.map(({ leg }) => (leg.by === 'Sea' ? 'Coastal' as const : leg.by === 'River' ? 'River' as const : 'Overland' as const)),
-  }), [world, steps]);
+  }), [world, steps, roads, language]);
 
   const texts = useMemo(() => (roads && steps ? journeyText(language, steps, roads.known, going.season) : []), [language, roads, steps, going.season]);
 
@@ -253,7 +259,7 @@ export function TravelPage({ world, params }: { world: World; params: URLSearchP
               <Panel title={`${p(`total.${totalDays(steps) === 1 ? 'one' : 'other'}`, { n: totalDays(steps) })}${water > 0 ? `, ${p('ofWater', { n: water })}` : ''}`}>
                 <div className="space-y-4">
                   {steps.map((step, i) => (
-                    <Stage key={`${step.leg.id}/${step.from}`} world={world} known={roads.known} step={step} text={texts[i]}
+                    <Stage key={`${step.leg.id}/${step.from}/${step.to}`} world={world} known={roads.known} step={step} text={texts[i]}
                       number={i + 1} start={totalDays(steps.slice(0, i))} />
                   ))}
                 </div>

@@ -6588,7 +6588,7 @@
       "ofWater": "of which {n} by water",
       "compare": "The same way otherwise",
       "shut": "shut",
-      "engine": "These are the days that the travellers of the chronicle took on the same roads, one way.",
+      "engine": "A whole road takes the days that the travellers of the chronicle took, one way. They only changed road in towns: a journey found here may be shorter than theirs, because it also changes where two roads meet.",
       "guess": "The chronicle only counts days for people on foot and in ships. Carts, horses and winter are worked out from them.",
       "stage": "Stage {n}",
       "onMap": "Open the map of {year}",
@@ -6611,7 +6611,8 @@
         "winter": "In winter",
         "road": "Way"
       },
-      "neighbour": "Go"
+      "neighbour": "Go",
+      "crossing": "A crossing"
     },
     "means": {
       "Foot": "on foot",
@@ -6818,6 +6819,12 @@
         "1": "People here do not go out alone at dusk, because of the {beast}.",
         "2": "Of the beasts here, travellers ask first about the {beast}."
       }
+    },
+    "turn": {
+      "leave": "One leaves this road where it meets the one from {a} to {b}.",
+      "follow": "From the crossing on, one follows the road from {a} to {b}.",
+      "join": "The road from {a} to {b} goes through {town} or close by, and one joins it there.",
+      "stop": "One gets off at {town}. The road from {a} goes on to {b}."
     }
   }
 }

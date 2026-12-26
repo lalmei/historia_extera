@@ -10598,7 +10598,7 @@
     "page": {
       "title": "Bêtes, plantes et remèdes",
       "intro": "Ce qui vit et pousse dans chaque pays de ce monde, et ce que les gens en font quand ils sont malades.",
-      "without": "Ce monde a été créé sans ses bêtes ni ses plantes. Choisis « Bêtes, plantes et vie quotidienne » en créant un monde.",
+      "without": "Ce monde a été créé sans ses bêtes ni ses plantes. Choisissez « Bêtes, plantes et vie quotidienne » en créant un monde.",
       "here": "Ce qui vit et pousse ici",
       "cures": "Remèdes",
       "eyebrow": "Le pays et ses gens",
@@ -11395,15 +11395,15 @@
   "travel": {
     "page": {
       "title": "Voyager",
-      "intro": "Choisis d’où partir et où aller. Les routes, les jours et les dangers sont ceux de l’an {year}.",
-      "without": "Ce monde a été créé sans les voyages. Choisis « Voyages » en créant un monde.",
+      "intro": "Choisissez d’où partir et où aller. Les routes, les jours et les dangers sont ceux de l’an {year}.",
+      "without": "Ce monde a été créé sans les voyages. Choisissez « Voyages » en créant un monde.",
       "from": "Départ",
       "to": "Arrivée",
-      "pick": "Écris le nom d’une localité",
+      "pick": "Écrivez le nom d’une localité",
       "swap": "Le retour",
       "unknown": "Aucune localité habitée ne porte ce nom.",
       "noWay": "Aucune route fréquentée ne relie {from} et {to}.",
-      "noWayNow": "Aucun chemin n’est ouvert à ce voyageur. Essaie une autre saison ou un autre moyen.",
+      "noWayNow": "Aucun chemin n’est ouvert à ce voyageur. Essayez une autre saison ou un autre moyen.",
       "dry": "Éviter la mer",
       "total": {
         "one": "Un jour en tout",
@@ -11416,7 +11416,7 @@
       "ofWater": "dont {n} par l’eau",
       "compare": "Le même chemin autrement",
       "shut": "fermé",
-      "engine": "Ce sont les jours que mettaient les voyageurs de la chronique sur les mêmes routes, à l’aller.",
+      "engine": "Une route entière prend les jours que mettaient les voyageurs de la chronique, à l’aller. Eux ne changeaient de route que dans les localités : un voyage trouvé ici peut être plus court que le leur, parce qu’il change aussi là où deux routes se rencontrent.",
       "guess": "La chronique ne compte les jours que pour les gens à pied et les bateaux. Les chariots, les chevaux et l’hiver en sont déduits.",
       "stage": "Étape {n}",
       "onMap": "Ouvrir la carte de l’an {year}",
@@ -11439,7 +11439,8 @@
         "winter": "En hiver",
         "road": "Voie"
       },
-      "neighbour": "Y aller"
+      "neighbour": "Y aller",
+      "crossing": "Un croisement"
     },
     "means": {
       "Foot": "à pied",
@@ -11646,6 +11647,12 @@
         "1": "Ici, on ne sort pas seul au crépuscule, à cause {du:beast}.",
         "2": "Avant de partir, les voyageurs se renseignent surtout sur {le:beast}."
       }
+    },
+    "turn": {
+      "leave": "On quitte cette route au croisement avec celle {de:a} {au:b}.",
+      "follow": "Depuis le croisement, on suit la route {de:a} {au:b}.",
+      "join": "La route {de:a} {au:b} passe à {town} ou tout près, et on la prend là.",
+      "stop": "On s’arrête à {town}. La route qui vient {de:a} continue jusqu’{au:b}."
     }
   }
 }

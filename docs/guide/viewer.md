@@ -566,7 +566,8 @@ and its inns. **Travel**, in the menu, works out a journey between two towns. Ch
 ride. Each stage says what is met, on which day, who takes a toll, what to fear and where to sleep. The address keeps
 the two towns, so a journey can be shared as a link.
 
-The days on foot and by boat are those the travellers of the chronicle took. Carts, horses and winter are worked out from them.
+On whole roads, the days on foot and by boat are those the travellers of the chronicle took. Carts, horses and winter are worked out
+from them. A journey may also change road where two roads meet. The travellers of the chronicle only did so in towns, so theirs can be longer.
 What is invented has the label **Generated**.
 
 ## Figure pages and historical knowledge
