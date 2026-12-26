@@ -265,6 +265,8 @@ class Town {
     if (!first || !last) throw new NoPlan('No room for the river');
     let line = [...first, ...last.slice(1)];
     if (sea !== undefined) line = line.slice(0, line.findIndex((v) => shore.has(v)) + 1);
+    // It would rise on the beach itself.
+    if (line.length < 2) throw new NoPlan('No course for the river');
     this.rivers.push({ line, widens: sea !== undefined });
 
     if (joined !== undefined) {

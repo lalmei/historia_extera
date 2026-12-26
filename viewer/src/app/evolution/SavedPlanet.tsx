@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { RunParams } from '../generate';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { evolutionText } from './labels';
+import { CAN_GENERATE } from '../generate';
 import { evolutionURL, openPlanet, type PlanetBridge } from './planet';
 import { PlanetFrame } from './PlanetFrame';
 import type { Homes } from './cradles';
@@ -75,7 +76,7 @@ export function SavedPlanet({ archive, recipe, sky, show, note, homes, share, pa
             note={note}
             homes={homes}
             share={share}
-            onStartHistory={snapshot => onStartHistory(snapshot, terrain)}
+            onStartHistory={CAN_GENERATE ? snapshot => onStartHistory(snapshot, terrain) : undefined}
           />
         </div>
       )}

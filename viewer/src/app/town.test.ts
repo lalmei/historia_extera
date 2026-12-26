@@ -106,6 +106,15 @@ test('a road from the north comes in from the north', () => {
   }
 });
 
+test('the river of a hamlet by the sea has a course to draw', () => {
+  const drawn = layoutOf(facts({
+    id: 'set:170', seed: 1200, peak: 72, trade: 'Other', ways: [], walls: [], temples: [],
+    water: { sea: 2.6179938779914944, river: { from: -2.0032041023654346, to: 2.6179938779914944, near: -0.432407775570538 } },
+  }));
+  assert.ok(drawn.plan.rivers.length > 0);
+  for (const { line } of drawn.plan.rivers) assert.ok(line.length > 1);
+});
+
 test('a street that crosses a river does so on a bridge, straight over the water', () => {
   let bridges = 0;
   for (let id = 0; id < 10; id++) {
