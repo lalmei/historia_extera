@@ -580,7 +580,9 @@ and a rich table. The page of a realm sums up its towns. **Beasts and plants**, 
 ### Roads and journeys
 
 In a world made with `--with travel`, the page of a town has **Roads from here**: the days to each neighbour, in summer and in winter,
-and its inns. **Travel**, in the menu, works out a journey between two towns. Choose the season, and whether to walk, take a cart or
+and its inns. **Travel**, in the menu, works out a journey between two towns. Pick them from the
+list: once you know where you leave from, it says for every town how many days away it is, on which side, in how many stages and
+whether part of the way is by water, nearest first. Choose the season, and whether to walk, take a cart or
 ride. Each stage says what is met, on which day, who takes a toll, what to fear and where to sleep. The address keeps
 the two towns, so a journey can be shared as a link.
 

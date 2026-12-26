@@ -3,7 +3,7 @@
 // @ts-check
 import Delaunator from '../../public/orogen/vendor/delaunator/index.js';
 
-/** The generator's own biomes, in its order, and which of WorldWeaver's each stands for. */
+/** The generator's own biomes, in its order, and which of the converter's each stands for. */
 const BIOMES = /** @type {[string, string, string[]][]} */ ([
   ['Marine', '#466eab', ['Ocean']], ['Hot desert', '#fbe79f', ['Desert', 'Badlands', 'Salt flats']], ['Cold desert', '#b5b887', ['Cold steppe']],
   ['Savanna', '#d2d082', ['Savanna', 'Shrubland']], ['Grassland', '#c8d68f', ['Temperate grassland', 'Mediterranean scrub']],

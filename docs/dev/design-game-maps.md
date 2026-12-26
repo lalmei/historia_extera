@@ -4,7 +4,7 @@ Status: **coded, except the page of the viewer** (24 December 2026). Not yet tri
 
 ## 1. Goal
 
-Turn a planet, or one continent of it, into files that WorldWeaver converts into a playable Vintage Story world: heights,
+Turn a planet, or one continent of it, into pictures that a converter turns into a playable Vintage Story world: heights,
 biomes, rain, and a map in the format of Azgaar's Fantasy Map Generator. The towns of the history fall on the same ground
 in the game.
 
@@ -21,7 +21,7 @@ Out of scope: the conversion itself, a mod that takes players from one edge or o
 
 The converter makes the world. The export only draws the ground.
 
-| WorldWeaver | The export |
+| The converter | The export |
 |---|---|
 | World height, level of the sea, blocks | Heights in proportion to real metres, and which grey is the coast |
 | Rivers, lakes, marshes, deltas | No water and no beds. The valleys of great rivers run down to the sea, and hills keep out of the others |

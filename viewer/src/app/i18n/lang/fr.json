@@ -11495,7 +11495,7 @@
   "travel": {
     "page": {
       "title": "Voyager",
-      "intro": "Choisissez d’où partir et où aller. Les routes, les jours et les dangers sont ceux de l’an {year}.",
+      "intro": "Choisissez d’où partir et où aller, dans la liste ou par le nom. Les routes, les jours et les dangers sont ceux de l’an {year}.",
       "without": "Ce monde a été créé sans les voyages. Choisissez « Voyages » en créant un monde.",
       "from": "Départ",
       "to": "Arrivée",
@@ -11540,7 +11540,33 @@
         "road": "Voie"
       },
       "neighbour": "Y aller",
-      "crossing": "Un croisement"
+      "crossing": "Un croisement",
+      "list": {
+        "town": "Localité",
+        "days": "Jours",
+        "none": "pas de chemin",
+        "side": "Vers",
+        "stages": "Étapes",
+        "by": "Chemin",
+        "water": "en partie par l’eau",
+        "land": "par la terre",
+        "realm": "État",
+        "size": "Taille",
+        "start": "D’où partez-vous ?",
+        "search": "Chercher une localité ou un État",
+        "from": "À quelle distance de {name}",
+        "sides": {
+          "North": "le nord",
+          "NorthEast": "le nord-est",
+          "East": "l’est",
+          "SouthEast": "le sud-est",
+          "South": "le sud",
+          "SouthWest": "le sud-ouest",
+          "West": "l’ouest",
+          "NorthWest": "le nord-ouest"
+        },
+        "other": "Partir d’ailleurs"
+      }
     },
     "means": {
       "Foot": "à pied",
