@@ -8,6 +8,9 @@ text files.
 Nothing in it is a loose anecdote. A ruin says who left it and why. A proverb names the flood it grew from. A letter lies, and
 the chronicle beside it says how.
 
+**[Open an example in your browser](https://tiisma.github.io/historia_extera/)**: one world and its 1,200 years of history, with nothing to
+install. It is exactly what the engine wrote, and nobody retouched it.
+
 ![The world in relief](docs/screenshots/relief.webp)
 
 **What it is for**
@@ -96,8 +99,8 @@ The world appears in the library of the viewer. See [CONTRIBUTING.md](CONTRIBUTI
    instead and takes a moment. The engine can also read terrain from
    [another generator](docs/dev/terrain-trial.md), or a planet of your own.
 3. **Prehistory.** On an evolving planet, time pauses when intelligent life appears. Bands of gatherers then spread for a hundred
-   thousand years: they follow game and coasts, learn and forget skills, mix, cross open sea and live through ice ages. Crops and
-   herds follow. Change one cause at a time and run it again.
+   thousand years: they follow game and coasts, learn and forget skills, mix, cross open sea and live through ice ages, whose ice sheets
+   can be watched from space. Crops and herds follow. Change one cause at a time and run it again.
 4. **History.** Year 1 inherits the peoples, places and crafts of that prehistory. The simulation then runs year by year for as long as
    you ask. You watch the population, the realms and the news while it does, and can stop early or carry it on later.
 
@@ -308,7 +311,8 @@ Every file records them. A continued history is identical to one simulated in a 
 ## What this fork adds
 
 This is a fork of [lalmei/historia_extera](https://github.com/lalmei/historia_extera), where the engine, the viewer, the prehistory and
-the macOS app come from. It follows the original, up to `a0f6f0a`. Here is what is new, for whoever wants to take some of it back.
+the macOS app come from. It follows the original up to `a0f6f0a`, with its pull requests
+[413](https://github.com/lalmei/historia_extera/pull/413) and [414](https://github.com/lalmei/historia_extera/pull/414) merged. Here is what is new, for whoever wants to take some of it back.
 
 | Theme | Added here |
 |---|---|
