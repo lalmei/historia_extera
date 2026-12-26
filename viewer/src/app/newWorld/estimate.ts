@@ -1,17 +1,11 @@
 /**
  * How long a world will take and how large it will be, before it is made.
  *
- * The shape comes from measured worlds; how fast this computer is comes from the worlds it has made.
+ * The options are not in it: measured one by one on three worlds, none stood out from the noise, and all of them together add
+ * about a tenth. The shape comes from measured worlds; how fast this computer is comes from the worlds it has made.
  */
 
 import type { Run, RunParams } from '../generate.ts';
-
-/** What an option adds to the time a world takes. */
-export type Cost = 'none' | 'light' | 'heavy';
-
-const COSTS: Readonly<Record<string, Cost>> = {};
-
-export const costOf = (name: string): Cost => COSTS[name] ?? 'none';
 
 type Shape = Pick<RunParams, 'years' | 'civs' | 'size'>;
 

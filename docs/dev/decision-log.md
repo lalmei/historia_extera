@@ -8899,6 +8899,14 @@ place. Both servers list folders to their own page only.
 
 ---
 
+## What the options cost (2026-12-26)
+
+Each of the 21 options was timed alone, on three seeds (300 years, 8 peoples, size 4096), in processor time. Alone, each came out between
+-3 and +13%, while the same option moved by up to 30 points from one seed to another. All of them together added 10%, both there and over
+1000 years (seed 7: 117 s without, 129 s with). The page therefore says that once, and gives no option a cost of its own.
+
+---
+
 ## Stories read off the history: customs, nature, travel, papers, secrets (2026-12-26)
 
 **They read the finished history and never feed it.** The one exception is `plots`, which is told apart: its groups kill, steal and stir

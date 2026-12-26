@@ -8885,12 +8885,7 @@
       "where": "À voir :",
       "needs": "Va avec « {name} ».",
       "ending": "Demande une fin écrite dans vos données.",
-      "yours": "Demande vos propres peuples.",
-      "cost": {
-        "none": "Durée : presque rien",
-        "light": "Durée : un peu plus",
-        "heavy": "Durée : nettement plus"
-      }
+      "yours": "Demande vos propres peuples."
     },
     "worldInfo": "Graine, durée, taille et nombre de peuples.",
     "data": {
@@ -9003,7 +8998,7 @@
         "peoples": "Ce qui pèse le plus : le nombre de peuples.",
         "size": "Ce qui pèse le plus : la taille du monde."
       },
-      "light": "Les options pèsent très peu à côté des années et des peuples.",
+      "light": "Toutes les options réunies ajoutent environ un dixième à ce temps. Les années, les peuples et la taille comptent bien plus.",
       "tries": "Jusqu’à {n} fois plus si toutes les graines sont essayées.",
       "planetTime": "Sans compter la formation de la planète, qui prend plusieurs minutes."
     },

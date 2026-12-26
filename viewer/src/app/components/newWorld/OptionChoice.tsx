@@ -2,7 +2,6 @@ import {
   CATEGORIES, MODES, aboutYours, changesHistory, choose, chosenBy, countIn, isChosen, modeOf, needs, needsEnding,
   type Chosen,
 } from '../../newWorld/options.ts';
-import { costOf } from '../../newWorld/estimate.ts';
 import { useCreationText } from './text';
 
 /** The ready-made choices, and the reader's own once a box has been ticked by hand. */
@@ -44,7 +43,7 @@ export function ModePicker({ chosen, disabled, onChange }: {
 
 export type CategoryName = (typeof CATEGORIES)[number][0];
 
-/** The options of one category, each saying what it does, where it shows and what it costs. */
+/** The options of one category, each saying what it does and where it shows. */
 export function OptionList({ category, chosen, own, disabled, onChange }: {
   category: CategoryName;
   chosen: Chosen;
@@ -89,7 +88,6 @@ export function OptionList({ category, chosen, own, disabled, onChange }: {
                     <span className={`text-xs ${changesHistory(name) ? 'text-[var(--accent)]' : 'text-[var(--ink-faint)]'}`}>
                       {tr(changesHistory(name) ? 'option.changes' : 'option.adds')}
                     </span>
-                    <span className="text-xs text-[var(--ink-faint)]">{tr(`option.cost.${costOf(name)}`)}</span>
                   </span>
                   <span className="mt-1 block leading-relaxed text-[var(--ink-soft)]">{feature(name, 'description')}</span>
                   <span className="mt-1 block text-xs leading-relaxed text-[var(--ink-soft)]">

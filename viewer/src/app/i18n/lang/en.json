@@ -4009,12 +4009,7 @@
       "where": "See it on:",
       "needs": "Goes with “{name}”.",
       "ending": "Needs an ending written in your data.",
-      "yours": "Needs peoples of your own.",
-      "cost": {
-        "none": "Time: next to nothing",
-        "light": "Time: a little more",
-        "heavy": "Time: clearly more"
-      }
+      "yours": "Needs peoples of your own."
     },
     "worldInfo": "Seed, length, size and number of peoples.",
     "data": {
@@ -4127,7 +4122,7 @@
         "peoples": "What weighs most: the number of peoples.",
         "size": "What weighs most: the size of the world."
       },
-      "light": "Options weigh very little beside years and peoples.",
+      "light": "All the options together add about a tenth to this time. The years, the peoples and the size count for much more.",
       "tries": "Up to {n} times as long if every seed is tried.",
       "planetTime": "Not counting the planet’s own making, which takes several minutes."
     },
