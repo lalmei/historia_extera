@@ -3869,5 +3869,1682 @@
       "one": "Famine struck once in the last hundred years, in {last}, at {town}.",
       "other": "In the last hundred years, famine struck one town or another {n} times. The last was in {last}, at {town}."
     }
+  },
+  "customs": {
+    "laws": {
+      "OpenGranary": {
+        "name": "The open granary",
+        "rule": "In a hungry year no granary may be locked at night, and whoever takes only what two hands hold is not a thief.",
+        "broken": "Merchants fit a bolt and blame the rats. The bolt costs them the grain behind it."
+      },
+      "StolenBucket": {
+        "name": "The stolen bucket",
+        "rule": "To steal a bucket, a rope or a ladder is judged like stealing a horse.",
+        "broken": "Borrowers who forget. They carry water for the whole street until the next new moon."
+      },
+      "NoLooting": {
+        "name": "What lies in the ruins",
+        "rule": "Nothing may be picked up from a ruined house for nine days, not even by its owner, so that nobody has to explain.",
+        "broken": "Children after nails. Their parents rebuild one wall for somebody else."
+      },
+      "SellHelp": {
+        "name": "The price of a rescue",
+        "rule": "Nobody may ask to be paid for pulling a person out of water, snow or stone; asking is the crime, not taking.",
+        "broken": "Ferrymen, who only look at their empty palm. A ferryman who asks aloud loses the landing."
+      },
+      "RoadBlood": {
+        "name": "Blood on the road",
+        "rule": "The village nearest to a robbed traveller pays what was lost, unless it brings in the robber before the next market.",
+        "broken": "Villages, which move the traveller in the night to the next parish. When it is found out, both pay."
+      },
+      "TwoWitnesses": {
+        "name": "Two who do not like each other",
+        "rule": "No one is condemned on the word of one person, nor of two who are friends: the witnesses must have quarrelled.",
+        "broken": "Judges in a hurry. The sentence is read again backwards, and the judge serves it."
+      },
+      "Whisper": {
+        "name": "The closed door",
+        "rule": "Three people who are not kin may not sit behind a closed door in the ruler’s house.",
+        "broken": "Everybody, in winter. The servant who opens the door is paid by the ones inside."
+      },
+      "KnifeAtTable": {
+        "name": "Blades and tables",
+        "rule": "A blade drawn at table is broken there and then, whoever drew it, and nailed under the table.",
+        "broken": "Young heirs. Some great tables cannot be turned over any more for the blades."
+      },
+      "SilentThree": {
+        "name": "Three silent days",
+        "rule": "Before two people fight over their honour they must spend three days under one roof without speaking. If they still want to, nobody may stop them.",
+        "broken": "Those who fight at once. The winner pays the other’s household for seven years."
+      },
+      "ExileMark": {
+        "name": "The road out",
+        "rule": "A rebel who gives up is walked to the border by the neighbours who fed him, and those neighbours choose which border.",
+        "broken": "Kin who walk slowly. After the third night on the road they may not come back either."
+      },
+      "Slander": {
+        "name": "Who lost it",
+        "rule": "Nobody may name the person who lost a battle until those who came home from it have spoken.",
+        "broken": "Taverns. The host sweeps the square for as many days as there were dead at the table’s last count."
+      },
+      "FalseScale": {
+        "name": "The public scale",
+        "rule": "Every market has a scale that belongs to nobody, and a buyer may weigh anything on it again. A short weight is made good three times over.",
+        "broken": "Bakers. The loaf is hung over their door until it is hard enough to knock with."
+      },
+      "BreadFirst": {
+        "name": "Bread before noon",
+        "rule": "Until noon bread is sold to those who eat it, one loaf to a hand; carts and resellers wait for the bell.",
+        "broken": "Resellers send nine cousins. The cousins are made to eat it there."
+      },
+      "CutCoin": {
+        "name": "The cut coin",
+        "rule": "A seller may cut any coin in two to see what is in it, and must then take it as whole.",
+        "broken": "Moneychangers, who carry a coin already cut. They are paid in halves for a year."
+      },
+      "WageInGrain": {
+        "name": "Wages in kind",
+        "rule": "A hired hand may ask to be paid in grain, at the price of the day the work began.",
+        "broken": "Masters who remember another price. They are sent to ask the miller, aloud, on market day."
+      },
+      "SaltShare": {
+        "name": "The salt share",
+        "rule": "Every boat that lands gives one measure of salt to a chest that is opened only in a bad year.",
+        "broken": "Captains who land at night. Their nets are mended last."
+      },
+      "CartPromise": {
+        "name": "The carter’s half",
+        "rule": "Goods lost on the road are lost by both: the buyer pays half, the carter the other half, and neither may sue.",
+        "broken": "Carters who lose the same barrel twice. They carry stones for the road, on their backs."
+      },
+      "BridgeToll": {
+        "name": "Free going home",
+        "rule": "A toll is paid going out and never coming back, so that nobody is kept from home for want of a coin.",
+        "broken": "Toll-keepers who ask which way is home. The question costs them the week’s takings."
+      },
+      "NoCredit": {
+        "name": "Debts out loud",
+        "rule": "A debt that was not said aloud before a third person is not a debt.",
+        "broken": "The shy, who lose by it. The lender has no one to complain to and usually knows it."
+      },
+      "MineTithe": {
+        "name": "The widow’s basket",
+        "rule": "The first basket that comes up in the morning belongs to those whom the mine has made widows and orphans.",
+        "broken": "Foremen, who send up a basket of stone. They go down to fill the next one themselves."
+      },
+      "StrangersPrice": {
+        "name": "One price",
+        "rule": "The price asked of a stranger is the price asked of a cousin, and the stranger may ask to hear the cousin pay it.",
+        "broken": "Every innkeeper on the good roads. The fine is a free night for the next six strangers."
+      },
+      "SickHerd": {
+        "name": "The bell off the beast",
+        "rule": "A beast is sold with its bell; if the bell is missing, the beast was sick and the sale is void.",
+        "broken": "Drovers, who sell a bell with a cough on it. They drive the beast back on foot, in daylight."
+      },
+      "WoodDebt": {
+        "name": "Wood for wood",
+        "rule": "Whoever fells a tree owes two, and shows them in leaf before he may fell again.",
+        "broken": "Shipwrights, who show the same two saplings every spring. Their mark is burned out of the timber."
+      },
+      "CoveredEmbers": {
+        "name": "The empty hearth",
+        "rule": "A hearth may not burn in an empty house. Any neighbour may walk in, put it out, and eat what was in the pot.",
+        "broken": "The absent-minded. They mostly complain about the pot."
+      },
+      "WaterBarrel": {
+        "name": "The barrel by the door",
+        "rule": "Every door keeps a full barrel beside it, and the watch tests it by putting in an arm to the shoulder.",
+        "broken": "Brewers, for whom a barrel is a barrel. The watch drinks what it finds and says nothing, which is the fine."
+      },
+      "FalseAlarm": {
+        "name": "The bell for nothing",
+        "rule": "Whoever rings the alarm for nothing stands the next ten watches in the same place, wearing the bell.",
+        "broken": "The young, for a wager. It is also how two of the best captains started, or so captains say."
+      },
+      "GateSleep": {
+        "name": "The gate has two keys",
+        "rule": "The two keys of a gate are held by two families that do not marry each other.",
+        "broken": "Lovers. One family must then give up its key, and there has been weeping over which."
+      },
+      "WallHands": {
+        "name": "A stone a year",
+        "rule": "Everyone who sleeps within the walls of {place} carries one stone to them each year, the rich included.",
+        "broken": "The rich, by servant. A stone carried by a servant counts for the servant."
+      },
+      "LanternRoad": {
+        "name": "The last lamp",
+        "rule": "The last house of every village keeps a lamp in the window that looks on the road, and the village pays the oil.",
+        "broken": "Last houses, which burn the oil at table. The village then moves the lamp and the honour one door in."
+      },
+      "HornSea": {
+        "name": "The horn in the fog",
+        "rule": "While the fog holds, one person of each street blows the horn in turn, and may not be relieved early.",
+        "broken": "Those who blow it from bed. The street knows the sound of a horn under a blanket."
+      },
+      "DikeDay": {
+        "name": "Water duty",
+        "rule": "When the river passes the notched stone, every trade stops and digs, and what is spoiled in the shops is nobody’s fault.",
+        "broken": "Lawyers. They dig last and argue about the notch."
+      },
+      "SickDoor": {
+        "name": "The straw on the door",
+        "rule": "A house with sickness ties straw to its door. Nobody goes in, and nobody may pass without leaving something to eat.",
+        "broken": "People who cross the street. The street has two sides, and both have been made to pay."
+      },
+      "SnowPath": {
+        "name": "From door to door",
+        "rule": "Before eating, each house clears the snow as far as its neighbour’s door, not its own.",
+        "broken": "Neighbours who are not on speaking terms. The path between them is how everybody knows."
+      },
+      "BeastWatch": {
+        "name": "The herder’s cry",
+        "rule": "Whoever hears a herder call at night must answer, even from bed, so that the beast knows how many we are.",
+        "broken": "Townspeople staying in the country. They are taught the cry at breakfast, standing on the table."
+      },
+      "ThreeRoofs": {
+        "name": "Three roofs",
+        "rule": "Before a wedding the pair must have been seen eating under three roofs: hers, his, and that of somebody who is against it.",
+        "broken": "Couples nobody objects to. They have to pay an uncle to object."
+      },
+      "PeaceBride": {
+        "name": "The wedding across the border",
+        "rule": "A wedding with somebody from {foe} is held at noon in the open, and anybody with a grievance may say it once, there, and never again.",
+        "broken": "Aunts, who say it again. They are seated by the door at every later feast."
+      },
+      "WarWedding": {
+        "name": "The spear at the wedding",
+        "rule": "Whoever marries within a year of a battle leaves an empty place at the table for one of the dead, and does not choose which.",
+        "broken": "Those who fill it for want of chairs. The guest who sat there owes the dead one’s mother a day’s work a month."
+      },
+      "SaltedBread": {
+        "name": "The hungry year’s bread",
+        "rule": "At a wedding the pair eat first a loaf made as it was made in the hungry year, bark and all, and may not make a face.",
+        "broken": "Nearly everybody makes a face. Each guest who saw it is owed a cup."
+      },
+      "SecondHearth": {
+        "name": "The second hearth",
+        "rule": "A widowed person who marries again brings the first one’s chair, and nobody remarks on it.",
+        "broken": "New spouses, with an axe. The chair is put back, and it squeaks for good."
+      },
+      "NewFaithWed": {
+        "name": "Married twice",
+        "rule": "A couple of two faiths marries twice in one day, and the quarrel over who goes first is settled by the older of the two grandmothers.",
+        "broken": "Couples with no grandmothers. They wait for rain, and the first of the two to run indoors goes second."
+      },
+      "DowryTools": {
+        "name": "Something that works",
+        "rule": "Nobody brings gold to a marriage, only a thing that works: a plough, a loom, a boat, a dog.",
+        "broken": "Wealthy fathers gild the plough. The gilding goes to the poor box and the plough goes to the field."
+      },
+      "NameKept": {
+        "name": "The name that would end",
+        "rule": "When a name has only one bearer left, whoever marries that person takes it, prince or cowherd.",
+        "broken": "Proud houses, which count again and find a cousin. The cousin is asked to come and be seen."
+      },
+      "FairDivorce": {
+        "name": "As it was joined",
+        "rule": "A marriage ends as an alliance does: both say so aloud on the same threshold, and each leaves by a different road.",
+        "broken": "Those who leave by the same road. They are held to have changed their minds."
+      },
+      "KeyToYoungest": {
+        "name": "The key of the house",
+        "rule": "The house goes to the child who stayed for the last illness, whatever their age, and the others divide what can be carried.",
+        "broken": "Those who come home for the last week. The neighbours are asked who brought in the wood."
+      },
+      "WellShare": {
+        "name": "What cannot be left",
+        "rule": "A well, a path and a view cannot be willed to anybody. They stay with whoever has to use them.",
+        "broken": "Old men with a good well. The will is read, and that line is read last, with a cough."
+      },
+      "SwordFirst": {
+        "name": "Arms go sideways",
+        "rule": "A dead soldier’s arms go to the comrade who stood on the left, not to the heirs, who are paid for the iron.",
+        "broken": "Heirs with an eye for workmanship. They may keep the blade if they take the place in the line."
+      },
+      "DebtDies": {
+        "name": "Three debts",
+        "rule": "Heirs owe three of the dead one’s debts, the three smallest, and the rest are buried.",
+        "broken": "Lenders, who cut one loan into small ones. A loan in more than three pieces is a gift."
+      },
+      "HeirSpeaks": {
+        "name": "The heir who wants least",
+        "rule": "When two people claim the same house, each names what they would give the other to go away. Whoever offers more keeps the house and pays it.",
+        "broken": "Bluffers. It is the only law that has emptied palaces quietly."
+      },
+      "LostTown": {
+        "name": "Heirs of {place}",
+        "rule": "Whoever can name a street of {place} from an ancestor’s telling still owns a door there, and may not sell it.",
+        "broken": "Dealers in doors. There is a trade in them, and all of it is void."
+      },
+      "FieldRest": {
+        "name": "The resting field",
+        "rule": "A field is inherited together with its year of rest, and an heir who sows it that year loses the crop to the parish.",
+        "broken": "Heirs in debt. The parish has never refused the crop."
+      },
+      "BooksWhole": {
+        "name": "Books are not divided",
+        "rule": "A shelf of books is inherited whole or not at all, and the heir who takes it feeds whoever comes to read.",
+        "broken": "Heirs who bring out one book at a time and no soup. They are read to, aloud, by the disappointed."
+      },
+      "SevenNames": {
+        "name": "The count of {place}",
+        "rule": "The dead of a bad year are named together, once a year, in the order in which their doors stood.",
+        "broken": "Houses that moved since. They walk back to the old door to be named."
+      },
+      "NoBlackCloth": {
+        "name": "Mourning clothes",
+        "rule": "Mourning is worn inside out: the same coat, turned, for forty days, so that grief costs nothing.",
+        "broken": "The vain, who have a coat made to look turned. It is noticed at the seams."
+      },
+      "EmptyBoat": {
+        "name": "The boat that waits",
+        "rule": "For somebody lost at sea a small boat is moored outside the harbour for a year, and nobody may use it, even to save themselves the walk.",
+        "broken": "Fishermen in a hurry. They are given the rope to hold until evening."
+      },
+      "StoneOnRoad": {
+        "name": "The heap by the road",
+        "rule": "Where a traveller was killed, each passer-by adds a stone; when the heap is as tall as the dead was, the mourning is over.",
+        "broken": "Families who bring a cart of stones at night. It is allowed if they were seen to weep while unloading."
+      },
+      "FoeGrave": {
+        "name": "The enemy’s share",
+        "rule": "The enemy’s dead are buried first and one’s own after, because one’s own will wait.",
+        "broken": "Soldiers on a hot day. The captain digs with them, which has shortened several speeches."
+      },
+      "RulerDays": {
+        "name": "The days without a ruler",
+        "rule": "When a ruler dies, no order given in that name is obeyed for nine days, and no new one is given.",
+        "broken": "Tax collectors, who work the eight days before. What they took is counted against the next year."
+      },
+      "LoudGrief": {
+        "name": "One night of noise",
+        "rule": "Grief is loud for one night, with pots and lids, and after that nobody may ask the bereaved how they are; they are asked to supper.",
+        "broken": "The kindly. They are told so, kindly."
+      },
+      "UnburiedName": {
+        "name": "The last who knew",
+        "rule": "Whoever is the last to remember a dead person must tell a child one thing about them, true and not flattering.",
+        "broken": "Flatterers. The child is allowed to ask a second question."
+      },
+      "MinersLamp": {
+        "name": "The lamp below",
+        "rule": "One lamp is left burning underground for each miner not brought up, and its oil is entered in the accounts under wages.",
+        "broken": "Owners, once a century or so. The miners sit down until the lamp is lit."
+      },
+      "ThreeNights": {
+        "name": "Three nights",
+        "rule": "A stranger is not asked for a name before the third night, and is not asked to leave before the fourth morning.",
+        "broken": "Hosts, who talk loudly of the weather on the road. The guest may stay for the weather."
+      },
+      "FoodFirst": {
+        "name": "The guest’s bowl",
+        "rule": "The guest is served first and the cook last, and nobody asks whether there is enough.",
+        "broken": "Cooks who sigh. The guest then has to hand back the bowl, which is the worse shame of the two."
+      },
+      "EnemyAtDoor": {
+        "name": "Somebody from {foe}",
+        "rule": "A person from {foe} who comes unarmed is owed water, a seat and a lie: that nobody here lost anyone.",
+        "broken": "Those who tell the truth. They have to give the bed as well."
+      },
+      "KnifeAtDoor": {
+        "name": "What stays on the sill",
+        "rule": "A guest leaves a shoe at the door, not a weapon: nobody trusts a weapon handed over, and nobody runs well in one shoe.",
+        "broken": "Guests with boots. They are allowed to eat, but near the fire, where it is hot."
+      },
+      "PilgrimBed": {
+        "name": "The pilgrim’s bed",
+        "rule": "One bed in every inn is kept for pilgrims and stands empty if none comes, even on fair days.",
+        "broken": "Innkeepers on fair days. They find it hard to recall the prayer when asked to say it."
+      },
+      "ExilesTable": {
+        "name": "The table for the unhoused",
+        "rule": "Those who have lost a town eat at the richest table of the next one until the harvest is in.",
+        "broken": "The richest, who send their plate to a cousin that week. The cousin is then the richest, and gets the guests."
+      },
+      "SailorsShirt": {
+        "name": "A dry shirt",
+        "rule": "Whoever comes out of the sea is given a dry shirt before being asked anything, and the shirt is never asked back.",
+        "broken": "Swimmers in summer. There are people in the ports who have never bought a shirt."
+      },
+      "DryWell": {
+        "name": "Water has no owner",
+        "rule": "Water is given to anybody, and first to the beast that carried them.",
+        "broken": "Owners of good wells, who say the rope is broken. The traveller may pay for the rope and keep it."
+      },
+      "EnvoyChair": {
+        "name": "The envoy’s chair",
+        "rule": "An envoy sits before anybody else and may not be hurried; the council stands until the envoy has finished being tired.",
+        "broken": "Envoys, who make use of it. One was tired for a day and a half, and it is still cited."
+      },
+      "HarvestGuest": {
+        "name": "The hand at harvest",
+        "rule": "Anybody who lends a hand at harvest eats at the farm until the next moon, though only the first day was work.",
+        "broken": "The lazy, by art: they arrive on the last evening with a rake."
+      },
+      "NoRedDoor": {
+        "name": "No red doors",
+        "rule": "No door is painted red.",
+        "broken": "Newcomers, who are told so at once by everybody and find a pot of green left on the step."
+      },
+      "NameOfPlague": {
+        "name": "The sickness has no name",
+        "rule": "The name of the sickness is not said indoors. Those who must speak of it go out and say it to the wind.",
+        "broken": "Physicians. They are asked to step outside in the middle of a sentence."
+      },
+      "FishRest": {
+        "name": "The month of dry nets",
+        "rule": "For one month a year no net goes in the water, and boats are turned over so that the fish can see it.",
+        "broken": "The hungry, with a line and a book. A person on the pier with no book is fined for fishing."
+      },
+      "WhistleNight": {
+        "name": "Whistling after dark",
+        "rule": "Nobody whistles after dark: the wind may take it for a call, and so may other things.",
+        "broken": "Bakers and boys. They have to stand outside and say, politely, that nobody was called."
+      },
+      "LastTree": {
+        "name": "The trees that are left",
+        "rule": "A tree older than its village is spoken to before it is touched, and is not touched.",
+        "broken": "Surveyors. They are made to apologise to the stump, by name, if the tree had one."
+      },
+      "CometShears": {
+        "name": "Under the long star",
+        "rule": "While a comet can be seen nobody cuts hair, cloth or a tree.",
+        "broken": "Those with a wedding to dress for. They are easily picked out that year, and forgiven."
+      },
+      "OldAshes": {
+        "name": "Ash belongs to the dead",
+        "rule": "Ash is not swept out of the door but carried out, in the hands, and never on a windy day.",
+        "broken": "Servants, by window. They wash everybody’s linen that week, for cause."
+      },
+      "OldFields": {
+        "name": "The corner that is not mown",
+        "rule": "One corner of each field is left standing and nobody says for whom.",
+        "broken": "Tenants on short leases. The corner is cut and stands again the next year, at the cost of their deposit."
+      },
+      "BeastName": {
+        "name": "The one in the hills",
+        "rule": "The beast of the country is not called by its name in its own season, only “the one in the hills”.",
+        "broken": "Children, on purpose. They sleep in the middle of the bed that night and are glad of it."
+      },
+      "CrackedCup": {
+        "name": "The cracked cup",
+        "rule": "Nobody drinks from a cracked cup or hands one to another; it is broken properly, on the floor, with an apology.",
+        "broken": "The thrifty. They are given cups at every feast and understand quite well."
+      },
+      "IdolFace": {
+        "name": "The old faces",
+        "rule": "The holy images of an older faith are turned to the wall and not broken, because one never knows who is listening.",
+        "broken": "Zealots with hammers. They pay for the plaster, and the wall is prayed at more than before."
+      },
+      "TwinCrown": {
+        "name": "The empty seat",
+        "rule": "Nobody sits in the ruler’s place in jest, on any chair, in any house.",
+        "broken": "Children and drunkards. They are asked for a ruling, and are kept there until they have given a fair one."
+      },
+      "FoeColour": {
+        "name": "The colour of {foe}",
+        "rule": "The colours of {foe} are not worn at the seat of the realm.",
+        "broken": "Dyers with stock to sell, who call it by another name. The name has to be written on the sleeve."
+      },
+      "OathOnBread": {
+        "name": "Sworn on bread",
+        "rule": "An oath is sworn on a loaf, which is then eaten by the other party.",
+        "broken": "Liars with a good appetite. It is held that the crust stays with them."
+      },
+      "OathOnGate": {
+        "name": "Sworn at the gate",
+        "rule": "Whoever takes up an office swears with the back against the gate of {place}, open, so that all can see what it opens on.",
+        "broken": "Winter appointments. A half-open gate makes a half oath, and lawyers have lived on that."
+      },
+      "WrittenOath": {
+        "name": "The oath kept by the other side",
+        "rule": "A treaty is written twice, and each side keeps the copy in which it promises most.",
+        "broken": "Secretaries, by mixing them up. It is the first thing checked and the last admitted."
+      },
+      "HandInWater": {
+        "name": "The hand in the water",
+        "rule": "A witness speaks with one hand in cold water and stops when the hand must come out.",
+        "broken": "The long-winded. Winter trials are known to be honest and short."
+      },
+      "OathToChild": {
+        "name": "Sworn to a child",
+        "rule": "An oath made to a child binds twice, since a child will remember it longest.",
+        "broken": "Regents, mostly. There is no fine; the child grows up."
+      },
+      "RebelsPardon": {
+        "name": "The pardon that is worn",
+        "rule": "Whoever is pardoned wears the pardon, sewn in the coat, and shows it when asked.",
+        "broken": "Those who sell the coat. The buyer answers for what the coat did."
+      },
+      "ShieldOath": {
+        "name": "The left-hand oath",
+        "rule": "Soldiers swear to the one who stands at their left, not to the ruler, who is only told of it.",
+        "broken": "Rulers, by moving the lines about. Armies have sat down over it."
+      },
+      "StarOath": {
+        "name": "Until it comes back",
+        "rule": "A vow made under a comet holds until the comet returns, and is taught to the children in case.",
+        "broken": "Vows made in drink. The children are taught those too."
+      },
+      "JudgeBarefoot": {
+        "name": "The barefoot judge",
+        "rule": "A judge passes a hard sentence standing barefoot, on whatever floor there is.",
+        "broken": "Judges who have a carpet carried in. The carpet is given to the condemned."
+      },
+      "OpenCouncil": {
+        "name": "Laws by the window",
+        "rule": "A law is read aloud from an open window, and if nobody below understood it, it is not one yet.",
+        "broken": "Clerks, who read quickly on a rainy day. The law then holds on rainy days."
+      },
+      "CutTongues": {
+        "name": "A book is not a criminal",
+        "rule": "A book may be locked up but not burned, and whoever locks it up must have read it.",
+        "broken": "The pious, who read only the title. They are examined on the rest."
+      },
+      "TradeRespite": {
+        "name": "The quiet week",
+        "rule": "For one week in the year each trade teaches its work to anybody who asks, for nothing.",
+        "broken": "Masters, who teach the wrong end of it. The pupils come back and sit in the shop until they are shown."
+      },
+      "SharedNet": {
+        "name": "The tenth part",
+        "rule": "A tenth of any catch, crop or load belongs to whoever had none that day, and they come for it themselves.",
+        "broken": "The proud, who do not come. Somebody then knocks and pretends to have the wrong house."
+      },
+      "MovedSeat": {
+        "name": "Newcomers to {place}",
+        "rule": "In {place} nobody asks how long a family has been there, because the ruler’s house would lose.",
+        "broken": "The oldest families. They are asked, very politely, to say it in front of the ruler."
+      },
+      "VassalsBread": {
+        "name": "Tribute in daylight",
+        "rule": "Tribute is carried through the streets uncovered, so that those who pay it know what was sent.",
+        "broken": "Stewards, with a cloth. The cloth is lifted by any child who asks."
+      },
+      "QuietFeet": {
+        "name": "Won, but quietly",
+        "rule": "The first news of a victory is told in the houses that lost somebody, and nobody cheers until those doors have opened again.",
+        "broken": "Drummers. Their drums are kept by the bereaved until the next war."
+      }
+    },
+    "feasts": {
+      "FirstStake": {
+        "name": "The First Stake",
+        "rite": "A stake is driven into the ground at {place}, pulled out again by the youngest person able to, and the hole is filled with beer."
+      },
+      "ManyDoors": {
+        "name": "The Day of Doors",
+        "rite": "Every door stands open from dawn, and people walk through houses that are not theirs, in at the front and out at the back."
+      },
+      "OldWalk": {
+        "name": "The Long Way Round",
+        "rite": "The oldest and the youngest lead everybody around the bounds of {place}, and each boundary stone is told who its neighbours are."
+      },
+      "FirstLoaf": {
+        "name": "First Loaf",
+        "rite": "The first loaf of the new flour is carried through the streets and nobody may ask for a piece; it is given, crumb by crumb, to those who look away."
+      },
+      "EmptyPots": {
+        "name": "The Empty Pots",
+        "rite": "At noon everybody comes out and beats an empty pot. In the evening the same pots come out full."
+      },
+      "Granary": {
+        "name": "Sweeping the Granary",
+        "rite": "The granaries are swept by those who own none, who keep what they sweep up."
+      },
+      "RiverSupper": {
+        "name": "Supper on the Roofs",
+        "rite": "Supper is eaten on the roofs, or as high as each can climb, and the ladders are pulled up behind."
+      },
+      "BackToRiver": {
+        "name": "What the River Is Owed",
+        "rite": "Each house of {place} gives the water back something it left behind: a board, a shoe, a spoon."
+      },
+      "ColdHearth": {
+        "name": "The Cold Hearth",
+        "rite": "All fires are put out at dusk, and the town sits in the dark until one flame, carried from the farthest farm, has lit them all again."
+      },
+      "BucketRace": {
+        "name": "The Bucket Line",
+        "rite": "Two lines, one of masters and one of servants, pass water up the main street. The masters have not won within memory."
+      },
+      "StandStill": {
+        "name": "The Standing Hour",
+        "rite": "Everybody goes out into the open and stands without a word for as long as it takes a candle to burn down one finger. Then somebody jumps, and all the children do."
+      },
+      "AshMarket": {
+        "name": "The Grey Market",
+        "rite": "Seedlings are sold in bowls of ash, one to a person, and nobody haggles."
+      },
+      "Shutters": {
+        "name": "Shutter Night",
+        "rite": "Shutters are taken down, washed and painted on the inside with what the family hopes the weather will not notice."
+      },
+      "SnowKing": {
+        "name": "The Last Snow",
+        "rite": "The last snow is carted to the square, dressed as a judge, accused of everything that went wrong, and left to the sun."
+      },
+      "Woodpile": {
+        "name": "The Common Woodpile",
+        "rite": "Each house brings one log to a pile, and whoever is short of wood that winter takes from it at night, when nobody is looking, by agreement."
+      },
+      "OpenWindows": {
+        "name": "The Airing",
+        "rite": "Beds, blankets and grandparents are carried out of doors for the day, and the houses are left to themselves with the windows open."
+      },
+      "StrawBurning": {
+        "name": "Straw Night",
+        "rite": "The straw of the sick doors is remembered by burning a bundle at each crossroads. People jump over it holding hands with someone they do not know."
+      },
+      "CountedDead": {
+        "name": "The Roll of {place}",
+        "rite": "The names are read by children who never knew them, and at each name somebody answers “here”."
+      },
+      "HerdsHome": {
+        "name": "The Counting In",
+        "rite": "The herds are led past the fire and counted aloud, and the whole town takes up the number, wrong or not."
+      },
+      "FirstNet": {
+        "name": "The First Net",
+        "rite": "The first net of the season goes out with nobody singing. If it comes back full, the singing lasts until morning."
+      },
+      "WellDressing": {
+        "name": "Dressing the Wells",
+        "rite": "The wells are hung with ribbons and tasted, first by the most important person present."
+      },
+      "WallNight": {
+        "name": "Wall Night",
+        "rite": "Everybody sleeps on the walls of {place}, or tries to, and those who snore are told so by the watch, by name, at the top of their voice."
+      },
+      "GateSlam": {
+        "name": "The Shutting of the Gate",
+        "rite": "The gate of {place} is shut in the face of a straw captain, who begs, is refused, offers his boots, and is let in for the boots."
+      },
+      "BrokenThings": {
+        "name": "The Mended Things",
+        "rite": "The people of {place} set out whatever they own that has been mended, and the best mend wins a new thing, which nobody wants."
+      },
+      "HiddenSpoon": {
+        "name": "The Hidden Spoon",
+        "rite": "Each house hides one good spoon and forgets where, on purpose. Those who find an old one keep the day twice."
+      },
+      "KeyReturn": {
+        "name": "The Return of the Key",
+        "rite": "The key of {place} is lost at dawn and looked for all day by everybody except the person who has it."
+      },
+      "SpearsDown": {
+        "name": "Spears for Fences",
+        "rite": "Old spears are set in a row and used as a fence for one day. The goats decide whether it is a good one."
+      },
+      "LeftHand": {
+        "name": "The Left-Hand Day",
+        "rite": "Soldiers eat with the left hand, in memory of the ones who stood on that side, and are served by their officers."
+      },
+      "TwoArmies": {
+        "name": "The Battle Again",
+        "rite": "The fight with {foe} is fought once more with wet cloths. Everybody wants to be {foe}, who are allowed to cheat."
+      },
+      "OtherBank": {
+        "name": "Those Who Came Back",
+        "rite": "A meal is laid at the edge of the last field. Those who sit down to it say the name of someone who was not carried home, and nothing else."
+      },
+      "LongTable": {
+        "name": "The Long Table",
+        "rite": "One table is laid down the middle of the street, made of everybody’s tables, and it is never level."
+      },
+      "WornBoots": {
+        "name": "The Worn Boots",
+        "rite": "Old boots are hung from the trees at the edge of town, and anyone may take a pair that is better than their own."
+      },
+      "SwornCup": {
+        "name": "The Cup of Two Handles",
+        "rite": "A cup with two handles goes round, and nobody may lift it alone. The first to drink are guests from {foe}, if there are any."
+      },
+      "LooseKnot": {
+        "name": "The Loosed Knot",
+        "rite": "A great knot is tied in the square the evening before, and undone by whoever wants to help, which takes most of the day."
+      },
+      "SilentTribute": {
+        "name": "The Quiet Cart",
+        "rite": "An empty cart is driven through the streets with great care, and people take off their hats to it."
+      },
+      "ChildCrown": {
+        "name": "The Child’s Day",
+        "rite": "For one day the orders of children are obeyed, provided that three of them agree."
+      },
+      "NightWatch": {
+        "name": "The Night of Lamps",
+        "rite": "A lamp is lit in every room, empty ones too, so that nobody in the realm stands in the dark behind anybody else."
+      },
+      "TwoStraws": {
+        "name": "The Long Straw",
+        "rite": "The household’s chores for the year are drawn by straw, and the ruler’s house draws first, in public."
+      },
+      "Grievances": {
+        "name": "The Grievance Pole",
+        "rite": "In {place} complaints are tied to a pole for a week, unsigned. On the last day they are read out by the person most often named."
+      },
+      "OwnDoor": {
+        "name": "The Door of One’s Own",
+        "rite": "Each family repaints its own door, and nobody else’s opinion is asked. It is given."
+      },
+      "LongReign": {
+        "name": "The Years of {who}",
+        "rite": "One bean is counted for each year of the reign, aloud, into a jar. Those who lose count start again, and somebody always does."
+      },
+      "WiseQuestion": {
+        "name": "The Question Day",
+        "rite": "Anybody may ask one question of anybody, whatever their rank, and must be answered. By custom the best ones are asked by letter the night before."
+      },
+      "WalkOf": {
+        "name": "The Barefoot Mile",
+        "rite": "The last mile to the holy place is walked barefoot by those who can, and the others carry their shoes for them."
+      },
+      "ShrineLight": {
+        "name": "The Lighting at {place}",
+        "rite": "Lamps are carried to the holy place of {place} and left there unlit; the priests light them after everyone has gone home, so that nobody sees whose burns longest."
+      },
+      "NewName": {
+        "name": "The Second Name",
+        "rite": "People go by another name for a day, and answer for whatever that person does."
+      },
+      "OldSong": {
+        "name": "The Hummed Song",
+        "rite": "An old hymn that is no longer allowed is hummed, without its words, by everybody, priests included."
+      },
+      "GoodSilver": {
+        "name": "The Ringing",
+        "rite": "Coins are dropped on the stone of the market all morning to hear them ring, and the dull ones are nailed to a post."
+      },
+      "FirstCart": {
+        "name": "The First Cart",
+        "rite": "The first cart of the season is met outside the town by all who are waiting for something, and is escorted in like a bride."
+      },
+      "GuildWalk": {
+        "name": "The Walk of the Trades",
+        "rite": "The trades of {place} walk through the streets in the order of who has been insulted least this year, and argue about it."
+      },
+      "LampBelow": {
+        "name": "The Lamps Come Up",
+        "rite": "The miners come up at dusk with their lamps lit, in a line, and walk home by the longest road there is."
+      },
+      "SeaBread": {
+        "name": "Bread on the Water",
+        "rite": "A loaf is let go on the ebb for those who did not come home. If it comes back, it is eaten by whoever finds it, and that is good luck."
+      },
+      "RoadFires": {
+        "name": "The Fires Along the Road",
+        "rite": "Fires are lit along the road, each within sight of the next, and people walk from one to another all night because for once they can."
+      },
+      "LongStar": {
+        "name": "The Night Without Roofs",
+        "rite": "Everybody sleeps outside and tells the children what was seen in the sky that year. The accounts do not agree."
+      },
+      "OldTown": {
+        "name": "The Visit to {place}",
+        "rite": "Those whose families came from {place} go back with brooms, sweep the street, eat there, and lock nothing on leaving."
+      },
+      "Planting": {
+        "name": "The Planting",
+        "rite": "Everybody plants a tree that they will not live to sit under, and is told by an old person that it is too deep."
+      },
+      "BeastSupper": {
+        "name": "The Beast’s Supper",
+        "rite": "A good supper is left at the edge of the wild. In the morning all agree that it was eaten by what they say it was, and nobody mentions the dogs."
+      },
+      "Harvest": {
+        "name": "The Last Sheaf",
+        "rite": "The last sheaf is chased, not cut: it is given a head start, and carried by whoever is slowest."
+      },
+      "PaperDay": {
+        "name": "The Reading Out",
+        "rite": "Whoever can read does so in the street, from whatever they own, and whoever cannot sits down and corrects them."
+      },
+      "EmptyThrone": {
+        "name": "The Empty Chair",
+        "rite": "The best chair of each house is carried outside and nobody sits in it all day. In the evening it goes to the one who worked hardest."
+      },
+      "HardFool": {
+        "name": "The Day of Bad Orders",
+        "rite": "Somebody is chosen to give the worst orders they can think of, and everybody carries them out with great zeal until sunset."
+      }
+    },
+    "food": {
+      "OnionSoup": "onion soup, without salt until midnight",
+      "FlatBread": "flat bread baked on a stone nobody has cleaned",
+      "BeanStew": "beans, one of which is a pebble",
+      "HoneyCake": "honey cake cut with a thread, never with a knife",
+      "SourMilk": "sour milk and burnt crusts",
+      "EggsHard": "eggs dyed with onion skins and swapped until nobody knows whose is whose",
+      "Porridge": "barley porridge, eaten from one pot with as many spoons as will fit",
+      "CheeseWheel": "a cheese rolled there by hand, with whatever stuck to it",
+      "RootPie": "a pie of roots with a crust as hard as the year was",
+      "SmokedEel": "smoked eel, wrapped in the leaves it was smoked with",
+      "Herring": "small fish fried whole, heads and all",
+      "Mussels": "shellfish, whose shells pave the square until the next rain",
+      "FishSoup": "a soup of the fish that could not be sold",
+      "RoastGoat": "goat roasted in a pit, dug the day before by those who will be late",
+      "Dates": "dried fruit and water, the water last",
+      "SheepsHead": "mutton boiled with its bones, the marrow going to the oldest",
+      "FrozenBerries": "frozen berries beaten with fat",
+      "Mushrooms": "mushrooms picked by one family and tasted first by it",
+      "Boar": "boar with chestnuts, or chestnuts with a story about a boar",
+      "Nuts": "nuts cracked against the doorpost",
+      "RiceMilk": "grain cooked in sweet milk, thick enough to hold a flower upright",
+      "SpicedFruit": "green fruit with salt and something that makes the eyes water",
+      "Goose": "goose, if it can be caught by someone over sixty",
+      "Sausage": "one very long sausage, served from both ends",
+      "BlackPudding": "blood pudding with apples, for those who came to help",
+      "PoorBroth": "a broth made with one bone passed from house to house",
+      "Beer": "new beer, drunk from a shoe by whoever asks what is in it",
+      "HotWine": "hot wine with pepper, against the cold and the speeches",
+      "Cider": "last year’s cider, and an apology for this year’s",
+      "Mead": "mead, one mouthful to a person, poured by the one who trusts themselves least",
+      "Pancakes": "pancakes, the first of which goes on the roof",
+      "Cabbage": "cabbage in every way known, which is two",
+      "SaltedButter": "salted butter by the spoon, on nothing",
+      "SeedCakes": "seed cakes stamped with the baker’s thumb",
+      "CrustSoup": "a soup of old crusts, which each house claims to make best",
+      "PeasePudding": "yellow peas, boiled until they stop arguing"
+    },
+    "wear": {
+      "CoatInside": "The coat is worn inside out.",
+      "RedThread": "A red thread is tied round the wrist and left to fall off by itself.",
+      "OldestClothes": "Everybody wears the oldest thing they own.",
+      "OneShoe": "The young wear shoes that do not match.",
+      "StrawHat": "Hats are plaited from straw that morning, by people who cannot.",
+      "AshMark": "A line of ash is drawn on the sleeve.",
+      "WhiteScarf": "A white scarf is worn, and lent to anybody who cries.",
+      "Aprons": "Everybody goes in an apron, the ruler too.",
+      "Bells": "Small bells are sewn on the children, who are asked to be quiet.",
+      "GreenSprig": "A green sprig is worn over the ear, and in winter a painted one.",
+      "Borrowed": "One garment must be borrowed, and the lender is not told which.",
+      "Masks": "Masks of bark are worn by those who owe money.",
+      "BarePlain": "Rings and chains are left at home.",
+      "FishScales": "The nets are worn as shawls.",
+      "FurOut": "Furs are worn with the fur outwards, and people growl a little.",
+      "WetSleeves": "Sleeves are dipped in the river and left to dry on the arm.",
+      "YellowCloth": "Yellow cloth is worn, the colour of the ground, so that the sky will not see who is there.",
+      "Leaves": "Leaves are pinned to the back, one for every lie admitted.",
+      "FathersBelt": "The belt is one that belonged to somebody dead.",
+      "Patches": "A bright patch is sewn on, whether there is a hole or not."
+    },
+    "ban": {
+      "Counting": "Nobody may count money.",
+      "Iron": "No iron is touched from dawn to dusk.",
+      "RulerName": "The ruler’s name may not be spoken, for the ruler’s own rest.",
+      "Sitting": "Nobody sits before the oldest has.",
+      "Refuse": "No request made in rhyme may be refused.",
+      "Sweeping": "Nobody may sweep: whatever falls stays.",
+      "Doors": "Doors may not be shut, whatever the weather.",
+      "Judging": "No court sits, and no quarrel begun that day counts.",
+      "Riding": "Nobody rides; beasts have the day to themselves.",
+      "Goodbye": "It is forbidden to say goodbye. People simply leave.",
+      "Thanks": "Thanks are forbidden, since nobody has given anything: it was there.",
+      "Fire": "No new fire is lit.",
+      "Weather": "Nobody may complain of the weather.",
+      "Whisper": "Whispering is forbidden: it is said aloud or not at all.",
+      "Names": "Children may not be scolded by their full name.",
+      "Selling": "Nothing may be sold; things may be left where someone will find them.",
+      "Knives": "No knife comes to the table.",
+      "Alone": "Nobody may eat alone, and people are sent to look.",
+      "Boast": "Nobody may praise their own cooking.",
+      "Water": "No washing is done in the river until the next day.",
+      "Boats": "No boat leaves the harbour.",
+      "Lamps": "No lamp is lit before the last daylight has gone.",
+      "YearOld": "The dead may not be spoken of after noon.",
+      "LastPiece": "The last piece is left on the dish. Everybody looks at it."
+    },
+    "sayings": {
+      "TwoHands": {
+        "text": "Two hands are enough to be hungry with.",
+        "meaning": "A family should share what it has before it counts it. Said when somebody starts counting."
+      },
+      "BarkBread": {
+        "text": "Bark has no crust.",
+        "meaning": "Even hardship should not be made out worse than it was. Said to those who boast of how poor they were."
+      },
+      "SeedCorn": {
+        "text": "He is eating March.",
+        "meaning": "The person is using up what the future needs. Said of anyone who sells tools, seed or friends."
+      },
+      "FullMill": {
+        "text": "The mill turns loudest on nothing.",
+        "meaning": "The most noise comes from those with least to say. Said during speeches, not after."
+      },
+      "DryRoof": {
+        "text": "A dry roof is a boat that waited.",
+        "meaning": "Caution looks silly until the day it does not. Said while carrying something heavy upstairs."
+      },
+      "NotchedStone": {
+        "text": "Ask the stone at {place}.",
+        "meaning": "The matter has already been decided by somebody who does not argue. Said to end a dispute about how bad things were."
+      },
+      "SmokeFirst": {
+        "text": "Smoke has no owner until it has a house.",
+        "meaning": "Everybody ignores a danger until it is known whose it is. Said by the one who has just stood up to look."
+      },
+      "BurntKey": {
+        "text": "He still has the key.",
+        "meaning": "A person goes on guarding something that is gone. Said gently, of old people and old quarrels."
+      },
+      "NewBeams": {
+        "text": "New beams complain.",
+        "meaning": "Something recently mended will creak; leave it alone. Said to young couples and new masters."
+      },
+      "GroundListens": {
+        "text": "Build as if the ground were listening.",
+        "meaning": "Do honest work where nobody will see it. Said by masons, and by mothers-in-law to masons."
+      },
+      "AshGarden": {
+        "text": "First ash, then beans.",
+        "meaning": "Something always comes after, though rarely what was asked for. Said on the way home from a burial."
+      },
+      "ShortDays": {
+        "text": "Winter does not read.",
+        "meaning": "No argument, title or paper will help here. Said to officials at the door in bad weather."
+      },
+      "WoodCount": {
+        "text": "Count the logs in daylight.",
+        "meaning": "Bad news is better looked at early. Said to someone who puts off a visit to the lender."
+      },
+      "RopeShort": {
+        "text": "A rope is as long as the day it was needed.",
+        "meaning": "What counts is what one had then, not what one has now. Said to those who explain what they would have done."
+      },
+      "HarbourWife": {
+        "text": "The kettle knows before the harbour does.",
+        "meaning": "Those at home feel bad news before it is told. Said when somebody sets one bowl too many."
+      },
+      "StrawDoor": {
+        "text": "Straw on the door does not feed the house.",
+        "meaning": "Pity without soup is no use. Said to visitors who have come empty-handed."
+      },
+      "HealthyNeighbour": {
+        "text": "Cough at your own table.",
+        "meaning": "Keep your troubles, or at least bring them slowly. Said to guests who begin with their complaints."
+      },
+      "LastCow": {
+        "text": "One cow is a herd with a name.",
+        "meaning": "The little that is left deserves the more care. Said to children who mock a small farm."
+      },
+      "EmptyNet": {
+        "text": "The sea has gone home.",
+        "meaning": "There is nothing more to be had here; stop asking. Said of rich uncles."
+      },
+      "FishCount": {
+        "text": "Thank the fish you did not catch.",
+        "meaning": "Restraint pays, later and to somebody else. Said to apprentices who finish everything on the plate."
+      },
+      "WellTalk": {
+        "text": "Clear water also came from somewhere.",
+        "meaning": "Ask where a good thing comes from before enjoying it. Said of sudden fortunes."
+      },
+      "WallsAndSoup": {
+        "text": "{place} was held with soup.",
+        "meaning": "Great things are done by whoever keeps the others fed. Said by cooks, once a day."
+      },
+      "SiegeTime": {
+        "text": "Everyone is brave until the second month.",
+        "meaning": "Wait before praising. Said of new servants, new rulers and new shoes."
+      },
+      "GateAsk": {
+        "text": "They knocked at {place} too.",
+        "meaning": "Politeness proves nothing about intentions. Said when a stranger is very well mannered."
+      },
+      "SackedSpoon": {
+        "text": "What they left, we did not need.",
+        "meaning": "Said by people putting a brave face on a loss, and understood so by all."
+      },
+      "TookBack": {
+        "text": "{place} came back by itself.",
+        "meaning": "Somebody is taking credit for luck. Said behind the backs of captains."
+      },
+      "VictoryBoots": {
+        "text": "The winner walks home too.",
+        "meaning": "Success is also tiring and has to be cleaned up after. Said to those just promoted."
+      },
+      "WhoCounted": {
+        "text": "Ask who did the counting.",
+        "meaning": "Large numbers serve somebody. Said after any account of a battle, and most accounts of a fishing trip."
+      },
+      "RainThatDay": {
+        "text": "It rained at {place}.",
+        "meaning": "An excuse everybody has heard. Said to any late arrival, whatever the weather."
+      },
+      "OldPeace": {
+        "text": "Peace is signed by those who can still write.",
+        "meaning": "The end of a thing belongs to whoever is left. Said when a family quarrel dies out."
+      },
+      "FriendBridge": {
+        "text": "A friend is a bridge: walk, do not jump.",
+        "meaning": "Do not try a friendship to see whether it holds. Said to those who borrow twice."
+      },
+      "AllyCloak": {
+        "text": "A cloak from {foe}.",
+        "meaning": "A promise that is warm in summer only. Said of any help offered once it is not needed."
+      },
+      "BentKnee": {
+        "text": "A knee bends both ways.",
+        "meaning": "Those who obey today are learning. Said quietly, and never to a steward."
+      },
+      "EmptyCart": {
+        "text": "The cart goes full and comes back polite.",
+        "meaning": "We pay and are thanked, and that is all. Said of taxes, tribute and some cousins."
+      },
+      "TwoCrowns": {
+        "text": "Two people carrying one chair fall downstairs.",
+        "meaning": "Shared command is no command. Said by whoever wants the chair."
+      },
+      "SmallCrown": {
+        "text": "A small hat hides many heads.",
+        "meaning": "Look for who is really giving the orders. Said of young masters with old servants."
+      },
+      "CupBearer": {
+        "text": "Be thirsty among friends.",
+        "meaning": "Take care who hands you things. Said when the wine is unexpectedly good."
+      },
+      "StairsUp": {
+        "text": "The stairs are the same going down.",
+        "meaning": "Be civil on the way up. Said to anyone wearing new shoes in an old office."
+      },
+      "ShoutTogether": {
+        "text": "One shouts, ten hum, and the hummers win.",
+        "meaning": "A thing is decided by those who do not move but do not stop it. Said by old rebels."
+      },
+      "OwnSoup": {
+        "text": "Thin soup, own bowl.",
+        "meaning": "Better poor and unruled. Said with pride for the first year and with a shrug since."
+      },
+      "LongReign": {
+        "text": "Since {who} was young.",
+        "meaning": "For so long that nobody remembers it otherwise. Said of bad roads and good inns."
+      },
+      "ShortReign": {
+        "text": "As long as {who} reigned.",
+        "meaning": "Very briefly. Said of holidays, thaws and good intentions."
+      },
+      "WisePen": {
+        "text": "{who} would have asked.",
+        "meaning": "Do not decide before asking somebody who knows. Said to the confident."
+      },
+      "PeaceBread": {
+        "text": "Peace makes fat dogs and thin stories.",
+        "meaning": "Be glad that nothing happens. Said to the bored, by the old."
+      },
+      "HardBroom": {
+        "text": "{who} swept clean, and there was the floor.",
+        "meaning": "Severity shows what was under the carpet and mends nothing. Said of strict masters."
+      },
+      "UnluckyDice": {
+        "text": "Do not lend {who} your horse.",
+        "meaning": "The person means well and will lose it. Said of unlucky relatives, whatever they are called."
+      },
+      "MovedStove": {
+        "text": "Carry the stove before the flag.",
+        "meaning": "On moving, see to the practical things first. Said to the newly married and the newly appointed."
+      },
+      "TwoPrayers": {
+        "text": "Pray in the new words and mean the old ones.",
+        "meaning": "Conform in public. Said by grandmothers with a finger up."
+      },
+      "HolyMud": {
+        "text": "Pilgrims bring the mud in as well.",
+        "meaning": "Every good thing leaves something to clean. Said by innkeepers on the holy road."
+      },
+      "ThinCoin": {
+        "text": "Bite it, then bow.",
+        "meaning": "Check first, be polite after. Said on meeting anyone important."
+      },
+      "GoodRing": {
+        "text": "It rings.",
+        "meaning": "The highest praise for a person, a loaf or an argument: it is what it says it is."
+      },
+      "PavedRoad": {
+        "text": "Smooth as the road to {place}.",
+        "meaning": "Suspiciously easy. Said of a bargain that nobody has argued about."
+      },
+      "RobbersTen": {
+        "text": "Travel like the tenth, not the first.",
+        "meaning": "Let others find out. Said to those who want to try a new road, dish or doctor."
+      },
+      "MarketGhost": {
+        "text": "The stalls are still up in {place}.",
+        "meaning": "Appearances have been kept and nothing else. Said of families that dress well."
+      },
+      "LastSeam": {
+        "text": "Every hill was full once.",
+        "meaning": "Do not despise what is used up; it paid for this house. Said to grandchildren about grandparents."
+      },
+      "RushPick": {
+        "text": "Sell the shovels.",
+        "meaning": "Where all run, live off the running. Said by shopkeepers to their sons."
+      },
+      "TiredField": {
+        "text": "Even the field sits down.",
+        "meaning": "Rest is not idleness. Said by the person sitting down."
+      },
+      "ShadeOwner": {
+        "text": "Shade has to be planted by somebody else.",
+        "meaning": "We live on what others did for us. Said when giving money to a school."
+      },
+      "CometLate": {
+        "text": "The star has tail enough for everyone.",
+        "meaning": "Any misfortune can be blamed on it, so blame it fairly. Said when three people explain one accident."
+      },
+      "BurntBook": {
+        "text": "It was in the book that burned.",
+        "meaning": "The proof is missing, conveniently. Said by scholars of other scholars."
+      },
+      "NewTool": {
+        "text": "The first wheel was called a bad sledge.",
+        "meaning": "New things are judged by the old ones. Said by inventors, often."
+      },
+      "DuelProof": {
+        "text": "The dead one was right as well.",
+        "meaning": "Winning proves only that one won. Said to whoever has just silenced a table."
+      },
+      "FellWell": {
+        "text": "In front, like {who}.",
+        "meaning": "Lead or step aside. Said to officers who give directions from a hill."
+      },
+      "LastOfHouse": {
+        "text": "Big house, small breakfast.",
+        "meaning": "Great names end quietly. Said when passing a manor with one lit window."
+      },
+      "BeastManners": {
+        "text": "{cap:what} does not knock.",
+        "meaning": "Some troubles give no notice. Said when the door opens by itself."
+      },
+      "BeastHalf": {
+        "text": "Leave half for {what}.",
+        "meaning": "Do not take everything, or something will come to see why. Said over a very large helping."
+      },
+      "TwoSeasons": {
+        "text": "Know it wet and know it dry.",
+        "meaning": "Learn a trade in bad days as well as good. Said to apprentices who ask when they will be finished."
+      },
+      "FirstRoof": {
+        "text": "{place} began with one leaking roof.",
+        "meaning": "Do not be ashamed of a poor start. Said at the opening of small shops."
+      },
+      "ByGate": {
+        "text": "By the gate of {place}!",
+        "meaning": "A strong oath, used when something will not shut."
+      },
+      "ByAsh": {
+        "text": "Ash and nails!",
+        "meaning": "What is left of a house. A mild oath, allowed before children."
+      },
+      "ByWater": {
+        "text": "Up to the sill!",
+        "meaning": "An oath of surprise, when there is suddenly too much of something."
+      },
+      "ByLoaf": {
+        "text": "May I count my crumbs!",
+        "meaning": "Sworn to prove honesty: the liar is to go hungry. Shopkeepers use it all day."
+      },
+      "ByStraw": {
+        "text": "Straw on it!",
+        "meaning": "Said to end a subject for good, as one closes a house."
+      },
+      "ByRuler": {
+        "text": "By the last night of {who}!",
+        "meaning": "A heavy oath. It means that the speaker knows more than is being said, and it stops a conversation."
+      },
+      "BySalt": {
+        "text": "Salt in my well!",
+        "meaning": "The worst that can happen to an honest person. Sworn when making a promise about money."
+      },
+      "ByRoad": {
+        "text": "May I walk it alone!",
+        "meaning": "Sworn by carters and lovers: if I lie, let me take the road by night with nobody."
+      },
+      "BySea": {
+        "text": "Drown the kettle!",
+        "meaning": "A cook’s oath, borrowed by everybody. It means that nothing worse can now go wrong, and it is usually mistaken."
+      },
+      "ByStar": {
+        "text": "Tail and all!",
+        "meaning": "Completely, with everything that comes after. Said when agreeing to something unwise."
+      },
+      "ByShrine": {
+        "text": "On the step at {place}!",
+        "meaning": "Sworn standing still, as if at the holy door. Nobody swears it for a joke twice."
+      },
+      "ByCoin": {
+        "text": "Both sides of it!",
+        "meaning": "Sworn over a bargain: heads and tails are the same, there is nothing hidden."
+      },
+      "ByPick": {
+        "text": "Down and up again!",
+        "meaning": "A miner’s oath, and a wish. It is not said to someone who is only going down."
+      },
+      "BySpear": {
+        "text": "On my left!",
+        "meaning": "Sworn by the comrade who stands there. Out of the army it means: I have a witness."
+      },
+      "ByRope": {
+        "text": "Door open!",
+        "meaning": "Sworn to show that one has nothing to whisper. It is said loudest by those who have."
+      },
+      "ByBeast": {
+        "text": "Let {what} have my shoes!",
+        "meaning": "Sworn on a road at night. If the oath is false, one will not need them."
+      },
+      "ByFirst": {
+        "text": "By the first post of {place}!",
+        "meaning": "The oldest oath in use, and now said chiefly about furniture."
+      },
+      "ByChair": {
+        "text": "Empty chair!",
+        "meaning": "Something is being decided by nobody. Said on leaving a long meeting."
+      },
+      "ByGround": {
+        "text": "Stand still, ground!",
+        "meaning": "Said with a hand on the table when anything falls, and by old people on standing up."
+      },
+      "ByFrost": {
+        "text": "White breath!",
+        "meaning": "As surely as I am alive. Sworn outdoors, where it can be checked."
+      },
+      "GateLicker": {
+        "text": "Gate-scratcher",
+        "meaning": "Someone who keeps asking after having been told no. From the army of {foe}, left outside {place}."
+      },
+      "SpoonThief": {
+        "text": "Spoon-counter",
+        "meaning": "Someone who looks round your house too attentively. From the soldiers of {foe} at {place}."
+      },
+      "KeyGuest": {
+        "text": "A guest with your keys",
+        "meaning": "Someone who makes himself at home. From the months when {foe} held {place}."
+      },
+      "SummerFriend": {
+        "text": "Summer cousin",
+        "meaning": "A friend who is there for the harvest supper and not for the harvest. First said of {foe}."
+      },
+      "LongSpoon": {
+        "text": "Lid-lifter",
+        "meaning": "Someone who comes by at mealtimes and asks what smells so good."
+      },
+      "CoinShaver": {
+        "text": "Coin-shaver",
+        "meaning": "Someone who gives a little less than agreed, every time, and looks surprised."
+      },
+      "WetPowder": {
+        "text": "Leaky bucket",
+        "meaning": "Someone who arrives last to help and talks about it first."
+      },
+      "FogBell": {
+        "text": "Fog-bell",
+        "meaning": "Someone who warns of everything and is never where the danger is."
+      },
+      "StrawCaptain": {
+        "text": "Straw captain",
+        "meaning": "Someone who gives orders in a kitchen that is not his."
+      },
+      "HillWatcher": {
+        "text": "Hill-sitter",
+        "meaning": "Someone who watches others work and tells them how it went."
+      },
+      "WallCandle": {
+        "text": "Curtain-breather",
+        "meaning": "Someone who listens behind things. Said facing the curtain."
+      },
+      "DryTeacher": {
+        "text": "Title-reader",
+        "meaning": "Someone who has an opinion on a book from its back."
+      },
+      "StoneBasket": {
+        "text": "Basket of stones",
+        "meaning": "Something or someone that is heavy to carry and worth nothing at the top."
+      },
+      "WeatherSeller": {
+        "text": "Wind-seller",
+        "meaning": "A person who promises what is not theirs to give. Said of match-makers and envoys."
+      },
+      "NineCousins": {
+        "text": "Nine cousins",
+        "meaning": "A person who is always there in greater number than was invited."
+      },
+      "LampEater": {
+        "text": "Lamp-eater",
+        "meaning": "Someone who saves on what others need to see by. Said of misers and of some councils."
+      },
+      "MapFolder": {
+        "text": "Map-folder",
+        "meaning": "Someone who has a plan and leaves the packing to you."
+      },
+      "TurnedCoat": {
+        "text": "Two-sided coat",
+        "meaning": "Someone who dressed this morning for whichever side would win."
+      },
+      "BellSeller": {
+        "text": "Cough-seller",
+        "meaning": "Someone who praises a thing a little too long before parting with it."
+      },
+      "CinderTown": {
+        "text": "The Twice-Built",
+        "meaning": "{place}, which burned and was put back where it was. Its people use it with pride, others when the chimney smokes."
+      },
+      "WetTown": {
+        "text": "Wet Socks",
+        "meaning": "{place}, since the flood. Said to anyone from there who walks in without wiping their feet."
+      },
+      "SwayTown": {
+        "text": "The Swaying Town",
+        "meaning": "{place}. Its people are said to put down their cup twice, once to see whether the table is there."
+      },
+      "StrawTown": {
+        "text": "Strawdoors",
+        "meaning": "{place}, for the straw that hung on its doors in the bad year. Not said in the town itself."
+      },
+      "ThinTown": {
+        "text": "The Thin Table",
+        "meaning": "{place}, where it is said that a guest is served with a smile and a second smile."
+      },
+      "StubbornTown": {
+        "text": "The Shut Door",
+        "meaning": "{place}, which {foe} could not enter. Also said of its shopkeepers after noon."
+      },
+      "OpenTown": {
+        "text": "The Town with a Draught",
+        "meaning": "{place}. Those who live there laugh at it; those who were not there should not."
+      },
+      "RoarTown": {
+        "text": "The Loud Town",
+        "meaning": "{place}, which once said what it thought, all together. Tax collectors still arrive there early and leave early."
+      },
+      "SeatTown": {
+        "text": "The New Coat",
+        "meaning": "{place}, since the seat came to it. Older towns say that the sleeves are too long."
+      },
+      "HoleTown": {
+        "text": "The Hollow Cheese",
+        "meaning": "{place}, over its empty galleries. Its people answer that a cheese is paid for by weight, and they were paid."
+      },
+      "RushTown": {
+        "text": "Everybody’s Cousin",
+        "meaning": "{place}, where so many came at once that nobody can say who is from there."
+      },
+      "FishTown": {
+        "text": "The Smell of Money",
+        "meaning": "{place}, which lives on fish. The name was meant unkindly and has been painted over the harbour gate."
+      },
+      "MarketTown": {
+        "text": "Two Prices",
+        "meaning": "{place}. The first is told to visitors, and the second to the neighbours."
+      },
+      "CraftTown": {
+        "text": "The Town of Elbows",
+        "meaning": "{place}, which is always at work and has no room for visitors at the bench."
+      },
+      "MineTown": {
+        "text": "The Upside-Down Hill",
+        "meaning": "{place}, which has more streets below than above, and drier ones."
+      },
+      "FarmTown": {
+        "text": "The Early Bed",
+        "meaning": "{place}, asleep an hour after dusk. The rest of the realm eats because of it and laughs all the same."
+      },
+      "HerdTown": {
+        "text": "The Four-Legged Town",
+        "meaning": "{place}, where a census takes three days longer than it should, because of who gets counted."
+      },
+      "HolyTown": {
+        "text": "The Kneeling Town",
+        "meaning": "{place}. Pilgrims say it with respect, and carters because of the low arches."
+      },
+      "WarTown": {
+        "text": "The Boot",
+        "meaning": "{place}, full of soldiers. One is in it or under it, say those who sell there."
+      },
+      "GhostTown": {
+        "text": "Last-One-Out",
+        "meaning": "{place}, where nobody lives any more. Used for any house whose door does not close."
+      },
+      "BookTown": {
+        "text": "The Burnt Page",
+        "meaning": "{place}, for the books it lost. Scholars lower their voice at it and then ask which books."
+      },
+      "FineRoad": {
+        "text": "Clean Wheels",
+        "meaning": "{place}, at the end of the good road. Said with envy, from a ditch."
+      },
+      "WellTown": {
+        "text": "The Second Glass",
+        "meaning": "{place}, where a guest watches the host drink first."
+      },
+      "MarketDead": {
+        "text": "The Folded Table",
+        "meaning": "{place}, since its market failed. Merchants from there say it before others can."
+      },
+      "ShavedCoins": {
+        "text": "the Shavers",
+        "meaning": "{foe}, ever since the bad coin. Said while weighing their money in the other hand."
+      },
+      "LoudHouse": {
+        "text": "the House with Thin Walls",
+        "meaning": "{foe}, whose quarrels are heard from the road. Said when shouting comes from next door."
+      },
+      "RulerEaters": {
+        "text": "the Short Goodnights",
+        "meaning": "{foe}, whose rulers are not always there in the morning. Not said at receptions, or only once."
+      },
+      "BreadAskers": {
+        "text": "the Empty Baskets",
+        "meaning": "{foe}, whose people were seen at every market in the dear year. The kind remember that they paid."
+      },
+      "NetMenders": {
+        "text": "the Net-Menders",
+        "meaning": "{foe}, who smell of the sea a day’s walk inland, according to those who sell them bread."
+      },
+      "Hagglers": {
+        "text": "the Thumb-on-the-Scale",
+        "meaning": "{foe}, with whom one counts one’s change and then one’s rings."
+      },
+      "Ploughers": {
+        "text": "the Muddy Hems",
+        "meaning": "{foe}, who will leave a treaty half signed if it looks like rain."
+      },
+      "Goatherds": {
+        "text": "the Whistlers",
+        "meaning": "{foe}, who are said to call their children and their beasts by the same whistle, and to be answered sooner by the beasts."
+      },
+      "Diggers": {
+        "text": "the Moles",
+        "meaning": "{foe}, who look at a fine hill and see a door."
+      },
+      "Benchers": {
+        "text": "the File-and-Hammer",
+        "meaning": "{foe}, who cannot sit on a chair without turning it over first to look underneath."
+      },
+      "Kneelers": {
+        "text": "the Candle-Sellers",
+        "meaning": "{foe}, where every blessing has a price and the price is on the door."
+      },
+      "Marchers": {
+        "text": "the Left-Rights",
+        "meaning": "{foe}, whose children are said to walk in step to steal apples."
+      },
+      "GateLeft": {
+        "text": "the Other Side of the Wall",
+        "meaning": "{foe}, who came as far as the walls of {place} and saw a good deal of them."
+      },
+      "BootSellers": {
+        "text": "the Bootmakers",
+        "meaning": "{foe}, who ran well at {place}. Their own version has the ground in it."
+      },
+      "GoodHandwriting": {
+        "text": "the Fine Hand",
+        "meaning": "{foe}, who write very beautifully what others will have to pay."
+      },
+      "ColdHands": {
+        "text": "the Untied Knots",
+        "meaning": "{foe}, who swore and then found that they had sworn something else."
+      },
+      "SpoonsBack": {
+        "text": "the Borrowers",
+        "meaning": "{foe}, who have had a number of things from {place} since that year and have not said when they will return them."
+      },
+      "LongTable": {
+        "text": "the Extra Chair",
+        "meaning": "{foe}, for whom one more place is laid without asking. The only one of these names that is said to their face."
+      },
+      "FreshPaint": {
+        "text": "the Painted-Over",
+        "meaning": "{foe}, where last year’s flag can be seen under this year’s when it rains."
+      },
+      "SkyGapers": {
+        "text": "the New Knees",
+        "meaning": "{foe}, since they changed their faith, because the trousers are not yet worn through."
+      },
+      "SevenHeirs": {
+        "text": "the Seven Chairs",
+        "meaning": "{foe}, where everybody is somebody’s heir. Said when nobody can agree who pays."
+      },
+      "ChildKing": {
+        "text": "the Nursery",
+        "meaning": "{foe}, once ruled by a child. Said when a decision is taken by whoever cries longest."
+      },
+      "WetFeet": {
+        "text": "the Upstairs People",
+        "meaning": "{foe}, who are said to keep the good chairs on the first floor."
+      }
+    },
+    "taken": {
+      "Secession": "Brought along from {from} when the two parted, in {when}.",
+      "Annexed": "Learned from {from}, whose people came under this realm in {when}.",
+      "Homage": "Taken from {from} in the years of tribute, after {when}.",
+      "Ally": "Taken from {from}, an ally since {when}."
+    },
+    "what": {
+      "bread": "bread",
+      "iron": "iron",
+      "cloth": "cloth",
+      "salt": "salt",
+      "timber": "timber",
+      "WhiteBear": "the white bear",
+      "Wolf": "the wolf",
+      "Boar": "the boar",
+      "Hound": "the black dog",
+      "Serpent": "the serpent",
+      "Cat": "the great cat",
+      "Ape": "the grey ape",
+      "Eel": "the old pike",
+      "Goat": "the black goat"
+    },
+    "state": {
+      "Kept": "Kept",
+      "Bent": "Half kept",
+      "Forgotten": "Forgotten",
+      "Reversed": "Struck out"
+    },
+    "season": {
+      "Winter": "in winter",
+      "Spring": "in spring",
+      "Summer": "in summer",
+      "Autumn": "in autumn"
+    },
+    "part": {
+      "0": {
+        "Winter": "early winter",
+        "Spring": "early spring",
+        "Summer": "early summer",
+        "Autumn": "early autumn"
+      },
+      "1": {
+        "Winter": "mid-winter",
+        "Spring": "mid-spring",
+        "Summer": "mid-summer",
+        "Autumn": "mid-autumn"
+      },
+      "2": {
+        "Winter": "late winter",
+        "Spring": "late spring",
+        "Summer": "late summer",
+        "Autumn": "late autumn"
+      }
+    },
+    "page": {
+      "title": "Customs",
+      "intro": "Laws, feasts and sayings that grew out of what happened, as they stand in {year}. The simulator made them up. The chronicle holds the event under each, and the event is shown.",
+      "without": "This world was made without its customs.",
+      "none": "Nothing matches.",
+      "all": "Everything",
+      "allRealms": "Every realm",
+      "search": "Search…",
+      "more": "Show {n} more",
+      "laws": "Laws and customs",
+      "feasts": "Feasts",
+      "sayings": "Sayings",
+      "calendar": "The year in {realm}",
+      "of": "Customs",
+      "here": "Customs of the place",
+      "realmToo": "And those of the whole realm: {realm}.",
+      "since": "In force since {year}, under {ruler}.",
+      "sincePlain": "In force since {year}.",
+      "kept": "Kept since {year}.",
+      "only": "Only in {place}",
+      "whole": "In the whole realm",
+      "broken": "Who breaks it:",
+      "fact": "It grew from",
+      "country": "It grew from the country itself, where people fear {what}.",
+      "eat": "On the table: {what}.",
+      "date": "{when}, day {day} of {days}",
+      "dateNoSeason": "day {day} of {days}",
+      "dated": "The day is the one the chronicle gives.",
+      "settled": "The chronicle gives only the year. The day is the one people settled on.",
+      "together": "Falls together with {other}.",
+      "near": "{n} days from {other}.",
+      "nearOne": "One day from {other}.",
+      "faithFeast": "The great gathering of the {faith} is also held {season}. Its day is for the priests to name.",
+      "year": "The chronicle counts {days} days to a year.",
+      "yearSeasons": "The chronicle counts {days} days to a year, in {seasons} seasons.",
+      "noSeasons": "At the seat of {realm} the year has no seasons worth a name.",
+      "sky": "The world itself takes {n} Earth days to go around its star, and the count does not follow it.",
+      "meaning": "Meaning",
+      "formerly": "The realm is gone. This is what was kept in its time.",
+      "openAll": "All customs"
+    },
+    "lawState": {
+      "Kept": {
+        "Plain": {
+          "0": "Still kept to the letter.",
+          "1": "It is kept, and people grumble, which is how one knows that it is.",
+          "2": "Nobody has thought of breaking it lately.",
+          "3": "Children learn it before they learn to count.",
+          "4": "It is kept, and strangers are told of it at the first meal.",
+          "5": "It is kept, with an exception or two for cousins.",
+          "6": "Everybody keeps it, and nobody remembers having agreed to it.",
+          "7": "It is kept without a watchman."
+        },
+        "Strict": {
+          "0": "It is kept more strictly now than when it was made.",
+          "1": "The old see to it that it is kept, and they have the time."
+        }
+      },
+      "Bent": {
+        "Time": {
+          "0": "It is still on the books. In practice a coin settles it.",
+          "1": "It is kept on feast days and forgotten the rest of the year.",
+          "2": "People still keep it, though few can say why.",
+          "3": "The words have stayed and the fine has shrunk to a cup of something."
+        },
+        "Throne": {
+          "0": "When {who} came to power in {when}, the law was left standing and its fine was not.",
+          "1": "It was softened after {who} took power in {when}: first offenders now go free."
+        },
+        "Faith": {
+          "0": "The priests of the {what} have looked away from it since {when}, and so have most others.",
+          "1": "Since {when}, when the {what} became the faith of the realm, it is kept at home and not in court."
+        },
+        "War": {
+          "0": "After the defeat of {when} there was nobody left to enforce it, and it is now a matter of manners.",
+          "1": "The war that was lost in {when} left it half kept."
+        },
+        "Fell": {
+          "0": "{realm} is gone since {when}. In a few houses the law is still kept, by people who do not call it one.",
+          "1": "It outlived {realm}, which ended in {when}, but only as good manners."
+        }
+      },
+      "Forgotten": {
+        "Time": {
+          "0": "Nobody keeps it any more. It is still found in the old books, between two better ones.",
+          "1": "It was never struck out. It has simply been a long time since anybody was fined.",
+          "2": "Only the very old remember it, and each remembers another version."
+        },
+        "Empty": {
+          "0": "Nobody has kept it since {place} was left in {when}.",
+          "1": "It went with {place}, which has stood empty since {when}."
+        },
+        "Fell": {
+          "0": "It ended with {realm}, in {when}.",
+          "1": "No court has known it since {realm} came to an end in {when}."
+        }
+      },
+      "Reversed": {
+        "Throne": {
+          "0": "{who} struck it out in {when}, among the first things done in office.",
+          "1": "It was undone in {when}, under {who}. The opposite is now thought polite."
+        },
+        "Faith": {
+          "0": "It was struck out in {when}, when the {what} became the faith of the realm.",
+          "1": "The {what} do not hold with it, and since {when} the law does not either."
+        },
+        "Revolt": {
+          "0": "The rising of {place} in {when} had it on its list, and it has not been read out since.",
+          "1": "It was given up in {when} to quiet {place}."
+        }
+      }
+    },
+    "feastState": {
+      "Bent": {
+        "Throne": {
+          "0": "{who} came to power in {when} and cut it to half a day. People work the other half.",
+          "1": "Since {who} took power in {when} the ruler’s house no longer pays for it, and the helpings show it."
+        },
+        "Time": {
+          "0": "It has shrunk to an evening.",
+          "1": "It is kept by the old, and by children, who are paid in cake.",
+          "2": "Half the town keeps it on the wrong day."
+        },
+        "Faith": {
+          "0": "The {what} moved the prayers elsewhere in {when}. The eating stayed.",
+          "1": "Since the {what} became the faith of the realm in {when}, it is held without priests."
+        },
+        "War": {
+          "0": "It has been kept in a low voice since the defeat of {when}.",
+          "1": "Since the war lost in {when} there is less to put on the table, and it is put there all the same."
+        },
+        "Fell": {
+          "0": "{realm} ended in {when}. The feast is still kept, by people who say that it is only a supper."
+        }
+      },
+      "Forgotten": {
+        "Time": {
+          "0": "It is no longer kept. Some families still cook the dish and do not know what day it is.",
+          "1": "Nobody keeps it now, though the day still feels as if it should be something."
+        },
+        "Empty": {
+          "0": "It has not been kept since {place} was left in {when}."
+        },
+        "Fell": {
+          "0": "It was last kept in the time of {realm}, which ended in {when}."
+        }
+      },
+      "Reversed": {
+        "Throne": {
+          "0": "{who} forbade it in {when}. It is said to have cost too much, and to have been too much fun."
+        },
+        "Faith": {
+          "0": "The {what} forbade it after {when}, and put a day of silence in its place."
+        },
+        "Revolt": {
+          "0": "It has been forbidden since the rising of {place} in {when}, which began on a day when everybody was already in the street.",
+          "1": "It was given up after the rising of {place} in {when}. Nobody forbade it; nobody was in the mood."
+        }
+      }
+    },
+    "sayingKind": {
+      "Proverb": "Proverb",
+      "Insult": "Insult",
+      "Oath": "Oath",
+      "Town": "Name of a town",
+      "People": "Name for a neighbour"
+    },
+    "lawKind": {
+      "Crime": "Crimes and judges",
+      "Marriage": "Marriage",
+      "Inheritance": "Inheritance",
+      "Mourning": "Mourning",
+      "Hospitality": "Hospitality",
+      "Taboo": "Taboos",
+      "Oath": "Oaths",
+      "Trade": "Trade and weights",
+      "Watch": "Watch and fire"
+    }
   }
 }

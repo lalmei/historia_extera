@@ -1,4 +1,4 @@
-import { capital, frenchArticle, type ArticleMark } from '../i18n/french.ts';
+import { capital, frenchArticle, withArticle, type ArticleMark } from '../i18n/french.ts';
 import { translateIn, translationTree, type Language, type LinkedPart } from '../i18n/translations.ts';
 import type { EntityId, Sex } from '../types.ts';
 
@@ -107,14 +107,21 @@ export function taleLine(language: Language, world: TaleWorld, legend: Legend, t
     said: telling.said?.toLocaleString(language === 'fr' ? 'fr-FR' : 'en') ?? '',
   };
 
+  const of = `${legend.subjectId}/${legend.aboutYear}${slot === 'opening' ? telling.tellerId : ''}`;
+  return linkedLine(language, translateIn(language, 'folklore', variant(language, key, of)), ids, texts, world.nameOf);
+}
+
+/** A sentence with its names cut out for linking. `ids` are the names in it, `texts` its other words. */
+export function linkedLine(
+  language: Language, template: string, ids: Record<string, EntityId | undefined>, texts: Record<string, string>,
+  nameOf: (id: EntityId) => string,
+): LinkedPart[] {
   const parts: LinkedPart[] = [];
   const say = (text: string) => {
     const last = parts.at(-1);
     if (last?.type === 'text') last.text += text;
     else if (text) parts.push({ type: 'text', text });
   };
-  const of = `${legend.subjectId}/${legend.aboutYear}${slot === 'opening' ? telling.tellerId : ''}`;
-  const template = translateIn(language, 'folklore', variant(language, key, of));
   let end = 0;
   for (const token of template.matchAll(/\{(cap:)?(?:(le|de|a):)?(\w+)\}/g)) {
     say(template.slice(end, token.index));
@@ -122,21 +129,22 @@ export function taleLine(language: Language, world: TaleWorld, legend: Legend, t
     const [whole, cap, article, name] = token;
     const id = ids[name];
     if (!id) {
-      const text = texts[name] ?? whole;
+      const word = texts[name] ?? whole;
+      const text = article && language === 'fr' ? withArticle(article === 'a' ? 'au' : article as ArticleMark, word) : word;
       say(cap ? capital(text) : text);
       continue;
     }
 
     let prefix = '';
     if (article && language === 'fr') {
-      const joined = frenchArticle(article === 'a' ? 'au' : article as ArticleMark, world.nameOf(id));
+      const joined = frenchArticle(article === 'a' ? 'au' : article as ArticleMark, nameOf(id));
       prefix = joined.prefix;
       if (joined.drop) {
         // "Le premier gardien" loses its article to the "du" before it, and a link always shows the whole name.
-        say((cap ? capital(prefix) : prefix) + world.nameOf(id).slice(joined.drop));
+        say((cap ? capital(prefix) : prefix) + nameOf(id).slice(joined.drop));
         continue;
       }
-    } else if (article && !/^the /i.test(world.nameOf(id))) prefix = 'the ';
+    } else if (article && !/^the /i.test(nameOf(id))) prefix = 'the ';
     say(cap ? capital(prefix) : prefix);
     parts.push({ type: 'entity', id });
   }
