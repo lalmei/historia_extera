@@ -696,6 +696,12 @@ public static class Narration
             + "and owed it tribute from then on.");
         Set(EventKind.TributeRefused,
             "[{data:ruler} of ]{subject} refused {object} its tribute[, after {data:years}][, {data:cause}].");
+        Set(EventKind.RefugeesCrossed,
+            "{data:people} people of {subject} went over to {object} and settled at {location}[, {data:why}].");
+        Set(EventKind.RefugeesRefused, "{object} turned away the people of {subject}.");
+        Set(EventKind.RefugeesInTheWild,
+            "{data:people} people of {subject} took to the wild in {location}.");
+
         Set(EventKind.VassalFreed,
             "{subject} was no longer the vassal of {object}[, after {data:years}][, {data:cause}].");
         Set(EventKind.VassalAnnexed,

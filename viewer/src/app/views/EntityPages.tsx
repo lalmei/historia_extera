@@ -22,6 +22,7 @@ import { housesIn } from '../houseOfLetters';
 import { readersOf } from '../readers';
 import { LegendNote } from '../components/Legends';
 import { RealmPrices, RoutePrices, TownPrices } from '../components/Prices';
+import { RegionCamps, TownRefugees } from '../components/Refugees';
 import { RealmCompanies, RealmOaths, WarHelpers } from '../components/Vassals';
 import {
   Badge,
@@ -534,6 +535,8 @@ export function SettlementPage({ world, settlement }: { world: World; settlement
           </dl>
         </Panel>
 
+        <TownRefugees world={world} town={settlement.id} />
+
         <RuinPanel world={world} id={settlement.id} />
 
         <TownThroughTheYears key={`years/${settlement.id}`} world={world} settlement={settlement} />
@@ -1020,6 +1023,8 @@ export function RegionPage({ world, region }: { world: World; region: Region }) 
           </Panel>
         }
       >
+        <RegionCamps world={world} region={region.id} />
+
         <Panel title="Ground">
           <dl>
             <Field label="Biome">{t(region.biome)}</Field>

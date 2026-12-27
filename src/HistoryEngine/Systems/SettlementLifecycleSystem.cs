@@ -257,16 +257,7 @@ public sealed class SettlementLifecycleSystem : ISystem
     private static void Evacuate(
         WorldState world, Settlement settlement, Settlement? refuge, int year)
     {
-        var leaving = new List<Figure>();
-        foreach (Figure figure in world.Figures)
-        {
-            if (!figure.IsAlive) continue;
-            if (figure.ResidenceSettlementId != settlement.Id) continue;
-
-            leaving.Add(figure);
-        }
-
-        foreach (Figure figure in leaving)
+        foreach (Figure figure in Residents(world, settlement))
         {
             EntityId to = refuge is not null && refuge.CivilizationId == figure.CivilizationId
                 ? refuge.Id
@@ -286,6 +277,20 @@ public sealed class SettlementLifecycleSystem : ISystem
         }
     }
 
+    private static List<Figure> Residents(WorldState world, Settlement settlement)
+    {
+        var residents = new List<Figure>();
+        foreach (Figure figure in world.Figures)
+        {
+            if (!figure.IsAlive) continue;
+            if (figure.ResidenceSettlementId != settlement.Id) continue;
+
+            residents.Add(figure);
+        }
+
+        return residents;
+    }
+
     internal static void Abandon(WorldState world, Settlement settlement, int year, string cause)
     {
         settlement.AbandonedYear = year;
@@ -299,8 +304,21 @@ public sealed class SettlementLifecycleSystem : ISystem
             world.Civilizations[settlement.CivilizationId].TerritoryRegionIds.Remove(region.Id);
         }
 
-        Settlement? refuge = Disperse(world, settlement, out int resettled);
-        Evacuate(world, settlement, refuge, year);
+        Settlement? refuge;
+        int resettled;
+        Exodus? exodus = null;
+        if (Refugees.Choose(world, settlement))
+        {
+            exodus = Refugees.Flee(world, settlement, year);
+            refuge = exodus.Arrivals.Count > 0 ? world.Settlements[exodus.Arrivals[0].TownId] : null;
+            resettled = exodus.Stayed + exodus.Crossed;
+            Refugees.Evacuate(world, settlement, exodus, Residents(world, settlement), year);
+        }
+        else
+        {
+            refuge = Disperse(world, settlement, out resettled);
+            Evacuate(world, settlement, refuge, year);
+        }
 
         DetMap<string, string> data = Chronicle.Data(
             ("years", Chronicle.Years(year - settlement.FoundedYear)),
@@ -322,6 +340,7 @@ public sealed class SettlementLifecycleSystem : ISystem
             obj: settlement.CivilizationId,
             location: settlement.RegionId,
             data: data);
+        if (exodus is not null) Refugees.Tell(world, exodus);
 
         // The claim leaves with the people. Recorded rather than left implicit because a border
         // that recedes is a border change like any other, and the map replays these.

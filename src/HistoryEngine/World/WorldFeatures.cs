@@ -82,6 +82,9 @@ public enum WorldFeatures
 
     /// <summary>Secrets, customs, sayings and papers may also be made up for the peoples an author wrote.</summary>
     FreePeoples = 1 << 22,
+
+    /// <summary>The people of a dead town choose where to go: their realm, another one, or the wild.</summary>
+    Refugees = 1 << 23,
 }
 
 /// <summary>The names the command line and the export use, and the event kinds that belong to each feature.</summary>
@@ -115,6 +118,7 @@ public static class FeatureNames
         new(WorldFeatures.Travel, "travel", 0, -1),
         new(WorldFeatures.Papers, "papers", 0, -1),
         new(WorldFeatures.FreePeoples, "free-peoples", 0, -1),
+        new(WorldFeatures.Refugees, "refugees", 900, 909),
     };
 
     /// <summary>Those that read the history and never change it.</summary>

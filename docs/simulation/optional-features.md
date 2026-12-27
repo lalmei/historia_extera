@@ -1,7 +1,7 @@
 # Optional features
 
-A world is simulated with a fixed set of systems, and twenty-three further features can be added to it, one by one or
-all together. Ten of them take part in the simulation, so the same seed tells another history with them. The other
+A world is simulated with a fixed set of systems, and twenty-four further features can be added to it, one by one or
+all together. Eleven of them take part in the simulation, so the same seed tells another history with them. The other
 thirteen read the finished history and say more about it.
 
 All of them are off by default. With a feature off, a world is exactly what it would be if the feature did not exist.
@@ -52,6 +52,7 @@ the feature.
 | `heresies` | Teachings forbidden, tried or accepted | changes | | no | 820-829 |
 | `fires` | Towns that burn, and foul water | changes | | no | 830-839 |
 | `plots` | Hidden groups that act | changes | `secrets` | no | 880-899 |
+| `refugees` | Where the people of a dead town go | changes | | no | 900-909 |
 | `omens` | Signs in the last 30 years before the end | only reads | | yes, with an ending | 840-849 |
 | `old-omens` | The same signs over the last 100 years | only reads | `omens` | yes, with an ending | |
 | `ruins` | What each ruin was and what is left | only reads | | no | 850-859 |
@@ -351,6 +352,36 @@ price of grain. A stirred town is angrier when `unrest` looks at it.
 **Limits.** Nothing is done by or to the people of a pack unless `free-peoples` is on. See [the design
 note](../dev/design-secrets.md).
 
+### refugees
+
+When a town is given up, its people choose between four ways out: another town of their realm, a town of another realm,
+the wild, or death on the road.
+
+- **What they flee** is the last famine, sack, revolt, plague or disaster of the past 25 years. Without one it is a faith
+  their realm does not share, or else years of decline.
+- **Where they go.** They split between the four most wanted towns within 1,200 units. Size and nearness count first, then
+  trade routes, a shared faith or people, and relations between the realms. Another realm starts at a quarter of the
+  worth of their own. After a famine they look for a good harvest. After a sack they avoid whoever did it, and after a
+  revolt their own realm.
+- **An enemy realm is not closed.** It only counts for less.
+- **A realm may refuse them**, more often when it dislikes theirs or when they are many. Part of those it turns away go to
+  the wild.
+- **Into the wild** go 14 % at the least, and 28 % after a revolt. They go to the nearest habitable region that nobody
+  holds. Groups under ten people are not formed.
+- **On the road** die between 8 % and about a quarter, more after hunger or plague and over long ways.
+- **Named people** take the same ways. Those who serve the realm stay in it, and a town where they have family draws the
+  others more. Nobody the chronicle follows goes to the wild.
+
+In seeds 2, 7, 11, 42 and 99 over 600 years, 61 % of these people stayed in their realm, 6 % crossed to another, 19 % went
+to the wild and 14 % died.
+
+**In the export:** `features.refugees`, with one entry for each abandoned town and one for each group in the wild.
+**In the viewer:** panels on the pages of abandoned towns, of the towns that took people in, and of regions.
+
+**Limits.** Nothing follows a group once it is in the wild. People do not leave a town that still stands. A town of a
+pack keeps the [usual rule](settlements.md#abandonment), and a realm of a pack refuses nobody. The last day an author
+wrote sends nobody on the road.
+
 ## Features that only read it
 
 With one of these on, the realms, towns, people and wars of a seed stay the same. The file gains a section under
@@ -569,6 +600,7 @@ peoples. It is not part of `all`.
 | `heresies` | `src/HistoryEngine/Systems/HeresySystem.cs` |
 | `fires` | `src/HistoryEngine/Systems/TownFireSystem.cs` |
 | `plots` | `src/HistoryEngine/Systems/PlotSystem.cs`, `src/HistoryEngine/World/HiddenGroups.cs` |
+| `refugees` | `src/HistoryEngine/World/Refugees.cs`, `RefugeeState.cs` |
 | `omens`, `old-omens` | `src/HistoryEngine/World/Omens.cs` |
 | `ruins`, `reclaim` | `src/HistoryEngine/Serialization/ExportRuins.cs`, `ExportReclaim.cs`, `Remains.cs` |
 | `rumours` | `src/HistoryEngine/World/Rumours.cs` |

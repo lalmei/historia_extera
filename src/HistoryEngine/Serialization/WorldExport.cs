@@ -247,7 +247,8 @@ public sealed record WorldExport(
     // called there (#440).
     // Version 80 gives a campaign account a Basis, and adds TomeContents.Slips, what a life or a campaign
     // account has wrong and why (#425).
-    public const int CurrentSchemaVersion = 80;
+    // Version 81 adds Features.Refugees and the EventKinds from 900 to 902 (#426).
+    public const int CurrentSchemaVersion = 81;
 }
 
 public sealed record ExportMeta(

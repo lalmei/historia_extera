@@ -465,6 +465,12 @@
         "example": "A proverb or a letter may be made up for a people you wrote.",
         "where": "The secrets, customs and papers pages."
       },
+      "refugees": {
+        "label": "Refugees",
+        "description": "The people of an abandoned town choose where to go: their own realm, another one, or the wild.",
+        "example": "After a famine, 300 people cross to a neighbour that will have them, and 90 take to the hills.",
+        "where": "The pages of abandoned towns, of the towns that took people in, and of the regions."
+      },
       "real-ways": {
         "label": "Real ways",
         "description": "Travellers and armies follow valleys, passes, rivers and coasts instead of a straight line.",
@@ -1083,6 +1089,9 @@
     "MarketRuined": "The market of {subject} was ruined[, {data:cause}][, and {object} lost everything with it].",
     "HomageSworn": "[{data:ruler} of ]{subject} swore homage to {object}[ after {the}{extra:war}][, {data:cause}], and owed it tribute from then on.",
     "TributeRefused": "[{data:ruler} of ]{subject} refused {object} its tribute[, after {data:years}][, {data:cause}].",
+    "RefugeesCrossed": "{data:people} people of {subject} went over to {object} and settled at {location}[, {data:why}].",
+    "RefugeesRefused": "{object} turned away the people of {subject}.",
+    "RefugeesInTheWild": "{data:people} people of {subject} took to the wild in {location}.",
     "VassalFreed": "{subject} was no longer the vassal of {object}[, after {data:years}][, {data:cause}].",
     "VassalAnnexed": "{object} took {subject}, its vassal for {data:years}, into its own realm[, {data:cause}].",
     "CompanyRaised": "{cap}{data:company} was raised at {subject}[ under {object}], {data:men} soldiers left over from {the}{extra:war}.",

@@ -556,4 +556,14 @@ public enum EventKind
     /// <summary>The first time the chronicle names the group.</summary>
     GroupUncovered = 884,
     GroupTried = 885,
+
+    // ---- Refugees (900) ----
+    /// <summary>People of a dead town, to a town (the location) of another realm (the object).</summary>
+    RefugeesCrossed = 900,
+
+    /// <summary>A realm, the object, turned away the people of a dead town.</summary>
+    RefugeesRefused = 901,
+
+    /// <summary>People of a dead town, to a region (the location) that no realm holds.</summary>
+    RefugeesInTheWild = 902,
 }

@@ -16,6 +16,7 @@ import type { ExportNature } from './nature.ts';
 import type { ExportTravel } from './travel.ts';
 import type { ExportPapers } from './papers.ts';
 import type { ExportLegends } from './legends.ts';
+import type { ExportRefugees } from './refugees.ts';
 import type { ExportRumours } from './rumours.ts';
 
 /** What a world made with optional features has beyond the others (schema 78). */
@@ -39,4 +40,5 @@ export interface ExportFeatures {
   nature?: ExportNature;
   travel?: ExportTravel;
   papers?: ExportPapers;
+  refugees?: ExportRefugees;
 }

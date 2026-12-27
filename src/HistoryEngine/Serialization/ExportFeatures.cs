@@ -43,6 +43,8 @@ public sealed record ExportFeatures
 
     public ExportPapers? Papers { get; init; }
 
+    public ExportRefugees? Refugees { get; init; }
+
     internal static ExportFeatures? Of(WorldState world)
     {
         WorldFeatures on = world.Config.Features;
@@ -68,6 +70,7 @@ public sealed record ExportFeatures
             Nature = on.HasFlag(WorldFeatures.Nature) ? ExportNature.Of(world) : null,
             Travel = on.HasFlag(WorldFeatures.Travel) ? ExportTravel.Of(world) : null,
             Papers = on.HasFlag(WorldFeatures.Papers) ? ExportPapers.Of(world) : null,
+            Refugees = on.HasFlag(WorldFeatures.Refugees) ? ExportRefugees.Of(world) : null,
         };
     }
 }

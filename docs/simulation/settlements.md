@@ -119,7 +119,8 @@ Abandonment has several effects:
 
 - **The people.** 60% of those left reach another settlement, and the rest are lost from the count. They go to the
   nearest three of their own realm within 1,200 units, larger places taking more, or to a neighbouring realm if their
-  own has none there. They can overfill those towns and start another decline.
+  own has none there. They can overfill those towns and start another decline. With
+  [`refugees`](optional-features.md#refugees) they can also cross to another realm or live in the wild.
 - **Named residents** move to the nearest refuge of their own realm, or to their capital.
 - **The region** is released and can be claimed again.
 - **What it kept.** Artifacts and copies of books are left behind and counted as lost. A library or university closes,

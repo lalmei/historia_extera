@@ -9,7 +9,7 @@ export, which is not part of this contract and is tied to one engine build. The 
 contain a complete generation recipe, so retain the original configuration and external terrain for
 reproduction.
 
-The current engine writes schema 80. The current viewer reads schemas 28 through 80. There is
+The current engine writes schema 81. The current viewer reads schemas 28 through 81. There is
 no checked-in JSON Schema file: the authoritative writer shape is
 `src/HistoryEngine/Serialization/WorldExport.cs`, and the matching consumer shape is
 `viewer/src/app/types.ts` plus `viewer/src/app/compat.ts`.
@@ -196,6 +196,7 @@ schema 55.
 | `travel` | [`travel`](#roads-schema-78-featurestravel) | none |
 | `papers` | [`papers`](#papers-schema-78-featurespapers) | none |
 | `free-peoples` | none of its own | none |
+| `refugees` | [`refugees`](#refugees-schema-81-featuresrefugees) (schema 81) | yes |
 
 A part whose lists are all empty is written as `{}`. `omens` is absent when no sign was seen, `ruins` when nothing was
 left behind,
@@ -435,6 +436,26 @@ A world generated with `--with vassals` has `features.vassals`.
   that hired it).
 - Realms that came to a war out of duty are also in the war's `attackers` or `defenders`. Hired companies are not.
 - `CasusBelli` has one more value, `Homage`: a war over tribute that was no longer paid.
+
+## Refugees (schema 81, `features.refugees`)
+
+A world generated with `--with refugees` has `features.refugees`, unless nobody ever gave a town up.
+
+| Field | Meaning |
+|---|---|
+| `towns[]` | Every town that was given up: `townId`, `realmId` (the realm it belonged to) and `year`. |
+| `towns[].reason` | `Decline`, `Hunger`, `Sack`, `Revolt`, `Faith`, `Plague` or `Disaster`: what they were leaving. |
+| `towns[].people` | Those still there. The sum of the next four. |
+| `towns[].stayed`, `crossed`, `wild`, `died` | To a town of their realm, to one of another realm, to the wild, and dead on the road. |
+| `towns[].hadHome` | Whether a town of their own realm was within reach. |
+| `towns[].arrivals` | `townId`, `realmId` and `people`, the town that took most first. |
+| `towns[].refusals` | The realms that turned them away. |
+| `groups[]` | People in the wild: `number`, `townId` (where they came from), `year`, `regionId`, `x`, `z` and `people`. |
+
+- Towns of a pack, and towns ended by the last day an author wrote, are not listed.
+- The events are `RefugeesCrossed` (the town, with the realm as `object` and the new town as `location`), `RefugeesRefused`
+  (the town, with the realm as `object`) and `RefugeesInTheWild` (the town, with the region as `location`). Fewer than ten
+  people get no line.
 
 ## The groups of the early centuries (schema 77)
 

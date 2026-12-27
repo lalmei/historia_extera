@@ -9144,3 +9144,32 @@ Measured on seeds 2, 7, 11, 42 and 99, before and after:
 
 Outside the books, two events move in seed 42 at 600 years, because a book has another subject. No commander wrote of
 their own war in these worlds, so that case is only covered by a test. The seed-42 pin moves once.
+
+---
+
+## People leave a dead town by four ways — issue #426 (27 December 2026)
+
+An option, `refugees`, off by default: it changes who lives where, so it changes what follows. Without it a world is byte
+for byte the same, and the seed-42 pin does not move.
+
+**About 60% stay in their realm**, close to the 60% who reached a town before. The other 40% used to leave the count
+without a word. They are now those who crossed, those in the wild and the dead.
+
+**The reason is read from the chronicle**, the last calamity within 25 years. A town dies years after what killed it, so a
+shorter memory finds nothing but decline.
+
+**No system.** It replaces one step of the abandonment, and `systemOrderHash` stays the same.
+
+**Nobody named goes to the wild.** The engine has no place for a person outside a town. #427 can change that.
+
+People in towns at the end, without and with the option:
+
+| Seed | 300 years | 600 years | Towns given up in 600 years |
+|---|---|---|---|
+| 2 | 22,115 → 22,115 | 20,218 → 20,405 (+0.9%) | 2 → 1 |
+| 7 | 125,082 → 124,889 (−0.2%) | 320,711 → 335,597 (+4.6%) | 28 → 21 |
+| 11 | 57,365 → 57,024 (−0.6%) | 58,607 → 58,583 (0.0%) | 11 → 14 |
+| 42 | 97,401 → 96,785 (−0.6%) | 140,783 → 158,399 (+12.5%) | 16 → 17 |
+| 99 | 187,095 → 187,075 (0.0%) | 276,727 → 267,097 (−3.5%) | 41 → 48 |
+
+The gaps at 600 years go both ways. The histories part after the first abandoned town, and the rest is chance.
