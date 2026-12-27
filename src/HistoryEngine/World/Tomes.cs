@@ -414,8 +414,9 @@ public static class Tomes
         {
             TomeContentKind.Biography when PickFigure(world, rng, subject, figures) is Figure figure
                 => WrittenLives.Compose(world, settlement, figure, year, rng, learning, hands),
-            TomeContentKind.Campaign when PickCampaign(world, rng, subject, context, campaigns) is CampaignRecord campaign
-                => Campaign(world, campaign, year, rng, learning),
+            TomeContentKind.Campaign when PickCampaign(world, settlement, rng, subject, context, campaigns) is CampaignRecord campaign
+                => WrittenWars.Compose(
+                    world, settlement, civilization, campaign.Figure, campaign.War, campaign.Battles, year, rng, learning, hands),
             TomeContentKind.ArtifactHistory when PickTreasure(world, rng, subject, artifacts) is Artifact treasure
                 => ArtifactHistory(world, treasure, year),
             TomeContentKind.ReligiousRite when religion is not null
@@ -1072,7 +1073,7 @@ public static class Tomes
             List<CampaignRecord> oldWars = Campaigns(world, civilization, year);
             if (oldWars.Count > 0 && rng.Chance(0.5))
             {
-                CampaignRecord campaign = OldestCampaign(oldWars);
+                CampaignRecord campaign = Unanswered(world, seat, oldWars) ?? OldestCampaign(oldWars);
                 kind = TomeContentKind.Campaign;
                 subject = campaign.Figure.Id;
                 context = campaign.War.Id;
@@ -1090,7 +1091,8 @@ public static class Tomes
         }
         else if (Campaigns(world, civilization, year).Count > 0 && rng.Chance(0.5))
         {
-            CampaignRecord campaign = rng.Pick(Campaigns(world, civilization, year));
+            List<CampaignRecord> wars = Campaigns(world, civilization, year);
+            CampaignRecord campaign = Unanswered(world, seat, wars) ?? rng.Pick(wars);
             kind = TomeContentKind.Campaign;
             subject = campaign.Figure.Id;
             context = campaign.War.Id;
@@ -1336,11 +1338,69 @@ public static class Tomes
     }
 
     private static CampaignRecord? PickCampaign(
-        WorldState world, IRng rng, EntityId subject, EntityId context, List<CampaignRecord> campaigns)
+        WorldState world,
+        Settlement town,
+        IRng rng,
+        EntityId subject,
+        EntityId context,
+        List<CampaignRecord> campaigns)
     {
         CampaignRecord? requested = SubjectCampaign(world, subject, context, campaigns);
         if (!subject.IsNone || !context.IsNone) return requested;
-        return campaigns.Count == 0 ? null : rng.Pick(campaigns);
+        return campaigns.Count == 0 ? null : Unanswered(world, town, campaigns) ?? rng.Pick(campaigns);
+    }
+
+    /// <summary>
+    /// The war of this realm that the other side has written of and this side has not, or null (#425).
+    /// </summary>
+    /// <remarks>
+    /// A court that hears what the enemy says of a war wants its own account of it. The enemy's book has to be
+    /// within reach of the town, or nobody here has heard of it. It decides which war a book is about and never
+    /// whether there is a book.
+    /// </remarks>
+    private static CampaignRecord? Unanswered(WorldState world, Settlement town, List<CampaignRecord> campaigns)
+    {
+        if (campaigns.Count == 0) return null;
+
+        var heard = new List<EntityId>();
+        var told = new List<(EntityId War, bool Attackers)>();
+        foreach (Artifact book in world.Artifacts)
+        {
+            if (book.TomeContents is not { Kind: TomeContentKind.Campaign } account) continue;
+
+            War war = world.Wars[account.ContextId];
+            bool attackers = war.IsAttacker(SideIn(world, war, account.SubjectId));
+            told.Add((war.Id, attackers));
+            if (Sources(world, book, account).Exists(kept =>
+                    world.Distance(kept.X, kept.Z, town.X, town.Z) <= Diplomacy.ContactRange))
+            {
+                heard.Add(war.Id);
+            }
+        }
+
+        return campaigns.Find(campaign =>
+        {
+            bool ours = campaign.War.IsAttacker(SideLedBy(campaign.Battles[0], campaign.Figure.Id));
+            return heard.Contains(campaign.War.Id)
+                && told.Contains((campaign.War.Id, !ours))
+                && !told.Contains((campaign.War.Id, ours));
+        });
+    }
+
+    private static EntityId SideIn(WorldState world, War war, EntityId commander)
+    {
+        foreach (EntityId id in war.BattleIds)
+        {
+            if (!world.Battles.Contains(id)) continue;
+
+            Battle battle = world.Battles[id];
+            if (battle.AttackerCommanderId == commander || battle.DefenderCommanderId == commander)
+            {
+                return SideLedBy(battle, commander);
+            }
+        }
+
+        return EntityId.None;
     }
 
     private static Artifact? PickTreasure(
@@ -1590,123 +1650,6 @@ public static class Tomes
                     refs),
             },
             year);
-    }
-
-    private static TomeContents Campaign(
-        WorldState world, CampaignRecord record, int year, IRng rng, double learning)
-    {
-        Figure figure = record.Figure;
-        War war = record.War;
-        List<Battle> battles = record.Battles;
-        Battle first = battles[0];
-
-        EntityId firstRealm = SideLedBy(first, figure.Id);
-        string opening = "The " + war.Name + " began in "
-                         + war.StartYear.ToString(CultureInfo.InvariantCulture) + ", "
-                         + Warfare.CauseLabel(war.Cause) + ". " + figure.FullName
-                         + " first took the field for " + world.NameOf(firstRealm) + " at the "
-                         + first.Name + " in " + first.Year.ToString(CultureInfo.InvariantCulture) + ".";
-
-        var sections = new List<TomeSection>
-        {
-            Section("The war", opening, figure.Id, firstRealm, war.Id, first.Id),
-        };
-
-        int wins = 0;
-        int ownLosses = 0;
-        int firstYear = int.MaxValue;
-        int lastYear = int.MinValue;
-
-        foreach (Battle battle in battles)
-        {
-            EntityId side = SideLedBy(battle, figure.Id);
-            if (battle.VictorId == side) wins++;
-
-            ownLosses += battle.AttackerCommanderId == figure.Id
-                ? battle.AttackerLosses
-                : battle.DefenderLosses;
-
-            firstYear = Math.Min(firstYear, battle.Year);
-            lastYear = Math.Max(lastYear, battle.Year);
-        }
-
-        int losses = battles.Count - wins;
-        string service = Subject(figure) + " commanded "
-                         + Count(battles.Count, "engagement", "engagements") + " between "
-                         + firstYear.ToString(CultureInfo.InvariantCulture) + " and "
-                         + lastYear.ToString(CultureInfo.InvariantCulture) + ": "
-                         + Count(wins, "victory", "victories") + " and "
-                         + Count(losses, "defeat", "defeats") + ". "
-                         + Count(ownLosses, "soldier", "soldiers")
-                         + " under " + Possessive(figure).ToLowerInvariant() + " command were lost.";
-
-        sections.Add(Section(
-            "Service",
-            service,
-            References(new[] { figure.Id, war.Id }.Concat(battles.Select(b => b.Id)))));
-
-        var entries = new List<string>();
-        var entryRefs = new List<EntityId> { figure.Id, war.Id };
-        int shown = Math.Min(3, battles.Count);
-
-        for (int i = 0; i < shown; i++)
-        {
-            Battle battle = battles[i];
-            bool ledAttackers = battle.AttackerCommanderId == figure.Id;
-            EntityId side = ledAttackers ? battle.AttackerId : battle.DefenderId;
-            int strength = ledAttackers ? battle.AttackerStrength : battle.DefenderStrength;
-            int dead = ledAttackers ? battle.AttackerLosses : battle.DefenderLosses;
-            string result = battle.VictorId == side ? "prevailed" : "was defeated";
-
-            int toldYear = battle.Year;
-            int toldStrength = strength;
-            int toldDead = dead;
-            if (Misremembers(rng, learning, year - battle.Year))
-            {
-                toldYear += rng.NextInt(-MemoryDriftYears, MemoryDriftYears + 1);
-                if (toldYear < war.StartYear) toldYear = war.StartYear;
-                if (toldYear > year) toldYear = year;
-                toldStrength = Math.Max(1, (int)(strength * rng.NextDouble(0.7, 1.45)));
-                toldDead = Math.Max(0, (int)(dead * rng.NextDouble(0.6, 1.55)));
-            }
-
-            entries.Add(
-                "At the " + battle.Name + " in "
-                + toldYear.ToString(CultureInfo.InvariantCulture) + ", "
-                + Subject(figure).ToLowerInvariant() + " led "
-                + toldStrength.ToString("N0", CultureInfo.InvariantCulture) + " and " + result
-                + "; " + toldDead.ToString("N0", CultureInfo.InvariantCulture)
-                + " of the force were lost"
-                + (battle.Sacked ? ", and the settlement was sacked" : string.Empty));
-
-            entryRefs.Add(battle.Id);
-            entryRefs.Add(battle.RegionId);
-            if (!battle.SettlementId.IsNone) entryRefs.Add(battle.SettlementId);
-        }
-
-        sections.Add(Section("Recorded engagements", string.Join(". ", entries) + ".", entryRefs));
-
-        string aftermath;
-        var aftermathRefs = new List<EntityId> { war.Id };
-
-        if (war.EndYear is int end && end <= year)
-        {
-            int dead = war.AttackerLosses + war.DefenderLosses;
-            aftermath = "The war ended in " + end.ToString(CultureInfo.InvariantCulture) + ", "
-                        + Warfare.OutcomeLabel(war.Outcome) + ". It cost "
-                        + Count(dead, "recorded life", "recorded lives") + " and transferred "
-                        + Count(war.CededRegionIds.Count, "region", "regions") + ".";
-            aftermathRefs.AddRange(war.CededRegionIds);
-        }
-        else
-        {
-            aftermath = "The outcome was still unsettled when this account was written in "
-                        + year.ToString(CultureInfo.InvariantCulture) + ".";
-        }
-
-        sections.Add(Section("Aftermath", aftermath, aftermathRefs));
-
-        return new TomeContents(TomeContentKind.Campaign, figure.Id, war.Id, sections, year);
     }
 
     // -----------------------------------------------------------------------
@@ -2508,8 +2451,6 @@ public static class Tomes
 
     private static string Subject(Figure figure) => figure.Sex == Sex.Female ? "She" : "He";
 
-    private static string Possessive(Figure figure) => figure.Sex == Sex.Female ? "Her" : "His";
-
     private static TomeSection Section(
         string heading, string text, params EntityId[] references) =>
         new(heading, text, References(references));
@@ -2563,6 +2504,6 @@ public static class Tomes
         return string.Join(", ", items.Take(items.Count - 1)) + ", and " + items[^1];
     }
 
-    private static string Count(int value, string singular, string plural) =>
+    internal static string Count(int value, string singular, string plural) =>
         value.ToString("N0", CultureInfo.InvariantCulture) + " " + (value == 1 ? singular : plural);
 }

@@ -1741,7 +1741,13 @@ export function ArtifactPage({ world, artifact }: { world: World; artifact: Arti
                 )}
                 {artifact.tomeContents.basis && (
                   <Field label="Written from">
-                    {translateIn(language, 'entityPages', `lifeBasis.${artifact.tomeContents.basis}`)}
+                    {translateIn(
+                      language,
+                      'entityPages',
+                      artifact.tomeContents.kind === 'Campaign' && artifact.tomeContents.basis === 'Witness'
+                        ? 'lifeBasis.CampaignWitness'
+                        : `lifeBasis.${artifact.tomeContents.basis}`,
+                    )}
                   </Field>
                 )}
                 <Field label="Circulation">

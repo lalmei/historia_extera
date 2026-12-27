@@ -88,3 +88,19 @@ test('undated original sections use creation year; unsupported tome kinds get no
   assert.equal(accounts.length, 1);
   assert.equal(accounts[0].versions[0].year, 20);
 });
+
+test('accounts from the other side of the war stand beside each other', () => {
+  const theirs = book('art:1', 50, { subjectId: 'fig:9' });
+  const lost = { ...book('art:2', 50, { subjectId: 'fig:9', copies: [] }), lostYear: 60 } as Artifact;
+  const world = fixture([book(), theirs, lost, book('art:3', 60)]);
+  const war = world.export.wars[0];
+  war.attackers = ['civ:0'];
+  for (const battle of world.export.battles) {
+    const ours = battle.attackerCommanderId === 'fig:0' || battle.defenderCommanderId !== 'fig:0';
+    battle.attackerId = battle.attackerCommanderId === 'fig:9' ? 'civ:1' : ours ? 'civ:0' : 'civ:1';
+    battle.defenderId = battle.attackerId === 'civ:0' ? 'civ:1' : 'civ:0';
+  }
+  const [first, second] = readHistoriography(world);
+  assert.deepEqual(first.otherSide.map((other) => other.id), ['art:1']);
+  assert.deepEqual(second.otherSide.map((other) => other.id), ['art:0', 'art:3']);
+});

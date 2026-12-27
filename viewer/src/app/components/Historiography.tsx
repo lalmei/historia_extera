@@ -86,6 +86,18 @@ export function Historiography({ world, artifact }: { world: World; artifact: Ar
           </ul>
         </div>
       )}
+      {account.otherSide.length > 0 && (
+        <div className="mt-4 text-sm">
+          {translateIn(language, 'historiography', 'otherSide')}
+          <ul className="mt-1 space-y-1">
+            {account.otherSide.map((other) => (
+              <li key={other.id}>
+                <EntityLink world={world} id={other.id} /> · {translateIn(language, 'inline', "written")} {other.createdYear}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {(artifact.tomeContents?.copies?.length ?? 0) > 0 && (
         <p className="mt-4 text-xs text-[var(--ink-faint)]">
           {translateIn(language, 'historiography', 'copyingNote')}

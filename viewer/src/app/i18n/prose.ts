@@ -56,6 +56,7 @@ function slotSource(slot: string): string {
   const kind = kindOfSlot(slot);
   if (kind === 'year') return '-?\\d+';
   if (kind === 'n') return '[\\d,]+';
+  if (kind === 'about') return '(?:[Aa]bout )?[\\d,]+';
   if (kind === 'name') return '(?:[^.:;,()]|\\([^()]*\\))+?';
   if (kind === 'he') return '[Hh]e|[Ss]he|[Hh]is|[Hh]er|[Hh]im';
   if (kind === 'designation') return '.+?';
@@ -113,6 +114,7 @@ function slotWords(slot: string, text: string, reading: Reading): string[] | und
   const kind = kindOfSlot(slot);
   if (kind === 'year' || kind === 'he') return [text];
   if (kind === 'n') return [text.replaceAll(',', '\u202f')];
+  if (kind === 'about') return [text.replace(/^about /i, 'environ ').replaceAll(',', '\u202f')];
   if (kind === 'name') return [frenchName(text)];
   if (kind === 'names') return items(text).map(frenchName);
   if (kind === 'designation') return [frenchDesignation(text)];

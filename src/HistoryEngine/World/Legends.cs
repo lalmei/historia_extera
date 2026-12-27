@@ -201,7 +201,7 @@ internal static class Legends
             .ToList();
         PublicRecord known = PublicRecord.Of(world, figure, Math.Max(book.CreatedYear, contents.LatestYear));
 
-        LifeMoment? moment = LifeMoments.Of(world, figure, known)
+        LifeMoment? moment = LifeMoments.Of(world, figure, known, Pronouns.Of(figure))
             .Where(item => item.References.Any(id => !id.IsNone)
                 && item.References.All(id => id.IsNone || beside.Contains(id)))
             .OrderByDescending(item => item.Weight)

@@ -156,13 +156,15 @@ public sealed class WrittenLivesTests
     }
 
     [Fact]
-    public void OnlyALifeHasABasis()
+    public void OnlyALifeAndACampaignAccountHaveABasis()
     {
         foreach (Artifact book in Worlds.Value.SelectMany(world => world.Artifacts))
         {
-            if (book.TomeContents is { } contents && contents.Kind != TomeContentKind.Biography)
+            if (book.TomeContents is { } contents
+                && contents.Kind is not (TomeContentKind.Biography or TomeContentKind.Campaign))
             {
                 Assert.Null(contents.Basis);
+                Assert.Empty(contents.Slips);
             }
         }
     }

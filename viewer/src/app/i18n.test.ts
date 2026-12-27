@@ -101,10 +101,10 @@ test('entity life details use localized templates and plural forms', () => {
 
 test('what a written life rests on is named in every language', () => {
   for (const { code } of availableLanguages()) {
-    const labels = ['Witness', 'Record', 'Hearsay'].map((basis) =>
+    const labels = ['Witness', 'Record', 'Hearsay', 'CampaignWitness'].map((basis) =>
       translateIn(code, 'entityPages', `lifeBasis.${basis}`),
     );
-    assert.equal(new Set(labels).size, 3);
+    assert.equal(new Set(labels).size, 4);
     assert.ok(labels.every((label) => !label.includes('lifeBasis')));
   }
   assert.equal(translateIn('fr', 'common', 'Written from'), 'Source du récit');

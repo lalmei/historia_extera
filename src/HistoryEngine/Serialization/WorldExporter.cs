@@ -1076,7 +1076,8 @@ public static class WorldExporter
             AuthorTitle: contents.Author?.Title,
             AuthorHouseId: contents.Author is { } author ? OrNull(author.HouseId) : null,
             Told: contents.Told is { } told ? BuildTold(world.Figures[contents.SubjectId], told) : null,
-            Sources: contents.Sources.Count > 0 ? contents.Sources.ToArray() : null);
+            Sources: contents.Sources.Count > 0 ? contents.Sources.ToArray() : null,
+            Slips: contents.Slips.Count > 0 ? contents.Slips : null);
     }
 
     /// <summary>Whole sentences the books themselves use, so a viewer has one way to read both.</summary>

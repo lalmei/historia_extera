@@ -186,6 +186,35 @@ test('a written life reads as French whatever its writer had to go on', () => {
   assert.equal(life('In 40 he fought Marrow and killed her.'), 'En 40, il affronte Marrow en duel et la tue.');
 });
 
+test('a life written by its own subject says "je" in French', () => {
+  const person = (sex: string) => ({
+    byId: new Map([['fig:1', { id: 'fig:1', name: 'Quell', sex }]]), eventsFor: () => [], export: { narration: {} },
+  }) as unknown as World;
+  const own = (text: string, sex = 'Female') => proseText(person(sex), 'fr', text, { subject: 'fig:1' });
+  assert.equal(
+    own('I, Quell, was born in 12 at Corrin. I wanted to live out my days at Corrin.'),
+    'Moi, Quell, je suis née en 12 à Corrin. Je veux finir mes jours à Corrin.');
+  assert.equal(
+    own('In 30 I lost my mother, Linnet. In 31 my friend Marrow turned on me.', 'Male'),
+    'En 30, je perds ma mère, Linnet. En 31, Marrow, qui avait mon amitié, me trahit.');
+
+  // Whatever the engine can say of somebody, it can say of itself.
+  const tables = translationTree('fr', 'prose') as Record<string, Record<string, string>>;
+  assert.equal(Object.keys(tables.myClause).length, Object.keys(tables.clause).length);
+  assert.equal(Object.keys(tables.myMotive).length, Object.keys(tables.motive).length);
+  assert.deepEqual(Object.keys(tables.myKin), Object.keys(tables.kin));
+});
+
+test('an account of a war reads as French from either side', () => {
+  const war = (text: string) => proseText({ byId: new Map() } as unknown as World, 'fr', text);
+  assert.equal(
+    war('It was Sorrel that began it. She commanded 1 engagement in 40: 1 victory and 0 defeats. About 1,600 soldiers under her command were lost.'),
+    'L’initiative en revient à Sorrel. En 40, elle mène 1 combat : 1 victoire et 0 défaite. Pertes sous son commandement : environ 1\u202f600 soldats.');
+  assert.equal(
+    war('At the Battle of Corrin in 40, I led about 310 against 90 of Sorrel. I prevailed, and lost none of my own.'),
+    'Lors de la Bataille de Corrin, en 40, je mène environ 310 soldats contre 90 du côté de Sorrel. Je l’emporte sans perdre personne.');
+});
+
 test('a realm named after its people is written in the plural', () => {
   assert.equal(withArticle('de', 'Tobbins'), 'de Tobbins');
   namePeople('Tobbins');

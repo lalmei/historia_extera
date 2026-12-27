@@ -25,7 +25,8 @@ internal sealed record LifeTelling(
     IReadOnlyList<LifeMoment> Turns,
     IReadOnlyList<EntityId> Friends,
     IReadOnlyList<EntityId> Teachers,
-    IReadOnlyList<EntityId> Pupils);
+    IReadOnlyList<EntityId> Pupils,
+    IReadOnlyList<TomeSlip> Slips);
 
 /// <summary>Writes the life of a person as somebody of their world could have written it (#238).</summary>
 /// <remarks>
@@ -82,21 +83,31 @@ internal static class WrittenLives
             InterpretationEngine.Evaluate(context, EvidenceExtractor.Extract(context), InclinationRules.All),
             maxCount: 4);
 
-        LifeTelling telling = Plan(world, context, known, themes, basis, year, life, learning);
+        LifeTelling telling = Plan(Pronouns.Of(figure));
+        LifeTold told = Told(world, figure, telling, year);
+
+        // Somebody who writes of themselves says "I". What is kept for a later retelling does not.
+        bool own = hands.Writer?.Id == figure.Id;
+        Pronouns p = own ? Pronouns.Own : Pronouns.Of(figure);
+        if (own) telling = Plan(p);
 
         var sections = new List<TomeSection>();
-        Add(sections, "Origins", Origins(world, figure, known, year, basis));
-        Add(sections, "What they wanted", Wants(figure, telling, year));
+        Add(sections, "Origins", Origins(world, figure, p, known, year, basis));
+        Add(sections, "What they wanted", Wants(figure, p, telling, year));
         Add(sections, "Turning points", Turns(telling));
-        Add(sections, "The people around them", People(world, figure, known, telling, year));
-        Add(sections, "Offices and standing", Standing(world, figure, known, themes, telling, year));
+        Add(sections, "The people around them", People(world, figure, p, known, telling, year));
+        Add(sections, "Offices and standing", Standing(world, figure, p, known, themes, telling, year));
         Add(sections, "How this is known", Closing(world, town, figure, year, hands, basis, works));
 
         return new TomeContents(TomeContentKind.Biography, figure.Id, EntityId.None, sections, year)
         {
             Basis = basis,
-            Told = Told(world, figure, telling, year),
+            Told = told,
+            Slips = telling.Slips,
         };
+
+        LifeTelling Plan(Pronouns voice) =>
+            WrittenLives.Plan(world, context, known, themes, basis, year, life, learning, voice);
     }
 
     /// <summary>What this account leaves with its reader: its weightiest turn, and one of each other thing.</summary>
@@ -124,7 +135,7 @@ internal static class WrittenLives
     // What the writer had to go on
     // -----------------------------------------------------------------------
 
-    private static LifeBasis Basis(Figure figure, int year, BookHands hands, List<Artifact> works)
+    internal static LifeBasis Basis(Figure figure, int year, BookHands hands, List<Artifact> works)
     {
         if (hands.Writer is { } writer
             && (writer.Id == figure.Id
@@ -147,6 +158,14 @@ internal static class WrittenLives
     /// <summary>Whether the writer was old enough to remember them. Blood alone is no memory.</summary>
     private static bool Overlapped(Figure writer, Figure figure, int year) =>
         writer.AgeIn(figure.DeathYear is int death && death <= year ? death : year) >= MemoryAge;
+
+    /// <summary>Why somebody with this to go on gets a thing wrong.</summary>
+    internal static TomeSlipCause CauseOf(LifeBasis basis) => basis switch
+    {
+        LifeBasis.Witness => TomeSlipCause.Memory,
+        LifeBasis.Record => TomeSlipCause.Copying,
+        _ => TomeSlipCause.Retelling,
+    };
 
     /// <summary>What the writer was to the person, or null where they were nothing anybody knew of.</summary>
     /// <remarks>
@@ -210,14 +229,17 @@ internal static class WrittenLives
         LifeBasis basis,
         int year,
         IRng life,
-        double learning)
+        double learning,
+        Pronouns p)
     {
         Figure figure = context.Figure;
         int count = basis switch { LifeBasis.Witness => 4, LifeBasis.Record => 2, _ => 1 };
         int last = context.Year;
+        var slips = new List<TomeSlip>();
+        TomeSlipCause cause = CauseOf(basis);
 
         List<FigureUndertaking> vows = Vows(figure, known).Take(count / 2).ToList();
-        List<LifeMoment> moments = LifeMoments.Of(world, figure, known)
+        List<LifeMoment> moments = LifeMoments.Of(world, figure, known, p)
             .Where(moment => !vows.Exists(vow => Keeps(moment, vow, year)))
             .ToList();
 
@@ -229,18 +251,20 @@ internal static class WrittenLives
             int told = !listed && Errs(memory, basis, learning, year - moment.Year)
                 ? Moved(memory, moment.Year, basis, Math.Max(1, figure.BirthYear), last)
                 : moment.Year;
+            if (told != moment.Year) slips.Add(new TomeSlip(TomeSlipKind.Year, cause, moment.References.FirstOrDefault(figure.Id)));
             turns.Add(moment with { Year = told });
         }
 
         turns = turns.OrderBy(moment => moment.Year).ThenBy(moment => moment.Order).ToList();
 
         int age = year - last;
-        List<LifeMotive> motives = LifeMotives.Of(world, context, themes);
+        List<LifeMotive> motives = LifeMotives.Of(world, context, themes, p);
         LifeMotive? motive = motives.Count == 0 ? null : motives[0];
         IRng guess = life.Fork("motive");
         if (motives.Count > 1 && Errs(guess, basis, learning, age))
         {
             motive = motives[guess.Fork("other").NextInt(1, motives.Count)];
+            slips.Add(new TomeSlip(TomeSlipKind.Motive, cause, figure.Id));
         }
 
         List<EntityId> friends = Friends(figure, known, year);
@@ -253,9 +277,11 @@ internal static class WrittenLives
         if (companions > 0 && Errs(forgotten, basis, learning, age))
         {
             int gone = forgotten.Fork("who").NextInt(companions);
-            if (gone < friends.Count) friends.RemoveAt(gone);
-            else if (gone < friends.Count + teachers.Count) teachers.RemoveAt(gone - friends.Count);
-            else pupils.RemoveAt(gone - friends.Count - teachers.Count);
+            (List<EntityId> circle, int at) = gone < friends.Count ? (friends, gone)
+                : gone < friends.Count + teachers.Count ? (teachers, gone - friends.Count)
+                : (pupils, gone - friends.Count - teachers.Count);
+            slips.Add(new TomeSlip(TomeSlipKind.Omission, cause, circle[at]));
+            circle.RemoveAt(at);
         }
 
         int named = basis switch { LifeBasis.Witness => 3, LifeBasis.Record => 1, _ => 0 };
@@ -266,7 +292,8 @@ internal static class WrittenLives
             turns,
             friends.Take(named).ToList(),
             teachers.Take(named).ToList(),
-            pupils.Take(named).ToList());
+            pupils.Take(named).ToList(),
+            slips);
     }
 
     /// <summary>The vows this person took aloud: a pilgrimage for the dead, or revenge.</summary>
@@ -297,7 +324,7 @@ internal static class WrittenLives
         _ => Tomes.Misremembers(rng, learning * 0.40, Math.Max(age, 80)),
     };
 
-    private static int Moved(IRng rng, int year, LifeBasis basis, int first, int last)
+    internal static int Moved(IRng rng, int year, LifeBasis basis, int first, int last)
     {
         int reach = basis switch
         {
@@ -349,7 +376,7 @@ internal static class WrittenLives
     // -----------------------------------------------------------------------
 
     /// <summary>A passage being written, and everybody it names.</summary>
-    private sealed class Passage
+    internal sealed class Passage
     {
         private readonly List<string> _sentences = new();
         private readonly List<EntityId> _named = new();
@@ -376,14 +403,13 @@ internal static class WrittenLives
     }
 
     private static Passage Origins(
-        WorldState world, Figure figure, PublicRecord known, int year, LifeBasis basis)
+        WorldState world, Figure figure, Pronouns p, PublicRecord known, int year, LifeBasis basis)
     {
-        Pronouns p = Pronouns.Of(figure);
         var text = new Passage(figure.Id);
         bool placed = world.Settlements.Contains(figure.BirthSettlementId);
         string born = basis == LifeBasis.Hearsay ? " is said to have been born " : " was born ";
         text.Say(
-            figure.FullName + born
+            (p == Pronouns.Own ? "I, " + figure.FullName + "," : figure.FullName) + born
                 + (figure.BirthYear < 1 ? "before the years were counted" : "in " + Number(figure.BirthYear))
                 + (placed ? " at " + world.NameOf(figure.BirthSettlementId) : string.Empty) + ".",
             figure.BirthSettlementId);
@@ -454,9 +480,8 @@ internal static class WrittenLives
         return text;
     }
 
-    private static Passage Wants(Figure figure, LifeTelling telling, int year)
+    private static Passage Wants(Figure figure, Pronouns p, LifeTelling telling, int year)
     {
-        Pronouns p = Pronouns.Of(figure);
         var text = new Passage(figure.Id);
 
         if (telling.Motive is { } motive)
@@ -502,9 +527,8 @@ internal static class WrittenLives
     }
 
     private static Passage People(
-        WorldState world, Figure figure, PublicRecord known, LifeTelling telling, int year)
+        WorldState world, Figure figure, Pronouns p, PublicRecord known, LifeTelling telling, int year)
     {
-        Pronouns p = Pronouns.Of(figure);
         bool rumour = telling.Basis == LifeBasis.Hearsay;
         var text = new Passage(figure.Id);
 
@@ -607,20 +631,20 @@ internal static class WrittenLives
     private static Passage Standing(
         WorldState world,
         Figure figure,
+        Pronouns p,
         PublicRecord known,
         IReadOnlyList<BiographyInterpretation> themes,
         LifeTelling telling,
         int year)
     {
-        Pronouns p = Pronouns.Of(figure);
         bool rumour = telling.Basis == LifeBasis.Hearsay;
         var text = new Passage(figure.Id);
 
-        Offices(world, figure, year, rumour, text);
+        Offices(world, figure, p, year, rumour, text);
 
         if (!rumour)
         {
-            Succeeded(world, figure, year, text);
+            Succeeded(world, figure, p, year, text);
 
             RankStep? rank = figure.Service.LastOrDefault(step => step.Year <= year);
             if (rank is not null && rank.Rank >= MilitaryRank.FileLeader)
@@ -674,7 +698,7 @@ internal static class WrittenLives
                 text.Say("Afterwards people called " + p.Him + " " + styled + ".");
             }
         }
-        else
+        else if (p != Pronouns.Own)
         {
             text.Say(p.Subject + " was alive when this was written.");
         }
@@ -698,7 +722,7 @@ internal static class WrittenLives
     }
 
     /// <summary>Who came to the throne after them, for each realm they had left.</summary>
-    private static void Succeeded(WorldState world, Figure figure, int year, Passage text)
+    private static void Succeeded(WorldState world, Figure figure, Pronouns p, int year, Passage text)
     {
         var realms = new List<EntityId>();
         foreach (OfficeHolding office in figure.Offices)
@@ -721,7 +745,7 @@ internal static class WrittenLives
             }
 
             text.Say(
-                "After " + Pronouns.Of(figure).Him + " " + world.NameOf(rulers[next]) + " ruled "
+                "After " + p.Him + " " + world.NameOf(rulers[next]) + " ruled "
                     + world.NameOf(office.CivilizationId) + ".",
                 rulers[next],
                 office.CivilizationId);
@@ -729,9 +753,8 @@ internal static class WrittenLives
     }
 
     private static void Offices(
-        WorldState world, Figure figure, int year, bool rumour, Passage text)
+        WorldState world, Figure figure, Pronouns p, int year, bool rumour, Passage text)
     {
-        Pronouns p = Pronouns.Of(figure);
         List<OfficeHolding> held = figure.Offices.Where(office => office.FromYear <= year).ToList();
         if (held.Count == 0) return;
 
@@ -779,14 +802,15 @@ internal static class WrittenLives
     }
 
     /// <summary>How the writer knew. A reader who wants to weigh the book starts here.</summary>
-    private static Passage Closing(
+    internal static Passage Closing(
         WorldState world,
         Settlement town,
         Figure figure,
         int year,
         BookHands hands,
         LifeBasis basis,
-        List<Artifact> works)
+        List<Artifact> works,
+        string told = "life")
     {
         Pronouns p = Pronouns.Of(figure);
         Figure? writer = hands.Writer;
@@ -796,7 +820,7 @@ internal static class WrittenLives
         {
             if (writer.Id == figure.Id)
             {
-                text.Say(figure.FullName + " wrote this about " + p.Him + "self, at " + town.Name + ".");
+                text.Say("I wrote this myself, at " + town.Name + ".");
             }
             else if (Overlapped(writer, figure, year) && Tie(writer, figure) is { } tie)
             {
@@ -807,7 +831,7 @@ internal static class WrittenLives
             else
             {
                 text.Say(
-                    figure.FullName + " told " + p.His + " life to " + writer.FullName
+                    figure.FullName + " told " + p.His + " " + told + " to " + writer.FullName
                         + ", who wrote it down at " + town.Name + ".");
             }
 

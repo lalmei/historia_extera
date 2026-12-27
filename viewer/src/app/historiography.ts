@@ -24,6 +24,8 @@ export interface CampaignAccount {
   versions: CampaignVersion[];
   /** Later surviving works about the same commander in the same war with additional coverage. */
   laterRivals: Artifact[];
+  /** Surviving works on the same war that follow a commander of the other side. */
+  otherSide: Artifact[];
 }
 
 const cache = new WeakMap<World, CampaignAccount[]>();
@@ -39,6 +41,8 @@ export function readHistoriography(world: World): CampaignAccount[] {
     battlesByWar.set(battle.warId, group);
   }
   const accounts: CampaignAccount[] = [];
+  /** Whether each account follows somebody of the side that attacked. */
+  const attacking = new Map<EntityId, boolean>();
   for (const artifact of world.export.artifacts) {
     const contents = artifact.tomeContents;
     if (contents?.kind !== 'Campaign' || !contents.contextId || !contents.sections.length) continue;
@@ -48,6 +52,11 @@ export function readHistoriography(world: World): CampaignAccount[] {
     const engagements = (battlesByWar.get(war.id) ?? []).filter(
       (battle) => battle.attackerCommanderId === subjectId || battle.defenderCommanderId === subjectId,
     ).sort((a, b) => a.year - b.year || a.id.localeCompare(b.id));
+    if (engagements.length) {
+      const [first] = engagements;
+      const realm = first.attackerCommanderId === subjectId ? first.attackerId : first.defenderId;
+      attacking.set(artifact.id, war.attackers?.includes(realm) ?? war.aggressorId === realm);
+    }
     const sectionYear = (section: TomeSection) => section.year || artifact.createdYear;
     const years = [...new Set([artifact.createdYear, ...contents.sections.map(sectionYear)])]
       .filter((year) => year >= artifact.createdYear).sort((a, b) => a - b);
@@ -73,7 +82,7 @@ export function readHistoriography(world: World): CampaignAccount[] {
         laterEnding: war.endYear !== undefined && war.endYear > year ? war.endYear : undefined,
       };
     });
-    accounts.push({ artifact, war, subjectId, versions, laterRivals: [],
+    accounts.push({ artifact, war, subjectId, versions, laterRivals: [], otherSide: [],
       survives: artifact.lostYear === undefined || (contents.copies ?? []).some((copy) => copy.lostYear === undefined),
     });
   }
@@ -86,6 +95,12 @@ export function readHistoriography(world: World): CampaignAccount[] {
       const newer = other.versions.at(-1)!;
       return newer.described.some((battle) => !described.has(battle.id)) ||
         (!last.recordsEnding && newer.recordsEnding);
+    }).map((other) => other.artifact);
+    const side = attacking.get(account.artifact.id);
+    account.otherSide = accounts.filter((other) => {
+      const theirs = attacking.get(other.artifact.id);
+      return other.survives && other.war.id === account.war.id &&
+        side !== undefined && theirs !== undefined && theirs !== side;
     }).map((other) => other.artifact);
   }
   cache.set(world, accounts);

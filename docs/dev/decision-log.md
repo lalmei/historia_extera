@@ -9110,3 +9110,37 @@ same `Seasons` that armies and settlers ask. It is on towns and not on regions, 
 about five works on average and six at most. Only 2 of the 1,308 seasons of towns that have seasons are empty.
 
 **The tropics have one list.** They have no wet and dry season yet; #441 is about that.
+
+---
+
+## A war has two sides, and a life its own voice — issue #425 (27 December 2026)
+
+First slice of #425: the campaign account and the autobiography. Annals, realm chronicles and itineraries are unchanged.
+
+**The basis of #238, not a second one.** An account of a war is a `Witness`, a `Record` or `Hearsay` like a life. Somebody
+who fought in the war is a witness too. The basis decides how easily a year or a number slips and how round the numbers
+are. Before, every account gave the exact losses, whoever wrote it.
+
+**A side is taken only by those who had one.** In a town whose realm was in the war the writer may blame the enemy for
+beginning it, and count 1.3 to 2 times as many of them. The chance goes from 60% with no learning to 25% with the most,
+and is 15 points higher for a commander writing of their own war.
+
+**The export names each mistake and its cause; the viewer does not.** `tomeContents.slips` is for tools and tests. A
+panel that showed it would grade the book, which #209 asks us not to do.
+
+**A town answers the enemy's book.** No war had accounts from both sides in five worlds of 600 years. When a town that
+is about to write of a war can hear of the enemy's account, it writes of that war. No book is added: only the subject changes.
+
+**First person in the text only.** `told`, from which a legend is made, stays in the third person.
+
+Measured on seeds 2, 7, 11, 42 and 99, before and after:
+
+| | 600 years | 1,000 years |
+|---|---|---|
+| Books, by seed | 37, 132, 69, 112, 134 (unchanged) | 75, 310, 112, 206, 317 (unchanged) |
+| Campaign accounts, by seed | 3, 4, 1, 6, 5 (unchanged) | 5, 10, 1, 7, 12 (unchanged) |
+| Wars told from both sides, by seed, before | none | none |
+| Wars told from both sides, by seed, after | 0, 0, 0, 2, 0 | 1, 1, 0, 2, 3 |
+
+Outside the books, two events move in seed 42 at 600 years, because a book has another subject. No commander wrote of
+their own war in these worlds, so that case is only covered by a test. The seed-42 pin moves once.

@@ -92,6 +92,12 @@ can slip once an event is 25 years old, and each retelling of a legend changes a
 book about somebody dead for at least fifty years, made from an older work. Every world can have them, and they are
 separate from the optional `legends` feature.
 
+Somebody who writes their own life says "I". An account of a war says how its writer knew of it: they led it, fought in
+it, knew the commander, worked from the town's books, or had only what people said. It gives round numbers, and rounder
+ones from hearsay. In a town whose realm was in the war the writer may take its side: the enemy began it, and there were
+more of them. A learned writer does this less often. When a town hears of the enemy's book about a war, its own next
+account of a war is about that one, so the two sides can be compared.
+
 ### Who orders one
 
 A town can start a book if it is a capital, has a monastery, lives from trade, crafts or a shrine, or has a scribe. Each

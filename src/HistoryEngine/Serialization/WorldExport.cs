@@ -245,7 +245,9 @@ public sealed record WorldExport(
     // Meta.Generation, and the EventKinds from 740 to 879.
     // Version 79 adds Year on a settlement: how warm the ground is in each season, and what the seasons are
     // called there (#440).
-    public const int CurrentSchemaVersion = 79;
+    // Version 80 gives a campaign account a Basis, and adds TomeContents.Slips, what a life or a campaign
+    // account has wrong and why (#425).
+    public const int CurrentSchemaVersion = 80;
 }
 
 public sealed record ExportMeta(
@@ -1048,7 +1050,8 @@ public sealed record ExportArtifact(
 /// back to where it came from arrives at the text and then at the person.
 /// </param>
 /// <param name="Basis">
-/// What the writer of a biography had to go on (#238). Absent on every other kind of work.
+/// What the writer of a biography (#238) or a campaign account (#425) had to go on. Absent on every other
+/// kind of work.
 /// </param>
 /// <param name="AuthorTitle">
 /// Where its author stood in letters in the year it was written (#242). Absent when no scribe wrote it.
@@ -1056,6 +1059,7 @@ public sealed record ExportArtifact(
 /// <param name="AuthorHouseId">The library or university they had a post in that year, if they had one.</param>
 /// <param name="Told">What a biography or a legend says of its subject (#239). Absent on the rest.</param>
 /// <param name="Sources">The works a legend was made from (#239). Absent on the rest.</param>
+/// <param name="Slips">What a biography or a campaign account has wrong, and why (#425). Absent when nothing is.</param>
 public sealed record ExportTomeContents(
     TomeContentKind Kind,
     EntityId SubjectId,
@@ -1069,7 +1073,8 @@ public sealed record ExportTomeContents(
     string? AuthorTitle = null,
     EntityId? AuthorHouseId = null,
     ExportLifeTold? Told = null,
-    IReadOnlyList<EntityId>? Sources = null);
+    IReadOnlyList<EntityId>? Sources = null,
+    IReadOnlyList<TomeSlip>? Slips = null);
 
 /// <summary>The few facts one account of a life gives, to set beside those of another (#239).</summary>
 /// <param name="TurnYear">The year this account gives for the turn. Absent when it gives none.</param>

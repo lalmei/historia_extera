@@ -25,12 +25,12 @@ internal static class LifeMotives
 
     /// <summary>Everything this person can fairly be said to have wanted, the best founded first.</summary>
     public static List<LifeMotive> Of(
-        WorldState world, BiographyContext context, IReadOnlyList<BiographyInterpretation> themes)
+        WorldState world, BiographyContext context, IReadOnlyList<BiographyInterpretation> themes, Pronouns p)
     {
         var motives = new List<LifeMotive>();
         foreach (BiographyInterpretation theme in themes)
         {
-            if (FromTheme(world, context, theme) is { } motive) Add(motive with { Theme = theme.Theme });
+            if (FromTheme(world, context, theme, p) is { } motive) Add(motive with { Theme = theme.Theme });
         }
 
         foreach (BiographyDial dial in Enum.GetValues<BiographyDial>()
@@ -38,7 +38,7 @@ internal static class LifeMotives
                      .OrderByDescending(context.Dial)
                      .ThenBy(dial => (int)dial))
         {
-            Add(FromLeaning(world, context, dial));
+            Add(FromLeaning(world, context, dial, p));
         }
 
         return motives;
@@ -68,10 +68,9 @@ internal static class LifeMotives
     };
 
     private static LifeMotive? FromTheme(
-        WorldState world, BiographyContext context, BiographyInterpretation theme)
+        WorldState world, BiographyContext context, BiographyInterpretation theme, Pronouns p)
     {
         Figure figure = context.Figure;
-        Pronouns p = Pronouns.Of(figure);
         switch (theme.Theme)
         {
             case BiographyTheme.Rootedness when Evidence(EvidenceKind.LongResidence) is { } home:
@@ -120,10 +119,9 @@ internal static class LifeMotives
         LifeMotive Faith(string wanted) => Named(wanted, figure.ReligionId);
     }
 
-    private static LifeMotive FromLeaning(WorldState world, BiographyContext context, BiographyDial dial)
-    {
-        Pronouns p = Pronouns.Of(context.Figure);
-        return dial switch
+    private static LifeMotive FromLeaning(
+        WorldState world, BiographyContext context, BiographyDial dial, Pronouns p) =>
+        dial switch
         {
             BiographyDial.Aggression => Plain("to win, and hated to be bested"),
             BiographyDial.Expansionism => InRealm(world, context.Figure, "to see {0} grow"),
@@ -134,7 +132,6 @@ internal static class LifeMotives
             BiographyDial.Centralism => Plain("one strong hand over the realm"),
             _ => Plain("to answer to nobody"),
         };
-    }
 
     private static LifeMotive InRealm(WorldState world, Figure figure, string wanted) =>
         world.Civilizations.Contains(figure.CivilizationId)

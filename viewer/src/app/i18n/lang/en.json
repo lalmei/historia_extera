@@ -1238,6 +1238,7 @@
     "sections": "Passages: ",
     "oneSummarizedEngagement": "This engagement appears in the service summary.",
     "manySummarizedEngagements": "{count} of these appear in the service summary.",
+    "otherSide": "Accounts of the same war from the other side:",
     "copyingNote": "Copying dates below are not new dates of authorship. A later copy does not make the original account later. The record does not say which continuations reached each copy."
   },
   "entityPages": {
@@ -1245,7 +1246,8 @@
     "lifeBasis": {
       "Witness": "Memory, by someone who knew them",
       "Record": "Records kept in the town",
-      "Hearsay": "Hearsay"
+      "Hearsay": "Hearsay",
+      "CampaignWitness": "Memory, by someone who knew them or fought in the war"
     },
     "retrospectivelyRecorded": "Retrospectively recorded",
     "revealed": "Revealed",

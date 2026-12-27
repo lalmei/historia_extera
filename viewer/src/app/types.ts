@@ -12,7 +12,7 @@ import type { ExportFeatures } from './features/index.ts';
  */
 
 /** The schema the current engine writes. `compat.ts` has the oldest one the viewer reads. */
-export const SCHEMA_VERSION = 79;
+export const SCHEMA_VERSION = 80;
 
 /**
  * Whether an event carries the history or merely records a life.
@@ -1474,6 +1474,14 @@ export interface LifeTold {
   ending?: string;
 }
 
+/** One thing a book has wrong, and why. */
+export interface TomeSlip {
+  kind: 'Year' | 'Number' | 'Culprit' | 'Motive' | 'Omission';
+  cause: 'Memory' | 'Copying' | 'Retelling' | 'Loyalty';
+  /** The battle, the war or the person it is wrong about. */
+  aboutId: EntityId;
+}
+
 /** Contents fixed when the tome was made; later history never rewrites them. */
 export interface TomeContents {
   kind: TomeContentKind;
@@ -1489,8 +1497,10 @@ export interface TomeContents {
   carries?: ClaimRef[];
   /** Historical copying records; absent in exports made before circulation was modelled. */
   copies?: TomeCopy[];
-  /** Only on a biography, and absent before schema 71. */
+  /** On a biography since schema 71, and on a campaign account since schema 80. */
   basis?: LifeBasis;
+  /** What a biography or a campaign account has wrong, and why (schema 80). No panel shows it as a verdict. */
+  slips?: TomeSlip[];
   /** Only on a manual (schema 72). */
   teaches?: TomeTeaching;
   /** Where the scribe who wrote it stood that year, and the house they had a post in (schema 74). */

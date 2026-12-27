@@ -12,6 +12,9 @@ internal readonly record struct Pronouns(string He, string Him, string His)
         ? new Pronouns("she", "her", "her")
         : new Pronouns("he", "him", "his");
 
+    /// <summary>Somebody writing of themselves. Every sentence is in the past, so the verbs stay as they are.</summary>
+    public static Pronouns Own { get; } = new("I", "me", "my");
+
     public string Subject => Tomes.Capital(He);
 
     public string Possessive => Tomes.Capital(His);
@@ -63,7 +66,7 @@ internal static class LifeMoments
     /// <summary>Below this, something that happened and changed little.</summary>
     private const double Slight = 0.25;
 
-    public static List<LifeMoment> Of(WorldState world, Figure figure, PublicRecord known)
+    public static List<LifeMoment> Of(WorldState world, Figure figure, PublicRecord known, Pronouns p)
     {
         var moments = new List<LifeMoment>();
         bool settled = false;
@@ -80,7 +83,7 @@ internal static class LifeMoments
                 continue;
             }
 
-            if (Read(world, figure, known, entry) is { } moment) moments.Add(moment);
+            if (Read(world, figure, known, entry, p) is { } moment) moments.Add(moment);
         }
 
         // A journey that ended badly is on two lines, and the bad end is the one worth telling.
@@ -120,9 +123,8 @@ internal static class LifeMoments
     }
 
     private static LifeMoment? Read(
-        WorldState world, Figure figure, PublicRecord known, HistoryEvent entry)
+        WorldState world, Figure figure, PublicRecord known, HistoryEvent entry, Pronouns p)
     {
-        Pronouns p = Pronouns.Of(figure);
         bool subject = entry.Subject == figure.Id;
         bool obj = entry.Object == figure.Id;
         EntityId other = subject ? entry.Object : entry.Subject;

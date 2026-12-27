@@ -6,8 +6,11 @@ battle records, and the war's chronicle. It does not change the tome, add a corr
 or assign a score to a writer or realm.
 
 A campaign tome describes the commander's first three engagements at most, and adds up all of them under `Service`.
-When a battle was at least 25 years old at the time of writing, the prose may misstate its year, strength or losses
-(`Tomes.Misremembers`). The comparison reads references and does not detect this.
+The prose may give a wrong year, too many people or the wrong side as the one that began the war (`WrittenWars`). The
+export says which and why in `tomeContents.slips`. The comparison reads references only and shows none of it: a reader
+who wants to know compares the books and the chronicle.
+
+An account also lists the surviving books that follow a commander of the other side in the same war.
 
 The original account and each later section date have separate comparisons. A later passage
 can add coverage without altering the original comparison. Undated legacy sections use the
@@ -35,28 +38,24 @@ below does not contain a continuation.
 
 ## Five-seed measurement
 
-Measured with version 0.13.0 over 1,000 years, with eight initial civilizations, size 4096, raster 64 and no
+Measured with version 0.13.1 and #425 over 1,000 years, with eight initial civilizations, size 4096, raster 64 and no
 optional feature. For this bounded report, “incomplete” means at least one engagement lacking an individual
 account, a later war event, or a later war ending. It is a coverage count, not a truth assessment.
 
-| Seed | Campaign tomes | Surviving accounts | Incomplete by this definition | With a later fuller rival |
-| --- | ---: | ---: | ---: | ---: |
-| 2 | 5 | 4 | 1 | 0 |
-| 7 | 19 | 15 | 5 | 0 |
-| 11 | 4 | 4 | 0 | 0 |
-| 42 | 9 | 8 | 4 | 1 |
-| 99 | 17 | 14 | 1 | 0 |
+| Seed | Campaign tomes | Surviving accounts | Incomplete by this definition | With a later fuller rival | Wars told from both sides |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2 | 5 | 4 | 0 | 0 | 1 |
+| 7 | 10 | 8 | 1 | 0 | 1 |
+| 11 | 1 | 1 | 0 | 0 | 0 |
+| 42 | 7 | 6 | 3 | 1 | 2 |
+| 99 | 12 | 11 | 0 | 0 | 3 |
 
-Nine of the eleven incomplete accounts have engagements that appear only in the service summary. The other two, both
-in seed 42, were written while their war was still being fought. The same worlds at 300 years have five campaign
-tomes, of which one is incomplete.
-
-Seed 42 shows both cases. Its `art:42`, *Chronicle of Pozhko*, was written in 210 about the War of the Milk Succession
-(204–219). It describes both engagements Pozhko had led by then, but not the 14 later events of the war. Its original is
-lost in 973, and copies survive. Two later works on the same commander, `art:130` (500) and `art:138` (514), are its later
-rivals: they describe a third engagement and the end of the war. Both are incomplete in turn, since Pozhko led five
-engagements and the last two appear only in the summary. The two also give different years for the Battle of
-Trepislitsa, 214 and 209; the record says 209.
+Seed 42 shows most cases. Its `art:42`, *Chronicle of Pozhko*, was written in 210 about the War of the Milk Succession
+(204–219), and it does not describe the 14 later events of the war. Two later works on the same commander, `art:130`
+and `art:136`, describe a third engagement and the end of the war. They are incomplete in turn, since Pozhko led five
+engagements and the last two appear only in the summary. `art:68`, *Book of Caecia*, follows a commander of the other
+side. Both sides tell of the Battle of
+Trepislitsa: in hers about 700 beat about 300, in `art:136` about 1,500 beat about 430.
 
 Reproduce the count with:
 

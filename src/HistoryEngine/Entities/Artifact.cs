@@ -167,8 +167,11 @@ public sealed class TomeContents
 
     public List<TomeSection> Sections { get; }
 
-    /// <summary>What the writer of a life had to go on. Null for every other kind of work.</summary>
+    /// <summary>What the writer of a life or a campaign had to go on. Null for every other kind of work.</summary>
     public LifeBasis? Basis { get; init; }
+
+    /// <summary>What a life or a campaign account has wrong, and why. Empty for other works.</summary>
+    public IReadOnlyList<TomeSlip> Slips { get; init; } = Array.Empty<TomeSlip>();
 
     /// <summary>What an account of a life says, for whoever retells it. Only on a life and a legend.</summary>
     public LifeTold? Told { get; init; }
