@@ -264,7 +264,8 @@ of success from 8% to 85%.
 - **Abandoned**: somebody died, the ruler left the throne, the anger cooled, or ten years passed without progress.
 
 For five years, a court may execute the accused, at 4% to 14% a year. The same mark is left by the accusation step of an
-ordinary quarrel. The chronicle then says "for the death of" the other person even when that person is still alive.
+ordinary quarrel. The chronicle says which it was: "for the death of" somebody who was murdered, "for plotting against"
+the target of a plot that was found out or failed, or "on the accusation of" the other side of a quarrel.
 
 These plots always exist. The hidden groups of `--with plots` are another thing: see
 [Optional features](optional-features.md).

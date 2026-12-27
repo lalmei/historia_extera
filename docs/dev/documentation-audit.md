@@ -9,17 +9,17 @@ Checked by the strict documentation build, by reading the source, and by a few w
 suites and the viewer were not run. Numbers on the simulation pages name the constant or method they come from where a
 reader may want to check them again.
 
-Places where the code does not do what it seems to intend. Each was confirmed by reading, and none is fixed here. All
-but the last two would change histories:
+Places where the code did not do what it seemed to intend. Each was found by reading, and all seven have been fixed since,
+with a test for each. What changed:
 
-- `FigureIncidentSystem.Accusations` writes "for the death of" even when the accused only quarrelled with that person,
-  who may be alive.
-- `Realms.Reseat` names a new capital without a `CapitalMoved` event, so the viewer keeps the old one.
-- `PlagueSystem.Ignite` does not count the first deaths of the town of origin as a calamity, unlike `Arrive`.
-- `Commissions.Teach` holds manuals to the ordinary limit of 12 works, even in a town with a library or a university.
-- `VassalSystem` reads `HeirId`, which only adoption sets, so most vassals count as heirless.
-- `Remains` drops town fires, worn-out fields and seams, so `ExportRuins` cannot name a fire as the cause of a ruin.
-- `EntityPages.tsx` calls the path of a trade route "not yet modelled" without `--real-ways`, even when it has a road.
+- An execution says what the charge was. It said "for the death of" people who were still alive.
+- A realm that loses its capital with its region records `CapitalMoved`, so the viewer no longer keeps the old one.
+- The first deaths of a plague count as a calamity in the town where it begins, as in every other. Histories change.
+- A manual is held to the limit of the house of its town, no longer always to 12 works. Histories change.
+- A vassal is heirless when nobody could follow its ruler. Before, all but those with an adopted heir were. Only histories
+  with `vassals` change.
+- Ruins can name fires, worn-out fields and dead mines.
+- The page of a trade route shows its road without `--real-ways`.
 
 ## 5 September 2026
 

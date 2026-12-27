@@ -99,8 +99,8 @@ aggressive one (`SettlementFortified`). Walls cost nothing. A sack always pulls 
 eruption does so half the time. The event of the disaster does not say so.
 
 **Capitals.** A realm's first settlement is its capital. When the capital is abandoned or lost, the
-largest remaining settlement takes its place. `CapitalMoved` records this, except when the seat was handed over with its
-region by a treaty, a defection or a secession.
+largest remaining settlement takes its place. `CapitalMoved` records this. When the seat was handed over with its region by a
+treaty, a defection or a secession, it comes right after the `RegionCeded` that took it.
 
 ## Abandonment
 
