@@ -1,8 +1,8 @@
 # Optional features
 
-A world is simulated with a fixed set of systems, and twenty-four further features can be added to it, one by one or
+A world is simulated with a fixed set of systems, and twenty-five further features can be added to it, one by one or
 all together. Eleven of them take part in the simulation, so the same seed tells another history with them. The other
-thirteen read the finished history and say more about it.
+fourteen read the finished history and say more about it.
 
 All of them are off by default. With a feature off, a world is exactly what it would be if the feature did not exist.
 
@@ -66,13 +66,14 @@ the feature.
 | `travel` | Days, inns, tolls and dangers on the roads | only reads | | no | |
 | `papers` | Letters, treaties, trials, notices | only reads | | no | |
 | `free-peoples` | Things made up about your own peoples | only reads | | yes | |
+| `first-peoples` | Those outside the realms learn, leave and form tribes | only reads | | yes, with `origins` | 910-919 |
 
-`omens` is the one reader that touches the chronicle: its signs are added as events. `ruins` and `reclaim` have
+Two readers touch the chronicle: the signs of `omens` and what happens to the `first-peoples` are added as events. `ruins` and `reclaim` have
 numbers reserved but no events yet. The kinds of rumour use event numbers but stay in their own list, out of the
 chronicle.
 
 `free-legends`, `free-peoples` and the omens do nothing in a world without a pack, though they still change
-`configHash`.
+`configHash`. The same goes for `first-peoples` without `--early-centuries`.
 
 ## Where they run in the year
 
@@ -581,6 +582,19 @@ does nothing alone, and does not cover legends, which have `free-legends`.
 With `plots` on, it does change the history of a world with a pack, because groups may then act among your own
 peoples. It is not part of `all`.
 
+### first-peoples
+
+Gives a history of their own to the groups that `--early-centuries` follows. They learn from others or fall behind, leave
+when a realm presses them, die out, or join together as tribes with a name and a chief. The rules are in [First
+peoples](prehistory.md#first-peoples).
+
+**In the export:** `authored.origins.tribes`, and what each group learned and why it ended in `authored.origins.groups`.
+**In the viewer:** the tribes on the map, and **Those outside the realms** on the page of your peoples.
+
+**Limits.** It needs `--early-centuries` and does nothing without it. Tribes and realms do not trade or fight, and people
+who flee a town do not join a group. No tribe is made of the culture a written people comes from unless `free-peoples`
+is on.
+
 ## In the code
 
 | Subject | Source |
@@ -601,6 +615,7 @@ peoples. It is not part of `all`.
 | `fires` | `src/HistoryEngine/Systems/TownFireSystem.cs` |
 | `plots` | `src/HistoryEngine/Systems/PlotSystem.cs`, `src/HistoryEngine/World/HiddenGroups.cs` |
 | `refugees` | `src/HistoryEngine/World/Refugees.cs`, `RefugeeState.cs` |
+| `first-peoples` | `src/HistoryEngine/Peoples/FirstPeoples.cs` |
 | `omens`, `old-omens` | `src/HistoryEngine/World/Omens.cs` |
 | `ruins`, `reclaim` | `src/HistoryEngine/Serialization/ExportRuins.cs`, `ExportReclaim.cs`, `Remains.cs` |
 | `rumours` | `src/HistoryEngine/World/Rumours.cs` |

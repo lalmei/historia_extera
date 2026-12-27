@@ -341,6 +341,43 @@ These are told as `EarlyHardship`, `EarlyQuarrel`, `EarlyMigration`, `EarlyPeopl
 The groups read the history and never change it: realms do not see them, and the same seed without the option has the
 same realms, wars and people. They have no names. Nothing is told of land kept for a people that has not appeared yet.
 
+### First peoples
+
+`--early-centuries` alone lets most groups live as they did in the first year. With `--with first-peoples` they have a
+history of their own. The realms still do not notice them.
+
+**The land left to them.** What a country can feed shrinks with the part of it that realms have taken. It grows by a
+fifth when gatherers there learn to keep herds, and by another when they sow fields.
+
+**Learning.** A group learns from another within 3 grid steps, or from a town. It can learn to keep herds, to sow
+fields where the soil is good enough, and which herbs heal, from a town that has apothecaries. Of all groups, 45% are
+open to the ways of others, 30% are cautious, and 25% know how others live and want none of it. Groups that meet in the
+same place learn from each other first.
+
+**Falling behind.**
+
+- Where some know more than others, those who know less lose ground until they join their neighbours or die out.
+- With nobody within reach to marry, a group dwindles, faster as the years go by.
+- Farmers alone after a hard year may stop sowing and gather again.
+- Groups that keep apart die out sooner than live with people of another culture.
+
+**Leaving.** Groups that a realm presses move to a freer country. When there is none, or when they want nothing of
+others, they may go for good. The chronicle then loses sight of them.
+
+**Tribes.** When a realm is within 3 steps, three groups or more, with at least 100 people, may join under one name and a
+chief.
+
+- They must be of one culture, or meet in the same place.
+- Members do not fight each other, and they lose a quarter less in a hard year. They move away from a realm sooner.
+- A chief leads for 6 to 33 years. After one death in four, some groups do not follow the next.
+- A tribe ends when it has fewer than two groups, or when no realm has been near for 40 years.
+
+A tribe has no towns and does nothing to the realms. No tribe is made of the culture that a written people comes from,
+unless the world also has `free-peoples`.
+
+These are told as `EarlyWayLearned`, `EarlyWayLost`, `EarlyPeopleLeft`, `EarlyTribeFormed` and `EarlyTribeEnded`. The
+last two name the realm, so its own chronicle has them.
+
 ## How the planet formed
 
 `WorldFormation` tells how the world came to be, from the dust around its star to its last supercontinent. It is only an

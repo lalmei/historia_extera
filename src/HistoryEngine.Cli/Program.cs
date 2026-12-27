@@ -92,6 +92,11 @@ internal static class Program
                 throw new CliException("--early-centuries needs --peoples, with a pack that has 'origins'");
             }
 
+            if (options.Features.HasFlag(WorldFeatures.FirstPeoples) && !options.EarlyCenturies)
+            {
+                Console.Error.WriteLine("note: first-peoples adds nothing without --early-centuries.");
+            }
+
             if (peoples is not null)
             {
                 config = config.WithPeoples(peoples);

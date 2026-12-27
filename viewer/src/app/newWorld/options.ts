@@ -12,7 +12,7 @@ export const REAL_WAYS = 'real-ways';
 export const CATEGORIES = [
   ['land', ['land', 'mines', 'climate', 'herds', 'nature']],
   ['society', ['markets', 'vassals', 'learning', 'heresies', 'fires', 'refugees', 'customs']],
-  ['tales', ['legends', 'free-legends', 'rumours', 'secrets', 'plots', 'papers', 'omens', 'old-omens', 'free-peoples']],
+  ['tales', ['legends', 'free-legends', 'rumours', 'secrets', 'plots', 'papers', 'omens', 'old-omens', 'free-peoples', 'first-peoples']],
   ['after', ['ruins', 'reclaim']],
   ['ways', [REAL_WAYS, 'travel']],
 ] as const satisfies readonly (readonly [string, readonly string[]])[];

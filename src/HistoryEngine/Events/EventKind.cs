@@ -566,4 +566,22 @@ public enum EventKind
 
     /// <summary>People of a dead town, to a region (the location) that no realm holds.</summary>
     RefugeesInTheWild = 902,
+
+
+    // ---- First peoples (910) ----
+    // Those of the early centuries (730), with WorldFeatures.FirstPeoples. The subject is a region.
+    /// <summary>A group learned a way of others, the object being the town that taught it.</summary>
+    EarlyWayLearned = 910,
+
+    /// <summary>A group no longer sows its fields.</summary>
+    EarlyWayLost = 911,
+
+    /// <summary>A group went out of the record, away from a realm (the object).</summary>
+    EarlyPeopleLeft = 912,
+
+    /// <summary>Several groups joined under a name and a chief, against a realm (the object).</summary>
+    EarlyTribeFormed = 913,
+
+    /// <summary>The object is the realm that took its country, if one did.</summary>
+    EarlyTribeEnded = 914,
 }

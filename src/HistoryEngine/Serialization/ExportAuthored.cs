@@ -45,6 +45,7 @@ public sealed record ExportEnding(string Name, string Text, int Year);
 /// <param name="Descents">The written peoples in the pack's order, then the small realms.</param>
 /// <param name="Kin">For each pair of descents, how long ago they parted.</param>
 /// <param name="Groups">Only in a world with <see cref="World.WorldConfig.EarlyCenturies"/>, as are the meetings.</param>
+/// <param name="Tribes">Only with <see cref="World.WorldFeatures.FirstPeoples"/>.</param>
 public sealed record ExportOrigins(
     IReadOnlyList<AncientEra> Eras,
     double CellX,
@@ -56,12 +57,15 @@ public sealed record ExportOrigins(
     IReadOnlyList<ExportKinship> Kin,
     IReadOnlyList<Absorbed> Absorbed,
     IReadOnlyList<ExportEarlyGroup>? Groups = null,
-    IReadOnlyList<ExportEarlyMeeting>? Meetings = null);
+    IReadOnlyList<ExportEarlyMeeting>? Meetings = null,
+    IReadOnlyList<ExportTribe>? Tribes = null);
 
 /// <summary>Some forty people who lived together where no realm did yet.</summary>
 /// <param name="Culture">Id in <see cref="ExportOrigins.Cultures"/>.</param>
 /// <param name="ToYear">Absent for a group that still lived at the end of the run.</param>
 /// <param name="Realm">The realm it joined.</param>
+/// <param name="Life">What it lived on at first. <paramref name="Lessons"/> says when that changed.</param>
+/// <param name="Into">The group that took it in, with <see cref="World.WorldFeatures.FirstPeoples"/>, as are the next three.</param>
 /// <param name="Stays">Oldest first. Each lasts until the next one, or until the group ends.</param>
 public sealed record ExportEarlyGroup(
     int Id,
@@ -72,7 +76,25 @@ public sealed record ExportEarlyGroup(
     int? ToYear,
     EarlyEnd? End,
     EntityId? Realm,
-    IReadOnlyList<EarlyStay> Stays);
+    IReadOnlyList<EarlyStay> Stays,
+    int? Into = null,
+    EarlyCause? Cause = null,
+    EarlyTemper? Temper = null,
+    IReadOnlyList<EarlyLesson>? Lessons = null);
+
+/// <summary>Groups that joined under a name and a chief when a realm drew near.</summary>
+/// <param name="Realm">The realm they drew together against.</param>
+/// <param name="ToYear">Absent for one that still stood at the end of the run.</param>
+public sealed record ExportTribe(
+    int Id,
+    string Name,
+    int Culture,
+    EntityId Realm,
+    int FromYear,
+    int? ToYear,
+    TribeEnd? End,
+    IReadOnlyList<EarlyChief> Chiefs,
+    IReadOnlyList<EarlyMember> Members);
 
 /// <param name="Groups">Ids of the groups that came, at some time or other.</param>
 /// <param name="ToYear">Absent for one still visited at the end of the run. A monument outlasts it.</param>

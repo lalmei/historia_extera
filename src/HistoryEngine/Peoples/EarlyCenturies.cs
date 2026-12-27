@@ -20,6 +20,9 @@ public enum EarlyEnd
 
     /// <summary>It parted into two others, which name it as their parent.</summary>
     Split,
+
+    /// <summary>It went where nobody follows it. Only with <see cref="WorldFeatures.FirstPeoples"/>.</summary>
+    Left,
 }
 
 /// <summary>What brings people back to the same spot.</summary>
@@ -68,10 +71,13 @@ public sealed record EarlyMonument(MonumentKind Kind, int Year);
 /// in the world reads otherwise. A world is therefore the same with and without it, apart from what is
 /// told here and the numbers of the entries.</para>
 ///
+/// <para>With <see cref="WorldFeatures.FirstPeoples"/> the groups also learn, leave and form tribes; see the other
+/// half of this class.</para>
+///
 /// <para>Nothing is said of a country kept for a people that has not appeared yet: what happened there is
 /// its author's to tell.</para>
 /// </remarks>
-public sealed class EarlyCenturies
+public sealed partial class EarlyCenturies
 {
     /// <summary>People shown for a place of the middle size. The chronicle counts the people of towns, not of countries.</summary>
     public const int PeopleOfAPlace = 100;
@@ -106,6 +112,8 @@ public sealed class EarlyCenturies
             Parent = parent;
             Culture = culture;
             Life = life;
+            Born = life;
+            LifeAtFirst = life;
             FromYear = year;
         }
 
@@ -116,7 +124,14 @@ public sealed class EarlyCenturies
         /// <summary>One of <see cref="Prehistory.Cultures"/>.</summary>
         public int Culture { get; }
 
-        public WayOfLife Life { get; }
+        /// <summary>What it lives on now.</summary>
+        public WayOfLife Life { get; internal set; }
+
+        /// <summary>What it lived on in its first year.</summary>
+        public WayOfLife LifeAtFirst { get; }
+
+        /// <summary>What those it comes from lived on when the history began.</summary>
+        internal WayOfLife Born { get; set; }
 
         public int FromYear { get; }
 
@@ -128,7 +143,36 @@ public sealed class EarlyCenturies
         /// <summary>The realm whose country it became.</summary>
         public EntityId? Realm { get; internal set; }
 
+        /// <summary>The group that took it in.</summary>
+        public int? Into { get; internal set; }
+
+        /// <summary>Why it merged, died out or left. Null without <see cref="WorldFeatures.FirstPeoples"/>, as are the next two.</summary>
+        public EarlyCause? Cause { get; internal set; }
+
+        public EarlyTemper Temper { get; internal set; }
+
+        /// <summary>Oldest first.</summary>
+        public IReadOnlyList<EarlyLesson> Lessons => Learned;
+
         public IReadOnlyList<EarlyStay> Stays => Kept;
+
+        internal List<EarlyLesson> Learned { get; } = new();
+
+        internal bool KnowsRemedies { get; set; }
+
+        internal Tribe? Tribe { get; set; }
+
+        /// <summary>The nearest realm, when one is within reach, and how many steps away it is.</summary>
+        internal EntityId? Near { get; set; }
+
+        internal int Away { get; set; } = int.MaxValue;
+
+        /// <summary>The year since when nobody lives within reach, or null.</summary>
+        internal int? Alone { get; set; }
+
+        internal EarlyCause? Blow { get; set; }
+
+        internal int BlowYear { get; set; }
 
         internal List<EarlyStay> Kept { get; } = new();
 
@@ -192,7 +236,13 @@ public sealed class EarlyCenturies
 
         public required int Feeds { get; init; }
 
+        /// <summary>What is left of that once realms have taken their part, and what its people know to make of it.</summary>
+        public required int Room { get; set; }
+
         public int People { get; set; }
+
+        /// <summary>How its people live, in hundredths: 0 for gatherers alone, 200 for farmers alone.</summary>
+        public int Skill { get; set; }
     }
 
     private readonly WorldState _world;
@@ -231,6 +281,7 @@ public sealed class EarlyCenturies
             if (_land[node]) _ground[node] = GroundOf(node);
         }
 
+        ReadWishes();
         Settle(before);
     }
 
@@ -252,7 +303,8 @@ public sealed class EarlyCenturies
             int people = Reckon(place.People, before.Places.Count, everybody);
             int count = Math.Clamp((people + (GroupSize / 2)) / GroupSize, 1, MostGroups);
             int home = _countries.Count;
-            _countries.Add(new Country { Nodes = nodes, Feeds = Math.Max(people * 5 / 4, TooFew * 2) });
+            int feeds = Math.Max(people * 5 / 4, TooFew * 2);
+            _countries.Add(new Country { Nodes = nodes, Feeds = feeds, Room = feeds });
             centres.Add((
                 (int)(place.X * _world.Config.Bounds.Width), (int)(place.Z * _world.Config.Bounds.Height)));
 
@@ -298,6 +350,7 @@ public sealed class EarlyCenturies
         _groups.Add(group);
         _living.Add(group);
         _countries[country].People += people;
+        Raise(group, year);
         Camp(group, node, year, rng);
         return group;
     }
@@ -324,8 +377,12 @@ public sealed class EarlyCenturies
         {
             foreach (Group group in _living)
             {
-                if (group.Lives) Finish(group, year, EarlyEnd.Died);
+                if (!group.Lives) continue;
+                if (_own) Blame(group, EarlyCause.Ending);
+                Finish(group, year, EarlyEnd.Died);
             }
+
+            EndTribes(year);
 
             foreach (Meeting meeting in _meetings) meeting.ToYear ??= year;
             Forget();
@@ -333,7 +390,9 @@ public sealed class EarlyCenturies
         }
 
         Forget();
-        if (_living.Count == 0 && _meetings.TrueForAll(one => one.ToYear is not null)) return;
+        IRng? own = _own ? _world.Root.Fork("first-peoples.year", year) : null;
+        if (own is not null) LookAround(year);
+        if (_living.Count == 0 && _tribes.TrueForAll(one => one.ToYear is not null) && _meetings.TrueForAll(one => one.ToYear is not null)) return;
 
         if (year > _world.Config.StartYear)
         {
@@ -344,6 +403,13 @@ public sealed class EarlyCenturies
             Gather(year, rng);
             Wander(year, rng);
             Forget();
+            if (own is not null)
+            {
+                Learn(year, own);
+                Withdraw(year, own);
+                Band(year, own);
+                Forget();
+            }
         }
 
         Meet(year, rng);
@@ -369,10 +435,11 @@ public sealed class EarlyCenturies
             foreach (Group group in _living)
             {
                 if (group.Country != i || !group.Lives) continue;
-                int lost = group.People * share / 100;
+                int lost = group.People * share * Spared(group) / 10000;
                 if (group.People > most) (most, where) = (group.People, group.Node);
                 Change(group, -lost);
                 dead += lost;
+                Strike(group, lost, year);
                 if (lost * 6 >= group.People) Stay(group, year);
             }
 
@@ -395,7 +462,8 @@ public sealed class EarlyCenturies
         {
             // Births over deaths in ten-thousandths, less as the country fills and below nothing beyond that.
             Country country = _countries[group.Country];
-            int rate = 160 * (country.Feeds - country.People) / country.Feeds;
+            int rate = 160 * (country.Room - country.People) / country.Room;
+            if (_own) rate = Fare(group, country, rate);
             int chance = group.People * Math.Clamp(rate, -160, 160);
             int change = Math.Abs(chance) / 10000 + (rng.NextInt(10000) < Math.Abs(chance) % 10000 ? 1 : 0);
             // And the luck of a small camp.
@@ -410,13 +478,14 @@ public sealed class EarlyCenturies
         {
             if (!group.Lives) continue;
             Country country = _countries[group.Country];
-            bool tight = country.People > country.Feeds;
+            bool tight = country.People > country.Room;
             if (rng.NextInt(tight ? 700 : 2000) != 0) continue;
 
             Group? other = null;
             foreach (Group one in _living)
             {
                 if (one == group || !one.Lives || Steps(one.Node, group.Node) > 2) continue;
+                if (one.Tribe is not null && one.Tribe == group.Tribe) continue;
                 if (other is null || (one.Culture != group.Culture && other.Culture == group.Culture)) other = one;
             }
 
@@ -426,6 +495,7 @@ public sealed class EarlyCenturies
             Group loser = group.People < other.People ? group : other;
             int dead = 1 + rng.NextInt(2 + (loser.People / 12));
             Change(loser, -dead);
+            if (_own) Blame(loser, EarlyCause.Quarrel);
             string over = (group.Life, other.Life) switch
             {
                 (WayOfLife.Herding, WayOfLife.Herding) => rng.NextInt(2) == 0 ? "pasture" : "stolen animals",
@@ -489,6 +559,8 @@ public sealed class EarlyCenturies
                 if (far > 2) continue;
                 int cost = (far * 4) + (one.Culture == group.Culture ? 0 : 6) + (one.Life == group.Life ? 0 : 3)
                     + (MeetTogether(one, group) ? 0 : 3) + (one.People / 30);
+                // Some would sooner be the last of their own than live as others do.
+                if (group.Temper == EarlyTemper.Apart && one.Culture != group.Culture) continue;
                 if (cost < best) (best, host) = (cost, one);
             }
 
@@ -497,6 +569,7 @@ public sealed class EarlyCenturies
             {
                 int joining = group.People;
                 Finish(group, year, EarlyEnd.Merged);
+                if (_own) group.Into = host.Id;
                 Change(host, joining);
                 Stay(host, year);
             }
@@ -525,7 +598,7 @@ public sealed class EarlyCenturies
             int from = group.Node, was = group.Country;
             // Now and then somebody goes to look at the next country and stays there.
             Country here = _countries[was];
-            bool far = here.Beside.Length > 0 && rng.NextInt(here.People > here.Feeds ? 5 : 16) == 0;
+            bool far = here.Beside.Length > 0 && rng.NextInt(here.People > here.Room ? 5 : 16) == 0;
             int country = far ? Refuge(was, group.People) : was;
             Move(group, country >= 0 ? country : was, year, rng);
             if (group.Country != was) TellOfMoving(group, from, null, rng);
@@ -699,7 +772,7 @@ public sealed class EarlyCenturies
         int best = -1, room = people / 2;
         foreach (int one in _countries[from].Beside)
         {
-            int spare = _countries[one].Feeds - _countries[one].People;
+            int spare = _countries[one].Room - _countries[one].People;
             if (spare > room && Array.Exists(_countries[one].Nodes, Free)) (best, room) = (one, spare);
         }
 
@@ -779,6 +852,7 @@ public sealed class EarlyCenturies
     {
         group.ToYear = year;
         group.End = end;
+        if (end is EarlyEnd.Merged or EarlyEnd.Died or EarlyEnd.Left) group.Cause = Why(group);
         _countries[group.Country].People -= group.People;
     }
 
@@ -790,10 +864,11 @@ public sealed class EarlyCenturies
     private bool Kept(Region ground) => _founding.Holds(ground);
 
     private void Say(
-        EventKind kind, MeetingSeason season, int node, bool notable, DetMap<string, string> data, EntityId from = default)
+        EventKind kind, MeetingSeason season, int node, bool notable, DetMap<string, string> data, EntityId from = default,
+        bool taken = false)
     {
-        if (_ground[node] is not { } ground || !ground.Owner.IsNone || Kept(ground)) return;
-        if (!from.IsNone && Kept(_world.Regions[from])) return;
+        if (_ground[node] is not { } ground || (!taken && !ground.Owner.IsNone) || Kept(ground)) return;
+        if (from.Kind == EntityKind.Region && Kept(_world.Regions[from])) return;
 
         World.Calendar calendar = _world.Config.Calendar;
         _told.Add(new HistoryEvent(_told.Count, _year, kind, ground.Id, from, default, null, data)

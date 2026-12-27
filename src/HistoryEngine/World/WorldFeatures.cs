@@ -85,6 +85,10 @@ public enum WorldFeatures
 
     /// <summary>The people of a dead town choose where to go: their realm, another one, or the wild.</summary>
     Refugees = 1 << 23,
+
+
+    /// <summary>Those the early centuries follow learn, leave and join together as tribes.</summary>
+    FirstPeoples = 1 << 24,
 }
 
 /// <summary>The names the command line and the export use, and the event kinds that belong to each feature.</summary>
@@ -119,13 +123,14 @@ public static class FeatureNames
         new(WorldFeatures.Papers, "papers", 0, -1),
         new(WorldFeatures.FreePeoples, "free-peoples", 0, -1),
         new(WorldFeatures.Refugees, "refugees", 900, 909),
+        new(WorldFeatures.FirstPeoples, "first-peoples", 910, 919),
     };
 
     /// <summary>Those that read the history and never change it.</summary>
     public const WorldFeatures ReadOnly =
         WorldFeatures.Omens | WorldFeatures.OldOmens | WorldFeatures.Ruins | WorldFeatures.Reclaim | WorldFeatures.Rumours
         | WorldFeatures.Legends | WorldFeatures.FreeLegends | WorldFeatures.Secrets | WorldFeatures.Customs | WorldFeatures.Nature
-        | WorldFeatures.Travel | WorldFeatures.Papers | WorldFeatures.FreePeoples;
+        | WorldFeatures.Travel | WorldFeatures.Papers | WorldFeatures.FreePeoples | WorldFeatures.FirstPeoples;
 
     /// <summary>Every name, in order.</summary>
     public static IReadOnlyList<string> All { get; } = Rows.Select(row => row.Name).ToArray();

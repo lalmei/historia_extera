@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { groupsAt } from './early.ts';
+import { chiefIn, fatesOf, lifeIn, tribesAt } from './firstPeoples.ts';
+import { getNarrationTemplates } from './i18n/narration.ts';
+import { translationsIn } from './i18n/translations.ts';
+import { narrateText } from './narrate.ts';
+import type { EarlyGroup, EarlyTribe, HistoryEvent } from './types.ts';
+
+const group = (id: number, x: number, more: Partial<EarlyGroup> = {}): EarlyGroup =>
+  ({ id, culture: 0, life: 'Gathering', fromYear: 1, temper: 'Open', stays: [{ year: 1, x, z: 0.5, people: 40 }], ...more });
+const tribe: EarlyTribe = {
+  id: 0, name: 'Orvan', culture: 0, realm: 'civ:0', fromYear: 10, toYear: 90, end: 'Parted',
+  chiefs: [{ name: 'Asta', fromYear: 10, toYear: 30 }, { name: 'Bero', fromYear: 30, toYear: 90 }],
+  members: [{ group: 0, fromYear: 10, toYear: 90 }, { group: 1, fromYear: 10, toYear: 50 }, { group: 2, fromYear: 10, toYear: 90 }],
+};
+const lessons: EarlyGroup['lessons'] = [{ year: 20, skill: 'Remedies', lost: false, town: 'set:1' }, { year: 40, skill: 'Crops', lost: false, group: 1 }, { year: 60, skill: 'Crops', lost: true }];
+
+test('a group lives as it last learned to', () => {
+  const one = group(0, 0.1, { life: 'Herding', lessons });
+  assert.deepEqual([1, 20, 40, 60].map((year) => lifeIn(one, year)), ['Herding', 'Herding', 'Farming', 'Gathering']);
+});
+
+test('a tribe has its members, its chief and its place for each year', () => {
+  const early = { groups: [group(0, 0.98), group(1, 0.5), group(2, 0.02)], meetings: [], tribes: [tribe] };
+  assert.deepEqual(tribesAt(groupsAt(early, 9)), []);
+  assert.deepEqual(tribesAt(groupsAt(early, 90)), []);
+  const [late] = tribesAt(groupsAt(early, 60));
+  assert.equal(late.groups, 2);
+  assert.equal(late.people, 80);
+  assert.ok(late.x === 98 || late.x === 2, 'across the seam, not in the middle of the map');
+  assert.deepEqual([10, 30, 90].map((year) => chiefIn(tribe, year)), ['Asta', 'Bero', undefined]);
+});
+
+test('everybody has one fate', () => {
+  const standing: EarlyTribe = { ...tribe, toYear: undefined, end: undefined, members: [{ group: 2, fromYear: 10 }] };
+  const groups = [group(0, 0, { toYear: 5, end: 'Left' }), group(1, 0, { lessons }), group(2, 0, { lessons }), group(3, 0), group(4, 0, { toYear: 9, end: 'Died' })];
+  const { all, ...rest } = fatesOf({ groups, meetings: [], tribes: [standing] });
+  assert.deepEqual(rest, { joined: 0, merged: 0, split: 0, died: 1, left: 1, tribe: 1, learned: 1, same: 1 });
+  assert.equal(Object.values(rest).reduce((a, b) => a + b), all);
+});
+
+test('their events are told in both languages', () => {
+  const names: Record<string, string> = { 'region:1': 'Dunmere', 'civ:0': 'Tallar', 'set:1': 'Arlow' };
+  const told = (language: string, kind: string, data: Record<string, string>, object?: string) => narrateText(
+    { id: 1, year: 40, day: 90, kind, significance: 'Routine', subject: 'region:1', object, data } as HistoryEvent,
+    getNarrationTemplates(translationsIn('en', 'narration'), language), (id) => names[id] ?? id);
+  const cases: [string, Record<string, string>, string | undefined, string, string][] = [
+    ['EarlyWayLearned', { who: 'gatherers', what: 'to sow fields' }, 'set:1',
+      'Some gatherers in Dunmere learned to sow fields from the people of Arlow.',
+      'Dans le pays de Dunmere, des cueilleurs apprennent à cultiver la terre auprès des habitants d’Arlow.'],
+    ['EarlyWayLearned', { who: 'farmers', what: 'which herbs heal' }, undefined,
+      'Some farmers in Dunmere learned which herbs heal.',
+      'Dans le pays de Dunmere, des agriculteurs apprennent à soigner par les plantes.'],
+    ['EarlyWayLost', {}, undefined, 'After a hard year, some farmers in Dunmere no longer sowed, and lived by gathering.',
+      'Dans le pays de Dunmere, après une année dure, des agriculteurs cessent de semer et vivent de cueillette.'],
+    ['EarlyPeopleLeft', { people: '38', who: 'herders' }, 'civ:0',
+      'Some 38 herders left Dunmere as Tallar drew nearer, and nothing more is known of them.',
+      'Environ 38 éleveurs quittent Dunmere à l’approche de Tallar. On ne sait rien de la suite.'],
+    ['EarlyTribeFormed', { groups: '4', who: 'people', tribe: 'Orvan', chief: 'Asta' }, 'civ:0',
+      'As Tallar drew nearer, 4 groups of people in Dunmere joined under one name, Orvan, and chose Asta as their chief.',
+      'À l’approche de Tallar, 4 groupes d’habitants du pays de Dunmere s’unissent sous un seul nom, Orvan. Asta est à leur tête.'],
+    ['EarlyTribeEnded', { tribe: 'Orvan', years: '80 years' }, undefined, 'The tribe called Orvan broke up in Dunmere, after 80 years.',
+      'La tribu Orvan se défait dans le pays de Dunmere, après 80 ans.'],
+    ['EarlyTribeEnded', { tribe: 'Orvan', years: '80 years', voice: 'joined' }, 'civ:0',
+      'The last of the tribe called Orvan, in Dunmere, became part of Tallar, after 80 years.',
+      'Les derniers de la tribu Orvan, dans le pays de Dunmere, rejoignent Tallar après 80 ans.'],
+    ['EarlyTribeEnded', { tribe: 'Orvan', years: '80 years', voice: 'left' }, undefined,
+      'The last of the tribe called Orvan left Dunmere, after 80 years, and nothing more is known of them.',
+      'Les derniers de la tribu Orvan quittent Dunmere après 80 ans. On ne sait rien de la suite.'],
+    ['EarlyTribeEnded', { tribe: 'Orvan', years: '80 years', voice: 'died' }, undefined, 'The tribe called Orvan died out in Dunmere, after 80 years.',
+      'La tribu Orvan s’éteint dans le pays de Dunmere, après 80 ans.'],
+  ];
+  for (const [kind, data, object, english, french] of cases) {
+    assert.equal(told('en', kind, data, object), english);
+    assert.equal(told('fr', kind, data, object), french);
+    assert.ok(translationsIn('fr', 'eventLabels')[kind], kind);
+  }
+});

@@ -12,7 +12,7 @@ import type { ExportFeatures } from './features/index.ts';
  */
 
 /** The schema the current engine writes. `compat.ts` has the oldest one the viewer reads. */
-export const SCHEMA_VERSION = 81;
+export const SCHEMA_VERSION = 82;
 
 /**
  * Whether an event carries the history or merely records a life.
@@ -214,6 +214,8 @@ export interface Origins {
   /** Year by year, in a world made with early centuries. */
   groups?: EarlyGroup[];
   meetings?: EarlyMeeting[];
+  /** Only in a world made with `first-peoples`, and only when some were formed. */
+  tribes?: EarlyTribe[];
 }
 
 /** People who lived together on land no realm held. Places are in fractions of the map. */
@@ -225,10 +227,31 @@ export interface EarlyGroup {
   fromYear: number;
   /** The first year without it. */
   toYear?: number;
-  end?: 'Joined' | 'Merged' | 'Died' | 'Split';
+  end?: 'Joined' | 'Merged' | 'Died' | 'Split' | 'Left';
   realm?: EntityId;
+  /** The group that took it in. This and the next three only in a world made with `first-peoples`. */
+  into?: number;
+  /** Why it merged, died out or left. */
+  cause?: 'Hunger' | 'HardYear' | 'Quarrel' | 'Alone' | 'Realm' | 'Ending';
+  temper?: 'Open' | 'Cautious' | 'Apart';
+  /** Oldest first. */
+  lessons?: { year: number; skill: 'Herds' | 'Crops' | 'Remedies'; lost: boolean; group?: number; town?: EntityId }[];
   /** Each lasts until the next. */
   stays: { year: number; x: number; z: number; people: number }[];
+}
+
+/** Groups that joined under a name and a chief when a realm drew near. */
+export interface EarlyTribe {
+  id: number;
+  name: string;
+  culture: number;
+  realm: EntityId;
+  fromYear: number;
+  /** The first year without it. */
+  toYear?: number;
+  end?: 'Joined' | 'Parted' | 'Died' | 'Left';
+  chiefs: { name: string; fromYear: number; toYear?: number }[];
+  members: { group: number; fromYear: number; toYear?: number }[];
 }
 
 export type MeetingKind = 'Ford' | 'Shore' | 'Passage' | 'Border' | 'Spring';

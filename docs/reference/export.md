@@ -9,7 +9,7 @@ export, which is not part of this contract and is tied to one engine build. The 
 contain a complete generation recipe, so retain the original configuration and external terrain for
 reproduction.
 
-The current engine writes schema 81. The current viewer reads schemas 28 through 81. There is
+The current engine writes schema 82. The current viewer reads schemas 28 through 82. There is
 no checked-in JSON Schema file: the authoritative writer shape is
 `src/HistoryEngine/Serialization/WorldExport.cs`, and the matching consumer shape is
 `viewer/src/app/types.ts` plus `viewer/src/app/compat.ts`.
@@ -197,6 +197,7 @@ schema 55.
 | `papers` | [`papers`](#papers-schema-78-featurespapers) | none |
 | `free-peoples` | none of its own | none |
 | `refugees` | [`refugees`](#refugees-schema-81-featuresrefugees) (schema 81) | yes |
+| `first-peoples` | none here, but [`authored.origins.tribes`](#first-peoples-schema-82) (schema 82) | yes |
 
 A part whose lists are all empty is written as `{}`. `omens` is absent when no sign was seen, `ruins` when nothing was
 left behind,
@@ -491,6 +492,27 @@ in `meta.generation`. Other worlds have none of these.
 - The events are `EarlyMeetingBegan`, `EarlyMeetingEnded`, `EarlyMonumentRaised`, `EarlyQuarrel`, `EarlyMigration`,
   `EarlyHardship` and `EarlyPeopleLost`. Their `subject` is the region; `EarlyMigration` has the region left as
   `object`.
+
+## First peoples (schema 82)
+
+A world generated with `--early-centuries --with first-peoples` says more in `authored.origins`.
+
+| Field | Meaning |
+|---|---|
+| `groups[].life` | What the group lived on in its first year. `lessons` says when that changed. |
+| `groups[].end` | Can also be `Left`: it went where nobody follows it. |
+| `groups[].into` | The group that took it in, with `Merged` only. |
+| `groups[].cause` | Why it merged, died out or left: `Hunger`, `HardYear`, `Quarrel`, `Alone`, `Realm` or `Ending`. |
+| `groups[].temper` | `Open`, `Cautious` or `Apart`: how it takes the ways of others. |
+| `groups[].lessons[]` | `year`, `skill` (`Herds`, `Crops` or `Remedies`), `lost` when it was forgotten, and the `group` or `town` it came from. |
+| `tribes[]` | `id`, `name`, `culture`, and `realm`, the one they drew together against. Omitted when there is none. |
+| `tribes[].fromYear`, `toYear`, `end` | The last two are omitted while it stands. `end` is `Joined` (realms took its country), `Parted`, `Died` or `Left`. |
+| `tribes[].chiefs[]` | `name`, `fromYear` and `toYear`, oldest first. |
+| `tribes[].members[]` | `group`, `fromYear` and `toYear`. A group can come back. |
+
+The events are `EarlyWayLearned` (with the town that taught as `object`, if one did), `EarlyWayLost`, `EarlyPeopleLeft`
+and `EarlyTribeFormed` (with the realm as `object`) and `EarlyTribeEnded` (with the realm that took its country as
+`object`, if one did). Their `subject` is the region.
 
 ## Fields and woods (schema 78, `features.land`)
 

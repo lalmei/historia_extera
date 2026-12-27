@@ -9173,3 +9173,39 @@ People in towns at the end, without and with the option:
 | 99 | 187,095 → 187,075 (0.0%) | 276,727 → 267,097 (−3.5%) | 41 → 48 |
 
 The gaps at 600 years go both ways. The histories part after the first abandoned town, and the rest is chance.
+
+---
+
+## The groups outside the realms get a history — issue #427, steps 1 and 2 (27 December 2026)
+
+An option, `first-peoples`, on top of `--early-centuries`. Off by default. Without it a world with early centuries is what it
+was, apart from the schema number, and the seed-42 pin does not move.
+
+**The rule of the early centuries holds.** The history is read and never written. On seeds 2, 7, 11, 42 and 99 over 900 years,
+realms, towns, figures and all other events are the same with and without the option. Trade, marriages and raids between
+tribes and realms are the next steps of #427, and will end this.
+
+**No list of techniques.** A group learns three things only: herds, crops and remedies. The first two are ways of life the
+engine had already, and the third is read from the apothecaries of towns.
+
+**Knowing less has a cost.** The first version let groups learn, and almost nobody died out: a country simply filled up again.
+Now those who know less than the others of their country lose ground to them.
+
+**A tribe needs a realm.** Groups join against somebody, so a world without realms has no tribe. The name and the chiefs come
+from a language made for each culture. No realm, written people or other tribe has the same name.
+
+**Written peoples.** The culture a written people comes from forms no tribe unless `free-peoples` is on.
+
+Measured over 900 years on a made-up pack of 256 places with three written peoples and eight small realms:
+
+| Seed | Groups at the start | Unchanged at the end | Joined a realm | Merged | Left | Died out | Tribes | Lasted 100 years |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 72 | 11 | 33 | 15 | 8 | 2 | 0 | 0 |
+| 7 | 496 | 80 | 112 | 119 | 20 | 15 | 114 | 76 |
+| 11 | 214 | 28 | 41 | 55 | 16 | 5 | 59 | 41 |
+| 42 | 239 | 17 | 94 | 44 | 17 | 6 | 65 | 36 |
+| 99 | 515 | 57 | 112 | 165 | 32 | 16 | 136 | 78 |
+
+The columns after the third count every group there ever was, those born of others included. "Unchanged" means a group of
+the first year that still lives, learned nothing and was in no tribe. In all, 13% of the first groups are. People outside the
+realms at the end are between 0.5% and 16% fewer than without the option.

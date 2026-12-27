@@ -22,7 +22,7 @@ change.
 | `--east-west-periodic` | off | Join east and west while leaving north and south bounded. |
 | `--real-ways` | off | Charge journeys and marches for the way the ground offers instead of the straight line. The same seed gives another history. See [Real ways](#real-ways). |
 | `--early-centuries` | off | Follow the groups of people who live outside the realms, year by year. Needs a pack of peoples with `origins`. See [Early centuries](#early-centuries). |
-| `--with <names>` | none | [Optional features](../simulation/optional-features.md), separated by commas, or `all`. May be given more than once. The names are `land`, `mines`, `climate`, `herds`, `markets`, `vassals`, `learning`, `heresies`, `fires`, `omens`, `ruins`, `reclaim`, `rumours`, `old-omens`, `legends`, `free-legends`, `secrets`, `plots`, `customs`, `nature`, `travel`, `papers`, `free-peoples`, `refugees`. `all` leaves out the two that begin with `free`. `old-omens` brings `omens`, `plots` brings `secrets` and `free-legends` brings `legends`. |
+| `--with <names>` | none | [Optional features](../simulation/optional-features.md), separated by commas, or `all`. May be given more than once. The names are `land`, `mines`, `climate`, `herds`, `markets`, `vassals`, `learning`, `heresies`, `fires`, `omens`, `ruins`, `reclaim`, `rumours`, `old-omens`, `legends`, `free-legends`, `secrets`, `plots`, `customs`, `nature`, `travel`, `papers`, `free-peoples`, `refugees`, `first-peoples`. `all` leaves out the two that begin with `free`. `old-omens` brings `omens`, `plots` brings `secrets` and `free-legends` brings `legends`. |
 | `--raster <n>` | `256` | Resolution per axis of the map raster in the export. |
 | `--out <path>` | `viewer/public/worlds/world.json` | Output JSON path. Parent directories are created. A path ending `.gz` is written gzipped. |
 | `--pretty` | off | Indent JSON. Pretty output is not the canonical byte form. |
@@ -181,6 +181,9 @@ places keep a stone circle, a painted cave, a mound or carved rocks.
 
 The towns, wars, people and books are the same as without the option. Only the numbers of the events shift, and
 `configHash` differs. Without a pack that has `origins` the command stops with an error.
+
+With `--early-centuries --with first-peoples` they also learn from each other and from towns, leave, die out, or join
+together as [tribes](../simulation/prehistory.md#first-peoples) when a realm draws near.
 
 ## A climate that changes
 

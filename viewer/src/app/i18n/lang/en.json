@@ -471,6 +471,12 @@
         "example": "After a famine, 300 people cross to a neighbour that will have them, and 90 take to the hills.",
         "where": "The pages of abandoned towns, of the towns that took people in, and of the regions."
       },
+      "first-peoples": {
+        "label": "First peoples",
+        "description": "Those who live outside the realms learn from others, leave, die out or join together as tribes. Needs “Follow the first centuries” with peoples of your own.",
+        "example": "As a realm draws near, four groups of herders join under one name and choose a chief.",
+        "where": "The world map, the chronicle and the page of your peoples."
+      },
       "real-ways": {
         "label": "Real ways",
         "description": "Travellers and armies follow valleys, passes, rivers and coasts instead of a straight line.",
@@ -1118,6 +1124,14 @@
     "MurrainEnded": "{the}{data:name} was over[ after {data:years}][, having reached the herds of {data:reached} towns].",
     "FisheryFailed": "The nets of {subject} came up empty: its waters had been fished out.",
     "FisheryReturned": "The fish came back to the waters of {subject}[ after {data:years}].",
+    "EarlyWayLearned": "Some {data:who} in {subject} learned {data:what}[ from the people of {object}].",
+    "EarlyWayLost": "After a hard year, some farmers in {subject} no longer sowed, and lived by gathering.",
+    "EarlyPeopleLeft": "Some {data:people} {data:who} left {subject} as {object} drew nearer, and nothing more is known of them.",
+    "EarlyTribeFormed": "As {object} drew nearer, {data:groups} groups of {data:who} in {subject} joined under one name, {data:tribe}, and chose {data:chief} as their chief.",
+    "EarlyTribeEnded": "The tribe called {data:tribe} broke up in {subject}, after {data:years}.",
+    "EarlyTribeEnded.joined": "The last of the tribe called {data:tribe}, in {subject}, became part of {object}, after {data:years}.",
+    "EarlyTribeEnded.left": "The last of the tribe called {data:tribe} left {subject}, after {data:years}, and nothing more is known of them.",
+    "EarlyTribeEnded.died": "The tribe called {data:tribe} died out in {subject}, after {data:years}.",
     "FieldsWornOut": "After {data:years} under the plough, the fields around {subject} were worn out.",
     "LastWoodFelled": "The last great wood of {subject} was felled for {data:use}[ at {location}].",
     "CountryGrownOver": "The country of {subject} had gone back to {data:over}, {data:years} after its people left.",
@@ -1353,6 +1367,7 @@
     "groupHerding": "Herders",
     "groupFarming": "Farmers",
     "groupSize": "about {people} people",
+    "ofTribe": "tribe: {tribe}, chief: {chief}",
     "peopleSince": "a people some {years} years old",
     "knownFor": "known for {skill}",
     "meetingPlace": "Meeting place",

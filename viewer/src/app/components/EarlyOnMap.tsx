@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import type { GroupAt, MeetingAt } from '../early.ts';
+import { tribesAt } from '../firstPeoples.ts';
 import type { Point } from '../mapView';
 import type { WayOfLife } from '../types';
 import type { OverlayScale } from './MapViewport';
@@ -72,9 +73,9 @@ export function EarlyMarks({ groups, meetings, scale, hidden, colourOf }: {
   });
   return (
     <g className="pointer-events-none" strokeLinejoin="round">
-      {marks.map(({ one: { group }, p }) => (
-        <path key={group.id} d={glyphs[group.life]} transform={`translate(${p.x} ${p.y}) scale(${0.9 * symbols})`}
-          fill={colourOf(group.culture)} stroke="#14110d" strokeWidth={0.14} />
+      {marks.map(({ one: { group, life, tribe }, p }) => (
+        <path key={group.id} d={glyphs[life]} transform={`translate(${p.x} ${p.y}) scale(${0.9 * symbols})`}
+          fill={colourOf(group.culture)} stroke={tribe ? '#fff3d6' : '#14110d'} strokeWidth={tribe ? 0.2 : 0.14} />
       ))}
       {places.map(({ one: { meeting, held, monument }, p }) => (
         <g key={meeting.id} transform={`translate(${p.x} ${p.y}) scale(${0.8 * symbols})`} opacity={held ? 1 : 0.65}>
@@ -84,6 +85,13 @@ export function EarlyMarks({ groups, meetings, scale, hidden, colourOf }: {
             : <circle r={0.42} fill="#ffb347" stroke="#14110d" strokeWidth={0.16} />}
         </g>
       ))}
+      {tribesAt(groups).map((one) => {
+        const p = at(one);
+        return p && (
+          <text key={one.tribe.id} x={p.x} y={p.y - 1.1 * symbols} fontSize={1.5 * symbols} textAnchor="middle" fontStyle="italic"
+            fill="#fff3d6" stroke="#14110d" strokeWidth={0.3 * symbols} paintOrder="stroke">{one.tribe.name}</text>
+        );
+      })}
     </g>
   );
 }

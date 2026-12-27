@@ -3,6 +3,7 @@ import { EntityColumns } from '../components/EntityColumns';
 import { EventList } from '../components/EventList';
 import { AdoptionPanel } from '../components/Adoption';
 import { AncestorsOf, BeforeTheHistory } from '../components/Ancestry';
+import { FirstPeoples } from '../components/FirstPeoples';
 import { LastDay } from '../components/LastDay';
 import { OriginBadge } from '../components/OriginBadge';
 import { SheetLinks } from './TensionSheet';
@@ -89,6 +90,7 @@ export function AuthoredOverview({ world, authored }: { world: World; authored: 
         ))}
       </div>
       <BeforeTheHistory world={world} />
+      <FirstPeoples world={world} />
       <SheetLinks world={world} />
       <AdoptionPanel world={world} />
       <Panel title="Schedule" actions={<a href={href('/schedule')} className={LINK}>{t('Edit the schedule')}</a>}>

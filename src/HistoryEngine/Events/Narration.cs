@@ -651,6 +651,20 @@ public static class Narration
         SetKeyed(EventKind.EarlyPeopleLost, "tradition",
             "A small group of {data:who} died out in {subject}, and an old tradition ended with it.");
 
+        Set(EventKind.EarlyWayLearned, "Some {data:who} in {subject} learned {data:what}[ from the people of {object}].");
+        Set(EventKind.EarlyWayLost, "After a hard year, some farmers in {subject} no longer sowed, and lived by gathering.");
+        Set(EventKind.EarlyPeopleLeft,
+            "Some {data:people} {data:who} left {subject} as {object} drew nearer, and nothing more is known of them.");
+        Set(EventKind.EarlyTribeFormed,
+            "As {object} drew nearer, {data:groups} groups of {data:who} in {subject} joined under one name, {data:tribe}, "
+            + "and chose {data:chief} as their chief.");
+        Set(EventKind.EarlyTribeEnded, "The tribe called {data:tribe} broke up in {subject}, after {data:years}.");
+        SetKeyed(EventKind.EarlyTribeEnded, "joined",
+            "The last of the tribe called {data:tribe}, in {subject}, became part of {object}, after {data:years}.");
+        SetKeyed(EventKind.EarlyTribeEnded, "left",
+            "The last of the tribe called {data:tribe} left {subject}, after {data:years}, and nothing more is known of them.");
+        SetKeyed(EventKind.EarlyTribeEnded, "died", "The tribe called {data:tribe} died out in {subject}, after {data:years}.");
+
         Set(EventKind.FieldsWornOut, "After {data:years} under the plough, the fields around {subject} were worn out.");
         Set(EventKind.LastWoodFelled, "The last great wood of {subject} was felled for {data:use}[ at {location}].");
         Set(EventKind.CountryGrownOver,

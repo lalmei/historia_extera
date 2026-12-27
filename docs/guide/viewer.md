@@ -402,7 +402,8 @@ browser.
 In a world with written peoples and origins, **First peoples** shows who lived on land no realm held, from the first
 year on. Patches of colour show how the land was peopled, and kin have colours near each other. Zoom in to tell
 gatherers (tents), herders (horns) and farmers (huts) apart, and find the places where they met. In 3D they are camps
-with their fires. Point at one to read about it. The panel counts these people beside those of the towns, on the same
+with their fires. Point at one to read about it. In a world made with `first-peoples` the name of each tribe is written over
+its camps, which have a light edge. The panel counts these people beside those of the towns, on the same
 scale.
 
 Worlds made on an evolving planet have four eras above the map. **Birth** tells how the world formed, as it was told
@@ -449,6 +450,9 @@ is still unsettled, and their faiths, trade and marriages. **Save as Markdown** 
 
 When the pack has origins, **Before the first year** maps who lived where when the history began, and each people's
 page gives its line of descent and its kin. See [What came before](peoples.md#what-came-before).
+
+In a world made with [`first-peoples`](../simulation/prehistory.md#first-peoples), **Those outside the realms** counts what
+became of each group and lists the tribes, the longest-lived first.
 
 **Adopt**, above any chronicle, lets you tick events to hold true in later worlds. See [Keeping what you
 like](peoples.md#keeping-what-you-like).

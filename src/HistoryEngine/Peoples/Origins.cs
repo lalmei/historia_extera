@@ -95,7 +95,7 @@ internal static class Origins
 
         return new ExportOrigins(
             before.Eras, before.Cell.X, before.Cell.Z, before.Cultures, before.Places, before.Hearths,
-            descents, kin, ancestry.Joined, Groups(founding.Early), Meetings(founding.Early));
+            descents, kin, ancestry.Joined, Groups(founding.Early), Meetings(founding.Early), Tribes(founding.Early));
     }
 
     private static List<ExportEarlyGroup>? Groups(EarlyCenturies? early)
@@ -106,10 +106,25 @@ internal static class Origins
         foreach (EarlyCenturies.Group one in early.Groups)
         {
             groups.Add(new ExportEarlyGroup(
-                one.Id, one.Parent, one.Culture, one.Life, one.FromYear, one.ToYear, one.End, one.Realm, one.Stays));
+                one.Id, one.Parent, one.Culture, one.LifeAtFirst, one.FromYear, one.ToYear, one.End, one.Realm, one.Stays,
+                one.Into, one.Cause, early.HaveTheirOwnHistory ? one.Temper : null, one.Lessons.Count > 0 ? one.Lessons : null));
         }
 
         return groups;
+    }
+
+    private static List<ExportTribe>? Tribes(EarlyCenturies? early)
+    {
+        if (early is not { HaveTheirOwnHistory: true }) return null;
+
+        var tribes = new List<ExportTribe>(early.Tribes.Count);
+        foreach (EarlyCenturies.Tribe one in early.Tribes)
+        {
+            tribes.Add(new ExportTribe(
+                one.Id, one.Name, one.Culture, one.Realm, one.FromYear, one.ToYear, one.End, one.Chiefs, one.Members));
+        }
+
+        return tribes;
     }
 
     private static List<ExportEarlyMeeting>? Meetings(EarlyCenturies? early)

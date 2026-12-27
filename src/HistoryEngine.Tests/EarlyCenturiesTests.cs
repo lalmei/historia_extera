@@ -11,7 +11,7 @@ using Xunit;
 namespace HistoryEngine.Tests;
 
 /// <summary>Those who live where no realm does yet, and that nobody else notices them.</summary>
-public sealed class EarlyCenturiesTests : IDisposable
+public sealed partial class EarlyCenturiesTests : IDisposable
 {
     private readonly string _folder = Directory.CreateTempSubdirectory("historia-early-").FullName;
 
@@ -36,22 +36,23 @@ public sealed class EarlyCenturiesTests : IDisposable
         return PeoplePack.Load(_folder);
     }
 
-    private static HistoryRun Run(PeoplePack pack, bool early, ulong seed = 42) => HistoryRun.Execute(
+    private static HistoryRun Run(PeoplePack pack, bool early, ulong seed = 42, WorldFeatures features = WorldFeatures.None) => HistoryRun.Execute(
         new WorldConfig
         {
-            Seed = seed, Years = 400, WorldSize = 4096, MapRasterResolution = 32, EarlyCenturies = early,
+            Seed = seed, Years = 400, WorldSize = 4096, MapRasterResolution = 32, EarlyCenturies = early, Features = features,
         }.WithPeoples(pack),
         peoples: pack);
 
     private static bool Told(HistoryEvent one) => one.Kind.ToString().StartsWith("Early", StringComparison.Ordinal);
 
     [Theory]
-    [InlineData(42)]
-    [InlineData(7)]
-    public void TheRestOfTheHistoryIsTheSame(ulong seed)
+    [InlineData(42, WorldFeatures.None)]
+    [InlineData(7, WorldFeatures.None)]
+    [InlineData(42, WorldFeatures.FirstPeoples)]
+    public void TheRestOfTheHistoryIsTheSame(ulong seed, WorldFeatures features)
     {
         PeoplePack pack = Pack();
-        HistoryRun without = Run(pack, false, seed), with = Run(pack, true, seed);
+        HistoryRun without = Run(pack, false, seed), with = Run(pack, true, seed, features);
         Assert.Contains(with.World.Chronicle.Events, Told);
 
         JsonObject plain = JsonNode.Parse(WorldExporter.ToJson(without.ToExport()))!.AsObject();
@@ -90,6 +91,9 @@ public sealed class EarlyCenturiesTests : IDisposable
 
         told["authored"]!["origins"]!.AsObject().Remove("groups");
         told["authored"]!["origins"]!.AsObject().Remove("meetings");
+        told["authored"]!["origins"]!.AsObject().Remove("tribes");
+        told["meta"]!["generation"]!.AsObject().Remove("features");
+        told.Remove("features");
         told["meta"]!["generation"]!.AsObject().Remove("earlyCenturies");
         foreach (KeyValuePair<string, JsonNode?> line in told["narration"]!.AsObject().ToList())
         {

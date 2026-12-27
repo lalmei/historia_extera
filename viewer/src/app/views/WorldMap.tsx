@@ -23,6 +23,7 @@ import CampsInRelief, { type CampOnMap } from '../components/CampsInRelief';
 import { EarlyMarks, EarlyPatches } from '../components/EarlyOnMap';
 import { culturePalette, drySpots, earlyOf, groupsAt, meetingsAt, spot, type GroupAt, type MeetingAt } from '../early.ts';
 import { century, originsOf } from '../ancestry.ts';
+import { chiefIn } from '../firstPeoples.ts';
 import { techniques, type Skill } from '../evolution/stoneSkills.ts';
 import { townWidths, widthsInRelief } from '../town/onMap.ts';
 import { labelFill, type MapNames } from '../mapLabels';
@@ -327,7 +328,7 @@ export function WorldMap({
   }, [early, year, dry]);
   const freePeople = useMemo(() => free.reduce((sum, { people }) => sum + people, 0), [free]);
   const camps = useMemo<CampOnMap[]>(() => (!showEarly ? [] : [
-    ...free.map(({ group, x, y, people }) => ({ id: `group-${group.id}`, x, y, plan: { life: group.life, people, seed: group.id } })),
+    ...free.map(({ group, x, y, people, life }) => ({ id: `group-${group.id}`, x, y, plan: { life, people, seed: group.id } })),
     ...meetings.map(({ meeting, x, y, held, guests, monument }) => ({ id: `meeting-${meeting.id}`, x, y,
       plan: { life: 'Gathering' as const, people: 0, seed: meeting.id, guests: held ? guests : 0, monument: monument ? meeting.monument!.kind : undefined } })),
   ]), [showEarly, free, meetings]);
@@ -622,12 +623,13 @@ export function WorldMap({
       after={after}
     />
   );
-  const groupLine = ({ group, people }: GroupAt) => {
+  const groupLine = ({ group, people, tribe }: GroupAt) => {
     const origins = originsOf(world);
     const place = origins?.cultures.find(({ id }) => id === group.culture);
     const skill = place && techniques[place.skill as Skill]?.[language === 'fr' ? 'fr' : 'en'];
     return [
       tr('groupSize', { people }),
+      tribe && tr('ofTribe', { tribe: tribe.name, chief: chiefIn(tribe, year) }),
       place && tr('peopleSince', { years: century(place.before + year - startYear).toLocaleString(numberLocale(language)) }),
       skill && tr('knownFor', { skill: skill.toLocaleLowerCase(language) }),
     ].filter(Boolean).join(' · ');
@@ -1050,7 +1052,7 @@ export function WorldMap({
                 </>
               ) : hovered.kind === 'group' ? (
                 <>
-                  <div className="text-sm font-medium">{tr(`group${hovered.at.group.life}`)}</div>
+                  <div className="text-sm font-medium">{tr(`group${hovered.at.life}`)}</div>
                   <div className="text-[var(--ink-faint)]">{groupLine(hovered.at)}</div>
                 </>
               ) : hovered.kind === 'meeting' ? (

@@ -67,6 +67,7 @@ export const ADDED_IN: readonly { since: number; feature: string }[] = [
   { since: 72, feature: 'whether a lost thing was destroyed, left behind or carried off, and who went after it' },
   { since: 72, feature: 'what a manual teaches, and the sieges, works or roads it rests on' },
   { since: 72, feature: 'the works craftsmen and scribes began, and whether they finished them' },
+  { since: 82, feature: 'the tribes of those outside the realms, and what became of each group, in a world made with first-peoples' },
   { since: 81, feature: 'where the people of an abandoned town went, in a world made with refugees' },
   { since: 80, feature: 'what the writer of a campaign account had to go on, and why a book is wrong where it is' },
   { since: 79, feature: 'how warm each season is where a town stands' },

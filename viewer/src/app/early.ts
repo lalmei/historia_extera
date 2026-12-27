@@ -2,7 +2,8 @@ import { originsOf } from './ancestry.ts';
 import type { Land } from './planetMap.ts';
 import type { World } from './store.ts';
 import { buildGrid } from './territory.ts';
-import type { EarlyGroup, EarlyMeeting, MeetingKind, Origins, Region, WayOfLife } from './types.ts';
+import { lifeIn, tribesIn } from './firstPeoples.ts';
+import type { EarlyGroup, EarlyMeeting, EarlyTribe, MeetingKind, Origins, Region, WayOfLife } from './types.ts';
 
 /**
  * Those who lived on the land before any realm took it, and beside the realms after that.
@@ -12,10 +13,10 @@ import type { EarlyGroup, EarlyMeeting, MeetingKind, Origins, Region, WayOfLife 
  * its people did until a realm takes the ground. It is drawing only: the same file always gives the same groups,
  * and nothing is written into the history.
  */
-export interface Early { groups: EarlyGroup[]; meetings: EarlyMeeting[] }
+export interface Early { groups: EarlyGroup[]; meetings: EarlyMeeting[]; tribes?: EarlyTribe[] }
 
 /** A group in some year, where it is on the map in hundredths of its sides. */
-export interface GroupAt { group: EarlyGroup; x: number; y: number; people: number }
+export interface GroupAt { group: EarlyGroup; x: number; y: number; people: number; /** What it lives on that year. */ life: WayOfLife; tribe?: EarlyTribe }
 export interface MeetingAt { meeting: EarlyMeeting; x: number; y: number; /** Whether people still come. */ held: boolean; guests: number; monument: boolean }
 
 const PER_PLACE = 100;
@@ -72,7 +73,7 @@ export function earlyOf(world: World): Early | null {
   if (early === undefined) {
     const origins = originsOf(world);
     early = !origins?.places.length ? null
-      : origins.groups ? { groups: origins.groups, meetings: origins.meetings ?? [] }
+      : origins.groups ? { groups: origins.groups, meetings: origins.meetings ?? [], tribes: origins.tribes ?? [] }
         : imagined(world, origins);
     known.set(world, early);
   }
@@ -185,8 +186,9 @@ function meetingsOf(groups: EarlyGroup[], regions: Region[], land: { minX: numbe
 }
 
 /** Everyone who still lived for themselves in a year. */
-export function groupsAt({ groups }: Early, year: number): GroupAt[] {
-  return groups.flatMap((group) => {
+export function groupsAt(early: Early, year: number): GroupAt[] {
+  const tribes = tribesIn(early, year);
+  return early.groups.flatMap((group) => {
     if (group.fromYear > year || (group.toYear !== undefined && group.toYear <= year)) return [];
     const { stays } = group;
     let [low, high] = [0, stays.length - 1];
@@ -196,7 +198,7 @@ export function groupsAt({ groups }: Early, year: number): GroupAt[] {
       else high = middle - 1;
     }
     const { x, z, people } = stays[low];
-    return [{ group, x: x * 100, y: z * 100, people }];
+    return [{ group, x: x * 100, y: z * 100, people, life: lifeIn(group, year), tribe: tribes.get(group.id) }];
   });
 }
 
