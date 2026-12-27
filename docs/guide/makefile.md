@@ -31,8 +31,7 @@ packaging, and version updates. Run `make` or `make help` for the current target
 | `bump-dry` | Show a version bump without applying it; select the part with `PART`. |
 | `clean` | Remove .NET, viewer, documentation, and package build output. |
 
-`macos-release-upload` changes a GitHub release. The other build and package targets are
-local operations.
+`macos-release-upload` changes a GitHub release; the other build and package targets are local operations.
 
 ## Generation variables
 
@@ -43,7 +42,7 @@ make generate ARGS='--east-west-periodic --pretty'
 ```
 
 `OUT` and `SAMPLE` are empty by default, which leaves the CLI's own defaults. The other variables default to 300
-years, 8 civilizations, size 4,096 and raster 256. Make defaults to seed 42; the direct CLI defaults to seed 1. `ARGS`
+years, 8 civilizations, size 4,096 and raster 256. The seed defaults to 42 in Make and to 1 in the direct CLI. `ARGS`
 is appended after the named flags and can contain any current [CLI option](cli.md#options). `terrain-generate` takes
 the same variables; `golden` and `fingerprint` take none, because their settings are fixed.
 
@@ -59,10 +58,9 @@ make terrain-generate TERRAIN=build/terrain-worldengine
 ```
 
 `terrain-worldengine` runs WorldEngine 0.20.0 in an isolated uv environment, then invokes
-`tools/terrain/worldengine_to_raster.py`. The [terrain trial](../dev/terrain-trial.md)
-records the conversion decisions and current format limitations. `WE_WORLD` (default `build/worldengine`) holds
-WorldEngine's own output and `TERRAIN_WE` (default `build/terrain-worldengine`) the converted raster set. `WE_ARGS` goes to
-the converter.
+`tools/terrain/worldengine_to_raster.py`, which receives `WE_ARGS`. WorldEngine's own output goes to `WE_WORLD`
+(default `build/worldengine`) and the converted raster set to `TERRAIN_WE` (default `build/terrain-worldengine`). The
+[terrain trial](../dev/terrain-trial.md) records the conversion decisions and current format limitations.
 
 ## Test and version examples
 

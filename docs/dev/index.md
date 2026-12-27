@@ -1,7 +1,7 @@
 # Developer overview
 
-Historia Extera has a few runtime pieces with one data boundary between the engine and the
-reader.
+Historia Extera is a C# engine that writes a JSON export and a web viewer that reads it, with native
+apps around the two.
 
 ```text
 src/HistoryEngine/       deterministic C# simulation library
@@ -11,9 +11,9 @@ macos/                   SwiftUI host for the local viewer server
 src/HistoryEngine.Windows/  Windows host, with its server in src/HistoryEngine.LocalServer/
 ```
 
-The viewer consumes the JSON export. It does not call engine classes or own simulation
-rules. The native apps supervise local processes and embed the viewer; they do not
-reimplement the engine.
+The JSON export is the only thing that passes between engine and viewer: the viewer does not call
+engine classes or own simulation rules. The native apps supervise local processes and embed the
+viewer without reimplementing the engine.
 
 ## Repository layout
 
@@ -56,10 +56,9 @@ arguments and milestone-era snapshots, including statements that later work supe
 | Native shells | macOS and Swift Package Manager; .NET 10 SDK on Windows |
 | Documentation | uv, ProperDocs, and MaterialX |
 
-`HistoryEngine` targets `net7.0;net10.0`, uses C# 11, and has no NuGet runtime
-dependencies. The CLI and tests use .NET 10. Vintage Story integration is not present in the
-current repository; do not treat the `net7.0` target as proof of compatibility with a current
-game release.
+`HistoryEngine` targets `net7.0;net10.0`, uses C# 11, and has no NuGet runtime dependencies. The CLI
+and tests use .NET 10. Vintage Story integration is not present in the current repository, so do not
+treat the `net7.0` target as proof of compatibility with a current game release.
 
 ## First checks
 
@@ -71,8 +70,8 @@ make test
 make docs-build
 ```
 
-The .NET suite is intentionally long. Use `make test FILTER=NameFragment` while iterating and
-run the full suite before changing determinism, export, time, terrain, or system behavior.
+The .NET suite is long. Use `make test FILTER=NameFragment` while iterating and run the full suite
+before changing determinism, export, time, terrain, or system behavior.
 
 ## Read next
 

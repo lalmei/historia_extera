@@ -7,8 +7,9 @@ executable.
 dotnet run --project src/HistoryEngine.Cli -- [options]
 ```
 
-Use `--help` for the usage text compiled into the current checkout. The Makefile wraps the common runs: see the
-[Makefile reference](makefile.md). The [Simulation](../simulation/index.md) section explains what the options change.
+Use `--help` for the usage text compiled into the current checkout. The Makefile wraps the common runs (see the
+[Makefile reference](makefile.md)), and the [Simulation](../simulation/index.md) section explains what the options
+change.
 
 ## Options
 
@@ -73,125 +74,127 @@ Errors and notes go to standard error, the summary to standard output.
 
 ## Validation and reproduction
 
-World size must be positive. The current defaults use 128-unit regions, a 256-unit terrain
-lattice, and a 64-unit hydrology lattice. A periodic world size must be divisible by all
-three so the east/west seam closes on each grid.
+World size must be positive. The current defaults use 128-unit regions, a 256-unit terrain lattice, and a 64-unit
+hydrology lattice. A periodic world size must be divisible by all three so the east/west seam closes on each grid.
 
-The region grid must also have at least 16 regions per requested civilization, except with `--prehistory`. This rejects
-configurations that cannot seat the request at all. It is not a promise that every seed will
-seat the full count; a world with too little habitable land can still found fewer, and the
-summary reports the shortfall.
+The region grid must also have at least 16 regions per requested civilization, except with `--prehistory`. This
+rejects configurations that cannot seat the request at all, but it does not guarantee the full count: a world with too
+little habitable land can still found fewer, and the summary reports the shortfall.
 
-The same seed is not sufficient by itself. Exact reproduction also requires the same
-simulation-affecting configuration, terrain contents, engine behavior, and system order.
-The export records a configuration hash, system-order hash, engine version, and seed.
-`--raster` affects the presentation payload and is deliberately excluded from the simulation
-configuration hash.
+Exact reproduction takes more than the same seed. The simulation-affecting configuration, terrain contents, engine
+behavior, and system order must match too. The export records a configuration hash, system-order hash, engine version,
+and seed. `--raster` affects only the presentation payload and is excluded from the simulation configuration hash.
 
 ## Real ways
 
 By default a journey or a march is charged the straight distance between two towns, unless a road was built. With
 `--real-ways` it is charged the way a traveller could take:
 
-- **By land**, along valleys and through passes, with few river crossings, round marsh, ice and desert when the detour is
-  modest.
+- **By land**, along valleys and through passes, with few river crossings, round marsh, ice and desert when the detour
+  is modest.
 - **By river**, on the river.
 - **By sea**, along the coast, crossing at most about 64 units of open water. Forty years after shipbuilding began in
   either town, ships cross up to about 320 units. If the town loses the craft they return to the coast.
 
-A built road still counts for its own length. Trade, plague and settlement keep the straight distance. The option is part
-of the world: a continued world keeps it, and its `configHash` differs. The `/new` form has the same switch.
+A built road still counts for its own length, and trade, plague and settlement keep the straight distance. The option
+is part of the world: it changes the `configHash`, and a continued world keeps it. The `/new` form has the same
+switch.
 
 See [Trade, roads and crafts](../simulation/trade-and-crafts.md#real-ways) for what it changes in a history.
 
 ## Optional features
 
 The sections from here to [Herds and fisheries](#herds-and-fisheries) describe what `--with` can add, apart from
-[Early centuries](#early-centuries), which has a flag of its own. The other names, `land`, `mines`, `markets`, `vassals`,
-`ruins` and `reclaim`, are described with the rules and numbers of every feature in
-[Optional features](../simulation/optional-features.md). A feature that changes or adds to a history is part of `configHash`.
+[Early centuries](#early-centuries), which has a flag of its own. The other names, `land`, `mines`, `markets`,
+`vassals`, `ruins` and `reclaim`, are described in [Optional features](../simulation/optional-features.md), with the
+rules and numbers of every feature.
+
+Some features only read the history: they add to the world file and leave its events as they were. A feature that
+changes or adds to a history is part of `configHash`.
 
 ## Fires, heresies, techniques, signs and rumours
 
-`--with fires` lets towns burn, sicken from their water and build again. `--with heresies` lets teachings spread inside a faith,
-be forbidden and tried, and sometimes become a faith. `--with learning` gives the world twelve techniques to find, teach and
-lose. All three change the history.
+Three of these change the history. `--with fires` lets towns burn, sicken from their water and build again.
+`--with heresies` lets teachings spread inside a faith, be forbidden and tried, and sometimes become a faith.
+`--with learning` gives the world twelve techniques to find, teach and lose.
 
-`--with omens` adds signs in the thirty years before an ending a pack of peoples has written, and `--with old-omens` in the
-hundred years before. `--with rumours` adds how each people tells an event. Both only read the history.
+The signs and the rumours only read it. `--with omens` adds signs in the thirty years before an ending a pack of
+peoples has written, and `--with old-omens` in the hundred years before. `--with rumours` adds how each people tells
+an event.
 
 ## Legends
 
-`--with legends` adds what is still told of the dead, the ruins, the bad years, the beasts on the road, the lost things and the
-beginnings of peoples. Each legend starts from something the chronicle says and changes as it goes from town to town. It only
-reads the history.
+`--with legends` adds what is still told of the dead, the ruins, the bad years, the beasts on the road, the lost
+things and the beginnings of peoples. Each legend starts from something the chronicle says and changes as it goes from
+town to town. The feature only reads the history.
 
-In a world made from a [pack of peoples](peoples.md), no legend is about the peoples, the towns and the people an author wrote,
-blames them, or is told by them. `--with free-legends` lifts that. `--with all` does not include it.
+In a world made from a [pack of peoples](peoples.md), no legend is about the peoples, the towns and the people an
+author wrote, blames them, or is told by them. `--with free-legends` lifts that, and is not included in `--with all`.
 
 ## Beasts, daily life and roads
 
-`--with nature` adds the beasts and plants of every region, the remedies people take, and how each town eats, dresses and
-builds. `--with travel` adds what is met on every road, how long it takes, where to sleep and what to fear. Both only read the
-history.
+`--with nature` adds the beasts and plants of every region, the remedies people take, and how each town eats, dresses
+and builds. `--with travel` adds what is met on every road, how long it takes, where to sleep and what to fear. Both
+only read the history.
 
-In a world made from a [pack of peoples](peoples.md), the peoples an author wrote have no invented remedies, meals, inns or
-tolls. `--with free-peoples` lifts that. Beasts, distances and dangers are always there.
+In a world made from a [pack of peoples](peoples.md), the peoples an author wrote have no invented remedies, meals,
+inns or tolls unless you add `--with free-peoples`. Beasts, distances and dangers are always there.
 
 ## Laws, feasts and sayings
 
-`--with customs` gives each people its own laws, feasts and sayings. Every one grows from something the chronicle holds, such
-as a flood, a siege or a wise ruler, and the world file carries the id of that event. Two peoples share one only where one took
-it from the other. A law or a feast may since have been softened, forgotten or struck out. It only reads the history.
+`--with customs` gives each people its own laws, feasts and sayings. Every one grows from something the chronicle
+holds, such as a flood, a siege or a wise ruler, and the world file carries the id of that event. Two peoples share
+one only where one took it from the other. A law or a feast may since have been softened, forgotten or struck out. It
+only reads the history.
 
 In a world made from a [pack of peoples](peoples.md), a people an author wrote gets none, and no other people's
-customs name it. `--with customs,free-peoples` lifts that. `--with all` does not.
+customs name it. `--with customs,free-peoples` lifts that; `--with all` does not.
 
 ## Papers
 
 `--with papers` adds what people of the time wrote: letters, treaties, records of a trial, notices, travel notes,
 wills, reports, petitions and merchants' accounts. There are about 50 in 500 years, and never more than 90. Each rests
-on events of the chronicle and is written from where its author stood, so it may flatter, complain or lie. It only
-reads the history.
+on events of the chronicle and is written from where its author stood, so it may flatter, complain or lie. Papers only
+read the history.
 
-In a world made from a [pack of peoples](peoples.md), no paper is by, to or about the peoples, the towns and the people an
-author wrote. `--with free-peoples` lifts that. `--with all` does not include it.
+In a world made from a [pack of peoples](peoples.md), no paper is by, to or about the peoples, the towns and the
+people an author wrote, unless you add `--with free-peoples`, which `--with all` does not include.
 
 ## Secrets and hidden groups
 
-`--with secrets` adds what was behind some of the events: who knows, who lies, and a trail of clues that leads there. It also
-names a few hidden groups that would explain them. It only reads the history.
+`--with secrets` adds what was behind some of the events: who knows, who lies, and a trail of clues that leads there.
+It also names a few hidden groups that would explain them. It only reads the history.
 
-`--with plots` lets hidden groups act: they kill, steal, smuggle and stir up towns, and some are found out and tried. This changes
-the history. It brings `secrets` with it.
+`--with plots` brings `secrets` with it and changes the history. It lets hidden groups act: they kill, steal, smuggle
+and stir up towns, and some are found out and tried.
 
-In a world made from a [pack of peoples](peoples.md), neither touches the peoples, the towns and the people an author wrote.
-`--with free-peoples` lifts that. `--with all` does not include it.
+In a world made from a [pack of peoples](peoples.md), neither touches the peoples, the towns and the people an author
+wrote. `--with free-peoples` lifts that, and `--with all` does not include it.
 
 ## Early centuries
 
 A history made from a [pack with origins](peoples.md#what-came-before) starts in a country full of people, yet the
 chronicle says little until the realms appear. With `--early-centuries` it follows those people as groups of about
-forty-five until a realm takes their country. Groups move, split, join a neighbour, lose people in hard years and quarrel
-over pasture or water. Several of them meet every year at a ford, a sheltered shore or a pass, and a few such places keep
-a stone circle, a painted cave, a mound or carved rocks.
+forty-five until a realm takes their country. Groups move, split, join a neighbour, lose people in hard years and
+quarrel over pasture or water. Several of them meet every year at a ford, a sheltered shore or a pass, and a few such
+places keep a stone circle, a painted cave, a mound or carved rocks.
 
-Everything else stays as it was: the same towns, wars, people and books as without the option. Only the numbers of the
-events shift, and `configHash` differs. Without a pack that has `origins` the command stops with an error.
+The towns, wars, people and books are the same as without the option. Only the numbers of the events shift, and
+`configHash` differs. Without a pack that has `origins` the command stops with an error.
 
 ## A climate that changes
 
-With `--with climate` the world grows colder and warmer, drier and wetter, over decades and centuries. It opens in the
-climate of its map. A cold century hurts places far from the equator and high up, and can help hot lowlands; a dry one
-hurts dry country. Famines and empty villages follow. The chronicle names the few periods that stood out.
+With `--with climate` the world grows colder and warmer, drier and wetter, over decades and centuries, starting from
+the climate of its map. A cold century hurts places far from the equator and high up, and can help hot lowlands; a dry
+one hurts dry country. Famines and empty villages follow. The chronicle names the few periods that stood out.
 
 ## Herds and fisheries
 
-With `--with herds` every town keeps the beasts its land suits, and towns on the sea or a lake share its fish. Herds shrink
-after bad harvests and in a sickness of beasts, which travels with trade and with armies. Water fished by too many people
-empties for some fifteen years, and a town that lived from it may turn to other work.
+With `--with herds` every town keeps the beasts its land suits, and towns on the sea or a lake share its fish. Herds
+shrink after bad harvests and in a sickness of beasts, which travels with trade and with armies. Water fished by too
+many people empties for some fifteen years, and a town that lived from it may turn to other work.
 
-Both change the history, so `configHash` differs. They can be combined: `--with climate,herds`.
+Climate and herds both change the history, so `configHash` differs. They can be combined: `--with climate,herds`.
 
 ## Continuing a world
 
@@ -203,26 +206,24 @@ dotnet run --project src/HistoryEngine.Cli -- --out worlds/a.json.gz --seed 42 -
 dotnet run --project src/HistoryEngine.Cli -- --continue worlds/a.json.gz --years 500
 ```
 
-The second command simulates years 301 to 500 and replaces `a.json.gz`. Give `--out` another
-path to leave the shorter world alone. The result is byte-identical to a single 500-year run.
+The second command simulates years 301 to 500 and replaces `a.json.gz`. Give `--out` another path to leave the shorter
+world alone. The result is byte-identical to a single 500-year run.
 
-A state file is only valid for the engine build that wrote it and the world it was written with.
-If it cannot be used, the engine can still run the seed again from year 1, but only when `--out`
-names a different file, so that a history is never replaced by one that may differ from it. That second way
-only works for a world of the built-in terrain with settings its file records. A world made with `--terrain`,
-`--prehistory` or `--astra-seed` needs its state file.
+A state file is only valid for the engine build that wrote it and the world it was written with. If it cannot be used,
+the engine can still run the seed again from year 1, but only when `--out` names a different file, so that a history
+is never replaced by one that may differ from it. Running again works only for a world of the built-in terrain with
+settings its file records. A world made with `--terrain`, `--prehistory` or `--astra-seed` needs its state file.
 
-A world made from a [pack of peoples](peoples.md) has no state file and cannot be continued: its
-histories are dated up to its last year. Run the pack again with more `--years` instead. `--peoples`
-and `--prehistory` cannot be combined, because each founds the first realms.
+A world made from a [pack of peoples](peoples.md) has no state file and cannot be continued, because its histories are
+dated up to its last year. Run the pack again with more `--years` instead. `--peoples` and `--prehistory` cannot be
+combined, because each founds the first realms.
 
-With `--controlled`, progress is written as lines of `progress` followed by one JSON object. Its
-`phase` is `terrain`, `restoring`, `land`, `history`, `saving` or `saved`. The one `land` line holds
-the map raster in the export's encoding. A `history` line carries the year, a small census, the
-standing towns (`[x, y, people, realm, capital]`, with places as fractions from the northwest) and
-sometimes a headline. Watching a run does not change the world it writes. Send the line `stop` to end after the current
-year and save. Closing standard input abandons the run without saving, so a run does not outlive
-the program that started it.
+With `--controlled`, progress is written as lines of `progress` followed by one JSON object. Its `phase` is `terrain`,
+`restoring`, `land`, `history`, `saving` or `saved`. The one `land` line holds the map raster in the export's
+encoding. A `history` line carries the year, a small census, the standing towns (`[x, y, people, realm, capital]`,
+with places as fractions from the northwest) and sometimes a headline. Watching a run does not change the world it
+writes. Send the line `stop` to end after the current year and save. Closing standard input abandons the run without
+saving, so a run does not outlive the program that started it.
 
 ## Starting from a prehistory
 
@@ -251,65 +252,56 @@ See [Before the realms](../simulation/prehistory.md).
 }
 ```
 
-Layers may have different pixel dimensions; each is sampled over the same extent. The format describes one square world
-starting at `(0, 0)`. `worldSize` is the simulation
-extent, not the pixel count.
+Layers may have different pixel dimensions; each is sampled over the same extent. The format describes one square
+world starting at `(0, 0)`, and `worldSize` is the simulation extent, not the pixel count.
 
-`height` is required and must provide `min`, `max`, and a normalized `seaLevel` in the range
-0–1. Temperature, when supplied, must also provide `min` and `max`. Rainfall, geology,
-forest, and shrub layers are optional and use a 0–1 range when no range is declared.
-The optional water layer uses raw normalized pixels, ignoring `min` and `max`. A value
-above 0.5 marks an inland lake; height below sea level marks ocean.
+`height` is required and must provide `min`, `max`, and a normalized `seaLevel` in the range 0–1. Temperature, when
+supplied, must also provide `min` and `max`. Rainfall, geology, forest, and shrub layers are optional and use a 0–1
+range when no range is declared. The optional water layer uses raw normalized pixels, ignoring `min` and `max`. A
+value above 0.5 marks an inland lake; height below sea level marks ocean.
 
-The optional `ore` layer says how rich the deposits are, from 0 for none to 1 for the richest.
-Realms then send miners there, and nowhere else. A region counts as ore country when a tenth of
-its land reaches 0.35. Without the layer, active ground stands in for ore. The layer changes
-neither eruptions nor earthquakes, which follow `geology`.
+The optional `ore` layer says how rich the deposits are, from 0 for none to 1 for the richest. Realms then send miners
+there, and nowhere else. A region counts as ore country when a tenth of its land reaches 0.35. Without the layer,
+active ground stands in for ore. The layer changes neither eruptions nor earthquakes, which follow `geology`.
 
-`"rivers": "rivers.json"` names a file of river lines. The history then has the rivers of the map
-instead of rivers derived from its heights:
+`"rivers": "rivers.json"`, which may also be written `{ "file": "rivers.json" }`, names a file of river lines. The
+history then has the rivers of the map instead of rivers derived from its heights:
 
 ```json
 { "lines": [[12000, 300, 900, 12400, 700, 1100, 12500, 1300, 1200]] }
 ```
 
-Each line lists its points in the direction of the water, three whole numbers from 0 to 65535 for
-each point: position from west to east, position from north to south, and width. The width is
-relative to the widest river and grows as the square root of the discharge. Rivers that meet share
-a point exactly. The widest rivers count, on at most the wettest 4% of the land.
+Each line lists its points in the direction of the water, three whole numbers from 0 to 65535 for each point: position
+from west to east, position from north to south, and width. The width is relative to the widest river and grows as the
+square root of the discharge. Rivers that meet share a point exactly. The widest rivers count, on at most the wettest
+4% of the land.
 
-`"eastWestPeriodic": true` says that the east edge continues at the west edge. The loader refuses a
-map whose edges do not meet. `false` says that the map is flat, and `--east-west-periodic` is then
-refused. Say nothing and the history may be run either way.
-
-A map of part of a planet should say which part, with `"latitudes": [59, 20]`: the north edge
-first, then the south edge, in degrees, negative south of the equator. Seasons and any modeled
-climate follow it. Without it the map is read as running from pole to pole, which gives the
-southern half of a northern continent its winter in summer.
-
-When climate or ecology layers are absent, the sampler models temperature and rainfall from
-map row and elevation, then derives geology, forest, and shrub density. Modeled fields are
-not reported as measured capabilities. Missing lake data stays missing rather than turning
-every height depression into a lake.
-
-`rivers` may also be written `{ "file": "rivers.json" }`, and its file may give flows instead of widths. Each
-reach is then a line running downstream, as repeated triples of `u`, `v` and flow in m³ a second. `u` and `v` are
-fractions of the map from its northwest corner:
+The file may give flows instead of widths. Each reach is then a line running downstream, as repeated triples of `u`,
+`v` and flow in m³ a second, where `u` and `v` are fractions of the map from its northwest corner:
 
 ```json
 { "reaches": [[0.41, 0.20, 900, 0.42, 0.23, 1400], [0.45, 0.22, 600, 0.42, 0.23, 1400]] }
 ```
 
-With it, history uses these rivers instead of deriving its own.
+`"eastWestPeriodic": true` says that the east edge continues at the west edge. The loader refuses a map whose edges do
+not meet. `false` says that the map is flat, and `--east-west-periodic` is then refused. Leave the field out and the
+history may be run either way.
+
+A map of part of a planet should say which part, with `"latitudes": [59, 20]`: the north edge first, then the south
+edge, in degrees, negative south of the equator. Seasons and any modeled climate follow it. Without it the map is read
+as running from pole to pole, which gives the southern half of a northern continent its winter in summer.
+
+When climate or ecology layers are absent, the sampler models temperature and rainfall from map row and elevation,
+then derives geology, forest, and shrub density. Modeled fields are not reported as measured capabilities. Missing
+lake data stays missing rather than turning every height depression into a lake.
 
 `--terrain` takes world size from the manifest and ignores a conflicting `--size` with a
 note. The manifest bytes and every named file contribute to terrain provenance, so changing
 the pixels changes the configuration hash even when the paths stay the same.
 
-The format does not currently accept a separate ocean mask. Without river lines, hydrology
-derives rivers from height using a depression-filled drainage surface; the exported elevation
-itself is not changed. The
-[terrain trial](../dev/terrain-trial.md) explains the known interchange limits.
+The format does not currently accept a separate ocean mask. Without river lines, hydrology derives rivers from height
+using a depression-filled drainage surface; the exported elevation itself is not changed. The [terrain
+trial](../dev/terrain-trial.md) explains the known interchange limits.
 
 ## Output modes
 
@@ -324,8 +316,7 @@ make golden        # compare with the committed digest, change nothing
 make fingerprint   # replace the committed digest
 ```
 
-Only update that golden after accounting for the behavioral or exported-data change that
-moved it.
+Only update that golden after accounting for the behavioral or exported-data change that moved it.
 
 ## Examples
 

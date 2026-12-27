@@ -1,19 +1,19 @@
 # Historia Extera
 
-A world-history generator in the spirit of Dwarf Fortress's Legends mode, with a little RimWorld. It grows a planet, lets
-its first people walk across it, seats a handful of peoples, and simulates centuries of towns, rulers, faiths, wars, trade,
-plagues and masterpieces. Then it hands you the finished history to read: on a globe, on a map, in 3D, page by page, or as
-text files.
+Historia Extera generates the history of a world, in the spirit of Dwarf Fortress's Legends mode, with a little
+RimWorld. It grows a planet, lets its first people walk across it, seats a handful of peoples, and simulates centuries
+of towns, rulers, faiths, wars, trade, plagues and masterpieces. You then read the finished history on a globe, on a
+map, in 3D, page by page, or as text files.
 
-Nothing in it is a loose anecdote. A ruin says who left it and why. A proverb names the flood it grew from. A letter lies, and
-the chronicle beside it says how.
+A ruin says who left it and why, a proverb names the flood it grew from, and when a letter lies, the chronicle beside
+it says how.
 
-**[Open an example in your browser](https://tiisma.github.io/historia_extera/)**: one world and its 1,200 years of history, with nothing to
-install. It is exactly what the engine wrote, and nobody retouched it.
+**[Open an example in your browser](https://tiisma.github.io/historia_extera/)**: one world and its 1,200 years of
+history, exactly as the engine wrote it, with nothing to install.
 
 ![The world in relief](docs/screenshots/relief.webp)
 
-**What it is for**
+It is for:
 
 - **Reading** a world nobody wrote, from the dust around its star to the last year of its chronicle.
 - **Building a setting**: write your own peoples, faiths, dates and wars, and let the engine fill in everything around them
@@ -22,7 +22,7 @@ install. It is exactly what the engine wrote, and nobody retouched it.
   and town plans.
 - **Making maps**: globes, heights, climates and biomes, up to pictures that a heightmap converter can turn into a playable world.
 
-The engine is deterministic. The same terrain, seed, settings and engine version give the same history, byte for byte.
+The engine is deterministic: the same terrain, seed, settings and engine version give the same history, byte for byte.
 Everything runs on your computer, and nothing is sent anywhere. The pages are in English and French.
 
 ## Contents
@@ -56,7 +56,7 @@ Open the address it prints, usually `http://localhost:4321`, and choose **Genera
 
 ### Windows app
 
-A folder that needs nothing installed. Build it as one zip, with its checksum, in `build/release/`:
+The app is a folder, with nothing to install. Build it as a zip, with its checksum, in `build/release/`:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools/build_windows_release.ps1
@@ -91,23 +91,25 @@ The world appears in the library of the viewer. See [CONTRIBUTING.md](CONTRIBUTI
 
 ![Making a new world](docs/screenshots/new-world.webp)
 
-1. **Sky.** A galaxy, a star system and a habitable planet or moon, with its moons, giants and comets. The page tells how the
-   world formed, from the dust to its first supercontinent.
-2. **Land.** With **Evolving planet**, you watch the plates of [World Orogen Evolution](viewer/public/orogen/README.md) move for
-   1.2 billion years. They leave mountains, trenches, climates, rivers, rocks and ores. **Quick terrain** uses procedural noise
-   instead and takes a moment. The engine can also read terrain from
-   [another generator](docs/dev/terrain-trial.md), or a planet of your own.
-3. **Prehistory.** On an evolving planet, time pauses when intelligent life appears. Bands of gatherers then spread for a hundred
-   thousand years: they follow game and coasts, learn and forget skills, mix, cross open sea and live through ice ages, whose ice sheets
-   can be watched from space. Crops and herds follow. Change one cause at a time and run it again.
-4. **History.** Year 1 inherits the peoples, places and crafts of that prehistory. The simulation then runs year by year for as long as
-   you ask. You watch the population, the realms and the news while it does, and can stop early or carry it on later.
+1. **Sky.** A galaxy, a star system and a habitable planet or moon come first, with its moons, giants and comets. The
+   page tells how the world formed, from the dust to its first supercontinent.
+2. **Land.** With **Evolving planet**, you watch the plates of [World Orogen
+   Evolution](viewer/public/orogen/README.md) move for 1.2 billion years, leaving mountains, trenches, climates,
+   rivers, rocks and ores. **Quick terrain** uses procedural noise instead and takes a moment. The engine can also
+   read terrain from [another generator](docs/dev/terrain-trial.md), or a planet of your own.
+3. **Prehistory.** On an evolving planet, time pauses when intelligent life appears. Bands of gatherers then spread
+   for a hundred thousand years: they follow game and coasts, learn and forget skills, mix, cross open sea and live
+   through ice ages, whose ice sheets can be watched from space. Crops and herds follow. You can change one cause at a
+   time and run it again.
+4. **History.** Year 1 inherits the peoples, places and crafts of that prehistory, and the simulation runs year by
+   year for as long as you ask. You watch the population, the realms and the news while it does, and can stop early or
+   carry it on later.
 
 ![Prehistory](docs/screenshots/prehistory.webp)
 
 ## What the simulation lives through
 
-This is what every world has, with no option turned on.
+Every world has all of this without any option.
 
 | | |
 |---|---|
@@ -124,8 +126,8 @@ This is what every world has, with no option turned on.
 
 ## Optional mechanics
 
-Every option can be turned on by itself, in the **New world** form or with `--with <name>`. Those that change history give the same
-seed another course. The others read the finished history and add to it.
+Every option can be turned on by itself, in the **New world** form or with `--with <name>`. Those that change history
+give the same seed another course, while the others read the finished history and add to it.
 
 **The world under people's feet**
 
@@ -167,9 +169,10 @@ seed another course. The others read the finished history and add to it.
 | `travel` | Days on every road, inns, tolls, meetings and dangers. | no |
 | `omens`, `old-omens` | Signs in the thirty or hundred years before an ending that the author of the world wrote. | no |
 
-`--with all` turns on everything above. Two more, `free-legends` and `free-peoples`, let the engine also make things up about
-peoples you wrote. They are never on unless you name them. `--real-ways` makes travellers and armies follow valleys, passes,
-rivers and coasts, and `--early-centuries` follows the people who lived outside the first realms.
+`--with all` turns on everything above. Two more, `free-legends` and `free-peoples`, let the engine also make things
+up about peoples you wrote, so they are never on unless you name them. `--real-ways` makes travellers and armies
+follow valleys, passes, rivers and coasts, and `--early-centuries` follows the people who lived outside the first
+realms.
 
 On the machine this was measured on, a history of 1,000 years took two minutes with every option and a tenth less with none.
 
@@ -177,7 +180,7 @@ On the machine this was measured on, a history of 1,000 years took two minutes w
 
 ![The map](docs/screenshots/map.webp)
 
-Move the year and watch borders shift, towns rise and armies march. The chronicle of that year is beside it.
+As you move the year, borders shift, towns rise and armies march, with that year's chronicle beside them.
 
 - **Globe, flat map or 3D**, with satellite colours, clouds and the ground in relief. Fly low to see walls, roofs, fields, bridges and
   lit windows, and choose the hour for the light.
@@ -188,14 +191,14 @@ Move the year and watch borders shift, towns rise and armies march. The chronicl
 - **Town plans** with streets, walls, gates, temples and fields. They grow, burn and fall to ruin with the year, and can be saved as
   SVG.
 - **Years after** shows how the land closes over what was abandoned.
-- **Picture quality** adapts to the graphics card, so that a modest laptop can follow.
+- **Picture quality** adapts to the graphics card, so that a modest laptop can keep up.
 
 ![A town and its plan](docs/screenshots/town.webp)
 
 ## Reading a world, page by page
 
-Everything links to everything: realm → house → ruler → war → battle → town → road → faith → book. Lists filter the way you would
-ask: cities known for mining, forgotten faiths, people who died of plague.
+Pages link to one another: realm → house → ruler → war → battle → town → road → faith → book. Lists can be filtered:
+cities known for mining, forgotten faiths, people who died of plague.
 
 ![The overview](docs/screenshots/overview.webp)
 
@@ -221,37 +224,39 @@ ask: cities known for mining, forgotten faiths, people who died of plague.
 
 ## Stories to find
 
-**Secrets.** A trail starts from an event of the chronicle and gives three to five clues, each held by a person, a place or an
-object. The truth is covered until you ask, with who knows and who lies. Hidden groups and open conflicts have pages of their own.
+A **secret** starts from an event of the chronicle and leaves a trail of three to five clues, each held by a person, a
+place or an object. The truth is covered until you ask, and comes with who knows and who lies. Hidden groups and open
+conflicts have pages of their own.
 
 ![Secrets](docs/screenshots/secrets.webp)
 
-**Papers of the time.** Each was written by somebody who wanted something. The chronicle stands beside it, with one line on what the
-author leaves out.
+The **papers of the time** were each written by somebody who wanted something. The chronicle stands beside them, with
+one line on what the author leaves out.
 
 ![A paper](docs/screenshots/paper.webp)
 
-**Customs.** A law, a feast or a proverb, with the event it grew from, who breaks it and what that costs, and a calendar of the year.
+Among the **customs**, each law, feast or proverb has the event it grew from, who breaks it and what that costs, and
+there is a calendar of the year.
 
 ![Customs](docs/screenshots/customs.webp)
 
-**Legends and rumours.** The same event as four towns tell it, next to what happened.
+**Legends and rumours** show the same event as four towns tell it, beside what happened.
 
 ![Legends](docs/screenshots/legends.webp)
 
-**Journeys.** Choose a town, and the list says how many days away every other one is, on which side, in how many stages, and by land
-or water. The journey then tells what is met on which day, who takes a toll, what to fear and where to sleep, on foot, with a cart or
-on horseback, in summer and in winter.
+For a **journey**, choose a town, and the list says how many days away every other one is, on which side, in how many
+stages, and by land or water. The journey then tells what is met on which day, who takes a toll, what to fear and
+where to sleep, on foot, with a cart or on horseback, in summer and in winter.
 
 ![Travel](docs/screenshots/travel.webp)
 
-**Beasts, plants and daily life.** What lives in each country, what people take for a fever and whether it helps, and what stands on a
-poor and a rich table.
+The pages on **beasts, plants and daily life** say what lives in each country, what people take for a fever and
+whether it helps, and what stands on a poor and a rich table.
 
 ![Beasts and plants](docs/screenshots/nature.webp)
 
-**Summary sheets.** A realm, a town or a person on one printed page, with up to five situations left open for whoever writes the next
-chapter.
+A **summary sheet** puts a realm, a town or a person on one printed page, with up to five situations left open for
+whoever writes the next chapter.
 
 ![A summary sheet](docs/screenshots/sheet.webp)
 
@@ -268,13 +273,13 @@ Write as much or as little as you like. **Anything you leave out is rolled**, an
 - **Branches**: change one instruction, run the same seed, and compare.
 - **Adoption**: tick what you like in a generated history, and it holds true in every later world.
 
-If a world contradicts your history, nothing is saved, the facts are listed, and the next seeds can be tried. All of this can be
-edited in the viewer or in plain JSON. Your files are read where they are and never written to. Start from
-[`examples/peoples`](examples/peoples) and [the guide](docs/guide/peoples.md).
+If a world contradicts your history, nothing is saved: the facts are listed, and the next seeds can be tried. All of
+this can be edited in the viewer or in plain JSON, and your files are read where they are and never written to. Start
+from [`examples/peoples`](examples/peoples) and [the guide](docs/guide/peoples.md).
 
 ## What is true, what is told, what is made up
 
-Anybody who builds on a world needs to know what to rely on, so labels say where things come from:
+To build on a world, you need to know what to rely on, so labels say where things come from:
 
 - **Canon**: you wrote it.
 - **Scheduled**: you asked for it, and the engine carried it out.
@@ -304,8 +309,9 @@ Anybody who builds on a world needs to know what to rely on, so labels say where
 | My data | A folder with your peoples, terrain or planet. |
 | My settings | Save the form under a name, export it, and share it. |
 
-A seed alone does not reproduce a world. You also need the same years, peoples, size, wrapping, options, terrain and engine version.
-Every file records them. A continued history is identical to one simulated in a single run.
+A seed alone does not reproduce a world. You also need the same years, peoples, size, wrapping, options, terrain and
+engine version, all of which are recorded in every file. A continued history is identical to one simulated in a single
+run.
 
 ## Documentation
 

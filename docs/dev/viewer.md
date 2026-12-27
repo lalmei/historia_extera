@@ -10,17 +10,17 @@ hash-routed pages. The engine and viewer share no executable code.
 the `World` consumed by views. The store creates maps by typed id, event lookups, the
 historical `Timeline`, and other derived structures once per load.
 
-The body is never read with `response.json()`. `jsonSections.ts` reads the export as it
-arrives: it tracks only the top-level object, finds where each top-level value and each
-element of a top-level array ends, and passes those complete stretches to `JSON.parse`. The
-raw body and its decoded text are never held whole, so peak memory is the parsed export plus
-one network chunk. On a 260 MB world, peak RSS drops from about 1.3 GB to about 540 MB. The
-parsed export is still fully resident: steady heap stays about 1.3 times the file size,
-because every view can reach every figure and event. The reader skips the `indices` section
-of exports up to schema 56 without decoding it. It checks `schemaVersion`, the first key, as
-soon as it arrives, so a file outside the readable range is refused before the rest
-downloads. `node dev/measure-load.mjs <world.json>…` measures parse time, peak and steady
-memory through the real loader.
+The body is never read with `response.json()`. `jsonSections.ts` reads the export as it arrives: it tracks only
+the top-level object, finds where each top-level value and each element of a top-level array ends, and passes
+those complete stretches to `JSON.parse`. The raw body and its decoded text are never held whole, so peak memory
+is the parsed export plus one network chunk. On a 260 MB world, peak RSS drops from about 1.3 GB to about 540
+MB. The parsed export is still fully resident, because every view can reach every figure and event, and steady
+heap stays about 1.3 times the file size.
+
+The reader skips the `indices` section of exports up to schema 56 without decoding it. It checks
+`schemaVersion`, the first key, as soon as it arrives, so a file outside the readable range is refused before
+the rest downloads. `node dev/measure-load.mjs <world.json>…` measures parse time, peak and steady memory
+through the real loader.
 
 The loader also counts bytes as they arrive and stops once a world exceeds what the heap can
 hold: half of `performance.memory.jsHeapSizeLimit` where the browser reports it, otherwise
@@ -62,10 +62,9 @@ must match `WorldExport.CurrentSchemaVersion`. `compat.ts` accepts schemas from
 `MIN_SCHEMA_VERSION` (28) up to the current version, and fills in missing containers for older
 files. It never fabricates missing scalar facts.
 
-`compat.test.ts` loads checksum-pinned historical exports from `viewer/test-fixtures/compat/`
-through the real loader, narration, replay, and biography derivations. Raising
-the minimum readable schema is a test-coverage decision, not an inference that every
-intermediate shape probably works.
+`compat.test.ts` loads checksum-pinned historical exports from `viewer/test-fixtures/compat/` through the real
+loader, narration, replay, and biography derivations. Set the minimum readable schema by what those fixtures
+cover; do not infer that every intermediate shape probably works.
 
 When the engine adds a field, update:
 
@@ -81,35 +80,33 @@ The export stores final entity state plus the event ledger. `timeline.ts` conver
 events into “from this year onward” spans for region ownership, settlement tier, capital,
 ruler, and settlement faith. Binary search answers state at a selected year.
 
-This avoids storing one snapshot per entity per year. It also means a new historically
-changing field needs an event that fully describes each transition. Adding only a final-state
-property will make past years wrong even if the final page looks correct.
+This avoids storing one snapshot per entity per year, but it means a new historically changing field needs an
+event that fully describes each transition. Adding only a final-state property will make past years wrong even
+if the final page looks correct.
 
 `TerritoryTests` in the engine compare event replay with the exported final map. Viewer tests
 cover the TypeScript reconstruction and compatibility path.
 
-Figure pages have a separate historical-knowledge layer in `biography.ts`. It filters
-memories, outcomes, and plot visibility through the selected year. Relationships are read through
-`bondAt`, which returns the state the export kept for that year and nothing where it kept none; do
-not read a bond's own fields for a past year. The life
-arc remains retrospective because it is the year navigation control; its caption states that
-exception.
+Figure pages have a separate historical-knowledge layer in `biography.ts`, which filters memories, outcomes, and
+plot visibility through the selected year. Relationships are read through `bondAt`, which returns the state the
+export kept for that year and nothing where it kept none; do not read a bond's own fields for a past year. The
+life arc remains retrospective because it is the year navigation control, and its caption states that exception.
 
 ## War graph
 
-`warGraph.ts` turns the war list into arrows from attacker to defender, and `components/WarGraph.tsx`
-draws them in a circle of realms on the Wars page and on the page of any realm that faced at least
-two others. Only main opponents are linked, because no battle is ever fought by an ally. Realms
-start in the order of the file and are swapped while a swap removes a crossing. The order comes
-from the whole history, without a random draw, so nobody moves when the year changes. The year
-slider, `components/YearScrubber.tsx`, is the one the world map uses.
+`warGraph.ts` turns the war list into arrows from attacker to defender, and `components/WarGraph.tsx` draws them
+in a circle of realms on the Wars page and on the page of any realm that faced at least two others. Only main
+opponents are linked, because no battle is ever fought by an ally. Realms start in the order of the file and are
+swapped while a swap removes a crossing. That order comes from the whole history, without a random draw, so
+nobody moves when the year changes. The year slider, `components/YearScrubber.tsx`, is the one the world map
+uses.
 
 ## Written history
 
-`origins.ts` reads the export's `authored` section: where an entity or event comes from, which facts fall
-in which era, and which wars came of an instruction. `views/Authored.tsx` draws it at `#/authored` and
-`#/authored/<people>`, and `components/OriginBadge.tsx` holds the three labels. Without `authored` none of it
-appears, because the question of origin has no meaning there. An outcome sentence added to `Agenda.cs` also
+`origins.ts` reads the export's `authored` section: where an entity or event comes from, which facts fall in
+which era, and which wars came of an instruction. `views/Authored.tsx` draws it at `#/authored` and
+`#/authored/<people>`, and `components/OriginBadge.tsx` holds the three labels. None of it appears in a world
+without `authored`, where the question of origin has no meaning. An outcome sentence added to `Agenda.cs` also
 needs its pattern in `origins.ts` and its French under `authoredOutcomes`.
 
 `between.ts` gathers what passed between two realms, and `tensionSheet.ts` words it once for the page and
@@ -119,11 +116,12 @@ for each seed and configuration.
 
 ## Town plans
 
-`town/` draws the plan of a settlement in three steps that stay apart: `facts.ts` reads the chronicle, `layout.ts` lays out
-everything the town ever had, and `state.ts` says what stands in a year. `houses.ts` places one house for five people and
-`countryside.ts` the fields, woods and piers. `painted.ts` and `svg.ts` are the two looks, and `frame.ts` adds the names, the
-compass and the scale, for the page or for a file. The layout is computed once for a town, so nothing moves when the year changes. `town/watabou/` is a port of
-TownGeneratorOS and stays under GPL v3. `walls.ts` holds the one rule for the years a town had walls, which the map uses too.
+`town/` draws the plan of a settlement in three separate steps: `facts.ts` reads the chronicle, `layout.ts` lays
+out everything the town ever had, and `state.ts` says what stands in a year. The layout is computed once for a
+town, so nothing moves when the year changes. `houses.ts` places one house for five people and `countryside.ts`
+the fields, woods and piers. `painted.ts` and `svg.ts` are the two looks, and `frame.ts` adds the names, the
+compass and the scale, for the page or for a file. `walls.ts` holds the one rule for the years a town had walls,
+which the map uses too. `town/watabou/` is a port of TownGeneratorOS and stays under GPL v3.
 
 Both maps draw the towns themselves when they are wide enough on the screen. `onMap.ts` decides which ones and how wide,
 and `TownsOnMap.tsx` draws them. Layouts are computed one at a time while the page is idle, and a town keeps its dot until
@@ -135,20 +133,18 @@ The map consumes the exported raster and vector rivers, then overlays event-repl
 territory and dated entities. East/west-periodic metadata controls seam-aware lines and
 geometry. Logical trade routes and physical road polylines remain separate layers.
 
-`realmLabels.ts` names each realm on its largest connected part for the selected year. It
-depends only on `timeline.ownersAt`, so a name moves only when land changes hands. Realm names
-take their places before town names, larger realms first: centred on the land, else just above,
-else below, else left out. They may run over the border, because most realms are small islands
-in unclaimed land. `mapLabels.ts` then keeps town names clear of them. The flat map and the
-globe share both layouts.
+`realmLabels.ts` names each realm on its largest connected part for the selected year. It depends only on
+`timeline.ownersAt`, so a name moves only when land changes hands. Realm names take their places before town
+names, larger realms first: centred on the land, else just above, else below, else left out. They may run over
+the border, because most realms are small islands in unclaimed land. `mapLabels.ts` then keeps town names clear
+of them. The flat map and the globe share both layouts.
 
-`MapPage.tsx` holds the map's four eras. `?era=` in the hash picks one, and each mounts when first
-opened and stays mounted, except the birth, which `FormationStory` tells from its start every time.
-`birthOf` reads it from the export, so it needs no planet file, and an export without `formation` has no
-such era. `WorldMap.tsx` is the history. `SavedPlanet.tsx` opens the planet file in one
-Orogen iframe and gives its terrain to `Prehistory.tsx`. `companionName` decides whether a world has a
-planet at all. `Evolution.tsx` is the full-screen view for making a world, and hands the finished history
-to Reading.
+`MapPage.tsx` holds the map's four eras. `?era=` in the hash picks one, and each mounts when first opened and
+stays mounted, except the birth, which `FormationStory` tells from its start every time. `birthOf` reads the
+birth from the export, so it needs no planet file, and an export without `formation` has no such era.
+`SavedPlanet.tsx` opens the planet file in one Orogen iframe and gives its terrain to `Prehistory.tsx`;
+`companionName` decides whether a world has a planet at all. `WorldMap.tsx` is the history. `Evolution.tsx` is
+the full-screen view for making a world, and hands the finished history to Reading.
 
 The story's supercontinent comes from `public/orogen/historia-start.js`, a worker that rebuilds the plates'
 first moment from the seed and `PLATE_START`, the settings `evolutionURL` uses too. It takes about three
@@ -162,9 +158,10 @@ Every globe is steered by `public/orogen/historia-globe.js`, in the planet page 
 and one globe or flat map choice for the eras inside it. `MapStage.tsx` is the space they are drawn in.
 Overlays count in hundredths of the stage's shorter side, from its top left corner.
 
-The planet page always turns its globe, unless the system asks for reduced motion, and always shows it in
-the world's own sky. `systemSky.ts` takes the stars from `nightSky.ts` and the star's colour and width from
-`skyScene.ts`, and `PlanetFrame.tsx` hands them to the page's `sky()`. The other eras' globes have neither.
+The planet page always turns its globe, unless the system asks for reduced motion, and always shows it in the
+world's own sky. `systemSky.ts` takes the stars from `nightSky.ts` and the star's colour and width from
+`skyScene.ts`, and `PlanetFrame.tsx` hands them to the page's `sky()`. The other eras' globes neither turn by
+themselves nor have a sky.
 
 The globe's ground comes from `world.relief`. Exports without it have only the square samples, so
 `useMapSurface.ts` reads the relief from the planet file instead.
@@ -173,19 +170,19 @@ A relief has cells about forty kilometres wide, so the map draws finer ground th
 `public/orogen/historia-ground.js` draws any window of the planet at any size, in workers: coasts that wander,
 ranges with crests, hills, valleys along the rivers, and dunes. One noise on the globe serves every distance,
 and each feature appears once a pixel is small enough for it. `historia-detail.js` paints the whole planet 4096
-wide and what is seen from near as tiles. The globe lays them with Orogen's own patch and `flatGround.ts` draws
-them on the flat map. All of it is drawing. Nothing is read back into the chronicle,
-and the first coarse picture stays on screen until the finer one is ready.
+wide and what is seen from near as tiles, which the globe lays with Orogen's own patch and `flatGround.ts` draws
+on the flat map. The first coarse picture stays on screen until the finer one is ready. All of this is drawing,
+and nothing is read back into the chronicle.
 
 The Biome terrain, the default of the maps, colours the ground by what grows there, with the palette and light of the
 game map previews (`dev/export-game.mjs`). The engine's thirteen biomes are divided into the twenty countries of
 those maps (`countries.ts`) by the climate usual around them and by the ground.
 
-The 3D button opens `historia-land.html`, a second page for `GlobeViewport.tsx` with the same interface as the globe's.
-`historia-land.js` builds the planet from square tiles, finer towards the reader, with the heights and pictures the
-same workers dig. Borders, rivers and roads are painted on the tiles, and marks and names are placed over them and hidden
-behind mountains. The camera turns about a place on the ground. Towns stand in it
-as soon as they are 30 pixels wide, and are marks from farther away.
+The 3D button opens `historia-land.html`, a second page for `GlobeViewport.tsx` with the same interface as the
+globe's. `historia-land.js` builds the planet from square tiles, finer towards the reader, with the heights and
+pictures the same workers dig. Borders, rivers and roads are painted on the tiles, and marks and names are
+placed over them and hidden behind mountains. The camera turns about a place on the ground. Towns stand in it as
+soon as they are 30 pixels wide, and are marks from farther away.
 
 `TownsInRelief.tsx` chooses the towns in view and builds them one at a time while the page is idle, from the same layout
 and state as their plans. `town/solid.ts` gives a plan its heights: walls, pitched roofs, ramparts, towers, gates, bridges
@@ -220,23 +217,22 @@ remember their own terrain.
   `boundingSphere`.
 
 Realms are held by squares of the world grid. `historia-borders.js` gives each square the shape its ground
-suggests, once per world and in a worker, and `borders.ts` joins the lines of the selected year into realms.
-The squares show only when the ground cannot be drawn. Pointing at the map finds the region by its shape. "Planet evolution" keeps the colours by height. On the globe,
-borders and rivers are a picture of their own, drawn again for the part in view when the globe comes to rest.
+suggests, once per world and in a worker, and `borders.ts` joins the lines of the selected year into realms. The
+squares show only when the ground cannot be drawn, and pointing at the map finds the region by its shape. On the
+globe, borders and rivers are a picture of their own, drawn again for the part in view when the globe comes to
+rest. "Planet evolution" keeps the colours by height.
 
 `ways.ts` finds the ways of a chronicle on its coarse raster, and the maps show those first. `historia-ways.js` then
 looks for each again on the fine ground, once per world and in a worker, and the maps change over when it is done. A way
 stays within 190 km of the line it had. Town gates and journeys still use the coarse line.
 
-The cosmology view consumes `world.cosmology`. Galaxy diagrams, system strips, bodies, and
-the night-sky texture are presentation derived from exported parameters. `nightSky.ts`
-renders an all-sky galactic map. It does not use `CelestialOrientation`, map location, or the
-selected civic year.
+The cosmology view consumes `world.cosmology`. Galaxy diagrams, system strips, bodies, and the night-sky texture
+are presentation derived from exported parameters. `nightSky.ts` renders an all-sky galactic map and does not
+use `CelestialOrientation`, map location, or the selected civic year.
 
-The viewer should not infer facts the export did not state. Examples include physical
-appearance for figures, a durable id for a disaster, local sky coordinates, and causes not
-present in an event. A missing fact should produce a shorter description or a compatibility
-notice.
+The viewer should not infer facts the export did not state, such as physical appearance for figures, a durable
+id for a disaster, local sky coordinates, or causes not present in an event. A missing fact should produce a
+shorter description or a compatibility notice.
 
 ## Coats of arms
 
@@ -306,19 +302,18 @@ server. `ViewerServer.swift` finds the runtime, uses local port 4321, starts Ast
 health, and loads it in `WKWebView`. Requests bypass ordinary web caching so regenerated worlds
 are visible.
 
-The developer app built by `make macos-run` uses the checkout and installed Node/.NET tools.
-The release package contains Node, a self-contained CLI, viewer source, and dependencies. At
-first launch it copies the read-only bundled runtime to a versioned cache path without spaces;
-worlds are kept separately in Application Support.
+The developer app built by `make macos-run` uses the checkout and installed Node/.NET tools. The release package
+contains Node, a self-contained CLI, viewer source, and dependencies. At first launch it copies the read-only
+bundled runtime to a versioned cache path without spaces; worlds are kept separately in Application Support.
 
-Closing the app stops the local server. Swift owns process lifetime only; all generation still
-passes through the C# CLI and all history rendering stays in React.
+Closing the app stops the local server. Swift owns process lifetime only: all generation still passes through
+the C# CLI, and all history rendering stays in React.
 
 ## Native Windows app
 
-`src/HistoryEngine.Windows` is one program with two faces. Opened normally it is a window: a
-short menu above a WebView2 control. Started as `"Historia Extera.exe" --engine …` it is the
-command line engine, which is how the window runs it.
+`src/HistoryEngine.Windows` is one program that starts in two ways. Opened normally it is a window: a short menu
+above a WebView2 control. Started as `"Historia Extera.exe" --engine …` it is the command line engine, which is
+how the window runs it.
 
 `src/HistoryEngine.LocalServer` answers the pages. It is a C# counterpart of
 `viewer/dev/world-generator.mjs` and `orogen-terrain.mjs`, so the app carries neither Node nor
@@ -350,8 +345,8 @@ is not committed.
 
 ## Adding a view or entity route
 
-Start with the export contract, not the component. Confirm whether the page needs final state,
-event replay, yearly series, or a new exported fact. Then:
+Start with the export contract. Confirm whether the page needs final state, event replay, yearly series, or a
+new exported fact. Then:
 
 1. add or verify the TypeScript type and id prefix;
 2. add store lookup or replay derivation;
@@ -360,5 +355,5 @@ event replay, yearly series, or a new exported fact. Then:
 5. define older-schema behavior;
 6. add focused tests and run TypeScript/Astro checks.
 
-Keep engine facts out of viewer-only prose when they need to remain filterable, comparable, or
-available to another consumer. Those belong in the export.
+Engine facts that need to remain filterable, comparable, or available to another consumer belong in the export,
+not in viewer-only prose.

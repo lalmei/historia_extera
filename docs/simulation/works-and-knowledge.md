@@ -1,16 +1,16 @@
 # Works, books and knowledge
 
-This page covers the things people make and leave behind: treasures, books, libraries, and what a realm knows or
-believes. It says who orders a work, how it travels, how it is lost, and how some of it comes back. It also covers how
-many people can read, who watches the sky, and which towns know a difficult craft.
+Treasures, books and libraries are ordered, carried about, lost, and sometimes found again, and what a realm knows or
+believes can go with them. How many people can read, who watches the sky, and which towns know a difficult craft are
+described here too.
 
-Nearly all of it is done by one system, `artifacts`. The twelve techniques that a world can find and lose are an
+Nearly all of it is done by one system, `artifacts`. The twelve techniques that a world can find and lose belong to an
 option, `learning`: see [Optional features](optional-features.md).
 
 ## When it runs
 
-**System `artifacts`** runs last of all, every season. Works are made, copied, given, sought and studied in the
-opening season. The other three seasons only settle the estates of the dead, so that an heir does not wait a year.
+The system `artifacts` runs every season, last of all. Works are made, copied, given, sought and studied in the opening
+season. The other three seasons only settle the estates of the dead, so that an heir does not wait a year.
 
 Within the opening season the order is: works in progress, reading and writing, new works, houses of letters, careers
 of scribes, estates and gifts, copies of books, lost things and searches, then the sky and what is made of it.
@@ -18,7 +18,7 @@ of scribes, estates and gifts, copies of books, lost things and searches, then t
 ## Objects
 
 There are eight kinds: **regalia** (a crown or sceptre), **weapon**, **relic**, **book**, **idol**, **jewel**,
-**clothing** and **armour**. Each is one object with a maker where one is known, a holder and a history.
+**clothing** and **armour**. Each object has a holder and a history, and a maker where one is known.
 
 ### How one is made
 
@@ -28,19 +28,19 @@ Only towns and cities make them. The yearly chance starts at 0.0022 and is multi
 - 1.7 for a city, and 1.5 for a capital;
 - the realm's tradition, piety and learning.
 
-The town's living, its workshops, its ruler and the realm's values then decide the kind. A shrine town makes relics and
-idols. A capital with a goldsmith within reach may make regalia for its ruler. A realm at war, or lately at war, makes
-more armour. A town with three objects makes no more, though plunder and inheritance can bring it above that. Books
-have their own limit, below.
+The kind then depends on the town's living, its workshops, its ruler and the realm's values. A shrine town makes relics
+and idols, while a capital with a goldsmith within reach may make regalia for its ruler. A realm at war, or lately at
+war, makes more armour. A town with three objects makes no more, though plunder and inheritance can bring it above that.
+Books have their own limit, below.
 
 ### Works to order
 
 A master craftsman may look for somebody to work for: a ruler without regalia, an officer who has seen battle, a cleric
-who wants an idol, a couple lately married, a holder of office. A commission takes one to four years of work, and a
-year can pass without progress. If the patron dies, the heir keeps it going in 60% of cases. A craftsman may also spend
-years on a **masterpiece**, and a scribe on a book of their own.
+who wants an idol, a couple lately married, a holder of office. A commission takes one to four years of work, and a year
+can pass without progress. If the patron dies, the heir keeps it going in 60% of cases.
 
-These are long goals of a person, called undertakings. See [People and their lives](people.md).
+A craftsman may also spend years on a **masterpiece**, and a scribe on a book of their own. All of these are
+undertakings, the long goals of a person described in [People and their lives](people.md).
 
 ### How objects move
 
@@ -61,22 +61,20 @@ These are long goals of a person, called undertakings. See [People and their liv
 
 ## Lost things and those who look for them
 
-A thing left behind can return in two ways.
+If people live where a thing was left behind, there is a chance of 0.0005 a year that they find it. Otherwise somebody
+has to go looking.
 
-**By chance.** If people live on the spot, there is a chance of 0.0005 a year that they find it.
+Each year each lost thing has a chance of 0.5% to call a seeker. Family of its owner or maker come first, then friends,
+then clerics of a relic's faith and scribes who have a book that names it. A seeker is an adult under 55 and never a
+ruler or regent. The search has steps: ask those who may know, read what was written, go to the place, search the
+ground. It must be finished within twelve years, and the roads carry the usual dangers.
 
-**By a search.** Each year each lost thing has a chance of 0.5% to call somebody. Family of its owner or maker come
-first, then friends, then clerics of a relic's faith and scribes who have a book that names it. A seeker is an adult
-under 55 and never a ruler or regent. The search has steps: ask those who may know, read what was written, go to the
-place, search the ground. It must be finished within twelve years.
+The last step succeeds in 20% of cases, plus 10% for every earlier search of the same thing, up to 50%. The quest ends
+there, found or not, but what the seeker learned stays on record, so the next one starts further along.
 
-The last step succeeds in 20% of cases, plus 10% for every earlier search of the same thing, up to 50%. One search ends
-the quest, found or not. What a seeker learned stays on record, so the next one starts further along. The roads carry
-the usual dangers.
-
-For a book, the original comes first. A lost copy is only sought when the original cannot be found and nobody can read
-the book anywhere. A written people can forbid the return of what it lost, for as long as its author chooses: see
-[Your own peoples](../guide/peoples.md).
+For a book, the original comes first: a lost copy is only sought when the original cannot be found and nobody can read
+the book anywhere. A written people can forbid the return of what it lost, for as long as its author chooses: see [Your
+own peoples](../guide/peoples.md).
 
 ## Books
 
@@ -89,10 +87,10 @@ the book anywhere. A written people can forbid the return of what it lost, for a
 | The world | cosmology, itinerary, history of an object |
 | How to do a thing | siege manual, craft manual, route book |
 
-A book is written from what its author could know. It stores which facts it rests on, and it can be wrong: memory can slip
-once an event is 25 years old, and each retelling of a legend changes a detail or two. A **legend** here is a book
-about somebody dead for at least fifty years, made from an older work. It is part of every world, and is not the
-optional `legends` feature.
+A book is written from what its author could know, and it stores which facts it rests on. It can still be wrong: memory
+can slip once an event is 25 years old, and each retelling of a legend changes a detail or two. A **legend** here is a
+book about somebody dead for at least fifty years, made from an older work. Every world can have them, and they are
+separate from the optional `legends` feature.
 
 ### Who orders one
 
@@ -102,7 +100,7 @@ a priest, love of trade that of a merchant, and learning helps the rest. A scrib
 
 A scribe may also write for years on a subject of their own choice. **Manuals** come from experience: somebody of 45 or
 more who stood at a siege and is now at least a captain, or who has been a master for ten years, may write down what
-they know, once in a life. A manual improves nothing in the simulation; it records what its author knew.
+they know, once in a life. A manual records what its author knew and improves nothing in the simulation.
 
 Annals and chronicles can be continued later by another hand.
 
@@ -117,12 +115,12 @@ How many different works a town keeps depends on its house of letters.
 | Library | 30 |
 | University | 40 |
 
-No new book is begun and no copy sent where the shelf is full. Plunder and inheritance are not refused.
+Where the shelf is full, no new book is begun and no copy sent, but plunder and inheritance are still taken in.
 
-Some books are never copied. The others can have up to eight copies, more where the realm has more readers, and a
-manual at most one. A book that can be copied is, in 10% to 32% of years. That needs a bookbinder, and a destination: a
-town of the same realm, a town of the same faith for a religious book, or a town at the other end of a trade route.
-Libraries attract copies. A town that once had a copy does not get the same book again this way.
+Some books are never copied. The others can have up to eight copies, more where the realm has more readers, and a manual
+at most one. In 10% to 32% of years, a book that can be copied gains a copy, if there is a bookbinder and somewhere to
+send it: a town of the same realm, a town of the same faith for a religious book, or a town at the other end of a trade
+route. Libraries attract copies. A town that once had a copy does not get the same book again this way.
 
 ### How books are lost
 
@@ -169,38 +167,38 @@ disaster, when its town is abandoned, or when it becomes a greater house.
 ### Careers of scribes
 
 A scribe rises through posts named by their people's government: **copyist**, **secretary**, **keeper** of a library,
-**master** at a university, and its **rector**. Secretary takes eight years. A house has one keeper, a university three
-masters and one rector, and the last two need some renown, which comes from books written and copies made of them. A
-post ends when the house ends, the town changes hands, or its holder moves or leaves the calling.
+**master** at a university, and its **rector**. Secretary takes eight years. A house has one keeper, and a university
+three masters and one rector. Those last two posts need some renown, which comes from books written and copies made of
+them. A post ends when the house ends, the town changes hands, or its holder moves or leaves the calling.
 
-This part of the code is called `Letters`. It has nothing to do with letters people send, which belong to the optional
-`papers` feature.
+The code calls this part `Letters`. The letters people send are something else, and belong to the optional `papers`
+feature.
 
 ## The sky
 
 Comets are fixed when the world is made, and return on their own periods whether or not anybody looks. See
 [Cosmology and scientific scope](../dev/cosmology.md#comet-returns-and-historical-observations).
 
-**Watching.** When a comet returns bright enough, each realm may write it down. That needs a living scribe or cleric.
-The chance rises with their learning, their realm's learning and the brightness, and falls in war. Dim comets are only
-noted if they return at least 25 years apart.
+When a comet returns bright enough, each realm that has a living scribe or cleric may write it down. The chance rises
+with their learning, their realm's learning and the brightness, and falls in war. Dim comets are only noted if they
+return at least 25 years apart.
 
-**Claims.** A watcher may say what the comet is. A **claim** has one of two forms:
+A watcher may also say what the comet is. Such a **claim** has one of two forms:
 
 - *measured*: it will return in so many years. This takes an earlier sighting on record, and a learned author. The sky
   answers it: right within a year, or wrong;
 - *mythic*: it means something. The sky cannot answer it, and the engine does not judge it.
 
-Piety and zealotry make the second more likely. A living author who is proved right gains by it, and one proved wrong is
-humiliated and may gain a rival.
+Piety and zealotry make the mythic form more likely. A living author who is proved right gains by it, and one proved
+wrong is humiliated and may gain a rival.
 
 ## How a reading travels
 
-A realm **holds** a reading while its author lives there, or while a surviving work that states it is in one of its
-towns. So a reading can arrive with a copy, a person or a conquered town, and can be lost with a fire or a death. A
-recovered book brings its reading back.
+What a claim says about the sky is a reading of it, and readings can spread. A realm **holds** one while its author
+lives there, or while a surviving work that states it is in one of its towns. So a reading can arrive with a copy, a
+person or a conquered town, and can be lost with a fire or a death. A recovered book brings its reading back.
 
-Holding is not believing. A realm gives each reading it holds a **standing**:
+A realm need not believe what it holds. It gives each reading a **standing**:
 
 | Standing | Meaning |
 |---|---|
@@ -209,19 +207,19 @@ Holding is not believing. A realm gives each reading it holds a **standing**:
 | Disputed | The realm teaches a stronger rival reading |
 | Set aside | It suits the realm very badly |
 
-The realm's values decide this, not whether the reading is true. A claim by somebody of a foreign faith is worse
+The realm's values decide this, whether or not the reading is true. A claim by somebody of a foreign faith is worse
 received, above all by a zealous realm. Standings are kept with the claim, and make no event.
 
 ## Crafts a town knows
 
 Six learned crafts have to be known in a town before anybody can work there: goldsmith, glassblower, shipwright, dyer,
-apothecary and bookbinder. The engine calls this knowledge a **practice**. The `grades` system updates it once a year.
+apothecary and bookbinder. The engine calls this knowledge a **practice**, and the `grades` system updates it once a
+year.
 
-- **At the start** a town whose land offers the materials may know a craft.
-- **It spreads** slowly along trade routes, or comes with a craftsman who moves.
-- **It can arise** on its own only for shipwrights in harbour cities and bookbinders beside a monastery.
-- **It is lost** when the town is abandoned, when a sack kills a third of the people, or after thirty years without a
-  market for it.
+At the start, a founding capital may know a craft if its own ground offers the materials. From there the craft spreads
+slowly along trade routes, or comes with a craftsman who moves. Only shipwrights in harbour cities and bookbinders beside a monastery can arise on
+their own. A town loses a practice when it is abandoned, when a sack kills a third of the people, or after thirty years
+without a market for it.
 
 What these crafts make and need is on [Trade, roads and crafts](trade-and-crafts.md).
 
@@ -236,14 +234,13 @@ What these crafts make and need is on [Trade, roads and crafts](trade-and-crafts
 
 ## Options
 
-Everything on this page is always on and has no setting of its own. With `--with`:
+Everything on this page is always on and has no setting of its own. Some [optional features](optional-features.md) add
+to it, through `--with`:
 
 - `learning` adds twelve techniques that are found, taught and lost;
 - `legends` adds what is still told of the dead and of lost things;
 - `papers` adds letters, treaties and other writings of the time;
 - `ruins` describes what is left of abandoned places, libraries included.
-
-See [Optional features](optional-features.md).
 
 ## What is recorded, and where to read it
 
@@ -264,7 +261,7 @@ sky and what was made of it. Crafts are on the pages of towns and realms.
 
 - Only comets give rise to claims. No other field of knowledge has them.
 - Ordinary objects are not modelled. An artifact is one of the few that somebody would remember.
-- Literacy is one number for a town. It does not say who reads.
+- Literacy is one number for a town, and does not say who reads.
 - Only what was left behind can return. What was taken by unknown hands is not followed.
 
 ## In the code

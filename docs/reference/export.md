@@ -1,12 +1,13 @@
 # World export format
 
-The engine and viewer communicate through one self-contained JSON document. The engine writes
-it; the viewer never calls back into the simulation for missing state.
+The engine and viewer communicate through one self-contained JSON document. The engine writes it,
+and the viewer never calls back into the simulation for missing state.
 
-`WorldExporter.FromJson` can deserialize the transfer document. It does not reconstruct a
+`WorldExporter.FromJson` can deserialize the transfer document, but it does not reconstruct a
 mutable `WorldState`: resuming a simulation needs the engine's own `.state.gz` file beside the
-export, which is not part of this contract and is tied to one engine build. The export also does not contain a complete
-generation recipe: retain the original configuration and external terrain for reproduction.
+export, which is not part of this contract and is tied to one engine build. The export also does not
+contain a complete generation recipe, so retain the original configuration and external terrain for
+reproduction.
 
 The current engine writes schema 78. The current viewer reads schemas 28 through 78. There is
 no checked-in JSON Schema file: the authoritative writer shape is
@@ -42,8 +43,8 @@ event's index under its year, its kind, and each of `subject`, `object`, `locati
 `extra`. Measured in the viewer on a 310,746-event world, that pass takes 272 ms against the
 3.0 s the file's own `JSON.parse` costs.
 
-Plagues and disasters do not have top-level entity arrays. The viewer reconstructs their
-list entries from events. Consumers must not invent durable ids for them.
+Plagues and disasters do not have top-level entity arrays. The viewer reconstructs their list
+entries from events, and consumers must not invent durable ids for them.
 
 The terrain timing fields are estimates, calculated from sample counts at a fixed 1.5 ms per
 sample. They are planning figures for the future game adapter, not measured runtime in a
@@ -107,9 +108,9 @@ optional field is marked with `?`.
 | `houses` | See [Libraries and universities](#libraries-and-universities-schema-73). |
 | `artifacts` | `kind` (`Regalia`, `Weapon`, `Relic`, `Tome`, `Idol`, `Jewel`, `Clothing`, `Armor`), `creatorId?`, `patronId?`, `originSettlementId`, `religionId?`, `tomeContents?`, `createdYear`, `holderId?`, `ownerId?`, `lostYear?`, `provenance`, `dyed?`, `houseId?`. |
 
-`fortunes` are the pressures `weariness`, `calamity`, `triumph` and `grievance`. `effectiveValues` are the six values
-a realm was
-governed by in the last year, which its ruler and its fortunes have bent away from those of its culture.
+`fortunes` are the pressures `weariness`, `calamity`, `triumph` and `grievance`. `effectiveValues`
+are the six values a realm was governed by in the last year, which its ruler and its fortunes have
+bent away from those of its culture.
 
 `tomeContents` is present on written works. It has the `kind`, `subjectId`, `contextId?`, `copyLimit`, the sky
 readings it
@@ -365,10 +366,10 @@ settlement that never held one. A craft lost and learned again is two entries.
   omitted where nobody is named or the record does not know.
 - `lostYear` and `loss` (`Abandoned`, `Sacked` or `Decline`) are omitted while the craft is held.
 
-A holding is the knowing alone. Working a craft in a given year also took materials and a market,
-which this list does not record. Nothing is written on a civilization: a realm holds no craft, and
-a town that changes hands keeps its own without a new entry. A reader who wants to know what a
-realm’s towns knew crosses these years with whoever held the town’s region.
+A holding records only that the craft was known. Working a craft in a given year also took materials
+and a market, which this list does not record. Nothing is written on a civilization: a realm holds
+no craft, and a town that changes hands keeps its own without a new entry. A reader who wants to
+know what a realm’s towns knew crosses these years with whoever held the town’s region.
 
 ## The ways of a trade route (schema 77)
 
@@ -641,9 +642,10 @@ A person who sets out to found one has an undertaking of kind `Founding`, whose 
 `rung` is `Copyist`, `Secretary`, `Keeper`, `Master` or `Rector`, and `title` what the realm called it. The last
 three are posts and have a `houseId`.
 
-A stage ends when the next begins, or at a death. `cause` is there only when a post was lost: the house was
-destroyed or abandoned, the town changed hands, or the holder moved away or left letters. The stage after it is
-then `Secretary`. So the last stage is where somebody stood, and the highest one may come before it.
+A stage ends when the next begins, or at a death. `cause` is there only when a post was lost: the
+house was destroyed or abandoned, the town changed hands, or the holder moved away or left letters.
+The stage after it is then `Secretary`, so the last stage is where somebody stood, and the highest
+one may come before it.
 
 `artifacts[].tomeContents.authorTitle` is where the scribe who wrote a book stood that year, and `authorHouseId`
 the house they had a post in. Both are absent on a book no scribe wrote.
@@ -761,9 +763,9 @@ optional `subject`, `object`, `location`, `extra`, and string-valued `data`. `No
 form the default narrative spine; `Routine` events remain available on entity pages and in
 the full record.
 
-The event list is chronological. Event ids are assigned in append order and equal their
-array indices, so an event's id is also its position — which is what makes an index of
-integers into `events` possible for a consumer to build.
+The event list is chronological. Event ids are assigned in append order and equal their array
+indices, so an event's id is also its position, and a consumer can build an index of integers into
+`events`.
 
 Most top-level entity records describe final state. The viewer replays ownership,
 settlement-tier, capital, reign, and faith-change events to answer earlier-year questions.
@@ -799,40 +801,40 @@ event facts instead of partially substituting templates.
 
 ## Numbers and empty containers
 
-Since schema 57, two things about how the document is written are part of the contract.
+Since schema 57, these two rules for how the document is written are part of the contract.
 
-**Numbers are written at the precision they are read at.** A double is rounded to three
-decimal places, extended below 0.1 until it carries three significant digits — so a
-disposition of `0.7269980808848671` is written `0.727`, and a comet mass of `9.66e-11` keeps
-its digits rather than becoming zero. No value moves by more than 0.0005, and below 0.1 by no
-more than half a percent of itself. Rounding happens in the writer only; the simulation's own
-state is untouched, and the values in the file are not what the engine computed with.
+**Numbers are written at the precision they are read at.** A double is rounded to three decimal
+places, extended below 0.1 until it carries three significant digits, so a disposition of
+`0.7269980808848671` is written `0.727`, and a comet mass of `9.66e-11` keeps its digits rather than
+becoming zero. No value moves by more than 0.0005, and below 0.1 by no more than half a percent of
+itself. Rounding happens in the writer only; the simulation's own state is untouched, and the values
+in the file are not what the engine computed with.
 
-**Empty lists and dictionaries are omitted.** A figure who never marched carries no
-`campaigns` key rather than an empty array. An absent container means none, exactly as an
-empty one did, and every consumer must read it that way — this is the same rule that already
-applied to a container an older export predates.
+**Empty lists and dictionaries are omitted.** A figure who never marched carries no `campaigns` key
+rather than an empty array. An absent container means none, exactly as an empty one did, and every
+consumer must read it that way. The same rule already applied to a container an older export
+predates.
 
 ## Canonical JSON and fingerprints
 
 `WorldExporter.ToJson` writes compact JSON by default. `--pretty` changes whitespace, so it
 is not the byte-canonical form.
 
-A world file may be stored gzipped. `WorldFile.Write` compresses when the path ends `.gz`, and
-the dev server's generator writes `world-*.json.gz` for the library — a world is the same few
-hundred strings repeated, so gzip keeps about a tenth of it. Compression belongs to the file, not
-the document: the schema version is unchanged, the fingerprint is taken over the inflated JSON,
-and every reader (`WorldFile.Read`, the dev server, the viewer) detects gzip by its magic bytes
-rather than its name. The dev server sends a gzipped world with `Content-Encoding: gzip`; a
-static host that does not is still read, because the viewer inflates what it is given.
+A world file may be stored gzipped. `WorldFile.Write` compresses when the path ends `.gz`, and the
+dev server's generator writes `world-*.json.gz` for the library. A world is the same few hundred
+strings repeated, so gzip keeps about a tenth of it. Compression belongs to the file, not the
+document: the schema version is unchanged, the fingerprint is taken over the inflated JSON, and
+every reader (`WorldFile.Read`, the dev server, the viewer) detects gzip by its magic bytes rather
+than its name. The dev server sends a gzipped world with `Content-Encoding: gzip`; a static host
+that does not is still read, because the viewer inflates what it is given.
 
 `WorldExporter.Fingerprint` hashes canonical JSON after clearing the engine version, schema
 version, and narration syntax version. Those values describe the file contract rather than
 the simulated history. Adding exported facts still changes the fingerprint even if the
 underlying system decisions do not.
 
-The export deliberately has no generation timestamp. Identical inputs can therefore produce
-byte-identical canonical output.
+The export has no generation timestamp, so identical inputs can produce byte-identical canonical
+output.
 
 ## Compatibility rules
 
@@ -841,16 +843,16 @@ version. For readable versions, compatibility code fills missing containers with
 containers but never invents missing facts. A banner lists the later additions the export
 predates.
 
-Filling containers is no longer only an older-file concern. From schema 57 any container can
-be absent from any object because it was empty, so a consumer must handle a missing list
-everywhere the schema allows one, not only where a later version introduced one.
+From schema 57 any container can be absent from any object because it was empty, so a consumer must
+handle a missing list everywhere the schema allows one, and not only where a later version
+introduced one.
 
 For another consumer:
 
 1. Check `schemaVersion` before reading the document.
 2. Preserve unknown event kinds, series, and fields when possible.
-3. Do not interpret an absent field as a default unless the schema contract says so — an
-   absent *container* is the one case where it does, and means none.
+3. Do not interpret an absent field as a default unless the schema contract says so. An absent
+   *container* is the one case where it does, and means none.
 4. Use `meta.seed`, `configHash`, `systemOrderHash`, and `engineVersion` together when
    comparing provenance.
 5. Keep narration optional; structured event facts are the durable record.

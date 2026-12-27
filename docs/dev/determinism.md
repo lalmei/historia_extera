@@ -5,9 +5,9 @@ The engine contract is:
 > The same seed, simulation-affecting configuration, system list, and implementation produce
 > the same canonical exported history byte for byte.
 
-`meta.seed`, `meta.configHash`, `meta.systemOrderHash`, and `meta.engineVersion` identify
-those inputs in an export. A seed alone does not identify the world when years, topology,
-terrain, system order, or engine behavior differ.
+`meta.seed`, `meta.configHash`, `meta.systemOrderHash`, and `meta.engineVersion` identify those inputs
+in an export. A seed alone does not identify the world when years, topology, terrain, system order, or
+engine behavior differ.
 
 ## Decision-path rules
 
@@ -21,15 +21,15 @@ terrain, system order, or engine behavior differ.
   difference could cross a decision threshold.
 - The tick loop mutates state sequentially. Parallel work would need a deterministic
   collect-then-apply boundary.
-- System name, order, and non-annual cadence contribute to `SystemOrderHash`. A feature that adds a system
-  therefore changes it. A feature that only reads the history does not, and shows in `ConfigHash` alone.
+- System name, order, and non-annual cadence contribute to `SystemOrderHash`. A feature that adds a
+  system therefore changes it, while one that only reads the history shows in `ConfigHash` alone.
 - Every simulation-affecting `WorldConfig` field contributes to `ConfigHash`. The seed is
   exported beside it and map-raster resolution is presentation-only.
 
-`DeterminismGuardTests` scans engine source for prohibited constructs. The narrow escape is
-a trailing `// det:ok` comment on a reviewed use that cannot affect a decision. The rule against
-`Dictionary` and `HashSet` is checked in `Systems/` and in `World/Docket.cs` only; elsewhere it is up to
-the author and the reviewer.
+`DeterminismGuardTests` scans engine source for prohibited constructs. A reviewed use that cannot affect
+a decision may be exempted with a trailing `// det:ok` comment. The rule against `Dictionary` and
+`HashSet` is checked in `Systems/` and in `World/Docket.cs` only; elsewhere it is up to the author and
+the reviewer.
 
 ## Independent streams
 
@@ -37,9 +37,8 @@ A system normally forks by its stable name and year. Entity- or episode-specific
 stable discriminator. Naming, galaxy generation, local cosmology, and celestial orientation
 also use independent streams.
 
-This limits unrelated churn: adding a draw to a battle should not rename a settlement or
-change the host star. It does not mean an implementation change inside one stream preserves
-that subsystem's later choices.
+Adding a draw to a battle should therefore not rename a settlement or change the host star. Within one
+stream there is no such protection: an implementation change can alter that subsystem's later choices.
 
 ## Split-run contract
 
@@ -47,27 +46,27 @@ that subsystem's later choices.
 continuously. Any mutable state needed for continuation must live on `WorldState`; hidden
 static or caller-owned state will make the comparison diverge.
 
-**Continue** depends on this contract. `WorldStateFile` saves the whole `WorldState` graph beside
-the export, and `HistoryRun.Continue` restores it and advances. `ContinuationTests` compares the
-result byte for byte with an uninterrupted run. State kept anywhere else would be lost there.
+**Continue** depends on this contract. `WorldStateFile` saves the whole `WorldState` graph beside the
+export, and `HistoryRun.Continue` restores it and advances. State kept anywhere else would be lost
+there. `ContinuationTests` compares the result byte for byte with an uninterrupted run.
 
-Two rules follow:
+Continuation also needs two rules:
 
 - **No system may read how long the run will be.** A history that depends on its own end year is
   not a prefix of a longer one. `TheLengthOfARunDoesNotChangeWhatHappensInIt` guards this.
   A fact that depends on the last year, such as a prediction the run ended too soon to test, is
   worked out by the exporter.
-- **A state file is only read by the build that wrote it.** It is a snapshot of private fields,
-  not a format, so it carries the engine's module id and the digest of its chronicle. Any
-  mismatch is refused, and the caller decides whether to run the seed again.
+- **A state file is only read by the build that wrote it.** It is a snapshot of private fields with no
+  stable format, so it carries the engine's module id and the digest of its chronicle. Any mismatch is
+  refused, and the caller decides whether to run the seed again.
 
-A world with authored peoples is never saved to be continued: what its author wrote is dated against the last
-year. `HistoryRun.CanContinue` says so, and `SaveState` refuses.
+A world with authored peoples is never saved to be continued, because what its author wrote is dated
+against the last year. `HistoryRun.CanContinue` says so, and `SaveState` refuses.
 
 ## Golden fingerprint
 
-The standard seed-42 fingerprint pins the canonical export. When it changes unexpectedly,
-find the first behavioral or exported-data difference before updating it.
+The standard seed-42 fingerprint pins the canonical export. When it changes unexpectedly, find the first
+behavioral or exported-data difference before updating it.
 
 ```bash
 make golden        # compare, and change nothing
@@ -83,12 +82,11 @@ The pin is `src/HistoryEngine.Tests/Goldens/standard-seed42.sha256`, checked by 
 - `schemaVersion`;
 - narration syntax version.
 
-Changing those numbers alone does not change the simulated history. Adding an export field
-does change the digest because the world now carries different facts, even if system decisions
-are unchanged.
+Changing those numbers alone does not change the simulated history. Adding an export field does change
+the digest, even if system decisions are unchanged, because the world now carries different facts.
 
-Canonical JSON is compact. `--pretty` writes the same data with different bytes and should not
-be used as a byte-for-byte comparison target.
+Canonical JSON is compact. `--pretty` writes the same data with different bytes, so do not use it for a
+byte-for-byte comparison.
 
 See [Testing](testing.md) for commands and [Configuration](../reference/configuration.md) for
 the identity fields.

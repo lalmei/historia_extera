@@ -1,8 +1,8 @@
 # Configuration
 
-Historia Extera has three configuration surfaces: the viewer form, command-line flags, and
-the public `WorldConfig` record. There is no persistent config file and no live reload. Every
-change requires a new generation run.
+A run can be configured from the viewer form, from command-line flags, or through the public
+`WorldConfig` record. There is no persistent config file and no live reload, so every change
+requires a new generation run.
 
 ## Viewer form
 
@@ -162,11 +162,10 @@ a promise that different engine versions implement the same model.
 
 ## Coordinates and time
 
-Map coordinates are abstract `(x, z)` world units. Procedural climate treats the middle
-row as the equator and the north and south edges as poles. A raster map can declare a narrower
-band of latitudes in its manifest. Historia Extera does not export
-geographic latitude and longitude, and `x` should not be described as longitude unless a
-consumer explicitly defines that convention.
+Map coordinates are abstract `(x, z)` world units. Procedural climate treats the middle row as the
+equator and the north and south edges as poles, and a raster map can declare a narrower band of
+latitudes in its manifest. Historia Extera does not export geographic latitude and longitude, and
+`x` should not be described as longitude unless a consumer explicitly defines that convention.
 
 The civic calendar is an engine abstraction: 360 days divided into four 90-day seasons.
 Seasonal temperature uses hemisphere and map position, but it is not calculated from the

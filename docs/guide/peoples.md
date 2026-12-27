@@ -1,6 +1,7 @@
 # Your own peoples
 
-You can write down your own peoples and let the engine seat them in a world.
+You can write down your own peoples and let the engine seat them in a world. This runs the small invented pack in
+`examples/peoples`:
 
 ```bash
 dotnet run --project src/HistoryEngine.Cli -- --seed 42 --years 200 --peoples examples/peoples
@@ -8,11 +9,9 @@ dotnet run --project src/HistoryEngine.Cli -- --seed 42 --years 200 --peoples ex
 
 Without a command, open **New world** in the app or the local viewer, then [My data](viewer.md#making-a-world).
 
-How the engine seats these peoples and keeps their history true is explained in
-[Before the realms](../simulation/prehistory.md#written-peoples).
-
-`examples/peoples` holds a small invented pack. Copy it and change it. The folder `peoples/` at the root
-of the repository is ignored by Git, so a pack kept there stays yours.
+To start your own pack, copy the example and change it. The folder `peoples/` at the root of the repository is ignored
+by Git, so a pack kept there stays yours. [Before the realms](../simulation/prehistory.md#written-peoples) explains
+how the engine seats these peoples and keeps their history true.
 
 ## The pack
 
@@ -42,15 +41,16 @@ once both exist.
 
 ## Homelands
 
-Every homeland is chosen before anyone is founded, and the land of a people that appears later is kept
-free for it. When a world has no place that fits, the wish is relaxed (coast or river, then latitude, then
-climate) and the command says so on a line starting with `note:`.
+Every homeland is chosen before anyone is founded, and the land of a people that appears later is kept free for it.
+When a world has no place that fits, the wish is relaxed (coast or river, then latitude, then climate) and the command
+says so on a line starting with `note:`.
 
-`biomes` also guides the people as it grows. Land in one of those climates is always settled first, even
-when it is poor. A people goes elsewhere only when there is none of it left next to its borders. Mines, frontier posts and conquests do not follow this rule.
+`biomes` also guides the people as it grows. Land in one of those climates is always settled first, even when it is
+poor, and a people goes elsewhere only when there is none of it left next to its borders. Mines, frontier posts and
+conquests do not follow this rule.
 
-A people also knows how to live in its own climates. Poor soil there feeds it better than it would feed
-anyone else, above all along a river, so a desert people can have real towns.
+A people also knows how to live in its own climates. Poor soil there feeds it better than it would feed anyone else,
+above all along a river, so a desert people can have real towns.
 
 ## A faith in your words
 
@@ -65,19 +65,18 @@ Beside its character (`deity`, `afterlife`, `clergy` and the rest), a `faith` ca
 | `priests` | `false`: nobody makes serving it their life, and it has no high priest |
 | `rulerLeads` | `true`: the ruler is the high priest, so nobody else is named to it |
 
-A place has a `kind` (`Shrine`, `Temple`, `Church`, `Monastery` or `Sanctuary`), a `name`, and if you like a
-`text`. `at` names the one town that has it. Without `at` every town of the people has its own, and `{town}` in
-the name stands for the town. `since` dates it, counted back from the end. `outside` puts it on open ground.
+A place has a `kind` (`Shrine`, `Temple`, `Church`, `Monastery` or `Sanctuary`), a `name`, and if you like a `text`.
+`at` names the one town that has it. Without `at` every town of the people has its own, and `{town}` in the name
+stands for the town. `since` dates it, counted back from the end, and `outside` puts it on open ground.
 
-With `only`, a town your people takes comes over to it, and a town taken from them keeps it. Someone born to
+With `only`, a town your people takes comes over to the faith, and a town taken from them keeps it. Someone born to
 your people keeps it wherever they live. Your words are printed as they are, in every language.
 
 ## Adoption
 
-Under `Adoptive` a ruler picks an heir during their lifetime, among the grown people of the realm and
-whatever their birth, with a preference for those who have held an office. The heir joins the ruler's
-house. The older the ruler, the likelier the choice. A ruler who dies without having adopted anyone leaves
-a disputed succession.
+Under `Adoptive` a ruler picks an heir during their lifetime from the grown people of the realm, whatever their birth,
+with a preference for those who have held an office. The heir joins the ruler's house. The older the ruler, the
+likelier the choice, and a ruler who dies without having adopted anyone leaves a disputed succession.
 
 ## A history of your own
 
@@ -92,9 +91,9 @@ only around it. `examples/peoples/history/lampfolk.json` is a small one to start
 }
 ```
 
-Dates count back from the end of the run: -120 is 120 years before it, 0 is the last year. A fact has a
-date in `at`, or lasts `from` one `to` another. `text` is printed in the chronicle exactly as you wrote it,
-in both languages of the viewer. `source` is for you.
+Dates count back from the end of the run: -120 is 120 years before it, 0 is the last year. A fact either has a date in
+`at` or lasts `from` one `to` another. `text` is printed in the chronicle exactly as you wrote it, in both languages
+of the viewer. `source` is a note for yourself.
 
 | `kind` | What happens |
 |---|---|
@@ -110,7 +109,7 @@ in both languages of the viewer. `source` is for you.
 | `War`, `Peace` | A war `with` another people of the pack starts or ends that year. `over` says what a war is about, as in a [schedule](#contacts-tensions-and-wars), a border dispute if left out. Who wins is simulated |
 | `Never` | `what` does not happen: `War`, `DeclareWar`, `Revolt`, `Secession`, `Adoption`, `Coast`, `Mine`, `Inheritance`, `OtherHouse`, `MarriedRuler`, `Contact`, `Recovery`. Without dates, for the whole run |
 
-Only what is told may be dated before the people appears. A town, a famine or a ruler needs a realm.
+Only what is told may be dated before the people appears, because a town, a famine or a ruler needs a realm.
 
 ### People of your history
 
@@ -126,30 +125,29 @@ A `Ruler` or a `Figure` can say more. All of it is optional.
 | `rank` | `Ruler` | Which ruler of the people this is: 1 is the first |
 | `office` | `Figure` | `Governor`: they govern a town of the realm at that date |
 
-Most of these people are already living in the simulation: the engine picks someone who fits and gives them
-your name. When nobody fits, it adds someone. Until their last date nothing kills them, and no plot or
-rising takes the throne from a ruler you placed. A name you wrote for a person is never given to anybody
-the engine invents.
+Most of these people are already living in the simulation: the engine picks someone who fits and gives them your name,
+and adds someone when nobody fits. Until their last date nothing kills them, and no plot or rising takes the throne
+from a ruler you placed. A name you wrote for a person is never given to anybody the engine invents.
 
-When one ruler has a `rank`, the reigns before it are planned, so that the ninth ruler is the ninth at the
-date you gave. Ranks must rise with their dates, with room for one reign a year at the very least. For a name
-that is lost, write it so: `"name": "The third Lampwarden (name lost)"`.
+When one ruler has a `rank`, the reigns before it are planned, so that the ninth ruler is the ninth at the date you
+gave. Ranks must rise with their dates, with room for one reign a year at the very least. For a name that is lost,
+write it so: `"name": "The third Lampwarden (name lost)"`.
 
 A planned reign ends with the ruler's death. Put `"renounce": true` beside `people` in the file to have rulers step
 down instead, unless they are old.
 
-Three prohibitions concern the throne. `Inheritance`: no ruler is close kin of an earlier one. `OtherHouse`:
-every ruler is of the first ruler's house. `MarriedRuler`: nobody is married while they reign.
+Three prohibitions concern the throne. Under `Inheritance` no ruler is close kin of an earlier one, under `OtherHouse`
+every ruler is of the first ruler's house, and under `MarriedRuler` nobody is married while they reign.
 
-`Recovery`: what your people once owned, or kept in a town they founded, stays lost once it is lost.
-Nobody digs it up, and whoever was looking for it gives up. A lost copy of a book counts as theirs when it
-was lost in one of their towns.
+`Recovery` means that what your people once owned, or kept in a town they founded, stays lost once it is lost. Nobody
+digs it up, and whoever was looking for it gives up. A lost copy of a book counts as theirs when it was lost in one of
+their towns.
 
-**Protected without asking:** a people with a history cannot disappear or lose its capital, and no town
-its history names can be lost, given away or abandoned before you say so.
+**Protected without asking:** a people with a history cannot disappear or lose its capital, and no town its history
+names can be lost, given away or abandoned before you say so.
 
-`"invent": "Minor"` on an era means no war in it but yours. `Free`, the default, allows anything that
-contradicts nothing.
+`"invent": "Minor"` on an era means no war in it but yours. `Free`, the default, allows anything that contradicts
+nothing.
 
 ### The day the world ends
 
@@ -159,19 +157,19 @@ contradicts nothing.
 "ending": { "name": "The Long Quiet", "text": "The bells stopped.", "atSea": 0.04, "atSeaFromCoast": 0.2 }
 ```
 
-No town outlasts it, whoever's it was. Nearly everybody the chronicle follows dies in it. Some reach a boat, and
-nothing more is known of them: `atSea` is their share, and `atSeaFromCoast` the same in a region on the sea. Give
-your own people a `fate`. Whoever `dies` at 0 dies on that day.
+No town outlasts it, whoever's it was, and nearly everybody the chronicle follows dies in it. Some reach a boat, and
+nothing more is known of them: `atSea` is their share, and `atSeaFromCoast` the same in a region on the sea. Give your
+own people a `fate`. Whoever `dies` at 0 dies on that day.
 
-It changes nothing in the years before it, unless you ask for [signs of it](cli.md#options) with `--with omens`, and
-breaks no promise that a people or a town is kept.
+The ending changes nothing in the years before it, unless you ask for [signs of it](cli.md#options) with
+`--with omens`, and it breaks no promise that a people or a town is kept.
 
 ### The check
 
-After the run, every fact gets a verdict: kept, shown as text, outside the run, or contradicted.
-**A world that contradicts one fact is not written**, and the command says which and why. With
-`--tries 10` it goes on to the next seeds, then names the facts that failed most often if none agreed.
-Lines starting with `prevented` say what the lock stopped, and how many times.
+After the run, every fact gets a verdict: kept, shown as text, outside the run, or contradicted. **A world that
+contradicts one fact is not written**, and the command says which and why. With `--tries 10` it goes on to the next
+seeds, then names the facts that failed most often if none agreed. Lines starting with `prevented` say what was
+stopped to keep your facts true, and how many times.
 
 ## Contacts, tensions and wars
 
@@ -197,33 +195,32 @@ Left alone, peoples who live near each other meet, trade, quarrel and make peace
 | `Values` | `at` | The temper of the realm changes to the `values` you give, and then drifts as usual |
 | `RulerDies` | `at` | Whoever reigns dies |
 
-`over` can be `BorderDispute`, `Conquest`, `Revanche`, `DynasticClaim` or `ReligiousWar`. `text` is printed
-in the chronicle when it begins. `note` is for you. Any instruction between two peoples also makes them
+`over` can be `BorderDispute`, `Conquest`, `Revanche`, `DynasticClaim` or `ReligiousWar`. `text` is printed in the
+chronicle when the instruction begins, and `note` is for you. Any instruction between two peoples also makes them
 known to each other.
 
-**An instruction is a wish; a fact is true.** A fact always wins: a scheduled war avoids the years in which
-your history forbids one, and an instruction that can only contradict a fact stops the run before it starts.
-An era with `"invent": "Minor"` does let your scheduled wars in. A world is never refused because of the
-schedule. The command lists every instruction under `Schedule`, with what came of it or why it could not
-be done.
+**Facts come before instructions.** A scheduled war avoids the years in which your history forbids one, and an
+instruction that can only contradict a fact stops the run before it starts. An era with `"invent": "Minor"` does let
+your scheduled wars in. A world is never refused because of the schedule: the command lists every instruction under
+`Schedule`, with what came of it or why it could not be done.
 
 To keep two peoples apart, write the opposite as a fact in the history of one of them:
-`{ "id": "unknown-shore", "kind": "Never", "what": ["Contact"], "with": "reedmen" }`. They have no war,
-alliance, trade, arranged marriage or visit between them. Without `with`, it holds for every other people. A sickness, or a
-friendship struck up in a third country, can still pass between them.
+`{ "id": "unknown-shore", "kind": "Never", "what": ["Contact"], "with": "reedmen" }`. They then have no war, alliance, trade, arranged marriage
+or visit between them, though a sickness, or a friendship struck up in a third country, can still pass. Without
+`with`, it holds for every other people.
 
-The viewer shows the same on its [Written history](viewer.md#written-history) page, and labels every person,
-place and event as written, scheduled or generated.
+The [Written history](viewer.md#written-history) page of the viewer shows the same, and labels every person, place and
+event as written, scheduled or generated.
 
 ### Writing the schedule in the viewer
 
-Open a world made from your pack, then **Written history**, **Edit the schedule**. The page lists what is
-scheduled and lets you add, change and remove instructions, with dates in years of that world. It says what
-is wrong before you save, and keeps your draft in the browser.
+Open a world made from your pack, then **Written history**, **Edit the schedule**. The page lists what is scheduled
+and lets you add, change and remove instructions, with dates in years of that world. It says what is wrong before you
+save, and keeps your draft in the browser.
 
-**Save the file** gives you `schedule.json`. Put it beside `pack.json`: it takes the place of the `schedule`
-written there, which is left as it is. Delete the file to go back to it. To try it first without changing
-your pack, give the same file to `--branch`; that only adds or replaces, so removed instructions still run.
+**Save the file** gives you `schedule.json`. Put it beside `pack.json`, where it takes the place of the `schedule`
+written there. That one is left as it is; delete the file to go back to it. To try it first without changing your
+pack, give the same file to `--branch`; that only adds or replaces, so removed instructions still run.
 
 ### Writing peoples and facts in the viewer
 
@@ -244,14 +241,14 @@ Put instructions in a file of their own, as a list, and run the same seed with i
 dotnet run --project src/HistoryEngine.Cli -- --seed 42 --years 200 --peoples examples/peoples --branch what-if.json
 ```
 
-They are added to the schedule. One with the `id` of an instruction of the pack takes its place. Everything
-before the first date it changes is the same in both worlds, and the command gives that year.
+They are added to the schedule, and one with the `id` of an instruction of the pack takes its place. Everything before
+the first date it changes is the same in both worlds, and the command gives that year.
 
 ### Keeping what you like
 
-A generated world is raw material. To make a piece of it true in every later world, adopt it: on any
-chronicle of the viewer, choose **Adopt**, tick events, and save the file from the **Written history** page
-into a folder `adopted` beside `pack.json`. The next run reads every file of that folder.
+A generated world is raw material. To make a piece of it true in every later world, adopt it: on any chronicle of the
+viewer, choose **Adopt**, tick events, and save the file from the **Written history** page into a folder `adopted`
+beside `pack.json`. The next run reads every file of that folder.
 
 | Event | Comes back as |
 |---|---|
@@ -262,8 +259,8 @@ into a folder `adopted` beside `pack.json`. The next run reads every file of tha
 | An alliance | A scheduled alliance for the same years |
 | Anything else | Its sentence, told in its year, with no effect |
 
-An adopted fact is locked like one you wrote, and is refused if it contradicts one. Your own pages are never
-written to. Each file is one adoption: delete it to take it back.
+An adopted fact is locked like one you wrote, and is refused if it contradicts one. Your own pages are never written
+to. Each file is one adoption: delete it to take it back.
 
 ## What came before
 
@@ -276,10 +273,10 @@ node dev/grow-planet.mjs 1234 my.planet
 node dev/find-origins.mjs my.planet ../my-peoples/origins.json --window 300,120,160,120
 ```
 
-The first command takes six to fifteen minutes and is run once for each planet. The second takes a few
-seconds. `--window` is the part of the planet your map was cut from, in pixels of a 1024 × 512 map: west
-edge, north edge, width, height. Add `--turned` if the map was turned half round. The first people appear
-inside the window. `--seed` tries another prehistory.
+The first command takes six to fifteen minutes and is run once for each planet. The second takes a few seconds, and
+its `--seed` tries another prehistory. `--window` is the part of the planet your map was cut from, in pixels of a 1024
+× 512 map: west edge, north edge, width, height. The first people appear inside it. Add `--turned` if the map was
+turned half round.
 
 Then name the file in `pack.json`:
 
@@ -287,18 +284,18 @@ Then name the file in `pack.json`:
 "origins": { "file": "origins.json", "realms": 3, "rest": "Absorbed" }
 ```
 
-- Whoever lives in a people's homeland when the history begins is its ancestor. Nothing is moved to make it
-  fit. If nobody lives there, the ancestors came from the nearest people.
-- `realms`: how many of the other populations become small realms, 3 by default. They are founded with the
-  first of your peoples and stop settling at six regions. `0` for none.
-- `rest`: `Absorbed`, the default, has each remaining population join the realm that takes its country, and
-  the chronicle says so. `Remain` leaves them out of the history.
+Whoever lives in a people's homeland when the history begins is its ancestor. Nothing is moved to make it fit, and if
+nobody lives there, the ancestors came from the nearest people. Your own account of how a people began stays as you
+wrote it, and the two stories stand side by side.
 
-Your own account of how a people began stays as you wrote it. The two stories stand side by side.
+- `realms` is how many of the other populations become small realms, 3 by default and `0` for none. They are founded
+  with the first of your peoples and stop settling at six regions.
+- `rest` says what happens to those that remain. With `Absorbed`, the default, each joins the realm that takes its
+  country, and the chronicle says so. `Remain` leaves them out of the history.
 
 To follow the remaining populations through the first centuries, generate with
-[`--early-centuries`](cli.md#early-centuries). Their groups have no names, and nothing is told of a country kept for one of
-your peoples that has not appeared yet.
+[`--early-centuries`](cli.md#early-centuries). Their groups have no names, and nothing is told of a country kept for
+one of your peoples that has not appeared yet.
 
 ## Trades of your own
 
@@ -330,36 +327,39 @@ engine’s word and an added one shows the other language. An added trade has th
 | `needs` | What the place must have, all of it: `Ore`, `Fuel`, `Stone`, `Woods` (around the town), `Timber` (here or one route away), `Wool`, `Hides`, `Grain`, `Fields`, `Pasture`, `Clay`, `RunningWater`, `Coast`, `Seagoing`, `Fishery` (it lives by fishing), `SaltGround`, `Curing` (salt or a cold sea wind), `Wealth`, `Connected` (it has a trade route), `Junction` (three routes or more meet there), `Market`, `Sand`, `Library`, `Mine` (it lives by its mine), `Vines` (the climate suits them), `Walls`, `Seat` (a capital), `Priests` |
 | `craft` | The craft it is a specialty of, such as `Smith`. Some of the smiths in the chronicle then keep this trade |
 
-- **No event changes.** The same seed tells the same history. Only the trades of towns and the specialties of craftsmen differ.
-- Every place shares its shops among its trades, so one more leaves a little less for the others, and a small place may
-  not have room for a rare one.
-- Trades that stand on a forbidden one go with it: `cabinetmaker` with `joiner`, `tiler` with `tilemaker`, `plasterer` with
-  `limeburner`, `embroiderer` with `tailor`, `illuminator` with `parchmentmaker`.
-- The crafts marked with a star in the list cannot be forbidden, because the chronicle names people who take them up. A new
-  name for one is used in the lists of trades. The chronicle and the pages of its craftsmen keep the engine’s word.
-- The numbers on a town’s plan mark the best known trades of the engine. When one is forbidden, the next takes its number.
-  A trade you add has none.
+Changing the trades changes no event: the same seed tells the same history, and only the trades of towns and the
+specialties of craftsmen differ. Every place shares its shops among its trades, so one more leaves a little less for
+the others, and a small place may not have room for a rare one.
 
-In the viewer, **Edit the peoples** has a **Trades** page for this. It gives you `trades.json`, to put beside `pack.json`: it takes
-the place of the `trades` written there. Delete it to go back.
+Trades that stand on a forbidden one go with it: `cabinetmaker` with `joiner`, `tiler` with `tilemaker`, `plasterer`
+with `limeburner`, `embroiderer` with `tailor`, `illuminator` with `parchmentmaker`. The crafts marked with a star in
+the list cannot be forbidden, because the chronicle names people who take them up. A new name for one of these is used
+in the lists of trades, while the chronicle and the pages of its craftsmen keep the engine’s word.
+
+The numbers on a town’s plan mark the best known trades of the engine. When one is forbidden, the next takes its
+number. A trade you add has none.
+
+In the viewer, **Edit the peoples** has a **Trades** page for this. It gives you `trades.json`, to put beside
+`pack.json`, where it takes the place of the `trades` written there. Delete it to go back.
 
 ## Names
 
 A list has the sections `[given]`, `[given.female]` and `[place]`, and optionally `[placesuffix]` and
-`[peoplesuffix]`. Names are used as you wrote them. Below 80 given names for one sex, more are invented in
-the same style; towns are named from the list in order, then invented. Set `"use": "styleOnly"` to invent
-every name, or `"use": "listOnly"` so that people only ever bear a name you wrote. A name listed under both
-sections is given to both sexes.
+`[peoplesuffix]`. Names are used as you wrote them, and a name listed under both given sections is given to both
+sexes. Below 80 given names for one sex, more are invented in the same style; towns are named from the list in order,
+then invented. Set `"use": "styleOnly"` to invent every name, or `"use": "listOnly"` so that people only ever bear a
+name you wrote.
 
 ## Mistakes
 
-The pack, its sheets, its histories, its schedule, its trades and its origins are read strictly. Two facts that rule each other out, an unknown key, a missing file or a value out of range stops the run with the
-people and the field or fact named.
+The pack, its sheets, its histories, its schedule, its trades and its origins are read strictly. Two facts that rule
+each other out, an unknown key, a missing file or a value out of range stops the run, and the message names the people
+and the field or fact.
 
 ## Sharing a world
 
-A world made from a pack cannot be [continued](cli.md#continuing-a-world) later. Generate it again with more years
+A world made from a pack cannot be [continued](cli.md#continuing-a-world) later; generate it again with more years
 instead. A pack cannot be combined with `--prehistory` either.
 
-**A world made from a pack contains its names.** `viewer/public/worlds/` is ignored by Git, but a build of
-the viewer copies that folder. Check it before publishing a build.
+**A world made from a pack contains its names.** `viewer/public/worlds/` is ignored by Git, but a build of the viewer
+copies that folder, so check it before publishing a build.

@@ -1,7 +1,7 @@
 # Getting started
 
-Historia Extera generates a complete history and saves it as a JSON world file. The viewer
-opens that file; it does not continue the simulation while you read.
+Historia Extera generates a complete history and saves it as a JSON world file. The viewer opens that file, and the
+simulation does not continue while you read.
 
 ## Packaged macOS app
 
@@ -12,8 +12,8 @@ history engine and a Node runtime, and saves worlds here:
 ~/Library/Application Support/Historia Extera/Worlds
 ```
 
-Choose a world in the library to read it. Deleting a world asks for confirmation and
-cannot be undone. It removes the world with its planet and state files.
+Choose a world in the library to read it. Deleting one asks for confirmation, removes the world with its planet and
+state files, and cannot be undone.
 
 Local packages built with `make macos-release` are ad-hoc signed and not notarized. macOS may
 require Control-clicking the app and choosing **Open** the first time. A public distribution
@@ -21,20 +21,17 @@ still needs Developer ID signing and notarization.
 
 ## Packaged Windows app
 
-Unzip the whole archive where you like and open **Historia Extera.exe**. It includes the
-history engine and the pages. Nothing needs installing, except Microsoft Edge WebView2 on the
-few copies of Windows 10 that lack it; the app says so and opens Microsoft's page.
+Unzip the whole archive where you like and open **Historia Extera.exe**. It includes the history engine and the pages.
+Nothing needs installing, except Microsoft Edge WebView2 on the few copies of Windows 10 that lack it; the app says so
+and opens Microsoft's page. The program is not signed, so Windows may ask for **More info**, then **Run anyway**, the
+first time.
 
-The first launch asks which folder holds your worlds. Any `.json` or `.json.gz` world already
-in it is listed. **File → Open another worlds folder** changes it later, and **File → Show the
-worlds folder** opens it. Deleting a world from the library asks for confirmation and is
-permanent, as on macOS.
+The first launch asks which folder holds your worlds, and lists any `.json` or `.json.gz` world already in it. **File
+→ Open another worlds folder** changes it later, and **File → Show the worlds folder** opens it. Deleting a world from
+the library asks for confirmation and is permanent, as on macOS.
 
-On a computer with two graphics cards the app asks for the faster one, which a page in a browser
-cannot do. **View → Use the fastest graphics card** turns that off to save battery.
-
-Settings are in `%LOCALAPPDATA%\Historia Extera`. The program is not signed, so Windows may ask
-for **More info**, then **Run anyway**, the first time.
+On a computer with two graphics cards the app asks for the faster one, which a page in a browser cannot do. **View →
+Use the fastest graphics card** turns that off to save battery. Settings are in `%LOCALAPPDATA%\Historia Extera`.
 
 ## From a source checkout
 
@@ -58,13 +55,12 @@ build can read existing exports, but it has no server to run the generator.
 
 ## Generation settings
 
-The form starts a fresh world with a random 32-bit seed, 300 years, 5 civilizations, a
-4096-unit map, and east/west wrapping enabled. The app defaults to
-[evolving planets and the Stone Age](viewer.md#evolving-a-world). Choose **Quick terrain**
-to go straight to recorded history using the CLI's procedural terrain.
+The form starts a fresh world with a random 32-bit seed, 300 years, 5 civilizations, a 4096-unit map, and east/west
+wrapping enabled. The app defaults to [evolving planets and the Stone Age](viewer.md#evolving-a-world). Choose **Quick
+terrain** to go straight to recorded history using the CLI's procedural terrain.
 
-The page **New world** shows everything **All on one page** or **Step by step**. The labels below are
-those of the form.
+The page **New world** shows everything **All on one page** or **Step by step**. These are its settings, under the
+labels of the form:
 
 | Setting | Meaning |
 |---|---|
@@ -81,37 +77,34 @@ The form accepts 1–5,000 years, 1–64 civilizations, and world sizes from 512
 regions. [Configuration](../reference/configuration.md) explains the command-line and
 library settings that are not exposed in the form.
 
-**Evolve this world** starts an evolving planet, and **Initialize simulation engine** a history on quick
-terrain or on your own data.
+**Evolve this world** starts an evolving planet, and **Initialize simulation engine** a history on quick terrain or on
+your own data.
 
-Only one generation job runs at a time. While it runs, the progress screen shows the year it
-has reached, an estimate of the time left, the population so far, and the news of the world as
-it happens. The globe beside it shows the towns standing in that year, in their realms' colors,
-with a ring around each capital. Drag to turn it, or choose **Map** to see everything at once.
-There are two ways to end it early:
+Only one generation job runs at a time. Its progress screen shows the year it has reached, an estimate of the time
+left, the population so far, and the news of the world as it happens. The globe beside it shows the towns standing in
+that year, in their realms' colors, with a ring around each capital. Drag to turn it, or choose **Map** to see
+everything at once. There are two ways to end a run early:
 
-- **Stop at year N and keep it** finishes the current year and saves a world of that length. It
-  is an ordinary world, and can be continued later.
+- **Stop at year N and keep it** finishes the current year and saves a world of that length. It is an ordinary world,
+  and can be continued later.
 - **Discard** throws the run away. Nothing of it is saved, and no existing world changes.
 
 If you leave the page while a history is running, open the library to return to its progress.
 
 ## Run, regenerate, and continue
 
-Each row of the library has icon buttons for these related actions. Point at one to read what it does:
+Each row of the library has icon buttons for these actions. Point at one to read what it does:
 
-- **Run** repeats the recorded settings with the engine currently installed. Confirm whether
-  the result replaces the same filename or is saved beside it.
+- **Run** repeats the recorded settings with the engine currently installed. Confirm whether the result replaces the
+  same filename or is saved beside it.
 - **Regenerate**, the gear, opens the form with the recorded settings so you can change them.
-- **Continue** carries the history on to a later year. The engine restores the world as it was
-  left and simulates only the new years. The longer world then takes the shorter one's place,
-  because it contains all of it. Tick **Also keep the N-year world** if you want both. A history
-  of 5,000 years cannot be continued.
+- **Continue** carries the history on to a later year. The engine restores the world as it was left and simulates only
+  the new years. The longer world then takes the shorter one's place, because it contains all of it. Tick **Also keep
+  the N-year world** if you want both. A history of 5,000 years cannot be continued.
 
-Continuing needs the state file saved beside the world, such as
-`world-s42-y300-c8-z4096.state.gz`. It belongs to the exact engine that wrote it. If it is
-missing, or the engine has changed since, the seed is run again from year 1 and the shorter
-world is kept. Worlds made with external terrain, evolving planets included, can only be continued
+Continuing needs the state file saved beside the world, such as `world-s42-y300-c8-z4096.state.gz`, which belongs to
+the exact engine that wrote it. If it is missing, or the engine has changed since, the seed is run again from year 1
+and the shorter world is kept. Worlds made with external terrain, evolving planets included, can only be continued
 from their state file. You can delete a state file to save space; its world still opens.
 
 Exports from schema 62 onward record their own settings, including the starting
@@ -123,9 +116,8 @@ The viewer rejects seeds above 9,007,199,254,740,991 (JavaScript's largest safe 
 both in the form and in imported exports. The CLI accepts the full unsigned 64-bit range and
 writes the exact seed to JSON; rerun such worlds with the CLI.
 
-With the same engine, terrain, seed, configuration, and system order, a longer run begins
-by reproducing the shorter history exactly. The seed alone is not enough if anything else
-has changed.
+With the same engine, terrain, seed, configuration, and system order, a longer run begins by reproducing the shorter
+history exactly. If anything but the length has changed, the same seed is not enough.
 
 ## First reading
 
@@ -138,9 +130,9 @@ Open a world, then:
    a life without later knowledge.
 5. Open **Cosmology** for the generated galaxy, local system, world, moons, and comets.
 
-If a fact seems to be missing, check the selected year and filters. The entity may not yet
-exist, may already have ended, or may still be secret at that point in the record. The
-[viewer guide](viewer.md) explains the controls and the limits of historical replay.
+If a fact seems to be missing, check the selected year and filters. The entity may not exist yet, may already have
+ended, or may still be secret at that point in the record. The [viewer guide](viewer.md) explains the controls and the
+limits of historical replay.
 
 ## Terminal generation
 
@@ -157,19 +149,19 @@ map raster. See the [CLI guide](cli.md) for direct invocation and external terra
 
 ## Building the app or documentation
 
-Developer builds use the checkout and installed tools:
+To build and open the developer app, which uses the checkout and installed tools:
 
 ```bash
 make macos-run
 ```
 
-A self-contained package is produced with:
+To produce a self-contained package:
 
 ```bash
 make macos-release
 ```
 
-On Windows, the packaged app is produced with:
+On Windows, this produces the packaged app:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools/build_windows_release.ps1

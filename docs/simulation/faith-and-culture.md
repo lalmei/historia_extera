@@ -1,17 +1,15 @@
 # Faith and culture
 
-This page covers what a people is like, how its names are made, how its values move over the centuries, and how
-faiths are founded, spread, split and die. It also says where holy places and pilgrims come from, and which other
-parts of the simulation listen to all this.
-
-Two systems do most of the work, `cultural-drift` and `religion`. Forbidden teachings, customs, legends and rumours
-need an option: see [Optional features](optional-features.md).
+Each people in a world has values, a form of government and a language of its own, and its towns may take up a faith. The
+values move over the centuries, and faiths are founded, spread, split and die. Two systems do most of the work:
+`cultural-drift` and `religion`. Forbidden teachings, customs, legends and rumours need an option: see
+[Optional features](optional-features.md).
 
 ## What a culture is
 
 A **culture** is a people: a set of values, a form of government, a rule of succession, a language and a set of
-titles. Each realm founded at the start gets a culture of its own. A realm born later from a revolt shares its
-parent's culture.
+titles. Each realm founded at the start gets a culture of its own, while a realm born later from a revolt shares its
+parent's.
 
 ### Six values
 
@@ -32,13 +30,13 @@ chiefdom, monarchy, theocracy, oligarchy and republic. In a world begun from the
 
 ### Three versions of the same values
 
-The values above never change. A realm keeps two more sets, and different systems read different ones.
+The values above never change. A realm keeps two more sets beside them, and different systems read different ones.
 
 | Version | What it is | Read by, for example |
 |---|---|---|
-| Founding values (`Culture.Values`) | What the people were at the start | Conversion of a town, how far a book spreads |
+| Founding values (`Culture.Values`) | What the people were at the start | Conversion of a town, how far a book spreads, what realms think of each other |
 | Base values (`BaseValues`) | What the centuries have made of this realm | `cultural-drift` |
-| Effective values (`EffectiveValues`) | Base values, bent by the ruler and by recent fortunes | Diplomacy, causes of war, new books, literacy, holy places |
+| Effective values (`EffectiveValues`) | Base values, bent by the ruler and by recent fortunes | The decision to go to war and its cause, new books, literacy, holy places |
 
 Effective values are settled once a year by the `crown` system. How far a ruler can bend them belongs to
 [Realms and war](realms-and-war.md). Recent fortunes shift them as follows, at full strength:
@@ -56,7 +54,7 @@ Tradition and learning are not moved by fortunes.
 
 A culture's words for its offices follow its government. A ruler is a Chief, King, Hierarch, Archon or Consul; a high
 priest is an Elder, High Priest, Hierophant or Pontifex. Army ranks and the posts of scribes work the same way. A pack
-can replace any of these words. Titles are only words: no rule depends on them.
+can replace any of these words, and no rule depends on them.
 
 ### Options
 
@@ -74,18 +72,18 @@ Each culture has its own **naming language**, built when it is needed from the s
    same style. A name that is simply copied from a list is refused.
 
 People are named from a stock of up to 200 given names for each sex, so a name comes back over the generations as real
-ones do. Places may take a suffix; how often is part of the language. Realms, peoples and faiths are named as peoples
-are: a root with an ending. Regions and the world itself use a separate language that belongs to nobody.
-
-Two things may bear the same name. The engine does not prevent it.
+ones do. Places may take a suffix; how often is part of the language. Realms, peoples and faiths all get a root with an
+ending. Regions and the world itself use a separate language that belongs to nobody. The engine does not prevent two
+things from bearing the same name.
 
 A pack can give its own list of names or choose a blend of families. A language of its own has no sound shifts. See
 [Names](../guide/peoples.md#names).
 
 ## How values drift
 
-**System `cultural-drift`**, once a year, after trade routes and before travel. It uses no chance at all: the same
-situation always gives the same movement. All realms are read first and then moved together, so order does not matter.
+The system `cultural-drift` runs once a year, after trade routes and before travel. It uses no chance at all, so the
+same situation always gives the same movement. All realms are read first and then moved together, so their order makes
+no difference.
 
 Four pulls act on a realm's base values:
 
@@ -97,22 +95,21 @@ Four pulls act on a realm's base values:
 | Faith (`FaithRate`) | Piety moves towards the fervour of the realm's faith | 2% of the gap |
 
 A near and populous neighbour weighs more than a distant or small one. Good opinion draws two realms together. Bad
-opinion weakens the pull and can reverse it, and a war always reverses it.
+opinion weakens the pull and can reverse it, and a war always reverses it. The pull of the roots is weak on purpose: it
+keeps neighbours from becoming identical, without stopping change.
 
-The pull of the roots is weak on purpose. It keeps neighbours from becoming identical, without stopping change.
-
-**What it changes.** Base values feed next year's effective values, and so diplomacy, war, expansion, books and faith.
-**What it records.** No event. The six effective values are kept year by year for each realm, and the viewer draws
-them as curves on the realm's page. **Options.** None; it always runs.
+Base values feed next year's effective values, and so reach war, expansion, books and faith. Drift records no
+event, but the six effective values are kept year by year for each realm, and the viewer draws them as curves on the
+realm's page. It always runs; there is no option for it.
 
 ## Faiths
 
-**System `religion`**, once a year, after expansion and before diplomacy. Each year it takes these steps: towns
+The system `religion` runs once a year, after expansion and before diplomacy. Each year it takes these steps: towns
 convert, faiths are founded, faiths split, empty faiths end, each realm's faith is brought up to date, and people
 without a faith take one.
 
-A faith is held by **towns**, not by realms. The **state faith** is whatever the capital holds. A realm can therefore
-change its faith because its capital converted, or because the capital moved.
+A faith is held by **towns**, not by realms. The **state faith** is whatever the capital holds, so a realm can change its
+faith because its capital converted, or because the capital moved.
 
 ### The character of a faith
 
@@ -129,7 +126,7 @@ A faith is rolled once, tinted by the values of the people who founded it, and d
 | Observance | Prayer, diet, dress, season of its festival |
 | Five measures from 0 to 1 | Fervour, zealotry, tolerance, proneness to split, readiness to borrow |
 
-The measures, authority and clergy have wide effects. Observance is mostly description. Tithes and festivals move no
+The measures, authority and clergy have wide effects. Observance is mostly description, and tithes and festivals move no
 money and no goods.
 
 ### Founding
@@ -151,9 +148,9 @@ The sum is divided by 2.2 and capped at 1. The chance to convert starts at 0.16 
 people's piety, by the fervour and tolerance of the faith that is spreading, by the zealotry of the one already there,
 and by how alike the two are.
 
-**Habit protects a faith.** A town without a faith does not resist. One that has a faith resists more with tradition and
-with time. After 120 years, a people whose tradition is above about 0.22 no longer converts at all. Early centuries
-therefore decide much of the final map of faiths.
+A town without a faith does not resist. One that has a faith resists more with tradition and with time. After 120
+years, a people whose tradition is above about 0.22 no longer converts at all, so the early centuries decide much of the
+final map of faiths.
 
 A person's own faith does not change because their town converts. Children take the faith of their birthplace, then
 their mother's, then their father's, then the realm's.
@@ -162,8 +159,8 @@ their mother's, then their father's, then the realm's.
 
 A faith held by at least six settlements can split. Each year, each town or city that holds it, other than the place
 where it began, has a chance of 0.0012, scaled by the faith's proneness to split. Decentralised faiths split more
-easily and hierarchical ones less. Only that town leaves at first. The new faith keeps much of its parent's character:
-the form of authority flips in 58% of cases and the teaching is redrawn in 42%.
+easily and hierarchical ones less. Only that town leaves at first. The new faith keeps much of its parent's character,
+but the form of authority flips in 58% of cases and the teaching is redrawn in 42%.
 
 ### The end of a faith
 
@@ -171,8 +168,8 @@ A faith that no settlement holds any more ends, and does not come back. Its holy
 
 ### Written faiths
 
-A pack can give a people a first faith with gods, beliefs, holy places and a character of its own. It is founded with
-the people. With `only`, the whole people holds it, nobody else ever can, and it never splits. See
+A pack can give a people a first faith with gods, beliefs, holy places and a character of its own, founded with the
+people. With `only`, the whole people holds it, nobody else ever can, and it never splits. See
 [A faith in your words](../guide/peoples.md#a-faith-in-your-words).
 
 The optional `heresies` feature adds teachings inside a faith, some of which become faiths. See
@@ -189,8 +186,8 @@ again.
 
 Each place gets one description when it is raised: a building style from the people's language and the land, and a
 **dedication**, for example to a god, a spirit, an old king, a martyr or a saint. Where the chronicle holds a fitting
-person, that person is used: a martyr is somebody who was executed, murdered or killed in battle. Otherwise a name is
-invented. A saint exists only as a dedication; the engine has no process that makes one.
+person, that person is used (a martyr is somebody who was executed, murdered or killed in battle), and otherwise a name
+is invented. A saint exists only as a dedication; the engine has no process that makes one.
 
 For a large building other than a shrine, the masons may be named. See [Trade, roads and crafts](trade-and-crafts.md).
 
@@ -198,14 +195,16 @@ Holy places have no end date. The optional `ruins` feature describes what become
 
 ## Pilgrims and missions
 
-These are journeys, so the `travel` system makes them. See [People and their lives](people.md) for journeys in general.
+Pilgrims and preachers are travellers, so the `travel` system moves them. See [People and their lives](people.md) for
+journeys in general.
 
-- **Pilgrimage.** A person with a faith and a piety of at least 0.42 has a chance of 3% to 11% a year. The goal is a
-  holy place of their own faith **in another living town**; a place out in the country is never a goal. The road is
-  more dangerous than for other journeys (`PilgrimageHazard`), and a few pilgrims stay where they arrive.
-- **Vows.** A pious person in mourning may promise a pilgrimage in memory of the dead, with six years to do it.
-- **Missions.** Clergy travel to preach, or to fetch copies of books from a monastery town. Preaching does not convert
-  the town it reaches; only the rules above do.
+A person with a faith and a piety of at least 0.42 has a chance of 6% to 11% a year of going on pilgrimage. The goal is a
+holy place of their own faith **in another living town**; a place out in the country is never a goal. The road is more
+dangerous than for other journeys (`PilgrimageHazard`), and a few pilgrims stay where they arrive. A pious person in
+mourning may also promise a pilgrimage in memory of the dead, with six years to do it.
+
+Clergy travel on missions, to preach or to fetch copies of books from a monastery town. Preaching does not convert the
+town it reaches; only the rules above do.
 
 ## What faith and culture change elsewhere
 
@@ -235,10 +234,10 @@ In the viewer, open **Faiths**, **Holy sites** and **Cultures**. The map can be 
 
 ## Limits
 
-- A town has one faith at a time. There are no minorities inside it.
+- A town has one faith at a time, with no minorities inside it.
 - A faith's character is fixed. Change comes only through a split.
 - Conversion reads the founding values of a people, not the values it has drifted to.
-- Values belong to a realm. Two towns of one realm do not differ.
+- Values belong to a realm, so two towns of one realm do not differ.
 
 ## In the code
 

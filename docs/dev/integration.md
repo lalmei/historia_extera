@@ -1,9 +1,8 @@
 # Engine integration and extension points
 
-Historia Extera is usable as a C# library, a CLI, or a JSON-producing process. It is not
-published as a NuGet package and has no plugin discovery mechanism. Public C# accessibility
-therefore means “callable in the current source tree,” not a separately versioned stability
-promise.
+You can use Historia Extera as a C# library, a CLI, or a JSON-producing process. It is not published as a
+NuGet package and has no plugin discovery mechanism, so public C# accessibility means “callable in the
+current source tree” and carries no separately versioned stability promise.
 
 ## Surface classification
 
@@ -43,15 +42,15 @@ WorldExport export = run.ToExport();
 string json = WorldExporter.ToJson(export);
 ```
 
-`HistoryRun.Execute` validates the configuration and uses procedural terrain when no sampler
-is provided. The returned `WorldState` is mutable run state. Prefer the immutable export when
-handing data to another component.
+`HistoryRun.Execute` validates the configuration and uses procedural terrain when no sampler is provided.
+The returned `WorldState` is mutable run state, so prefer the immutable export when handing data to another
+component.
 
-The optional progress callback receives `(0, endYear)` after world creation and then one call
-per completed year. It is a synchronous callback on the simulation thread.
+The optional progress callback receives `(0, endYear)` after world creation and then one call per completed
+year. It runs synchronously on the simulation thread.
 
-A second overload takes a `Func<WorldState, bool>` instead. It is shown the world after creation and after each
-year, must change nothing, and ends the history at that year by answering `false`.
+A second overload takes a `Func<WorldState, bool>` instead. It is shown the world after creation and after
+each year, must change nothing, and can end the history at that year by answering `false`.
 
 `WorldConfig.Features` turns on [optional features](../simulation/optional-features.md):
 `Features = FeatureNames.Parse("land,mines")`. Authored peoples have to be given twice, to the
@@ -69,7 +68,7 @@ HistoryRun run = HistoryRun.Execute(config, peoples: pack);
 
 ## Provide raster terrain
 
-The file interchange route is the smallest integration surface:
+Reading terrain from files needs the least code:
 
 ```csharp
 using HistoryEngine;
@@ -82,12 +81,11 @@ HistoryRun run = HistoryRun.Execute(config, terrain);
 ```
 
 `WithTerrain` copies the square extent, the content-derived provenance and the latitudes the map covers into
-the configuration.
-Passing the sampler without updating the config would leave the wrong size and identity in the
-export.
+the configuration. Passing the sampler without updating the config would leave the wrong size and identity
+in the export.
 
-The [CLI guide](../guide/cli.md) specifies the manifest. Use that route when the terrain
-producer is not written in C# or when file-level reproducibility matters.
+The [CLI guide](../guide/cli.md) specifies the manifest. Use files when the terrain producer is not written
+in C# or when file-level reproducibility matters.
 
 ## Implement `ITerrainSampler`
 
@@ -103,17 +101,17 @@ A direct backend must supply:
 Two members have a default. `OreReachedBy` says how rich the ore of an area is, for a backend that has a map of
 it, and `Rivers` hands over river lines. Both answer null unless overridden.
 
-Override `SampleBatch` when the backend can amortize setup. `TerrainAtlas` primes its coarse
-lattice through that method. Do not add caching to simulation systems or let a system hold the
-sampler; the atlas is the cache and cost boundary.
+Override `SampleBatch` when the backend can amortize setup, since `TerrainAtlas` primes its coarse lattice
+through that method. The atlas is the cache and cost boundary, so do not add caching to simulation systems
+or let a system hold the sampler.
 
 Coordinates are integers inside `Bounds`. If east/west periodic behavior is enabled, the
 sampler and its source data must agree at the seam. A raster manifest can declare it: with
 `"eastWestPeriodic": true` the loader refuses a map whose edges do not meet, and with `false`
 `WorldBuilder` refuses to wrap it. Nothing checks a manifest that says neither, or another sampler.
 
-There is no supported way to replace terrain on an existing `WorldState`. Build a new world
-instead. Consequently, there is no derived-state invalidation or refresh API.
+There is no supported way to replace terrain on an existing `WorldState`, and consequently no derived-state
+invalidation or refresh API. Build a new world instead.
 
 ## Query cosmology and coordinates
 
@@ -131,9 +129,9 @@ var (rightAscensionDeg, declinationDeg) =
 the world's equatorial frame. Right ascension is returned in degrees from 0 to 360;
 declination is returned in degrees from −90 to +90.
 
-These methods do not produce a local sky. Converting equatorial coordinates to altitude and
-azimuth would also require observer latitude, longitude, and local sidereal time, none of
-which the current engine defines.
+These methods do not produce a local sky. Converting equatorial coordinates to altitude and azimuth would
+also require observer latitude, longitude, and local sidereal time, none of which the current engine
+defines.
 
 After a run, query `run.World.Flavour.Cosmology` for model objects or
 `export.World.Cosmology` for the serialization-safe representation. Prefer the latter across
@@ -141,12 +139,10 @@ component boundaries.
 
 ## Custom systems
 
-`ISystem` exposes a stable name, cadence, and `Tick(WorldState, Stamp)` method. A custom
-ordered list can be passed through `new Simulator(systems)` and then to
-`HistoryRun.Execute`.
-
-A list passed this way is used as it is. Without one, `Execute` runs `Simulator.SystemsFor(config)`, which adds the
-systems of the optional features. Start from that method, not from `DefaultSystems()`, to keep them.
+`ISystem` exposes a stable name, cadence, and `Tick(WorldState, Stamp)` method. A custom ordered list can be
+passed through `new Simulator(systems)` and then to `HistoryRun.Execute`, which uses it as it is. Without
+one, `Execute` runs `Simulator.SystemsFor(config)`, which adds the systems of the optional features. To keep
+them, start from that method, not from `DefaultSystems()`.
 
 This is useful for tests and source-level experiments, but it is not a mod-loading API:
 
@@ -165,19 +161,19 @@ The enum is closed in the current source, and duplicate ownership is rejected by
 `WorldBuilder.Create(config, sampler, names)` accepts an `INameGenerator`. Names must remain
 pure functions of ids and culture language seeds if callers expect request-order independence.
 
-`HistoryRun.Execute` does not expose a naming argument. A caller replacing naming must assemble
-the world with `WorldBuilder.Create`, then run a `Simulator` directly and build the export with
-`WorldExporter`. That is a source-level seam, not the preferred application path.
+`HistoryRun.Execute` does not expose a naming argument. A caller replacing naming must assemble the world
+with `WorldBuilder.Create`, then run a `Simulator` directly and build the export with `WorldExporter`. This
+works from source, but it is not the preferred application path.
 
 The standard corpora are embedded resources, and there is no runtime directory for adding more. A pack of
 peoples can bring [its own lists of names](../guide/peoples.md#names) for the peoples it describes.
 
 ## No celestial catalog replacement
 
-Stars, planets, moons, and comets are generated from formulas and the seed. Historia Extera
-does not load star, planet, comet, meteor-shower, or constellation catalogs and provides no
-catalog-provider interface. `WorldConfig.AstraSeed` chooses another generated sky, that of a Vintage Story
-save with the Astra Extera mod, and is not a catalog. Do not describe replacing a celestial catalog as supported.
+Stars, planets, moons, and comets are generated from formulas and the seed. Historia Extera does not load
+star, planet, comet, meteor-shower, or constellation catalogs and provides no catalog-provider interface, so
+do not describe replacing a celestial catalog as supported. `WorldConfig.AstraSeed` chooses another
+generated sky, that of a Vintage Story save with the Astra Extera mod, and is not a catalog.
 
 Adding such a boundary would require a provenance contract, deterministic ordering, export
 schema changes, compatibility handling, and a decision about whether historical sky records
@@ -185,10 +181,9 @@ consume provider data. None of those contracts exists today.
 
 ## Export consumers
 
-The JSON document is the safest cross-language boundary. Check `schemaVersion`, preserve
-typed ids, distinguish final state from replayed history, and implement narration only if you
-need the engine's prose. The [export reference](../reference/export.md) describes the current
-shape and compatibility rules.
+The JSON document is the safest cross-language boundary. Check `schemaVersion`, preserve typed ids,
+distinguish final state from replayed history, and implement narration only if you need the engine's prose.
+The [export reference](../reference/export.md) describes the current shape and compatibility rules.
 
 When adding an exported fact in this repository:
 

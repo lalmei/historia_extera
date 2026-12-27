@@ -1,18 +1,18 @@
 # Trade, roads and crafts
 
-This page covers what moves between towns and who makes it: how trade routes open and close, when a route earns a road,
-which crafts a town can hold, and how the rarer crafts travel. It also says what mining means in an ordinary world.
-Prices, coin, seams that run out and found techniques are [optional features](optional-features.md). The careers of named
-craftsmen are in [People and their lives](people.md).
+Towns are linked by trade routes that open, decline and close, and that sometimes earn a road. Those routes also decide
+much of what a town can make, since materials and the rarer crafts travel along them. Prices, coin, seams that run out
+and found techniques are [optional features](optional-features.md). The careers of named craftsmen are in [People and
+their lives](people.md).
 
 ## Trade routes
 
-A trade route is a lasting link between two settlements. It has a **traffic** value from 0 to 1, worked out again each
-year. It does not list cargo: the model knows how strong a link is and what each end could supply, not what was in the
-carts.
+A trade route is a lasting link between two settlements, with a **traffic** value from 0 to 1 that is worked out again
+each year. It has no list of cargo: the model knows how strong a link is and what each end could supply, but not what
+was in the carts.
 
-The system `trade-routes` runs once a year, after war and unrest. It measures every open route each year. It looks for new
-ones every five years, starting with the first year.
+The system `trade-routes` runs once a year, after war and unrest, and measures every open route. It looks for new ones
+only every five years, starting with the first year.
 
 ### When a route opens
 
@@ -23,8 +23,8 @@ Two places can be linked when all of this holds:
 - their realms are not at war, and no [written history](../guide/peoples.md) keeps them apart;
 - the strength of the link is at least 0.50.
 
-All possible pairs are sorted by strength and the strongest are taken first until places are full. This is why maps show
-hubs and spokes rather than a web.
+All possible pairs are sorted by strength and the strongest are taken first until places are full, which is why maps
+show hubs and spokes rather than a web.
 
 ### What makes a link strong
 
@@ -40,11 +40,11 @@ hubs and spokes rather than a web.
 | A trading town | 0.04 | at least one end is one |
 | Salt | 0.08 | one end has salt ground and the other is a fishing town that needs it. Half for any other town without salt |
 
-The sum stops at 1. It is then cut by the **banditry** around the less safe end: a fully lawless town keeps a fifth of its
-trade. Traffic recovers by itself when the country is quiet again.
+The sum stops at 1, and is then cut by the **banditry** around the less safe end: a fully lawless town keeps a fifth of
+its trade. Traffic recovers by itself when the country is quiet again.
 
-Water access is the better of a sheltered sea and a river. The sea counts only when a realm at one of the two ends has a
-working shipyard somewhere. With water at one end only, the term is worth about a third.
+Water access is the better of a sheltered sea and a river, but the sea counts only when a realm at one of the two ends
+has a working shipyard somewhere. With water at one end only, the term is worth about a third.
 
 ### Decline and closure
 
@@ -55,22 +55,21 @@ working shipyard somewhere. With water at one end only, the term is worth about 
 | Below 0.36 | The route declines, and closes after eight such years in a row |
 
 War between the two realms closes a route at once, and so does the loss of either town. A closed route stays in the
-record. The same two towns can open a new one later.
+record, and the same two towns can open a new one later.
 
 In five default worlds of 300 years (seeds 2, 7, 11, 42 and 99), 376 routes opened and 120 closed: 69 through war, 34 because
 a town was abandoned, and 17 after eight weak years.
 
 ### What trade changes
 
-- **Population.** Traffic feeds people beyond what the land bears: for each full unit of traffic, 1,000 in a
-  garrison, 900 in a trading town, 700 in a craft town and 120 in a farming one, before harvest, culture and distance
-  from the capital. See [People and towns](settlements.md).
-- **Crafts.** Ore, charcoal, salt, wool, hides, grain and dyestuff can come from a town one route away. See
-  [What a town can make](#what-a-town-can-make).
-- **Knowledge.** Learned crafts and [books](works-and-knowledge.md) travel along routes.
-- **Plague.** A route can carry sickness further than an ordinary jump between neighbours. See
-  [Plague, disaster and hardship](calamities.md).
-- **Journeys.** Travellers and armies follow the chain of routes that takes the fewest days.
+Traffic feeds people beyond what the land bears. Each full unit of it supports 1,000 in a garrison, 900 in a trading
+town, 700 in a craft town and 120 in a farming one, before harvest, culture and distance from the capital are counted.
+See [People and towns](settlements.md).
+
+Routes also bring materials: ore, charcoal, salt, wool, hides, grain and dyestuff can come from a town one route away
+(see [What a town can make](#what-a-town-can-make)). Learned crafts and [books](works-and-knowledge.md) travel along
+them, and so can sickness, further than by an ordinary jump between neighbours (see [Plague, disaster and
+hardship](calamities.md)). Travellers and armies follow the chain of routes that takes the fewest days.
 
 With the optional `markets` feature, prices and trust in coin also change a route's strength. Without it they have no
 effect.
@@ -90,8 +89,8 @@ Two towns on two different rivers also count as a river route. An ordinary overl
 
 ## Roads
 
-Most routes run over open country. A route by land or river earns a road when its **peak** traffic, the highest it has ever
-reached, is high enough. The route must not be in decline that year.
+Most routes run over open country. A route by land or river earns a road once its **peak** traffic (the highest it
+has ever had) reaches the mark below, provided the route is not in decline that year.
 
 | Grade | Peak traffic | Waiting time |
 |---|---:|---|
@@ -101,27 +100,24 @@ reached, is high enough. The route must not be in decline that year.
 Coastal routes never get a road. In the five worlds above, 125 of 302 routes by land or river got a track, and 43 of
 those were paved. Seed 2 had none.
 
-The line is the cheapest way over a grid of 64-unit cells. Broken ground costs up to ten times a flat cell for a track and
-about half of that for a paved road. A pass takes away two thirds of that extra cost. An overland road avoids rivers, since a
-ford costs as much as six flat cells; a paved road has bridges and minds them much less. A river route follows the water. If
-no land joins the two towns, no road is built and the ground is not searched again.
+The road takes the cheapest way over a grid of 64-unit cells. Broken ground costs up to ten times a flat cell for a
+track and about half of that for a paved road, and a pass takes away two thirds of that extra cost. An overland road
+avoids rivers, since a ford costs as much as six flat cells; a paved road has bridges and minds them much less. A river
+route follows the water. If no land joins the two towns, no road is built and the ground is not searched again.
 
-**A road does not decay.** It is never downgraded or removed, even when its route closes. The map keeps showing it, fainter.
-The optional `reclaim` feature describes what the wild does to dead roads, without changing the history.
+Once built, a road is never downgraded or removed, even when its route closes, though the map then shows it fainter. The
+optional `reclaim` feature describes what the wild does to dead roads, without changing the history.
 
-What a road does:
-
-- the traveller is charged its real length instead of the straight line, so a track that winds can take longer;
-- a paved road is walked 1.25 times as fast;
-- a journey is less dangerous: 0.80 of the open-country risk on a track and 0.62 on a paved road, with some of it given
-  back when the road bends a lot;
-- it does not change traffic, which already led to the road.
+A traveller on a road is charged its real length instead of the straight line, so a track that winds can take longer. A
+paved road is walked 1.25 times as fast. Roads also make a journey less dangerous: 0.80 of the open-country risk on a
+track and 0.62 on a paved road, with some of it given back when the road bends a lot. They do not change traffic, which
+already led to the road.
 
 ## Real ways
 
 By default, a leg without a road is charged the straight distance, over mountains and bays alike. With `--real-ways`
-(`WorldConfig.RealWays`, **Real ways** in the form for a new world), it is charged the way the ground offers. A way is not
-built and has no event. A route has one from its first year.
+(`WorldConfig.RealWays`, **Real ways** in the form for a new world), it is charged the way the ground offers. Nobody
+builds a way, and no event records it: a route has one from its first year.
 
 - **By land** it keeps to valleys and passes, crosses few rivers, and goes round marsh, ice, mountains and desert when the
   detour is worth it.
@@ -139,16 +135,18 @@ built and has no event. A route has one from its first year.
 | Who can answer a call to war in time | Where realms settle |
 | Whether a route counts as a sea route, and so where sailors are hired | Where roads are cut, and their length |
 
-The right-hand column is about the rules. The outcome still differs: a changed journey or battle changes what follows, so
-the same seed tells another history. Expect longer journeys. The [decision log](../dev/decision-log.md) has the measurements.
+The right-hand column is about the rules. The outcome still differs, because a changed journey or battle changes what
+follows, so the same seed tells another history. Expect longer journeys. The [decision log](../dev/decision-log.md) has
+the measurements.
 
-The viewer draws ways on the map of every world, with or without this option. It works them out itself, for the drawing.
+The viewer works out ways itself, for the drawing, and shows them on the map of every world, with or without this
+option.
 
 ## What a town can make
 
-The model knows 21 crafts. A town can hold a craft only when its ground, its routes and its size allow it. Nothing makes
-an impossible craft merely rare. *Fuel* below means charcoal from woods here or one route away. *Wealth* means a capital, a
-city, or a town with two routes or more.
+The model knows 21 crafts, and a town can hold one only when its ground, its routes and its size allow it. Otherwise the
+craft is impossible there, and not merely rare. In the table, *fuel* means charcoal from woods here or one route away,
+and *wealth* means a capital, a city, or a town with two routes or more.
 
 | Craft | Needs | Smallest place |
 |---|---|---|
@@ -174,20 +172,20 @@ city, or a town with two routes or more.
 | Bookbinder *(learned)* | a temple, church, monastery or library, a tanner, wealth | town |
 | Apothecary *(learned)* | a route, wealth | town |
 
-- **Crafts lean on crafts.** Where there can be no carpenter there is no cooper, miller, wheelwright or shipwright, and so no
-  baker or brewer.
-- **Supplies travel one route, no further.** When the route closes, the craft can go with it.
-- **Carted fuel and timber make small workshops.** A smith, potter or carpenter counts for about a third (0.35) of what it
-  would beside its own woods. The same factor applies to a horse mill.
-- **Salt ground** is a warm, dry coast (above 12 °C on average), or dry country with much geological activity. A coast below
-  6 °C dries its fish in the wind and does not need salt.
+Some crafts depend on others: where there can be no carpenter there is no cooper, miller, wheelwright or shipwright, and
+so no baker or brewer. Supplies travel one route and no further, so when the route closes, the craft can go with it. A
+smith, potter or carpenter who works with carted fuel or timber counts for about a third (0.35) of what they would
+beside their own woods, and the same factor applies to a horse mill.
+
+*Salt ground* is a warm, dry coast (above 12 °C on average), or dry country with much geological activity. A coast below
+6 °C does not need salt, because it dries its fish in the wind.
 
 A person who enters a guild takes one craft from those the town can hold, more often a parent's. That choice, and the
-way up to mastery, belong to [People and their lives](people.md).
+way up to mastery, are described in [People and their lives](people.md).
 
 ### When a town lacks the crafts it lives by
 
-Some livings stand on crafts:
+Some livings depend on particular crafts:
 
 | The town lives from | It needs |
 |---|---|
@@ -197,17 +195,17 @@ Some livings stand on crafts:
 | Garrison | smith, mason |
 | Fishing | salt within reach, or a cold coast |
 
-If the place can hold none of them, it loses 40% of what its living and its trade support (`CraftShortfallPenalty`). If it
-lacks half, it loses 20%. What the fields feed is not touched. The town's page lists each change under **Changes in craft
-supply**.
+A place that can hold none of them loses 40% of what its living and its trade support (`CraftShortfallPenalty`), and one
+that lacks half loses 20%. What the fields feed is not touched. The town's page lists each change under **Changes in
+craft supply**.
 
 ## Learned crafts and how they spread
 
 Six crafts must be learned from somebody who knows them: goldsmith, glassblower, shipwright, dyer, apothecary and
-bookbinder. A town **holds** the knowledge or does not. To work the craft it also needs the materials and the market in the
-table above.
+bookbinder. A town either **holds** the knowledge or does not, and to work the craft it also needs the materials and the
+market in the table above.
 
-This is settled each year at the start of the system `grades`: first the losses, then the arrivals.
+Losses and then arrivals are settled each year at the start of the system `grades`.
 
 | Craft | Founding capitals that start with it | Yearly chance to pass along each route |
 |---|---:|---:|
@@ -234,19 +232,19 @@ A craft reaches a new town in one of four ways:
 A town loses a learned craft when it is abandoned, when a sack kills at least a third of its people, or after 30 years in a
 row without wealth.
 
-These gates reach far. Without a shipyard in either realm, a coast adds nothing to a route and no sailors are hired on
-it. A town copies a book only when it, or a town one route
-away, has working binders. See
-[Works, books and knowledge](works-and-knowledge.md).
+The effects go beyond the workshops. Without a shipyard in either realm, a coast adds nothing to a route and no sailors
+are hired on it. A town copies a book only when it, or a town one route away, has working binders. See [Works, books and
+knowledge](works-and-knowledge.md).
 
 Techniques such as the windmill or the compass are a separate, optional subject: see `learning` under
 [Optional features](optional-features.md). They play no part in a default world.
 
 ## The trades of a town
 
-The chronicle names very few craftsmen. A village of 300 people had its miller and its ploughmen all the same. For every
-town the engine therefore works out how many households live off the land and how, and how many shops sell what they make
-or do. The table has 137 trades in fifteen families. The 21 crafts are among them, under the same rules.
+The chronicle names very few craftsmen, though a village of 300 people had its miller and its ploughmen all the same.
+For every town the engine therefore works out how many households live off the land and how, and how many shops sell
+what they make or do. The table it uses has 137 trades in fifteen families. The 21 crafts are among them, under the same
+rules.
 
 - A household is five people. About one person in 18 heads a shop; in a hamlet, half as many.
 - 85% of the households of a hamlet live off the land, 70% in a village, 25% in a town and 8% in a city.
@@ -255,20 +253,22 @@ or do. The table has 137 trades in fifteen families. The 21 crafts are among the
 - The list is read every ten years, and at once when a town changes its rank or its living. Counts are round numbers and
   move only when they change by a fifth.
 
-**Nothing in the history depends on this list.** It is a description drawn from the town's size and situation. A pack
-of peoples can rename, forbid or add trades: see [Trades of your own](../guide/peoples.md#trades-of-your-own).
+Nothing in the history depends on this list, which only describes a town from its size and situation. A pack of peoples
+can rename, forbid or add trades: see [Trades of your own](../guide/peoples.md#trades-of-your-own).
 
 ## Guilds, makers and masons
 
-- **Guilds.** A town has a guild for a craft only when a recorded master of it lives there. A guild with nobody to speak for
-  it has a 22% chance each year to elect one of its masters. Years in the trade help, up to thirty. No ruler appoints them,
-  and the seat outlives the reign.
-- **Makers.** A famous object is credited to a master of the right craft in the town that made it: goldsmiths for
-  regalia and jewels, armourers or smiths for weapons, armourers for armour, weavers for garments, masons, carpenters or
-  potters for idols. A relic has no maker.
-- **Masons.** When a town raises walls, or a house of worship of middle size or larger is founded, its senior master mason is
-  named. If it has none, a master comes from the nearest town within 45 days of travel. City walls and great houses
-  send for one in any case. The work goes up even when no mason can be found, and the record then names nobody.
+A town has a guild for a craft only when a recorded master of it lives there. A guild with nobody to speak for it has a
+22% chance each year to elect one of its masters, and years in the trade help, up to thirty. No ruler appoints them, and
+the seat outlives the reign.
+
+A famous object is credited to a master of the right craft in the town that made it: goldsmiths for regalia and jewels,
+armourers or smiths for weapons, armourers for armour, weavers for garments, masons, carpenters or potters for idols. A
+relic has no maker.
+
+When a town raises walls, or a house of worship of middle size or larger is founded, its senior master mason is named.
+If it has none, a master comes from the nearest town within 45 days of travel; city walls and great houses send for one
+in any case. When no mason can be found the work goes up all the same, and the record names nobody.
 
 ## Ore and mining towns
 

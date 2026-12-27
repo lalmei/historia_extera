@@ -22,17 +22,16 @@ CLI or library caller
                           viewer load, replay, and rendering
 ```
 
-What the simulation models, and how each part decides, is described in
-[How the simulation works](../simulation/index.md). This page is about how the code is put together.
+This page is about how the code is put together. For what the simulation models, and how each part decides, see
+[How the simulation works](../simulation/index.md).
 
-`HistoryRun.Execute` is the normal library entry point. The CLI and tests use it so their
-assembly sequence cannot drift. It validates `WorldConfig`, creates or wraps the terrain
-sampler in `CountingTerrainSampler`, builds year-zero state, runs the simulator, and returns
-the mutable world plus run metadata. `ToExport` performs presentation raster sampling and
-builds the immutable transfer document.
+`HistoryRun.Execute` is the normal library entry point. The CLI and tests both use it, so their assembly
+sequence cannot drift. It validates `WorldConfig`, creates or wraps the terrain sampler in
+`CountingTerrainSampler`, builds year-zero state, runs the simulator, and returns the mutable world plus run
+metadata. `ToExport` performs presentation raster sampling and builds the immutable transfer document.
 
-`HistoryRun.Continue` is the other way in. It restores a saved `.state.gz` file and simulates the years that
-are missing. A world with authored peoples keeps no state file and cannot be continued. See
+A saved history starts from `HistoryRun.Continue` instead, which restores a `.state.gz` file and simulates the
+years that are missing. A world with authored peoples keeps no state file and cannot be continued. See
 [Determinism](determinism.md#split-run-contract).
 
 ## Engine and host boundaries
@@ -47,12 +46,11 @@ are missing. A world with authored peoples keeps no state file and cannot be con
 | SwiftUI app (`macos/`) | writable paths, packaged runtime cache, local server lifecycle, `WKWebView` | simulation and viewer logic |
 | `HistoryEngine.Windows` | WebView2 window, menu, settings, child processes; started with `--engine` it is the CLI | simulation and viewer logic |
 
-A production Astro build is static and read-only. In the viewer the generator endpoints exist only
-under `astro dev`. The macOS app runs that development server as a private application process. The
-Windows app carries neither Node nor Astro's server: `HistoryEngine.LocalServer` answers the same
-endpoints, so a change to one side usually belongs in the other. There is no remote application server or network
-protocol between the engine and
-viewer.
+A production Astro build is static and read-only, because in the viewer the generator endpoints exist only under
+`astro dev`. The macOS app runs that development server as a private application process. The Windows app
+carries neither Node nor Astro's server: `HistoryEngine.LocalServer` answers the same endpoints, so a change to
+one side usually belongs in the other. There is no remote application server or network protocol between the
+engine and viewer.
 
 Vintage Story is a planned terrain host. No current assembly references its API, registers a
 mod, adds commands, or installs handbook entries.
@@ -71,28 +69,26 @@ mod, adds commands, or installs handbook entries.
 7. with a Stone Age census, place its communities and observe year 0. Otherwise choose habitable, separated
    homelands and found the remaining civilizations where possible.
 
-A census and a pack cannot be combined. A world where no civilization can be founded is refused with
-`UninhabitableWorldException`. How homelands and sites are chosen is in
-[Before the realms](../simulation/prehistory.md), and what the ground is made of in
-[Land, water and sky](../simulation/terrain.md).
+A census and a pack cannot be combined, and a world where no civilization can be founded is refused with
+`UninhabitableWorldException`. [Before the realms](../simulation/prehistory.md) explains how homelands and sites
+are chosen, and [Land, water and sky](../simulation/terrain.md) what the ground is made of.
 
-Simulation systems never hold an `ITerrainSampler`. They ask `TerrainAtlas`, which owns a
-primed coarse lattice, bounded refinement, exact-sample memoization, landforms, and hydrology.
-`TerrainDisciplineTests` enforce that boundary and sample budgets.
+Simulation systems never hold an `ITerrainSampler`. They ask `TerrainAtlas`, which owns a primed coarse lattice,
+bounded refinement, exact-sample memoization, landforms, and hydrology. `TerrainDisciplineTests` enforce that
+boundary and sample budgets.
 
 `ProceduralTerrainSampler` supplies height, temperature, rainfall, geologic activity,
 vegetation, and lakes from deterministic noise. `RasterTerrainSampler` requires height and
 can read optional climate, ecology, geology, lake, and ore planes. Fields missing from a raster are
 modeled where possible but not reported as measured capabilities.
 
-Deposits are a few pixels wide and the 256-unit lattice steps over them. So a region asks the
-backend itself, through the atlas, what richness a tenth of its land reaches. The answer costs no
-sample. A backend without an ore plane answers nothing, and `Region.OreRichness` is then the
-region's geologic activity.
+Deposits are a few pixels wide, so the 256-unit lattice steps over them. A region therefore asks the backend
+itself, through the atlas, what richness a tenth of its land reaches, which costs no sample. A backend without
+an ore plane answers nothing, and `Region.OreRichness` is then the region's geologic activity.
 
 Hydrology is derived once, on first use, on the 64-unit grid. A priority-flood pass creates a drainage-only
-spill surface so land depressions reach an outlet. The actual height samples are unchanged.
-D8 flow accumulation selects the highest-flow land cells for vector river segments.
+spill surface so land depressions reach an outlet, while the actual height samples stay unchanged. D8 flow
+accumulation then selects the highest-flow land cells for vector river segments.
 
 A raster set may bring its own river lines instead. `RiverCourses` then lays them over the same
 grid: the widest river in each cell gives its flow, the next cell on that line is where the water
@@ -109,9 +105,8 @@ remains bounded. Terrain noise, sampling, region adjacency, hydrology, road sear
 distance, export metadata, and viewer lines all honor the seam. The size must align with every
 grid used at the seam.
 
-Generated climate treats the center row as the equator and the north and south edges as
-poles. This is a model convention, not an exported latitude/longitude coordinate system.
-There is no local time or observer position in map coordinates.
+Generated climate treats the center row as the equator and the north and south edges as poles. That is a model
+convention: map coordinates carry no exported latitude or longitude, no local time and no observer position.
 
 ## Time
 
@@ -125,8 +120,8 @@ run a daily loop.
 - Due entries are resolved before the systems on the next reached season boundary.
 - Series are sampled once after the final season of each year.
 
-Three things in a step are not systems, because a world without an author must not list them in its order. In the
-opening season, before the docket, `Simulator.Tick` founds authored peoples due that year, applies what is
+Three things in a step are not systems, because a world without an author must not list them in its order. In
+the opening season, before the docket, `Simulator.Tick` founds authored peoples due that year, applies what is
 written of the year, and lets the groups of the early centuries live. After the last season's systems, `LastDay`
 ends a world whose author wrote an ending.
 
@@ -138,10 +133,10 @@ The docket order is `(absolute day, kind, subject index, sequence)`. Its kinds a
 | `OutbreakStep` | `plague`, while an outbreak runs | `plague` |
 | `Arrival` | `plague`, when sickness is on its way to a town | `plague` |
 
-Each kind has one owner. The `Simulator` constructor refuses two, and an entry that nobody answers for stops the
-run. A system names its kinds through `IEpisodic`; `plague` and `war` also tick with the clock. A fourth
-cadence, `Episodic`, is for a system that only the docket wakes. No current system uses it. Docket state is
-mutable run state and is not exported. Its consequences survive as events and entity changes.
+Each kind has one owner: the `Simulator` constructor refuses two, and an entry that nobody answers for stops the
+run. A system names its kinds through `IEpisodic`; `plague` and `war` do so and also tick with the clock. A
+fourth cadence, `Episodic`, is for a system that only the docket wakes, and no current system uses it. Docket
+state is mutable run state and is not exported, but its consequences survive as events and entity changes.
 
 ## System order
 
@@ -191,9 +186,9 @@ feature that needs one. All ten are annual. The other features only read the fin
 
 See [Optional features](../simulation/optional-features.md) for what each does.
 
-Later systems read state left by earlier systems in the same step. Reordering a pair can
-change causality even if both implementations stay untouched. `SystemOrderHash` therefore
-folds in each name and every non-annual cadence.
+Later systems read state left by earlier systems in the same step, so reordering a pair can change causality
+even if both implementations stay untouched. `SystemOrderHash` therefore folds in each name and every non-annual
+cadence.
 
 ## State, events, and derived history
 
@@ -201,21 +196,19 @@ folds in each name and every non-annual cadence.
 outbreaks, docket, terrain atlas, and deterministic random root. Entities use typed,
 dense `EntityId` values rather than object-reference identity.
 
-The chronicle records flat facts. References remain ids, optional `data` remains structured,
-and prose is produced later from exported templates. Systems must record every change that a
-historical consumer needs. Final entity fields alone cannot answer who owned a region in year
-120 or which ruler held a seat then.
+The chronicle records flat facts. References remain ids, optional `data` remains structured, and prose is
+produced later from exported templates. Systems must record every change that a historical consumer needs,
+because final entity fields alone cannot answer who owned a region in year 120 or which ruler held a seat then.
 
-The viewer builds spans from the event list for ownership, settlement tiers, capitals,
-reigns, and faith adherence. This keeps export size proportional to changes instead of
-number of years times number of entities. Tests compare replayed territory with final state.
+The viewer builds spans from the event list for ownership, settlement tiers, capitals, reigns, and faith
+adherence, which keeps export size proportional to changes instead of number of years times number of entities.
+Tests compare replayed territory with final state.
 
 ## Cosmology and sky records
 
-`WorldCosmology.From(seed)` runs during world creation, or `AstraSky.From` when `WorldConfig.AstraSeed` asks for the
-sky of a Vintage Story save. It produces the host galaxy, star,
-habitable body, companions, moons, comets, orientation, and deep-time chronology. The model
-is deterministic and independent of run length or civilization count.
+`WorldCosmology.From(seed)` runs during world creation, or `AstraSky.From` when `WorldConfig.AstraSeed` asks for
+the sky of a Vintage Story save. It produces the host galaxy, star, habitable body, companions, moons, comets,
+orientation, and deep-time chronology, and is deterministic and independent of run length or civilization count.
 
 Most cosmology is descriptive and has no effect on terrain or political decisions. Comet
 return schedules are the exception: `ArtifactSystem` calls `Skywatch.Record` and
@@ -228,9 +221,8 @@ coordinate language, or sky rendering.
 
 ## Catalogs and names
 
-Historia Extera has no runtime star, planet, comet, constellation, or content catalog
-loader. System bodies are generated from the seed. The word “catalog” in the viewer means a
-saved-world listing, not an astronomical catalog.
+Historia Extera has no runtime star, planet, comet, constellation, or content catalog loader. System bodies are
+generated from the seed. Where the viewer says “catalog”, it means a saved-world listing.
 
 Naming uses Markov models over text corpora embedded in `HistoryEngine.dll`. Each name is a
 function of entity identity and a culture language seed, so request order cannot rename later
@@ -239,13 +231,13 @@ entities. A custom `INameGenerator` can be supplied to `WorldBuilder.Create`, bu
 
 ## Caches and derived state
 
-The engine's main cache is `TerrainAtlas`; it belongs to one `WorldState` and is populated
-during creation and bounded refinement. No public cache-invalidation API exists because run
-inputs are treated as immutable. Replacing terrain after a world is built is unsupported.
+The engine's main cache is `TerrainAtlas`; it belongs to one `WorldState` and is populated during creation and
+bounded refinement. Run inputs are treated as immutable, so there is no public cache-invalidation API, and
+replacing terrain after a world is built is unsupported.
 
-The viewer fetches an export once, normalizes it, builds id maps and replay spans, then renders
-from that in-memory `World`. It does not refresh a file automatically after generation; the
-development flow reloads the page when it overwrites the export already open.
+The viewer fetches an export once, normalizes it, builds id maps and replay spans, then renders from that
+in-memory `World`. It does not refresh a file automatically after generation; the development flow reloads the
+page when it overwrites the export already open.
 
 The packaged macOS app copies its bundled viewer runtime and dependencies to a versioned writable
 cache. Generated worlds remain in Application Support rather than in that cache or the signed

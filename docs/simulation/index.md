@@ -1,20 +1,20 @@
 # How the simulation works
 
-This section explains what Historia Extera models: what each part of a history depends on, what it changes, and which
-settings alter it. You do not need to read the code to follow it. Each page ends with the source files it describes.
+These pages explain the model behind Historia Extera: what each part of a history depends on, what it changes, and which
+settings alter it. You do not need to read the code to follow them. Each page ends with the source files it describes.
 
-A history is worked out once, from a seed and a configuration. The same seed and the same settings give the same
-history, byte for byte. Nothing keeps running after the last year.
+A history is worked out once, from a seed and a configuration, and nothing keeps running after its last year. The same
+seed and the same settings give the same history, byte for byte.
 
 ## The order of things
 
-1. **The ground.** Terrain, climate, rivers, regions and the sky are made first. Realms change who owns the land, never
-   its shape. See [Land, water and sky](terrain.md).
-2. **The beginning.** Founding peoples are placed on habitable land. They come from the seed, from a simulated
-   prehistory, or from a pack you wrote. See [Before the realms](prehistory.md).
-3. **The years.** A fixed list of systems runs, year after year, each acting on what the ones before it left behind.
-4. **The record.** What happened is kept as dated events that point at people, places and things. The viewer turns
-   those facts into sentences, maps and pages. See the [export format](../reference/export.md).
+1. Terrain, climate, rivers, regions and the sky are made first. Realms change who owns the land, never its shape. See
+   [Land, water and sky](terrain.md).
+2. Founding peoples are placed on habitable land. They come from the seed, from a simulated prehistory, or from a pack
+   you wrote. See [Before the realms](prehistory.md).
+3. Year after year, a fixed list of systems runs, each acting on what the ones before it left behind.
+4. What happened is kept as dated events that point at people, places and things. The viewer turns those facts into
+   sentences, maps and pages. See the [export format](../reference/export.md).
 
 ## What is modelled
 
@@ -33,17 +33,19 @@ history, byte for byte. Nothing keeps running after the last year.
 
 ## A year, step by step
 
-A civic year has 360 days in four seasons. There is no daily loop. A system has one of three rhythms:
+A civic year has 360 days in four seasons. The engine does not step through the days; each system runs in one of three
+rhythms:
 
 - **annual**: once, in the opening season;
 - **seasonal**: at the start of each season;
 - **closing**: once, in the last season, when the whole year is known.
 
-Some work needs a finer date. An outbreak, an arrival of sickness and the end of a siege are put on a **docket** with the
-day they fall due, and are settled at the start of the first season that reaches that day. The event keeps its own
+Some things need a finer date. An outbreak, an arrival of sickness and the end of a siege are put on a **docket** with
+the day they fall due, and are settled at the start of the first season that reaches that day. The event keeps its own
 date.
 
-The systems run in this order. A name after a dash runs only when its [optional feature](optional-features.md) is on.
+The systems run in this order. Those marked with a dash run only when their [optional feature](optional-features.md) is
+on.
 
 | Order | System | Rhythm | What it does |
 |---:|---|---|---|
@@ -81,20 +83,18 @@ The systems run in this order. A name after a dash runs only when its [optional 
 | 22 | `grades` | annual | Learned crafts, craft careers and mastery |
 | 23 | `artifacts` | seasonal | Things made, written, moved and inherited |
 
-The order is part of the model. Sickness follows the harvest, so a year's growth is counted before its deaths. Diplomacy
-follows expansion, so neighbours judge the border as it stands. Deaths come before succession, so a throne is not left
-empty for a year without a reason. For the full argument, see [Architecture](../dev/architecture.md).
+The order affects the outcome. Sickness follows the harvest, so a year's growth is counted before its deaths. Diplomacy
+follows expansion, which lets neighbours judge the border as it stands, and succession comes after the deaths, so that a
+throne is not left empty for a year without a reason. [Architecture](../dev/architecture.md) gives the full argument.
 
 ## How the parts push on each other
 
-A few chains explain much of what a history shows:
+Much of what a history shows comes from one part of the model disturbing another. Bad harvests shrink towns, and the
+realm remembers them for years, which changes how it is governed. War opens and closes trade, moves borders and people,
+and earns soldiers a rank and a name. The trade that carries goods and crafts also carries plague. One death can empty a
+throne, end a house, leave a shop without a master, or lose the only copy of a book.
 
-- **Bad harvests** shrink towns. Their memory stays with the realm for years and changes how it is governed.
-- **War** opens and closes trade, moves borders and people, and earns soldiers a rank and a name.
-- **Trade** carries goods and crafts. It also carries plague.
-- **A death** can empty a throne, end a house, leave a shop without a master, or lose the only copy of a book.
-
-Chance decides between outcomes; circumstances decide how likely each one is. Every system draws from its own stream of
+Outcomes are drawn at random, with odds that depend on the circumstances. Every system draws from its own stream of
 random numbers, so a change to one does not reroll the others. See [Determinism](../dev/determinism.md).
 
 ## Choosing what a world has
@@ -116,7 +116,8 @@ them is exactly what it was before they existed.
 
 ## What is not modelled
 
-- There is no daily life of ordinary people. Towns have a population count; only some people are recorded as figures.
+- The daily life of ordinary people is left out. Towns have a population count, and only some people are recorded as
+  figures.
 - Land is owned by whole regions, squares of 128 units by default. A region belongs to one realm or none.
 - The planet's generated orbit and tilt do not drive the climate of the map.
 - No player acts in the world, and history is not steered towards an outcome, except where an author wrote one.

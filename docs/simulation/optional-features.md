@@ -1,9 +1,8 @@
 # Optional features
 
-A world is simulated with a fixed set of systems. Twenty-three further features can be added to it, one by one or all
-together. Ten of them take part in the simulation, so the same seed tells another history with them. The other
-thirteen read the finished history and say more about it. This page covers every one: what it models, how it decides,
-what it changes, and where to see it.
+A world is simulated with a fixed set of systems, and twenty-three further features can be added to it, one by one or
+all together. Ten of them take part in the simulation, so the same seed tells another history with them. The other
+thirteen read the finished history and say more about it.
 
 All of them are off by default. With a feature off, a world is exactly what it would be if the feature did not exist.
 
@@ -32,8 +31,9 @@ Every export carries a `configHash`, which stands for the settings, and a `syste
 of systems that ran. The names of the features are part of `configHash`, so any feature changes it, even one that only
 reads. `systemOrderHash` changes only with a feature that adds a system.
 
-The export also keeps the list of names in its recipe (`meta.generation.features`), so a world can be run again with
-the same features. See [What participates in identity](../reference/configuration.md#what-participates-in-identity).
+The export also keeps the list of names in its recipe (`meta.generation.features`), so that a world can be run again
+with the same features. See [What participates in
+identity](../reference/configuration.md#what-participates-in-identity).
 
 ## All of them at a glance
 
@@ -75,8 +75,8 @@ chronicle.
 
 ## Where they run in the year
 
-The ten features that change the history each add one system. All ten are annual: they run once a year, in the opening
-season, at this place in the [order of systems](../dev/architecture.md).
+The ten features that change the history each add one system. All ten run once a year, in the opening season, at this
+place in the [order of systems](../dev/architecture.md):
 
 | System | Runs after | So that |
 |---|---|---|
@@ -90,16 +90,16 @@ season, at this place in the [order of systems](../dev/architecture.md).
 
 The features that only read have no system. They are worked out after the last year, or while the export is written.
 
-Each one draws its luck from its own stream of random numbers, forked from the seed. Turning one on does not reshuffle
-the dice of the others, but its effects still spread: a town that shrinks for want of soil will fight and trade
+Each feature draws its random numbers from its own stream, forked from the seed, so turning one on does not reshuffle
+the draws of the others. Its effects still spread: a town that shrinks for want of soil will fight and trade
 differently.
 
 ## Features that change the history
 
 ### land
 
-Fields tire and woods are cut. Every region where people live has a soil, from 0 to 1, and a cover of woods. This
-feature uses no luck at all.
+Fields tire and woods are cut. Every region where people live has a soil, from 0 to 1, and a cover of woods. Nothing in
+this feature is random.
 
 - **Soil** starts fresh. It wears in step with how hard the towns press on their land, by about 1 % a year at the pace
   the land can bear and up to two and a half times that. Cleared and steep country washes away faster. It mends faster
@@ -110,12 +110,12 @@ feature uses no luck at all.
   grow back at up to 3.4 % a year in the tropics, 2.4 % in temperate country and 1.5 % in the taiga. They count as
   gone below a tenth of their first cover, and as back at a quarter.
 
-**What it feeds.** The number of people the land can carry ([People and towns](settlements.md)), whether crafts have
-timber ([Trade, roads and crafts](trade-and-crafts.md)), and where settlers go, since they avoid tired soil. A town
-given up within 60 years of its fields wearing out is said to have failed for that reason.
+Soil and woods affect how many people the land can carry ([People and towns](settlements.md)) and whether crafts have
+timber ([Trade, roads and crafts](trade-and-crafts.md)). Settlers avoid tired soil. A town given up within 60 years of
+its fields wearing out is said to have failed for that reason.
 
-**The chronicle** tells of fields worn out, the last wood felled, and country grown over. The last is told only of
-country that had lost its fields or woods before and has been empty for 20 years or more.
+The chronicle tells of fields worn out, the last wood felled, and country grown over. The last is told only of country
+that had lost its fields or woods before and has been empty for 20 years or more.
 
 **In the export:** `features.land`, with soil and woods over time for each region.
 **In the viewer:** a panel on the pages of regions and towns, and a layer of worn land on the map.
@@ -139,11 +139,11 @@ Ore runs out. A mining region starts with one to three seams, each of one metal,
 - **The end.** Twelve years after its last seam gives out, a town stops being a mining town and turns to other work,
   unless your pack says what it lives from.
 
-**What it feeds.** The trade income of mining towns, from 30 % to 135 % of the usual. Which crafts have ore. What a
-town specialises in. Where realms want to settle: they seek country where ore was found and avoid what is worked out.
-A town given up within 100 years of its last seam is said to have failed for that reason.
+The state of the seams sets the trade income of mining towns, from 30 % to 135 % of the usual, and decides which crafts
+have ore. It also bears on what a town specialises in and where realms settle: they seek country where ore was found and
+avoid what is worked out. A town given up within 100 years of its last seam is said to have failed for that reason.
 
-**The chronicle** tells of a seam giving out, a mine worked out, a seam found, ore found in empty country, and a rush.
+The chronicle tells of a seam giving out, a mine worked out, a seam found, ore found in empty country, and a rush.
 
 **In the export:** `features.mines`, with every seam, who found it, and how much is left.
 **In the viewer:** a panel on the pages of towns and regions.
@@ -153,21 +153,21 @@ feature decides the rest. See [the design note](../dev/design-land-and-mines.md)
 
 ### climate
 
-The world grows warmer and colder, wetter and drier. Each is two slow waves added together: 170 and 45 years long for
-warmth, 140 and 35 for rain. Warmth moves by up to about 2 °C, and rain by up to about 24 %. The waves grow from
-nothing over the first 50 years, so a history opens in the climate of its map.
+The world grows warmer and colder, wetter and drier. Warmth and rain each follow two slow waves added together: 170 and
+45 years long for warmth, 140 and 35 for rain. Warmth moves by up to about 2 °C, and rain by up to about 24 %. The waves
+grow from nothing over the first 50 years, so a history opens in the climate of its map. They depend only on the seed,
+and nothing people do changes them.
 
-- The climate depends only on the seed. Nothing people do changes it.
-- It moves a harvest by at most 20 % either way. Cold hurts places that are already cold and can help hot ones.
+- The climate moves a harvest by at most 20 % either way. Cold hurts places that are already cold and can help hot ones.
   Drought hurts dry country most.
-- After twelve years in a row that stand out, by 1.15 °C or 13.5 % of the rain, the period gets a **name**. It ends
-  when the difference is back to about half. The next is named 90 years later at the earliest, so many histories have
-  few or none.
-- **Ash.** A strong volcanic eruption cools three summers, by 1.8, 1.0 and 0.4 °C. This happens at most once in 60
-  years.
+- After twelve years in a row that stand out, by 1.15 °C or 13.5 % of the rain, the period gets a **name**. It ends when
+  the difference is back to about half. The next is named 90 years later at the earliest, so many histories have few or
+  none.
+- A strong volcanic eruption throws up **ash** that cools three summers, by 1.8, 1.0 and 0.4 °C. This happens at most
+  once in 60 years.
 
-**What it feeds.** The harvest, and through it [hunger and growth](settlements.md), `herds` and the price of bread in
-`markets`.
+The climate acts on the harvest, and through it on [hunger and growth](settlements.md), `herds` and the price of bread
+in `markets`.
 
 **In the export:** `features.climate`, with warmth and rain for every year, the named periods and the ash.
 **In the viewer:** a panel on the overview, and a line for the year on the map.
@@ -190,9 +190,9 @@ Towns on a sea or a lake share its fish.
   waters. A ground *fails* below 12 % of its fish and is *back* above 50 %. A fishing town whose water stays empty for
   15 years turns to other work, unless your pack says what it lives from.
 
-**What it feeds.** The food of [towns](settlements.md) and what they specialise in.
+Herds and fish are part of the food of [towns](settlements.md) and bear on what they specialise in.
 
-**The chronicle** tells of a murrain beginning and ending, and of a fishery failing and coming back.
+The chronicle tells of a murrain beginning and ending, and of a fishery failing and coming back.
 
 **In the export:** `features.herds`, with a level every ten years for each herd and each ground, and the path of every
 murrain.
@@ -208,16 +208,16 @@ roads, and move 60 % of the way to their new level each year.
 
 - **A dear year** is told when bread reaches 1.85, or another good 2.0. The same realm does not have it told again for
   40 years.
-- **Dear bread angers people.** From 1.6 up to 2.6 it adds up to 0.10 of unrest.
-- **Routes** are worth up to 10 % more or less by the difference in prices between their two ends.
-- **Coin.** A realm of 2,500 people whose capital has the size of a town strikes its own. A ruler under heavy strain,
+- Dear bread angers people. From 1.6 up to 2.6 it adds up to 0.10 of unrest.
+- Trade routes are worth up to 10 % more or less by the difference in prices between their two ends.
+- A realm of 2,500 people whose capital has the size of a town strikes its own **coin**. A ruler under heavy strain,
   from war, disasters or the pay of hired soldiers, may take 15 to 38 % of the silver out. The coin never falls below
   half its first silver. Only a later ruler, at peace and under little strain, makes it good again.
 - **A ruined market** is one that was busy for 20 years and has had no trade for five. For the next 12 years routes
   there are worth 8 % less.
 
-**What it feeds.** [Unrest](realms-and-war.md), the worth of [trade routes](trade-and-crafts.md), and what `nature`
-and `papers` say about wants and prices. Other systems read last year's prices, because markets run late in the year.
+Prices bear on [unrest](realms-and-war.md), the worth of [trade routes](trade-and-crafts.md), and what `nature` and
+`papers` say about wants and prices. Other systems read last year's prices, because markets run late in the year.
 
 **In the export:** `features.markets`, with prices for each realm every year and each town every five, shortages, and
 what was done to each coin.
@@ -251,7 +251,7 @@ A weak realm may swear homage to a strong one, and soldiers may fight for pay.
 - A realm at war within 4,000 units may hire it. An idle company robs, which raises [banditry](trade-and-crafts.md)
   within 420 units.
 
-**What it feeds.** Wars, peace terms, strength in battle, wealth and banditry. See [Realms and
+Homage and companies change wars, peace terms, strength in battle, wealth and banditry. See [Realms and
 war](realms-and-war.md).
 
 **In the export:** `features.vassals`, with homages, calls to war and companies.
@@ -266,17 +266,17 @@ Twelve techniques can be found, carried along roads, written down, and forgotten
 irrigation, the horse collar, the water mill, the windmill, the compass, double-entry accounts, paper, lenses, the
 blast furnace and printing.
 
-- The windmill and the blast furnace need the water mill. Printing needs paper.
+- The windmill and the blast furnace need the water mill, and printing needs paper.
 - Only a town of 900 people or more finds one. A city is twice as likely to, and a town with a library or university
   three times. Finds are rare: a few in 500 years.
 - A technique passes along a trade route with a chance of 1 % a year, and from a capital to its own towns with 0.6 %.
 - A sack can take each technique from a town, at 35 %. If no town has it left, it is **lost**.
-- Where there are shelves it may be written down. A lost technique can be **restored** from such a book.
+- Where there are shelves it may be written down, and a lost technique can be **restored** from such a book.
 
-**What it feeds.** Field techniques raise what land yields, by 30 % if a town has all of them. Others raise trade
-income or the worth of a site, and some raise literacy. See [People and towns](settlements.md).
+Field techniques raise what land yields, by 30 % if a town has all of them. Others raise trade income or the worth of a
+site, and some raise literacy. See [People and towns](settlements.md).
 
-**The chronicle** tells when a technique is found, first reaches a realm, is written down, lost or restored.
+The chronicle tells when a technique is found, first reaches a realm, is written down, lost or restored.
 
 **In the export:** `features.learning`, with only the techniques that somebody found.
 **In the viewer:** a panel on the Knowledge page and on the pages of towns.
@@ -296,8 +296,7 @@ A new teaching can begin inside a faith.
 - After 20 years, with two or more towns where at least half follow it, it may **break away** as a new faith, with a
   chance of 8 % a year.
 
-**What it feeds.** [Faiths](faith-and-culture.md): a heresy that breaks away becomes an ordinary faith with its own
-followers.
+A heresy that breaks away becomes an ordinary [faith](faith-and-culture.md) with its own followers.
 
 **In the export:** `features.heresies`, with where each began, what it claimed, how far it went and how it ended.
 **In the viewer:** a panel on the page of the faith.
@@ -314,7 +313,7 @@ Towns of 900 people or more can burn, and their wells can make them ill.
 | Fire | 0.22 % | 0.60 % | 25 years |
 | Foul water | 0.12 % | 0.45 % | 15 years |
 
-These are the base chances. Drought, crowding and what a town is built of move them.
+These are the base chances, which drought, crowding and what a town is built of can move.
 
 - A fire is recorded when it burns 12 % of the town or more. Of those burnt out, 2 to 7 % die, and 10 to 25 % move to
   the nearest town of the realm. From 30 % burnt, books are lost too.
@@ -322,7 +321,7 @@ These are the base chances. Drought, crowding and what a town is built of move t
 - Foul water kills 2 to 9 % of a town. From its second sickness on, a town may bring in clean water, which cuts the
   risk to 15 % of what it was.
 
-**What it feeds.** Population, and the books on a town's [shelves](works-and-knowledge.md).
+Fires and foul water reduce the population, and a fire can take the books on a town's [shelves](works-and-knowledge.md).
 
 **In the export:** `features.townFires`, with a name that differs from the option because `fires` was too general.
 **In the viewer:** a panel on the pages of towns.
@@ -342,9 +341,9 @@ Hidden groups act on their own account. There are four kinds: brotherhoods, smug
   is tried the next year, and one to five people die.
 - Rulers, heirs and regents are never killed by one.
 
-**What it feeds.** The systems the world already has. A killing is a death like any other, with its [succession of
-posts and grief](people.md). A theft is a lost artifact. Smuggling eases hunger and, with `markets`, lowers the price
-of grain. A stirred town is angrier when `unrest` looks at it.
+The effects pass through the systems the world already has. A killing is a death like any other, with its [succession of
+posts and grief](people.md), and a theft is a lost artifact. Smuggling eases hunger and, with `markets`, lowers the
+price of grain. A stirred town is angrier when `unrest` looks at it.
 
 **In the export:** nothing of its own. The groups are in `features.secrets`, marked `acted`.
 **In the viewer:** the Secrets page and the chronicle.
@@ -355,12 +354,12 @@ note](../dev/design-secrets.md).
 ## Features that only read it
 
 With one of these on, the realms, towns, people and wars of a seed stay the same. The file gains a section under
-`features`, and `meta` says which features were on. The omens also add events, as said above.
+`features`, and `meta` says which features were on. Only the omens add events.
 
 ### omens
 
-Signs before the end: the bees leave their hives in one day, a grave is found open with nothing taken. It needs a pack
-that [writes an ending](../guide/peoples.md), and does nothing without one.
+Signs before the end: the bees leave their hives in one day, a grave is found open with nothing taken. The feature needs
+a pack that [writes an ending](../guide/peoples.md), and does nothing without one.
 
 Signs fall in the last 30 years, one every ten years or so at first and about three a year at the end. Up to a quarter
 of them are real bad years of the town, remembered as warnings. The rest are made up. They are events of the
@@ -375,8 +374,8 @@ The same as `omens`, but the signs begin 100 years before the end instead of 30.
 
 ### ruins
 
-What each abandoned place was, why it ended, and what a visitor would find there. It uses no luck, and says only what
-the chronicle supports.
+What each abandoned place was, why it ended, and what a visitor would find there. Nothing here is random, and the page
+says only what the chronicle supports.
 
 - **Which places.** Abandoned towns, holy sites whose faith has died out, and lost libraries that nobody replaced.
   After a written ending, everything.
@@ -398,10 +397,9 @@ See [the design note](../dev/design-ruins.md).
 
 How fast the wild takes the land back, for up to 500 years after the last one of the history. For each kind of country
 it gives what the fields become, how long that takes, and which animals return when. It also gives when abandoned
-harbours silt up, roads fade and bridges fall. It uses no luck.
+harbours silt up, roads fade and bridges fall. None of it is random.
 
-The export holds speeds, not a picture of one year. The viewer works out the rest, so looking further ahead needs no
-new run.
+The export holds these speeds and the viewer works out the rest, so looking further ahead needs no new run.
 
 **In the export:** `features.reclaim`. Without `ruins`, it also lists what is left of each empty town.
 **In the viewer:** a *years after* slider on the map and on town plans, in the last year of the history.
@@ -412,7 +410,7 @@ See [the design note](../dev/design-ruins.md).
 ### rumours
 
 How different sides tell the same event. A battle grows in the telling, a sickness is blamed on somebody, a death is
-denied. It takes up to about 240 events, with at most three tellers for each. Who is blamed follows how the realms
+denied. Up to about 240 events are covered, with at most three tellers for each. Who is blamed follows how the realms
 felt about each other in the last year.
 
 **In the export:** `features.rumours`, each pointing at the event it is about.
@@ -441,8 +439,8 @@ is on.
 
 ### free-legends
 
-Lifts that last limit: legends may also be about the peoples, towns and people you wrote. It turns `legends` on and is
-not part of `all`. Without a pack it changes nothing.
+Lifts the last limit of `legends`, so that they may also be about the peoples, towns and people you wrote. It turns
+`legends` on and is not part of `all`. Without a pack it changes nothing.
 
 ### secrets
 

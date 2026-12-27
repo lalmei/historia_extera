@@ -1,11 +1,10 @@
 # Historia Extera
 
-Historia Extera generates a finished world history from a seed and a configuration:
-settlements, peoples, rulers, families, faiths, wars, trade, plagues, disasters, artifacts,
-and the lives caught among them. The viewer lets you read it by place, person, event, and
-year.
+Historia Extera generates a finished world history from a seed and a configuration: settlements and
+peoples, rulers and their families, faiths, wars, trade, plagues, disasters, artifacts, and the
+lives caught among them. The viewer lets you read it by place, person, event, and year.
 
-It is not a strategy game, and nothing keeps running after generation. Integration with
+It is not a strategy game, and nothing keeps running once a world is generated. Integration with
 Vintage Story is planned as a terrain source but is not part of the current build.
 
 ![Historia Extera](https://raw.githubusercontent.com/lalmei/historia_extera/main/docs/historia_extera.png)
@@ -49,13 +48,13 @@ generation settings, and how the app, development server, and static build diffe
 
 ## Reading a history
 
-Start with the map or the timeline. Both have a year control, so borders, settlements,
-wars, faiths, and routes appear as they stood that year. Every name links to its record.
-A figure page hides anything its selected year has not reached yet.
+Start with the map or the timeline. Both have a year control, so borders, settlements, wars, faiths,
+and routes appear as they stood that year. Every name links to its record, and a figure page hides
+anything its selected year has not reached yet.
 
-The **Cosmology** page describes the generated galaxy, star system, world, moons, and comets.
-Its night sky is an all-sky view from the world's place in the galaxy, not from any town's
-horizon; see [Cosmology and scientific scope](dev/cosmology.md).
+The **Cosmology** page describes the generated galaxy, star system, world, moons, and comets. Its
+night sky is an all-sky view from the world's place in the galaxy, with no local horizon; see
+[Cosmology and scientific scope](dev/cosmology.md).
 
 If something seems to be missing, check the selected year and the active filters first. A
 realm may not exist yet, a town may have been abandoned, or a plot may still be secret. The
@@ -91,8 +90,8 @@ realm may not exist yet, a town may have been abandoned, or a plot may still be 
 - [Testing](dev/testing.md): suite, viewer checks, and golden fingerprints
 - [Decision log](dev/decision-log.md): historical rationale and milestone records
 
-The current design lives in `DESIGN.md` at the repository root. The decision log is a
-historical record: some of its statements no longer describe the current code.
+The current design lives in `DESIGN.md` at the repository root. The decision log is a historical
+record, and some of its statements no longer describe the current code.
 
 ## License and packaged app
 

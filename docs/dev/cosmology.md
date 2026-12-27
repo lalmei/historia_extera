@@ -1,8 +1,8 @@
 # Cosmology and scientific scope
 
-Historia Extera generates a host galaxy and local planetary system from the world seed. The
-model supplies a coherent setting and gives simulated historians a repeatable comet sky. It is
-a constrained procedural model, not an orbital, climate, or stellar-evolution simulation.
+From the world seed, Historia Extera generates a host galaxy and a local planetary system, which
+give the history a coherent setting and its simulated historians a repeatable comet sky. This is a
+constrained procedural model, not an orbital, climate, or stellar-evolution simulation.
 
 ## Generated layers
 
@@ -16,10 +16,10 @@ a constrained procedural model, not an orbital, climate, or stellar-evolution si
 - the world's spin-axis orientation relative to the galaxy;
 - deep-time formation dates and a simplified stellar future.
 
-The galaxy, orientation, and local system use separate deterministic random streams. Adding a
-draw to one layer should not reshuffle the others. Comets, chronology and the account of the
-world's formation have streams of their own too. Cosmology depends on the seed, or on
-`AstraSeed` when one is given, not on run length or starting-civilization count.
+The galaxy, orientation, and local system use separate deterministic random streams, as do the
+comets, the chronology and the account of the world's formation, so adding a draw to one layer
+should not reshuffle the others. Cosmology depends on the seed, or on `AstraSeed` when one is
+given, not on run length or starting-civilization count.
 
 ### The sky of a Vintage Story save
 
@@ -63,22 +63,24 @@ habitable zone, escape velocity is at least 7 km/s, and surface temperature is b
 and 343 K. A habitable moon also stays outside its Roche limit and has a tidally locked day no
 longer than seven Earth days.
 
-These checks are necessary conditions chosen by this model, not proof of real habitability.
-They omit atmospheric chemistry and loss, radiation, oceans, clouds, carbon cycling,
-geological history, obliquity cycles, eccentricity-driven seasons, and biological evolution.
+These checks are necessary conditions chosen by this model, not proof of real habitability. They
+omit atmospheric chemistry and loss, radiation, oceans, clouds, carbon cycling, geological
+history, obliquity cycles, eccentricity-driven seasons, and biological evolution.
 
-Companion placement uses snow-line and mutual-Hill-separation rules. It does not integrate
-orbits to establish long-term stability. On a moon world the giant the world orbits is placed
-as a companion in its own right, at the habitable orbit and carrying the moon family the world
-belongs to; it is exempt from the separation rules against the world, which is inside its Hill
-sphere by construction. Comet paths are stored as orbital elements and periods, but the engine
-does not perform an n-body integration or calculate an ephemeris from a local observer.
+Companion placement uses snow-line and mutual-Hill-separation rules. It does not integrate orbits
+to establish long-term stability. On a moon world the giant the world orbits is placed as a
+companion in its own right, at the habitable orbit and carrying the moon family the world belongs
+to; it is exempt from the separation rules against the world, which is inside its Hill sphere by
+construction.
+
+Comet paths are stored as orbital elements and periods, but the engine does not perform an n-body
+integration or calculate an ephemeris from a local observer.
 
 ## How the world formed
 
-`WorldFormation.From(seed, cosmology)` gives an ordered account of the world from the disk of dust to
-its first supercontinent. It is an account, not a simulation, and it uses a random stream of its own.
-Nothing in the history reads it.
+`WorldFormation.From(seed, cosmology)` gives an ordered account of the world from the disk of dust
+to its first supercontinent. The account is not a simulation. It uses a random stream of its own,
+and nothing in the history reads it.
 
 Two stages are heat budgets worked from the world's own numbers:
 
@@ -87,13 +89,14 @@ Two stages are heat budgets worked from the world's own numbers:
   then 70% as bright, and never under 25 W/m².
 - **First rain.** The heat an ocean's worth of steam gives up as it falls, at the same rate of loss.
 
-The last large collision is dated by `WorldFormationDelayMyr`, and its size is rolled. A planet grows by
-merging rivals. A moon gathers from the cloud around its giant. The rest, from the bombardment to the
-oxygen, is rolled as shares of the time between the first rain and the supercontinent. That
-supercontinent is dated 1,200 million years before the present, the length of the viewer's plate
-simulation. All worlds have one in their account, including those made on quick terrain.
+The last large collision is dated by `WorldFormationDelayMyr`, and its size is rolled. A planet
+grows by merging rivals, while a moon gathers from the cloud around its giant. The rest, from the
+bombardment to the oxygen, is rolled as shares of the time between the first rain and the
+supercontinent. That supercontinent is dated 1,200 million years before the present, the length of
+the viewer's plate simulation. All worlds have one in their account, including those made on quick
+terrain.
 
-The account names life and oxygen because the world has people on it. It does not model either.
+Life and oxygen are named because the world has people on it, but neither is modelled.
 
 ## Galaxy and night-sky rendering
 
@@ -110,9 +113,9 @@ The viewer's 480 × 240 night-sky texture uses galactic coordinates:
 - resolved points are a deterministic sample from luminosity bins with a limiting-magnitude
   proxy of 6.5 and a display cap of 2,200 stars.
 
-The result is a qualitative all-sky galaxy view. It is not a star catalog and does not place
-named real stars. Dust, luminosity functions, spiral arms, and apparent brightness are
-simplified for a fast seeded rendering.
+The result is a qualitative all-sky galaxy view. It is not a star catalog and does not place named
+real stars. Dust, luminosity functions, spiral arms, and apparent brightness are simplified for a
+fast seeded rendering.
 
 ## Galactic and equatorial coordinates
 
@@ -130,16 +133,16 @@ latitude and defines the zero of right ascension.
 not use it; the displayed texture stays in galactic coordinates.
 
 `PoleTiltFromGalacticPoleDeg` is the angle between the celestial pole and the nearer galactic
-pole, folded to 0–90° so that it does not depend on which galactic hemisphere the spin axis
-points into; that hemisphere is the sign of `PoleGalacticLatitudeRad`. Because a plane's normal
-is the pole above it, the same angle is the inclination of the galactic plane to the celestial
-equator, and so it says whether the band of light holds its altitude through a night (near 0°,
-the two planes nearly coincide) or is carried across the sky by the world's turning (near 90°,
-the spin axis lies in the band). Earth's is about 63°.
+pole, folded to 0–90° so that it does not depend on which galactic hemisphere the spin axis points
+into; that hemisphere is the sign of `PoleGalacticLatitudeRad`. Because a plane's normal is the
+pole above it, the same angle is the inclination of the galactic plane to the celestial equator.
+It therefore says whether the band of light holds its altitude through a night (near 0°, the two
+planes nearly coincide) or is carried across the sky by the world's turning (near 90°, the spin
+axis lies in the band). Earth's is about 63°.
 
-That is a statement about two planes, not about anyone's horizon. Schema 61 removed the
-exported `galacticPlaneInclinationDeg`, which was the complement of this angle under a name and
-a viewer label that both claimed a horizon; the viewer now describes the band's motion in words
+That angle relates two planes and says nothing about anyone's horizon. Schema 61 removed the
+exported `galacticPlaneInclinationDeg`, which was the complement of this angle under a name and a
+viewer label that both claimed a horizon; the viewer now describes the band's motion in words
 instead. Older exports still carry the field and the viewer ignores it.
 
 The engine has no transformation to a local horizon. **Altitude** would be angle above that
@@ -152,17 +155,17 @@ the current application must not claim a settlement-specific or time-varying loc
 Procedural terrain treats the map's center row as an equator and the north and south edges as
 poles when deriving temperature. A raster map can declare another span with `latitudes` in its
 manifest (`WorldConfig.Latitudes`), which sets its modelled climate and the strength of its
-seasons. This is a climate convention over abstract `(x, z)` units.
-It is not connected to `CelestialOrientation`, the orbital period, or the night-sky panel.
+seasons. This is a climate convention over abstract `(x, z)` units, with no connection to
+`CelestialOrientation`, the orbital period, or the night-sky panel.
 
-The `x` coordinate wraps only when east/west periodic mode is enabled. The engine does not
-export geographic degrees or a prime meridian. Calling map `x` “longitude” would imply a
-contract that does not exist.
+The `x` coordinate wraps only when east/west periodic mode is enabled. The engine does not export
+geographic degrees or a prime meridian, so calling map `x` “longitude” would imply a contract that
+does not exist.
 
 ## Civic time and astronomical time
 
-Recorded history uses a configurable civic calendar, defaulting to 360 days and four
-seasons. The exported orbital period is measured in Earth days. The two are not synchronized.
+Recorded history uses a configurable civic calendar, defaulting to 360 days and four seasons. The
+exported orbital period is measured in Earth days, and the two are not synchronized.
 
 Seasonal simulation cadence and local seasonal temperature are game abstractions. They do
 not derive from the generated planet's axial tilt, orbital position, or solar day. Historia
@@ -185,15 +188,16 @@ nucleus radius in km / (perihelion distance / the world's own orbital distance)�
 ```
 
 Distance is measured in the world's own orbits, so worlds of dim and bright stars are judged
-alike. It is a ranking proxy, not apparent magnitude or photometry. A return is visible from 6,
-notable from 20 and great from 60. Anything visible below 20 is faint. Faint returns are only chronicled when their period is at least 25
-local years, preventing a dim frequent visitor from filling the record.
+alike. The value is a ranking proxy, not apparent magnitude or photometry. A return is visible
+from 6, notable from 20 and great from 60, and anything visible below 20 is faint. Faint returns
+are only chronicled when their period is at least 25 local years, preventing a dim frequent
+visitor from filling the record.
 
-An apparition occurs independently of historical events. A realm records it only when an
-eligible living scribe or cleric exists and a deterministic chance based on learning,
-brightness grade, and war state succeeds. Each realm keeps its own record. The interval in an
-observation is time since that realm's previous recorded sighting, so it can cover several
-physical returns that went unrecorded.
+An apparition occurs independently of historical events. A realm records it only when an eligible
+living scribe or cleric exists and a deterministic chance based on learning, brightness grade, and
+war state succeeds. Each realm keeps its own record, and the interval in an observation is time
+since that realm's previous recorded sighting, so it can cover several physical returns that went
+unrecorded.
 
 `SkyClaims` may turn an observation into a prediction or interpretation and later compare a
 prediction with the fixed return schedule. The apparent observer, register continuity, and
@@ -201,16 +205,15 @@ claim are simulated history. There is no player observation action, telescope, j
 meteor-shower model, or constellation system.
 
 A claim names its subject and, where the claimant stated a number, the quantity they stated. The
-true value is not copied onto the claim: the comet's period and the world's year are already on
-this page, so the error in a stated period is a division a reader performs and the engine never
-does. Nothing derives a score from it. See `DESIGN.md` → Core contracts → Knowledge.
+true value is not copied onto the claim. The comet's period and the world's year are already on
+the cosmology page, so a reader can work out the error in a stated period by a division the engine
+never does. Nothing derives a score from it. See `DESIGN.md` → Core contracts → Knowledge.
 
 ## Coupling to the history model
 
 Most cosmology is descriptive. Galaxy structure, star class, planet mass, and the all-sky
 texture do not modify terrain, harvest, travel, politics, or rendering of the map.
 
-Comet apparitions are the current coupling: `ArtifactSystem` asks `Skywatch` to record and
-answer them during the opening season. Books can also contain cosmological subject matter.
-Keep this distinction visible when extending the model; a value exported on the cosmology
-page is not automatically a simulation input.
+Comet apparitions are the current coupling: `ArtifactSystem` asks `Skywatch` to record and answer
+them during the opening season. Books can also contain cosmological subject matter. When extending
+the model, do not assume that a value exported on the cosmology page is a simulation input.

@@ -1,12 +1,11 @@
 # People and towns
 
-This page follows a settlement from its founding to its ruin: how many people it can feed, why it grows or shrinks, what
-it becomes known for, and where the next one is planted. Four systems do this work: `population`, `settlement-lifecycle`,
-`specialization` and `expansion`. The trades and crafts inside a town are described in
-[Trade, roads and crafts](trade-and-crafts.md).
+A settlement is founded, grows as far as its land and trade can feed it, becomes known for something, and may in the end
+be abandoned. Four systems do this work: `population`, `settlement-lifecycle`, `specialization` and `expansion`. The
+trades and crafts inside a town are described in [Trade, roads and crafts](trade-and-crafts.md).
 
-A settlement has a place, a population, a rank and at most one thing it is known for. People in it are counted, not
-simulated one by one. The [named figures](people.md) are a separate record.
+A settlement has a place, a population, a rank and at most one thing it is known for. Its people are only counted. The
+[named figures](people.md) are a separate record.
 
 ## Harvest
 
@@ -16,15 +15,15 @@ seed, the place and the year (`HarvestModel`), made of two slow waves that drift
 - **weather**, which changes over about nine years and covers a few regions at once;
 - **climate**, which changes over about seventy years and covers a wider area.
 
-So neighbours share a bad year, and a district can have a poor generation. Land that is hard to live on
-does worse: its harvest is multiplied by as little as 0.78, and the best land's by as much as 1.06.
+So neighbours share a bad year, and a district can have a poor generation. Land that is hard to live on does worse: its
+harvest is multiplied by as little as 0.78, and the best land's by as much as 1.06.
 
 With `climate` on, a changing world climate bends the harvest further. See [Optional features](optional-features.md).
 
 ## How many people a place can feed
 
-System `population`, annual. Each year the engine works out a settlement's **capacity**, the number of people it could
-support that year (`PopulationSystem.SupportFor`). It has three parts:
+Once a year the `population` system works out each settlement's **capacity**, the number of people it could support that
+year (`PopulationSystem.SupportFor`). It has three parts:
 
 | Part | Where it comes from |
 |---|---|
@@ -32,11 +31,11 @@ support that year (`PopulationSystem.SupportFor`). It has three parts:
 | The roads | Traffic of all its live trade routes (0 to 1 each, added up) × what the trade gains from traffic |
 | The site | A fixed number for the trade: the ore, the fishery, the spring |
 
-Fertility counts squared, so poor land is very poor.
+Because fertility is squared, poor land supports very few.
 
-**Neighbours share the land.** Settlements less than 700 units apart compete for the same fields (`Hinterland`). The pull
-of each is the square root of its population, and falls off with distance. A village beside a city stays a
-village; the same village alone on a frontier keeps all its fields.
+Settlements less than 700 units apart also compete for the same fields (`Hinterland`). The pull of each is the square
+root of its population, and falls off with distance. A village beside a city stays a village, while the same village
+alone on a frontier keeps all its fields.
 
 The numbers depend on what the settlement is known for (`Specializations`):
 
@@ -69,20 +68,21 @@ Capacity never falls below 40.
 
 ## Growth, decline and famine
 
-Far below its capacity, a settlement grows by up to 3.8% a year. Growth slows as it fills. Above
-its capacity it shrinks, and five times as fast: at 20% too many people it loses about 3.8% a year. A random half
-percent either way is added.
+Far below its capacity, a settlement grows by up to 3.8% a year, and growth slows as it fills. Above its capacity it
+shrinks, five times as fast: at 20% too many people it loses about 3.8% a year. A random half percent either way is
+added.
 
-A **famine** is written down when three things are true: the harvest is under 0.28, the settlement is at least a village,
-and it lost 3% or more of its people that year. The words follow the harvest: "a failed harvest", under 0.20 "a severe
-famine", under 0.12 "a catastrophic failure of the harvest". A bad harvest that costs few people is not recorded. What a
-famine does to named residents is in [Plague, disaster and hardship](calamities.md).
+A **famine** is written down when the harvest is under 0.28, the settlement is at least a village, and it lost 3% or
+more of its people that year. The words follow the harvest: "a failed harvest", under 0.20 "a severe famine", under 0.12
+"a catastrophic failure of the harvest". A bad harvest that costs few people is not recorded. What a famine does to
+named residents is in [Plague, disaster and hardship](calamities.md).
 
-Records `SettlementFamine`. The yearly population of every settlement is kept as a series.
+The event is `SettlementFamine`. The yearly population of every settlement is kept as a series.
 
 ## Rank, walls and the capital
 
-System `settlement-lifecycle`, annual, after plague and disaster have struck. Rank follows population and nothing else:
+The `settlement-lifecycle` system runs once a year, after plague and disaster have struck. Rank depends on population
+alone:
 
 | Rank | From |
 |---|---:|
@@ -110,38 +110,36 @@ A settlement is given up in one of two cases (`SettlementLifecycleSystem.FateOf`
 - it has fewer than 45% of the most people it ever had, and has been under half of that peak for many years in a row,
   recorded as "years of decline".
 
-"Many years" starts at 15. A traditional people holds on up to 1.8 times as long, and a place that once had 6,000 people
-or more three times as long. So a small village can be given up after 15 years and a great old city after 81. What
-starts the fall is usually famine, plague or war; the event names only the decline. With `mines` or `land` on, the
-cause can instead be the end of its mines or worn-out fields.
+The shortest wait is 15 years. A traditional people holds on up to 1.8 times as long, and a place that once had 6,000
+people or more three times as long, so a small village can be given up after 15 years and a great old city after 81.
+What starts the fall is usually famine, plague or war, but the event names only the decline. With `mines` or `land` on,
+the cause can instead be the end of its mines or worn-out fields.
 
-What follows:
+Abandonment has several effects:
 
-- **The people.** 60% of those left reach another settlement, the rest are lost from the count. They go to the nearest
-  three of their own realm within 1,200 units, larger places taking more, or to a neighbouring realm if their own has
-  none there. They can overfill those towns and start another decline.
+- **The people.** 60% of those left reach another settlement, and the rest are lost from the count. They go to the
+  nearest three of their own realm within 1,200 units, larger places taking more, or to a neighbouring realm if their
+  own has none there. They can overfill those towns and start another decline.
 - **Named residents** move to the nearest refuge of their own realm, or to their capital.
 - **The region** is released and can be claimed again.
-- **What it kept.** Artifacts and copies of books are left behind and counted as lost. A library or university closes, and
-  the town's faith loses a congregation. See [Works, books and knowledge](works-and-knowledge.md).
+- **What it kept.** Artifacts and copies of books are left behind and counted as lost. A library or university closes,
+  and the town's faith loses a congregation. See [Works, books and knowledge](works-and-knowledge.md).
 
-A realm left with no settlement falls.
-
-Records `SettlementAbandoned` and `RegionReleased`.
+A realm left with no settlement falls. The events are `SettlementAbandoned` and `RegionReleased`.
 
 ### What happens to ruins
 
-By default the engine does nothing more with an abandoned place. It keeps its page, its history and its position, and the
-map marks it as a ruin. No one returns to it. A realm may later claim the empty region and found a new settlement
-there, with a new name and no tie to the old one. This is common in long histories.
+By default the engine does nothing more with an abandoned place. It keeps its page, its history and its position, and
+the map marks it as a ruin. No one returns to it. A realm may later claim the empty region and found a new settlement
+there, with a new name and no tie to the old one, which is common in long histories.
 
 Two optional features read the finished history and add to it without changing it: `ruins` tells why each place ended and
 what still stands, and `reclaim` shows the land up to 500 years later. See [Optional features](optional-features.md).
 
 ## What a town is known for
 
-System `specialization`, annual. Once a settlement is a village, each possible trade is scored against its ground and its
-people, and the best one is kept.
+The `specialization` system also runs once a year. Once a settlement is a village, each possible trade is scored against
+its ground and its people, and the best one is kept.
 
 | Known for | Needs | Scores higher with |
 |---|---|---|
@@ -156,18 +154,18 @@ people, and the best one is kept.
 
 A small random part (0 to 0.18), fixed for the life of the settlement, separates close scores.
 
-If the winner is farming on middling soil (fertility under about 0.79), a village stays unlabelled and is asked again each
-year. When it becomes a town the best answer is taken whatever it is. This is how craft towns arise: only a town
+If the winner is farming on middling soil (fertility under about 0.79), a village stays unlabelled and is asked again
+each year. When it becomes a town the best answer is taken whatever it is. This is how craft towns arise. Only a town
 can be one, so a village that had settled early on something else never will.
 
-The choice is then permanent. Only `mines` and `herds` can undo it, when a seam is worked out or a
-fishing ground has long failed. Records `SettlementSpecialized`.
+The choice, recorded as `SettlementSpecialized`, is then permanent. Only `mines` and `herds` can undo it, when a seam is
+worked out or a fishing ground has long failed.
 
 ## Claims and new settlements
 
-System `expansion`, seasonal. Each season a realm looks for one region to settle, then rolls to see whether it goes.
+Each season the `expansion` system has every realm look for one region to settle, then rolls to see whether it goes.
 
-**Where** (`Colonisation.Frontier`), in this order:
+The region is chosen by `Colonisation.Frontier`, which looks for these in order:
 
 1. **A border post**, if the realm has been at war in the last 25 years or has a truce, has at least 4 settlements, and
    holds fewer posts and passes than its aggression asks for (none to 8% of its settlements). It lies within two regions
@@ -176,32 +174,33 @@ System `expansion`, seasonal. Each season a realm looks for one region to settle
    regions away. It accepts poor land for good ore.
 3. **Land**, otherwise: the most habitable unclaimed region next to its territory. Most foundings are of this kind.
 
-A realm never crosses another's territory to do this. With nothing in reach, it does not expand.
+A realm never crosses another's territory to do this, and with nothing in reach it does not expand.
 
-**Whether.** The yearly chance is about 6% × (0.25 + expansionism) × crowding. Crowding is the realm's average population per
-settlement, full at 2,200. Calamity lowers expansionism, victory raises it, and the ruler's character bends it; see
-[Realms and war](realms-and-war.md). Parties leave only in seasons when the region being settled is warm enough
-(mean of 2 °C or more). A short season gets better odds, so a cold frontier fills as fast as a warm one, in summer. Land
-frozen all year is tried once a year.
+The yearly chance of going is about 6% × (0.25 + expansionism) × crowding. Crowding is the realm's average population
+per settlement, full at 2,200. Calamity lowers expansionism, victory raises it, and the ruler's character bends it; see
+[Realms and war](realms-and-war.md).
 
-**Who.** Up to 70 people leave the realm's nearest settlement that has more than 140, and that settlement keeps at least
-140. If it cannot spare 25, the region is claimed but nobody settles. If no settlement has more than 140, the party of 70
-still goes and nobody is taken from anywhere. The party arrives in the same season: the
-journey itself is not simulated. When the court has a member to spare, that person leads the party and governs the new
-place.
+Parties leave only in seasons when the region being settled is warm enough (mean of 2 °C or more). A short season gets
+better odds, so a cold frontier fills as fast as a warm one, in summer. Land frozen all year is tried once a year.
 
-**The exact spot** (`SiteSelection`). Inside the region the engine compares points 16 units apart. Good soil, fresh water, a
-confluence, a sheltered harbour and a pass count for it; steep ground and thin air count against. A mining party cares
-less about soil and slope and more about ore. If every point turns out to be under water, nothing is claimed. What the
-ground offers is kept as the reason the place was built: plain, riverside, confluence, estuary, harbour, coast, pass,
-mine, or strategic for a border post. Defensible high ground is deliberately not scored: in trials it put
-towns on slopes nobody could build on.
+Up to 70 people leave the realm's nearest settlement that has more than 140, and that settlement keeps at least 140. If
+it cannot spare 25, the region is claimed but nobody settles. If no settlement has more than 140, the party of 70 still
+goes and nobody is taken from anywhere. The journey itself is not simulated: the party arrives in the same season. When
+the court has a member to spare, that person leads the party and governs the new place.
 
-Records `RegionClaimed` and `SettlementFounded`, with the parent town, the number of settlers and the leader.
+To find the exact spot (`SiteSelection`), the engine compares points 16 units apart inside the region. Good soil, fresh
+water, a confluence, a sheltered harbour and a pass count for it; steep ground and thin air count against. A mining
+party cares less about soil and slope and more about ore. Defensible high ground is deliberately not scored: in trials
+it put towns on slopes nobody could build on. If every point turns out to be under water, nothing is claimed.
+
+What the ground offers is kept as the reason the place was built: plain, riverside, confluence, estuary, harbour, coast,
+pass, mine, or strategic for a border post.
+
+The events are `RegionClaimed` and `SettlementFounded`, with the parent town, the number of settlers and the leader.
 
 ## What changes all this
 
-There are no settings for the numbers above. They respond to the world you ask for:
+There are no settings for the numbers above, but they respond to the world you ask for:
 
 | Option | Effect here |
 |---|---|

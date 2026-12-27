@@ -1,9 +1,8 @@
 # Historia Extera documentation
 
-Documentation sources for the `historia-extera` history generator and viewer.
-
-The site builds with [ProperDocs](https://properdocs.org/) and MaterialX. Dependencies live
-in the root `pyproject.toml` and `uv.lock` under the `docs` group.
+These are the documentation sources for the `historia-extera` history generator and viewer. The site
+builds with [ProperDocs](https://properdocs.org/) and MaterialX. Dependencies live in the root
+`pyproject.toml` and `uv.lock` under the `docs` group.
 
 ```bash
 uv sync
@@ -17,11 +16,12 @@ make docs-serve   # or: make docs-build
 - `reference/` records configuration and export contracts.
 - `dev/` explains architecture, integration seams, tests, and historical decisions.
 
-Keep immediate usage instructions in the guides. Put implementation contracts in developer
-or reference pages and link to them instead of making the viewer guide carry both audiences.
+Keep immediate usage instructions in the guides. Implementation contracts belong in developer or
+reference pages, which the guides can link to.
 
-The [documentation audits](dev/documentation-audit.md) of September and December 2026 record the reviewed scope,
-corrected claims, verification boundary, and implementation follow-ups.
+The [documentation audits](dev/documentation-audit.md) of September and December 2026 record what
+was reviewed, which claims were corrected, how far verification went, and what was left to follow up
+in the code.
 
 ## Source-of-truth map
 
@@ -41,7 +41,8 @@ corrected claims, verification boundary, and implementation follow-ups.
 | macOS paths and process lifecycle | `macos/HistoriaExteraApp/` and `tools/build_macos_release.sh` |
 
 `DESIGN.md` is the concise living design. `dev/decision-log.md` preserves the reasoning and
-measurements recorded when decisions were made; it is not a second current-state specification.
+measurements recorded when decisions were made, so do not read it as a second specification of the
+current state.
 
 Before committing documentation changes, run `make docs-build`. Use `make test` when a claim
 depends on an engine contract, and the viewer checks listed in `dev/testing.md` when a claim

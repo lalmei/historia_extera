@@ -1,8 +1,8 @@
 # Land, water and sky
 
-This page covers what is made before anybody lives in a world: its heights, climate, rivers and biomes, the regions
-the simulation thinks in, how good each piece of ground is to live on, and the sky above it. It also covers the
-calendar, because the seasons depend on where a place lies on the map.
+Before anybody lives in a world, the engine makes its heights, climate, rivers and biomes, divides it into regions,
+works out how good each piece of ground is to live on, and puts a sky above it. The calendar is described here too,
+because the seasons depend on where a place lies on the map.
 
 The ground is worked out once, before the first year. After that realms change who owns the land, never its shape.
 Placing the first peoples on it is described in [Before the realms](prehistory.md).
@@ -22,12 +22,12 @@ A world is built in a fixed order (`WorldBuilder.Create`):
 7. The event `WorldCreated` is recorded, with the world's name, whether it is a planet or a moon, and the ages of its
    galaxy, star and world.
 
-Founding follows. It needs at least one region with a habitability of 0.25 or more, and stops with an error if there is
-none.
+The first peoples are founded next. That needs at least one region with a habitability of 0.25 or more, and the run
+stops with an error if there is none.
 
 ## Sampling the ground
 
-A terrain source answers one question: what is it like at this point? The answer holds:
+A terrain source can be asked about any point of the map. It answers with:
 
 | Field | Unit | Meaning |
 |---|---|---|
@@ -39,7 +39,7 @@ A terrain source answers one question: what is it like at this point? The answer
 | Water | none, ocean, lake or river | What covers the point |
 | Ore | 0–1 | Only when the source measured it. Otherwise geologic activity stands in for it |
 
-A source also declares which fields it really measured. The viewer lists them on the **Overview** page as
+A source also declares which of these it really measured, and the viewer lists them on the **Overview** page as
 **Capabilities**.
 
 Exact samples can be slow when the source is another program, so the engine takes few of them (`TerrainAtlas`):
@@ -54,26 +54,26 @@ The export records how many samples the simulation used, and separately how many
 
 By default the ground comes from layered noise, with one derived seed for each field.
 
-- **Land and sea.** A broad continent noise decides both. Where it is positive there is land, and where it is negative
-  there is sea, down to 900 m deep.
+- **Land and sea.** A broad continent noise decides both. There is land where it is positive, and sea, down to 900 m
+  deep, where it is negative.
 - **Height.** Land rises with the continent noise, up to 520 m. Ridges add up to 2,400 m, but only inland, so coasts
   stay low.
-- **Temperature.** The middle row of the map averages 29 °C and the north and south edges −17 °C. Noise moves this by
-  up to 3.5 °C, and each 1,000 m of height takes off 6.5 °C.
-- **Rainfall.** Regional and belt noise around a middling value. Cold air carries less.
-- **Forest and shrub.** They follow rain. Forest also needs warmth and thins between 1,400 and 2,600 m.
-- **Lakes.** Low ground, under 420 m, where a separate noise is high.
+- **Temperature.** The middle row of the map averages 29 °C and the north and south edges −17 °C. Noise moves this by up
+  to 3.5 °C, and each 1,000 m of height takes off 6.5 °C.
+- **Rainfall.** Regional and belt noise vary it around a middling value, and cold air carries less.
+- **Forest and shrub.** Both follow rain. Forest also needs warmth and thins between 1,400 and 2,600 m.
+- **Lakes.** They lie on low ground, under 420 m, where a separate noise is high.
 
 A seed can come out almost entirely under water. If less than 1% of a world would be land, the sea is lowered until
-about 25% is. Every other world is left as the noise made it.
+about 25% is; every other world is left as the noise made it.
 
 The twelve scales and heights are [library settings](../reference/configuration.md#procedural-terrain-settings).
 
 ### A map of your own
 
-`--terrain` reads a map from image layers instead. So does the **Evolving planet** choice in the viewer, which
-simulates a planet's plates first and then hands over its height, temperature, rainfall, lakes, ore and rivers.
-Only a height layer is required. What a map leaves out is modelled:
+`--terrain` reads a map from image layers instead. The **Evolving planet** choice in the viewer does the same, after
+simulating a planet's plates to produce the height, temperature, rainfall, lakes, ore and rivers. Only a height layer is
+required. What a map leaves out is modelled:
 
 | Missing layer | What stands in for it |
 |---|---|
@@ -85,17 +85,15 @@ Only a height layer is required. What a map leaves out is modelled:
 | Rivers | Worked out from the shape of the land, as below |
 | Lakes | Nothing. The map then has no lakes |
 
-The [command-line guide](../guide/cli.md) gives the file format. The contents of the files are part of the world's
-identity, so an edited map is a different world. `--emit-terrain` writes a procedural world in the same format.
+The file format is in the [command-line guide](../guide/cli.md), and `--emit-terrain` writes a procedural world in it.
+The contents of the files are part of the world's identity, so an edited map is a different world.
 
 ## Climate and latitude
 
-Each row of the map has a latitude (`LatitudeSpan`). A map normally runs from the north pole to the south pole, with
-the equator in the middle. A supplied map can declare a narrower band with `latitudes` in its manifest, such as 60 to
-30 for a temperate country. The band then decides two things: any temperature and rainfall the map did not supply, and
-how strong the seasons are.
-
-Procedural terrain always runs from pole to pole.
+Each row of the map has a latitude (`LatitudeSpan`). A map normally runs from the north pole to the south pole, with the
+equator in the middle, and procedural terrain always does. A supplied map can declare a narrower band with `latitudes`
+in its manifest, such as 60 to 30 for a temperate country. The band then decides how strong the seasons are, and any
+temperature and rainfall the map did not supply.
 
 A region's climate stays the same for the whole history, unless the [optional feature](optional-features.md)
 `climate` is on.
@@ -117,7 +115,7 @@ A map that supplies its own river courses has them used instead. The same 4% cut
 viewer draws their true course. Smaller streams on the map do not count as rivers in the simulation.
 
 Rivers matter to town sites, [trade](trade-and-crafts.md) and [floods](calamities.md). On the derived grid they are
-valleys, not channels with banks. A river cannot shift, dry up or be dammed.
+valleys, without channels or banks. A river cannot shift, dry up or be dammed.
 
 ## Slopes and passes
 
@@ -142,13 +140,13 @@ A biome is a name for a climate. The first rule that fits decides:
 | 7 | Below 20 °C | Desert under 0.18 rain, Steppe under 0.38, Grassland under 0.58, otherwise Temperate forest |
 | 8 | 20 °C or warmer | Desert under 0.20 rain, Savanna under 0.48, otherwise Tropical forest |
 
-Nobody can live in Ocean, Lake, Glacier or Alpine regions. For the rest, the choice of where to settle reads the
-rain, warmth and height themselves, not the biome. Crafts do read it, because it says what grows there.
+Nobody can live in Ocean, Lake, Glacier or Alpine regions. Elsewhere the biome has no say in where people settle: that
+choice reads the rain, warmth and height themselves. Crafts do read the biome, because it says what grows there.
 
 ## Regions
 
-The simulation claims, settles and fights over square **regions** of 128 units. A default world has 32 × 32, or 1,024.
-A region touches its neighbours to the north, south, east and west.
+Land is claimed, settled and fought over in square **regions** of 128 units. A default world has 32 × 32 of them, or
+1,024. A region touches its neighbours to the north, south, east and west.
 
 Each region is read at 16 points and keeps:
 
@@ -175,13 +173,13 @@ sea or lake for good (`FoundUnderWater`).
 
 ## Ore
 
-A region's ore is the richness reached by its best 10% of land. That lets a small rich seam count without making the
+A region's ore is the richness reached by its best 10% of land, so that a small rich seam counts without making the
 whole region a mine. When the map has no ore layer, the region's geologic activity is used.
 
 At 0.35 or more, a region is worth a mining party, a town there can be a mining town, and its trade can live from
 mining. By default a seam never runs out. The [optional feature](optional-features.md) `mines` changes that.
 
-Geologic activity keeps its own uses: volcanoes and earthquakes, building stone, and some holy places.
+Geologic activity also governs volcanoes and earthquakes, building stone, and some holy places.
 
 ## Choosing a site
 
@@ -205,38 +203,37 @@ The site also gets a label, which the viewer shows as the reason the town stands
 a meeting of rivers, a river mouth, a harbour, a pass, a riverside, a coast, or open country.
 
 Later, towns share the country around them (`Hinterland`). Every town within 700 units pulls on it, the larger and
-closer ones more. What a town is left with affects how it grows. See [People and towns](settlements.md).
+closer ones more, and what a town is left with affects how it grows. See [People and towns](settlements.md).
 
 ## A joined world
 
 With **Planetary wrapping** in the viewer, or `--east-west-periodic`, the east and west edges are the same line. The
 noise, drainage, neighbours, distances and roads all cross it. North and south stay closed.
 
-It is on in the viewer's form and off on the command line. The world size must divide evenly by the region size and
-by both grids. A supplied map must say whether its edges meet. If it says they do, the engine checks them and refuses
-a map with a visible seam.
+Wrapping is on in the viewer's form and off on the command line. The world size must divide evenly by the region size
+and by both grids. A supplied map must say whether its edges meet; if it says they do, the engine checks them and
+refuses a map with a visible seam.
 
 ## Calendar and seasons
 
 A year has 360 days in four seasons of 90. Library callers can choose other numbers, as long as the days divide evenly
 by the seasons.
 
-A season's warmth is the region's yearly mean, moved by up to 16 °C each way (`PolarSwing`). The swing is widest at
-the poles and nil at the equator. The first season is midwinter in the north and midsummer in the south.
+A season's warmth is the region's yearly mean, moved by up to 16 °C each way (`PolarSwing`). The swing is widest at the
+poles and nil at the equator. The first season is midwinter in the north and midsummer in the south. None of this is
+worked out from the planet's tilt or orbit, although the export has both.
 
 Below 2 °C (`CampaignFloor`) a season is closed:
 
-- armies do not open a campaign or a siege there. See [Realms and war](realms-and-war.md);
-- realms do not send settlers there. The chance in the open seasons is raised to match, so cold country is settled at
+- Armies do not open a campaign or a siege there. See [Realms and war](realms-and-war.md).
+- Realms do not send settlers there. The chance in the open seasons is raised to match, so cold country is settled at
   the same yearly rate, only at other times of year. Ground that never thaws gets one chance a year.
 
-Seasons also colour the wording of some events, such as a battle in the depth of winter. Places near the equator get no
-such wording.
+Some events, such as a battle in the depth of winter, mention the season in their wording. Places near the equator get
+no such wording.
 
-The harvest is worked out once a year, not by season. See [People and towns](settlements.md) and
-[Plague, disaster and hardship](calamities.md).
-
-The seasons are not worked out from the planet's tilt or orbit, although the export has both.
+The harvest is worked out once for the whole year. See [People and towns](settlements.md) and [Plague, disaster and
+hardship](calamities.md).
 
 ## The sky
 
