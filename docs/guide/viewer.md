@@ -563,6 +563,11 @@ mark a house for the best known ones. These people are estimated from the town's
 chronicle does not name them. A named craftsman may have a specialty, shown beside the craft. A pack can [rename,
 forbid or add trades](peoples.md#trades-of-your-own).
 
+**The year here** says what these people do in each season: threshing in winter and harvest in summer in a cold country,
+vines pruned in winter in a mild one, work that goes on all year in the tropics. It lists up to six kinds of work for a
+season, the most common trades first, and follows the year of the plan. It is an ordinary year worked out from the
+climate and the trades, and nobody changes trade with the season.
+
 Optional features add panels, which are absent when the world was made without them. With `land`, the page of a town
 or a region has **Fields and woods**: how much of the soil's fertility is left, how much of the woods still stands,
 and both through the years. **Worn land**, in the overlays of the map, colours the regions whose fields are tired or

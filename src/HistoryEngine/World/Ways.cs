@@ -437,7 +437,8 @@ internal static class Ways
         return null;
     }
 
-    private static IReadOnlyList<string> SeasonsAt(WorldState world, Settlement seat)
+    /// <summary>What each season is on a town's ground, or nothing where the year has no such names.</summary>
+    internal static IReadOnlyList<string> SeasonsAt(WorldState world, Settlement seat)
     {
         var names = new List<string>();
         int count = world.Config.Calendar.SeasonsPerYear;

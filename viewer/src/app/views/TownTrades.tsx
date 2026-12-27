@@ -4,6 +4,7 @@ import { useLanguage } from '../i18n/LanguageProvider';
 import { translateIn } from '../i18n/translations.ts';
 import type { World } from '../store';
 import { peopleOf } from '../town/facts.ts';
+import { TOWN_YEAR_SINCE, townYear } from '../townYear.ts';
 import { BY_THE_HEAD, byFamily, othersAt, TRADES_SINCE, tradeName, tradesAt, type TradeNow } from '../trades.ts';
 import type { Settlement } from '../types';
 
@@ -23,7 +24,52 @@ export function TownThroughTheYears({ world, settlement }: { world: World; settl
         </Suspense>
       </Panel>
       {year !== null && <Trades world={world} settlement={settlement} year={year} />}
+      {year !== null && <YearHere world={world} settlement={settlement} year={year} />}
     </>
+  );
+}
+
+/** What the people of the town do in each season, from its climate and the trades it has in that year. */
+function YearHere({ world, settlement, year }: { world: World; settlement: Settlement; year: number }) {
+  const { language } = useLanguage();
+  const tr = (key: string, data?: Record<string, string | number>) => translateIn(language, 'townYear', key, data);
+  if (world.schema.version === null || world.schema.version < TOWN_YEAR_SINCE) {
+    return (
+      <Panel title={tr('title')}>
+        <NotInThisExport what={tr('missing')} since={TOWN_YEAR_SINCE} version={world.schema.version} />
+      </Panel>
+    );
+  }
+
+  const found = townYear(settlement, tradesAt(settlement, year).here);
+  if (!found) return null;
+  const names = (trades: readonly string[]) => new Intl.ListFormat(language, { type: 'conjunction' })
+    .format(trades.map((trade) => tradeName(trade, language, world.export.authored?.tradeNames).toLocaleLowerCase(language)));
+  const degrees = new Intl.NumberFormat(language, { style: 'unit', unit: 'celsius', maximumFractionDigits: 0, signDisplay: 'negative' }).format;
+
+  return (
+    <Panel title={tr('title')}>
+      <p className="mb-3 text-sm text-[var(--ink-soft)]">{tr(`kind.${found.kind}`)}</p>
+      <div className="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
+        {found.seasons.map(({ name, warmth, works }, index) => (
+          <section key={index} className={name ? undefined : 'sm:col-span-2'}>
+            <h3 className="flex justify-between gap-3 text-xs uppercase tracking-wide text-[var(--ink-faint)]">
+              <span>{tr(`season.${name ?? 'All'}`)}</span>
+              <span className="tabular-nums normal-case">{tr('warmth', { degrees: degrees(warmth) })}</span>
+            </h3>
+            {works.length === 0 ? <p className="mt-1 text-[var(--ink-faint)]">{tr('quiet')}</p> : (
+              <ul className="mt-1 space-y-1">
+                {works.map(({ id, trades }) => (
+                  <li key={id}>{tr(`work.${id}`)} <span className="text-[var(--ink-faint)]">({names(trades)})</span></li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ))}
+      </div>
+      {found.crafts.length > 0 && <p className="mt-3 text-sm">{tr('crafts', { trades: names(found.crafts) })}</p>}
+      <p className="mt-3 text-xs leading-relaxed text-[var(--ink-faint)]">{tr('note')}</p>
+    </Panel>
   );
 }
 

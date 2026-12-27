@@ -731,10 +731,28 @@ public static class WorldExporter
                 Support: SupportOf(world, settlement, traffic, hinterland, routes),
                 CraftSupplyChanges: settlement.CraftSupplyChanges?.ToArray(),
                 Practices: BuildPractices(settlement),
-                Trades: settlement.TradesIn(world)));
+                Trades: settlement.TradesIn(world),
+                Year: YearOf(world, settlement)));
         }
 
         return list;
+    }
+
+    /// <summary>How warm each season is where the town stands, and what it is called there.</summary>
+    private static ExportTownYear YearOf(WorldState world, Settlement settlement)
+    {
+        Region ground = world.Regions[settlement.RegionId];
+        int size = world.Config.WorldSize;
+        int count = world.Config.Calendar.SeasonsPerYear;
+        var warmth = new double[count];
+
+        for (int season = 0; season < count; season++)
+        {
+            warmth[season] = Math.Round(Seasons.Warmth(ground, season, count, size, world.Config.Latitudes), 1);
+        }
+
+        IReadOnlyList<string> names = Ways.SeasonsAt(world, settlement);
+        return new ExportTownYear(warmth, names.Count == 0 ? null : names);
     }
 
     /// <summary>The settlement's learned crafts in order of arrival, or null if it never held one.</summary>

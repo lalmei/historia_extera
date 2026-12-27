@@ -243,7 +243,9 @@ public sealed record WorldExport(
     // EarlyCenturies in Meta.Generation.
     // Version 78 adds Features, what a world made with optional features has beyond the others, their names in
     // Meta.Generation, and the EventKinds from 740 to 879.
-    public const int CurrentSchemaVersion = 78;
+    // Version 79 adds Year on a settlement: how warm the ground is in each season, and what the seasons are
+    // called there (#440).
+    public const int CurrentSchemaVersion = 79;
 }
 
 public sealed record ExportMeta(
@@ -785,7 +787,21 @@ public sealed record ExportSettlement(
     ExportSupport? Support,
     IReadOnlyList<CraftSupplyChange>? CraftSupplyChanges = null,
     IReadOnlyList<ExportPractice>? Practices = null,
-    IReadOnlyList<TownTradeSpan>? Trades = null);
+    IReadOnlyList<TownTradeSpan>? Trades = null,
+    ExportTownYear? Year = null);
+
+/// <summary>
+/// The year on a town's ground, one entry for each season of the calendar, from the first day of the year.
+/// </summary>
+/// <remarks>
+/// From <see cref="World.Seasons"/>, which campaigns and colonies already ask. It belongs to the ground: the
+/// first season is winter in the north and summer in the south.
+/// </remarks>
+/// <param name="Warmth">The mean temperature of each season, to a tenth of a degree.</param>
+/// <param name="Seasons">
+/// Winter, Spring, Summer or Autumn. Absent in the tropics and in a calendar that has not four seasons.
+/// </param>
+public sealed record ExportTownYear(IReadOnlyList<double> Warmth, IReadOnlyList<string>? Seasons);
 
 /// <summary>
 /// One stretch of years in which a settlement held a learned craft (#210).

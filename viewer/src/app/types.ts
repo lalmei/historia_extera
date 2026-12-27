@@ -12,7 +12,7 @@ import type { ExportFeatures } from './features/index.ts';
  */
 
 /** The schema the current engine writes. `compat.ts` has the oldest one the viewer reads. */
-export const SCHEMA_VERSION = 78;
+export const SCHEMA_VERSION = 79;
 
 /**
  * Whether an event carries the history or merely records a life.
@@ -1676,6 +1676,15 @@ export interface Settlement {
   practices: PracticeHolding[];
   /** What its people lived by, through the years. Absent in an export written before schema 77. */
   trades?: TownTradeSpan[];
+  /** The year on its ground. Absent in an export written before schema 79. */
+  year?: TownSeasons;
+}
+
+/** How warm each season is where a town stands, from the first day of the year. */
+export interface TownSeasons {
+  warmth: number[];
+  /** What each season is called there. Absent in the tropics, and in a calendar that has not four. */
+  seasons?: string[];
 }
 
 /** The kind of work a trade belongs to. */

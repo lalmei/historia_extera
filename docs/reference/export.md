@@ -9,7 +9,7 @@ export, which is not part of this contract and is tied to one engine build. The 
 contain a complete generation recipe, so retain the original configuration and external terrain for
 reproduction.
 
-The current engine writes schema 78. The current viewer reads schemas 28 through 78. There is
+The current engine writes schema 79. The current viewer reads schemas 28 through 79. There is
 no checked-in JSON Schema file: the authoritative writer shape is
 `src/HistoryEngine/Serialization/WorldExport.cs`, and the matching consumer shape is
 `viewer/src/app/types.ts` plus `viewer/src/app/compat.ts`.
@@ -131,6 +131,7 @@ this page describe `basis`, `teaches`, `authorTitle`, `authorHouseId`, `told` an
 | `isCapital`, `isFortified`, `religionId?`, `convertedYear?`, `fortunes` | Its state at the end. |
 | `support?` | Why it holds the people it does: `capacity`, its parts `fromSite`, `fromLand` and `fromTrade`, `landShare`, `routeTraffic`, and the `principal` part. Absent for an abandoned settlement. |
 | `craftSupplyChanges?`, `practices?`, `trades?` | See [craft supply](#settlement-craft-supply-history-schema-69), [crafts](#settlement-crafts-schema-72) and [trades](#the-trades-of-a-town-schema-77). |
+| `year?` | See [the year of a town](#the-year-of-a-town-schema-79). |
 
 ### Figures
 
@@ -537,6 +538,19 @@ A world made with `--with herds` has `features.herds`.
 
 `MurrainBegan` has `name` and `beasts`; `MurrainEnded` has `name`, `years`, and `reached` when it went beyond one town.
 `FisheryFailed` and `FisheryReturned` (with `years`) are written only for a town known for fishing.
+
+## The year of a town (schema 79)
+
+`settlements[].year` says how the seasons differ where a settlement stands. Both lists begin on the first day of the
+year and have one entry for each season of the calendar.
+
+| Field | Meaning |
+|---|---|
+| `warmth` | Mean temperature of the season in degrees Celsius, to a tenth |
+| `seasons?` | `Winter`, `Spring`, `Summer` or `Autumn`. The year begins with winter in the north and with summer in the south. Absent in the tropics, and in a calendar that has not four seasons |
+
+The field describes the ground and never changes. No event depends on it. The viewer adds the trades of the town to say
+what its people do in each season; that text is not in the export.
 
 ## The trades of a town (schema 77)
 

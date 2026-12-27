@@ -9090,3 +9090,23 @@ so the schema does not change.
 
 **Nothing in the history moved.** The same ten worlds are the same but for `settlements[].trades`. The golden moves for
 those lists alone.
+
+---
+
+## The year of a town (27 December 2026)
+
+First step of #440. The page of a town says what its people do in each season. It changes nothing in a history: the
+worlds of seeds 2, 7, 11, 42 and 99 after 600 years are the same as before but for the new field, which adds 2 to 14 KB
+to a file. The golden moves for that field alone.
+
+**The engine exports the ground and the viewer has the words.** A region's temperature was not in the export, and the
+viewer cannot work it out from the biome. `settlements[].year` gives the warmth and the name of each season, from the
+same `Seasons` that armies and settlers ask. It is on towns and not on regions, because most regions have no town.
+
+**Four kinds of year, from the coldest season.** Of the 534 towns of the five seeds, 117 freeze, 136 have a cool winter,
+74 a mild one and 207 have no named seasons. A finer scale would have needed more texts than differences to tell.
+
+**A work belongs to trades.** So a mining village mines all year, and only a town with vines prunes them. A season has
+about five works on average and six at most. Only 2 of the 1,308 seasons of towns that have seasons are empty.
+
+**The tropics have one list.** They have no wet and dry season yet; #441 is about that.
