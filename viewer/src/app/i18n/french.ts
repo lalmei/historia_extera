@@ -92,6 +92,14 @@ export function isFeminineName(name: string): boolean {
   return genders.get(name.split(' ', 1)[0]) === 'f';
 }
 
+/** `que`, its compounds and `de`, alone at the end of what was said so far: not the end of "revendique". */
+const beforeVowel = /(?<!\p{L})((?:(?:lors|puis|quoi|jus)?qu|d))e $/iu;
+
+/** What comes before `said`, with "que" and "de" cut short before a vowel: "ce qu’Aurel vit". */
+export function elide(before: string, said: string): string {
+  return vowel.test(said) ? before.replace(beforeVowel, '$1’') : before;
+}
+
 export function withArticle(mark: ArticleMark, text: string): string {
   const { prefix, drop } = frenchArticle(mark, text);
   return prefix + text.slice(drop);

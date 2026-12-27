@@ -1,4 +1,4 @@
-import { capital, frenchArticle, frenchName, isFeminineName, phrase, type ArticleMark } from '../i18n/french.ts';
+import { capital, elide, frenchArticle, frenchName, isFeminineName, phrase, type ArticleMark } from '../i18n/french.ts';
 import { translateIn, type Language, type LinkedPart } from '../i18n/translations.ts';
 import type { EntityId, Sex } from '../types.ts';
 
@@ -124,9 +124,17 @@ class Sentence {
     else this.parts.push({ type: 'text', text: said });
   }
 
+  private cutShort(said: string): void {
+    const last = this.parts.at(-1);
+    if (this.language === 'fr' && last?.type === 'text') last.text = elide(last.text, said);
+  }
+
   /** A phrase with the French article joined to it, or "the" before an English one that takes it. */
   phrase(text: string, mark: string | undefined): void {
-    if (!mark) this.text(text);
+    if (!mark) {
+      this.cutShort(text);
+      this.text(text);
+    }
     else if (this.language === 'fr') {
       const { prefix, drop } = frenchArticle(mark === 'a' ? 'au' : mark as ArticleMark, text);
       this.text(prefix + text.slice(drop));
@@ -140,10 +148,8 @@ class Sentence {
       this.text(prefix);
       // "Le premier gardien" loses its article to the "du" before it, and a link always shows the whole name.
       if (drop) return this.text(name.slice(drop));
-    } else if (this.language === 'fr' && /^[aeiouàâäéèêëîïôöùûü]/i.test(name)) {
-      const last = this.parts.at(-1);
-      if (last?.type === 'text') last.text = last.text.replace(/([qQ]u)e $/, '$1’');
-    } else if (mark === 'le' && !/^the /i.test(name)) this.text('the ');
+    } else if (this.language === 'fr') this.cutShort(name);
+    else if (mark === 'le' && !/^the /i.test(name)) this.text('the ');
     this.capitalNext = false;
     this.parts.push({ type: 'entity', id });
   }

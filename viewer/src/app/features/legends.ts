@@ -1,5 +1,5 @@
 import { emptied } from '../ending.ts';
-import { capital, frenchArticle, withArticle, type ArticleMark } from '../i18n/french.ts';
+import { capital, elide, frenchArticle, withArticle, type ArticleMark } from '../i18n/french.ts';
 import { translateIn, translationTree, type Language, type LinkedPart } from '../i18n/translations.ts';
 import { figureOf, settlementOf, type World } from '../store.ts';
 import type { EntityId, Sex } from '../types.ts';
@@ -123,6 +123,7 @@ export function taleLine(language: Language, world: TaleWorld, legend: Legend, t
  * Fills the slots of one sentence. `ids` become links and `texts` are said as they are.
  *
  * An article before a slot joins what follows in French, and is "the" in English: `{de:who}`, `{the:thing}`.
+ * A plain "que" before a slot is cut short where a vowel follows.
  */
 export function fillLine(
   language: Language, template: string, nameOf: (id: EntityId) => string,
@@ -134,6 +135,10 @@ export function fillLine(
     if (last?.type === 'text') last.text += text;
     else if (text) parts.push({ type: 'text', text });
   };
+  const cutShort = (said: string) => {
+    const last = parts.at(-1);
+    if (language === 'fr' && last?.type === 'text') last.text = elide(last.text, said);
+  };
   let end = 0;
   for (const token of template.matchAll(/\{(cap:)?(?:(le|de|a|the):)?(\w+)\}/g)) {
     say(template.slice(end, token.index));
@@ -143,6 +148,7 @@ export function fillLine(
     if (!id) {
       const said = texts[name] ?? whole;
       const text = article && article !== 'the' && language === 'fr' ? withArticle(article === 'a' ? 'au' : article as ArticleMark, said) : said;
+      if (!article) cutShort(text);
       say(cap ? capital(text) : text);
       continue;
     }
@@ -157,6 +163,7 @@ export function fillLine(
         continue;
       }
     } else if (article && !/^the /i.test(nameOf(id))) prefix = 'the ';
+    if (!prefix) cutShort(nameOf(id));
     say(cap ? capital(prefix) : prefix);
     parts.push({ type: 'entity', id });
   }

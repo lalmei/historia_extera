@@ -1,7 +1,7 @@
 import { figureOf, type World } from '../store.ts';
 import { narrate } from '../narrate.ts';
 import type { Artifact, EntityId, HistoryEvent, Sex, TomeSection } from '../types.ts';
-import { capital, frenchDesignation, frenchName, frenchPhrase, withArticle, type ArticleMark } from './french.ts';
+import { capital, elide, frenchDesignation, frenchName, frenchPhrase, withArticle, type ArticleMark } from './french.ts';
 import { getNarrationTemplates } from './narration.ts';
 import { translationTree, type Language } from './translations.ts';
 import { writtenWorld } from './world.ts';
@@ -146,6 +146,24 @@ function marked(mark: string, text: string): string {
   return preposition ? withArticle(preposition as ArticleMark, noun) : noun;
 }
 
+/** A dedication carried on from "C’est une église": "élevée pour un dieu et dédiée à Otavi". */
+function raised(site: string, dedication: string): string {
+  if (!dedication.startsWith('Élevé ')) return `. ${dedication}`;
+  const e = site.startsWith('une ') ? 'e' : '';
+  return dedication
+    .replace(/^Élevé /, `, élevé${e} `)
+    .replace(/\. Dédié /, ` et dédié${e} `)
+    .replace(/\. Élevé en l’honneur /, ', en l’honneur ');
+}
+
+function slotText(token: string, values: Readonly<Record<string, string[]>>, sex: Sex | undefined): string {
+  const forms = token.split('|');
+  if (forms.length === 2) return forms[sex === 'Female' ? 1 : 0];
+  const [slot, mark] = token.split(':').reverse();
+  if (mark === 'raised') return raised(joined(values.siteKind), joined(values[slot]));
+  return joined(mark ? values[slot].map((item) => marked(mark, item)) : values[slot]);
+}
+
 function fill({ slots, target }: Sentence, match: RegExpExecArray, reading: Reading): string | undefined {
   const values: Record<string, string[]> = {};
   let { sex } = reading;
@@ -156,11 +174,9 @@ function fill({ slots, target }: Sentence, match: RegExpExecArray, reading: Read
     if (!words) return undefined;
     values[slot] = words;
   }
-  return target.replace(/\{([^}]+)\}/g, (_, token: string) => {
-    const forms = token.split('|');
-    if (forms.length === 2) return forms[sex === 'Female' ? 1 : 0];
-    const [slot, mark] = token.split(':').reverse();
-    return joined(mark ? values[slot].map((item) => marked(mark, item)) : values[slot]);
+  return target.replace(/(\p{L}+ )?\{([^}]+)\}/gu, (_, before: string | undefined, token: string) => {
+    const said = slotText(token, values, sex);
+    return elide(before ?? '', said) + said;
   });
 }
 
