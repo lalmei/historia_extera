@@ -60,6 +60,22 @@ arguments and milestone-era snapshots, including statements that later work supe
 and tests use .NET 10. Vintage Story integration is not present in the current repository, so do not
 treat the `net7.0` target as proof of compatibility with a current game release.
 
+### Limits on engine code
+
+Code in `src/HistoryEngine/` has three limits that the CLI, the servers and the tests do not have:
+
+- **C# 11 only.** Later syntax, such as `int[] v = [1, 2, 3];`, fails with CS9058.
+- **No API newer than .NET 7.** It builds for `net10.0` and fails for `net7.0`. `make golden` does not notice, and `make test`
+  can still end with passed tests below the error.
+- **No `[GeneratedRegex]`.** For some patterns, the code generated for `net10.0` uses C# 12, and the build fails with
+  CS9058 in a file nobody wrote. Keep a `new Regex(...)` in a `static readonly` field instead.
+
+Build the engine for both targets before you send a change to it:
+
+```bash
+make engine-build
+```
+
 ## First checks
 
 ```bash

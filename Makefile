@@ -60,7 +60,7 @@ ifneq ($(SAMPLE),)
 endif
 CLI_FLAGS += $(ARGS)
 
-.PHONY: help golden bump bump-patch bump-minor bump-major bump-dry generate fingerprint terrain-bake terrain-worldengine terrain-generate check-filter test test-quiet build viewer install preview macos-app macos-run macos-install macos-release macos-release-upload windows-release docs-build docs-serve clean
+.PHONY: help golden bump bump-patch bump-minor bump-major bump-dry generate fingerprint engine-build terrain-bake terrain-worldengine terrain-generate check-filter test test-quiet build viewer install preview macos-app macos-run macos-install macos-release macos-release-upload windows-release docs-build docs-serve clean
 
 help:
 	@echo "Historia Extera"
@@ -73,6 +73,7 @@ help:
 	@echo "  make test [FILTER=AffinityTests]   # streams each test as it finishes"
 	@echo "  make test-quiet    # summary only"
 	@echo "  make build"
+	@echo "  make engine-build  # the engine alone, for .NET 7 and .NET 10"
 	@echo "  make viewer        # npm run dev in viewer/"
 	@echo "  make install       # npm install in viewer/"
 	@echo "  make preview       # npm run preview in viewer/"
@@ -179,6 +180,11 @@ test: check-filter
 # The same suite with only the summary, for a CI log that nobody watches live.
 test-quiet: check-filter
 	dotnet test $(if $(FILTER),--filter "FullyQualifiedName~$(FILTER)",)
+
+# The golden only compiles the engine for .NET 10, so it misses code that .NET 7 does
+# not have. This compiles both, and is what CI runs beside it.
+engine-build:
+	dotnet build src/HistoryEngine/HistoryEngine.csproj -c Release
 
 build:
 	dotnet build

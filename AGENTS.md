@@ -38,12 +38,12 @@ Run what matches the files you touched, and say in the pull request what you ran
 
 | Changed | Run |
 |---|---|
-| Engine | `make golden` (seconds), then `make test` (10 to 15 minutes) |
+| Engine | `make engine-build` and `make golden` (seconds), then `make test` (10 to 15 minutes) |
 | One engine area, while working | `make test FILTER=AffinityTests` |
 | Viewer | `npm test --prefix viewer` and `npm run astro --prefix viewer -- check` |
 | Docs | `make docs-build` |
 
-CI only runs `make golden`. A green pull request does not mean the test suites passed.
+CI only runs `make engine-build` and `make golden`. A green pull request does not mean the test suites passed.
 
 ## Rules that are easy to break
 
@@ -55,19 +55,21 @@ CI only runs `make golden`. A green pull request does not mean the test suites p
    - include every setting that affects the simulation in `ConfigHash`
 
    Read [docs/dev/determinism.md](docs/dev/determinism.md) before changing the engine.
-2. **Do not regenerate the golden just to make a check pass.** If `make golden` reports a change
+2. **The engine is built for .NET 7 and .NET 10, in C# 11.** In `src/HistoryEngine/`, use no newer syntax, no API newer
+   than .NET 7 and no `[GeneratedRegex]`. See [the limits](docs/dev/index.md#limits-on-engine-code).
+3. **Do not regenerate the golden just to make a check pass.** If `make golden` reports a change
    you did not intend, find the cause. If you did intend it, run `make fingerprint` in the same
    change and explain why history moved.
-3. **A new exported field needs a schema bump.** Raise `CurrentSchemaVersion` and define what the
+4. **A new exported field needs a schema bump.** Raise `CurrentSchemaVersion` and define what the
    viewer shows for older worlds that lack the field.
-4. **Rules go in the engine, presentation in the viewer.** Events store facts; wording comes later.
-5. **Optional mechanics stay off by default.** With one off, a world must be exactly what it was
+5. **Rules go in the engine, presentation in the viewer.** Events store facts; wording comes later.
+6. **Optional mechanics stay off by default.** With one off, a world must be exactly what it was
    without it. See `src/HistoryEngine/World/WorldFeatures.cs`.
-6. **Two servers answer the viewer.** A change to the endpoints in `viewer/dev/` usually belongs in
+7. **Two servers answer the viewer.** A change to the endpoints in `viewer/dev/` usually belongs in
    `src/HistoryEngine.LocalServer/` too.
-7. **The viewer speaks English and French.** Add new text to both files in
+8. **The viewer speaks English and French.** Add new text to both files in
    `viewer/src/app/i18n/lang/`.
-8. **Record borrowed work.** Name the source and licence of any copied or adapted code, data or
+9. **Record borrowed work.** Name the source and licence of any copied or adapted code, data or
    art in [NOTICE](NOTICE). The project is AGPL-3.0-only.
 
 Do not commit generated worlds, `build/` or `viewer/dist/`. Note significant design choices in

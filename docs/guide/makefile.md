@@ -8,6 +8,7 @@ packaging, and version updates. Run `make` or `make help` for the current target
 | Target | What it does |
 |---|---|
 | `generate` | Run the history engine with the selected generation variables. |
+| `engine-build` | Compile the engine alone, for .NET 7 and .NET 10. `golden` only compiles it for .NET 10. |
 | `golden` | Compare the standard seed-42 digest with the committed one, without rewriting it. Takes seconds, and is the check CI runs. |
 | `fingerprint` | Regenerate the standard seed-42 golden digest through a temporary file. |
 | `terrain-bake` | Write procedural terrain as a reference raster set. |
