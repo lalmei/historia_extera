@@ -584,4 +584,22 @@ public enum EventKind
 
     /// <summary>The object is the realm that took its country, if one did.</summary>
     EarlyTribeEnded = 914,
+
+    /// <summary>People of a dead town (the object) went to live with a group.</summary>
+    EarlyRefugeesJoined = 915,
+
+    /// <summary>People of a dead town (the object) made a camp of their own.</summary>
+    EarlyRefugeesSettled = 916,
+
+    // ---- Contact (920) ----
+    // Between those outside the realms and a town (the object), with WorldFeatures.Contact.
+    EarlyTradeBegan = 920,
+
+    /// <summary>The town was given up.</summary>
+    EarlyTradeEnded = 921,
+
+    EarlyMarriage = 922,
+
+    /// <summary>A group moved into the town.</summary>
+    EarlyPeopleSettled = 923,
 }

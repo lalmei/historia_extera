@@ -503,6 +503,7 @@ public static class Practices
         {
             data["since"] = craft == Craft.Bookbinder ? "in its own scriptorium" : "among its own boatwrights";
         }
+        if (origin == PracticeOrigin.Neighbours) data["since"] = "by way of those who live outside the realms";
         if (!from.IsNone && world.Settlements.Contains(from)) data["from"] = world.Settlements[from].Name;
 
         world.Chronicle.Record(
@@ -513,6 +514,13 @@ public static class Practices
             location: town.RegionId,
             extra: RealmMark(world, town, firstInRealm),
             data: data);
+    }
+
+    /// <summary>A craft that a group outside the realms learned in one town and shows in another, if it could work there.</summary>
+    internal static void Bring(WorldState world, Settlement town, Craft craft, int year, EntityId from)
+    {
+        if (town.Holds(craft) || !Crafts.GroundAllows(world, town, craft)) return;
+        Arrive(world, town, craft, year, PracticeOrigin.Neighbours, null, from);
     }
 
     /// <summary>

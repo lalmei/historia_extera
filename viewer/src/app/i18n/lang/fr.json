@@ -388,6 +388,12 @@
         "example": "À l’approche d’un royaume, quatre groupes d’éleveurs s’unissent sous un seul nom et se donnent un chef.",
         "where": "La carte du monde, la chronique et la page de vos peuples."
       },
+      "contact": {
+        "label": "Échanges avec les premiers peuples",
+        "description": "Ceux qui vivent hors des royaumes commercent avec les villes, s’y marient, leur apprennent des remèdes et s’y installent parfois. Pas avec les villes des peuples que vous avez écrits, sauf si vous l’autorisez.",
+        "example": "Des éleveurs apportent leur laine à une ville pendant soixante ans, puis vont y vivre.",
+        "where": "Les pages des villes, la carte du monde et la chronique."
+      },
       "real-ways": {
         "label": "Chemins réels",
         "description": "Les voyageurs et les armées suivent les vallées, les cols, les rivières et les côtes au lieu de la ligne droite.",
@@ -1257,6 +1263,12 @@
     "EarlyTribeEnded.joined": "Les derniers de la tribu {data:tribe}, dans le pays {de}{subject}, rejoignent {object} après {frdata:years}.",
     "EarlyTribeEnded.left": "Les derniers de la tribu {data:tribe} quittent {subject} après {frdata:years}. On ne sait rien de la suite.",
     "EarlyTribeEnded.died": "La tribu {data:tribe} s’éteint dans le pays {de}{subject}, après {frdata:years}.",
+    "EarlyRefugeesJoined": "{data:people} personnes parties {de}{object} vont vivre avec les {frdata:who:early} du pays {de}{subject}.",
+    "EarlyRefugeesSettled": "{data:people} personnes parties {de}{object} s’établissent dans le pays {de}{subject}, hors de tout royaume.",
+    "EarlyTradeBegan": "Les {frdata:who:early} du pays {de}{subject} commencent à commercer avec {object} : {frdata:goods:early}.",
+    "EarlyTradeEnded": "{object} est à l’abandon : les {frdata:who:early} du pays {de}{subject} perdent la ville avec laquelle ils commerçaient depuis {frdata:years}.",
+    "EarlyMarriage": "Un mariage unit les {frdata:who:early} du pays {de}{subject} et les habitants {de}{object}.",
+    "EarlyPeopleSettled": "Après {frdata:years} de commerce, environ {data:people} {frdata:who:early} du pays {de}{subject} vont vivre à {object}.",
     "FieldsWornOut": "Après {frdata:years} de labours, les champs autour {de}{subject} sont épuisés.",
     "LastWoodFelled": "La dernière grande forêt du pays {de}{subject} est abattue {frdata:use:land}[ à {location}].",
     "CountryGrownOver": "Le pays {de}{subject} est retourné {frdata:over:land}, {frdata:years} après le départ de ses habitants.",
@@ -1451,6 +1463,12 @@
     "EarlyPeopleLeft": "Départ sans retour",
     "EarlyTribeFormed": "Naissance d’une tribu",
     "EarlyTribeEnded": "Fin d’une tribu",
+    "EarlyRefugeesJoined": "Réfugiés accueillis par un groupe",
+    "EarlyRefugeesSettled": "Réfugiés établis hors des royaumes",
+    "EarlyTradeBegan": "Début d’un commerce",
+    "EarlyTradeEnded": "Fin d’un commerce",
+    "EarlyMarriage": "Mariage entre voisins",
+    "EarlyPeopleSettled": "Un groupe s’installe en ville",
     "FieldsWornOut": "Champs épuisés",
     "LastWoodFelled": "Dernière forêt abattue",
     "CountryGrownOver": "Pays rendu à la nature",
@@ -1719,6 +1737,7 @@
     "groupFarming": "Cultivateurs",
     "groupSize": "environ {people} personnes",
     "ofTribe": "tribu : {tribe}, chef : {chief}",
+    "tradesWith": "commerce avec {town}",
     "peopleSince": "un peuple vieux d’environ {years} ans",
     "knownFor": "savoir-faire : {skill}",
     "meetingPlace": "Lieu de rassemblement",
@@ -2212,6 +2231,10 @@
       "Followed": {
         "known": "Arrivé par la route commerciale depuis <<from>>.",
         "unknown": "Arrivé par une route commerciale."
+      },
+      "Neighbours": {
+        "known": "Appris d’un groupe hors des royaumes, qui le tenait de <<from>>.",
+        "unknown": "Appris d’un groupe hors des royaumes."
       },
       "Arose": {
         "known": "Né dans la localité même."
@@ -3796,6 +3819,16 @@
     "Fields are sown for the first time": "Premiers champs semés",
     "year {year}": "an {year}",
     "The history begins": "L’histoire commence",
+    "Moved into a town": "Installés dans une ville",
+    "Its neighbours outside the realms": "Ses voisins hors des royaumes",
+    "A group of gatherers": "Un groupe de cueilleurs",
+    "A group of herders": "Un groupe d’éleveurs",
+    "A group of farmers": "Un groupe d’agriculteurs",
+    "then moved into the town": "installés ensuite dans la ville",
+    "…and {n} more.": "…et {n} autres.",
+    "Married into the town: {came}. Married out of it: {went}.": "Entrés dans la ville par mariage : {came}. Partis par mariage : {went}.",
+    "joined those who lived there": "ont rejoint ceux qui y vivaient",
+    "made camps of their own": "ont fondé leurs propres camps",
     "Those outside the realms": "Ceux qui vivent hors des royaumes",
     "What became of the {n} groups that lived beside the realms.": "Ce que sont devenus les {n} groupes qui vivaient à côté des royaumes.",
     "Became part of a realm": "Entrés dans un royaume",
@@ -4511,6 +4544,9 @@
       "to keep herds": "à élever des bêtes",
       "to sow fields": "à cultiver la terre",
       "which herbs heal": "à soigner par les plantes",
+      "wool and hides for grain and tools": "laine et peaux contre grain et outils",
+      "grain and flax for tools and salt": "grain et lin contre outils et sel",
+      "furs and honey for tools and salt": "fourrures et miel contre outils et sel",
       "A drought": "Une sécheresse",
       "A hard winter": "Un hiver rude",
       "A flood": "Une crue",
@@ -4950,7 +4986,8 @@
       "{n} years": "{n} ans",
       "at its founding": "dès sa fondation",
       "in its own scriptorium": "dans son propre scriptorium",
-      "among its own boatwrights": "parmi ses propres bateliers"
+      "among its own boatwrights": "parmi ses propres bateliers",
+      "by way of those who live outside the realms": "par ceux qui vivent hors des royaumes"
     },
     "stood": {
       "1 year": "un an",

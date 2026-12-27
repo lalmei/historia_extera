@@ -1,7 +1,7 @@
 # Optional features
 
-A world is simulated with a fixed set of systems, and twenty-five further features can be added to it, one by one or
-all together. Eleven of them take part in the simulation, so the same seed tells another history with them. The other
+A world is simulated with a fixed set of systems, and twenty-six further features can be added to it, one by one or
+all together. Twelve of them take part in the simulation, so the same seed tells another history with them. The other
 fourteen read the finished history and say more about it.
 
 All of them are off by default. With a feature off, a world is exactly what it would be if the feature did not exist.
@@ -21,8 +21,8 @@ All of them are off by default. With a feature off, a world is exactly what it w
 `all` means every feature except `free-legends` and `free-peoples`. Those two let the engine make things up about
 peoples that you wrote, so they have to be asked for by name.
 
-Three features bring another one along: `old-omens` turns on `omens`, `plots` turns on `secrets`, and `free-legends`
-turns on `legends`. `FeatureNames.Parse` and the viewer's form do this. Code that sets the flags directly has to set
+Four features bring another one along: `old-omens` turns on `omens`, `plots` turns on `secrets`, `free-legends` turns
+on `legends`, and `contact` turns on `first-peoples`. `FeatureNames.Parse` and the viewer's form do this. Code that sets the flags directly has to set
 both.
 
 ### What it does to a world's identity
@@ -53,6 +53,7 @@ the feature.
 | `fires` | Towns that burn, and foul water | changes | | no | 830-839 |
 | `plots` | Hidden groups that act | changes | `secrets` | no | 880-899 |
 | `refugees` | Where the people of a dead town go | changes | | no | 900-909 |
+| `contact` | Trade and marriages between towns and those outside the realms | changes | `first-peoples` | yes, with `origins` | 920-929 |
 | `omens` | Signs in the last 30 years before the end | only reads | | yes, with an ending | 840-849 |
 | `old-omens` | The same signs over the last 100 years | only reads | `omens` | yes, with an ending | |
 | `ruins` | What each ruin was and what is left | only reads | | no | 850-859 |
@@ -73,7 +74,7 @@ numbers reserved but no events yet. The kinds of rumour use event numbers but st
 chronicle.
 
 `free-legends`, `free-peoples` and the omens do nothing in a world without a pack, though they still change
-`configHash`. The same goes for `first-peoples` without `--early-centuries`.
+`configHash`. The same goes for `first-peoples` and `contact` without `--early-centuries`.
 
 ## Where they run in the year
 
@@ -379,9 +380,20 @@ to the wild and 14 % died.
 **In the export:** `features.refugees`, with one entry for each abandoned town and one for each group in the wild.
 **In the viewer:** panels on the pages of abandoned towns, of the towns that took people in, and of regions.
 
-**Limits.** Nothing follows a group once it is in the wild. People do not leave a town that still stands. A town of a
+**Limits.** Nothing follows a group once it is in the wild, unless the world has [`first-peoples`](#first-peoples). People do not leave a town that still stands. A town of a
 pack keeps the [usual rule](settlements.md#abandonment), and a realm of a pack refuses nobody. The last day an author
 wrote sends nobody on the road.
+
+### contact
+
+Those outside the realms trade with towns, marry into them, teach them remedies and sometimes move in. The rules are in
+[Contact with towns](prehistory.md#contact-with-towns).
+
+**In the export:** `authored.origins.ties`, and `home` on a group that moved into a town.
+**In the viewer:** **Its neighbours outside the realms** on the page of a town, and the town a group trades with on the map.
+
+**Limits.** It needs `--early-centuries`. Nobody the chronicle follows by name marries into a group. Tribes and realms
+do not fight.
 
 ## Features that only read it
 
@@ -591,8 +603,8 @@ peoples](prehistory.md#first-peoples).
 **In the export:** `authored.origins.tribes`, and what each group learned and why it ended in `authored.origins.groups`.
 **In the viewer:** the tribes on the map, and **Those outside the realms** on the page of your peoples.
 
-**Limits.** It needs `--early-centuries` and does nothing without it. Tribes and realms do not trade or fight, and people
-who flee a town do not join a group. No tribe is made of the culture a written people comes from unless `free-peoples`
+**Limits.** It needs `--early-centuries` and does nothing without it. Groups and towns deal with each other only with
+[`contact`](#contact). No tribe is made of the culture a written people comes from unless `free-peoples`
 is on.
 
 ## In the code
@@ -616,6 +628,7 @@ is on.
 | `plots` | `src/HistoryEngine/Systems/PlotSystem.cs`, `src/HistoryEngine/World/HiddenGroups.cs` |
 | `refugees` | `src/HistoryEngine/World/Refugees.cs`, `RefugeeState.cs` |
 | `first-peoples` | `src/HistoryEngine/Peoples/FirstPeoples.cs` |
+| `contact` | `src/HistoryEngine/Peoples/Contact.cs` |
 | `omens`, `old-omens` | `src/HistoryEngine/World/Omens.cs` |
 | `ruins`, `reclaim` | `src/HistoryEngine/Serialization/ExportRuins.cs`, `ExportReclaim.cs`, `Remains.cs` |
 | `rumours` | `src/HistoryEngine/World/Rumours.cs` |

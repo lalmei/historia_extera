@@ -665,6 +665,15 @@ public static class Narration
             "The last of the tribe called {data:tribe} left {subject}, after {data:years}, and nothing more is known of them.");
         SetKeyed(EventKind.EarlyTribeEnded, "died", "The tribe called {data:tribe} died out in {subject}, after {data:years}.");
 
+        Set(EventKind.EarlyRefugeesJoined, "{data:people} people who had left {object} went to live with the {data:who} of {subject}.");
+        Set(EventKind.EarlyRefugeesSettled, "{data:people} people who had left {object} made a home in {subject}, outside every realm.");
+        Set(EventKind.EarlyTradeBegan, "The {data:who} of {subject} began to trade with {object}: {data:goods}.");
+        Set(EventKind.EarlyTradeEnded,
+            "With {object} given up, the {data:who} of {subject} lost the town they had traded with for {data:years}.");
+        Set(EventKind.EarlyMarriage, "There was a wedding between the {data:who} of {subject} and the people of {object}.");
+        Set(EventKind.EarlyPeopleSettled,
+            "After {data:years} of trade, some {data:people} {data:who} of {subject} went to live in {object}.");
+
         Set(EventKind.FieldsWornOut, "After {data:years} under the plough, the fields around {subject} were worn out.");
         Set(EventKind.LastWoodFelled, "The last great wood of {subject} was felled for {data:use}[ at {location}].");
         Set(EventKind.CountryGrownOver,

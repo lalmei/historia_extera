@@ -9209,3 +9209,32 @@ Measured over 900 years on a made-up pack of 256 places with three written peopl
 The columns after the third count every group there ever was, those born of others included. "Unchanged" means a group of
 the first year that still lives, learned nothing and was in no tribe. In all, 13% of the first groups are. People outside the
 realms at the end are between 0.5% and 16% fewer than without the option.
+
+---
+
+## Towns and those outside the realms deal with each other — issue #427, step 3 (27 December 2026)
+
+**A feature of its own.** `first-peoples` promises that no realm notices it. Trade and marriages break that promise, so they
+are in `contact`, which brings `first-peoples` with it. Whoever wants tribes and an untouched history still has both.
+
+**Refugees are in `first-peoples`.** To follow the people of a dead town in the wild only reads the history. A test compares
+the two exports. Everybody who took to the wild in the ten worlds below is followed.
+
+**Small on purpose.** A trader is worth half a person of a town's limit, and a wedding moves one to three people. Prices,
+routes and relations between realms do not see any of it.
+
+**Written peoples have no part in it** unless `free-peoples` is on. None of the 1,277 ties below is with one of their towns.
+
+Measured over 600 years on the made-up pack of steps 1 and 2, with `refugees` and `first-peoples`, without and with
+`contact`:
+
+| Seed | Ties | Half lasted | Towns with one | Married into towns | Out of towns | Groups that moved in | People in towns |
+|---|---:|---:|---:|---:|---:|---:|---|
+| 2 | 0 | | 0 | 0 | 0 | 0 | 14,928 → 14,928 (0.0%) |
+| 7 | 449 | 43 years | 52 | 1,376 | 729 | 12 | 219,866 → 249,937 (+13.7%) |
+| 11 | 103 | 19 years | 13 | 147 | 55 | 2 | 63,370 → 50,829 (−19.8%) |
+| 42 | 282 | 36 years | 34 | 625 | 410 | 5 | 126,423 → 146,820 (+16.1%) |
+| 99 | 443 | 32 years | 35 | 1,050 | 485 | 11 | 155,954 → 164,333 (+5.4%) |
+
+The last column goes both ways because the histories part at the first tie. What the groups add to the limits at the end is
+far smaller. Seed 2 has few groups and none ever traded, so its two worlds are the same.

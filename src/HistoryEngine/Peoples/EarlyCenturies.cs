@@ -23,6 +23,9 @@ public enum EarlyEnd
 
     /// <summary>It went where nobody follows it. Only with <see cref="WorldFeatures.FirstPeoples"/>.</summary>
     Left,
+
+    /// <summary>It moved into the town it traded with. Only with <see cref="WorldFeatures.Contact"/>.</summary>
+    Settled,
 }
 
 /// <summary>What brings people back to the same spot.</summary>
@@ -151,6 +154,12 @@ public sealed partial class EarlyCenturies
 
         public EarlyTemper Temper { get; internal set; }
 
+        /// <summary>The town it moved into.</summary>
+        public EntityId? Home { get; internal set; }
+
+        /// <summary>Those who fled a town and came to live with it, oldest first. In its first year: those it was made of.</summary>
+        public IReadOnlyList<EarlyGuests> Guests => Took;
+
         /// <summary>Oldest first.</summary>
         public IReadOnlyList<EarlyLesson> Lessons => Learned;
 
@@ -158,7 +167,12 @@ public sealed partial class EarlyCenturies
 
         internal List<EarlyLesson> Learned { get; } = new();
 
+        internal List<EarlyGuests> Took { get; } = new();
+
         internal bool KnowsRemedies { get; set; }
+
+        /// <summary>The town it trades with now.</summary>
+        internal Tie? Tied { get; set; }
 
         internal Tribe? Tribe { get; set; }
 
@@ -383,6 +397,7 @@ public sealed partial class EarlyCenturies
             }
 
             EndTribes(year);
+            foreach (Tie tie in _ties) tie.ToYear ??= year;
 
             foreach (Meeting meeting in _meetings) meeting.ToYear ??= year;
             Forget();
@@ -391,7 +406,12 @@ public sealed partial class EarlyCenturies
 
         Forget();
         IRng? own = _own ? _world.Root.Fork("first-peoples.year", year) : null;
-        if (own is not null) LookAround(year);
+        if (own is not null)
+        {
+            LookAround(year);
+            Welcome(year);
+        }
+
         if (_living.Count == 0 && _tribes.TrueForAll(one => one.ToYear is not null) && _meetings.TrueForAll(one => one.ToYear is not null)) return;
 
         if (year > _world.Config.StartYear)
@@ -408,6 +428,7 @@ public sealed partial class EarlyCenturies
                 Learn(year, own);
                 Withdraw(year, own);
                 Band(year, own);
+                if (_contact) Deal(year, _world.Root.Fork("first-peoples.contact", year));
                 Forget();
             }
         }

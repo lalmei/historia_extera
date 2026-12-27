@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { groupsAt } from './early.ts';
-import { chiefIn, fatesOf, lifeIn, tribesAt } from './firstPeoples.ts';
+import { chiefIn, fatesOf, lifeIn, refugeFor, tiesOf, tradesIn, tribesAt } from './firstPeoples.ts';
 import { getNarrationTemplates } from './i18n/narration.ts';
 import { translationsIn } from './i18n/translations.ts';
 import { narrateText } from './narrate.ts';
@@ -36,8 +36,19 @@ test('everybody has one fate', () => {
   const standing: EarlyTribe = { ...tribe, toYear: undefined, end: undefined, members: [{ group: 2, fromYear: 10 }] };
   const groups = [group(0, 0, { toYear: 5, end: 'Left' }), group(1, 0, { lessons }), group(2, 0, { lessons }), group(3, 0), group(4, 0, { toYear: 9, end: 'Died' })];
   const { all, ...rest } = fatesOf({ groups, meetings: [], tribes: [standing] });
-  assert.deepEqual(rest, { joined: 0, merged: 0, split: 0, died: 1, left: 1, tribe: 1, learned: 1, same: 1 });
+  assert.deepEqual(rest, { joined: 0, merged: 0, split: 0, died: 1, left: 1, settled: 0, tribe: 1, learned: 1, same: 1 });
   assert.equal(Object.values(rest).reduce((a, b) => a + b), all);
+});
+
+test('towns and refugees find the groups they dealt with', () => {
+  const groups = [group(0, 0, { guests: [{ year: 1, town: 'set:1', people: 70 }] }), group(1, 0, { guests: [{ year: 9, town: 'set:2', people: 12 }] })];
+  const tie = { intoTown: 2, intoGroup: 0 };
+  const early = { groups, meetings: [], ties: [{ group: 0, town: 'set:3', fromYear: 5, toYear: 9, ...tie }, { group: 1, town: 'set:3', fromYear: 6, ...tie }] };
+  assert.deepEqual(tiesOf(early, 'set:3', 50).map((one) => one.group), [1, 0]);
+  assert.deepEqual([4, 5, 9].map((year) => tradesIn(early, 0, year)), [undefined, 'set:3', undefined]);
+  assert.deepEqual(refugeFor(early, 'set:1'), { joined: false, people: 70, groups: 1 });
+  assert.equal(refugeFor(early, 'set:2')?.joined, true);
+  assert.equal(refugeFor(early, 'set:9'), undefined);
 });
 
 test('their events are told in both languages', () => {
@@ -70,6 +81,21 @@ test('their events are told in both languages', () => {
       'Les derniers de la tribu Orvan quittent Dunmere après 80 ans. On ne sait rien de la suite.'],
     ['EarlyTribeEnded', { tribe: 'Orvan', years: '80 years', voice: 'died' }, undefined, 'The tribe called Orvan died out in Dunmere, after 80 years.',
       'La tribu Orvan s’éteint dans le pays de Dunmere, après 80 ans.'],
+    ['EarlyRefugeesJoined', { people: '12', who: 'herders' }, 'set:1', '12 people who had left Arlow went to live with the herders of Dunmere.',
+      '12 personnes parties d’Arlow vont vivre avec les éleveurs du pays de Dunmere.'],
+    ['EarlyRefugeesSettled', { people: '70' }, 'set:1', '70 people who had left Arlow made a home in Dunmere, outside every realm.',
+      '70 personnes parties d’Arlow s’établissent dans le pays de Dunmere, hors de tout royaume.'],
+    ['EarlyTradeBegan', { who: 'herders', goods: 'wool and hides for grain and tools' }, 'set:1',
+      'The herders of Dunmere began to trade with Arlow: wool and hides for grain and tools.',
+      'Les éleveurs du pays de Dunmere commencent à commercer avec Arlow : laine et peaux contre grain et outils.'],
+    ['EarlyTradeEnded', { who: 'farmers', years: '30 years' }, 'set:1',
+      'With Arlow given up, the farmers of Dunmere lost the town they had traded with for 30 years.',
+      'Arlow est à l’abandon : les agriculteurs du pays de Dunmere perdent la ville avec laquelle ils commerçaient depuis 30 ans.'],
+    ['EarlyMarriage', { who: 'herders' }, 'set:1', 'There was a wedding between the herders of Dunmere and the people of Arlow.',
+      'Un mariage unit les éleveurs du pays de Dunmere et les habitants d’Arlow.'],
+    ['EarlyPeopleSettled', { who: 'herders', people: '44', years: '60 years' }, 'set:1',
+      'After 60 years of trade, some 44 herders of Dunmere went to live in Arlow.',
+      'Après 60 ans de commerce, environ 44 éleveurs du pays de Dunmere vont vivre à Arlow.'],
   ];
   for (const [kind, data, object, english, french] of cases) {
     assert.equal(told('en', kind, data, object), english);

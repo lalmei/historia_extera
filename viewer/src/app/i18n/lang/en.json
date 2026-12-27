@@ -477,6 +477,12 @@
         "example": "As a realm draws near, four groups of herders join under one name and choose a chief.",
         "where": "The world map, the chronicle and the page of your peoples."
       },
+      "contact": {
+        "label": "Contact with the first peoples",
+        "description": "Those who live outside the realms trade with towns, marry there, teach them remedies and sometimes move in. Not with the towns of peoples you wrote, unless you allow it.",
+        "example": "Herders bring wool to a town for sixty years, then go to live in it.",
+        "where": "The pages of towns, the world map and the chronicle."
+      },
       "real-ways": {
         "label": "Real ways",
         "description": "Travellers and armies follow valleys, passes, rivers and coasts instead of a straight line.",
@@ -1132,6 +1138,12 @@
     "EarlyTribeEnded.joined": "The last of the tribe called {data:tribe}, in {subject}, became part of {object}, after {data:years}.",
     "EarlyTribeEnded.left": "The last of the tribe called {data:tribe} left {subject}, after {data:years}, and nothing more is known of them.",
     "EarlyTribeEnded.died": "The tribe called {data:tribe} died out in {subject}, after {data:years}.",
+    "EarlyRefugeesJoined": "{data:people} people who had left {object} went to live with the {data:who} of {subject}.",
+    "EarlyRefugeesSettled": "{data:people} people who had left {object} made a home in {subject}, outside every realm.",
+    "EarlyTradeBegan": "The {data:who} of {subject} began to trade with {object}: {data:goods}.",
+    "EarlyTradeEnded": "With {object} given up, the {data:who} of {subject} lost the town they had traded with for {data:years}.",
+    "EarlyMarriage": "There was a wedding between the {data:who} of {subject} and the people of {object}.",
+    "EarlyPeopleSettled": "After {data:years} of trade, some {data:people} {data:who} of {subject} went to live in {object}.",
     "FieldsWornOut": "After {data:years} under the plough, the fields around {subject} were worn out.",
     "LastWoodFelled": "The last great wood of {subject} was felled for {data:use}[ at {location}].",
     "CountryGrownOver": "The country of {subject} had gone back to {data:over}, {data:years} after its people left.",
@@ -1368,6 +1380,7 @@
     "groupFarming": "Farmers",
     "groupSize": "about {people} people",
     "ofTribe": "tribe: {tribe}, chief: {chief}",
+    "tradesWith": "trades with {town}",
     "peopleSince": "a people some {years} years old",
     "knownFor": "known for {skill}",
     "meetingPlace": "Meeting place",
@@ -1861,6 +1874,10 @@
       "Followed": {
         "known": "Came along the trade route from <<from>>.",
         "unknown": "Came along a trade route."
+      },
+      "Neighbours": {
+        "known": "Taught by a group from outside the realms, who had it from <<from>>.",
+        "unknown": "Taught by a group from outside the realms."
       },
       "Arose": {
         "known": "Grew up in the town itself."

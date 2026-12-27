@@ -22,6 +22,7 @@ import { housesIn } from '../houseOfLetters';
 import { readersOf } from '../readers';
 import { LegendNote } from '../components/Legends';
 import { RealmPrices, RoutePrices, TownPrices } from '../components/Prices';
+import { TownNeighbours } from '../components/FirstPeoples';
 import { RegionCamps, TownRefugees } from '../components/Refugees';
 import { RealmCompanies, RealmOaths, WarHelpers } from '../components/Vassals';
 import {
@@ -536,6 +537,8 @@ export function SettlementPage({ world, settlement }: { world: World; settlement
         </Panel>
 
         <TownRefugees world={world} town={settlement.id} />
+
+        <TownNeighbours world={world} town={settlement.id} />
 
         <RuinPanel world={world} id={settlement.id} />
 

@@ -45,6 +45,7 @@ public sealed record ExportEnding(string Name, string Text, int Year);
 /// <param name="Descents">The written peoples in the pack's order, then the small realms.</param>
 /// <param name="Kin">For each pair of descents, how long ago they parted.</param>
 /// <param name="Groups">Only in a world with <see cref="World.WorldConfig.EarlyCenturies"/>, as are the meetings.</param>
+/// <param name="Ties">Which group traded with which town. Only with <see cref="World.WorldFeatures.Contact"/>.</param>
 /// <param name="Tribes">Only with <see cref="World.WorldFeatures.FirstPeoples"/>.</param>
 public sealed record ExportOrigins(
     IReadOnlyList<AncientEra> Eras,
@@ -58,14 +59,15 @@ public sealed record ExportOrigins(
     IReadOnlyList<Absorbed> Absorbed,
     IReadOnlyList<ExportEarlyGroup>? Groups = null,
     IReadOnlyList<ExportEarlyMeeting>? Meetings = null,
-    IReadOnlyList<ExportTribe>? Tribes = null);
+    IReadOnlyList<ExportTribe>? Tribes = null,
+    IReadOnlyList<EarlyCenturies.Tie>? Ties = null);
 
 /// <summary>Some forty people who lived together where no realm did yet.</summary>
 /// <param name="Culture">Id in <see cref="ExportOrigins.Cultures"/>.</param>
 /// <param name="ToYear">Absent for a group that still lived at the end of the run.</param>
 /// <param name="Realm">The realm it joined.</param>
 /// <param name="Life">What it lived on at first. <paramref name="Lessons"/> says when that changed.</param>
-/// <param name="Into">The group that took it in, with <see cref="World.WorldFeatures.FirstPeoples"/>, as are the next three.</param>
+/// <param name="Into">The group that took it in, with <see cref="World.WorldFeatures.FirstPeoples"/>, as are the next four.</param>
 /// <param name="Stays">Oldest first. Each lasts until the next one, or until the group ends.</param>
 public sealed record ExportEarlyGroup(
     int Id,
@@ -80,7 +82,9 @@ public sealed record ExportEarlyGroup(
     int? Into = null,
     EarlyCause? Cause = null,
     EarlyTemper? Temper = null,
-    IReadOnlyList<EarlyLesson>? Lessons = null);
+    IReadOnlyList<EarlyLesson>? Lessons = null,
+    IReadOnlyList<EarlyGuests>? Guests = null,
+    EntityId? Home = null);
 
 /// <summary>Groups that joined under a name and a chief when a realm drew near.</summary>
 /// <param name="Realm">The realm they drew together against.</param>

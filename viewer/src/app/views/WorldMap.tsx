@@ -23,7 +23,7 @@ import CampsInRelief, { type CampOnMap } from '../components/CampsInRelief';
 import { EarlyMarks, EarlyPatches } from '../components/EarlyOnMap';
 import { culturePalette, drySpots, earlyOf, groupsAt, meetingsAt, spot, type GroupAt, type MeetingAt } from '../early.ts';
 import { century, originsOf } from '../ancestry.ts';
-import { chiefIn } from '../firstPeoples.ts';
+import { chiefIn, tradesIn } from '../firstPeoples.ts';
 import { techniques, type Skill } from '../evolution/stoneSkills.ts';
 import { townWidths, widthsInRelief } from '../town/onMap.ts';
 import { labelFill, type MapNames } from '../mapLabels';
@@ -624,12 +624,14 @@ export function WorldMap({
     />
   );
   const groupLine = ({ group, people, tribe }: GroupAt) => {
+    const partner = early && tradesIn(early, group.id, year);
     const origins = originsOf(world);
     const place = origins?.cultures.find(({ id }) => id === group.culture);
     const skill = place && techniques[place.skill as Skill]?.[language === 'fr' ? 'fr' : 'en'];
     return [
       tr('groupSize', { people }),
       tribe && tr('ofTribe', { tribe: tribe.name, chief: chiefIn(tribe, year) }),
+      partner && tr('tradesWith', { town: world.nameOf(partner) }),
       place && tr('peopleSince', { years: century(place.before + year - startYear).toLocaleString(numberLocale(language)) }),
       skill && tr('knownFor', { skill: skill.toLocaleLowerCase(language) }),
     ].filter(Boolean).join(' · ');

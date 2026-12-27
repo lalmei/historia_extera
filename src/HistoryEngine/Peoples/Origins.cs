@@ -95,7 +95,8 @@ internal static class Origins
 
         return new ExportOrigins(
             before.Eras, before.Cell.X, before.Cell.Z, before.Cultures, before.Places, before.Hearths,
-            descents, kin, ancestry.Joined, Groups(founding.Early), Meetings(founding.Early), Tribes(founding.Early));
+            descents, kin, ancestry.Joined, Groups(founding.Early), Meetings(founding.Early), Tribes(founding.Early),
+            founding.Early is { HaveContact: true } early ? early.Ties : null);
     }
 
     private static List<ExportEarlyGroup>? Groups(EarlyCenturies? early)
@@ -107,7 +108,8 @@ internal static class Origins
         {
             groups.Add(new ExportEarlyGroup(
                 one.Id, one.Parent, one.Culture, one.LifeAtFirst, one.FromYear, one.ToYear, one.End, one.Realm, one.Stays,
-                one.Into, one.Cause, early.HaveTheirOwnHistory ? one.Temper : null, one.Lessons.Count > 0 ? one.Lessons : null));
+                one.Into, one.Cause, early.HaveTheirOwnHistory ? one.Temper : null, one.Lessons.Count > 0 ? one.Lessons : null,
+                one.Guests.Count > 0 ? one.Guests : null, one.Home));
         }
 
         return groups;

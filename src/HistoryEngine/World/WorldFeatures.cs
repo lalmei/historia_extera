@@ -89,6 +89,9 @@ public enum WorldFeatures
 
     /// <summary>Those the early centuries follow learn, leave and join together as tribes.</summary>
     FirstPeoples = 1 << 24,
+
+    /// <summary>The <see cref="FirstPeoples"/> trade with towns, marry into them and teach them.</summary>
+    Contact = 1 << 25,
 }
 
 /// <summary>The names the command line and the export use, and the event kinds that belong to each feature.</summary>
@@ -124,6 +127,7 @@ public static class FeatureNames
         new(WorldFeatures.FreePeoples, "free-peoples", 0, -1),
         new(WorldFeatures.Refugees, "refugees", 900, 909),
         new(WorldFeatures.FirstPeoples, "first-peoples", 910, 919),
+        new(WorldFeatures.Contact, "contact", 920, 929),
     };
 
     /// <summary>Those that read the history and never change it.</summary>
@@ -165,6 +169,7 @@ public static class FeatureNames
         // How far back the signs go says nothing without the signs, and the same goes for the legends and the hidden groups.
         if (features.HasFlag(WorldFeatures.OldOmens)) features |= WorldFeatures.Omens;
         if (features.HasFlag(WorldFeatures.Plots)) features |= WorldFeatures.Secrets;
+        if (features.HasFlag(WorldFeatures.Contact)) features |= WorldFeatures.FirstPeoples;
         return features.HasFlag(WorldFeatures.FreeLegends) ? features | WorldFeatures.Legends : features;
     }
 

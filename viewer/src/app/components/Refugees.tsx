@@ -1,5 +1,7 @@
 import { usePageText } from '../i18n/pageText';
 import { campFrom, campsIn, exodusOf, FLIGHT_LABELS, takenInBy } from '../refugees';
+import { earlyOf } from '../early.ts';
+import { refugeFor } from '../firstPeoples.ts';
 import type { World } from '../store';
 import type { EntityId } from '../types';
 import { EntityLink, Field, Panel } from './common';
@@ -69,19 +71,22 @@ export function RegionCamps({ world, region }: { world: World; region: EntityId 
   const t = usePageText();
   const camps = campsIn(world, region);
   if (camps.length === 0) return null;
+  const early = earlyOf(world);
+  const known = camps.map((camp) => early && refugeFor(early, camp.townId));
 
   return (
     <Panel title="People who took to the wild here">
       <ul className="space-y-1 text-sm">
-        {camps.map((camp) => (
+        {camps.map((camp, i) => (
           <li key={camp.number}>
             {camp.year} · {t.rich('{n} from {town}', {
               n: t.num(camp.people), town: <EntityLink world={world} id={camp.townId} />,
             })}
+            {known[i] && <span className="text-[var(--ink-faint)]"> · {t(known[i].joined ? 'joined those who lived there' : 'made camps of their own')}</span>}
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-xs text-[var(--ink-faint)]">{t('What became of them is not recorded.')}</p>
+      {!known.every(Boolean) && <p className="mt-2 text-xs text-[var(--ink-faint)]">{t('What became of them is not recorded.')}</p>}
     </Panel>
   );
 }

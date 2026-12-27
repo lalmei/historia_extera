@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { earlyOf } from '../early.ts';
-import { chiefIn, fatesOf, type Fates } from '../firstPeoples.ts';
+import { chiefIn, fatesOf, lifeIn, tiesOf, type Fates } from '../firstPeoples.ts';
 import { usePageText } from '../i18n/pageText';
 import type { World } from '../store';
-import type { EarlyTribe } from '../types';
+import type { EarlyTribe, EntityId, WayOfLife } from '../types';
 import { OriginBadge } from './OriginBadge';
 import { EntityLink, Panel } from './common';
 
 const FATES: readonly (readonly [Exclude<keyof Fates, 'all'>, string])[] = [
   ['joined', 'Became part of a realm'], ['tribe', 'In a tribe at the end'], ['learned', 'Learned another way of life'], ['merged', 'Went to live with neighbours'],
+  ['settled', 'Moved into a town'],
   ['split', 'Parted in two'], ['left', 'Left for good'], ['died', 'Groups that died out'], ['same', 'Lived as at the beginning'],
 ];
 const ENDS: Readonly<Record<NonNullable<EarlyTribe['end']>, string>> = {
@@ -66,6 +67,41 @@ export function FirstPeoples({ world }: { world: World }) {
         <button type="button" className="mt-3 text-sm text-[var(--primary)]" onClick={() => setAll(true)}>
           {t('Show all {n}', { n: t.num(tribes.length) })}
         </button>
+      )}
+    </Panel>
+  );
+}
+
+const LIVES: Readonly<Record<WayOfLife, string>> = { Gathering: 'A group of gatherers', Herding: 'A group of herders', Farming: 'A group of farmers' };
+
+/** On a town's page: the groups outside the realms that it traded with. */
+export function TownNeighbours({ world, town }: { world: World; town: EntityId }) {
+  const t = usePageText();
+  const early = earlyOf(world);
+  const { endYear } = world.export.meta;
+  const ties = early ? tiesOf(early, town, endYear) : [];
+  if (!early || ties.length === 0) return null;
+
+  const came = ties.reduce((sum, one) => sum + one.intoTown, 0), went = ties.reduce((sum, one) => sum + one.intoGroup, 0);
+  return (
+    <Panel title="Its neighbours outside the realms">
+      <ul className="space-y-1 text-sm">
+        {ties.slice(0, SHOWN).map((tie) => {
+          const group = early.groups[tie.group];
+          return (
+            <li key={`${tie.group}/${tie.fromYear}`}>
+              {t(LIVES[lifeIn(group, tie.fromYear)])}{' '}
+              <span className="he-data text-[var(--ink-faint)]">{tie.fromYear}–{tie.toYear ?? endYear}</span>
+              {group.home === town && group.toYear === tie.toYear && <> · {t('then moved into the town')}</>}
+            </li>
+          );
+        })}
+      </ul>
+      {ties.length > SHOWN && <p className="mt-1 text-sm">{t('…and {n} more.', { n: t.num(ties.length - SHOWN) })}</p>}
+      {came + went > 0 && (
+        <p className="mt-2 text-sm text-[var(--ink-faint)]">
+          {t('Married into the town: {came}. Married out of it: {went}.', { came: t.num(came), went: t.num(went) })}
+        </p>
       )}
     </Panel>
   );

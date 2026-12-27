@@ -49,6 +49,7 @@ and are absent from any other world. The linked page explains how each one is si
 | `vassals` | [Overlords, vassals and companies](#vassals-and-hired-soldiers) on a realm, **Wars** and the map |
 | `learning` | **Techniques it knows** on a town, **Techniques of the world** under **Claims** |
 | `heresies` | **Heresies** on a faith |
+| `contact` | **Its neighbours outside the realms** on a town, and the town a group trades with on the map |
 | `refugees` | **Where its people went** on an abandoned town, **People it took in** on others, **People who took to the wild here** on a region |
 | `rumours` | **What others say happened here** on a town, **What is told here of the others** on a realm |
 | `omens`, `old-omens` | **Signs before the end** on the overview, when the author of the peoples wrote an ending |

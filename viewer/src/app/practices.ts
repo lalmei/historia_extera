@@ -241,7 +241,7 @@ export function townPracticeLines(settlement: Pick<Settlement, 'practices'>, lan
 function originParts(holding: PracticeHolding, language: Language): LinkedPart[] {
   const { origin, carrierId: carrier, fromSettlementId: from } = holding;
   const links = { ...(carrier && { carrier }), ...(from && { from }) };
-  const key = (origin === 'Carried' || origin === 'Followed') && !from ? `${origin}.unknown` : `${origin}.known`;
+  const key = (origin === 'Carried' || origin === 'Followed' || origin === 'Neighbours') && !from ? `${origin}.unknown` : `${origin}.known`;
   return translateLinked(language, 'practices', `origin.${key}`, undefined, links);
 }
 

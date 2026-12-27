@@ -376,8 +376,30 @@ chief.
 A tribe has no towns and does nothing to the realms. No tribe is made of the culture that a written people comes from,
 unless the world also has `free-peoples`.
 
-These are told as `EarlyWayLearned`, `EarlyWayLost`, `EarlyPeopleLeft`, `EarlyTribeFormed` and `EarlyTribeEnded`. The
+**Refugees.** With [`refugees`](optional-features.md#refugees), people who leave a dead town for the wild are followed
+too. Fewer than 60 join the nearest group within 4 steps that will have them. Larger parties, or those who find nobody,
+make camps of their own and farm. They keep the culture that the founders of their town came from.
+
+These are told as `EarlyRefugeesJoined`, `EarlyRefugeesSettled`, `EarlyWayLearned`, `EarlyWayLost`, `EarlyPeopleLeft`, `EarlyTribeFormed` and `EarlyTribeEnded`. The
 last two name the realm, so its own chronicle has them.
+
+### Contact with towns
+
+`--with contact` brings `first-peoples` with it and lets towns and groups deal with each other. **It changes the
+history.** A group that does not keep apart may begin to trade with the nearest town within 4 steps, one town at a time.
+
+| What passes | For the group | For the town |
+|---|---|---|
+| Goods | Its country feeds a tenth more, and it loses 15% less in a hard year | Half a person more in the trade part of its limit for each person who trades there |
+| Marriages, about once in 30 years | One to three people come or go | The same people go or come |
+| Knowledge | It learns twice as readily | Remedies learned in one town can bring the apothecary's trade to another that could keep a shop |
+| Settling, after 40 years | An open group outside any tribe may move into the town | It gains those people |
+
+Trade ends when the group moves out of reach, or when the town is given up.
+
+The towns that a written people founded or holds have no part in this, unless the world has `free-peoples`.
+
+These are told as `EarlyTradeBegan`, `EarlyTradeEnded`, `EarlyMarriage` and `EarlyPeopleSettled`.
 
 ## How the planet formed
 

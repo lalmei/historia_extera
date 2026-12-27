@@ -1,5 +1,5 @@
 import type { Early, GroupAt } from './early.ts';
-import type { EarlyGroup, EarlyTribe, WayOfLife } from './types.ts';
+import type { EarlyGroup, EarlyTie, EarlyTribe, EntityId, WayOfLife } from './types.ts';
 
 const TAUGHT: Partial<Record<string, WayOfLife>> = { Herds: 'Herding', Crops: 'Farming' };
 
@@ -44,16 +44,33 @@ export function tribesAt(groups: readonly GroupAt[]): TribeAt[] {
 }
 
 /** What became of everybody, once each: by how it ended, or by how it lives at the end. */
-export interface Fates { all: number; joined: number; merged: number; split: number; died: number; left: number; tribe: number; learned: number; same: number }
+export interface Fates { all: number; joined: number; merged: number; split: number; died: number; left: number; settled: number; tribe: number; learned: number; same: number }
 
 export function fatesOf({ groups, tribes = [] }: Early): Fates {
   const inTribe = new Set(tribes.filter(({ toYear }) => toYear === undefined).flatMap(({ members }) => members.filter((one) => one.toYear === undefined).map(({ group }) => group)));
-  const fates: Fates = { all: groups.length, joined: 0, merged: 0, split: 0, died: 0, left: 0, tribe: 0, learned: 0, same: 0 };
+  const fates: Fates = { all: groups.length, joined: 0, merged: 0, split: 0, died: 0, left: 0, settled: 0, tribe: 0, learned: 0, same: 0 };
   for (const { id, end, lessons } of groups) {
-    if (end) fates[({ Joined: 'joined', Merged: 'merged', Split: 'split', Died: 'died', Left: 'left' } as const)[end]]++;
+    if (end) fates[({ Joined: 'joined', Merged: 'merged', Split: 'split', Died: 'died', Left: 'left', Settled: 'settled' } as const)[end]]++;
     else if (inTribe.has(id)) fates.tribe++;
     else if (lessons?.length) fates.learned++;
     else fates.same++;
   }
   return fates;
+}
+
+/** The groups that a town traded with, the longest trade first. */
+export const tiesOf = ({ ties = [] }: Early, town: EntityId, last: number): EarlyTie[] =>
+  ties.filter((one) => one.town === town).sort((a, b) => ((b.toYear ?? last) - b.fromYear) - ((a.toYear ?? last) - a.fromYear) || a.group - b.group);
+
+export const tradesIn = ({ ties = [] }: Early, group: number, year: number): EntityId | undefined =>
+  ties.find((one) => one.group === group && stands(one, year))?.town;
+
+/** What became of the people of a dead town who took to the wild: they joined a group, or made groups of their own. */
+export function refugeFor({ groups }: Early, town: EntityId): { joined: boolean; people: number; groups: number } | undefined {
+  const found = groups.flatMap((group) => (group.guests ?? []).filter((one) => one.town === town).map((guest) => ({ group, guest })));
+  if (found.length === 0) return undefined;
+  return {
+    joined: found.some(({ group, guest }) => guest !== group.guests![0] || guest.year !== group.fromYear || group.parent !== undefined),
+    people: found.reduce((sum, { guest }) => sum + guest.people, 0), groups: found.length,
+  };
 }

@@ -287,6 +287,9 @@ public sealed class PopulationSystem : ISystem
             fromSite *= learned.Site(settlement);
         }
 
+        // WorldFeatures.Contact: what those who live outside the realms bring to market.
+        fromTrade += world.Peoples?.Early?.TradeWith(settlement) ?? 0.0;
+
         // A poor year bites in proportion to how exposed the settlement's trade is to it.
         double sensitivity = Specializations.HarvestSensitivity(specialization);
         if (settlement.Inherited is { } local && 0.18 + 1.04 * harvest < 1)

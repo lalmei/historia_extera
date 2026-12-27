@@ -49,10 +49,11 @@ public sealed partial class EarlyCenturiesTests : IDisposable
     [InlineData(42, WorldFeatures.None)]
     [InlineData(7, WorldFeatures.None)]
     [InlineData(42, WorldFeatures.FirstPeoples)]
+    [InlineData(7, WorldFeatures.FirstPeoples | WorldFeatures.Refugees)]
     public void TheRestOfTheHistoryIsTheSame(ulong seed, WorldFeatures features)
     {
         PeoplePack pack = Pack();
-        HistoryRun without = Run(pack, false, seed), with = Run(pack, true, seed, features);
+        HistoryRun without = Run(pack, false, seed, features & ~WorldFeatures.FirstPeoples), with = Run(pack, true, seed, features);
         Assert.Contains(with.World.Chronicle.Events, Told);
 
         JsonObject plain = JsonNode.Parse(WorldExporter.ToJson(without.ToExport()))!.AsObject();
@@ -93,7 +94,8 @@ public sealed partial class EarlyCenturiesTests : IDisposable
         told["authored"]!["origins"]!.AsObject().Remove("meetings");
         told["authored"]!["origins"]!.AsObject().Remove("tribes");
         told["meta"]!["generation"]!.AsObject().Remove("features");
-        told.Remove("features");
+        plain["meta"]!["generation"]!.AsObject().Remove("features");
+        if (!features.HasFlag(WorldFeatures.Refugees)) told.Remove("features");
         told["meta"]!["generation"]!.AsObject().Remove("earlyCenturies");
         foreach (KeyValuePair<string, JsonNode?> line in told["narration"]!.AsObject().ToList())
         {

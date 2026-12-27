@@ -1,3 +1,5 @@
+using HistoryEngine.Core;
+using HistoryEngine.Entities;
 using HistoryEngine.Events;
 using HistoryEngine.Peoples;
 using HistoryEngine.Serialization;
@@ -154,4 +156,68 @@ public sealed partial class EarlyCenturiesTests
     public void TheSameSeedMakesTheSameTribes() => Assert.Equal(
         WorldExporter.Fingerprint(Run(Pack(), true, 42, WorldFeatures.FirstPeoples).ToExport()),
         WorldExporter.Fingerprint(Run(Pack(), true, 42, WorldFeatures.FirstPeoples).ToExport()));
+}
+
+/// <summary>Those outside the realms and the towns (#427, step 3).</summary>
+public sealed partial class EarlyCenturiesTests
+{
+    private const WorldFeatures Dealing = WorldFeatures.FirstPeoples | WorldFeatures.Contact;
+
+    [Fact]
+    public void ContactIsWithTownsInReachAndNotWithWrittenPeoples()
+    {
+        WorldState world = Run(Pack(), true, 42, Dealing).World;
+        EarlyCenturies early = world.Peoples!.Early!;
+        Assert.NotEmpty(early.Ties);
+        Assert.All(early.Ties, one =>
+        {
+            Settlement town = world.Settlements[one.Town];
+            Assert.False(world.Peoples!.IsWritten(town.FoundedBy));
+            Assert.True(town.FoundedYear <= one.FromYear);
+            EarlyCenturies.Group group = early.Groups[one.Group];
+            Assert.NotEqual(EarlyTemper.Apart, group.Temper);
+            Assert.True(group.FromYear <= one.FromYear);
+            if (group.ToYear is not null || !town.IsActive) Assert.NotNull(one.ToYear);
+        });
+
+        // One town at a time.
+        foreach (IGrouping<int, EarlyCenturies.Tie> ties in early.Ties.GroupBy(one => one.Group))
+        {
+            List<EarlyCenturies.Tie> all = ties.OrderBy(one => one.FromYear).ToList();
+            for (int i = 1; i < all.Count; i++) Assert.True(all[i - 1].ToYear <= all[i].FromYear);
+        }
+
+        Assert.All(early.Groups, one => Assert.Equal(one.End == EarlyEnd.Settled, one.Home is not null));
+        Assert.Contains(world.Chronicle.Events, one => one.Kind == EventKind.EarlyTradeBegan);
+
+        EarlyCenturies free = Run(Pack(), true, 42, Dealing | WorldFeatures.FreePeoples).World.Peoples!.Early!;
+        Assert.True(free.Ties.Count > early.Ties.Count);
+    }
+
+    [Fact]
+    public void WithoutContactNobodyDealsWithATown()
+    {
+        EarlyCenturies early = Own().Peoples!.Early!;
+        Assert.Empty(early.Ties);
+        Assert.DoesNotContain(early.Groups, one => one.End == EarlyEnd.Settled);
+    }
+
+    [Fact]
+    public void ContactBringsTheFirstPeoples() => Assert.Equal(Dealing, FeatureNames.Parse("contact"));
+
+    [Theory]
+    [InlineData(7)]
+    [InlineData(42)]
+    public void RefugeesFindThoseWhoLiveThere(ulong seed)
+    {
+        WorldState world = Run(Pack(), true, seed, WorldFeatures.FirstPeoples | WorldFeatures.Refugees).World;
+        List<WildGroup> gone = world.Features.Refugees?.Groups ?? new List<WildGroup>();
+        List<EarlyGuests> guests = world.Peoples!.Early!.Groups.SelectMany(one => one.Guests).ToList();
+        foreach (IGrouping<EntityId, EarlyGuests> one in guests.GroupBy(guest => guest.Town))
+        {
+            WildGroup from = gone.Single(group => group.TownId == one.Key);
+            Assert.True(one.Sum(guest => guest.People) <= from.People);
+            Assert.All(one, guest => Assert.True(guest.Year > from.Year));
+        }
+    }
 }

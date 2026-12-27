@@ -25,6 +25,11 @@ public enum PracticeOrigin
     /// them (#210).
     /// </summary>
     Arose = 3,
+
+    /// <summary>
+    /// Taught by a group outside the realms that had learned it from another town (#427). That town is named.
+    /// </summary>
+    Neighbours = 4,
 }
 
 /// <summary>Why a settlement stopped holding a learned craft.</summary>

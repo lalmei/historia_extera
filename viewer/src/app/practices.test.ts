@@ -72,7 +72,7 @@ test('a craft held, lost and learned again is two lines, each with its own origi
 
 test('every origin and every loss has its words in every language', () => {
   const practices: PracticeHolding[] = [];
-  for (const origin of ['Founding', 'Carried', 'Followed', 'Arose'] as const) {
+  for (const origin of ['Founding', 'Carried', 'Followed', 'Arose', 'Neighbours'] as const) {
     for (const loss of ['Abandoned', 'Sacked', 'Decline'] as const) {
       for (const fromSettlementId of [undefined, 'set:4']) {
         const carrierId = origin === 'Carried' ? 'fig:1' : undefined;

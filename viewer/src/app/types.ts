@@ -12,7 +12,7 @@ import type { ExportFeatures } from './features/index.ts';
  */
 
 /** The schema the current engine writes. `compat.ts` has the oldest one the viewer reads. */
-export const SCHEMA_VERSION = 82;
+export const SCHEMA_VERSION = 83;
 
 /**
  * Whether an event carries the history or merely records a life.
@@ -216,6 +216,8 @@ export interface Origins {
   meetings?: EarlyMeeting[];
   /** Only in a world made with `first-peoples`, and only when some were formed. */
   tribes?: EarlyTribe[];
+  /** Only in a world made with `contact`. */
+  ties?: EarlyTie[];
 }
 
 /** People who lived together on land no realm held. Places are in fractions of the map. */
@@ -227,7 +229,7 @@ export interface EarlyGroup {
   fromYear: number;
   /** The first year without it. */
   toYear?: number;
-  end?: 'Joined' | 'Merged' | 'Died' | 'Split' | 'Left';
+  end?: 'Joined' | 'Merged' | 'Died' | 'Split' | 'Left' | 'Settled';
   realm?: EntityId;
   /** The group that took it in. This and the next three only in a world made with `first-peoples`. */
   into?: number;
@@ -236,8 +238,23 @@ export interface EarlyGroup {
   temper?: 'Open' | 'Cautious' | 'Apart';
   /** Oldest first. */
   lessons?: { year: number; skill: 'Herds' | 'Crops' | 'Remedies'; lost: boolean; group?: number; town?: EntityId }[];
+  /** Those who fled a town and came to live with it. In its first year: those it was made of. */
+  guests?: { year: number; town: EntityId; people: number }[];
+  /** The town it moved into. */
+  home?: EntityId;
   /** Each lasts until the next. */
   stays: { year: number; x: number; z: number; people: number }[];
+}
+
+/** A group that traded with a town, and how many people married either way. */
+export interface EarlyTie {
+  group: number;
+  town: EntityId;
+  fromYear: number;
+  /** The first year without it. */
+  toYear?: number;
+  intoTown: number;
+  intoGroup: number;
 }
 
 /** Groups that joined under a name and a chief when a realm drew near. */
@@ -1736,7 +1753,7 @@ export interface TownTradeSpan {
 }
 
 /** How a town came to hold a learned craft. */
-export type PracticeOrigin = 'Founding' | 'Carried' | 'Followed' | 'Arose';
+export type PracticeOrigin = 'Founding' | 'Carried' | 'Followed' | 'Arose' | 'Neighbours';
 
 /** Why a town stopped holding one. */
 export type PracticeLoss = 'Abandoned' | 'Sacked' | 'Decline';

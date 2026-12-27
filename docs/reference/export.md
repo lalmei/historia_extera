@@ -9,7 +9,7 @@ export, which is not part of this contract and is tied to one engine build. The 
 contain a complete generation recipe, so retain the original configuration and external terrain for
 reproduction.
 
-The current engine writes schema 82. The current viewer reads schemas 28 through 82. There is
+The current engine writes schema 83. The current viewer reads schemas 28 through 83. There is
 no checked-in JSON Schema file: the authoritative writer shape is
 `src/HistoryEngine/Serialization/WorldExport.cs`, and the matching consumer shape is
 `viewer/src/app/types.ts` plus `viewer/src/app/compat.ts`.
@@ -198,6 +198,7 @@ schema 55.
 | `free-peoples` | none of its own | none |
 | `refugees` | [`refugees`](#refugees-schema-81-featuresrefugees) (schema 81) | yes |
 | `first-peoples` | none here, but [`authored.origins.tribes`](#first-peoples-schema-82) (schema 82) | yes |
+| `contact` | none here, but [`authored.origins.ties`](#first-peoples-schema-82) (schema 83) | yes |
 
 A part whose lists are all empty is written as `{}`. `omens` is absent when no sign was seen, `ruins` when nothing was
 left behind,
@@ -509,6 +510,20 @@ A world generated with `--early-centuries --with first-peoples` says more in `au
 | `tribes[].fromYear`, `toYear`, `end` | The last two are omitted while it stands. `end` is `Joined` (realms took the country of its last groups), `Parted`, `Died` or `Left`. |
 | `tribes[].chiefs[]` | `name`, `fromYear` and `toYear`, oldest first. |
 | `tribes[].members[]` | `group`, `fromYear` and `toYear`. A group can come back. |
+
+Schema 83 adds:
+
+| Field | Meaning |
+|---|---|
+| `groups[].guests[]` | People of a dead town who came to live with it: `year`, `town` and `people`. In its first year, those it was made of. Needs `refugees`. |
+| `groups[].end`, `home` | `Settled` when the group moved into a town, and which one. Needs `contact`, as does the next. |
+| `ties[]` | A `group` and the `town` it traded with, `fromYear`, `toYear` (omitted while it lasts), and how many people married `intoTown` and `intoGroup`. |
+
+A town's `practices[].origin` can be `Neighbours`: a group outside the realms taught it, and `fromSettlementId` is the
+town the group had it from.
+
+The events `EarlyRefugeesJoined`, `EarlyRefugeesSettled`, `EarlyTradeBegan`, `EarlyTradeEnded`, `EarlyMarriage` and
+`EarlyPeopleSettled` have the region as `subject` and the town as `object`.
 
 The events are `EarlyWayLearned` (with the town that taught as `object`, if one did), `EarlyWayLost`, `EarlyPeopleLeft`
 and `EarlyTribeFormed` (with the realm as `object`) and `EarlyTribeEnded` (with the realm that took its country as

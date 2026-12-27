@@ -3,7 +3,7 @@ import type { Land } from './planetMap.ts';
 import type { World } from './store.ts';
 import { buildGrid } from './territory.ts';
 import { lifeIn, tribesIn } from './firstPeoples.ts';
-import type { EarlyGroup, EarlyMeeting, EarlyTribe, MeetingKind, Origins, Region, WayOfLife } from './types.ts';
+import type { EarlyGroup, EarlyMeeting, EarlyTie, EarlyTribe, MeetingKind, Origins, Region, WayOfLife } from './types.ts';
 
 /**
  * Those who lived on the land before any realm took it, and beside the realms after that.
@@ -13,7 +13,7 @@ import type { EarlyGroup, EarlyMeeting, EarlyTribe, MeetingKind, Origins, Region
  * its people did until a realm takes the ground. It is drawing only: the same file always gives the same groups,
  * and nothing is written into the history.
  */
-export interface Early { groups: EarlyGroup[]; meetings: EarlyMeeting[]; tribes?: EarlyTribe[] }
+export interface Early { groups: EarlyGroup[]; meetings: EarlyMeeting[]; tribes?: EarlyTribe[]; ties?: EarlyTie[] }
 
 /** A group in some year, where it is on the map in hundredths of its sides. */
 export interface GroupAt { group: EarlyGroup; x: number; y: number; people: number; /** What it lives on that year. */ life: WayOfLife; tribe?: EarlyTribe }
@@ -73,7 +73,7 @@ export function earlyOf(world: World): Early | null {
   if (early === undefined) {
     const origins = originsOf(world);
     early = !origins?.places.length ? null
-      : origins.groups ? { groups: origins.groups, meetings: origins.meetings ?? [], tribes: origins.tribes ?? [] }
+      : origins.groups ? { groups: origins.groups, meetings: origins.meetings ?? [], tribes: origins.tribes ?? [], ties: origins.ties ?? [] }
         : imagined(world, origins);
     known.set(world, early);
   }

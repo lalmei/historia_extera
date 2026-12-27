@@ -158,7 +158,9 @@ public sealed partial class EarlyCenturies
     private void ReadWishes()
     {
         _own = _world.Config.Features.HasFlag(WorldFeatures.FirstPeoples);
-        if (!_own || _world.Config.Features.HasFlag(WorldFeatures.FreePeoples)) return;
+        _contact = _own && _world.Config.Features.HasFlag(WorldFeatures.Contact);
+        _free = _world.Config.Features.HasFlag(WorldFeatures.FreePeoples);
+        if (!_own || _free) return;
         foreach (Descent one in _founding.Ancestry!.Descents)
         {
             if (one.People is not null) _written.Add(one.From.Culture);
@@ -196,10 +198,12 @@ public sealed partial class EarlyCenturies
     {
         var better = new int[_countries.Count];
         var skill = new int[_countries.Count];
+        var trade = new int[_countries.Count];
         foreach (Group group in _living)
         {
             better[group.Country] += ((int)group.Life - (int)group.Born) * group.People;
             skill[group.Country] += (int)group.Life * group.People;
+            if (group.Tied is not null) trade[group.Country] += group.People;
         }
 
         for (int i = 0; i < _countries.Count; i++)
@@ -214,8 +218,8 @@ public sealed partial class EarlyCenturies
 
             country.Skill = 100 * skill[i] / country.People;
 
-            // Herds feed a fifth more than gathering, and fields a fifth more than herds.
-            int worth = 100 + (20 * better[i] / country.People);
+            // Herds feed a fifth more than gathering, and fields a fifth more than herds. Trade with a town adds a tenth.
+            int worth = 100 + (20 * better[i] / country.People) + (10 * trade[i] / country.People);
             country.Room = Math.Max(1, (int)((long)country.Feeds * free * worth / (100L * country.Nodes.Length)));
         }
 
@@ -224,7 +228,7 @@ public sealed partial class EarlyCenturies
             // Every fifth year for each, which is as often as anything here changes.
             if ((year + group.Id) % 5 != 0 && year - group.FromYear > 1) continue;
             Watch(group);
-            group.Alone = _living.Exists(one => one != group && Steps(one.Node, group.Node) <= Reach) ? null : group.Alone ?? year;
+            group.Alone = group.Tied is not null || _living.Exists(one => one != group && Steps(one.Node, group.Node) <= Reach) ? null : group.Alone ?? year;
         }
     }
 
@@ -268,6 +272,7 @@ public sealed partial class EarlyCenturies
             if (rng.NextInt(100) != 0) continue;
             int willing = group.Temper switch { EarlyTemper.Open => 55, EarlyTemper.Cautious => 25, _ => 2 };
             if (_countries[group.Country].People > _countries[group.Country].Room) willing += willing / 2;
+            if (group.Tied is not null) willing *= 2;
             if (rng.NextInt(100) >= willing) continue;
 
             Settlement? town = TownNear(group);
@@ -324,7 +329,7 @@ public sealed partial class EarlyCenturies
     }
 
     /// <summary>The nearest standing town within reach of a group.</summary>
-    private Settlement? TownNear(Group group)
+    private Settlement? TownNear(Group group, Func<Settlement, bool>? may = null)
     {
         if (group.Near is null) return null;
         (int x, int z) = At(group.Node);
@@ -332,7 +337,7 @@ public sealed partial class EarlyCenturies
         Settlement? found = null;
         foreach (Settlement town in _world.Settlements)
         {
-            if (!town.IsActive) continue;
+            if (!town.IsActive || may?.Invoke(town) == false) continue;
             long dx = Across(town.X - x), dz = town.Z - z, far = (dx * dx) + (dz * dz);
             if (far < best) (best, found) = (far, town);
         }
@@ -353,9 +358,9 @@ public sealed partial class EarlyCenturies
         Say(EventKind.EarlyWayLost, MeetingSeason.Autumn, group.Node, false, new DetMap<string, string>());
     }
 
-    /// <summary>How much of a loss reaches a group, in hundredths. Remedies and neighbours each spare a quarter.</summary>
+    /// <summary>How much of a loss reaches a group, in hundredths. Remedies, a tribe and a town each spare it a part.</summary>
     private int Spared(Group group) =>
-        !_own ? 100 : (group.KnowsRemedies ? 75 : 100) * (group.Tribe is null ? 100 : 75) / 100;
+        !_own ? 100 : (group.KnowsRemedies ? 75 : 100) * (group.Tribe is null ? 100 : 75) / 100 * (group.Tied is null ? 100 : 85) / 100;
 
     private void Blame(Group group, EarlyCause cause) => (group.Blow, group.BlowYear) = (cause, _year);
 
