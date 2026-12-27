@@ -242,7 +242,7 @@ A weak realm may swear homage to a strong one, and soldiers may fight for pay.
   calls its vassals to war. A vassal has no vassals of its own, and no realm has more than four.
 - After five years a vassal may refuse its tribute, with a base chance of 2 % a year. That can bring war.
 - After 30 years, a vassal a third as strong as its overlord or weaker may be annexed. The base chance is 0.8 % a
-  year.
+  year, and it doubles when nobody could follow the ruler under the law of the realm.
 
 **Companies**
 
@@ -386,10 +386,8 @@ the chronicle supports.
 - **What is left.** Houses, walls, temples, a quay, wells, graves. Each wears away at its own speed: timber houses are
   gone in 60 years and stone walls in 1,200, in a mild country. Desert and ice keep things longer, and wet forest
   shorter.
-- **Traces.** Up to three things to notice, such as plague graves, a wall pulled down or full shelves.
-
-**Limits.** With `fires` on, a town fire is never given as the cause and leaves no trace: `Remains` does not pass those
-events on. For the same reason thin soil and dead shafts never appear among the traces.
+- **Traces.** Up to three things to notice, such as plague graves, a wall pulled down or full shelves. With `fires`,
+  `land` and `mines`, also burnt beams, thin soil and dead shafts.
 
 **In the export:** `features.ruins`. See the
 [reference](../reference/export.md#ruins-and-the-land-years-after-schema-78).

@@ -30,7 +30,6 @@ sacks, disasters and town fires took of it, from the numbers their events carry.
 - A sack within the last three years is the cause in any case.
 - When the abandonment itself names worn-out fields or the end of the mines, that is the cause, unless a sack came last.
 - Otherwise it is slow decline, resting on the years the town shrank and the trade routes it lost.
-- With `land` or `mines`, worn-out fields or an empty mine is the cause when the abandonment itself says so.
 - On the author's last day the cause is the ending.
 
 ## 4. What is left

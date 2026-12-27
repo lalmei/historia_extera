@@ -139,7 +139,7 @@ A sack settled after the year has closed is worked out at once, so its consequen
 
 - **Decline.** One blow rarely ends a town. Several can hold it under half its peak long enough for it to be
   abandoned. See [People and towns](settlements.md).
-- **Politics.** Losses to famine, to disaster and to a plague arriving from elsewhere weigh on the town and its realm
+- **Politics.** Losses to famine, to disaster and to a plague when it breaks out or arrives weigh on the town and its realm
   as calamity. A realm in calamity expands less and grows more pious. See [Realms and war](realms-and-war.md).
 
 ## What changes all this
