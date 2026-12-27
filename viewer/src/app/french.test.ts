@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { fillLine } from './features/legends.ts';
+import { paperText, plainParts, type Paper, type PaperWorld } from './features/papers.ts';
 import { elide, errorMessage, frenchName, namePeople, phrase, withArticle } from './i18n/french.ts';
 import { loreLabel, terrainFields } from './i18n/lore.ts';
 import { getNarrationTemplates } from './i18n/narration.ts';
@@ -204,7 +205,7 @@ test('"que" and "de" are cut short before a vowel, and only they are', () => {
   assert.equal(elide('Le roi revendique ', 'Aurel'), 'Le roi revendique ');
 });
 
-test('no French line of a legend or a secret stumbles on the name put into it', () => {
+test('no French line of a legend, a secret or a custom stumbles on the name put into it', () => {
   const lines: [string, string][] = [];
   const collect = (at: unknown, key: string) => {
     if (typeof at === 'string') lines.push([key, at]);
@@ -212,6 +213,7 @@ test('no French line of a legend or a secret stumbles on the name put into it', 
   };
   collect(translationTree('fr', 'folklore'), 'folklore');
   collect(translationTree('fr', 'secrets'), 'secrets');
+  collect(translationTree('fr', 'customs'), 'customs');
   assert.ok(lines.length > 500, `${lines.length} lines`);
 
   for (const name of ['Aurel', 'Irjatta', 'Sonka']) {
@@ -220,6 +222,31 @@ test('no French line of a legend or a secret stumbles on the name put into it', 
       // Endings and pronouns are words of their own. Every other slot can hold a name.
       const ids = Object.fromEntries(slots.filter((slot) => !/^(?:il|Il|le|lb|lui|e|ea|se)$/.test(slot)).map((slot) => [slot, 'fig:1']));
       const told = fillLine('fr', line, () => name, ids, {}).map((part) => (part.type === 'text' ? part.text : name)).join('');
+      assert.doesNotMatch(told, /(?<!\p{L})(?:(?:lors|puis|quoi|jus)?que|de) (?:Aurel|Irjatta)/iu, `${key}: ${told}`);
+    }
+  }
+});
+
+test('no French line of a paper stumbles on the name put into it', () => {
+  const lines: [string, string][] = [];
+  const collect = (at: unknown, key: string) => {
+    if (typeof at === 'string') lines.push([key, at]);
+    else for (const [name, below] of Object.entries(at ?? {})) collect(below, key ? `${key}.${name}` : name);
+  };
+  collect(translationTree('fr', 'papers').lines, '');
+  assert.ok(lines.length > 500, `${lines.length} lines`);
+
+  for (const name of ['Aurel', 'Irjatta', 'Sonka']) {
+    const readers: PaperWorld = { nameOf: () => name, sexOf: () => 'Female' };
+    for (const [key, line] of lines) {
+      const slots = [...line.matchAll(/\{(?:cap:)?(?:(?:le|de|a):)?(\w+?)(?:Full|Call)?[}:|]/g)].map(([, slot]) => slot);
+      const paper: Paper = {
+        kind: 'Letter', case: 'Letter.Love', year: 212, day: 3, dating: 'Reign', datingCount: 1, authorId: 'fig:1', placeId: 'set:1',
+        lines: [key], names: Object.fromEntries(['author', 'to', 'by', ...slots].map((slot) => [slot, 'fig:1'])),
+        eventIds: [], bend: 'None', keeper: 'Town', keptAt: 'set:1',
+      };
+      const told = plainParts(paperText('fr', readers, paper).lines[0].parts, readers);
+      assert.ok(!/[{}]/.test(told), `${key}: ${told}`);
       assert.doesNotMatch(told, /(?<!\p{L})(?:(?:lors|puis|quoi|jus)?que|de) (?:Aurel|Irjatta)/iu, `${key}: ${told}`);
     }
   }
