@@ -125,7 +125,7 @@ public sealed class SettlementLifecycleSystem : ISystem
                 string? fate = FateOf(settlement, culture);
                 if (world.History?.Hold(settlement, failing: fate is not null) != true && fate is not null)
                 {
-                    Abandon(world, settlement, year, world.Features.WhyFailing(settlement, year) ?? fate);
+                    Abandon(world, settlement, year, world.Features.WhyFailing(settlement, year) ?? world.Peoples?.Early?.WhyFailing(settlement, year) ?? fate);
                     continue;
                 }
 
@@ -225,8 +225,12 @@ public sealed class SettlementLifecycleSystem : ISystem
         // temperament: a realm that has lately been sacked builds them, and a peaceable king of a
         // martial people does not.
         double chance = FortificationChance * (0.4 + world.ValuesFor(civilization).Aggression);
-        if (!rng.Chance(chance)) return;
+        if (rng.Chance(chance)) Fortify(world, settlement, year);
+    }
 
+    /// <summary>Puts walls around a town, by whoever can be had to raise them.</summary>
+    internal static void Fortify(WorldState world, Settlement settlement, int year)
+    {
         settlement.IsFortified = true;
 
         world.Chronicle.Record(

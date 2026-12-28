@@ -1,7 +1,7 @@
 # Optional features
 
-A world is simulated with a fixed set of systems, and twenty-six further features can be added to it, one by one or
-all together. Twelve of them take part in the simulation, so the same seed tells another history with them. The other
+A world is simulated with a fixed set of systems, and twenty-seven further features can be added to it, one by one or
+all together. Thirteen of them take part in the simulation, so the same seed tells another history with them. The other
 fourteen read the finished history and say more about it.
 
 All of them are off by default. With a feature off, a world is exactly what it would be if the feature did not exist.
@@ -21,8 +21,8 @@ All of them are off by default. With a feature off, a world is exactly what it w
 `all` means every feature except `free-legends` and `free-peoples`. Those two let the engine make things up about
 peoples that you wrote, so they have to be asked for by name.
 
-Four features bring another one along: `old-omens` turns on `omens`, `plots` turns on `secrets`, `free-legends` turns
-on `legends`, and `contact` turns on `first-peoples`. `FeatureNames.Parse` and the viewer's form do this. Code that sets the flags directly has to set
+Five features bring another one along: `old-omens` turns on `omens`, `plots` turns on `secrets`, `free-legends` turns
+on `legends`, and `contact` and `raids` turn on `first-peoples`. `FeatureNames.Parse` and the viewer's form do this. Code that sets the flags directly has to set
 both.
 
 ### What it does to a world's identity
@@ -54,6 +54,7 @@ the feature.
 | `plots` | Hidden groups that act | changes | `secrets` | no | 880-899 |
 | `refugees` | Where the people of a dead town go | changes | | no | 900-909 |
 | `contact` | Trade and marriages between towns and those outside the realms | changes | `first-peoples` | yes, with `origins` | 920-929 |
+| `raids` | Tribes that raid towns, and what the realms do about it | changes | `first-peoples` | yes, with `origins` | 930-939 |
 | `omens` | Signs in the last 30 years before the end | only reads | | yes, with an ending | 840-849 |
 | `old-omens` | The same signs over the last 100 years | only reads | `omens` | yes, with an ending | |
 | `ruins` | What each ruin was and what is left | only reads | | no | 850-859 |
@@ -74,7 +75,7 @@ numbers reserved but no events yet. The kinds of rumour use event numbers but st
 chronicle.
 
 `free-legends`, `free-peoples` and the omens do nothing in a world without a pack, though they still change
-`configHash`. The same goes for `first-peoples` and `contact` without `--early-centuries`.
+`configHash`. The same goes for `first-peoples`, `contact` and `raids` without `--early-centuries`.
 
 ## Where they run in the year
 
@@ -393,7 +394,18 @@ Those outside the realms trade with towns, marry into them, teach them remedies 
 **In the viewer:** **Its neighbours outside the realms** on the page of a town, and the town a group trades with on the map.
 
 **Limits.** It needs `--early-centuries`. Nobody the chronicle follows by name marries into a group. Tribes and realms
-do not fight.
+fight only with [`raids`](#raids).
+
+### raids
+
+Tribes raid towns for food, for animals or for revenge. The realm may build walls, hunt the tribe, pay it or make peace.
+The rules are in [Raids](prehistory.md#raids).
+
+**In the export:** `authored.origins.raids` and `answers`.
+**In the viewer:** **Raids from outside the realms** on the page of a town, and the number of raids beside each tribe.
+
+**Limits.** It needs `--early-centuries`. A tribe never takes a town for itself, and nobody the chronicle follows by name
+dies in a raid. The towns of a written people are left alone unless `free-peoples` is on.
 
 ## Features that only read it
 
@@ -629,6 +641,7 @@ is on.
 | `refugees` | `src/HistoryEngine/World/Refugees.cs`, `RefugeeState.cs` |
 | `first-peoples` | `src/HistoryEngine/Peoples/FirstPeoples.cs` |
 | `contact` | `src/HistoryEngine/Peoples/Contact.cs` |
+| `raids` | `src/HistoryEngine/Peoples/Raids.cs` |
 | `omens`, `old-omens` | `src/HistoryEngine/World/Omens.cs` |
 | `ruins`, `reclaim` | `src/HistoryEngine/Serialization/ExportRuins.cs`, `ExportReclaim.cs`, `Remains.cs` |
 | `rumours` | `src/HistoryEngine/World/Rumours.cs` |

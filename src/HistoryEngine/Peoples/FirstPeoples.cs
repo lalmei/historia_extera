@@ -137,6 +137,9 @@ public sealed partial class EarlyCenturies
 
         internal int LeadsUntil { get; set; }
 
+        /// <summary>The last year that what it took, or is paid, feeds it.</summary>
+        internal int FedUntil { get; set; }
+
         /// <summary>The last year a realm was near.</summary>
         internal int Seen { get; set; }
 
@@ -159,6 +162,7 @@ public sealed partial class EarlyCenturies
     {
         _own = _world.Config.Features.HasFlag(WorldFeatures.FirstPeoples);
         _contact = _own && _world.Config.Features.HasFlag(WorldFeatures.Contact);
+        _raiding = _own && _world.Config.Features.HasFlag(WorldFeatures.Raids);
         _free = _world.Config.Features.HasFlag(WorldFeatures.FreePeoples);
         if (!_own || _free) return;
         foreach (Descent one in _founding.Ancestry!.Descents)
@@ -258,6 +262,7 @@ public sealed partial class EarlyCenturies
     private int Fare(Group group, Country country, int rate)
     {
         rate += (((int)group.Life * 100) - country.Skill) * 60 / 100;
+        if (_raiding && group.Tribe is { } fed && fed.FedUntil >= _year) rate += 60;
         if (group.Alone is { } since) rate -= Math.Min(260, 60 + (2 * (_year - since)));
         if (rate < -80 && country.People > country.Room) Blame(group, EarlyCause.Hunger);
         return rate;
@@ -511,7 +516,12 @@ public sealed partial class EarlyCenturies
                 continue;
             }
 
-            if (one.End == EarlyEnd.Joined) (joined, taker) = (joined + 1, one.Realm!.Value);
+            if (one.End == EarlyEnd.Joined)
+            {
+                (joined, taker) = (joined + 1, one.Realm!.Value);
+                Wrong(tribe, taker, year);
+            }
+
             if (one.End == EarlyEnd.Left) left++;
             Leave(tribe, one, year);
         }

@@ -96,7 +96,9 @@ internal static class Origins
         return new ExportOrigins(
             before.Eras, before.Cell.X, before.Cell.Z, before.Cultures, before.Places, before.Hearths,
             descents, kin, ancestry.Joined, Groups(founding.Early), Meetings(founding.Early), Tribes(founding.Early),
-            founding.Early is { HaveContact: true } early ? early.Ties : null);
+            founding.Early is { HaveContact: true } early ? early.Ties : null,
+            founding.Early is { HaveRaids: true } raided ? raided.Raided : null,
+            founding.Early is { HaveRaids: true } answered ? answered.Answers : null);
     }
 
     private static List<ExportEarlyGroup>? Groups(EarlyCenturies? early)

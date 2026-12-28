@@ -224,3 +224,75 @@ public sealed partial class EarlyCenturiesTests
         }
     }
 }
+
+/// <summary>Tribes that raid, and what the realms do about it (#427, step 4).</summary>
+public sealed partial class EarlyCenturiesTests
+{
+    private const WorldFeatures Raiding = WorldFeatures.FirstPeoples | WorldFeatures.Raids;
+
+    [Theory]
+    [InlineData(7)]
+    [InlineData(42)]
+    public void TribesRaidOnlyWhereTheyMay(ulong seed)
+    {
+        WorldState world = Run(Pack(), true, seed, Raiding).World;
+        EarlyCenturies early = world.Peoples!.Early!;
+        Assert.NotEmpty(early.Raided);
+        Assert.All(early.Raided, one =>
+        {
+            Settlement town = world.Settlements[one.Town];
+            EarlyCenturies.Tribe tribe = early.Tribes[one.Tribe];
+            Assert.False(world.Peoples!.IsWritten(town.FoundedBy));
+            Assert.False(world.Peoples!.IsWritten(one.Realm));
+            Assert.True(Within(tribe.FromYear, tribe.ToYear + 1, one.Year));
+            Assert.True(town.FoundedYear <= one.Year);
+            if (one.Took is null) Assert.False(one.GivenUp);
+            if (one.GivenUp) Assert.Equal(one.Year, town.AbandonedYear);
+
+            // Nobody raids a realm that pays or has made peace.
+            Assert.DoesNotContain(early.Answers, held => held.Tribe == one.Tribe && held.Realm == one.Realm
+                && held.Until is { } until && held.Year < one.Year && one.Year < until);
+        });
+
+        int told = world.Chronicle.Events.Count(one => one.Kind is EventKind.TownRaided or EventKind.RaidBeatenOff);
+        Assert.Equal(early.Raided.Count, told);
+    }
+
+    [Fact]
+    public void AnAnswerFollowsARaid()
+    {
+        WorldState world = Run(Pack(), true, 42, Raiding).World;
+        EarlyCenturies early = world.Peoples!.Early!;
+        Assert.NotEmpty(early.Answers);
+        Assert.All(early.Answers, one =>
+        {
+            Assert.Contains(early.Raided, raid => raid.Year == one.Year && raid.Tribe == one.Tribe && raid.Town == one.Town);
+            Assert.Equal(one.Reply is EarlyReply.Tribute or EarlyReply.Peace, one.Until is not null);
+            if (one.Reply != EarlyReply.Hunt) Assert.Equal(0, one.TribeLost);
+            if (one.Reply == EarlyReply.Walls)
+            {
+                Assert.DoesNotContain(early.Raided, raid => raid.Year == one.Year && raid.Town == one.Town && raid.Walled);
+            }
+        });
+    }
+
+    [Fact]
+    public void WithoutRaidsNobodyIsRaided()
+    {
+        WorldState world = Run(Pack(), true, 42, Dealing).World;
+        Assert.Empty(world.Peoples!.Early!.Raided);
+        Assert.Empty(world.Peoples!.Early!.Answers);
+        Assert.DoesNotContain(world.Chronicle.Events, one => one.Kind is >= EventKind.TownRaided and <= EventKind.TribePeace);
+    }
+
+    [Fact]
+    public void TheSameSeedMakesTheSameRaids()
+    {
+        EarlyCenturies one = Run(Pack(), true, 42, Raiding).World.Peoples!.Early!, two = Run(Pack(), true, 42, Raiding).World.Peoples!.Early!;
+        Assert.Equal(one.Raided, two.Raided);
+        Assert.Equal(one.Answers, two.Answers);
+    }
+
+    [Fact]
+    public void RaidsBringTheFirstPeoples() => Assert.Equal(Raiding, FeatureNames.Parse("raids"));
+}

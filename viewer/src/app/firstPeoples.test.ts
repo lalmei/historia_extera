@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { groupsAt } from './early.ts';
-import { chiefIn, fatesOf, lifeIn, refugeFor, tiesOf, tradesIn, tribesAt } from './firstPeoples.ts';
+import { chiefIn, fatesOf, lifeIn, raidsOn, refugeFor, tiesOf, tradesIn, tribesAt } from './firstPeoples.ts';
 import { getNarrationTemplates } from './i18n/narration.ts';
 import { translationsIn } from './i18n/translations.ts';
 import { narrateText } from './narrate.ts';
@@ -51,6 +51,14 @@ test('towns and refugees find the groups they dealt with', () => {
   assert.equal(refugeFor(early, 'set:9'), undefined);
 });
 
+test('a town finds the raids on it, each with its answer', () => {
+  const raid = { tribe: 0, realm: 'civ:0', townLost: 3, tribeLost: 1, walled: false, garrison: false, givenUp: false } as const;
+  const raids = [{ ...raid, year: 10, town: 'set:1', took: 'grain' }, { ...raid, year: 14, town: 'set:1' }, { ...raid, year: 15, town: 'set:2' }] as const;
+  const early = { groups: [], meetings: [], raids: [...raids], answers: [{ year: 14, tribe: 0, realm: 'civ:0', town: 'set:1', reply: 'Hunt', tribeLost: 9 }] } as Parameters<typeof raidsOn>[0];
+  assert.deepEqual(raidsOn(early, 'set:1').map(({ raid: { year }, answer }) => [year, answer?.reply]), [[10, undefined], [14, 'Hunt']]);
+  assert.deepEqual(raidsOn(early, 'set:3'), []);
+});
+
 test('their events are told in both languages', () => {
   const names: Record<string, string> = { 'region:1': 'Dunmere', 'civ:0': 'Tallar', 'set:1': 'Arlow' };
   const told = (language: string, kind: string, data: Record<string, string>, object?: string) => narrateText(
@@ -96,6 +104,15 @@ test('their events are told in both languages', () => {
     ['EarlyPeopleSettled', { who: 'herders', people: '44', years: '60 years' }, 'set:1',
       'After 60 years of trade, some 44 herders of Dunmere went to live in Arlow.',
       'Après 60 ans de commerce, environ 44 éleveurs du pays de Dunmere vont vivre à Arlow.'],
+    ['TownRaided', { tribe: 'Orvan', took: 'cattle and sheep', dead: '3' }, 'civ:0',
+      'The tribe called Orvan raided Dunmere and took cattle and sheep. Dead in the town: 3.',
+      'La tribu Orvan pille Dunmere et emporte des vaches et des moutons. Morts dans la localité : 3.'],
+    ['TribePaid', { tribe: 'Orvan', raids: '3' }, 'set:1',
+      'After 3 raids, Dunmere began to pay the tribe called Orvan to leave Arlow alone.',
+      'Après 3 raids, la tribu Orvan reçoit un tribut de Dunmere pour laisser Arlow en paix.'],
+    ['TribePeace', { tribe: 'Orvan', raids: '4' }, undefined,
+      'After 4 raids, Dunmere and the tribe called Orvan made peace.',
+      'Après 4 raids, la paix est conclue entre Dunmere et la tribu Orvan.'],
   ];
   for (const [kind, data, object, english, french] of cases) {
     assert.equal(told('en', kind, data, object), english);

@@ -296,6 +296,9 @@ public sealed class PopulationSystem : ISystem
             sensitivity *= 1 - .35 * local.Preservation;
         double modifier = DetMath.Lerp(1.0, DetMath.Lerp(0.18, 1.22, harvest), sensitivity);
 
+        // WorldFeatures.Raids: what raiders carried off, or are paid to stay away.
+        if (world.Peoples?.Early is { } early) modifier *= early.Toll(settlement);
+
         // Overextension. A realm can only feed and defend so far from its seat, and how far
         // depends on what the settlement needs from it.
         modifier *= SupplyFactor(world, civilization, settlement, specialization);

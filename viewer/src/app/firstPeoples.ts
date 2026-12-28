@@ -1,5 +1,5 @@
 import type { Early, GroupAt } from './early.ts';
-import type { EarlyGroup, EarlyTie, EarlyTribe, EntityId, WayOfLife } from './types.ts';
+import type { EarlyAnswer, EarlyGroup, EarlyRaid, EarlyTie, EarlyTribe, EntityId, WayOfLife } from './types.ts';
 
 const TAUGHT: Partial<Record<string, WayOfLife>> = { Herds: 'Herding', Crops: 'Farming' };
 
@@ -74,3 +74,9 @@ export function refugeFor({ groups }: Early, town: EntityId): { joined: boolean;
     people: found.reduce((sum, { guest }) => sum + guest.people, 0), groups: found.length,
   };
 }
+
+/** The raids on a town, oldest first, each with what its realm did about it. */
+export const raidsOn = ({ raids = [], answers = [] }: Early, town: EntityId): { raid: EarlyRaid; answer?: EarlyAnswer }[] =>
+  raids.filter((one) => one.town === town).map((raid) => ({
+    raid, answer: answers.find((one) => one.town === town && one.tribe === raid.tribe && one.year === raid.year),
+  }));

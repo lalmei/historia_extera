@@ -46,6 +46,7 @@ public sealed record ExportEnding(string Name, string Text, int Year);
 /// <param name="Kin">For each pair of descents, how long ago they parted.</param>
 /// <param name="Groups">Only in a world with <see cref="World.WorldConfig.EarlyCenturies"/>, as are the meetings.</param>
 /// <param name="Ties">Which group traded with which town. Only with <see cref="World.WorldFeatures.Contact"/>.</param>
+/// <param name="Raids">Which tribe raided which town, only with <see cref="World.WorldFeatures.Raids"/>, as are the answers of the realms.</param>
 /// <param name="Tribes">Only with <see cref="World.WorldFeatures.FirstPeoples"/>.</param>
 public sealed record ExportOrigins(
     IReadOnlyList<AncientEra> Eras,
@@ -60,7 +61,9 @@ public sealed record ExportOrigins(
     IReadOnlyList<ExportEarlyGroup>? Groups = null,
     IReadOnlyList<ExportEarlyMeeting>? Meetings = null,
     IReadOnlyList<ExportTribe>? Tribes = null,
-    IReadOnlyList<EarlyCenturies.Tie>? Ties = null);
+    IReadOnlyList<EarlyCenturies.Tie>? Ties = null,
+    IReadOnlyList<EarlyRaid>? Raids = null,
+    IReadOnlyList<EarlyAnswer>? Answers = null);
 
 /// <summary>Some forty people who lived together where no realm did yet.</summary>
 /// <param name="Culture">Id in <see cref="ExportOrigins.Cultures"/>.</param>

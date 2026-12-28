@@ -674,6 +674,14 @@ public static class Narration
         Set(EventKind.EarlyPeopleSettled,
             "After {data:years} of trade, some {data:people} {data:who} of {subject} went to live in {object}.");
 
+        Set(EventKind.TownRaided, "The tribe called {data:tribe} raided {subject} and took {data:took}.[ Dead in the town: {data:dead}.]");
+        Set(EventKind.RaidBeatenOff, "The tribe called {data:tribe} came to raid {subject} and was driven off.[ Dead in the town: {data:dead}.]");
+        SetKeyed(EventKind.RaidBeatenOff, "walls", "The tribe called {data:tribe} came to raid {subject} and could not pass its walls.[ Dead in the town: {data:dead}.]");
+        Set(EventKind.TribeHunted, "{subject} sent soldiers after the tribe called {data:tribe}, which lost {data:lost} people.");
+        SetKeyed(EventKind.TribeHunted, "nobody", "{subject} sent soldiers after the tribe called {data:tribe}, and they found nobody.");
+        Set(EventKind.TribePaid, "After {data:raids} raids, {subject} began to pay the tribe called {data:tribe} to leave {object} alone.");
+        Set(EventKind.TribePeace, "After {data:raids} raids, {subject} and the tribe called {data:tribe} made peace.");
+
         Set(EventKind.FieldsWornOut, "After {data:years} under the plough, the fields around {subject} were worn out.");
         Set(EventKind.LastWoodFelled, "The last great wood of {subject} was felled for {data:use}[ at {location}].");
         Set(EventKind.CountryGrownOver,

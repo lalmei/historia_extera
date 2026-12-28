@@ -12,7 +12,7 @@ import type { ExportFeatures } from './features/index.ts';
  */
 
 /** The schema the current engine writes. `compat.ts` has the oldest one the viewer reads. */
-export const SCHEMA_VERSION = 83;
+export const SCHEMA_VERSION = 84;
 
 /**
  * Whether an event carries the history or merely records a life.
@@ -218,6 +218,9 @@ export interface Origins {
   tribes?: EarlyTribe[];
   /** Only in a world made with `contact`. */
   ties?: EarlyTie[];
+  /** Only in a world made with `raids`, as are the answers. */
+  raids?: EarlyRaid[];
+  answers?: EarlyAnswer[];
 }
 
 /** People who lived together on land no realm held. Places are in fractions of the map. */
@@ -244,6 +247,33 @@ export interface EarlyGroup {
   home?: EntityId;
   /** Each lasts until the next. */
   stays: { year: number; x: number; z: number; people: number }[];
+}
+
+/** A tribe went against a town. Without `took` it was driven off. */
+export interface EarlyRaid {
+  year: number;
+  tribe: number;
+  town: EntityId;
+  realm: EntityId;
+  took?: string;
+  townLost: number;
+  tribeLost: number;
+  walled: boolean;
+  garrison: boolean;
+  /** Its people left the town for good. */
+  givenUp: boolean;
+}
+
+/** What a realm did about a tribe that raids it. */
+export interface EarlyAnswer {
+  year: number;
+  tribe: number;
+  realm: EntityId;
+  town: EntityId;
+  reply: 'Walls' | 'Hunt' | 'Tribute' | 'Peace';
+  /** The first year a tribute or a peace no longer held. */
+  until?: number;
+  tribeLost: number;
 }
 
 /** A group that traded with a town, and how many people married either way. */

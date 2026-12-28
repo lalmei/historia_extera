@@ -401,6 +401,37 @@ The towns that a written people founded or holds have no part in this, unless th
 
 These are told as `EarlyTradeBegan`, `EarlyTradeEnded`, `EarlyMarriage` and `EarlyPeopleSettled`.
 
+### Raids
+
+`--with raids` brings `first-peoples` with it and lets tribes raid towns. **It changes the history.** Groups outside any
+tribe never raid.
+
+One chief in three leaves the towns alone unless there is a reason. The others raid about once in 60 years, and once in
+30 if they are bold. Hunger doubles that. So does anger, for 15 years after a realm took the country of one of the
+tribe's groups or hunted it. A tribe goes against a town in its reach that none of its groups trades with, and prefers the
+weakest. Walls count for three times the defenders, and a town that lives by its soldiers for two and a half.
+
+A raid that succeeds kills up to 2% of the town, or 3.5% when the tribe is angry. For two years the town feeds 12% fewer
+people and the tribe grows faster. One that fails costs the tribe 8 to 28% of its fighters. Now and then, once in 25 raids
+of a strong tribe on an open village of 400 people or fewer, the villagers leave for good. Never those of a capital, nor of
+the last town of a realm.
+
+After a raid the realm may answer, at most once in three years for each tribe:
+
+| Answer | When | What follows |
+|---|---|---|
+| Walls | The town has none and at least 150 people | They stay up |
+| A hunt | It has more soldiers than the tribe has fighters | Two times in three the tribe is found, loses 6 to 22% of its people, and some of it moves off. The capital loses a few |
+| Tribute | After a second raid within 25 years | 10 to 25 years without raids. The town feeds 4% fewer, and the tribe grows |
+| Peace | After a second raid within 25 years | 25 to 69 years without raids |
+
+Warlike realms hunt, trading ones pay, and calm ones make peace. A realm that takes the country of one of the tribe's
+groups breaks the tribute or the peace.
+
+The towns that a written people founded or holds are left alone, unless the world has `free-peoples`.
+
+These are told as `TownRaided`, `RaidBeatenOff`, `TribeHunted`, `TribePaid` and `TribePeace`.
+
 ## How the planet formed
 
 `WorldFormation` tells how the world came to be, from the dust around its star to its last supercontinent. It is only an

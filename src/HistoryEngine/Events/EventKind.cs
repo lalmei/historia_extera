@@ -602,4 +602,19 @@ public enum EventKind
 
     /// <summary>A group moved into the town.</summary>
     EarlyPeopleSettled = 923,
+
+    // ---- Raids (930) ----
+    // Between tribes and realms, with WorldFeatures.Raids.
+    /// <summary>A tribe robbed a town (the subject) of a realm (the object).</summary>
+    TownRaided = 930,
+
+    RaidBeatenOff = 931,
+
+    /// <summary>A realm sent soldiers after a tribe.</summary>
+    TribeHunted = 932,
+
+    /// <summary>A realm pays a tribe to leave a town (the object) alone.</summary>
+    TribePaid = 933,
+
+    TribePeace = 934,
 }

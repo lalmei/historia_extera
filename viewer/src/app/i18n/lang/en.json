@@ -487,6 +487,12 @@
         "example": "Herders bring wool to a town for sixty years, then go to live in it.",
         "where": "The pages of towns, the world map and the chronicle."
       },
+      "raids": {
+        "label": "Raids",
+        "description": "Tribes raid towns for food, animals or revenge. Realms pay, build walls, hunt them or make peace. Not the towns of peoples you wrote, unless you allow it.",
+        "example": "After three raids on a village, its realm puts walls around it, and the tribe looks elsewhere.",
+        "where": "The pages of towns, the page of your peoples and the chronicle."
+      },
       "real-ways": {
         "label": "Real ways",
         "description": "Travellers and armies follow valleys, passes, rivers and coasts instead of a straight line.",
@@ -1148,6 +1154,13 @@
     "EarlyTradeEnded": "With {object} given up, the {data:who} of {subject} lost the town they had traded with for {data:years}.",
     "EarlyMarriage": "There was a wedding between the {data:who} of {subject} and the people of {object}.",
     "EarlyPeopleSettled": "After {data:years} of trade, some {data:people} {data:who} of {subject} went to live in {object}.",
+    "TownRaided": "The tribe called {data:tribe} raided {subject} and took {data:took}.[ Dead in the town: {data:dead}.]",
+    "RaidBeatenOff": "The tribe called {data:tribe} came to raid {subject} and was driven off.[ Dead in the town: {data:dead}.]",
+    "RaidBeatenOff.walls": "The tribe called {data:tribe} came to raid {subject} and could not pass its walls.[ Dead in the town: {data:dead}.]",
+    "TribeHunted": "{subject} sent soldiers after the tribe called {data:tribe}, which lost {data:lost} people.",
+    "TribeHunted.nobody": "{subject} sent soldiers after the tribe called {data:tribe}, and they found nobody.",
+    "TribePaid": "After {data:raids} raids, {subject} began to pay the tribe called {data:tribe} to leave {object} alone.",
+    "TribePeace": "After {data:raids} raids, {subject} and the tribe called {data:tribe} made peace.",
     "FieldsWornOut": "After {data:years} under the plough, the fields around {subject} were worn out.",
     "LastWoodFelled": "The last great wood of {subject} was felled for {data:use}[ at {location}].",
     "CountryGrownOver": "The country of {subject} had gone back to {data:over}, {data:years} after its people left.",

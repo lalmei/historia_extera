@@ -430,6 +430,7 @@ public sealed partial class EarlyCenturies
                 Withdraw(year, own);
                 Band(year, own);
                 if (_contact) Deal(year, _world.Root.Fork("first-peoples.contact", year));
+                if (_raiding) Raid(year, _world.Root.Fork("first-peoples.raids", year));
                 Forget();
             }
         }

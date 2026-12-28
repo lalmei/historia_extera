@@ -92,6 +92,9 @@ public enum WorldFeatures
 
     /// <summary>The <see cref="FirstPeoples"/> trade with towns, marry into them and teach them.</summary>
     Contact = 1 << 25,
+
+    /// <summary>The tribes of the <see cref="FirstPeoples"/> raid towns, and the realms answer.</summary>
+    Raids = 1 << 26,
 }
 
 /// <summary>The names the command line and the export use, and the event kinds that belong to each feature.</summary>
@@ -128,6 +131,7 @@ public static class FeatureNames
         new(WorldFeatures.Refugees, "refugees", 900, 909),
         new(WorldFeatures.FirstPeoples, "first-peoples", 910, 919),
         new(WorldFeatures.Contact, "contact", 920, 929),
+        new(WorldFeatures.Raids, "raids", 930, 939),
     };
 
     /// <summary>Those that read the history and never change it.</summary>
@@ -169,7 +173,7 @@ public static class FeatureNames
         // How far back the signs go says nothing without the signs, and the same goes for the legends and the hidden groups.
         if (features.HasFlag(WorldFeatures.OldOmens)) features |= WorldFeatures.Omens;
         if (features.HasFlag(WorldFeatures.Plots)) features |= WorldFeatures.Secrets;
-        if (features.HasFlag(WorldFeatures.Contact)) features |= WorldFeatures.FirstPeoples;
+        if (features.HasFlag(WorldFeatures.Contact) || features.HasFlag(WorldFeatures.Raids)) features |= WorldFeatures.FirstPeoples;
         return features.HasFlag(WorldFeatures.FreeLegends) ? features | WorldFeatures.Legends : features;
     }
 

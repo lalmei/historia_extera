@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { earlyOf } from '../early.ts';
-import { chiefIn, fatesOf, lifeIn, tiesOf, type Fates } from '../firstPeoples.ts';
+import { chiefIn, fatesOf, lifeIn, raidsOn, tiesOf, type Fates } from '../firstPeoples.ts';
 import { usePageText } from '../i18n/pageText';
 import type { World } from '../store';
-import type { EarlyTribe, EntityId, WayOfLife } from '../types';
+import type { EarlyAnswer, EarlyTribe, EntityId, WayOfLife } from '../types';
 import { OriginBadge } from './OriginBadge';
 import { EntityLink, Panel } from './common';
 
@@ -27,6 +27,7 @@ export function FirstPeoples({ world }: { world: World }) {
 
   const { endYear } = world.export.meta;
   const fates = fatesOf(early);
+  const raids = (tribe: number) => early.raids?.filter((one) => one.tribe === tribe).length ?? 0;
   const lasted = ({ fromYear, toYear }: EarlyTribe) => (toYear ?? endYear) - fromYear;
   const tribes = [...(early.tribes ?? [])].sort((a, b) => lasted(b) - lasted(a) || a.id - b.id);
   return (
@@ -57,6 +58,7 @@ export function FirstPeoples({ world }: { world: World }) {
                 {t('First chief: {name}', { name: tribe.chiefs[0].name })}
                 {tribe.toYear === undefined && tribe.chiefs.length > 1 && <> · {t('Last chief: {name}', { name: chiefIn(tribe, endYear) })}</>}
                 {' · '}{t('Groups over the years: {n}', { n: t.num(new Set(tribe.members.map(({ group }) => group)).size) })}
+                {raids(tribe.id) > 0 && <>{' · '}{t('Raids on towns: {n}', { n: t.num(raids(tribe.id)) })}</>}
                 {' · '}{t('Joined together as this realm drew near:')} <EntityLink world={world} id={tribe.realm} />
               </div>
             </li>
@@ -103,6 +105,38 @@ export function TownNeighbours({ world, town }: { world: World; town: EntityId }
           {t('Married into the town: {came}. Married out of it: {went}.', { came: t.num(came), went: t.num(went) })}
         </p>
       )}
+    </Panel>
+  );
+}
+
+const REPLIES: Readonly<Record<EarlyAnswer['reply'], string>> = {
+  Walls: 'walls went up around the town', Hunt: 'soldiers went after the tribe', Tribute: 'the realm paid to be left alone', Peace: 'both sides made peace',
+};
+
+/** On a town's page: the raids of the tribes, and what its realm did about them. */
+export function TownRaids({ world, town }: { world: World; town: EntityId }) {
+  const t = usePageText();
+  const early = earlyOf(world);
+  const raids = early ? raidsOn(early, town) : [];
+  if (!early || raids.length === 0) return null;
+
+  return (
+    <Panel title="Raids from outside the realms">
+      <ul className="space-y-1 text-sm">
+        {raids.slice(0, SHOWN).map(({ raid, answer }, i) => (
+          <li key={i}>
+            <span className="he-data text-[var(--ink-faint)]">{raid.year}</span>{' '}
+            <span className="font-medium">{early.tribes?.[raid.tribe]?.name}</span>{' · '}
+            {t(raid.took ? 'robbed the town' : raid.walled ? 'stopped by the walls' : 'driven off')}
+            <span className="text-[var(--ink-faint)]">
+              {raid.townLost > 0 && <> · {t('dead in the town: {n}', { n: t.num(raid.townLost) })}</>}
+              {answer && <> · {t(REPLIES[answer.reply])}</>}
+              {raid.givenUp && <> · {t('its people left for good')}</>}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {raids.length > SHOWN && <p className="mt-1 text-sm">{t('…and {n} more.', { n: t.num(raids.length - SHOWN) })}</p>}
     </Panel>
   );
 }

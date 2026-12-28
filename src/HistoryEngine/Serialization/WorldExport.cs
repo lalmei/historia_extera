@@ -250,7 +250,8 @@ public sealed record WorldExport(
     // Version 81 adds Features.Refugees and the EventKinds from 900 to 902 (#426).
     // Version 82 adds Tribes to the origins, what the groups learned and why they ended, and the EventKinds from 910 to 914 (#427).
     // Version 83 adds Ties to the origins, the guests and the home of a group, a PracticeOrigin, and the EventKinds from 915 to 923 (#427).
-    public const int CurrentSchemaVersion = 83;
+    // Version 84 adds Raids and Answers to the origins, and the EventKinds from 930 to 934 (#427).
+    public const int CurrentSchemaVersion = 84;
 }
 
 public sealed record ExportMeta(

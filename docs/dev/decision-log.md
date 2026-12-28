@@ -9241,6 +9241,38 @@ far smaller. Seed 2 has few groups and none ever traded, so its two worlds are t
 
 ---
 
+## Tribes raid towns, and realms answer — issue #427, step 4 (28 December 2026)
+
+**A feature of its own**, like `contact`, because people die and towns shrink. The two can be used apart. A tribe does not
+raid a town that one of its groups trades with.
+
+**Raiders do not conquer.** They want food and animals and go home. A tribe that could take towns would need laws, taxes
+and heirs, which would make it a realm.
+
+**A village given up is rare.** With one chance in 12 after a raid by a strong tribe, a first run lost too many villages.
+It is now one in 25, and never the capital, a walled town or the last town of a realm.
+
+**Four answers, none of them best.** Walls stay but protect one town. A hunt often finds nobody and leaves a grudge.
+Tribute feeds the tribe. Peace ends when the realm takes a group's country.
+
+**Written peoples are left alone** unless `free-peoples` is on.
+
+Measured over 600 years on the made-up pack of the earlier steps, with `refugees` and `contact`, without and with `raids`:
+
+| Seed | Raids | Succeeded | Towns raided | Dead in towns | Dead in tribes | Given up at once | Walls | Hunts | Tribute | Peace | People in towns |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 14,928 → 14,928 (0.0%) |
+| 7 | 119 | 88 | 34 | 395 | 552 | 4 | 17 | 20 | 15 | 10 | 249,937 → 216,692 (−13.3%) |
+| 11 | 44 | 34 | 10 | 142 | 155 | 1 | 3 | 5 | 5 | 2 | 50,829 → 61,043 (+20.1%) |
+| 42 | 103 | 76 | 28 | 285 | 545 | 2 | 7 | 29 | 10 | 8 | 146,820 → 145,635 (−0.8%) |
+| 99 | 122 | 92 | 29 | 414 | 491 | 3 | 10 | 21 | 11 | 7 | 164,333 → 167,888 (+2.2%) |
+
+"Dead in tribes" counts raids only, not hunts. Raids succeeded against 259 of 334 open towns (78%) and 31 of 54 walled
+ones (57%). Those who go against walls are the strong tribes, so the walls do more than that difference says. Seed 2 has no
+tribe and does not change. As with `contact`, the last column goes both ways because the histories part at the first raid.
+
+---
+
 ## Life while the plates move (27 December 2026)
 
 Every planet's plates ran for 1,200 million years and people appeared when they stopped. Nothing was told of life in
