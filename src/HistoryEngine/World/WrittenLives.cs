@@ -271,7 +271,9 @@ internal static class WrittenLives
         List<EntityId> teachers = Taught(figure, year, teachers: true);
         List<EntityId> pupils = Taught(figure, year, teachers: false);
 
-        // One of the people around them drops out of the account.
+        int named = basis switch { LifeBasis.Witness => 3, LifeBasis.Record => 1, _ => 0 };
+
+        // One of the people around them drops out of the account. It is a slip only where the book would have named them.
         IRng forgotten = life.Fork("companion");
         int companions = friends.Count + teachers.Count + pupils.Count;
         if (companions > 0 && Errs(forgotten, basis, learning, age))
@@ -280,11 +282,10 @@ internal static class WrittenLives
             (List<EntityId> circle, int at) = gone < friends.Count ? (friends, gone)
                 : gone < friends.Count + teachers.Count ? (teachers, gone - friends.Count)
                 : (pupils, gone - friends.Count - teachers.Count);
-            slips.Add(new TomeSlip(TomeSlipKind.Omission, cause, circle[at]));
+            if (at < named) slips.Add(new TomeSlip(TomeSlipKind.Omission, cause, circle[at]));
             circle.RemoveAt(at);
         }
 
-        int named = basis switch { LifeBasis.Witness => 3, LifeBasis.Record => 1, _ => 0 };
         return new LifeTelling(
             basis,
             motive,

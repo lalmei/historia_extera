@@ -75,6 +75,15 @@ public sealed class WrittenWarsTests
                     Assert.Equal(WrittenLives.CauseOf(contents.Basis!.Value), slip.Cause);
                 }
 
+                // A life from hearsay names no companions, so it leaves nobody out.
+                if (slip.Kind == TomeSlipKind.Omission) Assert.NotEqual(LifeBasis.Hearsay, contents.Basis);
+
+                // A number is wrong only where the book gives one.
+                if (slip.Kind == TomeSlipKind.Number && slip.AboutId.Kind == EntityKind.Battle)
+                {
+                    Assert.Contains(slip.AboutId, contents.Sections.Single(section => section.Heading == "Recorded engagements").References);
+                }
+
                 // Somebody left out is the one thing a book is wrong about and does not name.
                 if (slip.Kind is TomeSlipKind.Omission or TomeSlipKind.Year) continue;
                 Assert.True(

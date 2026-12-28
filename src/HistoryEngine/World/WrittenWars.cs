@@ -47,7 +47,7 @@ internal static class WrittenWars
         var told = new List<Telling>();
         for (int i = 0; i < battles.Count; i++)
         {
-            told.Add(Tell(battles[i], account.Fork("battle", i), i == 0 ? war.StartYear : told[i - 1].Year));
+            told.Add(Tell(i, account.Fork("battle", i), i == 0 ? war.StartYear : told[i - 1].Year));
         }
 
         var sections = new List<TomeSection>
@@ -67,8 +67,13 @@ internal static class WrittenWars
             Slips = slips,
         };
 
-        Telling Tell(Battle battle, IRng memory, int previous)
+        Telling Tell(int at, IRng memory, int previous)
         {
+            Battle battle = battles[at];
+
+            // Only what the book says can be wrong in it. Of the battles it does not describe, it gives the last year.
+            bool described = at < EngagementsTold;
+            bool dated = described || at == battles.Count - 1;
             bool attacked = battle.AttackerCommanderId == commander.Id;
             int age = year - battle.Year;
             int men = attacked ? battle.AttackerStrength : battle.DefenderStrength;
@@ -83,7 +88,7 @@ internal static class WrittenWars
 
             // The battles stay in the order they were fought, so one moved late carries the next with it.
             when = Math.Max(when, previous);
-            if (when != battle.Year) slips.Add(new TomeSlip(TomeSlipKind.Year, WrittenLives.CauseOf(basis), battle.Id));
+            if (dated && when != battle.Year) slips.Add(new TomeSlip(TomeSlipKind.Year, WrittenLives.CauseOf(basis), battle.Id));
 
             IRng count = memory.Fork("count");
             if (WrittenLives.Errs(count, basis, learning, age))
@@ -91,13 +96,16 @@ internal static class WrittenWars
                 double grown = count.NextDouble(1.2, 1.8);
                 men = (int)(men * grown);
                 enemies = (int)(enemies * grown);
-                slips.Add(new TomeSlip(TomeSlipKind.Number, WrittenLives.CauseOf(basis), battle.Id));
+                if (described) slips.Add(new TomeSlip(TomeSlipKind.Number, WrittenLives.CauseOf(basis), battle.Id));
             }
 
             if (loyal)
             {
                 enemies = (int)(enemies * memory.Fork("enemies").NextDouble(1.3, 2.0));
-                slips.Add(new TomeSlip(TomeSlipKind.Number, TomeSlipCause.Loyalty, battle.Id));
+                if (described && world.Civilizations.Contains(attacked ? battle.DefenderId : battle.AttackerId))
+                {
+                    slips.Add(new TomeSlip(TomeSlipKind.Number, TomeSlipCause.Loyalty, battle.Id));
+                }
             }
 
             return new Telling(
