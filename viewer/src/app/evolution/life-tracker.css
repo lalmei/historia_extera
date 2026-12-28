@@ -1,0 +1,43 @@
+/* Over the free side of the globe, above the planet page's time bar. */
+.he-life {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  width: 19rem;
+  max-width: calc(100% - 1rem);
+  border: 1px solid var(--rule);
+  border-radius: 0.25rem;
+  background: var(--surface-container-low);
+  color: var(--ink);
+  font-size: 0.8125rem;
+}
+.he-life:not([open]) { width: auto; }
+.he-life > summary { padding: 0.5rem 0.75rem; font-weight: 600; cursor: pointer; }
+.he-life > ol {
+  position: relative;
+  max-height: max(8rem, calc(100dvh - 22rem));
+  overflow-y: auto;
+  border-block: 1px solid var(--rule);
+}
+.he-life button {
+  display: grid;
+  gap: 0.15rem;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border-left: 3px solid transparent;
+  text-align: left;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.he-life button:hover { background: var(--surface-container-high, var(--surface-container-low)); }
+/* The whole-page view fills its pressed buttons, but this is a place in a list. */
+.he-life button[aria-current] { border-left-color: var(--primary); }
+.he-life button > span:not(.he-life-date) { color: var(--ink-soft); }
+.he-life-date, .he-life small { font-size: 0.72rem; color: var(--ink-faint); }
+.he-life li[data-ahead] { opacity: 0.6; }
+.he-life > p { padding: 0.5rem 0.75rem; font-size: 0.72rem; line-height: 1.4; color: var(--ink-faint); }
+/* On a phone the planet page has its map layers across the top. */
+@media (max-width: 768px) {
+  .he-life { top: 3.75rem; }
+  .he-life > ol { max-height: 32dvh; }
+}

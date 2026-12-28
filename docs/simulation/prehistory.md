@@ -412,7 +412,9 @@ is itself a moon forms around its giant planet instead. How long the molten rock
 is worked out from the world's mass, size and sunlight. Most other dates are drawn within a range.
 
 The last supercontinent stands 1,200 million years before the present, which is where the plates of an evolving planet
-begin.
+begin. The first animals come 300 to 800 million years before the present, while the plates move. The viewer tells what
+happened to life from then on in [Life on this planet](../guide/viewer.md#life-while-the-plates-move). It is a story, and
+nothing in the Stone Age or the history depends on it.
 
 `--birth` prints this account for a seed as JSON and simulates nothing. The viewer plays it before the plates of a new
 planet, and keeps it under **Cosmology**. See [How the world formed](../dev/cosmology.md#how-the-world-formed).

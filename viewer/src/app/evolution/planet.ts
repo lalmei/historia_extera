@@ -4,6 +4,7 @@ import { featuresOfTag } from '../rerun.mjs';
 import type { StoneInheritance } from './stoneInheritance.ts';
 import type { SystemSky } from './systemSky.ts';
 import type { PlanetTerrain } from './terrain.ts';
+import type { PlateHistory } from './lifeStory.ts';
 import type { WorldBirth } from '../types.ts';
 
 /** The bridge lives in our same-origin Orogen document. Keep the full planet in
@@ -24,6 +25,14 @@ export interface PlanetBridge {
   played: Promise<void>;
   /** Keep playback at its start while something else is on screen. The plates go on being simulated. */
   hold(on: boolean): void;
+  /** Every plate event, once the plates have been simulated or read. The detail of the final moment comes later. */
+  plates: Promise<PlateHistory>;
+  /** Stops playback at a moment, in millions of years from the start of the plates. */
+  show(atMyr: number): void;
+  /** Hears the moment on screen, now and whenever it changes, until the returned function is called. */
+  watch(heard: (atMyr: number) => void): () => void;
+  /** Puts one mark on the time bar. */
+  mark(atMyr: number, label: string): void;
 }
 
 export function bridgeFor(frame: HTMLIFrameElement): PlanetBridge {

@@ -235,6 +235,10 @@
       "Supercontinent": {
         "title": "One supercontinent",
         "text": "The land has gathered into a single mass, and heat is building beneath it. Soon its plates will pull it apart."
+      },
+      "ComplexLife": {
+        "title": "The first animals",
+        "text": "Bodies of many cells appear in the sea while the continents drift. It will take them {span} to lead to people."
       }
     }
   },
@@ -9454,6 +9458,184 @@
       "none": "Nothing matches.",
       "more": "Show {n} more",
       "still": "Still open"
+    }
+  },
+  "life": {
+    "title": "Life on this planet",
+    "open": "Life · {count} moments",
+    "about": "Entries marked “From the plates” take their date and their cause from this planet's own plates. The living things are invented from its seed, and change nothing in the history.",
+    "at": "{n} Myr",
+    "ago": "{n} million years before people",
+    "now": "The present",
+    "plates": "From the plates",
+    "mark": "First animals",
+    "entry": {
+      "animals": {
+        "title": "The first animals",
+        "text": "After ages of single cells, soft bodies a finger long graze the mats on the sea floor. Every later animal descends from them."
+      },
+      "hunters": {
+        "0": {
+          "title": "Shells and hunters",
+          "text": "Some animals grow coiled shells, and others learn to crush them. Eyes, teeth and speed follow."
+        },
+        "1": {
+          "title": "Armour and claws",
+          "text": "Jointed armour covers the crawlers of the sea floor. The first hunters chase them with grasping claws."
+        },
+        "2": {
+          "title": "Reefs and jaws",
+          "text": "Colonies build the first reefs. Among them swim small animals with a stiff back, and then with jaws."
+        }
+      },
+      "plants": {
+        "0": {
+          "title": "Green on the shore",
+          "text": "Low mosses creep up from the tide line. Behind them the bare rock begins to turn into soil."
+        },
+        "1": {
+          "title": "Plants beside the rivers",
+          "text": "Leafless stems no higher than a hand line the river banks. Their roots hold the mud in place."
+        },
+        "2": {
+          "title": "Mats on wet ground",
+          "text": "Flat green mats cover the marshes, with threads of fungus living among them."
+        }
+      },
+      "walkers": {
+        "0": {
+          "title": "Out of the water",
+          "text": "Lobe-finned hunters cross from pool to pool on four stout limbs. Their young still hatch in water."
+        },
+        "1": {
+          "title": "Breathing air",
+          "text": "In warm, stale lagoons some swimmers gulp air. Their descendants stay ashore between tides."
+        },
+        "2": {
+          "title": "Footprints in the mud",
+          "text": "Crawlers with many legs come first. Four-limbed animals follow them ashore to feed."
+        }
+      },
+      "forests": {
+        "0": {
+          "title": "The first forests",
+          "text": "Ferns grow as tall as houses. Fallen trunks pile up in the swamps faster than they rot."
+        },
+        "1": {
+          "title": "Forests of scaled trunks",
+          "text": "Trees with bark like scales crowd the lowlands. Their shade cools the ground and keeps it damp."
+        },
+        "2": {
+          "title": "Forests on dry ground",
+          "text": "Plants with seeds no longer need standing water. Woods climb from the valleys into the hills."
+        }
+      },
+      "grazers": {
+        "0": {
+          "title": "Herds of browsers",
+          "text": "Long-necked animals strip the high branches. Packs of runners follow the herds."
+        },
+        "1": {
+          "title": "Horned grazers",
+          "text": "Low, tough plants spread over the plains, and heavy horned animals live on nothing else."
+        },
+        "2": {
+          "title": "Armoured giants",
+          "text": "Slow browsers covered in plates grow larger than anything before them on land."
+        }
+      },
+      "ancestors": {
+        "0": {
+          "title": "Hands in the trees",
+          "text": "Small climbers with grasping hands live on fruit. They raise few young, and teach them for years."
+        },
+        "1": {
+          "title": "Foragers of the shore",
+          "text": "A clever forager opens shells with stones. The skill passes from mother to child."
+        },
+        "2": {
+          "title": "At the forest edge",
+          "text": "As woods thin into grassland, one family of climbers begins to walk upright between the trees."
+        }
+      },
+      "people": {
+        "title": "People",
+        "text": "One species passes on more than it can learn in a lifetime. Its first homeland is chosen under Prehistory."
+      },
+      "gathered": {
+        "sea": {
+          "title": "One supercontinent",
+          "text": "{size}% of the continental crust is in one mass. With fewer coasts, shallow seas shrink and many of their animals disappear."
+        },
+        "land": {
+          "title": "One supercontinent",
+          "text": "{size}% of the continental crust is in one mass. Animals can walk almost anywhere, and the far interior turns to desert."
+        },
+        "again": {
+          "title": "The lands gather again",
+          "text": "{size}% of the continental crust is in one mass once more. Coasts shorten, and many kinds that needed a home of their own disappear."
+        }
+      },
+      "scattered": {
+        "sea": {
+          "title": "The continents scatter",
+          "text": "The largest land now holds {size}% of the continental crust. New coasts open, and each shallow sea fills with kinds of its own."
+        },
+        "land": {
+          "title": "The continents scatter",
+          "text": "The largest land now holds {size}% of the continental crust. Animals of one family grow apart on lands that no longer touch."
+        },
+        "again": {
+          "title": "The lands part once more",
+          "text": "The largest land is down to {size}% of the continental crust. Each piece carries away its own share of what lived on the whole."
+        }
+      },
+      "lava": {
+        "sea": {
+          "title": "Floods of lava",
+          "text": "Lava covers {area} of land. The air turns foul, the sea loses oxygen, and many of its animals die out."
+        },
+        "land": {
+          "title": "Floods of lava",
+          "text": "Lava covers {area} of land. The green country dies back and many kinds of land animal vanish. Small survivors spread into the empty country."
+        },
+        "again": {
+          "title": "Lava again",
+          "text": "A new flood of lava covers {area} of land. Ash and heat empty whole regions, and hardier kinds move in."
+        }
+      },
+      "parted": {
+        "sea": {
+          "title": "A continent tears",
+          "text": "A rift opens for {size} km. Sea will flood into it, and the shallows on its two sides will go separate ways."
+        },
+        "land": {
+          "title": "A continent tears",
+          "text": "A rift opens for {size} km. The animals on its two sides will soon have no way to meet, and will slowly become different animals."
+        },
+        "again": {
+          "title": "Another rift",
+          "text": "A rift of {size} km splits the land. What lives on either side begins to go its own way."
+        }
+      },
+      "joined": {
+        "sea": {
+          "title": "Two lands weld together",
+          "text": "Two plates join along {size} km. The sea between them is gone, and with it the animals found only there."
+        },
+        "land": {
+          "title": "Two lands weld together",
+          "text": "Two plates join along {size} km. Animals that had lived apart now share one country, and not all of them last."
+        },
+        "again": {
+          "title": "Another collision",
+          "text": "Two more plates meet along {size} km. Mountains rise between them, and living things cross wherever a pass stays open."
+        }
+      }
+    },
+    "area": {
+      "one": "{n} million km²",
+      "other": "{n} million km²"
     }
   }
 }

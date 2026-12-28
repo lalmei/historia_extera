@@ -581,7 +581,8 @@ export type FormationStageKind =
   | 'Continents'
   | 'Life'
   | 'Oxygen'
-  | 'Supercontinent';
+  | 'Supercontinent'
+  | 'ComplexLife';
 
 /** One stage of how the world formed, dated in millions of years from the birth of its star. */
 export interface FormationStage {

@@ -96,6 +96,12 @@ supercontinent. That supercontinent is dated 1,200 million years before the pres
 the viewer's plate simulation. All worlds have one in their account, including those made on quick
 terrain.
 
+The account ends with the first animals. They appear 300 to 800 million years before the present, 500 on average and
+400 most often, on a stream of their own (`WorldFormation.ComplexLifeMyr`). People arise at the end of the plates on
+every world, so this is what makes each world's road to them longer or shorter. `complexLifeMyr` in
+`viewer/src/app/evolution/lifeStory.ts` repeats the roll for older exports, and a test on each side pins the same
+three seeds.
+
 Life and oxygen are named because the world has people on it, but neither is modelled.
 
 ## Galaxy and night-sky rendering

@@ -33,6 +33,8 @@ On 2026-12-25 Historia added `historia-start.js`, a worker that returns the land
 
 On 2026-12-26 Historia took `historia-space.js` from the original project. It draws the finished planet as from space for the ice ages of Prehistory, with this runtime's Satellite picture and clouds. `historia-map.js` can show those clouds, and `evolution-main.js` hands the picture over when it is first asked for.
 
+On 2026-12-27 `evolution-main.js` gained `plates`, `show`, `watch` and `mark` on the bridge below, for the story of life that Historia tells beside this page. `platesKnown()` is called where a history has been simulated and where one has been read, and `momentShown()` in `paint()`.
+
 - Open `evolution.html?historia=1&seed=199485411&cont=30&len=1200&end=none&sim=40000&terrain=160000` in a same-origin iframe to build and play a tectonic history. The final detail pass uses 160,000 cells and a 2048 × 1024 raster on all devices.
 - Read `iframe.contentWindow.historiaPlanet` on load. Its `ready` promise resolves after the final frame has all the required layers. Initialization errors that prevent creating the bridge set `window.historiaPlanetError`. Set `aria-hidden="true"` on the iframe to pause playback and drawing while exports continue.
 - `ready` provides a smaller 1024 × 512 equirectangular surface for Historia, row-major from the northwest. It includes elevation in metres, annual temperature in °C, annual rainfall in mm and binary ocean and lake masks. Elevation is negative only at sea. Missing marine climate samples use 15 °C and 800 mm to keep sentinel values out of interpolation. These substitutions affect only the smaller surface.

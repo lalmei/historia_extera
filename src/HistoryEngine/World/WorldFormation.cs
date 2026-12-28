@@ -25,6 +25,8 @@ public enum FormationStageKind
     Oxygen,
     /// <summary>One supercontinent, about to break up. A planet's plate simulation starts here.</summary>
     Supercontinent,
+    /// <summary>From the first animals to the first people, while the plates move.</summary>
+    ComplexLife,
 }
 
 /// <summary>One stage, dated from the birth of the star.</summary>
@@ -38,7 +40,7 @@ public sealed record FormationStage(
     int? Count = null);
 
 /// <summary>
-/// How the world came to be, from the dust to the land its plates start with.
+/// How the world came to be, from the dust to the land its plates start with and the first animals on it.
 /// </summary>
 /// <remarks>
 /// <para>An account rather than a simulation. The magma ocean and the first rain are heat budgets
@@ -55,6 +57,14 @@ public static class WorldFormation
     /// long a plate history: <c>evolutionURL</c> in <c>viewer/src/app/evolution/planet.ts</c>.
     /// </summary>
     public const double PlateHistoryMyr = 1200.0;
+
+    /// <summary>
+    /// How long before the present complex life can have begun, and the likeliest. The mean is 500.
+    /// The viewer rolls the same in <c>viewer/src/app/evolution/lifeStory.ts</c>.
+    /// </summary>
+    public const double ShortestComplexLifeMyr = 300.0;
+    public const double LikeliestComplexLifeMyr = 400.0;
+    public const double LongestComplexLifeMyr = 800.0;
 
     private const double EarthMassKg = 5.972e24;
     private const double EarthAreaM2 = 5.10e14;
@@ -144,6 +154,24 @@ public static class WorldFormation
         stages.Add(new(FormationStageKind.Life, life, 0.0));
         stages.Add(new(FormationStageKind.Oxygen, air, (plates - air) * rng.NextDouble(0.4, 0.9)));
         stages.Add(new(FormationStageKind.Supercontinent, plates, 0.0));
+
+        // It lasts until the present, where its people are.
+        double complex = ComplexLifeMyr(seed);
+        stages.Add(new(FormationStageKind.ComplexLife, plates + PlateHistoryMyr - complex, complex));
         return stages;
+    }
+
+    /// <summary>
+    /// How long this world's people took to arise from its first complex life: a triangular roll
+    /// on a stream of its own, so no other date moves with it.
+    /// </summary>
+    public static double ComplexLifeMyr(ulong seed)
+    {
+        double roll = new Pcg32(Hash.Combine(seed, Hash.OfString("world.complex-life"))).NextDouble();
+        const double Span = LongestComplexLifeMyr - ShortestComplexLifeMyr;
+        const double Rise = LikeliestComplexLifeMyr - ShortestComplexLifeMyr;
+        return roll < Rise / Span
+            ? ShortestComplexLifeMyr + Math.Sqrt(roll * Span * Rise)
+            : LongestComplexLifeMyr - Math.Sqrt((1.0 - roll) * Span * (Span - Rise));
     }
 }

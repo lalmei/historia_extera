@@ -19,12 +19,18 @@ public sealed class WorldFormationTests
             for (int i = 0; i < stages.Count; i++)
             {
                 Assert.True(stages[i].DurationMyr >= 0.0, $"Seed {seed}: {stages[i]}");
-                Assert.True(stages[i].StartMyr + stages[i].DurationMyr <= plates + 1e-6, $"Seed {seed}: {stages[i]}");
+                if (stages[i].Kind != FormationStageKind.ComplexLife)
+                {
+                    Assert.True(stages[i].StartMyr + stages[i].DurationMyr <= plates + 1e-6, $"Seed {seed}: {stages[i]}");
+                }
+
                 if (i > 0) Assert.True(stages[i].StartMyr >= stages[i - 1].StartMyr, $"Seed {seed}: {stages[i]}");
             }
 
             Assert.Equal(FormationStageKind.Disk, stages[0].Kind);
-            Assert.Equal(FormationStageKind.Supercontinent, stages[^1].Kind);
+            Assert.Equal(FormationStageKind.Supercontinent, stages[^2].Kind);
+            Assert.Equal(FormationStageKind.ComplexLife, stages[^1].Kind);
+            Assert.InRange(stages[^1].StartMyr - plates, 400.0, 900.0);
             Assert.Equal(
                 world.Chronology.WorldFormationDelayMyr,
                 stages.Single(s => s.Kind == FormationStageKind.GiantImpact).StartMyr);
@@ -36,6 +42,16 @@ public sealed class WorldFormationTests
                 !moon && world.HomeMoons.Count > 0,
                 stages.Any(s => s.Kind == FormationStageKind.HomeMoons));
         }
+    }
+
+    /// <summary>The viewer pins the same three in <c>lifeStory.test.ts</c>, so the two rolls cannot part.</summary>
+    [Fact]
+    public void ComplexLifeBeginsHalfABillionYearsAgoOnAverage()
+    {
+        Assert.Equal(new[] { 470.68251509447936, 363.7464959707694, 577.7712571692082 }, new ulong[] { 7, 42, 4000000000 }.Select(WorldFormation.ComplexLifeMyr));
+
+        double mean = Enumerable.Range(1, 20000).Average(seed => WorldFormation.ComplexLifeMyr((ulong)seed));
+        Assert.InRange(mean, 495.0, 505.0);
     }
 
     /// <summary>

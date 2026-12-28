@@ -9238,3 +9238,27 @@ Measured over 600 years on the made-up pack of steps 1 and 2, with `refugees` an
 
 The last column goes both ways because the histories part at the first tie. What the groups add to the limits at the end is
 far smaller. Seed 2 has few groups and none ever traded, so its two worlds are the same.
+
+---
+
+## Life while the plates move (27 December 2026)
+
+Every planet's plates ran for 1,200 million years and people appeared when they stopped. Nothing was told of life in
+between, and every world seemed to take the same time.
+
+**The plates keep their 1,200 million years.** A length of its own for each world was considered. Short histories have
+less time for old mountain belts and ores, the youngest stars have no room for longer ones, and saved planets were
+grown for 1,200. What differs is when the first animals appear: 300 to 800 million years before the present, 500 on
+average.
+
+**A story, not a simulation.** Dates and causes come from the log of plate events in the planet file. The living things
+are invented from the seed and the page says so. Real logs hold about a thousand events, so at most five of the largest
+are told, two of a kind, with room between them. The second of a kind has words of its own.
+
+**No tree of life for each continent.** The plates count landmasses but do not follow one through its splits and mergers.
+
+**The same roll in two places.** The engine dates the first animals in `world.formation`, and the viewer repeats the roll
+so that saved planets have the story too. Tests on both sides pin the same values.
+
+**Nothing in the history moved.** `world.formation` has one more entry, `ComplexLife`, and the golden moves for that alone.
+No field is new, so the schema number does not change.

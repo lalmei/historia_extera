@@ -24,6 +24,11 @@ export function birthOf(world: ExportWorld): WorldBirth | undefined {
   };
 }
 
+/** The birth up to the land the plates start from, where its animation ends. */
+export function beforePlates(birth: WorldBirth): WorldBirth {
+  return { ...birth, formation: birth.formation.filter(({ kind }) => kind !== 'ComplexLife') };
+}
+
 /** Two figures are all these ages are good for. */
 const rough = (value: number) => Number(value.toPrecision(2));
 

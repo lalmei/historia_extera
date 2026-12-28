@@ -60,6 +60,7 @@ export function SavedPlanet({ archive, recipe, sky, show, note, homes, share, pa
         key={attempt}
         title={tr('planet')}
         src={evolutionURL()}
+        seed={recipe.seed}
         sky={sky}
         show={planet}
         onOpen={session => void connect(session)}

@@ -146,6 +146,10 @@
       "Supercontinent": {
         "title": "Un supercontinent",
         "text": "Les terres sont réunies en une seule masse, et la chaleur monte sous elles. Bientôt, les plaques vont la déchirer."
+      },
+      "ComplexLife": {
+        "title": "Les premiers animaux",
+        "text": "Des corps faits de nombreuses cellules apparaissent dans la mer pendant que les continents dérivent. Il leur faudra {span} pour mener aux humains."
       }
     }
   },
@@ -14608,6 +14612,184 @@
       "none": "Rien ne correspond.",
       "more": "Afficher {n} de plus",
       "still": "Encore actifs"
+    }
+  },
+  "life": {
+    "title": "La vie sur cette planète",
+    "open": "La vie · {count} moments",
+    "about": "La date et la cause des moments marqués « D’après les plaques » viennent des plaques de cette planète. Les êtres vivants sont inventés à partir de sa graine et ne changent rien à l’histoire.",
+    "at": "{n} Myr",
+    "ago": "{n} millions d’années avant les humains",
+    "now": "Le présent",
+    "plates": "D’après les plaques",
+    "mark": "Premiers animaux",
+    "entry": {
+      "animals": {
+        "title": "Les premiers animaux",
+        "text": "Après une éternité de cellules isolées, des corps mous longs comme un doigt broutent les tapis du fond marin. Tous les animaux en descendront."
+      },
+      "hunters": {
+        "0": {
+          "title": "Coquilles et chasseurs",
+          "text": "Des animaux s’abritent dans des coquilles en spirale, d’autres apprennent à les broyer. Viennent ensuite les yeux, les dents et la vitesse."
+        },
+        "1": {
+          "title": "Cuirasses et pinces",
+          "text": "Une cuirasse articulée protège les marcheurs du fond marin. Les premiers chasseurs les poursuivent, pinces en avant."
+        },
+        "2": {
+          "title": "Récifs et mâchoires",
+          "text": "Des colonies bâtissent les premiers récifs. De petits animaux au dos rigide y nagent, bientôt munis de mâchoires."
+        }
+      },
+      "plants": {
+        "0": {
+          "title": "Du vert sur le rivage",
+          "text": "Des mousses basses gagnent du terrain au-dessus des marées. Derrière elles, la roche nue commence à devenir un sol."
+        },
+        "1": {
+          "title": "Des plantes au bord des rivières",
+          "text": "Des tiges sans feuilles, pas plus hautes qu’une main, bordent les rivières. Leurs racines retiennent la vase."
+        },
+        "2": {
+          "title": "Des tapis sur la terre humide",
+          "text": "Des tapis verts couvrent les marais, parcourus de filaments de champignons."
+        }
+      },
+      "walkers": {
+        "0": {
+          "title": "Hors de l’eau",
+          "text": "Des chasseurs aux nageoires charnues passent d’une mare à l’autre sur quatre membres trapus. Leurs petits naissent encore dans l’eau."
+        },
+        "1": {
+          "title": "Respirer l’air",
+          "text": "Dans des lagunes chaudes et stagnantes, certains nageurs avalent de l’air. Leurs descendants restent à terre entre deux marées."
+        },
+        "2": {
+          "title": "Des traces dans la vase",
+          "text": "Des marcheurs à pattes nombreuses arrivent les premiers. Des animaux à quatre membres les suivent à terre pour s’en nourrir."
+        }
+      },
+      "forests": {
+        "0": {
+          "title": "Les premières forêts",
+          "text": "Des fougères atteignent la hauteur d’une maison. Dans les marais, les troncs tombés s’entassent plus vite qu’ils ne pourrissent."
+        },
+        "1": {
+          "title": "Des forêts aux troncs écailleux",
+          "text": "Des arbres à l’écorce en écailles se pressent dans les plaines. Leur ombre garde le sol frais et humide."
+        },
+        "2": {
+          "title": "Des forêts sur la terre sèche",
+          "text": "Les plantes à graines n’ont plus besoin d’eau stagnante. Les bois montent des vallées vers les collines."
+        }
+      },
+      "grazers": {
+        "0": {
+          "title": "Des troupeaux dans les feuillages",
+          "text": "Des animaux à long cou dépouillent les hautes branches. Des bandes de coureurs suivent les troupeaux."
+        },
+        "1": {
+          "title": "Des herbivores à cornes",
+          "text": "Des plantes basses et coriaces gagnent les plaines. De lourds animaux à cornes ne vivent de rien d’autre."
+        },
+        "2": {
+          "title": "Des géants cuirassés",
+          "text": "De lents herbivores couverts de plaques deviennent les plus grands animaux que la terre ferme ait portés."
+        }
+      },
+      "ancestors": {
+        "0": {
+          "title": "Des mains dans les arbres",
+          "text": "De petits grimpeurs aux mains agiles vivent de fruits. Ils ont peu de petits et les instruisent pendant des années."
+        },
+        "1": {
+          "title": "Les cueilleurs du rivage",
+          "text": "Un animal habile ouvre des coquillages avec des pierres. La mère transmet le geste à son petit."
+        },
+        "2": {
+          "title": "À la lisière des forêts",
+          "text": "Les bois s’éclaircissent en prairies. Une famille de grimpeurs commence à marcher debout d’un arbre à l’autre."
+        }
+      },
+      "people": {
+        "title": "Les humains",
+        "text": "Une espèce transmet plus de savoir qu’une seule vie ne permet d’en acquérir. Son premier foyer se choisit dans Préhistoire."
+      },
+      "gathered": {
+        "sea": {
+          "title": "Un supercontinent",
+          "text": "{size} % de la croûte continentale forme une seule masse. Les côtes se réduisent, les mers peu profondes aussi, et beaucoup de leurs animaux disparaissent."
+        },
+        "land": {
+          "title": "Un supercontinent",
+          "text": "{size} % de la croûte continentale forme une seule masse. Les animaux peuvent aller presque partout à pied, et l’intérieur des terres devient un désert."
+        },
+        "again": {
+          "title": "Les terres se rassemblent encore",
+          "text": "{size} % de la croûte continentale forme de nouveau une seule masse. Les côtes se réduisent, et beaucoup d’espèces privées de leur refuge disparaissent."
+        }
+      },
+      "scattered": {
+        "sea": {
+          "title": "Les continents se dispersent",
+          "text": "La plus grande terre ne réunit plus que {size} % de la croûte continentale. De nouvelles côtes s’ouvrent, et chaque mer peu profonde se peuple d’espèces à elle."
+        },
+        "land": {
+          "title": "Les continents se dispersent",
+          "text": "La plus grande terre ne réunit plus que {size} % de la croûte continentale. Des animaux d’une même famille évoluent chacun de leur côté, sur des terres qui ne se touchent plus."
+        },
+        "again": {
+          "title": "Les terres se séparent encore",
+          "text": "La plus grande terre ne réunit plus que {size} % de la croûte continentale. Chaque morceau emporte une part de ce qui vivait sur l’ensemble."
+        }
+      },
+      "lava": {
+        "sea": {
+          "title": "Des flots de lave",
+          "text": "La lave recouvre {area} de terres. L’air devient irrespirable, la mer perd son oxygène et beaucoup de ses animaux s’éteignent."
+        },
+        "land": {
+          "title": "Des flots de lave",
+          "text": "La lave recouvre {area} de terres. La végétation recule et beaucoup d’animaux terrestres disparaissent. De petits survivants gagnent les terres vides."
+        },
+        "again": {
+          "title": "La lave, de nouveau",
+          "text": "Une nouvelle coulée recouvre {area} de terres. La cendre et la chaleur vident des régions entières, puis des espèces plus résistantes s’y installent."
+        }
+      },
+      "parted": {
+        "sea": {
+          "title": "Un continent se déchire",
+          "text": "Une faille s’ouvre sur {size} km. La mer va l’envahir, et la vie des eaux peu profondes évoluera séparément sur ses deux rives."
+        },
+        "land": {
+          "title": "Un continent se déchire",
+          "text": "Une faille s’ouvre sur {size} km. Les animaux de ses deux rives ne pourront bientôt plus se rejoindre et deviendront peu à peu des espèces différentes."
+        },
+        "again": {
+          "title": "Une autre déchirure",
+          "text": "Une faille de {size} km coupe les terres. De chaque côté, la vie commence à suivre son propre chemin."
+        }
+      },
+      "joined": {
+        "sea": {
+          "title": "Deux terres se soudent",
+          "text": "Deux plaques se rejoignent sur {size} km. La mer qui les séparait a disparu, avec les animaux qui ne vivaient que là."
+        },
+        "land": {
+          "title": "Deux terres se soudent",
+          "text": "Deux plaques se rejoignent sur {size} km. Des animaux longtemps séparés partagent désormais le même pays, et tous n’y survivront pas."
+        },
+        "again": {
+          "title": "Une autre collision",
+          "text": "Deux autres plaques se rencontrent sur {size} km. Des montagnes s’élèvent entre elles, et la vie les franchit là où un col reste ouvert."
+        }
+      }
+    },
+    "area": {
+      "one": "{n} million de km²",
+      "other": "{n} millions de km²"
     }
   }
 }

@@ -14,7 +14,7 @@ test('deep time is told in the unit that suits it', () => {
 test('every formation stage is told in both languages, with nothing left to fill in', () => {
   const kinds: FormationStageKind[] = [
     'Disk', 'Planetesimals', 'Embryos', 'HostGiant', 'MoonCloud', 'GiantImpact', 'HomeMoons',
-    'MagmaOcean', 'FirstRain', 'Bombardment', 'Continents', 'Life', 'Oxygen', 'Supercontinent',
+    'MagmaOcean', 'FirstRain', 'Bombardment', 'Continents', 'Life', 'Oxygen', 'Supercontinent', 'ComplexLife',
   ];
   for (const language of ['en', 'fr']) {
     for (const count of [1, 2]) {

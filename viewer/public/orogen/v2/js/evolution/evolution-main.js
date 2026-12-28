@@ -204,6 +204,8 @@ const setLayer = layer => pv.setLayer(layer);
 const loading = createLoading($('buildOverlay'));
 let firstWorld = true;
 let playedOut = () => {};                                  // (Historia: the plates have been played to their end)
+let platesKnown = () => {};                                // (Historia: the whole plate history is simulated or read)
+let momentShown = () => {};                                // (Historia: another moment is on screen)
 let firstDrawn = () => {};                                 // (Historia: a new planet's first moment is on screen)
 // (Add detail's stages, as the loading screen and the card say them)
 const STAGE_WORDS = { starting: 'Starting', mesh: 'Laying out the fine mesh', surface: 'Shaping the surface', climate: 'Working out the climate',
@@ -303,6 +305,7 @@ async function build() {
         b.run = done; b.simMyr = done.time; b.steps = done.steps; b.stopped = done.stopped;
         b.live = false; b.endMyr = b.frames.at(-1).time;
         setScale(b.endMyr); rail();
+        platesKnown(b);
         b.player.finish();
         const secs = (performance.now() - b.started) / 1000, stop = ENDINGS.find(e => e.id === ending);
         console.info(`[evolution] history: ${(done.ms / 1000).toFixed(1)} s in the worker, of which packing frames ${(done.packMs / 1000).toFixed(1)} s`);
@@ -550,6 +553,7 @@ async function loadPlanet(file) {
         simRgb = new Uint8Array(b.simMesh.numCells * 3);
         setScale(b.endMyr);
         playTime = shown.time; ui.time.value = playTime; rail();
+        platesKnown(b);
         b.player.finish();
         view.finished = true;
         const secs = (performance.now() - b.started) / 1000;
@@ -644,6 +648,7 @@ function paint(frame, sharpTable = null, sharp = !!sharpTable) {
     updateClimateUi();
     terrainDrawn();
     ui.timeLabel.textContent = `${frame.time.toFixed(0)} Myr`;
+    momentShown(frame.time);
     rail();
     stats(T, frame);
 }
@@ -1178,7 +1183,8 @@ function mountHistoria() {
             let space;
             surface.space = () => (space ??= spaceView(fin, B.seed));
             // Leave plates that are still playing, or waiting to, to reach the final moment themselves.
-            if (!playing && !held) { showFinalFrame(); playedOut(); }
+            // So does a moment the reader asked for.
+            if (!playing && !held && !picked) { showFinalFrame(); playedOut(); }
             if (href) offerDownload(href);
             completed = true;
             accept(surface);
@@ -1190,7 +1196,10 @@ function mountHistoria() {
     const mode = $('viewMode');
     const drawn = new Promise(done => { firstDrawn = done; });
     const played = new Promise(done => { playedOut = done; });
-    let held = false, faced = opening;
+    const plates = new Promise(done => { platesKnown = b => done({ events: b.frames.at(-1).events, endMyr: b.endMyr }); });
+    const watchers = new Set();
+    momentShown = time => { for (const heard of watchers) heard(time); };
+    let held = false, faced = opening, picked = false;
     // Open on the side the story of its birth ends on. The globe has been turning underneath it.
     const faceLand = () => {
         if (faced || held || !B?.frames.length) return;
@@ -1211,6 +1220,30 @@ function mountHistoria() {
             faceLand();
             if (on || playTime < builtTo()) setPlaying(!on);
             else if (completed) playedOut();
+        },
+        plates,
+        show(time) {
+            if (!B?.frames.length) return;
+            picked = true;
+            setPlaying(false);
+            playTime = Math.max(0, Math.min(time, builtTo()));
+            ui.time.value = playTime;
+            dirty = true;
+            rail();
+        },
+        watch(heard) {
+            watchers.add(heard);
+            if (painted) heard(painted.time);
+            return () => watchers.delete(heard);
+        },
+        mark(time, label) {
+            const track = document.querySelector('.evo-track');
+            const line = track.querySelector('.historia-mark') ?? track.appendChild(document.createElement('b'));
+            line.className = 'historia-mark';
+            line.setAttribute('role', 'img');
+            line.setAttribute('aria-label', label);
+            // The rail stops 8 px short of the track at both ends.
+            line.style.left = `calc(8px + (100% - 16px) * ${(time / Number(ui.time.max)).toFixed(4)})`;
         },
         get flat() { return mode.value === 'map'; },
         set flat(on) {

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { tellFormation } from '../formation';
+import { beforePlates, tellFormation } from '../formation';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { translateIn } from '../i18n/translations.ts';
 import type { FormationStageKind, WorldBirth } from '../types';
@@ -40,7 +40,7 @@ export function FormationSection(world: Told) {
 }
 
 /** The same account a stage at a time, over a planet whose plates are still being laid out, or told again. */
-export function FormationStory({ seed, world, ready = false, onDone }: {
+export function FormationStory({ seed, world: whole, ready = false, onDone }: {
   seed: number;
   world: WorldBirth;
   /** Whether there are plates to show yet. */
@@ -50,6 +50,7 @@ export function FormationStory({ seed, world, ready = false, onDone }: {
 }) {
   const { language } = useLanguage();
   const tr = (key: string) => translateIn(language, 'formation', key);
+  const world = useMemo(() => beforePlates(whole), [whole]);
   const stages = useMemo(() => tellFormation(world, language), [world, language]);
   const [at, setAt] = useState(0);
   const [told, setTold] = useState(false);
@@ -121,6 +122,7 @@ const LOOKS: Record<FormationStageKind, { body: [string, string]; r?: number; ri
   Life: { body: ['#5cabb0', '#164650'], r: 24, land: 1 },
   Oxygen: { body: ['#7ab8e6', '#1b4a78'], r: 24, land: 2, veil: true },
   Supercontinent: { body: ['#6aaee0', '#174470'], r: 24, land: 3 },
+  ComplexLife: { body: ['#6aaee0', '#174470'], r: 24, land: 2 },
 };
 const LAND = ['', 'M24 30q5-4 8 0t-3 6q-6 1-5-6z', 'M22 27q6-5 11 0t-3 8q-9 2-8-8zM38 40q5-2 6 2t-5 4z', 'M20 24q9-8 19-3 8 6 4 15-5 10-14 9-11-3-12-12 0-6 3-9z'];
 const ROCKS = [[10, 17, 1.7], [51, 13, 2.3], [56, 41, 1.5], [14, 49, 2.5], [38, 57, 1.4], [30, 6, 1.2]];

@@ -249,6 +249,7 @@ function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
           key={attempt}
           title={tr('planet')}
           src={frameURL}
+          seed={params.seed}
           sky={sky}
           show={showFrame}
           covered={story || retold}

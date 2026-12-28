@@ -153,6 +153,10 @@ from where it rises to where it belongs. A world made on quick terrain shows the
 When the story lets go of a new planet, `faceLand` in `evolution-main.js` turns its globe to the same meridian,
 which is also where reset returns to.
 
+`LifeTracker.tsx` tells life over the planet page, from `lifeStory` in `lifeStory.ts`. It reads the kind and the data of
+the plate events that every planet file keeps, never their English text. The bridge gives it `plates`, `show`, `watch`
+and `mark`. `plates` resolves when the plates are simulated or read, before the final moment has its detail.
+
 Every globe is steered by `public/orogen/historia-globe.js`, in the planet page and in
 `historia-map.html`, which draws the other eras. `SharedGlobe` in `globeSession.tsx` keeps one camera
 and one globe or flat map choice for the eras inside it. `MapStage.tsx` is the space they are drawn in.

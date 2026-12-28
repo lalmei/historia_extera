@@ -87,6 +87,17 @@ on to Prehistory when they end. Choose **Prehistory** to go sooner, or **Birth**
 as rivers for the towns, trade and floods of the simulation. Histories saved before this was added keep the rivers
 they were made with.
 
+### Life while the plates move
+
+Every planet's plates move for 1,200 million years, and people appear at the end of them. The first animals come 300 to
+800 million years earlier, depending on the seed. Under **Planet**, **Life on this planet** tells what happened between
+the two in 10 to 15 moments. It opens once the plates have all been simulated, and works on saved planets too. Choose a
+moment to see the continents as they were then. A mark on the time bar shows the first animals.
+
+Moments marked **From the plates** take their date and their cause from this planet: a continent that tore, two that
+joined, a supercontinent that gathered or broke up, a flood of lava. What they did to life, and the living things
+themselves, are invented from the seed. Nothing in the Stone Age or the history depends on them.
+
 ### The first homeland, or several
 
 A seeded model chooses one habitat for the species, favoring suitable temperature, rainfall, elevation, wild food and

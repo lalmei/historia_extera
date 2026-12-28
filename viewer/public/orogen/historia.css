@@ -48,6 +48,7 @@
 [data-historia] .evo-card-head { font-size: 1.125rem; }
 [data-historia] .evo-card-text, [data-historia] .evo-card-note { font-size: 13px; }
 [data-historia] .evo-badge { letter-spacing: 0.05em; }
+[data-historia] .historia-mark { position: absolute; top: 6px; width: 2px; height: 16px; background: var(--gold-ink); pointer-events: none; }
 [data-historia] .evo-time { font: 400 14px/1 'JetBrains Mono', ui-monospace, monospace; }
 [data-historia] #hoverInfo, [data-historia] .evo-tooltip { font-size: 13px; }
 [data-historia] #mobileViewSwitch { border-radius: 4px; }
