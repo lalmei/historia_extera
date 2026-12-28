@@ -9014,3 +9014,18 @@ tenants recorded in the neighbouring village of Vomp worked in the mines (Unterk
 
 **Nothing in the history moved.** Ten worlds, seeds 2, 7, 11, 42 and 99 at 300 and 600 years, are the same but for
 `settlements[].trades`. The golden moves for those lists alone.
+
+---
+
+## Fishing towns with more fishers (27 December 2026)
+
+Fishing followed the curve of mining, because no figure for it had been found. There are two, for the same year. In 1565,
+225 of the 530 households of Rye were fishermen's, among 2,468 people, and 146 of the 280 of Hastings, a town of about
+1,300 (Dulley, *Sussex Archaeological Collections* 107, 1969; the people of Hastings from Farrant and Farrant, the same,
+118, 1980). That is 42% and 52%, where the curve gave 23% and 31%.
+
+**A curve of its own.** 45% up to 1,300 people and 37% of 2,500. It stays a little under the two, which were among the
+great fishing ports of their coast. Above 2,500 people nothing was found, and the points are a guess. Mining keeps its
+curve.
+
+**Nothing in the history moved.** Only `settlements[].trades` differs, in fishing places alone.

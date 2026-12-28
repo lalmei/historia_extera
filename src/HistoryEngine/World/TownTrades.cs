@@ -142,14 +142,22 @@ public static class TownTrades
     private static readonly (double People, double Living)[] OfTheLand =
         { (90, 76.5), (180, 126), (700, 490), (1_900, 513), (5_600, 448) };
 
-    /// <summary>How many live by the mine or the sea, in a place of so many people that is known for it.</summary>
+    /// <summary>How many live by the mine, in a place of so many people that is known for it.</summary>
     /// <remarks>
     /// 45% of a hamlet, 36% of a town of 1,000 and 10% of a city of 10,000: an estimate, and the decision log says
     /// what it stands on. The part falls as the place comes to live by more than one thing, but the number never
     /// does, so no place loses miners by growing.
     /// </remarks>
-    private static readonly (double People, double Living)[] OfTheMainstay =
+    private static readonly (double People, double Living)[] OfTheMine =
         { (100, 45), (400, 160), (1_000, 360), (4_000, 800), (10_000, 1_000) };
+
+    /// <summary>The same of fishing, which holds a bigger part of a town than a mine does.</summary>
+    /// <remarks>
+    /// 45% up to 1,300 people and 37% of 2,500, a little under two great fishing ports of 1565: 52% of the
+    /// households of Hastings and 42% of those of Rye. Above that nothing was found, and it is a guess.
+    /// </remarks>
+    private static readonly (double People, double Living)[] OfTheSea =
+        { (100, 45), (1_300, 585), (2_500, 925), (4_000, 1_200), (10_000, 1_500) };
 
     private const SettlementTier H = SettlementTier.Hamlet;
     private const SettlementTier V = SettlementTier.Village;
@@ -419,7 +427,8 @@ public static class TownTrades
         }
 
         // Those who are down the mine are not at the plough, and nobody is counted twice.
-        double main = known ? Along(OfTheMainstay, population) / Household : 0.0;
+        bool fishing = offers.HasFlag(TradeNeed.Fishery) && !offers.HasFlag(TradeNeed.Mine);
+        double main = known ? Along(fishing ? OfTheSea : OfTheMine, population) / Household : 0.0;
         double land = Along(OfTheLand, population) / Household;
         if (known) land = Math.Min(land * (1.0 - (main / households)), households - main - shops);
 

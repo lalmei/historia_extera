@@ -104,6 +104,24 @@ public sealed class TownTradesTests
         }
     }
 
+    /// <summary>A little under Hastings (52%) and Rye (42%) in 1565, and a mine holds fewer.</summary>
+    [Theory]
+    [InlineData(1_300, 0.40, 0.52)]
+    [InlineData(2_468, 0.33, 0.42)]
+    public void AFishingTownIsNearlyHalfFishers(int people, double least, double most)
+    {
+        double Part(string main, TradeNeed other)
+        {
+            SettlementTier tier = SettlementTiers.ForPopulation(people);
+            int[] counts = TownTrades.Share(tier, people, Plenty(tier), Everything & ~other);
+            return TownTrades.All.Select((trade, i) => trade.Id == main ? counts[i] : 0).Sum() * 5.0 / people;
+        }
+
+        double fishers = Part("fisher", TradeNeed.Mine);
+        Assert.InRange(fishers, least, most);
+        Assert.True(Part("miner", TradeNeed.Fishery) < fishers);
+    }
+
     /// <summary>The other livings off the land follow the people too, and not the word for the place.</summary>
     [Fact]
     public void NobodyLeavesTheLandBecauseOfOneBirth()
