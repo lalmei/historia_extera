@@ -370,7 +370,8 @@ chief.
 - They must be of one culture, or meet in the same place.
 - Members do not fight each other, and they lose a quarter less in a hard year. They move away from a realm sooner.
 - A chief leads for 6 to 33 years. After one death in four, some groups do not follow the next.
-- A tribe ends when it has fewer than two groups, or when no realm has been near for 40 years.
+- A tribe ends when it has fewer than two groups, or when no realm has been near for 40 years. It breaks up if a group of
+  it still lives, and otherwise ends as its last groups did.
 
 A tribe has no towns and does nothing to the realms. No tribe is made of the culture that a written people comes from,
 unless the world also has `free-peoples`.

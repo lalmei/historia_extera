@@ -51,10 +51,10 @@ public sealed record EarlyLesson(int Year, EarlySkill Skill, bool Lost, int? Gro
 
 public enum TribeEnd
 {
-    /// <summary>Realms took the country of its groups.</summary>
+    /// <summary>Realms took the country of its last groups.</summary>
     Joined,
 
-    /// <summary>Its groups went their own ways again.</summary>
+    /// <summary>Its groups went their own ways again, or a single one was left.</summary>
     Parted,
 
     Died,
@@ -514,8 +514,9 @@ public sealed partial class EarlyCenturies
         if (tribe.Groups.Count > 0) tribe.Node = tribe.Groups[0].Node;
         if (tribe.Groups.Count < 2)
         {
-            Disband(tribe, year, joined > 0 ? TribeEnd.Joined : left > 0 ? TribeEnd.Left
-                : tribe.Groups.Count == 0 ? TribeEnd.Died : TribeEnd.Parted, taker);
+            // While one of its groups lives on, nobody was the last of it.
+            Disband(tribe, year, tribe.Groups.Count > 0 ? TribeEnd.Parted : joined > 0 ? TribeEnd.Joined
+                : left > 0 ? TribeEnd.Left : TribeEnd.Died, taker);
             return;
         }
 

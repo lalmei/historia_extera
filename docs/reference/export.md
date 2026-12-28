@@ -506,7 +506,7 @@ A world generated with `--early-centuries --with first-peoples` says more in `au
 | `groups[].temper` | `Open`, `Cautious` or `Apart`: how it takes the ways of others. |
 | `groups[].lessons[]` | `year`, `skill` (`Herds`, `Crops` or `Remedies`), `lost` when it was forgotten, and the `group` or `town` it came from. |
 | `tribes[]` | `id`, `name`, `culture`, and `realm`, the one they drew together against. Omitted when there is none. |
-| `tribes[].fromYear`, `toYear`, `end` | The last two are omitted while it stands. `end` is `Joined` (realms took its country), `Parted`, `Died` or `Left`. |
+| `tribes[].fromYear`, `toYear`, `end` | The last two are omitted while it stands. `end` is `Joined` (realms took the country of its last groups), `Parted`, `Died` or `Left`. |
 | `tribes[].chiefs[]` | `name`, `fromYear` and `toYear`, oldest first. |
 | `tribes[].members[]` | `group`, `fromYear` and `toYear`. A group can come back. |
 

@@ -100,6 +100,12 @@ public sealed partial class EarlyCenturiesTests
                 EarlyCenturies.Group group = early.Groups[member.Group];
                 Assert.True(member.FromYear >= group.FromYear && member.FromYear >= one.FromYear);
                 if (one.ToYear is not null || group.ToYear is not null) Assert.NotNull(member.ToYear);
+
+                // "The last of the tribe" is told only when no group of it lives on.
+                if (one.End is TribeEnd.Joined or TribeEnd.Left or TribeEnd.Died && member.ToYear == one.ToYear)
+                {
+                    Assert.True(group.ToYear <= one.ToYear, $"Group {group.Id} outlived {one.Name}, which ended as {one.End}.");
+                }
             }
         }
 
