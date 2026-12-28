@@ -33,6 +33,8 @@ export function latestRelease(): Promise<Release> {
       if (!answer.ok) throw new Error(`GitHub answered ${answer.status}`);
       return read(await answer.json() as Answer);
     } catch (cause) {
+      // A published site must not go back to older links.
+      if (process.env.REQUIRE_RELEASE) throw cause;
       console.warn(`Using the saved release ${saved.tag_name}: ${cause}`);
       return read(saved);
     }

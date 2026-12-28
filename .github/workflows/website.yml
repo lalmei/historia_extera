@@ -1,0 +1,79 @@
+# Publishes website/ to GitHub Pages: when it changes on main, and after each release, whose download links it carries.
+# Pull requests that touch it are built and not published. Settings → Pages → Source must be "GitHub Actions".
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - website/**
+      - .github/workflows/website.yml
+  pull_request:
+    paths:
+      - website/**
+      - .github/workflows/website.yml
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # A release runs on its tag, and the Pages environment takes only main. So the release asks for a run there.
+  dispatch:
+    name: Queue the site on main
+    if: github.event_name == 'release' && !github.event.release.prerelease && github.repository == 'lalmei/historia_extera'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run website.yml --repo "$GITHUB_REPOSITORY" --ref main
+
+  build:
+    if: github.event_name != 'release'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+
+      - run: npm ci --prefix website
+
+      # Without an answer from GitHub this fails, and the site online stays as it was.
+      - name: Build the site
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REQUIRE_RELEASE: '1'
+        run: npm run build --prefix website
+
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request'
+        with:
+          path: website/dist
+
+  # Forks keep whatever they publish themselves.
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'lalmei/historia_extera'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v5
