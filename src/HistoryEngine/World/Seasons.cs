@@ -37,7 +37,7 @@ public static class Seasons
     /// continental temperate range — enough to close a northern winter to an army without closing
     /// a Mediterranean one.
     /// </remarks>
-    private const double PolarSwing = 16.0;
+    internal const double PolarSwing = 16.0;
 
     /// <summary>
     /// The seasonal temperature of a region, in the same units as <see cref="Region.Temperature"/>.
@@ -82,7 +82,7 @@ public static class Seasons
         Warmth(region, season, seasonsPerYear, worldSize, latitudes) >= CampaignFloor;
 
     /// <summary>0 at the equator, 1 at either pole.</summary>
-    private static double FromEquator(Region region, int worldSize, LatitudeSpan? latitudes)
+    internal static double FromEquator(Region region, int worldSize, LatitudeSpan? latitudes)
     {
         double down = (double)region.CenterZ / worldSize;
         if (latitudes is { } span) down = span.OnWholeWorld(down);
@@ -90,7 +90,7 @@ public static class Seasons
         return DetMath.Clamp01(Math.Abs(down - 0.5) * 2.0);
     }
 
-    private static bool IsNorthern(Region region, int worldSize, LatitudeSpan? latitudes) =>
+    internal static bool IsNorthern(Region region, int worldSize, LatitudeSpan? latitudes) =>
         latitudes is { IsPoleToPole: false } span
             ? span.At((double)region.CenterZ / worldSize) > 0.0
             : region.CenterZ < worldSize / 2;
@@ -98,40 +98,80 @@ public static class Seasons
     /// <summary>
     /// Below this distance from the equator (0 to 1), the year has no winter worth the name.
     /// </summary>
-    private const double TropicBand = 0.25;
+    internal const double TropicBand = 0.25;
 
     /// <summary>
-    /// What the people on this ground called this part of the year: "spring", "high summer", "the
-    /// depth of winter". Null where there is no such name to give.
+    /// The name of a quarter of the calendar on this ground: winter, spring, summer or autumn. Null in the tropics and for any
+    /// calendar that is not four seasons.
     /// </summary>
     /// <remarks>
-    /// <para>From the same wave <see cref="Warmth"/> uses, and for the same reason: the name belongs
-    /// to the ground. The first quarter of the year is winter in the north and summer in the south,
-    /// and a sack in "winter" on the far side of the equator would be a sack in the heat.</para>
-    /// <para><b>Null in the tropics and for any calendar that is not four seasons.</b> A tropical
-    /// town has no winter, and the dry and wet seasons are a rainfall question this world does not
-    /// model. A five-season calendar has no ordinary names at all. In both cases the chronicle says
-    /// nothing, which is better than a season borrowed from somewhere else.</para>
+    /// For what counts by quarters, such as the date of a letter or the season of a feast: the first quarter is winter in the north
+    /// and summer in the south. What the weather is like on a day is <see cref="NameOn"/>.
     /// </remarks>
-    public static string? Name(
+    public static string? Quarter(
         Region region, int season, int seasonsPerYear, int worldSize, LatitudeSpan? latitudes = null)
     {
-        if (seasonsPerYear != 4 || worldSize <= 0) return null;
-
-        double fromEquator = FromEquator(region, worldSize, latitudes);
-        if (fromEquator < TropicBand) return null;
-
-        bool north = IsNorthern(region, worldSize, latitudes);
-        int local = ((season % 4) + (north ? 0 : 2)) % 4;
-        double warmth = Warmth(region, season, seasonsPerYear, worldSize, latitudes);
-
-        return local switch
+        if (seasonsPerYear != 4 || worldSize <= 0 || FromEquator(region, worldSize, latitudes) < TropicBand) return null;
+        return (((season % 4) + (IsNorthern(region, worldSize, latitudes) ? 0 : 2)) % 4) switch
         {
-            0 => warmth < CampaignFloor ? "the depth of winter" : "winter",
-            1 => "spring",
-            2 => fromEquator >= 0.6 ? "high summer" : "summer",
-            _ => "autumn",
+            0 => "Winter",
+            1 => "Spring",
+            2 => "Summer",
+            _ => "Autumn",
         };
+    }
+
+    /// <summary>
+    /// What the people on this ground called this time of year: "spring", "the long winter", "the rains". Null where the year is the
+    /// same all through and there is no season to name.
+    /// </summary>
+    public static string? NameOn(Region region, int day, int daysPerYear, int worldSize, LatitudeSpan? latitudes = null)
+    {
+        if (daysPerYear <= 0 || worldSize <= 0) return null;
+        LocalYear year = LocalYear.Of(region, daysPerYear, worldSize, latitudes);
+        if (year.Parts.Count == 1) return null;
+
+        return year.On(day) switch
+        {
+            SeasonKind.Winter when year.Days(SeasonKind.Winter) * 2 >= daysPerYear => "the long winter",
+            SeasonKind.Winter => year.WarmthOn(day) < CampaignFloor ? "the depth of winter" : "winter",
+            SeasonKind.Spring => "spring",
+            SeasonKind.Summer => FromEquator(region, worldSize, latitudes) >= 0.6 ? "high summer" : "summer",
+            SeasonKind.Autumn => "autumn",
+            SeasonKind.Thaw => "the thaw",
+            SeasonKind.Rains => "the rains",
+            _ => "the dry season",
+        };
+    }
+
+    /// <summary>
+    /// Whether armies and settlers can cross this ground in this quarter of the year.
+    /// </summary>
+    /// <remarks>
+    /// Without <see cref="WorldFeatures.LocalSeasons"/>, <see cref="Campaigning"/>: the warmth of the quarter's first day. With it, at least half
+    /// the days of the quarter have to be open in the <see cref="LocalYear"/> of the place, where the rains close the roads as the cold does.
+    /// A place that rain alone would close all year is open in its best quarter.
+    /// </remarks>
+    public static bool Open(WorldState world, Region region, int season)
+    {
+        Calendar calendar = world.Config.Calendar;
+        int size = world.Config.WorldSize;
+        if (!world.Config.Features.HasFlag(WorldFeatures.LocalSeasons))
+        {
+            return Campaigning(region, season, calendar.SeasonsPerYear, size, world.Config.Latitudes);
+        }
+
+        LocalYear year = LocalYear.Of(region, calendar.DaysPerYear, size, world.Config.Latitudes);
+        int length = calendar.DaysPerSeason, here = year.OpenDays(season * length, length);
+        if (here * 2 >= length) return true;
+        if (here == 0 || year.Days(SeasonKind.Rains) == 0) return false;
+        for (int other = 0; other < calendar.SeasonsPerYear; other++)
+        {
+            int days = year.OpenDays(other * length, length);
+            if (days * 2 >= length || days > here || (days == here && other < season)) return false;
+        }
+
+        return true;
     }
 
     /// <summary>
@@ -148,12 +188,8 @@ public static class Seasons
             : place;
         if (regionId.Kind != EntityKind.Region || !world.Regions.Contains(regionId)) return null;
 
-        Calendar calendar = world.Config.Calendar;
-        int season = world.Now.Day / calendar.DaysPerSeason;
-
-        return Name(
-            world.Regions[regionId], season, calendar.SeasonsPerYear,
-            world.Config.WorldSize, world.Config.Latitudes);
+        return NameOn(
+            world.Regions[regionId], world.Now.Day, world.Config.Calendar.DaysPerYear, world.Config.WorldSize, world.Config.Latitudes);
     }
 
     /// <summary>Adds the local season to a line's data, when there is one to name.</summary>
@@ -171,14 +207,12 @@ public static class Seasons
     /// realm colonises as often as a tropical one and simply does it in summer — see
     /// <c>ExpansionSystem</c> for why that is the right shape there and the wrong one for a war.
     /// </remarks>
-    public static int OpenSeasons(
-        Region region, int seasonsPerYear, int worldSize, LatitudeSpan? latitudes = null)
+    public static int OpenSeasons(WorldState world, Region region)
     {
         int open = 0;
-
-        for (int season = 0; season < seasonsPerYear; season++)
+        for (int season = 0; season < world.Config.Calendar.SeasonsPerYear; season++)
         {
-            if (Campaigning(region, season, seasonsPerYear, worldSize, latitudes)) open++;
+            if (Open(world, region, season)) open++;
         }
 
         return open;

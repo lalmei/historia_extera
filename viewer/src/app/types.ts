@@ -12,7 +12,7 @@ import type { ExportFeatures } from './features/index.ts';
  */
 
 /** The schema the current engine writes. `compat.ts` has the oldest one the viewer reads. */
-export const SCHEMA_VERSION = 85;
+export const SCHEMA_VERSION = 86;
 
 /**
  * Whether an event carries the history or merely records a life.
@@ -1774,7 +1774,11 @@ export interface TownSeasons {
   warmth: number[];
   /** What each season is called there. Absent in the tropics, and in a calendar that has not four. */
   seasons?: string[];
+  /** The seasons it really has and the day each begins, in order. Before the first one it is the last. Since schema 86. */
+  parts?: { from: number; season: LocalSeason }[];
 }
+
+export type LocalSeason = 'Winter' | 'Spring' | 'Summer' | 'Autumn' | 'Thaw' | 'Rains' | 'Dry';
 
 /** The kind of work a trade belongs to. */
 export type TradeFamily =

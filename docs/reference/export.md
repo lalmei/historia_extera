@@ -9,7 +9,7 @@ export, which is not part of this contract and is tied to one engine build. The 
 contain a complete generation recipe, so retain the original configuration and external terrain for
 reproduction.
 
-The current engine writes schema 85. The current viewer reads schemas 28 through 85. There is
+The current engine writes schema 86. The current viewer reads schemas 28 through 86. There is
 no checked-in JSON Schema file: the authoritative writer shape is
 `src/HistoryEngine/Serialization/WorldExport.cs`, and the matching consumer shape is
 `viewer/src/app/types.ts` plus `viewer/src/app/compat.ts`.
@@ -202,6 +202,7 @@ schema 55.
 | `raids` | none here, but [`authored.origins.raids` and `answers`](#first-peoples-schema-82) (schema 84) | yes |
 | `working-lives` | none here, but the person who led a work is in the `extra` of its event (schema 85) | yes |
 | `common-trades` | none here, but `occupation` can be `Miner`, `Fisher`, `Farmer` or `Shepherd` (schema 85) | yes |
+| `local-seasons` | none of its own | none |
 
 A part whose lists are all empty is written as `{}`. `omens` is absent when no sign was seen, `ruins` when nothing was
 left behind,
@@ -617,14 +618,16 @@ A world made with `--with herds` has `features.herds`.
 ## The year of a town (schema 79)
 
 `settlements[].year` says how the seasons differ where a settlement stands. Both lists begin on the first day of the
-year and have one entry for each season of the calendar.
+year and have one entry for each quarter of the calendar.
 
 | Field | Meaning |
 |---|---|
-| `warmth` | Mean temperature of the season in degrees Celsius, to a tenth |
+| `warmth` | Mean temperature at the start of the quarter in degrees Celsius, to a tenth |
 | `seasons?` | `Winter`, `Spring`, `Summer` or `Autumn`. The year begins with winter in the north and with summer in the south. Absent in the tropics, and in a calendar that has not four seasons |
+| `parts?` | The seasons the place really has, in order (schema 86): `from`, the first day counted from 0, and `season`, one of `Winter`, `Spring`, `Summer`, `Autumn`, `Thaw`, `Rains` or `Dry`. The days before the first entry belong to the last one. A single entry is a year that is the same all through |
 
-The field describes the ground and never changes. No event depends on it. The viewer adds the trades of the town to say
+The field describes the ground and never changes. Events that name a season use `parts`, and armies and settlers wait for them only with
+[`local-seasons`](../simulation/optional-features.md#local-seasons). The viewer adds the trades of the town to say
 what its people do in each season; that text is not in the export.
 
 ## The trades of a town (schema 77)

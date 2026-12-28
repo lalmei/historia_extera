@@ -101,6 +101,9 @@ public enum WorldFeatures
 
     /// <summary>People the chronicle follows may be miners, fishers, farmers and shepherds.</summary>
     CommonTrades = 1 << 28,
+
+    /// <summary>Armies and settlers wait for the seasons a place really has, the rains among them.</summary>
+    LocalSeasons = 1 << 29,
 }
 
 /// <summary>The names the command line and the export use, and the event kinds that belong to each feature.</summary>
@@ -140,6 +143,7 @@ public static class FeatureNames
         new(WorldFeatures.Raids, "raids", 930, 939),
         new(WorldFeatures.WorkingLives, "working-lives", 940, 959),
         new(WorldFeatures.CommonTrades, "common-trades", 0, -1),
+        new(WorldFeatures.LocalSeasons, "local-seasons", 0, -1),
     };
 
     /// <summary>Those that read the history and never change it.</summary>

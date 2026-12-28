@@ -116,13 +116,13 @@ public sealed class EpithetAndSeasonTests
     public void TheSameQuarterIsWinterInTheNorthAndSummerInTheSouth()
     {
         const int size = 4096;
-        Region north = At(300, 20.0);
-        Region south = At(size - 300, 20.0);
+        Region north = At(1100, 12.0);
+        Region south = At(size - 1100, 12.0);
 
-        Assert.Equal("winter", Seasons.Name(north, 0, 4, size));
-        Assert.Equal("high summer", Seasons.Name(south, 0, 4, size));
-        Assert.Equal("spring", Seasons.Name(north, 1, 4, size));
-        Assert.Equal("autumn", Seasons.Name(south, 1, 4, size));
+        Assert.Equal("winter", Seasons.NameOn(north, 0, 360, size));
+        Assert.Equal("summer", Seasons.NameOn(south, 0, 360, size));
+        Assert.Equal("spring", Seasons.NameOn(north, 90, 360, size));
+        Assert.Equal("autumn", Seasons.NameOn(south, 90, 360, size));
     }
 
     /// <summary>A continent cut from the northern half of a planet is northern to its south edge.</summary>
@@ -135,16 +135,16 @@ public sealed class EpithetAndSeasonTests
         Region bottom = At(size - 100, 25.0);
 
         // Read as pole to pole, the same ground would have midsummer at the turn of the year.
-        Assert.Equal("high summer", Seasons.Name(bottom, 0, 4, size));
+        Assert.Equal("high summer", Seasons.NameOn(bottom, 0, 360, size));
 
         Assert.True(Seasons.Warmth(bottom, 0, 4, size, band) < Seasons.Warmth(bottom, 2, 4, size, band));
-        Assert.Equal("the depth of winter", Seasons.Name(top, 0, 4, size, band));
+        Assert.Equal("the depth of winter", Seasons.NameOn(top, 0, 360, size, band));
 
-        // Twenty degrees from the equator is too near it for a winter with a name.
-        Assert.Null(Seasons.Name(bottom, 0, 4, size, band));
+        // Twenty degrees from the equator is too near it for a winter: it has a dry season then.
+        Assert.Equal("the dry season", Seasons.NameOn(bottom, 0, 360, size, band));
 
         // The far side of the equator has its seasons the other way round.
-        Assert.Equal("winter", Seasons.Name(At(size - 100, 20.0), 2, 4, size, new LatitudeSpan(-20.0, -59.0)));
+        Assert.Equal("winter", Seasons.NameOn(At(size - 100, 20.0), 180, 360, size, new LatitudeSpan(-20.0, -59.0)));
     }
 
     [Fact]
@@ -168,14 +168,14 @@ public sealed class EpithetAndSeasonTests
     [Fact]
     public void TheTropicsAndOddCalendarsNameNoSeason()
     {
-        Assert.Null(Seasons.Name(At(2048, 25.0), 0, 4, 4096));
-        Assert.Null(Seasons.Name(At(300, 10.0), 0, 5, 4096));
+        Assert.Null(Seasons.Quarter(At(2048, 25.0), 0, 4, 4096));
+        Assert.Null(Seasons.Quarter(At(300, 10.0), 0, 5, 4096));
     }
 
     [Fact]
     public void AWinterTooColdToCampaignIsTheDepthOfWinter()
     {
-        Assert.Equal("the depth of winter", Seasons.Name(At(100, -5.0), 0, 4, 4096));
+        Assert.Equal("the depth of winter", Seasons.NameOn(At(1000, 8.0), 0, 360, 4096));
     }
 
     private static string Name(EntityId id) => id.ToString();

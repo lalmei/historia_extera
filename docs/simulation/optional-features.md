@@ -1,7 +1,7 @@
 # Optional features
 
-A world is simulated with a fixed set of systems, and twenty-nine further features can be added to it, one by one or
-all together. Fifteen of them take part in the simulation, so the same seed tells another history with them. The other
+A world is simulated with a fixed set of systems, and thirty further features can be added to it, one by one or
+all together. Sixteen of them take part in the simulation, so the same seed tells another history with them. The other
 fourteen read the finished history and say more about it.
 
 All of them are off by default. With a feature off, a world is exactly what it would be if the feature did not exist.
@@ -57,6 +57,7 @@ the feature.
 | `raids` | Tribes that raid towns, and what the realms do about it | changes | `first-peoples` | yes, with `origins` | 930-939 |
 | `working-lives` | Names on roads, walls and seams, and turning points of ordinary work | changes | | no | 940-959 |
 | `common-trades` | Miners, fishers, farmers and shepherds among the people it follows | changes | | no | |
+| `local-seasons` | Armies and settlers wait for the seasons of each place | changes | | no | |
 | `omens` | Signs in the last 30 years before the end | only reads | | yes, with an ending | 840-849 |
 | `old-omens` | The same signs over the last 100 years | only reads | `omens` | yes, with an ending | |
 | `ruins` | What each ruin was and what is left | only reads | | no | 850-859 |
@@ -454,6 +455,19 @@ letters takes up that work, and about one in two when a parent did. Nobody is ad
 **Limits.** Never for a ruling house, nor in the realms of a written people unless `free-peoples` is on. No office is filled from these
 trades by preference.
 
+### local-seasons
+
+Every world works out the seasons of each place: see [The local year](terrain.md#the-local-year). Without this option they
+only name the time of year. With it, armies and settlers wait for them.
+
+- Ground is open in a quarter of the year when at least half its days are open. A day is open at 2 °C or more, outside the rains.
+- A place that only the rains would close all year is open in its best quarter.
+- A siege in the tropics is lifted when the rains come, as one in the north is when winter does.
+
+**In the export:** nothing of its own. **In the viewer:** the wars and the chronicle.
+
+**Limits.** Trade, harvests and sickness do not follow the local seasons.
+
 ## Features that only read it
 
 With one of these on, the realms, towns, people and wars of a seed stay the same. The file gains a section under
@@ -691,6 +705,7 @@ is on.
 | `raids` | `src/HistoryEngine/Peoples/Raids.cs` |
 | `working-lives` | `src/HistoryEngine/World/WorkingLives.cs`, `src/HistoryEngine/Systems/WorkingLifeSystem.cs` |
 | `common-trades` | `src/HistoryEngine/World/Occupations.cs` |
+| `local-seasons` | `src/HistoryEngine/World/LocalYear.cs`, `Seasons.cs` |
 | `omens`, `old-omens` | `src/HistoryEngine/World/Omens.cs` |
 | `ruins`, `reclaim` | `src/HistoryEngine/Serialization/ExportRuins.cs`, `ExportReclaim.cs`, `Remains.cs` |
 | `rumours` | `src/HistoryEngine/World/Rumours.cs` |

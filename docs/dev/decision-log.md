@@ -9273,6 +9273,50 @@ tribe and does not change. As with `contact`, the last column goes both ways bec
 
 ---
 
+## Seasons of each place — issue #441 (28 December 2026)
+
+Every place had four quarters of 90 days, and the tropics had no season at all. A town at 60° had the same winter as one at 25°.
+
+**Calculated, never stored.** The year of a place comes from its latitude, warmth and rain, which the world already has. No
+random draw is used, and the total rain of a year does not change.
+
+**Names for all, movement by choice.** The lines of the chronicle name the new seasons in every world. Armies and settlers wait
+for them only with `local-seasons`, because that changes the history.
+
+**About 60 days at the least.** The first version let a winter or summer be 45 days. In cool countries spring and autumn then had 135 days each.
+
+**The rains close roads.** Without a rule for places that are wet all year, no army could ever move there, so they
+are open in their best quarter.
+
+Winter outside the tropics, in days, for the 327 towns there founded in seeds 2, 7, 11, 42 and 99 over 600 years:
+
+| Latitude | Towns | Shortest | Median | Longest |
+|---|---:|---:|---:|---:|
+| 20–29° | 115 | 59 | 59 | 59 |
+| 30–39° | 106 | 59 | 59 | 151 |
+| 40–49° | 78 | 109 | 170 | 233 |
+| 50–59° | 17 | 207 | 271 | 313 |
+| 60–69° | 6 | 299 | 327 | 349 |
+| 70–79° | 5 | 360 | 360 | 360 |
+
+Of the 207 towns in the tropics, 182 have one rainy and one dry season, 6 have two of each, 18 have rain all year and 1 is dry all year.
+
+The same five worlds with and without `local-seasons`:
+
+| | Without | With |
+|---|---:|---:|
+| Living towns | 436 | 463 |
+| People | 817,046 | 855,062 |
+| Wars | 177 | 152 |
+| Battles | 759 | 498 |
+| Sieges | 365 | 258 |
+| Sieges lifted | 64 | 117 |
+| Towns sacked | 92 | 53 |
+
+There is less war, since the tropics lose the rainy quarters. People do not rise everywhere: seed 99 has 250,366 against 276,727.
+
+---
+
 ## Ordinary working lives — issue #144 (28 December 2026)
 
 Commissions, books and masterpieces left 47% of grown people with nothing of their own. This adds two options,

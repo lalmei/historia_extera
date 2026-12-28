@@ -416,6 +416,12 @@
         "example": "La fille d’une pêcheuse part en mer comme sa mère.",
         "where": "Les pages des personnes et leur liste."
       },
+      "local-seasons": {
+        "label": "Saisons de chaque lieu",
+        "description": "Armées et colons attendent les saisons que le lieu a vraiment. De longs hivers ferment le grand Nord une bonne partie de l’année, et les pluies ferment les routes des tropiques.",
+        "example": "Un siège dans le Sud chaud est levé à l’arrivée des pluies.",
+        "where": "Les guerres et les sièges de la chronique, et les années où des villes sont fondées."
+      },
       "real-ways": {
         "label": "Chemins réels",
         "description": "Les voyageurs et les armées suivent les vallées, les cols, les rivières et les côtes au lieu de la ligne droite.",
@@ -5032,7 +5038,11 @@
       "high summer": "au cœur de l’été",
       "autumn": "en automne",
       "winter": "en hiver",
-      "the depth of winter": "au plus fort de l’hiver"
+      "the depth of winter": "au plus fort de l’hiver",
+      "the long winter": "pendant le long hiver",
+      "the thaw": "pendant le dégel",
+      "the rains": "pendant la saison des pluies",
+      "the dry season": "pendant la saison sèche"
     },
     "epithet": {
       "the Unbeaten": "l’Invaincu|l’Invaincue",
@@ -8024,6 +8034,8 @@
     "title": "L’année ici",
     "missing": "l’année de la localité",
     "kind": {
+      "Ice": "Le froid ne laisse au mieux que quelques semaines de sol libre : on vit des réserves, des bêtes et de la glace.",
+      "Rainy": "Les pluies règlent l’année : on sème quand elles viennent, on voyage et on bâtit quand elles cessent.",
       "Cold": "L’hiver gèle le sol, et les travaux de la terre doivent tenir dans le reste de l’année.",
       "Cool": "L’hiver arrête les champs sans fermer le pays.",
       "Mild": "L’hiver est doux, et tout continue de pousser.",
@@ -8034,13 +8046,21 @@
       "Spring": "Printemps",
       "Summer": "Été",
       "Autumn": "Automne",
+      "Thaw": "Dégel",
+      "Rains": "Pluies",
+      "Dry": "Saison sèche",
       "All": "Toute l’année"
     },
+    "days": "{days} jours",
     "warmth": "environ {degrees}",
     "quiet": "Rien de propre à cette saison.",
     "crafts": "Sous un toit, on travaille toute l’année : {trades}.",
     "note": "Déduit du climat et des métiers de la localité, pour l’année affichée sur le plan. C’est une année ordinaire : personne ne change de métier avec la saison, et aucun événement de la chronique n’en dépend.",
     "work": {
+      "sowRains": "Labourer et semer à l’arrivée des pluies",
+      "harvestDry": "Moissonner et battre le grain",
+      "toWater": "Mener les troupeaux aux rivières et aux puits",
+      "newGrass": "Suivre l’herbe nouvelle avec les troupeaux",
       "sowSpring": "Labourer et semer les blés de printemps",
       "sowWinter": "Labourer et semer les blés d’hiver",
       "weed": "Désherber les jeunes blés",

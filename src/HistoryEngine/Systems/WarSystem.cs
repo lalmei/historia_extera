@@ -206,11 +206,7 @@ public sealed class WarSystem : ISystem, IEpisodic
     {
         if (!world.Regions.Contains(regionId)) return true;
 
-        Calendar calendar = world.Config.Calendar;
-
-        return Seasons.Campaigning(
-            world.Regions[regionId], season, calendar.SeasonsPerYear,
-            world.Config.WorldSize, world.Config.Latitudes);
+        return Seasons.Open(world, world.Regions[regionId], season);
     }
 
     /// <summary>

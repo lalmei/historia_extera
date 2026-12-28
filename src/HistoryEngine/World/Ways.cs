@@ -444,8 +444,8 @@ internal static class Ways
         int count = world.Config.Calendar.SeasonsPerYear;
         for (int season = 0; season < count; season++)
         {
-            string? name = SeasonIn(Seasons.Name(
-                world.Regions[seat.RegionId], season, count, world.Config.WorldSize, world.Config.Latitudes));
+            string? name = Seasons.Quarter(
+                world.Regions[seat.RegionId], season, count, world.Config.WorldSize, world.Config.Latitudes);
             if (name is null) return Array.Empty<string>();
             names.Add(name);
         }

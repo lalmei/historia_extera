@@ -113,7 +113,8 @@ An ally stays out if it is already fighting or is also allied to the other side.
 
 `war` runs at the start of all four seasons, but an army takes the field only in an open one, of at least 2 °C, worked
 out from the region's mean temperature and its latitude (`Seasons.Campaigning`), so high latitudes can lose the winter
-or more. A war reads the ground of the defender's capital; a siege reads its own.
+or more. With [`local-seasons`](optional-features.md#local-seasons) the length of the real seasons decides, and the rains
+close the tropics. A war reads the ground of the defender's capital; a siege reads its own.
 
 In each open season a war has an 18% chance of an engagement, about one year in two if all four seasons are open. The
 attacker presses until it is clearly behind (a score of -1), and then the defender takes the offensive. The army goes to

@@ -183,6 +183,7 @@ per settlement, full at 2,200. Calamity lowers expansionism, victory raises it, 
 
 Parties leave only in seasons when the region being settled is warm enough (mean of 2 °C or more). A short season gets
 better odds, so a cold frontier fills as fast as a warm one, in summer. Land frozen all year is tried once a year.
+[`local-seasons`](optional-features.md#local-seasons) uses the real length of the seasons, and the rains.
 
 Up to 70 people leave the realm's nearest settlement that has more than 140, and that settlement keeps at least 140. If
 it cannot spare 25, the region is claimed but nobody settles. If no settlement has more than 140, the party of 70 still

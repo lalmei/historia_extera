@@ -52,6 +52,7 @@ and are absent from any other world. The linked page explains how each one is si
 | `contact` | **Its neighbours outside the realms** on a town, and the town a group trades with on the map |
 | `raids` | **Raids from outside the realms** on a town, and the raids of each tribe on the page of your peoples |
 | `working-lives`, `common-trades` | The page of each person, and **Occupation** in the list of people |
+| `local-seasons` | The seasons of wars and sieges in the chronicle |
 | `refugees` | **Where its people went** on an abandoned town, **People it took in** on others, **People who took to the wild here** on a region |
 | `rumours` | **What others say happened here** on a town, **What is told here of the others** on a realm |
 | `omens`, `old-omens` | **Signs before the end** on the overview, when the author of the peoples wrote an ending |
@@ -583,7 +584,8 @@ chronicle does not name them. A named craftsman may have a specialty, shown besi
 forbid or add trades](peoples.md#trades-of-your-own).
 
 **The year here** says what these people do in each season: threshing in winter and harvest in summer in a cold country,
-vines pruned in winter in a mild one, work that goes on all year in the tropics. It lists up to six kinds of work for a
+vines pruned in winter in a mild one, sowing in the rains and building in the dry season in the tropics. Each season is shown
+with the days it lasts there: winter is most of the year in the far north. It lists up to six kinds of work for a
 season, the most common trades first, and follows the year of the plan. It is an ordinary year worked out from the
 climate and the trades, and nobody changes trade with the season.
 

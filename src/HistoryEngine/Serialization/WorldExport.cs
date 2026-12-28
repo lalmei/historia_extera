@@ -252,7 +252,8 @@ public sealed record WorldExport(
     // Version 83 adds Ties to the origins, the guests and the home of a group, a PracticeOrigin, and the EventKinds from 915 to 923 (#427).
     // Version 84 adds Raids and Answers to the origins, and the EventKinds from 930 to 934 (#427).
     // Version 85 adds four Occupations, the person who led a work to the extras of its event, and the EventKinds from 940 to 951 (#144).
-    public const int CurrentSchemaVersion = 85;
+    // Version 86 adds Parts to the year of a settlement, and names in the season of an event for places near the poles and in the tropics (#441).
+    public const int CurrentSchemaVersion = 86;
 }
 
 public sealed record ExportMeta(
@@ -808,7 +809,11 @@ public sealed record ExportSettlement(
 /// <param name="Seasons">
 /// Winter, Spring, Summer or Autumn. Absent in the tropics and in a calendar that has not four seasons.
 /// </param>
-public sealed record ExportTownYear(IReadOnlyList<double> Warmth, IReadOnlyList<string>? Seasons);
+/// <param name="Parts">The seasons the place really has, and the day each begins. One entry is a year that is the same all through.</param>
+public sealed record ExportTownYear(IReadOnlyList<double> Warmth, IReadOnlyList<string>? Seasons, IReadOnlyList<ExportSeasonPart> Parts);
+
+/// <param name="From">Days from 0. What comes before the first entry belongs to the last one.</param>
+public sealed record ExportSeasonPart(int From, SeasonKind Season);
 
 /// <summary>
 /// One stretch of years in which a settlement held a learned craft (#210).

@@ -6,7 +6,7 @@ export const UNSAFE_SEED = 'This seed exceeds the viewer’s safe integer range 
 export const FEATURES = [
   'land', 'mines', 'climate', 'herds', 'markets', 'vassals', 'learning', 'heresies', 'fires', 'omens', 'ruins', 'reclaim',
   'rumours', 'old-omens', 'legends', 'free-legends', 'secrets', 'plots', 'customs', 'nature', 'travel', 'papers', 'free-peoples',
-  'refugees', 'first-peoples', 'contact', 'raids', 'working-lives', 'common-trades',
+  'refugees', 'first-peoples', 'contact', 'raids', 'working-lives', 'common-trades', 'local-seasons',
 ];
 
 /** Features that only say more about another one, and nothing without it. @type {Record<string, string>} */

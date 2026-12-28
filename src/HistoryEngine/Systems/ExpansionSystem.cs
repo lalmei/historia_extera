@@ -120,14 +120,11 @@ public sealed class ExpansionSystem : ISystem
 
             Region target = frontier.Value.Region;
 
-            int open = Seasons.OpenSeasons(
-                target, calendar.SeasonsPerYear, world.Config.WorldSize, world.Config.Latitudes);
+            int open = Seasons.OpenSeasons(world, target);
 
             if (open > 0)
             {
-                if (!Seasons.Campaigning(
-                        target, season, calendar.SeasonsPerYear,
-                        world.Config.WorldSize, world.Config.Latitudes))
+                if (!Seasons.Open(world, target, season))
                 {
                     continue;
                 }

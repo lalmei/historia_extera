@@ -752,7 +752,9 @@ public static class WorldExporter
         }
 
         IReadOnlyList<string> names = Ways.SeasonsAt(world, settlement);
-        return new ExportTownYear(warmth, names.Count == 0 ? null : names);
+        LocalYear local = LocalYear.Of(ground, world.Config.Calendar.DaysPerYear, size, world.Config.Latitudes);
+        return new ExportTownYear(
+            warmth, names.Count == 0 ? null : names, local.Parts.Select(part => new ExportSeasonPart(part.From, part.Kind)).ToList());
     }
 
     /// <summary>The settlement's learned crafts in order of arrival, or null if it never held one.</summary>

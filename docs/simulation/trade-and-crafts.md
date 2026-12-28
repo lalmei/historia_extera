@@ -277,14 +277,16 @@ rules.
 Nothing in the history depends on this list, which only describes a town from its size and situation. A pack of peoples
 can rename, forbid or add trades: see [Trades of your own](../guide/peoples.md#trades-of-your-own).
 
-The page of a town also shows the year of these people, season by season. It depends on the coldest season of the place:
+The page of a town also shows the year of these people, season by season. It depends on the coldest season of the place, and in the
+tropics on the [rains](terrain.md#the-local-year):
 
-| Coldest season | The year |
+| Climate | The year |
 |---|---|
 | 0 °C or less | The ground freezes. One sowing in spring, and animals are fed under cover in winter |
 | Above 0 °C and below 10 °C | The fields stop in winter. Grain is sown in autumn and in spring |
 | 10 °C or more | Things grow through the winter. Grain is sown in autumn and threshed in summer |
-| No named seasons (the tropics) | One list for the whole year |
+| Under 10 °C on the warmest day | No summer. The field work of the year is done in the thaw, if there is one |
+| The tropics | Sowing in the rains, harvest and building in the dry season. One list where the year is the same all through |
 
 Each work belongs to one or more trades, and a town without them does not do it. The table is in
 `viewer/src/app/townYear.ts`. A trade that a pack adds has no work in it.

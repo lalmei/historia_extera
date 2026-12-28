@@ -229,8 +229,22 @@ Below 2 °C (`CampaignFloor`) a season is closed:
 - Realms do not send settlers there. The chance in the open seasons is raised to match, so cold country is settled at
   the same yearly rate, only at other times of year. Ground that never thaws gets one chance a year.
 
-Some events, such as a battle in the depth of winter, mention the season in their wording. Places near the equator get
-no such wording.
+### The local year
+
+The quarters are the same everywhere, but the seasons of a place are not (`LocalYear`). They follow from its latitude, its
+warmth on each day and its rain:
+
+| Season | When |
+|---|---|
+| Winter | Below 5 °C. About 60 days at the least |
+| Summer | Above 15 °C. About 60 days at the least, unless the warmest day stays under 10 °C |
+| Spring and autumn | Between the two |
+| Thaw | Takes the place of the other three where the warmest day stays under 10 °C |
+| Rains and dry season | In the tropics, within 22.5° of the equator. The rains follow the sun a month behind it, twice a year near the equator and once further out. The more rain a place has, the longer they last. A desert is dry all year |
+
+Some events, such as a battle in the depth of winter or a siege in the rains, mention the season of the place in their
+wording. A place whose year is the same all through gets no such wording. Armies and settlers follow the quarters
+above, unless [`local-seasons`](optional-features.md#local-seasons) is on.
 
 The harvest is worked out once for the whole year. See [People and towns](settlements.md) and [Plague, disaster and
 hardship](calamities.md).

@@ -51,10 +51,10 @@ function YearHere({ world, settlement, year }: { world: World; settlement: Settl
     <Panel title={tr('title')}>
       <p className="mb-3 text-sm text-[var(--ink-soft)]">{tr(`kind.${found.kind}`)}</p>
       <div className="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
-        {found.seasons.map(({ name, warmth, works }, index) => (
+        {found.seasons.map(({ name, days, warmth, works }, index) => (
           <section key={index} className={name ? undefined : 'sm:col-span-2'}>
             <h3 className="flex justify-between gap-3 text-xs uppercase tracking-wide text-[var(--ink-faint)]">
-              <span>{tr(`season.${name ?? 'All'}`)}</span>
+              <span>{tr(`season.${name ?? 'All'}`)}{days !== undefined && <span className="normal-case"> · {tr('days', { days })}</span>}</span>
               <span className="tabular-nums normal-case">{tr('warmth', { degrees: degrees(warmth) })}</span>
             </h3>
             {works.length === 0 ? <p className="mt-1 text-[var(--ink-faint)]">{tr('quiet')}</p> : (

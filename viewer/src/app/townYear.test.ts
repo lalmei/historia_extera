@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { translateIn } from './i18n/translations.ts';
 import { TRADE_NAMES } from './trades.ts';
-import { MOST_WORKS, SEASONS, townYear, UNDER_A_ROOF, WORKS, YEAR_KINDS, yearKind } from './townYear.ts';
+import { LOCAL_SEASONS, MOST_WORKS, townYear, UNDER_A_ROOF, WORKS, YEAR_KINDS, yearKind } from './townYear.ts';
 
 const NORTH = ['Winter', 'Spring', 'Summer', 'Autumn'];
 const SOUTH = ['Summer', 'Autumn', 'Winter', 'Spring'];
@@ -12,12 +12,12 @@ const worksIn = (warmth: number[], seasons: string[] | undefined, name?: string,
   townYear({ year: { warmth, seasons } }, here)!.seasons.find((season) => season.name === name)!.works.map(({ id }) => id);
 
 test('a cold, a cool, a mild and a tropical town have four different years', () => {
-  assert.equal(yearKind([-8, 2, 12, 2], NORTH), 'Cold');
-  assert.equal(yearKind([4, 10, 16, 10], NORTH), 'Cool');
-  assert.equal(yearKind([12, 16, 21, 16], NORTH), 'Mild');
-  assert.equal(yearKind([24, 25, 26, 25], undefined), 'Even');
+  assert.equal(yearKind({ warmth: [-8, 2, 12, 2], seasons: NORTH }), 'Cold');
+  assert.equal(yearKind({ warmth: [4, 10, 16, 10], seasons: NORTH }), 'Cool');
+  assert.equal(yearKind({ warmth: [12, 16, 21, 16], seasons: NORTH }), 'Mild');
+  assert.equal(yearKind({ warmth: [24, 25, 26, 25] }), 'Even');
   // High ground near the equator is cold all year, and still has no winter to name.
-  assert.equal(yearKind([-1, 0, 1, 0], undefined), 'Even');
+  assert.equal(yearKind({ warmth: [-1, 0, 1, 0] }), 'Even');
 
   const years = [[-8, 2, 12, 2], [4, 10, 16, 10], [12, 16, 21, 16]].map((warmth) => JSON.stringify(townYear({ year: { warmth, seasons: NORTH } }, farm)!.seasons.map(({ works }) => works)));
   years.push(JSON.stringify(townYear({ year: { warmth: [24, 25, 26, 25] } }, farm)!.seasons.map(({ works }) => works)));
@@ -34,6 +34,21 @@ test('the fields rest in a cold winter, and the seasons follow the ground', () =
   const south = townYear({ year: { warmth: [12, 2, -8, 2], seasons: SOUTH } }, farm)!;
   assert.deepEqual(south.seasons.map(({ name }) => name), SOUTH);
   for (const season of NORTH) assert.deepEqual(worksIn([12, 2, -8, 2], SOUTH, season), worksIn(cold, NORTH, season));
+});
+
+test('a place has the seasons its own year has', () => {
+  const parts = [{ from: 10, season: 'Dry' as const }, { from: 130, season: 'Rains' as const }];
+  const year = townYear({ year: { warmth: [24, 25, 26, 25], parts } }, farm)!;
+  assert.equal(year.kind, 'Rainy');
+  assert.deepEqual(year.seasons.map(({ name, days }) => [name, days]), [['Dry', 120], ['Rains', 240]]);
+  assert.ok(year.seasons[0].works.some(({ id }) => id === 'harvestDry') && year.seasons[1].works.some(({ id }) => id === 'sowRains'));
+  assert.ok(!year.seasons.some(({ works }) => works.some(({ id }) => id === 'fieldsAlways')));
+
+  const ice = townYear({ year: { warmth: [-20, -6, 8, -6], seasons: NORTH, parts: [{ from: 160, season: 'Thaw' }, { from: 200, season: 'Winter' }] } }, farm)!;
+  assert.equal(ice.kind, 'Ice');
+  assert.deepEqual(ice.seasons.map(({ days }) => days), [40, 320]);
+  assert.ok(ice.seasons[0].warmth > ice.seasons[1].warmth);
+  assert.equal(townYear({ year: { warmth: [24, 25, 26, 25], parts: [{ from: 0, season: 'Rains' }] } }, farm)!.kind, 'Even');
 });
 
 test('a town only does the work of the trades it has', () => {
@@ -62,7 +77,7 @@ test('every work names trades of the engine and has its words in both languages'
   assert.deepEqual([...WORKS.flatMap(({ of }) => of), ...UNDER_A_ROOF].filter((trade) => !TRADE_NAMES[trade]), []);
 
   const wanted = [
-    ...WORKS.map(({ id }) => `work.${id}`), ...YEAR_KINDS.map((kind) => `kind.${kind}`), ...SEASONS.map((season) => `season.${season}`),
+    ...WORKS.map(({ id }) => `work.${id}`), ...YEAR_KINDS.map((kind) => `kind.${kind}`), ...LOCAL_SEASONS.map((season) => `season.${season}`),
     'season.All',
   ];
   for (const language of ['en', 'fr'] as const) {

@@ -505,6 +505,12 @@
         "example": "A fisher's daughter goes to sea like her mother.",
         "where": "The pages of people and the list of people."
       },
+      "local-seasons": {
+        "label": "Seasons of each place",
+        "description": "Armies and settlers wait for the seasons a place really has. Long winters close the far north for most of the year, and the rains close the roads of the tropics.",
+        "example": "A siege in the hot south is lifted when the rains come.",
+        "where": "The wars and sieges of the chronicle, and the years when towns are founded."
+      },
       "real-ways": {
         "label": "Real ways",
         "description": "Travellers and armies follow valleys, passes, rivers and coasts instead of a straight line.",
@@ -2769,6 +2775,8 @@
     "title": "The year here",
     "missing": "the year of the town",
     "kind": {
+      "Ice": "The cold leaves a few weeks of open ground at most, and people live by what they stored, their beasts and the ice.",
+      "Rainy": "The rains rule the year: people sow when they come, and travel and build when they stop.",
       "Cold": "Winter freezes the ground, and the work of the land has to fit into the rest of the year.",
       "Cool": "Winter stops the fields without closing the country.",
       "Mild": "Winter is mild, and things go on growing through it.",
@@ -2779,13 +2787,21 @@
       "Spring": "Spring",
       "Summer": "Summer",
       "Autumn": "Autumn",
+      "Thaw": "Thaw",
+      "Rains": "Rains",
+      "Dry": "Dry season",
       "All": "All year"
     },
+    "days": "{days} days",
     "warmth": "about {degrees}",
     "quiet": "Nothing that belongs to this season alone.",
     "crafts": "Under a roof, work goes on all year: {trades}.",
     "note": "Worked out from the climate and the trades of the town in the year shown on the plan. It describes an ordinary year: nobody changes trade with the season, and no event of the chronicle depends on it.",
     "work": {
+      "sowRains": "Plough, and sow as the rains come",
+      "harvestDry": "Harvest the grain and thresh it",
+      "toWater": "Drive the herds to the rivers and wells",
+      "newGrass": "Follow the new grass with the herds",
       "sowSpring": "Plough, and sow the spring grain",
       "sowWinter": "Plough, and sow the winter grain",
       "weed": "Weed the young grain",

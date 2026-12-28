@@ -424,17 +424,9 @@ internal static partial class Papers
     private static string? SeasonOf(WorldState world, EntityId place, int day)
     {
         Calendar calendar = world.Config.Calendar;
-        string? name = Seasons.Name(
+        return Seasons.Quarter(
             world.Regions[world.Settlements[place].RegionId], day / calendar.DaysPerSeason, calendar.SeasonsPerYear,
             world.Config.WorldSize, world.Config.Latitudes);
-        return name switch
-        {
-            "spring" => "Spring",
-            "summer" or "high summer" => "Summer",
-            "autumn" => "Autumn",
-            "winter" or "the depth of winter" => "Winter",
-            _ => null,
-        };
     }
 
     /// <summary>
