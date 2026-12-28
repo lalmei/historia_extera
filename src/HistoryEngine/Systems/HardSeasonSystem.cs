@@ -40,6 +40,7 @@ public sealed class HardSeasonSystem : ISystem
                 TownStores stores = state.Of(town);
                 if (quarter == place.Hungry && stores.Owed > 0)
                 {
+                    world.Features.Supply?.Relieve(world, state, town, stores, quarter, year);
                     int lost = Starve(world, state, realm, town, region, stores, year);
                     if (lost > 0) (hungry, starved) = (hungry + 1, starved + lost);
                     if (worst is null || town.Population > worst.Population) worst = town;

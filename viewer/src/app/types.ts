@@ -12,7 +12,7 @@ import type { ExportFeatures } from './features/index.ts';
  */
 
 /** The schema the current engine writes. `compat.ts` has the oldest one the viewer reads. */
-export const SCHEMA_VERSION = 89;
+export const SCHEMA_VERSION = 90;
 
 /**
  * Whether an event carries the history or merely records a life.
@@ -1848,6 +1848,8 @@ export interface Support {
   fromSite: number;
   fromLand: number;
   fromTrade: number;
+  /** What it gives up to feed others, in people (schema 90). */
+  sent?: number;
   /** 0–1. One means nothing else is near enough to compete for the fields. */
   landShare: number;
   /** Summed live traffic of every trade route reaching the settlement. */

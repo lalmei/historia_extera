@@ -170,7 +170,7 @@ const WEIGHTS: Readonly<Record<string, number>> = {
   SettlementFounded: 2.2, SettlementFortified: 1.4, SettlementPromoted: 0.8, SettlementDeclined: 0.6, RulerCrowned: 1.9, RegencyBegan: 2,
   HouseOfLettersFounded: 2, HouseOfLettersLost: 2.6, HolySiteFounded: 1.2, TechniqueFound: 3, TechniqueLost: 2.6, TechniqueRestored: 2.6,
   TechniqueReached: 1.4, MineWorkedOut: 2.4, MiningRush: 2.2, FieldsWornOut: 2, LastWoodFelled: 2.2, FisheryFailed: 2, FisheryReturned: 1.2,
-  StoresHeld: 1.2, WintersLearned: 2.2, HarvestLeftStanding: 1.4,
+  StoresHeld: 1.2, WintersLearned: 2.2, HarvestLeftStanding: 1.4, GrainLevied: 2, FedByRoads: 1.8, StoresSent: 1.8,
   MurrainBegan: 1.8, ClimatePeriodBegan: 2.6, AshDimmedSun: 2.8, OmenSeen: 2.8, OmenRemembered: 2.2, DearYear: 2, CoinDebased: 2.2,
   CoinReformed: 1.8, MarketRuined: 1.8, CompanyRaised: 2, CompanyTurnedRobber: 2.2, BrigandageWorsened: 1.6, ArtifactTaken: 2.4,
   ArtifactLost: 1.6, ArtifactDestroyed: 2, ArtifactClaimed: 2.4, ArtifactRecovered: 2, RoadPaved: 1, EpithetEarned: 1,

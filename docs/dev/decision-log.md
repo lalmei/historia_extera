@@ -9273,6 +9273,39 @@ tribe and does not change. As with `contact`, the last column goes both ways bec
 
 ---
 
+## Food and goods that really move — issue #430 (28 December 2026)
+
+A road raised the limit of the towns at both its ends, and nobody gave anything up. With `moved-goods` a town receives what another has sent.
+
+**The old number became a ceiling.** The trade part of the limit now says what a town can pay for. Whether it gets that depends on who has food to spare.
+
+**A town buys ahead of its people.** It first bought for 10% more people than it had. That left it almost no room to grow, and the world ended with 37%
+fewer people. It now buys for up to 45% more.
+
+**Small places do not buy.** Every village with a road bought a little and none was left to sell. A place now buys only if its trade could feed a quarter of its people.
+
+**The capital lost its bonus.** It was worth 40% of its limit and came from nowhere. A levy on the towns of the realm replaces it.
+
+**Villages till more when a town calls,** up to 35%, so that a hungry world does something about it before its towns shrink.
+
+Seeds 2, 7, 11, 42 and 99, with no other option:
+
+| | 300 years, without | with | 600 years, without | with |
+|---|---:|---:|---:|---:|
+| Living towns | 260 | 240 | 436 | 395 |
+| People | 489,058 | 370,323 | 817,046 | 613,621 |
+| Towns of 3,000 people or more | 47 | 33 | 86 | 46 |
+| Places under 1,000 | 138 | 134 | 177 | 191 |
+| Abandoned towns | 14 | 13 | 98 | 103 |
+| Recorded famines | 324 | 287 | 1,856 | 1,697 |
+| Wars | 66 | 39 | 177 | 140 |
+| People fed by the roads | 144,734 | 54,696 | 320,773 | 111,310 |
+
+In the last year of the 600, 16% of all food was sent, 6% of that was lost on the way, and a fifth was taken by the realms. The largest towns are not much smaller:
+seed 11 even ends with one of 12,168 people against 8,177. Seed 2, which is poor and scattered, keeps fewer than half of its people.
+
+---
+
 ## Seasons that matter — issue #440, step 3 (28 December 2026)
 
 A harvest failed without a cause, killed at once, and winter was a disaster like another. With `hard-seasons` each town lives by its own year.

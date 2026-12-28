@@ -687,4 +687,15 @@ public enum EventKind
 
     /// <summary>A realm was at war while its crops stood in the field.</summary>
     HarvestLeftStanding = 972,
+
+    // ---- Goods that travel (980), with WorldFeatures.MovedGoods ----
+
+    /// <summary>A realm took grain from its villages for its capital.</summary>
+    GrainLevied = 980,
+
+    /// <summary>A town had come to eat more from the roads than from its own country.</summary>
+    FedByRoads = 981,
+
+    /// <summary>A town sent its stores to one that was starving. Needs <c>HardSeasons</c> too.</summary>
+    StoresSent = 982,
 }

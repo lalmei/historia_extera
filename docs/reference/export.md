@@ -9,7 +9,7 @@ export, which is not part of this contract and is tied to one engine build. The 
 contain a complete generation recipe, so retain the original configuration and external terrain for
 reproduction.
 
-The current engine writes schema 89. The current viewer reads schemas 28 through 89. There is
+The current engine writes schema 90. The current viewer reads schemas 28 through 90. There is
 no checked-in JSON Schema file: the authoritative writer shape is
 `src/HistoryEngine/Serialization/WorldExport.cs`, and the matching consumer shape is
 `viewer/src/app/types.ts` plus `viewer/src/app/compat.ts`.
@@ -129,7 +129,7 @@ this page describe `basis`, `slips`, `teaches`, `authorTitle`, `authorHouseId`, 
 | `foundedYear`, `abandonedYear?` | An abandoned settlement stays in the list. |
 | `specialization`, `specializedYear?` | `None`, `Farming`, `Pastoral`, `Fishing`, `Mining`, `Trade`, `Crafts`, `Shrine` or `Military`. |
 | `isCapital`, `isFortified`, `religionId?`, `convertedYear?`, `fortunes` | Its state at the end. |
-| `support?` | Why it holds the people it does: `capacity`, its parts `fromSite`, `fromLand` and `fromTrade`, `landShare`, `routeTraffic`, and the `principal` part. Absent for an abandoned settlement. |
+| `support?` | Why it holds the people it does: `capacity`, its parts `fromSite`, `fromLand` and `fromTrade`, `landShare`, `routeTraffic`, the `principal` part, and with `moved-goods` what it `sent` away (schema 90). Absent for an abandoned settlement. |
 | `craftSupplyChanges?`, `practices?`, `trades?` | See [craft supply](#settlement-craft-supply-history-schema-69), [crafts](#settlement-crafts-schema-72) and [trades](#the-trades-of-a-town-schema-77). |
 | `year?` | See [the year of a town](#the-year-of-a-town-schema-79). |
 
@@ -205,6 +205,7 @@ schema 55.
 | `local-seasons` | none of its own | none |
 | `nomads` | [`nomads`](#herding-communities-schema-88) (schema 88) | yes |
 | `hard-seasons` | [`hardSeasons`](#bad-seasons-schema-89) (schema 89) | yes |
+| `moved-goods` | [`supply`](#food-and-goods-on-the-roads-schema-90) (schema 90) | yes |
 
 A part whose lists are all empty is written as `{}`. `omens` is absent when no sign was seen, `ruins` when nothing was
 left behind,
@@ -641,6 +642,17 @@ A world made with `--with hard-seasons` has `features.hardSeasons`. `meta.genera
 | `towns[]` | `townId`, the quarters `harvest`, `hungry` and `winter` (omitted where no winter kills), `stores` and `room` in shares of a year's food (omitted once abandoned), and `hungerDead`, `winterDead` and `saved`, omitted at zero |
 | `realms[]` | `realmId`, `readiness` from 0 to 1, `hardYears`, and `reached`, the years it came to keep larger stores and then to be ready for hard winters |
 | `bad[]` | `year`, `realmId`, `cause` (`Frost`, `Rain` or `Drought`, omitted for a hard winter), `towns` hit and `dead` |
+
+## Food and goods on the roads (schema 90)
+
+A world made with `--with moved-goods` has `features.supply`. Every amount is a number of people: what that many use in a year.
+
+| Field | Meaning |
+|---|---|
+| `towns[]` | `townId`, `made` and `need` (lists of five: grain, metal, cloth, salt, timber; omitted once abandoned), `effort`, the share of land tilled beyond the ordinary, and `fedByRoads`, the year it came to eat more from the roads than from its own country |
+| `moved[]` | The loads of the last year: `fromId`, `toId`, `good` (`Grain`, `Metal`, `Cloth`, `Salt` or `Timber`), `sent`, `arrived`, and `levied` when the realm took it |
+| `years[]` | The food of the whole world every ten years and in the last one: `made`, `sent`, `arrived` and `levied` |
+| `stores?` | Stores sent to starving towns over the history, with `hard-seasons`: `times`, `sent` and `arrived` |
 
 ## The year of a town (schema 79)
 

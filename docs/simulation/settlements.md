@@ -33,6 +33,8 @@ year (`PopulationSystem.SupportFor`). It has three parts:
 
 Because fertility is squared, poor land supports very few.
 
+The food behind the roads part is not taken from anybody, except with [`moved-goods`](optional-features.md#moved-goods).
+
 Settlements less than 700 units apart also compete for the same fields (`Hinterland`). The pull of each is the square
 root of its population, and falls off with distance. A village beside a city stays a village, while the same village
 alone on a frontier keeps all its fields.

@@ -818,7 +818,8 @@ public static class WorldExporter
             FromTrade: (int)Math.Round(support.FromTrade),
             LandShare: Math.Round(support.LandShare, 3),
             RouteTraffic: Math.Round(support.RouteTraffic, 3),
-            Principal: support.Principal);
+            Principal: support.Principal,
+            Sent: support.Sent >= 0.5 ? (int)Math.Round(support.Sent) : null);
     }
 
     private static List<ExportTradeRoute> BuildTradeRoutes(WorldState world)

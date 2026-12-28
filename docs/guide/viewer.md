@@ -55,6 +55,7 @@ and are absent from any other world. The linked page explains how each one is si
 | `local-seasons` | The seasons of wars and sieges in the chronicle |
 | `nomads` | **Herders** on the map, **Life with the herds** on a town |
 | `hard-seasons` | **Stores and bad seasons** on a town, **Getting through bad seasons** on a realm |
+| `moved-goods` | **Food and goods on its roads** on a town |
 | `refugees` | **Where its people went** on an abandoned town, **People it took in** on others, **People who took to the wild here** on a region |
 | `rumours` | **What others say happened here** on a town, **What is told here of the others** on a realm |
 | `omens`, `old-omens` | **Signs before the end** on the overview, when the author of the peoples wrote an ending |
@@ -612,6 +613,9 @@ has **Life with the herds**: where its people are in each quarter, their beasts,
 
 With `hard-seasons`, the page of a town has **Stores and bad seasons**: when it harvests, when its stores are lowest, how long its food would
 last, and whom hunger and cold killed. The page of a realm has **Getting through bad seasons**: how ready it is, and its worst years.
+
+With `moved-goods`, the page of a town has **Food and goods on its roads**: the towns its food comes from and goes to, what its realm took, and
+how much metal, cloth, salt and timber it makes, needs, receives and sends.
 
 The page of a town can also have **Fire and water** (`fires`), **Techniques it knows** (`learning`) and **What others
 say happened here** (`rumours`); the page of a realm has **What is told here of the others** (`rumours`); the page of

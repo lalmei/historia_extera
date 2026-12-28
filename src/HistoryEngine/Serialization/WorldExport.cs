@@ -256,7 +256,8 @@ public sealed record WorldExport(
     // Version 87 adds LikelyDay to an event (#440).
     // Version 88 adds Features.Nomads and the EventKinds from 960 to 966 (#428).
     // Version 89 adds Features.HardSeasons, SeasonHarshness to Meta.Generation, and the EventKinds from 970 to 972 (#440).
-    public const int CurrentSchemaVersion = 89;
+    // Version 90 adds Features.Supply, Sent to the support of a settlement, and the EventKinds from 980 to 982 (#430).
+    public const int CurrentSchemaVersion = 90;
 }
 
 public sealed record ExportMeta(
@@ -866,7 +867,8 @@ public sealed record ExportSupport(
     int FromTrade,
     double LandShare,
     double RouteTraffic,
-    SupportSource Principal);
+    SupportSource Principal,
+    int? Sent = null);
 
 /// <summary>
 /// One durable commercial connection: its topology, its economic history, and the way over the

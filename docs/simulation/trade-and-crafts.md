@@ -338,7 +338,7 @@ a size, and can be emptied. With `markets`, ore has a price.
 
 ## Limits of the model
 
-- Routes carry no named goods, and there is no toll, tariff or merchant fleet in a default world.
+- Routes carry no named goods, except with [`moved-goods`](optional-features.md#moved-goods), and there is no toll, tariff or merchant fleet in a default world.
 - Distance for trade is always the straight line, even with real ways.
 - Ways and roads are known to 64 units. They show which valley, not which side of the river.
 - A yard anywhere in a realm serves every port of that realm.

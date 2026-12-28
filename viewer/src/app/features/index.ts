@@ -19,6 +19,7 @@ import type { ExportLegends } from './legends.ts';
 import type { ExportRefugees } from './refugees.ts';
 import type { ExportNomads } from './nomads.ts';
 import type { ExportHardSeasons } from './hardSeasons.ts';
+import type { ExportSupply } from './supply.ts';
 import type { ExportRumours } from './rumours.ts';
 
 /** What a world made with optional features has beyond the others (schema 78). */
@@ -45,4 +46,5 @@ export interface ExportFeatures {
   refugees?: ExportRefugees;
   nomads?: ExportNomads;
   hardSeasons?: ExportHardSeasons;
+  supply?: ExportSupply;
 }

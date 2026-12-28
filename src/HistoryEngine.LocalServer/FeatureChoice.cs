@@ -15,7 +15,7 @@ public static class FeatureChoice
         "land", "mines", "climate", "herds", "markets", "vassals", "learning", "heresies", "fires", "omens", "ruins",
         "reclaim", "rumours", "old-omens", "legends", "free-legends", "secrets", "plots", "customs", "nature",
         "travel", "papers", "free-peoples", "refugees", "first-peoples",
-        "contact", "raids", "working-lives", "common-trades", "local-seasons", "nomads", "hard-seasons",
+        "contact", "raids", "working-lives", "common-trades", "local-seasons", "nomads", "hard-seasons", "moved-goods",
     ];
 
     /// <summary>The names that are features, each once and in order, from a list or from text. The rest is ignored.</summary>

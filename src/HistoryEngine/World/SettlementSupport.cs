@@ -23,6 +23,9 @@ public readonly record struct SettlementSupport(
     double LandShare,
     double RouteTraffic)
 {
+    /// <summary>What it gives up to feed others, in people. Only with <see cref="WorldFeatures.MovedGoods"/>.</summary>
+    public double Sent { get; init; }
+
     /// <summary>
     /// The floor under every settlement's capacity.
     /// </summary>
@@ -34,7 +37,7 @@ public readonly record struct SettlementSupport(
     public const double Floor = 40.0;
 
     /// <summary>How many people the settlement can support, all sources together.</summary>
-    public double Capacity => Math.Max(Floor, FromSite + FromLand + FromTrade);
+    public double Capacity => Math.Max(Floor, FromSite + FromLand + FromTrade - Sent);
 
     /// <summary>Which of the three sources is doing the most work.</summary>
     /// <remarks>

@@ -110,6 +110,9 @@ public enum WorldFeatures : long
 
     /// <summary>Harvests fail for a reason, hunger comes before the next one, and winters kill.</summary>
     HardSeasons = 1L << 31,
+
+    /// <summary>Food and goods travel the roads, and what one town receives another has sent.</summary>
+    MovedGoods = 1L << 32,
 }
 
 /// <summary>The names the command line and the export use, and the event kinds that belong to each feature.</summary>
@@ -152,6 +155,7 @@ public static class FeatureNames
         new(WorldFeatures.LocalSeasons, "local-seasons", 0, -1),
         new(WorldFeatures.Nomads, "nomads", 960, 969),
         new(WorldFeatures.HardSeasons, "hard-seasons", 970, 979),
+        new(WorldFeatures.MovedGoods, "moved-goods", 980, 989),
     };
 
     /// <summary>Those that read the history and never change it.</summary>

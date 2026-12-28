@@ -434,6 +434,12 @@
         "example": "La pluie pourrit la moisson. La ville vit de ses réserves jusqu’au printemps, puis souffre de la faim une saison.",
         "where": "Les pages des villes et des royaumes, et la chronique."
       },
+      "moved-goods": {
+        "label": "Des biens qui voyagent vraiment",
+        "description": "La nourriture qu’une ville reçoit a quitté une autre. Les villages nourrissent les cités, un royaume peut prendre leur grain pour sa capitale, et le métal, le bois, le sel et le tissu voyagent aussi. Il y a moins d’habitants et moins de grandes villes.",
+        "example": "Une ville minière perd sa seule route. Elle ne peut plus vendre son métal ni acheter de pain, et elle se vide.",
+        "where": "Les pages des villes, et la chronique."
+      },
       "real-ways": {
         "label": "Chemins réels",
         "description": "Les voyageurs et les armées suivent les vallées, les cols, les rivières et les côtes au lieu de la ligne droite.",
@@ -1341,6 +1347,9 @@
     "WintersLearned.ready": "La population {de}{subject} sait désormais passer les hivers durs : les réserves sont pleines, les toits solides et les routes ouvertes plus longtemps.",
     "WintersLearned": "La population {de}{subject} sait mieux passer les mauvaises saisons.",
     "HarvestLeftStanding": "Les hommes {de}{subject} sont à la guerre quand les blés sont mûrs, et une partie de la moisson reste sur pied.",
+    "GrainLevied": "Le pouvoir {de}{subject} prend le grain de {data:villages} localités pour nourrir {object}.",
+    "FedByRoads": "{subject} vit désormais plus de la nourriture venue par les routes que de ses propres champs. La plus grande part vient {de}{object}.",
+    "StoresSent": "{subject} envoie une partie de ses réserves à {object}, où la faim tue.",
     "MurrainBegan": "{cap}{le}{frdata:name} se déclare parmi les {frdata:beasts} {de}{subject}.",
     "MurrainEnded": "{cap}{le}{frdata:name} prend fin[ après {frdata:years}][ et a touché les troupeaux de {frdata:reached} localités].",
     "FisheryFailed": "À {subject}, les filets remontent vides : trop de pêche a vidé les eaux.",
@@ -1583,6 +1592,9 @@
     "StoresHeld": "Réserves qui suffisent",
     "WintersLearned": "Savoir passer l’hiver",
     "HarvestLeftStanding": "Moisson laissée sur pied",
+    "GrainLevied": "Grain pris aux villages",
+    "FedByRoads": "Ville nourrie par les routes",
+    "StoresSent": "Réserves envoyées",
     "MurrainBegan": "Début d’une maladie des bêtes",
     "MurrainEnded": "Fin d’une maladie des bêtes",
     "FisheryFailed": "Eaux vidées par la pêche",
@@ -1774,6 +1786,34 @@
       "NoPasture": "il ne leur restait aucun pâturage",
       "LostHerds": "il leur restait trop peu de bêtes"
     }
+  },
+  "supply": {
+    "title": "Vivres et marchandises sur ses routes",
+    "grown": "Nourriture produite",
+    "eaten": "Nourriture nécessaire",
+    "feeds": "pour {n} personnes",
+    "from": "Nourriture reçue : pour {n} personnes",
+    "to": "Nourriture envoyée : pour {n} personnes",
+    "levied": "prise par le royaume",
+    "more": "et {n} de plus",
+    "effort": "Terres cultivées en plus",
+    "percent": "{n} %",
+    "fedByRoads": "Plus nourrie par les routes que par ses terres depuis",
+    "column": {
+      "good": "Biens",
+      "made": "Produit",
+      "used": "Nécessaire",
+      "in": "Reçu",
+      "out": "Envoyé"
+    },
+    "goods": {
+      "Grain": "Nourriture",
+      "Metal": "Métal",
+      "Cloth": "Tissu",
+      "Salt": "Sel",
+      "Timber": "Bois"
+    },
+    "note": "Pendant la dernière année de l’histoire. Chaque nombre est le nombre de personnes servies pendant un an. Une partie de chaque chargement se perd en route."
   },
   "hardSeasons": {
     "town": "Réserves et mauvaises saisons",

@@ -34,6 +34,8 @@ public sealed class FeatureStates
 
     public HardSeasons? HardSeasons { get; set; }
 
+    public Supply? Supply { get; set; }
+
     internal const string EndOfMines = "the end of its mines", WornOutFields = "worn-out fields";
 
     /// <summary>What a failing town failed of, when a feature knows better than "hardship".</summary>

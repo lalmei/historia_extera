@@ -754,6 +754,9 @@ Set(EventKind.HerdersBegan, "The people of {subject} live with their {data:beast
         SetKeyed(EventKind.WintersLearned, "ready", "The people of {subject} had learned to live through hard winters: stores were full, roofs were sound and roads stayed open longer.");
         Set(EventKind.WintersLearned, "The people of {subject} had learned to get through bad seasons.");
         Set(EventKind.HarvestLeftStanding, "The men of {subject} were at war when the crops were ripe, and part of the harvest was left standing.");
+        Set(EventKind.GrainLevied, "{subject} took grain from {data:villages} of its towns and villages to feed {object}.");
+        Set(EventKind.FedByRoads, "{subject} had come to live more on food from the roads than on its own fields. Most of it came from {object}.");
+        Set(EventKind.StoresSent, "{subject} sent part of its stores to {object}, where people were starving.");
         Set(EventKind.MurrainBegan, "{the}{data:name} broke out among the {data:beasts} of {subject}.");
         Set(EventKind.MurrainEnded,
             "{the}{data:name} was over[ after {data:years}][, having reached the herds of {data:reached} towns].");

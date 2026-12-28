@@ -1,7 +1,7 @@
 # Optional features
 
-A world is simulated with a fixed set of systems, and thirty-two further features can be added to it, one by one or
-all together. Eighteen of them take part in the simulation, so the same seed tells another history with them. The other
+A world is simulated with a fixed set of systems, and thirty-three further features can be added to it, one by one or
+all together. Nineteen of them take part in the simulation, so the same seed tells another history with them. The other
 fourteen read the finished history and say more about it.
 
 All of them are off by default. With a feature off, a world is exactly what it would be if the feature did not exist.
@@ -60,6 +60,7 @@ the feature.
 | `local-seasons` | Armies and settlers wait for the seasons of each place | changes | | no | |
 | `nomads` | Peoples of the steppe who move with their herds | changes | | no | 960-969 |
 | `hard-seasons` | Harvests that fail for a reason, hunger before the next one, winters that kill | changes | | no | 970-979 |
+| `moved-goods` | Food and goods that leave one town to reach another | changes | | no | 980-989 |
 | `omens` | Signs in the last 30 years before the end | only reads | | yes, with an ending | 840-849 |
 | `old-omens` | The same signs over the last 100 years | only reads | `omens` | yes, with an ending | |
 | `ruins` | What each ruin was and what is left | only reads | | no | 850-859 |
@@ -519,6 +520,29 @@ as many as in a world without the feature. The setting does nothing on its own.
 **Limits.** Food does not travel: a town cannot live on the stores of another. Food left standing is the only cost of a levy. The groups outside the realms do not
 feel it. News has no season of its own.
 
+### moved-goods
+
+Without it, a road raises the number of people both its towns can feed, and nobody gives anything up. With it, what a town receives has left another one.
+
+- **Food.** A village sends what it does not eat, up to a quarter of what it makes, along at most three roads. Between 5% (by sea) and 16% (by land) of a load
+  is lost for every 1,000 units. Its own limit goes down by what it sends.
+- **Buying.** The trade part of a town's limit is now the most it can pay for. It gets that much only if somebody within reach has it to spare. Large towns
+  and near ones are served first. A place whose trade could feed fewer than a quarter of its people buys nothing.
+- **More land tilled.** Villages called on by a hungry town till a little more every year, up to 35% beyond the ordinary. If that is not enough, the towns shrink.
+- **Grain for the capital.** A capital has no bonus of its own any more. When it lacks food its realm takes up to a tenth of what each town and village makes, even from
+  those who have none to spare.
+- **Metal, cloth, salt and timber** travel by the same roads. A people without them gets less from its land, 13% less at the worst. A mining, craft or
+  herding town that cannot sell its wares has less to pay for bread.
+- **Help in a famine,** with `hard-seasons` too: towns of the same realm or of an ally, one open road away, send stores to a town whose harvest failed. They keep
+  at least half of what they have room for.
+
+There are fewer people than without it, and fewer large towns, because the food that came from nowhere is gone.
+
+**In the export:** `features.supply`, with every load of the last year. **In the viewer:** **Food and goods on its roads** on a town.
+
+**Limits.** Loads are counted once a year and no cart is followed. `markets` sets its prices without looking at them. What herders and the groups outside the realms
+bring to a town only counts in what it can pay.
+
 ## Features that only read it
 
 With one of these on, the realms, towns, people and wars of a seed stay the same. The file gains a section under
@@ -759,6 +783,7 @@ is on.
 | `local-seasons` | `src/HistoryEngine/World/LocalYear.cs`, `Seasons.cs` |
 | `nomads` | `src/HistoryEngine/Systems/NomadSystem.cs`, `src/HistoryEngine/World/Nomads.cs` |
 | `hard-seasons` | `src/HistoryEngine/Systems/HardSeasonSystem.cs`, `src/HistoryEngine/World/HardSeasons.cs` |
+| `moved-goods` | `src/HistoryEngine/World/Supply.cs` |
 | `omens`, `old-omens` | `src/HistoryEngine/World/Omens.cs` |
 | `ruins`, `reclaim` | `src/HistoryEngine/Serialization/ExportRuins.cs`, `ExportReclaim.cs`, `Remains.cs` |
 | `rumours` | `src/HistoryEngine/World/Rumours.cs` |

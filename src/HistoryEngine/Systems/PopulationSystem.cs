@@ -132,6 +132,11 @@ public sealed class PopulationSystem : ISystem
         // question walks a settlement's neighbours several times, and the table only once here.
         RouteNeighbours routes = RouteNeighbours.Survey(world);
 
+        if (world.Config.Features.HasFlag(WorldFeatures.MovedGoods))
+        {
+            (world.Features.Supply ??= new Supply()).Settle(world, year, traffic, hinterland, routes);
+        }
+
         foreach (Civilization civilization in world.ActiveCivilizations())
         {
             Culture culture = world.CultureOf(civilization);
@@ -256,6 +261,25 @@ public sealed class PopulationSystem : ISystem
         double landShare,
         double craftShortfall)
     {
+        SettlementSupport own = OwnSupport(world, civilization, culture, settlement, region, harvest, routeTraffic, landShare, craftShortfall);
+        return world.Features.Supply is { } supply ? supply.Apply(settlement, own) : own;
+    }
+
+    /// <summary>
+    /// The same before <see cref="WorldFeatures.MovedGoods"/> says what really came by road. Its trade part is then only the most
+    /// the town could pay for.
+    /// </summary>
+    internal static SettlementSupport OwnSupport(
+        WorldState world,
+        Civilization civilization,
+        Culture culture,
+        Settlement settlement,
+        Region region,
+        double harvest,
+        double routeTraffic,
+        double landShare,
+        double craftShortfall)
+    {
         SettlementSpecialization specialization = settlement.Specialization;
 
         double fromLand = DetMath.IntPow(culture.FertilityOf(region), 2)
@@ -328,7 +352,8 @@ public sealed class PopulationSystem : ISystem
             modifier *= DetMath.Lerp(0.85, 1.45, culture.Values.Piety);
         }
 
-        if (settlement.IsCapital) modifier *= CapitalCapacityBonus;
+        // WorldFeatures.MovedGoods: a seat is fed by what its realm takes for it, and not by being one.
+        if (settlement.IsCapital && !world.Config.Features.HasFlag(WorldFeatures.MovedGoods)) modifier *= CapitalCapacityBonus;
         if (settlement.IsFortified) modifier *= FortificationBonus;
         if (world.History is { } history) modifier *= history.Prosperity(settlement, world.Year);
         modifier *= Vassalage.Purse(world, civilization.Id);

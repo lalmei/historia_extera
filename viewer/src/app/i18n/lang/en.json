@@ -523,6 +523,12 @@
         "example": "Rain rots the harvest. The town lives on its stores until spring, and then starves for one season.",
         "where": "The pages of towns and realms, and the chronicle."
       },
+      "moved-goods": {
+        "label": "Goods that really move",
+        "description": "The food a town receives has left another one. Villages feed cities, a realm may take their grain for its capital, and ore, timber, salt and cloth travel too. There are fewer people and fewer large towns.",
+        "example": "A mining town loses its only road. It can no longer sell its metal nor buy bread, and it empties.",
+        "where": "The pages of towns, and the chronicle."
+      },
       "real-ways": {
         "label": "Real ways",
         "description": "Travellers and armies follow valleys, passes, rivers and coasts instead of a straight line.",
@@ -1212,6 +1218,9 @@
     "WintersLearned.ready": "The people of {subject} had learned to live through hard winters: stores were full, roofs were sound and roads stayed open longer.",
     "WintersLearned": "The people of {subject} had learned to get through bad seasons.",
     "HarvestLeftStanding": "The men of {subject} were at war when the crops were ripe, and part of the harvest was left standing.",
+    "GrainLevied": "{subject} took grain from {data:villages} of its towns and villages to feed {object}.",
+    "FedByRoads": "{subject} had come to live more on food from the roads than on its own fields. Most of it came from {object}.",
+    "StoresSent": "{subject} sent part of its stores to {object}, where people were starving.",
     "MurrainBegan": "{the}{data:name} broke out among the {data:beasts} of {subject}.",
     "MurrainEnded": "{the}{data:name} was over[ after {data:years}][, having reached the herds of {data:reached} towns].",
     "FisheryFailed": "The nets of {subject} came up empty: its waters had been fished out.",
@@ -1384,6 +1393,34 @@
       "NoPasture": "no pasture was left to them",
       "LostHerds": "too few beasts were left"
     }
+  },
+  "supply": {
+    "title": "Food and goods on its roads",
+    "grown": "Food it makes",
+    "eaten": "Food it needs",
+    "feeds": "for {n} people",
+    "from": "Food it receives: for {n} people",
+    "to": "Food it sends: for {n} people",
+    "levied": "taken by the realm",
+    "more": "and {n} more",
+    "effort": "Extra land tilled",
+    "percent": "{n}%",
+    "fedByRoads": "More food from the roads than from its own land since",
+    "column": {
+      "good": "Goods",
+      "made": "Made",
+      "used": "Needed",
+      "in": "Received",
+      "out": "Sent"
+    },
+    "goods": {
+      "Grain": "Food",
+      "Metal": "Metal",
+      "Cloth": "Cloth",
+      "Salt": "Salt",
+      "Timber": "Timber"
+    },
+    "note": "In the last year of the history. Every number is the number of people it would supply for a year. Part of each load is lost on the way."
   },
   "hardSeasons": {
     "town": "Stores and bad seasons",

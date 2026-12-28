@@ -41,7 +41,7 @@ history or only adds to it:
 | Group | Changes the history | Only adds |
 |---|---|---|
 | Nature | `land`, `mines`, `climate`, `herds`, `local-seasons`, `nomads`, `hard-seasons` | `nature` |
-| Society | `markets`, `vassals`, `learning`, `heresies`, `fires`, `refugees`, `contact`, `raids`, `working-lives`, `common-trades` | `customs` |
+| Society | `markets`, `moved-goods`, `vassals`, `learning`, `heresies`, `fires`, `refugees`, `contact`, `raids`, `working-lives`, `common-trades` | `customs` |
 | Mysteries and tales | `plots` | `legends`, `free-legends`, `rumours`, `secrets`, `papers`, `omens`, `old-omens`, `free-peoples`, `first-peoples` |
 | After the fall | | `ruins`, `reclaim` |
 | Roads and travel | `real-ways` | `travel` |
