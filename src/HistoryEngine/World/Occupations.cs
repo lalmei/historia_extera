@@ -154,6 +154,10 @@ public static class Occupations
         Occupation.Court => "the court",
         Occupation.Official => "office",
         Occupation.Scribe => "letters",
+        Occupation.Miner => "the mines",
+        Occupation.Fisher => "fishing",
+        Occupation.Farmer => "the fields",
+        Occupation.Shepherd => "the herds",
         _ => "a trade",
     };
 
@@ -225,8 +229,46 @@ public static class Occupations
             Occupation.Scribe,
         };
 
-        return rng.PickWeighted(options, occupation => weights[IndexOf(occupation)]);
+        Occupation chosen = rng.PickWeighted(options, occupation => weights[IndexOf(occupation)]);
+        return CommonTrade(world, figure, chosen) ?? chosen;
     }
+
+    /// <summary>How often somebody of a town takes up what the town lives by, and how often when a parent did.</summary>
+    private const double TownPull = 0.22, ParentPull = 0.55;
+
+    /// <summary>
+    /// What this person does instead, with <see cref="WorldFeatures.CommonTrades"/>: the common work of the town they live in.
+    /// </summary>
+    /// <remarks>
+    /// Never for a house that rules, whose children do not go down the mines, nor for a people an author wrote. The usual
+    /// choice is drawn first and this has a stream of its own, so nobody else's career moves. It adds nobody to the record.
+    /// </remarks>
+    private static Occupation? CommonTrade(WorldState world, Figure figure, Occupation chosen)
+    {
+        if (!world.Config.Features.HasFlag(WorldFeatures.CommonTrades)) return null;
+        if (chosen is Occupation.Court or Occupation.Clergy || !figure.DynastyId.IsNone) return null;
+        if (!world.Config.Features.HasFlag(WorldFeatures.FreePeoples) && world.Peoples?.IsWritten(figure.CivilizationId) == true) return null;
+
+        EntityId home = world.ResidenceOf(figure);
+        if (!world.Settlements.Contains(home)) return null;
+        Occupation? local = world.Settlements[home].Specialization switch
+        {
+            SettlementSpecialization.Mining => Occupation.Miner,
+            SettlementSpecialization.Fishing => Occupation.Fisher,
+            SettlementSpecialization.Farming => Occupation.Farmer,
+            SettlementSpecialization.Pastoral => Occupation.Shepherd,
+            _ => null,
+        };
+        if (local is null) return null;
+
+        bool inherited = Does(figure.MotherId) || Does(figure.FatherId);
+        return world.Root.Fork("common-trade", figure.Id.ToDiscriminator()).Chance(inherited ? ParentPull : TownPull) ? local : null;
+
+        bool Does(EntityId parent) => world.Figures.Contains(parent) && world.Figures[parent].Occupation == local;
+    }
+
+    /// <summary>Whether this is one of the common trades.</summary>
+    internal static bool IsCommon(Occupation occupation) => occupation >= Occupation.Miner;
 
     /// <summary>The complete, inspectable pull on a first career before its one random draw.</summary>
     internal static double[] Weights(
@@ -365,7 +407,7 @@ public static class Occupations
         if (!world.Figures.Contains(parentId)) return;
 
         Occupation parent = world.Figures[parentId].Occupation;
-        if (parent is Occupation.None or Occupation.Official) return;
+        if (parent is Occupation.None or Occupation.Official || IsCommon(parent)) return;
 
         weights[IndexOf(parent)] += (1.0 - independence) * FamilyPull;
     }

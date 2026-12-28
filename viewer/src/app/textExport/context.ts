@@ -180,6 +180,8 @@ const WEIGHTS: Readonly<Record<string, number>> = {
   CraftAdvanced: 0, PracticeArrived: 0, PracticeLost: 0, RankGranted: 0, LettersPostGranted: 0, LettersPostLost: 0, FigureWounded: 0,
   ClaimLost: 0, SkyClaimMade: 0, SkyClaimConfirmed: 0.5, SkyClaimRefuted: 0, TradeRouteOpened: 0, TradeRouteFlourished: 0,
   TradeRouteDeclined: 0, TradeRouteClosed: 0, RoadBuilt: 0, SettlementSpecialized: 0, ReligionAdopted: 0, RulerTermEnded: 0, RegencyEnded: 0,
+  FortuneMade: 0, FortuneLost: 0, DebtPaid: 0, DebtUnpaid: 0, PartnersMade: 0, WorkshopOpened: 0, WorkshopLost: 0, AccidentSurvived: 0,
+  BookSaved: 0, HolyPlaceKept: 0, ClerkNamed: 0, ClerkDismissed: 0, HoldingGained: 0, HoldingLost: 0,
   RegionReleased: 0, PlagueEnded: 0, MurrainEnded: 0, ClimatePeriodEnded: 0, WorkRaised: 0, CompanyDisbanded: 0, WorldCreated: 0, DynastyFounded: 0,
 };
 

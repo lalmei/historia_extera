@@ -179,6 +179,7 @@ public sealed class MineSystem : ISystem
             chosen,
             obj: town.CivilizationId,
             location: town.Id,
+            extra: WorkingLives.Lead(world, EventKind.OreFoundAfar, town, null, year, WorkingLives.Mining),
             data: Chronicle.Data(("metal", Label(seam.Metal))),
             significance: Significance.Routine);
     }
@@ -193,6 +194,7 @@ public sealed class MineSystem : ISystem
             town.Id,
             obj: town.CivilizationId,
             location: deposit.RegionId,
+            extra: WorkingLives.Lead(world, EventKind.SeamFound, town, null, year, WorkingLives.Mining),
             data: seam.Deep
                 ? Chronicle.Data(("metal", Label(seam.Metal)), ("deep", "deeper down"))
                 : Chronicle.Data(("metal", Label(seam.Metal))),

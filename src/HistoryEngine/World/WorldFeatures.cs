@@ -95,6 +95,12 @@ public enum WorldFeatures
 
     /// <summary>The tribes of the <see cref="FirstPeoples"/> raid towns, and the realms answer.</summary>
     Raids = 1 << 26,
+
+    /// <summary>A person's name on a road, a wall or a seam, and the turning points of ordinary work.</summary>
+    WorkingLives = 1 << 27,
+
+    /// <summary>People the chronicle follows may be miners, fishers, farmers and shepherds.</summary>
+    CommonTrades = 1 << 28,
 }
 
 /// <summary>The names the command line and the export use, and the event kinds that belong to each feature.</summary>
@@ -132,6 +138,8 @@ public static class FeatureNames
         new(WorldFeatures.FirstPeoples, "first-peoples", 910, 919),
         new(WorldFeatures.Contact, "contact", 920, 929),
         new(WorldFeatures.Raids, "raids", 930, 939),
+        new(WorldFeatures.WorkingLives, "working-lives", 940, 959),
+        new(WorldFeatures.CommonTrades, "common-trades", 0, -1),
     };
 
     /// <summary>Those that read the history and never change it.</summary>

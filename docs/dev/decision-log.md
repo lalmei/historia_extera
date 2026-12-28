@@ -9273,6 +9273,49 @@ tribe and does not change. As with `contact`, the last column goes both ways bec
 
 ---
 
+## Ordinary working lives — issue #144 (28 December 2026)
+
+Commissions, books and masterpieces left 47% of grown people with nothing of their own. This adds two options,
+`working-lives` and `common-trades`.
+
+**The rule, written down once.** Somebody who reached 16 has *nothing of their own* when they have no title, office, army
+service, campaign, plot, quarrel, wound, claim, revenge, commission, book or masterpiece, were never named on a work, and had no turning
+point. Journeys, marriages and memories do not count. On the five seeds this rule gives 2,897 of 6,136 without the options.
+
+**Name before inventing.** Roads, walls and trade routes were recorded and led by nobody. Naming a person who lived there
+costs no event.
+
+**A name leaves a memory.** That changes the history, so it is an option. The change is small: over 300 years, 4 to 13 events of
+some 15,000 differ or are gone, nearly all of them about who grew fond of whom.
+
+**The merchants first.** They were the largest group with nothing, and their ventures already had a beginning and an end.
+
+**A clerk's post was too easy.** The first version made 656 clerks, and only 20% of scribes had nothing. There is now one post in a
+town and two in a capital, and it takes longer to find one. Farmers had nothing to tell (80%), so they and the shepherds came to
+have fields and flocks they can lose.
+
+Seeds 2, 7, 11, 42 and 99 over 300 years, share with nothing of their own:
+
+| Occupation | Without | `working-lives` | Both |
+|---|---:|---:|---:|
+| All | 47.2% | 37.0% | 36.4% |
+| Merchant | 77% | 31% | 29% |
+| Scribe | 64% | 35% | 31% |
+| Guild | 58% | 56% | 56% |
+| Clergy | 51% | 48% | 53% |
+| Soldiery | 41% | 39% | 38% |
+| Court | 28% | 28% | 31% |
+| Official | 0% | 0% | 0% |
+| Farmer | | | 28% (212 people) |
+| Fisher | | | 37% (152) |
+| Miner | | | 60% (20) |
+| Shepherd | | | 1 of 2 |
+
+The aim was below 40% in all and no occupation above 60%. Miners are at the limit, and there are few of them. 74% of lives still have
+no turn at all. Objects and books stay at 73 and 162 with `working-lives`, and are 68 and 169 with both, where careers differ.
+
+---
+
 ## Life while the plates move (27 December 2026)
 
 Every planet's plates ran for 1,200 million years and people appeared when they stopped. Nothing was told of life in

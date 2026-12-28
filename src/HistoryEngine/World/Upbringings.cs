@@ -159,6 +159,7 @@ public static class Upbringings
         Occupation.Soldiery => CareerFamily.Arms,
         Occupation.Clergy => CareerFamily.Faith,
         Occupation.Guild or Occupation.Merchant => CareerFamily.TradeCraft,
+        Occupation.Miner or Occupation.Fisher or Occupation.Farmer or Occupation.Shepherd => CareerFamily.TradeCraft,
         _ => CareerFamily.LettersOffice,
     };
 

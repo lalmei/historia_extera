@@ -134,7 +134,7 @@ public static class Narration
         Set(EventKind.SettlementAbandoned,
             "{subject} was abandoned[ after {data:years}][, its people lost to {data:cause}]"
             + "[, {data:resettled} of them moving to {data:refuge}].");
-        Set(EventKind.SettlementFortified, "Walls were raised around {subject}.");
+        Set(EventKind.SettlementFortified, "Walls were raised around {subject}[ on the orders of {extra:fig}].");
         Set(EventKind.SettlementSpecialized, "{subject} came to be known for {data:trade}.");
         Set(EventKind.SettlementFamine,
             "{subject} suffered {data:severity}[, losing {data:lost} people].");
@@ -537,7 +537,7 @@ public static class Narration
         Set(EventKind.StateFaithChanged,
             "{subject} took {the}{object} for its own[, under {data:ruler}].");
         Set(EventKind.HolySiteFounded,
-            "{subject} was established for {the}{object}[ at {location}].");
+            "{subject} was established for {the}{object}[ at {location}][, with {extra:fig} at the founding].");
 
         // Both name the house, whose name has the town in it.
         Set(EventKind.LettersPostGranted, "{subject} became {data:post} of {the}{object}.");
@@ -600,7 +600,7 @@ public static class Narration
             "{subject} was struck by {data:kind}[, losing {data:lost} people].");
 
         Set(EventKind.TradeRouteOpened,
-            "Trade opened between {object} and {location}[, {data:mode}], establishing {the}{subject}.");
+            "Trade opened between {object} and {location}[, {data:mode}], establishing {the}{subject}[. {extra:fig} was the first merchant to travel it].");
         Set(EventKind.TradeRouteFlourished,
             "{the}{subject} flourished[ with traffic at {data:traffic}].");
         Set(EventKind.TradeRouteDeclined,
@@ -610,10 +610,10 @@ public static class Narration
         // Both name the two towns and neither names the route, which the viewer renders as
         // "A-B route" — so the older wording said the same pair of names twice in one sentence.
         Set(EventKind.RoadBuilt,
-            "A road was cut between {object} and {location}, the traffic between them having earned a made way.");
+            "A road was cut between {object} and {location}, the traffic between them having earned a made way[, with {extra:fig} over the works].");
         Set(EventKind.RoadPaved,
             "The road between {object} and {location} was bridged and paved"
-            + "[ after {data:stood} of use][, shortening the way by {data:saved}].");
+            + "[ after {data:stood} of use][, shortening the way by {data:saved}][, with {extra:fig} over the works].");
 
         Set(EventKind.BrigandageWorsened,
             "Brigands took to the roads around {subject}[, {data:cause}].");
@@ -682,6 +682,29 @@ public static class Narration
         Set(EventKind.TribePaid, "After {data:raids} raids, {subject} began to pay the tribe called {data:tribe} to leave {object} alone.");
         Set(EventKind.TribePeace, "After {data:raids} raids, {subject} and the tribe called {data:tribe} made peace.");
 
+        Set(EventKind.FortuneMade, "{subject} grew rich on trade with {object}.");
+        Set(EventKind.FortuneLost, "{subject} was ruined when the trade with {object} came to nothing[, and owed money to {extra:fig}].");
+        SetKeyed(EventKind.FortuneLost, "road", "{subject} was ruined by a loss on the road to {object}[, and owed money to {extra:fig}].");
+        Set(EventKind.DebtPaid, "{subject} paid back {object}[ after {data:years}].");
+        Set(EventKind.DebtUnpaid, "After {data:years}, {subject} had still not paid back {object}, who stopped asking.");
+        Set(EventKind.PartnersMade, "{subject} and {object} began to trade together in {location}.");
+        Set(EventKind.WorkshopOpened, "{subject} opened a workshop in {location}.");
+        Set(EventKind.WorkshopLost, "{subject} lost a workshop in the disaster at {location}.");
+        SetKeyed(EventKind.WorkshopLost, "fire", "{subject} lost a workshop in the fire at {location}.");
+        SetKeyed(EventKind.WorkshopLost, "sack", "{subject} lost a workshop when {location} was sacked.");
+        Set(EventKind.AccidentSurvived, "{subject} was brought out alive from a fallen gallery in the mines of {location}[ by {extra:fig}].");
+        SetKeyed(EventKind.AccidentSurvived, "sea", "A storm broke the boat of {subject} off {location}[, and {extra:fig} brought the castaway ashore].");
+        Set(EventKind.BookSaved, "{subject} saved {the}{object} in the disaster at {location}.");
+        SetKeyed(EventKind.BookSaved, "fire", "{subject} carried {the}{object} out of the fire at {location}.");
+        SetKeyed(EventKind.BookSaved, "sack", "{subject} hid {the}{object} while {location} was being sacked.");
+        Set(EventKind.HolyPlaceKept, "{subject} was given {the}{object} to keep[ at {location}].");
+        Set(EventKind.ClerkNamed, "{subject} became a clerk of the town at {location}.");
+        Set(EventKind.ClerkDismissed, "{subject} lost the clerk's post when {location} changed hands.");
+        Set(EventKind.HoldingGained, "{subject} took over fields at {location}.");
+        SetKeyed(EventKind.HoldingGained, "flock", "{subject} took over a flock at {location}.");
+        Set(EventKind.HoldingLost, "After a ruinous year at {location}, {subject} had to give up the fields.");
+        SetKeyed(EventKind.HoldingLost, "flock", "After a ruinous year at {location}, {subject} had lost the flock.");
+
         Set(EventKind.FieldsWornOut, "After {data:years} under the plough, the fields around {subject} were worn out.");
         Set(EventKind.LastWoodFelled, "The last great wood of {subject} was felled for {data:use}[ at {location}].");
         Set(EventKind.CountryGrownOver,
@@ -690,8 +713,8 @@ public static class Narration
         Set(EventKind.SeamGaveOut, "A seam of {data:metal} gave out at {subject}.");
         Set(EventKind.MineWorkedOut,
             "The last {data:metal} came out of the mines of {subject}[, after {data:years} of digging].");
-        Set(EventKind.SeamFound, "The miners of {subject} struck a new seam of {data:metal}[ {data:deep}].");
-        Set(EventKind.OreFoundAfar, "Prospectors from {location} found {data:metal} in {subject}, where nobody mined.");
+        Set(EventKind.SeamFound, "The miners of {subject} struck a new seam of {data:metal}[ {data:deep}][, and {extra:fig} was the one who saw it].");
+        Set(EventKind.OreFoundAfar, "Prospectors from {location} found {data:metal} in {subject}, where nobody mined[. {extra:fig} led them].");
         Set(EventKind.MiningRush, "Word of the {data:metal} at {subject} spread, and some {data:people} people came for it.");
 
         Set(EventKind.ClimatePeriodBegan, "{the}{data:name} set in.");
@@ -711,7 +734,7 @@ public static class Narration
         Set(EventKind.MurrainEnded,
             "{the}{data:name} was over[ after {data:years}][, having reached the herds of {data:reached} towns].");
         Set(EventKind.FisheryFailed, "The nets of {subject} came up empty: its waters had been fished out.");
-        Set(EventKind.FisheryReturned, "The fish came back to the waters of {subject}[ after {data:years}].");
+        Set(EventKind.FisheryReturned, "The fish came back to the waters of {subject}[ after {data:years}][, and {extra:fig} brought in the first full nets].");
 
         Set(EventKind.DearYear,
             "A dear year in {subject}: {data:good} cost {data:times} its usual price[, {data:cause}].");
@@ -882,6 +905,28 @@ public static class Narration
             "Entered the trade of {data:craft}[ in {location}].");
         SetSelf(EventKind.CraftAdvanced,
             "Was made a {data:grade}[ in {location}][, {data:claim}].");
+        SetSelf(EventKind.FortuneMade, "Grew rich on trade with {object}.");
+        SetSelf(EventKind.FortuneLost, "Was ruined when the trade with {object} came to nothing[, and owed money to {extra:fig}].");
+        SetKeyedSelf(EventKind.FortuneLost, "road", "Was ruined by a loss on the road to {object}[, and owed money to {extra:fig}].");
+        SetSelf(EventKind.DebtPaid, "Paid back {object}[ after {data:years}].");
+        SetSelf(EventKind.DebtUnpaid, "After {data:years}, had still not paid back {object}, who stopped asking.");
+        SetSelf(EventKind.PartnersMade, "Began to trade in {location} with {object}.");
+        SetSelf(EventKind.WorkshopOpened, "Opened a workshop in {location}.");
+        SetSelf(EventKind.WorkshopLost, "Lost a workshop in the disaster at {location}.");
+        SetKeyedSelf(EventKind.WorkshopLost, "fire", "Lost a workshop in the fire at {location}.");
+        SetKeyedSelf(EventKind.WorkshopLost, "sack", "Lost a workshop when {location} was sacked.");
+        SetSelf(EventKind.AccidentSurvived, "Was brought out alive from a fallen gallery in the mines of {location}[ by {extra:fig}].");
+        SetKeyedSelf(EventKind.AccidentSurvived, "sea", "Lived when a storm broke the boat off {location}[, and was brought ashore by {extra:fig}].");
+        SetSelf(EventKind.BookSaved, "Saved {the}{object} in the disaster at {location}.");
+        SetKeyedSelf(EventKind.BookSaved, "fire", "Carried {the}{object} out of the fire at {location}.");
+        SetKeyedSelf(EventKind.BookSaved, "sack", "Hid {the}{object} while {location} was being sacked.");
+        SetSelf(EventKind.HolyPlaceKept, "Was given {the}{object} to keep[ at {location}].");
+        SetSelf(EventKind.ClerkNamed, "Became a clerk of the town at {location}.");
+        SetSelf(EventKind.ClerkDismissed, "Lost the clerk's post when {location} changed hands.");
+        SetSelf(EventKind.HoldingGained, "Took over fields at {location}.");
+        SetKeyedSelf(EventKind.HoldingGained, "flock", "Took over a flock at {location}.");
+        SetSelf(EventKind.HoldingLost, "Had to give up the fields after a ruinous year at {location}.");
+        SetKeyedSelf(EventKind.HoldingLost, "flock", "Lost the flock in a ruinous year at {location}.");
         SetSelf(EventKind.WorkRaised,
             "Was a master of the works at {location}[, called from {extra:set}].");
         SetKeyedSelf(EventKind.WorkRaised, "walls",

@@ -51,6 +51,7 @@ and are absent from any other world. The linked page explains how each one is si
 | `heresies` | **Heresies** on a faith |
 | `contact` | **Its neighbours outside the realms** on a town, and the town a group trades with on the map |
 | `raids` | **Raids from outside the realms** on a town, and the raids of each tribe on the page of your peoples |
+| `working-lives`, `common-trades` | The page of each person, and **Occupation** in the list of people |
 | `refugees` | **Where its people went** on an abandoned town, **People it took in** on others, **People who took to the wild here** on a region |
 | `rumours` | **What others say happened here** on a town, **What is told here of the others** on a realm |
 | `omens`, `old-omens` | **Signs before the end** on the overview, when the author of the peoples wrote an ending |

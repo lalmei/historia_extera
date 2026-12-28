@@ -46,4 +46,18 @@ public enum Occupation
 
     /// <summary>Letters: copying, composing, keeping accounts.</summary>
     Scribe = 8,
+
+    // The common trades. Only in a world made with <see cref="World.WorldFeatures.CommonTrades"/>.
+
+    /// <summary>Underground, in a town that lives by its mines.</summary>
+    Miner = 9,
+
+    /// <summary>On the water, in a town that lives by its catch.</summary>
+    Fisher = 10,
+
+    /// <summary>In the fields, in a town that lives by them.</summary>
+    Farmer = 11,
+
+    /// <summary>With the beasts, in a town that lives by its herds.</summary>
+    Shepherd = 12,
 }

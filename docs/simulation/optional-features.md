@@ -1,7 +1,7 @@
 # Optional features
 
-A world is simulated with a fixed set of systems, and twenty-seven further features can be added to it, one by one or
-all together. Thirteen of them take part in the simulation, so the same seed tells another history with them. The other
+A world is simulated with a fixed set of systems, and twenty-nine further features can be added to it, one by one or
+all together. Fifteen of them take part in the simulation, so the same seed tells another history with them. The other
 fourteen read the finished history and say more about it.
 
 All of them are off by default. With a feature off, a world is exactly what it would be if the feature did not exist.
@@ -55,6 +55,8 @@ the feature.
 | `refugees` | Where the people of a dead town go | changes | | no | 900-909 |
 | `contact` | Trade and marriages between towns and those outside the realms | changes | `first-peoples` | yes, with `origins` | 920-929 |
 | `raids` | Tribes that raid towns, and what the realms do about it | changes | `first-peoples` | yes, with `origins` | 930-939 |
+| `working-lives` | Names on roads, walls and seams, and turning points of ordinary work | changes | | no | 940-959 |
+| `common-trades` | Miners, fishers, farmers and shepherds among the people it follows | changes | | no | |
 | `omens` | Signs in the last 30 years before the end | only reads | | yes, with an ending | 840-849 |
 | `old-omens` | The same signs over the last 100 years | only reads | `omens` | yes, with an ending | |
 | `ruins` | What each ruin was and what is left | only reads | | no | 850-859 |
@@ -407,6 +409,51 @@ The rules are in [Raids](prehistory.md#raids).
 **Limits.** It needs `--early-centuries`. A tribe never takes a town for itself, and nobody the chronicle follows by name
 dies in a raid. The towns of a written people are left alone unless `free-peoples` is on.
 
+### working-lives
+
+Gives ordinary working people something of their own. It does two things.
+
+**It names people on work that was recorded anyway.** Nobody is invented: if nobody fits, the line names nobody.
+
+| Line | Who can be named |
+|---|---|
+| A road built or paved | A mason or a carpenter, else somebody in office |
+| Walls raised | A soldier, else somebody in office |
+| A trade route opened | A merchant |
+| A holy place founded | A cleric of its faith |
+| A seam or ore found | A miner. Needs `common-trades` and `mines` |
+| Fishing grounds recovered | A fisher or a sailor. Needs `herds` |
+
+**It adds turning points**, each with a cause the world recorded:
+
+| Who | What can happen |
+|---|---|
+| Merchants | A finished venture makes them rich. A failed one, or a loss on the road, ruins them, and they may owe another merchant, who is paid back or becomes a rival. Two merchants of a town may become partners, and a partner softens a ruin |
+| Craftsmen | A master opens a workshop, and can lose it to a fire, a sack or a disaster |
+| Miners and fishers | An accident they survive, wounded, perhaps saved by another |
+| Farmers and shepherds | Fields or a flock of their own, which a ruinous year can take |
+| Scribes | A post as clerk of the town, lost when an army occupies it. A book saved from a fire or a sack |
+| Clergy | A holy place to keep |
+
+Each leaves a memory. A life is told of at most three times, six years apart, and most lives never are. A loss or
+the end of a debt can come sooner.
+
+**In the export:** the person who led a work is in the `extra` of its event.
+**In the viewer:** the pages of people and the chronicle.
+
+**Limits.** Fortunes, workshops and fields change no price and no town's size. The realms of a written people are left out unless
+`free-peoples` is on. `fires`, `mines` and `herds` give it more to tell, but it needs none of them.
+
+### common-trades
+
+Where a town lives by its mines, catch, fields or herds, about one in five of those who would have taken up arms, a craft, trade or
+letters takes up that work, and about one in two when a parent did. Nobody is added to the record for it.
+
+**In the export:** `occupation` can be `Miner`, `Fisher`, `Farmer` or `Shepherd`.
+
+**Limits.** Never for a ruling house, nor in the realms of a written people unless `free-peoples` is on. No office is filled from these
+trades by preference.
+
 ## Features that only read it
 
 With one of these on, the realms, towns, people and wars of a seed stay the same. The file gains a section under
@@ -642,6 +689,8 @@ is on.
 | `first-peoples` | `src/HistoryEngine/Peoples/FirstPeoples.cs` |
 | `contact` | `src/HistoryEngine/Peoples/Contact.cs` |
 | `raids` | `src/HistoryEngine/Peoples/Raids.cs` |
+| `working-lives` | `src/HistoryEngine/World/WorkingLives.cs`, `src/HistoryEngine/Systems/WorkingLifeSystem.cs` |
+| `common-trades` | `src/HistoryEngine/World/Occupations.cs` |
 | `omens`, `old-omens` | `src/HistoryEngine/World/Omens.cs` |
 | `ruins`, `reclaim` | `src/HistoryEngine/Serialization/ExportRuins.cs`, `ExportReclaim.cs`, `Remains.cs` |
 | `rumours` | `src/HistoryEngine/World/Rumours.cs` |

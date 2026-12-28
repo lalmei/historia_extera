@@ -187,6 +187,7 @@ public sealed class HerdSystem : ISystem
             if (!told.IsActive) return;
             world.Chronicle.Record(
                 year, EventKind.FisheryReturned, told.Id, obj: told.CivilizationId, location: told.RegionId,
+                extra: WorkingLives.Lead(world, EventKind.FisheryReturned, told, null, year, WorkingLives.Fishing),
                 data: Chronicle.Data(("years", Chronicle.Years(year - failed))));
         }
     }

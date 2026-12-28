@@ -238,7 +238,8 @@ public sealed class SettlementLifecycleSystem : ISystem
             EventKind.SettlementFortified,
             settlement.Id,
             obj: settlement.CivilizationId,
-            location: settlement.RegionId);
+            location: settlement.RegionId,
+            extra: WorkingLives.Lead(world, EventKind.SettlementFortified, settlement, null, year, WorkingLives.Defence));
 
         // Who raised them (#257). The walls do not wait on a mason — that is out of scope until
         // fortification has a cost — but where one can be had, he is named; a city's walls send

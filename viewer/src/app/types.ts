@@ -12,7 +12,7 @@ import type { ExportFeatures } from './features/index.ts';
  */
 
 /** The schema the current engine writes. `compat.ts` has the oldest one the viewer reads. */
-export const SCHEMA_VERSION = 84;
+export const SCHEMA_VERSION = 85;
 
 /**
  * Whether an event carries the history or merely records a life.
@@ -909,7 +909,11 @@ export type Occupation =
   | 'Merchant'
   | 'Court'
   | 'Official'
-  | 'Scribe';
+  | 'Scribe'
+  | 'Miner'
+  | 'Fisher'
+  | 'Farmer'
+  | 'Shepherd';
 
 /**
  * The trade a guildsman practises.
@@ -977,6 +981,10 @@ export const OCCUPATION_LABELS: Record<Occupation, string> = {
   Court: 'Court',
   Official: 'In office',
   Scribe: 'Scribe',
+  Miner: 'Miner',
+  Fisher: 'Fisher',
+  Farmer: 'Farmer',
+  Shepherd: 'Shepherd',
 };
 
 /**

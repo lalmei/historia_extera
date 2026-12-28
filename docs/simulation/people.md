@@ -347,6 +347,8 @@ town. Grown children with a trade often stay behind. Every move is kept with its
 | `--peoples <pack>` | Written people, titles, marriages forbidden to a ruler. Someone who must live to a given year is spared until then |
 | `--with vassals` | Captains of hired companies |
 | `--with plots`, `--with heresies` | More ways to be murdered or executed |
+| [`--with working-lives`](optional-features.md#working-lives) | People named on the roads and walls they led, and fortunes, debts, partners, workshops and posts |
+| [`--with common-trades`](optional-features.md#common-trades) | Miners, fishers, farmers and shepherds |
 
 There is no setting for mortality, marriage, promotion or quarrels. Changing the seed, the number of realms or the
 length changes who is followed. See [Configuration](../reference/configuration.md).

@@ -488,7 +488,9 @@ public sealed class ReligionSystem : ISystem
             EventKind.HolySiteFounded,
             site.Id,
             obj: faith.Id,
-            location: site.IsWithinSettlement ? settlement.Id : settlement.RegionId);
+            location: site.IsWithinSettlement ? settlement.Id : settlement.RegionId,
+            extra: WorkingLives.Lead(world, EventKind.HolySiteFounded, settlement, null, year,
+                one => one.Occupation == Occupation.Clergy && one.ReligionId == faith.Id ? 1.0 : 0.0));
 
         // A house worth a master names the masons who raised it (#257); a great one sends for a
         // master from outside as well, as the lodges of the great churches did.

@@ -258,6 +258,9 @@ public sealed class Simulator
                 case CulturalDriftSystem:
                     if (on.HasFlag(WorldFeatures.Learning)) systems.Add(new LearningSystem());
                     break;
+                case CraftSystem:
+                    if (on.HasFlag(WorldFeatures.WorkingLives)) systems.Add(new WorkingLifeSystem());
+                    break;
             }
         }
 

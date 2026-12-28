@@ -11,7 +11,7 @@ export const REAL_WAYS = 'real-ways';
 
 export const CATEGORIES = [
   ['land', ['land', 'mines', 'climate', 'herds', 'nature']],
-  ['society', ['markets', 'vassals', 'learning', 'heresies', 'fires', 'refugees', 'contact', 'raids', 'customs']],
+  ['society', ['markets', 'vassals', 'learning', 'heresies', 'fires', 'refugees', 'contact', 'raids', 'working-lives', 'common-trades', 'customs']],
   ['tales', ['legends', 'free-legends', 'rumours', 'secrets', 'plots', 'papers', 'omens', 'old-omens', 'free-peoples', 'first-peoples']],
   ['after', ['ruins', 'reclaim']],
   ['ways', [REAL_WAYS, 'travel']],
@@ -19,7 +19,7 @@ export const CATEGORIES = [
 
 /** These take part in the simulation: the same seed tells another history with them. */
 const CHANGES: readonly string[] = [
-  'land', 'mines', 'climate', 'herds', 'markets', 'vassals', 'learning', 'heresies', 'fires', 'plots', 'refugees', 'contact', 'raids', REAL_WAYS,
+  'land', 'mines', 'climate', 'herds', 'markets', 'vassals', 'learning', 'heresies', 'fires', 'plots', 'refugees', 'contact', 'raids', 'working-lives', 'common-trades', REAL_WAYS,
 ];
 
 export const changesHistory = (name: string): boolean => CHANGES.includes(name);

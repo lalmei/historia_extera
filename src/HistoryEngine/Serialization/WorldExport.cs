@@ -251,7 +251,8 @@ public sealed record WorldExport(
     // Version 82 adds Tribes to the origins, what the groups learned and why they ended, and the EventKinds from 910 to 914 (#427).
     // Version 83 adds Ties to the origins, the guests and the home of a group, a PracticeOrigin, and the EventKinds from 915 to 923 (#427).
     // Version 84 adds Raids and Answers to the origins, and the EventKinds from 930 to 934 (#427).
-    public const int CurrentSchemaVersion = 84;
+    // Version 85 adds four Occupations, the person who led a work to the extras of its event, and the EventKinds from 940 to 951 (#144).
+    public const int CurrentSchemaVersion = 85;
 }
 
 public sealed record ExportMeta(

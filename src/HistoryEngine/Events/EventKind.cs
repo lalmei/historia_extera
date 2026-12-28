@@ -617,4 +617,41 @@ public enum EventKind
     TribePaid = 933,
 
     TribePeace = 934,
+
+    // ---- Working lives, 940 to 959. The subject is always the person. ----
+
+    /// <summary>A merchant grew rich on trade with the object.</summary>
+    FortuneMade = 940,
+
+    /// <summary>A merchant was ruined. The extra, if any, is who they owe.</summary>
+    FortuneLost = 941,
+
+    DebtPaid = 942,
+
+    DebtUnpaid = 943,
+
+    /// <summary>Two merchants of a town began to trade together.</summary>
+    PartnersMade = 944,
+
+    WorkshopOpened = 945,
+
+    WorkshopLost = 946,
+
+    /// <summary>A miner or a fisher lived. The extra, if any, is who saved them.</summary>
+    AccidentSurvived = 947,
+
+    /// <summary>A book was carried out of a town in trouble.</summary>
+    BookSaved = 948,
+
+    /// <summary>A cleric was given a holy place to keep.</summary>
+    HolyPlaceKept = 949,
+
+    ClerkNamed = 950,
+
+    ClerkDismissed = 951,
+
+    /// <summary>A farmer came to fields of their own, or a shepherd to a flock.</summary>
+    HoldingGained = 952,
+
+    HoldingLost = 953,
 }

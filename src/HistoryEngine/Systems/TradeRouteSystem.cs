@@ -251,6 +251,7 @@ public sealed class TradeRouteSystem : ISystem
                 route.Id,
                 obj: route.SettlementAId,
                 location: route.SettlementBId,
+                extra: WorkingLives.Lead(world, EventKind.TradeRouteOpened, candidate.A, candidate.B, year, WorkingLives.Trade),
                 data: data);
         }
     }
@@ -295,7 +296,8 @@ public sealed class TradeRouteSystem : ISystem
                 EventKind.RoadBuilt,
                 route.Id,
                 obj: a.Id,
-                location: b.Id);
+                location: b.Id,
+                extra: WorkingLives.Lead(world, EventKind.RoadBuilt, a, b, year, WorkingLives.Roadwork));
 
             return;
         }
@@ -329,6 +331,7 @@ public sealed class TradeRouteSystem : ISystem
             route.Id,
             obj: a.Id,
             location: b.Id,
+            extra: WorkingLives.Lead(world, EventKind.RoadPaved, a, b, year, WorkingLives.Roadwork),
             data: record);
     }
 
