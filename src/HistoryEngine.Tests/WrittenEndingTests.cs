@@ -181,6 +181,19 @@ public sealed class WrittenEndingTests : IDisposable
         Assert.Equal(SettlementSpecialization.Crafts, world.Settlements.Single(town => town.Name == "Aanholt").Specialization);
     }
 
+    [Theory]
+    [InlineData("", false)]
+    [InlineData(",'way':'Settled'", false)]
+    [InlineData(",'way':'Herding'", true)]
+    public void AWrittenPeopleFollowsItsHerdsOnlyWhenItsAuthorSaysSo(string way, bool herds)
+    {
+        WorldState world = HistoryRun.Execute(
+            new WorldConfig { Seed = 42, Years = 60, WorldSize = 2048, MapRasterResolution = 32, Features = WorldFeatures.Nomads }.WithPeoples(Pack(way)),
+            peoples: Pack(way)).World;
+        Settlement capital = world.Settlements.Single(town => town.Name == "Aanholt");
+        Assert.Equal(herds, world.Features.Nomads!.Camps.ContainsKey(capital.Id));
+    }
+
     [Fact]
     public void AThroneThatPassesOutsideTheBloodKeepsTheFirstHouse()
     {

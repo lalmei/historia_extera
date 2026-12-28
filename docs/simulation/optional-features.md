@@ -1,7 +1,7 @@
 # Optional features
 
-A world is simulated with a fixed set of systems, and thirty further features can be added to it, one by one or
-all together. Sixteen of them take part in the simulation, so the same seed tells another history with them. The other
+A world is simulated with a fixed set of systems, and thirty-one further features can be added to it, one by one or
+all together. Seventeen of them take part in the simulation, so the same seed tells another history with them. The other
 fourteen read the finished history and say more about it.
 
 All of them are off by default. With a feature off, a world is exactly what it would be if the feature did not exist.
@@ -58,6 +58,7 @@ the feature.
 | `working-lives` | Names on roads, walls and seams, and turning points of ordinary work | changes | | no | 940-959 |
 | `common-trades` | Miners, fishers, farmers and shepherds among the people it follows | changes | | no | |
 | `local-seasons` | Armies and settlers wait for the seasons of each place | changes | | no | |
+| `nomads` | Peoples of the steppe who move with their herds | changes | | no | 960-969 |
 | `omens` | Signs in the last 30 years before the end | only reads | | yes, with an ending | 840-849 |
 | `old-omens` | The same signs over the last 100 years | only reads | `omens` | yes, with an ending | |
 | `ruins` | What each ruin was and what is left | only reads | | no | 850-859 |
@@ -468,6 +469,31 @@ only name the time of year. With it, armies and settlers wait for them.
 
 **Limits.** Trade, harvests and sickness do not follow the local seasons.
 
+### nomads
+
+A realm whose first seat stands on steppe lives with its herds. Its towns are winter places. A new place it founds on open, dry
+land is the winter place of another community; a mine or a frontier post it founds is an ordinary town.
+
+- At the start of each quarter a community moves. It is at home in the hardest quarter, and in any other that is more than half winter
+  or dry season. It is on its far pasture, up to five regions away, when at least a third of the quarter is summer, thaw or rain. Otherwise
+  it is on nearer ground.
+- While it is away, 15% of the people stay at the winter place. A sack, a plague or a disaster there strikes only those who are present.
+- People live from the grass of the pastures, not from fields. Pastures lie on land of nobody, on their own, or on the land of a realm at peace with them.
+- The herd grows back by up to 12% a year. A hard winter or a drought kills 25 to 60% of it.
+- They trade each year at the nearest town on their way, and both sides gain from it. They build no walls.
+
+After 75 years a community may settle down for good: when it has been under another people for 50 years, when its winter place has good
+soil, or when too few beasts are left. One that has had no pasture for ten years settles at any time.
+
+**Your own peoples** keep the life of towns unless you give them `way: Herding`, wherever they live. Such a people never gives it up for
+good soil. See [Your own peoples](../guide/peoples.md).
+
+**In the export:** `features.nomads`, with the place of each community in every quarter. **In the viewer:** the layer **Herders**
+on the map, and **Life with the herds** on the page of a winter place.
+
+**Limits.** A realm keeps its borders and its capital, and its armies are like any other. In a world with no realm born on steppe the
+feature does nothing. The beasts are not those of `herds`: its sicknesses do not touch them.
+
 ## Features that only read it
 
 With one of these on, the realms, towns, people and wars of a seed stay the same. The file gains a section under
@@ -706,6 +732,7 @@ is on.
 | `working-lives` | `src/HistoryEngine/World/WorkingLives.cs`, `src/HistoryEngine/Systems/WorkingLifeSystem.cs` |
 | `common-trades` | `src/HistoryEngine/World/Occupations.cs` |
 | `local-seasons` | `src/HistoryEngine/World/LocalYear.cs`, `Seasons.cs` |
+| `nomads` | `src/HistoryEngine/Systems/NomadSystem.cs`, `src/HistoryEngine/World/Nomads.cs` |
 | `omens`, `old-omens` | `src/HistoryEngine/World/Omens.cs` |
 | `ruins`, `reclaim` | `src/HistoryEngine/Serialization/ExportRuins.cs`, `ExportReclaim.cs`, `Remains.cs` |
 | `rumours` | `src/HistoryEngine/World/Rumours.cs` |

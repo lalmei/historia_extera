@@ -67,6 +67,7 @@ export const ADDED_IN: readonly { since: number; feature: string }[] = [
   { since: 72, feature: 'whether a lost thing was destroyed, left behind or carried off, and who went after it' },
   { since: 72, feature: 'what a manual teaches, and the sieges, works or roads it rests on' },
   { since: 72, feature: 'the works craftsmen and scribes began, and whether they finished them' },
+  { since: 88, feature: 'the communities that follow their herds, in a world made with nomads' },
   { since: 87, feature: 'a likely day for births, deaths, journeys and other events of a year' },
   { since: 86, feature: 'how long each season lasts where a town stands, with the rains and the dry season of the tropics' },
   { since: 85, feature: 'the names of those who led a road, walls or a seam, and the turning points of working lives, in a world made with working-lives' },

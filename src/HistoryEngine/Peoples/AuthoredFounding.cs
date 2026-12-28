@@ -91,6 +91,9 @@ public sealed class AuthoredFounding
     /// <summary>Whether this is the realm of a people the pack describes.</summary>
     internal bool IsWritten(EntityId realm) => !realm.IsNone && Array.IndexOf(_realms, realm) >= 0;
 
+    /// <summary>How its author says a written people lives.</summary>
+    internal PeopleWay? WayOf(EntityId realm) => IsWritten(realm) ? _pack.Peoples[Array.IndexOf(_realms, realm)].Way : null;
+
     /// <summary>What an author said this town is known for, when it is a written people's first capital.</summary>
     internal SettlementSpecialization? KnownFor(Settlement town)
     {

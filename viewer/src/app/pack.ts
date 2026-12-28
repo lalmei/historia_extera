@@ -48,6 +48,8 @@ const CAUSES = ['BorderDispute', 'Conquest', 'Revanche', 'DynasticClaim', 'Relig
 
 export const PLACE_KINDS = ['Shrine', 'Temple', 'Church', 'Monastery', 'Sanctuary'] as const;
 export const KNOWN_FOR = ['Farming', 'Pastoral', 'Fishing', 'Mining', 'Trade', 'Crafts', 'Shrine', 'Military'] as const;
+/** How a people lives. Left out, in towns. */
+export const WAYS = ['Settled', 'Herding'] as const;
 export const FATES = ['Died', 'AtSea', 'Unknown', 'Survived'] as const;
 
 export const TIERS = ['Hamlet', 'Village', 'Town', 'City'] as const;
@@ -118,6 +120,8 @@ export interface Sheet {
   homeland?: { biomes?: string[]; latitude?: [number, number]; coastal?: boolean; river?: boolean; x?: number; z?: number };
   capital?: string;
   capitalKnownFor?: string;
+  /** Read only by a world made with `nomads`. */
+  way?: string;
   houses?: string[];
   faith?: PackFaith;
   note?: string;
@@ -319,6 +323,7 @@ function cleanSheet(sheet: Loose): Sheet {
     ...canon(sheet, 'government', GOVERNMENTS),
     ...canon(sheet, 'succession', SUCCESSIONS),
     ...canon(sheet, 'capitalKnownFor', KNOWN_FOR),
+    ...canon(sheet, 'way', WAYS),
     ...(isRecord(language) ? { language: { ...language, ...canon(language, 'use', NAME_USES) } } : {}),
     ...(isRecord(homeland) ? { homeland: { ...homeland, ...(biomes ? { biomes } : {}) } } : {}),
     ...(isRecord(faith) ? {

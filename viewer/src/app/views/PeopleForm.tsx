@@ -6,7 +6,7 @@ import {
 } from '../components/formParts';
 import { usePageText, type PageText } from '../i18n/pageText';
 import {
-  asKind, countFaults, dated, datingOf, datingsOf, FACT_KINDS, FATES, KNOWN_FOR, PLACE_KINDS, factHas, FAITH_CHOICES, FAMILIES,
+  asKind, countFaults, dated, datingOf, datingsOf, FACT_KINDS, FATES, KNOWN_FOR, PLACE_KINDS, WAYS, factHas, FAITH_CHOICES, FAMILIES,
   faultsOfFact, faultsOfPeople, faultsOfTrades, firstOf, freshHandle, GOVERNMENTS, historyChanged, historyFile, HOME_BIOMES,
   keepPack, NAME_USES, newPeople, PackError, placed, PROHIBITIONS, pruned, readPack, savedPack, sheetChanged,
   sheetFile, sheetName, SUCCESSIONS, TITLES, townsOf, tradesChanged,
@@ -288,6 +288,12 @@ function SheetEditor({ pack, people, endYear, onChange }: {
           value={sheet.capitalKnownFor}
           options={KNOWN_FOR.map((one) => [one, t(SPECIALIZATION_LABELS[one])])}
           onChange={(one) => set('capitalKnownFor', one)}
+        />
+        <Choice
+          label={t('How it lives')}
+          value={sheet.way}
+          options={WAYS.map((one) => [one, t(one === 'Herding' ? 'With its herds, moving with the seasons' : 'In towns and villages')])}
+          onChange={(one) => set('way', one)}
         />
         <Choice label={t('Government')} value={sheet.government} options={GOVERNMENTS.map((one) => [one, t(one)])} onChange={(one) => set('government', one)} />
         <Choice label={t('Succession')} value={sheet.succession} options={SUCCESSIONS.map((one) => [one, t(SUCCESSION_LABELS[one])])} onChange={(one) => set('succession', one)} />

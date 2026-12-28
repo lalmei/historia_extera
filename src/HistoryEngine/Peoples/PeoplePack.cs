@@ -210,6 +210,9 @@ public sealed record AuthoredPeople
     /// <summary>What the capital is known for. Left out, the engine decides from the ground it stands on.</summary>
     public SettlementSpecialization? CapitalKnownFor { get; init; }
 
+    /// <summary>How it lives. Read only with <see cref="WorldFeatures.Nomads"/>. Left out, it lives in towns.</summary>
+    public PeopleWay? Way { get; init; }
+
     /// <summary>Names for its houses, handed out in order as houses are raised.</summary>
     public IReadOnlyList<string> Houses { get; init; } = Array.Empty<string>();
 

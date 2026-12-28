@@ -278,11 +278,12 @@ public sealed class PlagueSystem : ISystem, IEpisodic
     private static int Kill(
         WorldState world, Outbreak outbreak, Settlement settlement, double part, IRng rng)
     {
-        int before = settlement.Population;
-        if (before <= 0) return 0;
+        // Those who are away with their herds are not where the sickness is.
+        int before = settlement.Population, there = NomadState.Present(world, settlement);
+        if (there <= 0) return 0;
 
         double share = outbreak.Lethality * part * rng.NextDouble(0.6, 1.35);
-        int lost = (int)(before * DetMath.Clamp01(share));
+        int lost = (int)(there * DetMath.Clamp01(share));
         if (lost <= 0) return 0;
 
         settlement.Population = Math.Max(0, before - lost);

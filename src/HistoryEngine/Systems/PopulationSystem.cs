@@ -267,6 +267,10 @@ public sealed class PopulationSystem : ISystem
             fromCatch = kept.CatchYield(settlement);
         }
 
+        // WorldFeatures.Nomads: herders live from their pastures, wherever those are, and not from fields around the winter place.
+        NomadState? nomads = world.Features.Nomads;
+        if (nomads?.Moving(settlement.Id) is { } camp) fromLand = nomads.FromHerds(world, camp);
+
         // What the roads bring in. A settlement no route reaches gets nothing here and lives on its
         // fields alone, which is what keeps the great majority of settlements villages.
         double fromTrade = routeTraffic * Specializations.ImportReliance(specialization);
@@ -289,6 +293,8 @@ public sealed class PopulationSystem : ISystem
 
         // WorldFeatures.Contact: what those who live outside the realms bring to market.
         fromTrade += world.Peoples?.Early?.TradeWith(settlement) ?? 0.0;
+
+        fromTrade += nomads?.FromMarket(world, settlement) ?? 0.0;
 
         // A poor year bites in proportion to how exposed the settlement's trade is to it.
         double sensitivity = Specializations.HarvestSensitivity(specialization);

@@ -730,6 +730,19 @@ public static class Narration
         Set(EventKind.AshDimmedSun,
             "The ash of the eruption at {subject} dimmed the sun, and the next summers were cold everywhere.");
 
+Set(EventKind.HerdersBegan, "The people of {subject} live with their {data:beasts}: they winter there, and take the herds to {location} for the summer.");
+        Set(EventKind.PastureClosed, "The herders of {subject} could no longer take their beasts to {location}, held by {object}.");
+        Set(EventKind.PastureFound, "The herders of {subject} found new summer pastures in {location}.");
+        Set(EventKind.HerdersAtMarket, "The herders of {subject} began to come to {object} every year, to trade {data:beasts} for grain and iron.");
+        SetKeyed(EventKind.HerdsPerished, "winter", "A hard winter killed about {data:share}% of the {data:beasts} of {subject}.");
+        SetKeyed(EventKind.HerdsPerished, "drought", "A drought killed about {data:share}% of the {data:beasts} of {subject}.");
+        Set(EventKind.HerdsPerished, "The {data:beasts} of {subject} died in great numbers.");
+        Set(EventKind.HerdersAway, "The army of {object} found {subject} almost empty: its people were in {location} with their herds.");
+        SetKeyed(EventKind.HerdersSettled, "conquest", "After {data:years} of following their herds, the people of {subject} settled down under the rule of {object}.");
+        SetKeyed(EventKind.HerdersSettled, "goodland", "After {data:years} of following their herds, the people of {subject} settled down and ploughed their winter ground.");
+        SetKeyed(EventKind.HerdersSettled, "nopasture", "After {data:years} of following their herds, the people of {subject} had no pasture left to go to, and settled down.");
+        SetKeyed(EventKind.HerdersSettled, "lostherds", "After {data:years} of following their herds, the people of {subject} had too few beasts left, and settled down.");
+        Set(EventKind.HerdersSettled, "The herders of {subject} settled down.");
         Set(EventKind.MurrainBegan, "{the}{data:name} broke out among the {data:beasts} of {subject}.");
         Set(EventKind.MurrainEnded,
             "{the}{data:name} was over[ after {data:years}][, having reached the herds of {data:reached} towns].");

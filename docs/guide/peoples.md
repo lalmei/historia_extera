@@ -32,6 +32,7 @@ are needed for a people. **Anything you leave out is rolled**, as for any other 
 | `homeland` | `biomes` in order of preference, `latitude` (0 is the north edge, 1 the south), `coastal`, `river`, or an exact `x` and `z` |
 | `capital` | The first town |
 | `capitalKnownFor` | What it is known for: `Farming`, `Pastoral`, `Fishing`, `Mining`, `Trade`, `Crafts`, `Shrine` or `Military` |
+| `way` | `Herding` for a people that moves with its herds, `Settled` for one that lives in towns. Left out: in towns. Read only with [`nomads`](../simulation/optional-features.md#nomads) |
 | `houses` | Names of its houses, used in order |
 | `faith` | A first faith, founded with the people. See [A faith in your words](#a-faith-in-your-words) |
 | `note`, `provisional` | For you. The simulation never reads them |

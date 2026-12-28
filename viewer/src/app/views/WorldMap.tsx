@@ -20,6 +20,7 @@ import { WornLand, WornLandKey } from '../components/WornLand';
 import TownsOnMap, { type MapTown, type Shown } from '../components/TownsOnMap';
 import TownsInRelief from '../components/TownsInRelief';
 import CampsInRelief, { type CampOnMap } from '../components/CampsInRelief';
+import { NomadsOnMap } from '../components/Nomads';
 import { EarlyMarks, EarlyPatches } from '../components/EarlyOnMap';
 import { culturePalette, drySpots, earlyOf, groupsAt, meetingsAt, spot, type GroupAt, type MeetingAt } from '../early.ts';
 import { century, originsOf } from '../ancestry.ts';
@@ -175,6 +176,9 @@ export function WorldMap({
   const [showLandmarks, setShowLandmarks] = useState(true);
   const [showLibraries, setShowLibraries] = useState(true);
   const [showWornLand, setShowWornLand] = useState(false);
+  const nomads = data.features?.nomads?.camps;
+  const [showNomads, setShowNomads] = useState(true);
+  const [quarter, setQuarter] = useState(2);
   const { year, setYear, playing, setPlaying } = useYearPlayback(initialYear ?? endYear, endYear, active);
   // How long after its last year the abandoned part of the world is looked at.
   const decay = decayOf(data);
@@ -710,6 +714,13 @@ export function WorldMap({
 
                   {showWornLand && land && <WornLand land={land} year={year} grid={grid} borders={borders} />}
 
+                  {showNomads && nomads && claim > 0 && (
+                    <NomadsOnMap
+                      world={world} year={year} quarter={quarter} lines={lines}
+                      colourOf={(camp) => colourOf((world.byId.get(camp.townId) as Settlement).civilizationId)}
+                    />
+                  )}
+
                   {showRivers &&
                     rivers.map((reach, index) => (
                       <path
@@ -1239,7 +1250,20 @@ export function WorldMap({
               <Toggle label={tr('battles')} on={showBattles} onChange={setShowBattles} />
               <Toggle label={tr('roads')} on={showRoads} onChange={setShowRoads} />
               {land && <Toggle label={translateIn(language, 'land', 'layer')} on={showWornLand} onChange={setShowWornLand} />}
+              {nomads && <Toggle label={translateIn(language, 'nomads', 'layer')} on={showNomads} onChange={setShowNomads} />}
             </div>
+            {nomads && showNomads && (
+              <select
+                className="mt-3 w-full rounded border border-[var(--rule)] bg-[var(--surface-container-high)] px-2 py-1.5 text-sm"
+                aria-label={translateIn(language, 'nomads', 'quarter')}
+                value={quarter}
+                onChange={(event) => setQuarter(Number(event.target.value))}
+              >
+                {[0, 1, 2, 3].map((one) => (
+                  <option key={one} value={one}>{translateIn(language, 'nomads', 'inQuarter', { from: one * 90 + 1, to: (one + 1) * 90 })}</option>
+                ))}
+              </select>
+            )}
             {showBattles && (battleList.length > 0 ? (
               <select
                 className="mt-3 w-full rounded border border-[var(--rule)] bg-[var(--surface-container-high)] px-2 py-1.5 text-sm"

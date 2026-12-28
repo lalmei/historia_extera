@@ -104,6 +104,9 @@ public enum WorldFeatures
 
     /// <summary>Armies and settlers wait for the seasons a place really has, the rains among them.</summary>
     LocalSeasons = 1 << 29,
+
+    /// <summary>Realms born on the steppe follow their herds from winter ground to summer pasture.</summary>
+    Nomads = 1 << 30,
 }
 
 /// <summary>The names the command line and the export use, and the event kinds that belong to each feature.</summary>
@@ -144,6 +147,7 @@ public static class FeatureNames
         new(WorldFeatures.WorkingLives, "working-lives", 940, 959),
         new(WorldFeatures.CommonTrades, "common-trades", 0, -1),
         new(WorldFeatures.LocalSeasons, "local-seasons", 0, -1),
+        new(WorldFeatures.Nomads, "nomads", 960, 969),
     };
 
     /// <summary>Those that read the history and never change it.</summary>

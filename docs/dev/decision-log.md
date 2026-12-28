@@ -9273,6 +9273,51 @@ tribe and does not change. As with `contact`, the last column goes both ways bec
 
 ---
 
+## Peoples who follow their herds — issue #428, first slice (28 December 2026)
+
+Every realm lived in towns, on steppe as anywhere else. With `nomads` a realm born on steppe moves with its herds.
+
+**People really move.** Each community has a place for every quarter of the year. While it is away, a sack, a plague or a disaster finds only
+the 15% who stayed. The town in the file is the winter place, and its population counts everybody.
+
+**Home in the hardest quarter.** The first rule sent people home when more than half a quarter was winter. A winter of 60 days lies
+across two quarters, so many communities never came home. Now the hardest quarter is always spent there.
+
+**Birth on steppe decides, for invented realms.** The colonies of such a realm on open, dry land live the same way. A written people does so
+only when its author says it, wherever it lives.
+
+**They may settle.** After three generations, a long foreign rule, good soil or the loss of the herd can end this life. The first two were asked for; without
+the third a community with no beasts would still have moved.
+
+Settlements founded over 600 years in seeds 2, 7, 11, 42 and 99, and those that began as herding communities:
+
+| Biome | Settlements | Herding | Share |
+|---|---:|---:|---:|
+| Steppe | 38 | 11 | 29% |
+| Desert | 10 | 3 | 30% |
+| Tundra | 16 | 1 | 6% |
+| Grassland | 261 | 15 | 6% |
+| Savanna | 40 | 2 | 5% |
+| Forests and taiga | 164 | 0 | 0% |
+
+Three of the 39 realms of these seeds begin on steppe: one in seed 7 and two in seed 11. The other seeds keep the very same history.
+
+| | Seed 7 without | with | Seed 11 without | with |
+|---|---:|---:|---:|---:|
+| Living towns | 144 | 147 | 53 | 43 |
+| People | 320,711 | 330,777 | 58,607 | 71,308 |
+| Wars | 36 | 39 | 36 | 36 |
+| Towns sacked | 21 | 38 | 14 | 22 |
+| Herding communities, ever | | 17 | | 15 |
+| Still moving at the end | | 5 | | 8 |
+| Settled down | | 12 | | 6 |
+| Armies that found nobody | | 0 | | 13 |
+
+In seed 7 most communities live on good grassland and settle: 8 for the soil and 4 for lost herds. In seed 11, 4 of the 6 settled under
+another people. The histories part early, so the differences between the columns are not all the work of the herders.
+
+---
+
 ## A year seen by season — issue #440, step 2 (28 December 2026)
 
 Nearly every event is dated day 0, so a view by season would have put the year in one quarter.

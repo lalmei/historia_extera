@@ -53,6 +53,7 @@ and are absent from any other world. The linked page explains how each one is si
 | `raids` | **Raids from outside the realms** on a town, and the raids of each tribe on the page of your peoples |
 | `working-lives`, `common-trades` | The page of each person, and **Occupation** in the list of people |
 | `local-seasons` | The seasons of wars and sieges in the chronicle |
+| `nomads` | **Herders** on the map, **Life with the herds** on a town |
 | `refugees` | **Where its people went** on an abandoned town, **People it took in** on others, **People who took to the wild here** on a region |
 | `rumours` | **What others say happened here** on a town, **What is told here of the others** on a realm |
 | `omens`, `old-omens` | **Signs before the end** on the overview, when the author of the peoples wrote an ending |
@@ -603,6 +604,10 @@ With `mines`, a mining town has **Seams**: each one's metal and quality, since w
 and when it gave out. The page of a region shows them too, with those found but never worked. In a world made with
 `--with herds`, a town's page also says which beasts it keeps, how its herd and the fish in its water fared, and which
 sicknesses reached them. The page of the plagues lists the sicknesses of beasts too.
+
+With `nomads`, the overlay **Herders** of the map draws the round of each community as a dashed line, from its winter place to its
+pastures. A triangle shows where it is in the part of the year you choose under the overlays. The page of a winter place
+has **Life with the herds**: where its people are in each quarter, their beasts, the town they trade at, and when and why they settled down.
 
 The page of a town can also have **Fire and water** (`fires`), **Techniques it knows** (`learning`) and **What others
 say happened here** (`rumours`); the page of a realm has **What is told here of the others** (`rumours`); the page of

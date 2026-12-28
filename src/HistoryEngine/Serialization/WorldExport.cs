@@ -254,7 +254,8 @@ public sealed record WorldExport(
     // Version 85 adds four Occupations, the person who led a work to the extras of its event, and the EventKinds from 940 to 951 (#144).
     // Version 86 adds Parts to the year of a settlement, and names in the season of an event for places near the poles and in the tropics (#441).
     // Version 87 adds LikelyDay to an event (#440).
-    public const int CurrentSchemaVersion = 87;
+    // Version 88 adds Features.Nomads and the EventKinds from 960 to 966 (#428).
+    public const int CurrentSchemaVersion = 88;
 }
 
 public sealed record ExportMeta(

@@ -511,6 +511,12 @@
         "example": "A siege in the hot south is lifted when the rains come.",
         "where": "The wars and sieges of the chronicle, and the years when towns are founded."
       },
+      "nomads": {
+        "label": "Peoples of the herds",
+        "description": "Realms born on the steppe move with the seasons, from a winter place to summer pastures.",
+        "example": "An army marches on a winter camp in summer and finds it empty: everyone is in the hills with the horses.",
+        "where": "The map, the pages of their winter places, and the chronicle."
+      },
       "real-ways": {
         "label": "Real ways",
         "description": "Travellers and armies follow valleys, passes, rivers and coasts instead of a straight line.",
@@ -1176,6 +1182,19 @@
     "ClimatePeriodBegan.wet": "Year after year the rain had not let up, and people began to speak of {the}{data:name}.",
     "ClimatePeriodEnded": "{the}{data:name} was over[ after {data:years}].",
     "AshDimmedSun": "The ash of the eruption at {subject} dimmed the sun, and the next summers were cold everywhere.",
+    "HerdersBegan": "The people of {subject} live with their {data:beasts}: they winter there, and take the herds to {location} for the summer.",
+    "PastureClosed": "The herders of {subject} could no longer take their beasts to {location}, held by {object}.",
+    "PastureFound": "The herders of {subject} found new summer pastures in {location}.",
+    "HerdersAtMarket": "The herders of {subject} began to come to {object} every year, to trade {data:beasts} for grain and iron.",
+    "HerdsPerished.winter": "A hard winter killed about {data:share}% of the {data:beasts} of {subject}.",
+    "HerdsPerished.drought": "A drought killed about {data:share}% of the {data:beasts} of {subject}.",
+    "HerdsPerished": "The {data:beasts} of {subject} died in great numbers.",
+    "HerdersAway": "The army of {object} found {subject} almost empty: its people were in {location} with their herds.",
+    "HerdersSettled.conquest": "After {data:years} of following their herds, the people of {subject} settled down under the rule of {object}.",
+    "HerdersSettled.goodland": "After {data:years} of following their herds, the people of {subject} settled down and ploughed their winter ground.",
+    "HerdersSettled.nopasture": "After {data:years} of following their herds, the people of {subject} had no pasture left to go to, and settled down.",
+    "HerdersSettled.lostherds": "After {data:years} of following their herds, the people of {subject} had too few beasts left, and settled down.",
+    "HerdersSettled": "The herders of {subject} settled down.",
     "MurrainBegan": "{the}{data:name} broke out among the {data:beasts} of {subject}.",
     "MurrainEnded": "{the}{data:name} was over[ after {data:years}][, having reached the herds of {data:reached} towns].",
     "FisheryFailed": "The nets of {subject} came up empty: its waters had been fished out.",
@@ -1325,6 +1344,29 @@
     "mapSelected": "Recorded route from {from} to {to}. Selected place: {place}",
     "mapYear": "Year {year}",
     "mapNote": "Lines join the recorded stops in order. Their course is worked out from the ground."
+  },
+  "nomads": {
+    "title": "Life with the herds",
+    "comers": "Herders at its market",
+    "layer": "Herders",
+    "quarter": "Part of the year",
+    "inQuarter": "Herders on days {from} to {to}",
+    "years": "Moved with the seasons",
+    "beasts": "Beasts",
+    "herd": "{share}% of a full herd",
+    "days": "Days {from} to {to}",
+    "home": "winter place",
+    "market": "Trades each year at",
+    "since": "since {year}",
+    "settled": "Settled down in {year}",
+    "comeHere": "They come each year from",
+    "note": "In summer about {leaving} of these {all} people are away with the herds. An army or a plague that comes here then finds only the others.",
+    "reason": {
+      "Conquest": "after two generations under another people",
+      "GoodLand": "their winter ground was good to plough",
+      "NoPasture": "no pasture was left to them",
+      "LostHerds": "too few beasts were left"
+    }
   },
   "yearBySeason": {
     "open": "Season by season",

@@ -150,6 +150,8 @@ occupation ends when the owner retakes it, when its people throw the garrison ou
 
 ### Sacks
 
+With [`nomads`](optional-features.md#nomads) only the people present at a winter place count here. An army that comes in summer finds most of them gone.
+
 A victorious attacker may sack a place of at least 250 people, at most once in a war. The chance is 30% to 65%, by
 aggression. A sack kills or drives off 20% to 45% of the people and pulls down the walls. Treasures may be carried off,
 copies of books burn, and a bad sack can end a learned craft there ([Works, books and knowledge](works-and-knowledge.md),

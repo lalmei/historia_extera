@@ -214,7 +214,7 @@ public sealed class DisasterSystem : ISystem
     {
         int before = settlement.Population;
         double severity = Severity(kind, rng);
-        int lost = (int)(before * severity);
+        int lost = (int)(NomadState.Present(world, settlement) * severity);
 
         if (lost > 0)
         {

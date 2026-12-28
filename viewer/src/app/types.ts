@@ -12,7 +12,7 @@ import type { ExportFeatures } from './features/index.ts';
  */
 
 /** The schema the current engine writes. `compat.ts` has the oldest one the viewer reads. */
-export const SCHEMA_VERSION = 87;
+export const SCHEMA_VERSION = 88;
 
 /**
  * Whether an event carries the history or merely records a life.

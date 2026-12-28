@@ -1,0 +1,113 @@
+import { LEAVING, quartersIn, roundOf, type HerdingCamp } from '../features/nomads.ts';
+import { useLanguage } from '../i18n/LanguageProvider';
+import { numberLocale, translateIn } from '../i18n/translations.ts';
+import type { World } from '../store';
+import type { EntityId, Region, Settlement } from '../types';
+import { pathOf } from '../wayPaths.ts';
+import { seasonOn } from '../yearBySeason.ts';
+import { EntityLink, Field, Panel, yearRange } from './common';
+
+const campsOf = (world: World): HerdingCamp[] => world.export.features?.nomads?.camps ?? [];
+
+/** On the page of a winter place: where its people go with their herds, or why they stopped. */
+export function TownNomads({ world, settlement }: { world: World; settlement: Settlement }) {
+  const { language } = useLanguage();
+  const tr = (key: string, data?: Record<string, string | number>) => translateIn(language, 'nomads', key, data);
+  const camp = campsOf(world).find((one) => one.townId === settlement.id);
+  const comers = campsOf(world).filter((one) => one.marketId === settlement.id);
+  if (!camp && comers.length === 0) return null;
+
+  const number = new Intl.NumberFormat(numberLocale(language)).format;
+  const last = settlement.abandonedYear ?? world.export.meta.endYear;
+  const quarters = camp?.years?.at(-1)?.quarters;
+  const moving = camp && camp.settledYear === undefined;
+
+  return (
+    <Panel title={tr(camp ? 'title' : 'comers')}>
+      <dl>
+        {camp && (
+          <>
+            <Field label={tr('years')}>{yearRange(camp.fromYear, camp.settledYear ?? last)}</Field>
+            <Field label={tr('beasts')}>
+              {translateIn(language, 'herds', `beast.${camp.beast}`)}
+              {camp.herd !== undefined && <span className="text-[var(--ink-faint)]"> · {tr('herd', { share: Math.round(camp.herd * 100) })}</span>}
+            </Field>
+            {quarters?.map((region, i) => {
+              const days = Array.from({ length: 90 }, (_, day) => seasonOn(settlement.year, i * 90 + day));
+              // A few days of the next season at the edge would only blur it.
+              const seasons = [...new Set(days)].filter((one) => one && days.filter((day) => day === one).length >= 15);
+              return (
+                <Field key={i} label={tr('days', { from: i * 90 + 1, to: (i + 1) * 90 })}>
+                  <EntityLink world={world} id={region} />
+                  <span className="text-[var(--ink-faint)]">
+                    {seasons.length > 0 && ` · ${seasons.map((one) => translateIn(language, 'yearBySeason', `here.${one}`)).join(', ')}`}
+                    {region === camp.winterId && ` · ${tr('home')}`}
+                  </span>
+                </Field>
+              );
+            })}
+            {camp.marketId && (
+              <Field label={tr('market')}>
+                <EntityLink world={world} id={camp.marketId} />
+                {camp.marketSince !== undefined && <span className="text-[var(--ink-faint)]"> · {tr('since', { year: camp.marketSince })}</span>}
+              </Field>
+            )}
+            {camp.settledYear !== undefined && (
+              <Field label={tr('settled', { year: camp.settledYear })}>{tr(`reason.${camp.reason}`)}</Field>
+            )}
+          </>
+        )}
+        {comers.length > 0 && (
+          <Field label={tr('comeHere')}>
+            {comers.map((one, i) => <span key={one.townId}>{i > 0 && ', '}<EntityLink world={world} id={one.townId} /></span>)}
+          </Field>
+        )}
+      </dl>
+      {moving && settlement.abandonedYear === undefined && (
+        <p className="mt-3 text-xs leading-relaxed text-[var(--ink-faint)]">
+          {tr('note', { leaving: number(Math.trunc(settlement.population * LEAVING)), all: number(settlement.population) })}
+        </p>
+      )}
+    </Panel>
+  );
+}
+
+/** The rounds of the herding communities in a year, and where they are in one quarter of it. */
+export function NomadsOnMap({ world, year, quarter, lines, colourOf }: {
+  world: World;
+  year: number;
+  /** From 0 to 3. */
+  quarter: number;
+  lines: number;
+  colourOf: (camp: HerdingCamp) => string;
+}) {
+  const { minX, minZ, width, height, eastWestPeriodic } = world.export.world;
+  const at = (id: EntityId) => {
+    const region = world.byId.get(id) as Region;
+    return { x: ((region.minX + region.width / 2 - minX) / width) * 100, y: ((region.minZ + region.height / 2 - minZ) / height) * 100 };
+  };
+  return (
+    <g className="pointer-events-none" data-nomads>
+      {campsOf(world).map((camp) => {
+        const town = world.byId.get(camp.townId) as Settlement;
+        const quarters = quartersIn(camp, year);
+        if (!quarters || year < town.foundedYear || (town.abandonedYear !== undefined && year >= town.abandonedYear)) return null;
+        const home = { x: ((town.x - minX) / width) * 100, y: ((town.z - minZ) / height) * 100 };
+        const place = (id: EntityId) => (id === camp.winterId ? home : at(id));
+        const here = place(quarters[quarter]), size = 0.75 * lines;
+        return (
+          <g key={camp.townId}>
+            <path
+              d={pathOf(roundOf(quarters).map(place), eastWestPeriodic)}
+              fill="none" stroke={colourOf(camp)} strokeWidth={0.22 * lines} strokeDasharray={`${0.5 * lines} ${0.45 * lines}`} strokeLinejoin="round"
+            />
+            <path
+              d={`M${here.x} ${here.y - size}L${here.x + size} ${here.y + size * 0.7}H${here.x - size}Z`}
+              fill={colourOf(camp)} stroke="rgb(24 20 16)" strokeWidth={0.14 * lines} strokeLinejoin="round"
+            />
+          </g>
+        );
+      })}
+    </g>
+  );
+}

@@ -915,6 +915,15 @@ public static class Warfare
     // Sacking
     // -----------------------------------------------------------------------
 
+    /// <summary>An army comes to a winter place whose people are away with their herds. Told once in a war.</summary>
+    private static void FoundEmpty(WorldState world, War war, Battle battle, Settlement target, int year)
+    {
+        if (world.Features.Nomads?.Moving(target.Id) is not { } camp || camp.MissedBy == war.Id) return;
+        camp.MissedBy = war.Id;
+        world.Chronicle.Record(
+            year, EventKind.HerdersAway, target.Id, obj: battle.AttackerId, location: camp.At, extra: new[] { war.Id });
+    }
+
     /// <summary>
     /// Puts a taken settlement to the sack.
     /// </summary>
@@ -928,7 +937,9 @@ public static class Warfare
     private static void MaybeSack(
         WorldState world, War war, Battle battle, Settlement target, int year, IRng rng)
     {
-        if (target.Population < WorthSacking) return;
+        int there = NomadState.Present(world, target);
+        if (there < target.Population) FoundEmpty(world, war, battle, target, year);
+        if (there < WorthSacking) return;
         if (AlreadySacked(world, war, target)) return;
 
         Civilization sacker = world.Civilizations[battle.AttackerId];
@@ -939,7 +950,7 @@ public static class Warfare
         if (!rng.Chance(chance)) return;
 
         int before = target.Population;
-        int lost = (int)(before * rng.NextDouble(MinSackFraction, MaxSackFraction));
+        int lost = (int)(there * rng.NextDouble(MinSackFraction, MaxSackFraction));
         if (lost <= 0) return;
 
         target.Population = Math.Max(0, before - lost);

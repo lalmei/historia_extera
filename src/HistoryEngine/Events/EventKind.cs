@@ -654,4 +654,26 @@ public enum EventKind
     HoldingGained = 952,
 
     HoldingLost = 953,
+
+    // ---- Herders on the move (960), with WorldFeatures.Nomads ----
+
+    /// <summary>A community was first seen to live with its herds, between a winter place and a summer pasture.</summary>
+    HerdersBegan = 960,
+
+    /// <summary>A pasture was shut to herders by whoever holds it now.</summary>
+    PastureClosed = 961,
+
+    PastureFound = 962,
+
+    /// <summary>Herders began to come to a town every year to trade.</summary>
+    HerdersAtMarket = 963,
+
+    /// <summary>A hard winter or a drought killed much of a herd.</summary>
+    HerdsPerished = 964,
+
+    /// <summary>An army took a winter place while its people were away.</summary>
+    HerdersAway = 965,
+
+    /// <summary>A community gave up moving.</summary>
+    HerdersSettled = 966,
 }

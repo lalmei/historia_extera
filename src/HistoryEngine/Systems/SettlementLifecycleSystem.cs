@@ -220,6 +220,7 @@ public sealed class SettlementLifecycleSystem : ISystem
         WorldState world, Settlement settlement, Civilization civilization, int year, IRng rng)
     {
         if (settlement.IsFortified || settlement.Tier < SettlementTier.Town) return;
+        if (world.Features.Nomads?.Moving(settlement.Id) is not null) return;
 
         // Walls are public works, which makes them the crown's decision rather than the people's
         // temperament: a realm that has lately been sacked builds them, and a peaceable king of a

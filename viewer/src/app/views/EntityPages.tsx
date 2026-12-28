@@ -15,6 +15,7 @@ import { LandPanel } from './Land';
 import { MinesPanel } from './Mines';
 import { TownThroughTheYears } from './TownTrades';
 import { TownHerds } from './Herds';
+import { TownNomads } from '../components/Nomads';
 import { FaithHeresiesPanel, RealmRumoursPanel, TownFirePanel, TownRumoursPanel, TownTechniquesPanel } from './Living';
 import { ManualTeaching, RealmPractices, TownPractices } from './Practices';
 import { HouseOfLettersTable } from './HouseOfLetters';
@@ -560,6 +561,7 @@ export function SettlementPage({ world, settlement }: { world: World; settlement
 
         <TownPractices world={world} settlement={settlement} />
 
+        <TownNomads world={world} settlement={settlement} />
         <TownHerds world={world} settlement={settlement} />
         <TownTechniquesPanel world={world} settlement={settlement} />
 

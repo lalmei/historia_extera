@@ -9,7 +9,7 @@ export, which is not part of this contract and is tied to one engine build. The 
 contain a complete generation recipe, so retain the original configuration and external terrain for
 reproduction.
 
-The current engine writes schema 87. The current viewer reads schemas 28 through 87. There is
+The current engine writes schema 88. The current viewer reads schemas 28 through 88. There is
 no checked-in JSON Schema file: the authoritative writer shape is
 `src/HistoryEngine/Serialization/WorldExport.cs`, and the matching consumer shape is
 `viewer/src/app/types.ts` plus `viewer/src/app/compat.ts`.
@@ -203,6 +203,7 @@ schema 55.
 | `working-lives` | none here, but the person who led a work is in the `extra` of its event (schema 85) | yes |
 | `common-trades` | none here, but `occupation` can be `Miner`, `Fisher`, `Farmer` or `Shepherd` (schema 85) | yes |
 | `local-seasons` | none of its own | none |
+| `nomads` | [`nomads`](#herding-communities-schema-88) (schema 88) | yes |
 
 A part whose lists are all empty is written as `{}`. `omens` is absent when no sign was seen, `ruins` when nothing was
 left behind,
@@ -614,6 +615,21 @@ A world made with `--with herds` has `features.herds`.
 
 `MurrainBegan` has `name` and `beasts`; `MurrainEnded` has `name`, `years`, and `reached` when it went beyond one town.
 `FisheryFailed` and `FisheryReturned` (with `years`) are written only for a town known for fishing.
+
+## Herding communities (schema 88)
+
+A world made with `--with nomads` has `features.nomads`. It is `{}` when no realm began on steppe.
+
+| Field of `camps[]` | Meaning |
+|---|---|
+| `townId`, `winterId` | The winter place, and its region |
+| `beast`, `fromYear` | What it herds, and since when |
+| `years[]` | `fromYear` and `quarters`, the region it was in at each of the four quarters. An entry holds until the next one |
+| `herd` | The herd in the last year against what its pastures carry, 1 being full. Omitted once it settled down |
+| `marketId?`, `marketSince?` | The town it trades at, and since when |
+| `settledYear?`, `reason?` | When it settled down, and why: `Conquest`, `GoodLand`, `NoPasture` or `LostHerds` |
+
+A settlement's `population` counts everybody, those who are away too.
 
 ## The year of a town (schema 79)
 
