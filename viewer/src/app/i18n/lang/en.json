@@ -523,6 +523,12 @@
         "example": "Rain rots the harvest. The town lives on its stores until spring, and then starves for one season.",
         "where": "The pages of towns and realms, and the chronicle."
       },
+      "births-and-deaths": {
+        "label": "Births, deaths and moves",
+        "description": "Every town counts its births, its deaths, and those who come and go. Villages grow slowly, towns bury more people and fill up with villagers, and apothecaries save a few lives. Half of all children die young, in the families you follow too. The world fills much more slowly.",
+        "example": "A port buries as many people as are born there. It grows all the same, because the young of the villages around it keep coming.",
+        "where": "The pages of towns, and the chronicle."
+      },
       "moved-goods": {
         "label": "Goods that really move",
         "description": "The food a town receives has left another one. Villages feed cities, a realm may take their grain for its capital, and ore, timber, salt and cloth travel too. There are fewer people and fewer large towns.",
@@ -1221,6 +1227,7 @@
     "GrainLevied": "{subject} took grain from {data:villages} of its towns and villages to feed {object}.",
     "FedByRoads": "{subject} had come to live more on food from the roads than on its own fields. Most of it came from {object}.",
     "StoresSent": "{subject} sent part of its stores to {object}, where people were starving.",
+    "GrewByArrivals": "{subject} had grown to a thousand people, and owed more of them to those who came from elsewhere than to its own births.",
     "MurrainBegan": "{the}{data:name} broke out among the {data:beasts} of {subject}.",
     "MurrainEnded": "{the}{data:name} was over[ after {data:years}][, having reached the herds of {data:reached} towns].",
     "FisheryFailed": "The nets of {subject} came up empty: its waters had been fished out.",
@@ -1393,6 +1400,28 @@
       "NoPasture": "no pasture was left to them",
       "LostHerds": "too few beasts were left"
     }
+  },
+  "demography": {
+    "title": "Births, deaths and moves",
+    "ages": {
+      "infants": "Under 1 year",
+      "children": "1 to 14",
+      "grown": "15 to 59",
+      "old": "60 and over"
+    },
+    "percent": "{n}%",
+    "born": "Born here since it was founded",
+    "came": "Came from elsewhere",
+    "column": {
+      "from": "From",
+      "births": "Births",
+      "deaths": "Deaths",
+      "arrivals": "Came",
+      "departures": "Left",
+      "other": "Other",
+      "change": "Change"
+    },
+    "note": "By century. “Other” is what war, plague, disaster and founding new towns cost, and the founders and refugees it gained, outside the yearly count."
   },
   "supply": {
     "title": "Food and goods on its roads",
@@ -4410,6 +4439,14 @@
       "needs": "Goes with “{name}”.",
       "ending": "Needs an ending written in your data.",
       "yours": "Needs peoples of your own."
+    },
+    "growth": {
+      "label": "How fast do villages grow?",
+      "5": "Slowly: 0.5% a year at best",
+      "10": "Usual: 1% a year at best",
+      "20": "Fast: 2% a year at best",
+      "30": "Very fast: 3% a year at best",
+      "other": "{n}% a year at best"
     },
     "harshness": {
       "label": "How hard?",

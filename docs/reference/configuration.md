@@ -41,12 +41,13 @@ history or only adds to it:
 | Group | Changes the history | Only adds |
 |---|---|---|
 | Nature | `land`, `mines`, `climate`, `herds`, `local-seasons`, `nomads`, `hard-seasons` | `nature` |
-| Society | `markets`, `moved-goods`, `vassals`, `learning`, `heresies`, `fires`, `refugees`, `contact`, `raids`, `working-lives`, `common-trades` | `customs` |
+| Society | `markets`, `moved-goods`, `births-and-deaths`, `vassals`, `learning`, `heresies`, `fires`, `refugees`, `contact`, `raids`, `working-lives`, `common-trades` | `customs` |
 | Mysteries and tales | `plots` | `legends`, `free-legends`, `rumours`, `secrets`, `papers`, `omens`, `old-omens`, `free-peoples`, `first-peoples` |
 | After the fall | | `ruins`, `reclaim` |
 | Roads and travel | `real-ways` | `travel` |
 
 With `hard-seasons` chosen, **How hard?** sets `--harshness`: 50, 100, 150, 200 or 300.
+With `births-and-deaths` chosen, **How fast do villages grow?** sets `--growth`: 5, 10, 20 or 30.
 
 The names are those of the `--with` flag, except `real-ways`, which is `--real-ways`.
 [Optional features](../simulation/optional-features.md) says what each one does.

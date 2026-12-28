@@ -425,6 +425,7 @@ public sealed class ViewerServer : IAsyncDisposable
             "realWays" => Asked("realWays") == "true",
             "features" => Asked("features") ?? "",
             "harshness" => Asked("harshness") ?? "",
+            "growth" => Asked("growth") ?? "",
             _ => Asked(name),
         }, inherited) with { Orogen = true };
 

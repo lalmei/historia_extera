@@ -757,6 +757,7 @@ Set(EventKind.HerdersBegan, "The people of {subject} live with their {data:beast
         Set(EventKind.GrainLevied, "{subject} took grain from {data:villages} of its towns and villages to feed {object}.");
         Set(EventKind.FedByRoads, "{subject} had come to live more on food from the roads than on its own fields. Most of it came from {object}.");
         Set(EventKind.StoresSent, "{subject} sent part of its stores to {object}, where people were starving.");
+        Set(EventKind.GrewByArrivals, "{subject} had grown to a thousand people, and owed more of them to those who came from elsewhere than to its own births.");
         Set(EventKind.MurrainBegan, "{the}{data:name} broke out among the {data:beasts} of {subject}.");
         Set(EventKind.MurrainEnded,
             "{the}{data:name} was over[ after {data:years}][, having reached the herds of {data:reached} towns].");

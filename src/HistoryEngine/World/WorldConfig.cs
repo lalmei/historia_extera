@@ -115,6 +115,13 @@ public sealed record WorldConfig
 
     public const int UsualHarshness = 100, MostHarshness = 300;
 
+    /// <summary>
+    /// How fast a village with room grows by births alone in a world with <see cref="WorldFeatures.BirthsAndDeaths"/>, in thousandths a year.
+    /// </summary>
+    public int NaturalGrowth { get; init; } = UsualGrowth;
+
+    public const int UsualGrowth = 10, LeastGrowth = 2, MostGrowth = 40;
+
     public TerrainSettings Terrain { get; init; } = new();
 
     /// <summary>
@@ -233,6 +240,7 @@ public sealed record WorldConfig
 
             // Likewise, and it says nothing without its feature.
             if (SeasonHarshness != UsualHarshness && Features.HasFlag(WorldFeatures.HardSeasons)) Append(nameof(SeasonHarshness), SeasonHarshness);
+            if (NaturalGrowth != UsualGrowth && Features.HasFlag(WorldFeatures.BirthsAndDeaths)) Append(nameof(NaturalGrowth), NaturalGrowth);
 
             // Likewise: every earlier world rolled its own sky.
             if (AstraSeed is { } astra) Append(nameof(AstraSeed), astra);
@@ -281,7 +289,7 @@ public sealed record WorldConfig
     /// <para>A ceiling rather than a count: <see cref="TerrainSource"/> contributes only when a
     /// foreign terrain backend is in play, <see cref="PeoplesSource"/> only when a pack of peoples
     /// is, <see cref="EastWestPeriodic"/>, <see cref="RealWays"/>, <see cref="EarlyCenturies"/> and
-    /// <see cref="Features"/> only when enabled, <see cref="SeasonHarshness"/> only when it is not the usual one, <see cref="Latitudes"/> only when the
+    /// <see cref="Features"/> only when enabled, <see cref="SeasonHarshness"/> and <see cref="NaturalGrowth"/> only when they are not the usual ones, <see cref="Latitudes"/> only when the
     /// map is part of a planet, and
     /// <see cref="Calendar"/> only when the world does not keep the standard year — preserving
     /// hashes from worlds generated before any of those options existed.</para>
@@ -289,7 +297,7 @@ public sealed record WorldConfig
     /// <para>Fields, not appended keys: <see cref="Calendar"/> is one field carrying two numbers,
     /// and both go in when it goes in.</para>
     /// </remarks>
-    public const int HashedFieldCount = 31;
+    public const int HashedFieldCount = 32;
 
     public void Validate()
     {
@@ -333,6 +341,11 @@ public sealed record WorldConfig
         if (SeasonHarshness is < 0 or > MostHarshness)
         {
             throw new InvalidOperationException($"SeasonHarshness must be between 0 and {MostHarshness}.");
+        }
+
+        if (NaturalGrowth is < LeastGrowth or > MostGrowth)
+        {
+            throw new InvalidOperationException($"NaturalGrowth must be between {LeastGrowth} and {MostGrowth}.");
         }
 
         if (InitialCivilizations < 0)

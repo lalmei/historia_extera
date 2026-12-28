@@ -434,6 +434,12 @@
         "example": "La pluie pourrit la moisson. La ville vit de ses réserves jusqu’au printemps, puis souffre de la faim une saison.",
         "where": "Les pages des villes et des royaumes, et la chronique."
       },
+      "births-and-deaths": {
+        "label": "Naissances, morts et départs",
+        "description": "Chaque ville compte ses naissances, ses morts, et ceux qui viennent ou partent. Les villages grandissent lentement, les villes enterrent plus de monde et se remplissent de villageois, et les apothicaires sauvent quelques vies. La moitié des enfants meurent jeunes, aussi dans les familles que vous suivez. Le monde se remplit bien plus lentement.",
+        "example": "Un port enterre autant de gens qu’il en voit naître. Il grandit quand même, car les jeunes des villages voisins continuent d’y venir.",
+        "where": "Les pages des villes, et la chronique."
+      },
       "moved-goods": {
         "label": "Des biens qui voyagent vraiment",
         "description": "La nourriture qu’une ville reçoit a quitté une autre. Les villages nourrissent les cités, un royaume peut prendre leur grain pour sa capitale, et le métal, le bois, le sel et le tissu voyagent aussi. Il y a moins d’habitants et moins de grandes villes.",
@@ -1350,6 +1356,7 @@
     "GrainLevied": "Le pouvoir {de}{subject} prend le grain de {data:villages} localités pour nourrir {object}.",
     "FedByRoads": "{subject} vit désormais plus de la nourriture venue par les routes que de ses propres champs. La plus grande part vient {de}{object}.",
     "StoresSent": "{subject} envoie une partie de ses réserves à {object}, où la faim tue.",
+    "GrewByArrivals": "{subject} atteint mille habitants, et le doit davantage à ceux qui sont venus d’ailleurs qu’à ses propres naissances.",
     "MurrainBegan": "{cap}{le}{frdata:name} se déclare parmi les {frdata:beasts} {de}{subject}.",
     "MurrainEnded": "{cap}{le}{frdata:name} prend fin[ après {frdata:years}][ et a touché les troupeaux de {frdata:reached} localités].",
     "FisheryFailed": "À {subject}, les filets remontent vides : trop de pêche a vidé les eaux.",
@@ -1595,6 +1602,7 @@
     "GrainLevied": "Grain pris aux villages",
     "FedByRoads": "Ville nourrie par les routes",
     "StoresSent": "Réserves envoyées",
+    "GrewByArrivals": "Ville grandie par les arrivées",
     "MurrainBegan": "Début d’une maladie des bêtes",
     "MurrainEnded": "Fin d’une maladie des bêtes",
     "FisheryFailed": "Eaux vidées par la pêche",
@@ -1786,6 +1794,28 @@
       "NoPasture": "il ne leur restait aucun pâturage",
       "LostHerds": "il leur restait trop peu de bêtes"
     }
+  },
+  "demography": {
+    "title": "Naissances, morts et départs",
+    "ages": {
+      "infants": "Moins de 1 an",
+      "children": "De 1 à 14 ans",
+      "grown": "De 15 à 59 ans",
+      "old": "60 ans et plus"
+    },
+    "percent": "{n} %",
+    "born": "Nés ici depuis la fondation",
+    "came": "Venus d’ailleurs",
+    "column": {
+      "from": "Depuis",
+      "births": "Naissances",
+      "deaths": "Morts",
+      "arrivals": "Arrivés",
+      "departures": "Partis",
+      "other": "Autre",
+      "change": "Bilan"
+    },
+    "note": "Par siècle. « Autre » compte ce que la guerre, la peste, les désastres et la fondation d’autres villes ont coûté, et les fondateurs et réfugiés reçus, hors du compte de l’année."
   },
   "supply": {
     "title": "Vivres et marchandises sur ses routes",
@@ -9634,6 +9664,14 @@
       "needs": "Va avec « {name} ».",
       "ending": "Demande une fin écrite dans vos données.",
       "yours": "Demande vos propres peuples."
+    },
+    "growth": {
+      "label": "À quelle vitesse les villages grandissent-ils ?",
+      "5": "Lentement : 0,5 % par an au mieux",
+      "10": "Habituelle : 1 % par an au mieux",
+      "20": "Vite : 2 % par an au mieux",
+      "30": "Très vite : 3 % par an au mieux",
+      "other": "{n} % par an au mieux"
     },
     "harshness": {
       "label": "Quelle dureté ?",

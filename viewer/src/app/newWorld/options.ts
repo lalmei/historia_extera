@@ -11,7 +11,7 @@ export const REAL_WAYS = 'real-ways';
 
 export const CATEGORIES = [
   ['land', ['land', 'mines', 'climate', 'herds', 'local-seasons', 'nomads', 'hard-seasons', 'nature']],
-  ['society', ['markets', 'moved-goods', 'vassals', 'learning', 'heresies', 'fires', 'refugees', 'contact', 'raids', 'working-lives', 'common-trades', 'customs']],
+  ['society', ['markets', 'moved-goods', 'births-and-deaths', 'vassals', 'learning', 'heresies', 'fires', 'refugees', 'contact', 'raids', 'working-lives', 'common-trades', 'customs']],
   ['tales', ['legends', 'free-legends', 'rumours', 'secrets', 'plots', 'papers', 'omens', 'old-omens', 'free-peoples', 'first-peoples']],
   ['after', ['ruins', 'reclaim']],
   ['ways', [REAL_WAYS, 'travel']],
@@ -19,7 +19,7 @@ export const CATEGORIES = [
 
 /** These take part in the simulation: the same seed tells another history with them. */
 const CHANGES: readonly string[] = [
-  'land', 'mines', 'climate', 'herds', 'markets', 'vassals', 'learning', 'heresies', 'fires', 'plots', 'refugees', 'contact', 'raids', 'working-lives', 'common-trades', 'local-seasons', 'nomads', 'hard-seasons', 'moved-goods', REAL_WAYS,
+  'land', 'mines', 'climate', 'herds', 'markets', 'vassals', 'learning', 'heresies', 'fires', 'plots', 'refugees', 'contact', 'raids', 'working-lives', 'common-trades', 'local-seasons', 'nomads', 'hard-seasons', 'moved-goods', 'births-and-deaths', REAL_WAYS,
 ];
 
 export const changesHistory = (name: string): boolean => CHANGES.includes(name);
@@ -39,6 +39,8 @@ export interface Chosen {
   realWays: boolean;
   /** How hard bad seasons are. Left alone by every choice made here. */
   harshness?: number;
+  /** How fast villages grow by births alone. Left alone too. */
+  growth?: number;
 }
 
 export const isChosen = (chosen: Chosen, name: string): boolean =>

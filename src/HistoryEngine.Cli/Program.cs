@@ -156,6 +156,7 @@ internal static class Program
         EastWestPeriodic = options.EastWestPeriodic,
         RealWays = options.RealWays,
         SeasonHarshness = options.Harshness,
+        NaturalGrowth = options.Growth,
         EarlyCenturies = options.EarlyCenturies,
         Features = options.Features,
         InitialCivilizations = options.Civilizations,
@@ -618,6 +619,8 @@ internal static class Program
         Console.WriteLine($"                    {string.Join(", ", FeatureNames.All.Skip(7))}, or all");
         Console.WriteLine($"  --harshness <n>   how hard bad seasons are with hard-seasons, 0 to {WorldConfig.MostHarshness}; 100 costs");
         Console.WriteLine("                    about as many people as a world without them (default 100)");
+        Console.WriteLine($"  --growth <n>      with births-and-deaths, how fast a village with room grows by births alone, in");
+        Console.WriteLine($"                    thousandths a year, {WorldConfig.LeastGrowth} to {WorldConfig.MostGrowth} (default {WorldConfig.UsualGrowth})");
         Console.WriteLine("  --raster <n>      map raster resolution per axis (default 256)");
         Console.WriteLine("  --out <path>      output file (default viewer/public/worlds/world.json);");
         Console.WriteLine("                    a path ending .gz is written gzipped");
@@ -697,6 +700,8 @@ internal sealed record CliOptions
 
     public int Harshness { get; init; } = WorldConfig.UsualHarshness;
 
+    public int Growth { get; init; } = WorldConfig.UsualGrowth;
+
     public bool EarlyCenturies { get; init; }
 
     public WorldFeatures Features { get; init; }
@@ -771,6 +776,15 @@ internal sealed record CliOptions
 
                 case "--real-ways":
                     options = options with { RealWays = true };
+                    break;
+
+                case "--growth":
+                    options = options with { Growth = ParseInt(flag, Next(args, ref i)) };
+                    if (options.Growth is < WorldConfig.LeastGrowth or > WorldConfig.MostGrowth)
+                    {
+                        throw new CliException($"--growth takes a number from {WorldConfig.LeastGrowth} to {WorldConfig.MostGrowth}");
+                    }
+
                     break;
 
                 case "--harshness":

@@ -1,7 +1,7 @@
 # Optional features
 
-A world is simulated with a fixed set of systems, and thirty-three further features can be added to it, one by one or
-all together. Nineteen of them take part in the simulation, so the same seed tells another history with them. The other
+A world is simulated with a fixed set of systems, and thirty-four further features can be added to it, one by one or
+all together. Twenty of them take part in the simulation, so the same seed tells another history with them. The other
 fourteen read the finished history and say more about it.
 
 All of them are off by default. With a feature off, a world is exactly what it would be if the feature did not exist.
@@ -61,6 +61,7 @@ the feature.
 | `nomads` | Peoples of the steppe who move with their herds | changes | | no | 960-969 |
 | `hard-seasons` | Harvests that fail for a reason, hunger before the next one, winters that kill | changes | | no | 970-979 |
 | `moved-goods` | Food and goods that leave one town to reach another | changes | | no | 980-989 |
+| `births-and-deaths` | Births, deaths and people who move, with slower growth | changes | | no | 990-999 |
 | `omens` | Signs in the last 30 years before the end | only reads | | yes, with an ending | 840-849 |
 | `old-omens` | The same signs over the last 100 years | only reads | `omens` | yes, with an ending | |
 | `ruins` | What each ruin was and what is left | only reads | | no | 850-859 |
@@ -543,6 +544,32 @@ There are fewer people than without it, and fewer large towns, because the food 
 **Limits.** Loads are counted once a year and no cart is followed. `markets` sets its prices without looking at them. What herders and the groups outside the realms
 bring to a town only counts in what it can pay.
 
+### births-and-deaths
+
+Without it, a town far below its limit grows by up to 3.8% a year and one number says how many people it has. With it, everybody is born, dies, comes or leaves.
+
+- **Births and deaths.** A town knows how many of its people are infants, children, grown or old. A village with room grows by about 1% a year at best, and less in most years.
+  `--growth` changes that, from 2 to 40 thousandths. A place that has lost a quarter of its people fills again faster.
+- **Half of all children die young.** 27% die before they are 1 and 46% before 15. Those are the averages of the past populations collected by
+  [Volk and Atkinson (2013)](https://www.gwern.net/doc/history/2013-volk.pdf). The people the chronicle follows have the same risks.
+- **Towns and cities.** Crowding, bad water and sickness add 12% to every risk of death in a town and 35% in a city. A city buries almost as many as are born there and
+  grows by those who come. This is [what many historians found in old cities](https://www.campop.geog.cam.ac.uk/research/projects/urbanepidemiologytransformation/), though not all agree.
+- **Moving.** Those a full village cannot settle go to a place with room, near rather than far, to a town rather than a village, and seldom into another realm. The place they
+  leave has fewer people. In the first hundred years a few also come from the land outside the realms.
+- **Hunger.** A place with too many people loses some to hunger, and more leave. If they find no room within reach they go to the wild and are not followed.
+  A village sows for the people it has, so a failed harvest hurts it even when much land lies free around it.
+- **Care.** Where a town keeps apothecaries, a mother's risk at a birth is a quarter lower, a wound from a battle kills 15% less often, and other deaths fall by 2%. In a
+  plague they save 2 in 100 of those who would have died. A birth kills the mother in 1.5% of cases, near the
+  [12 in 1,000 of English parishes](https://www.campop.geog.cam.ac.uk/blog/2024/09/19/childbirth-in-the-past/), against 2.2% without the feature.
+
+**The world fills much more slowly.** After 300 years it has about a fifth of the people it has without the feature, and after 600 about a quarter. There are fewer towns and
+fewer wars. At `--growth 20` it has as many people after 600 years as without the feature.
+
+**In the export:** `features.demography`, with a row for every ten years. **In the viewer:** **Births, deaths and moves** on a town.
+
+**Limits.** 1% is an estimate: no source we found gives a rate for new villages with free land. The toll of the towns and the help of the apothecaries are estimates too. Men and
+women are not counted apart, and nobody is followed on the road.
+
 ## Features that only read it
 
 With one of these on, the realms, towns, people and wars of a seed stay the same. The file gains a section under
@@ -784,6 +811,7 @@ is on.
 | `nomads` | `src/HistoryEngine/Systems/NomadSystem.cs`, `src/HistoryEngine/World/Nomads.cs` |
 | `hard-seasons` | `src/HistoryEngine/Systems/HardSeasonSystem.cs`, `src/HistoryEngine/World/HardSeasons.cs` |
 | `moved-goods` | `src/HistoryEngine/World/Supply.cs` |
+| `births-and-deaths` | `src/HistoryEngine/World/Demography.cs` |
 | `omens`, `old-omens` | `src/HistoryEngine/World/Omens.cs` |
 | `ruins`, `reclaim` | `src/HistoryEngine/Serialization/ExportRuins.cs`, `ExportReclaim.cs`, `Remains.cs` |
 | `rumours` | `src/HistoryEngine/World/Rumours.cs` |

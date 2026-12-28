@@ -698,4 +698,9 @@ public enum EventKind
 
     /// <summary>A town sent its stores to one that was starving. Needs <c>HardSeasons</c> too.</summary>
     StoresSent = 982,
+
+    // ---- Births and deaths (990), with WorldFeatures.BirthsAndDeaths ----
+
+    /// <summary>A town reached a thousand people, and arrivals had done more for it than births.</summary>
+    GrewByArrivals = 990,
 }

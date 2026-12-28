@@ -38,7 +38,7 @@ public sealed class FigureLifecycleSystem : ISystem
         foreach (Figure figure in world.LivingFigures)
         {
             int age = figure.AgeIn(year);
-            if (age < 0 || !rng.Chance(AnnualMortality(age))) continue;
+            if (age < 0 || !rng.Chance(Risk(world, figure, age))) continue;
 
             DeathCause cause = CauseAt(age);
             Houses.Die(
@@ -48,6 +48,17 @@ public sealed class FigureLifecycleSystem : ISystem
                 cause,
                 cause == DeathCause.Illness ? Ailments.For(world, figure, year) : null);
         }
+    }
+
+    /// <summary>With <see cref="WorldFeatures.BirthsAndDeaths"/>, the rates of the crowd around them, and of the place they live in.</summary>
+    private static double Risk(WorldState world, Figure figure, int age)
+    {
+        double usual = AnnualMortality(age);
+        if (!world.Config.Features.HasFlag(WorldFeatures.BirthsAndDeaths)) return usual;
+
+        EntityId home = world.ResidenceOf(figure);
+        double toll = age >= 55 || home.IsNone || !world.Settlements.Contains(home) ? 1.0 : Demography.Toll(world, world.Settlements[home]);
+        return DetMath.Clamp01(Demography.Mortality(age, usual) * toll);
     }
 
     /// <summary>

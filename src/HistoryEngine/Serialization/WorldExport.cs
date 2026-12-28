@@ -257,7 +257,8 @@ public sealed record WorldExport(
     // Version 88 adds Features.Nomads and the EventKinds from 960 to 966 (#428).
     // Version 89 adds Features.HardSeasons, SeasonHarshness to Meta.Generation, and the EventKinds from 970 to 972 (#440).
     // Version 90 adds Features.Supply, Sent to the support of a settlement, and the EventKinds from 980 to 982 (#430).
-    public const int CurrentSchemaVersion = 90;
+    // Version 91 adds Features.Demography, NaturalGrowth to Meta.Generation, and EventKind 990 (#429).
+    public const int CurrentSchemaVersion = 91;
 }
 
 public sealed record ExportMeta(

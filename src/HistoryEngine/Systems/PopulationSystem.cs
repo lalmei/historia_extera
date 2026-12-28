@@ -137,6 +137,13 @@ public sealed class PopulationSystem : ISystem
             (world.Features.Supply ??= new Supply()).Settle(world, year, traffic, hinterland, routes);
         }
 
+        Demography? demography = null;
+        if (world.Config.Features.HasFlag(WorldFeatures.BirthsAndDeaths))
+        {
+            demography = world.Features.Demography ??= new Demography();
+            demography.Begin(world);
+        }
+
         foreach (Civilization civilization in world.ActiveCivilizations())
         {
             Culture culture = world.CultureOf(civilization);
@@ -170,20 +177,32 @@ public sealed class PopulationSystem : ISystem
                 rate += rng.NextDouble(-Volatility, Volatility);
 
                 int before = settlement.Population;
-                settlement.Population = Grow(before, rate, rng);
+                (int Dead, int Gone) hungry = default;
+                if (demography is null) settlement.Population = Grow(before, rate, rng);
+                else hungry = demography.Live(world, settlement, support, harvest, year, rng);
 
                 // WorldFeatures.HardSeasons: they die when the food runs out, and not on the first day of the year.
                 if (world.Features.HardSeasons is { } seasons)
                 {
                     seasons.Of(settlement).Uncut = 0.0;
-                    if (settlement.Population < before && HarvestModel.IsFamine(harvest))
+                    if (demography is not null)
+                    {
+                        if (hungry.Dead > 0 && HarvestModel.IsFamine(harvest))
+                        {
+                            seasons.Owe(settlement, hungry.Dead, harvest);
+                            demography.Spare(settlement, hungry.Dead);
+                        }
+
+                        hungry = default;
+                    }
+                    else if (settlement.Population < before && HarvestModel.IsFamine(harvest))
                     {
                         seasons.Owe(settlement, before - settlement.Population, harvest);
                         settlement.Population = before;
                     }
                 }
 
-                Record(world, settlement, region, before, harvest, year);
+                Record(world, settlement, region, before, demography is null ? before - settlement.Population : hungry.Dead + hungry.Gone, harvest, year);
                 settlement.ObserveTrades(world, year, routes);
 
                 // The peak follows the write itself — see Settlement.Population — so it is already
@@ -199,12 +218,21 @@ public sealed class PopulationSystem : ISystem
                 total += settlement.Population;
             }
 
-            civilization.Population = total;
-            if (total > civilization.PeakPopulation)
-            {
-                civilization.PeakPopulation = total;
-            }
+            Count(civilization, total);
         }
+
+        if (demography is null) return;
+        demography.Move(world, year, rng);
+        foreach (Civilization civilization in world.ActiveCivilizations())
+        {
+            Count(civilization, world.ActiveSettlementsOf(civilization).Sum(town => town.Population));
+        }
+    }
+
+    private static void Count(Civilization civilization, int total)
+    {
+        civilization.Population = total;
+        if (total > civilization.PeakPopulation) civilization.PeakPopulation = total;
     }
 
     /// <summary>
@@ -395,7 +423,7 @@ public sealed class PopulationSystem : ISystem
     /// a mining town — which barely feels it — would still be written up as a famine.
     /// </remarks>
     private static void Record(
-        WorldState world, Settlement settlement, Region region, int before, double harvest, int year)
+        WorldState world, Settlement settlement, Region region, int before, int lost, double harvest, int year)
     {
         if (!HarvestModel.IsFamine(harvest)) return;
         if (before <= 0) return;
@@ -404,7 +432,6 @@ public sealed class PopulationSystem : ISystem
         // most common event in the log and buried everything else in the timeline.
         if (settlement.Tier < SettlementTier.Village) return;
 
-        int lost = before - settlement.Population;
         if (lost <= 0 || lost < before * NotableLossFraction) return;
 
         // Only a famine the chronicle thought worth recording reaches the realm's fortunes. A

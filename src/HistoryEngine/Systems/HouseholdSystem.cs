@@ -869,7 +869,9 @@ public sealed class HouseholdSystem : ISystem
             data: Chronicle.Data(("child", sex == Sex.Male ? "son" : "daughter")),
             significance: bornToThrone ? Significance.Notable : Significance.Routine);
 
-        if (rng.Chance(ChildbedRisk))
+        double risk = world.Config.Features.HasFlag(WorldFeatures.BirthsAndDeaths)
+            ? Demography.ChildbedRisk * Care.In(world, world.ResidenceOf(mother), Care.Childbed) : ChildbedRisk;
+        if (rng.Chance(risk))
         {
             Houses.Die(world, mother, year, DeathCause.Childbirth);
         }

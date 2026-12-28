@@ -16,7 +16,7 @@ import { useOwnData } from '../components/newWorld/useOwnData';
 import { RunDialog } from '../components/RunProgress';
 import { rememberPace } from '../newWorld/estimate.ts';
 import { CATEGORIES, type Chosen } from '../newWorld/options.ts';
-import { harshOf, USUAL_HARSHNESS } from '../rerun.mjs';
+import { growthOf, harshOf, USUAL_GROWTH, USUAL_HARSHNESS } from '../rerun.mjs';
 import { NO_DATA, requestOf, skySeed, type OwnChoice } from '../newWorld/ownData.ts';
 import { readHabits, writeHabits, type Habits, type Preset } from '../newWorld/presets.ts';
 import {
@@ -89,7 +89,7 @@ export function NewWorld() {
   const inherited = !source && evolve && !request;
   const tooSmall = !inherited && !own.terrain && params.size < minimumSizeFor(params.civs);
   const selectedTier = sizeTierOf(params.size);
-  const chosen: Chosen = { features: form.features, realWays: form.realWays, harshness: form.harshness };
+  const chosen: Chosen = { features: form.features, realWays: form.realWays, harshness: form.harshness, growth: form.growth };
   const choose = (next: Chosen) => setForm({ ...form, ...next });
 
   // `/new?seed=` is how the world list hands a previous export to this form. Read it
@@ -262,7 +262,8 @@ export function NewWorld() {
     params.eastWestPeriodic === baseline.eastWestPeriodic &&
     Boolean(params.realWays) === Boolean(baseline.realWays) &&
     String(params.features ?? '') === String(baseline.features ?? '') &&
-    params.harshness === baseline.harshness;
+    params.harshness === baseline.harshness &&
+    params.growth === baseline.growth;
   const submitLabel = inherited ? label('begin')
     : source && unchanged ? tr('submit.rerun') : tr('submit.generate');
   const canContinue = Boolean(source) && baseline.years < BOUNDS.years.max;
@@ -677,6 +678,7 @@ function toForm(params: RunParams) {
     realWays: Boolean(params.realWays),
     features: params.features ?? [],
     harshness: params.harshness ?? USUAL_HARSHNESS,
+    growth: params.growth ?? USUAL_GROWTH,
   };
 }
 
@@ -690,6 +692,7 @@ function fromForm(form: ReturnType<typeof toForm>): RunParams {
     ...(form.realWays ? { realWays: true } : {}),
     ...(form.features.length ? { features: form.features } : {}),
     ...harshOf(form.harshness, form.features),
+    ...growthOf(form.growth, form.features),
   };
 }
 

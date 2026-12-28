@@ -113,6 +113,9 @@ public enum WorldFeatures : long
 
     /// <summary>Food and goods travel the roads, and what one town receives another has sent.</summary>
     MovedGoods = 1L << 32,
+
+    /// <summary>People are born, die and move from one town to another, and towns grow no faster than that allows.</summary>
+    BirthsAndDeaths = 1L << 33,
 }
 
 /// <summary>The names the command line and the export use, and the event kinds that belong to each feature.</summary>
@@ -156,6 +159,7 @@ public static class FeatureNames
         new(WorldFeatures.Nomads, "nomads", 960, 969),
         new(WorldFeatures.HardSeasons, "hard-seasons", 970, 979),
         new(WorldFeatures.MovedGoods, "moved-goods", 980, 989),
+        new(WorldFeatures.BirthsAndDeaths, "births-and-deaths", 990, 999),
     };
 
     /// <summary>Those that read the history and never change it.</summary>

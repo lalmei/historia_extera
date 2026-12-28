@@ -72,7 +72,7 @@ Capacity never falls below 40.
 
 Far below its capacity, a settlement grows by up to 3.8% a year, and growth slows as it fills. Above its capacity it
 shrinks, five times as fast: at 20% too many people it loses about 3.8% a year. A random half percent either way is
-added.
+added. With [`births-and-deaths`](optional-features.md#births-and-deaths), births, deaths and moves decide instead.
 
 A **famine** is written down when the harvest is under 0.28, the settlement is at least a village, and it lost 3% or
 more of its people that year. The words follow the harvest: "a failed harvest", under 0.20 "a severe famine", under 0.12

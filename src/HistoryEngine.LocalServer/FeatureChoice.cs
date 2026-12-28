@@ -15,7 +15,7 @@ public static class FeatureChoice
         "land", "mines", "climate", "herds", "markets", "vassals", "learning", "heresies", "fires", "omens", "ruins",
         "reclaim", "rumours", "old-omens", "legends", "free-legends", "secrets", "plots", "customs", "nature",
         "travel", "papers", "free-peoples", "refugees", "first-peoples",
-        "contact", "raids", "working-lives", "common-trades", "local-seasons", "nomads", "hard-seasons", "moved-goods",
+        "contact", "raids", "working-lives", "common-trades", "local-seasons", "nomads", "hard-seasons", "moved-goods", "births-and-deaths",
     ];
 
     /// <summary>The names that are features, each once and in order, from a list or from text. The rest is ignored.</summary>
@@ -33,6 +33,10 @@ public static class FeatureChoice
         if (wanted.Contains("plots")) wanted.Add("secrets");
         return string.Join(',', Names.Where(wanted.Contains));
     }
+
+    /// <summary>A growth worth keeping: one the engine takes, not the usual one, of a world with births and deaths. Mirrors <c>growthOf</c>.</summary>
+    public static long? Growth(JsonNode? given, string features) =>
+        features.Split(',').Contains("births-and-deaths") && RunParams.Whole(given) is long value and >= 2 and <= 40 && value != 10 ? value : null;
 
     /// <summary>A harshness worth keeping: one the engine takes, not the usual one, of a world with hard seasons. Mirrors <c>readHarshness</c>.</summary>
     public static long? Harshness(JsonNode? given, string features) =>

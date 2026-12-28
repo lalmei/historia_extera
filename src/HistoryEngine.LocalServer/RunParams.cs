@@ -29,6 +29,9 @@ public sealed record RunParams(long Seed, long Years, long Civs, long Size, bool
     /// <summary>How hard bad seasons are, in a world with <c>hard-seasons</c>. Null for the usual 100.</summary>
     public long? Harshness { get; init; }
 
+    /// <summary>How fast villages grow by births alone, in a world with <c>births-and-deaths</c>. Null for the usual 10.</summary>
+    public long? Growth { get; init; }
+
     public bool Orogen { get; init; }
 
     public long? PrehistoryYear { get; init; }
@@ -45,6 +48,7 @@ public sealed record RunParams(long Seed, long Years, long Civs, long Size, bool
         if (RealWays) json["realWays"] = true;
         if (Features.Length > 0) json["features"] = new JsonArray([.. Features.Split(',').Select(name => (JsonNode)name)]);
         if (Harshness is long harsh) json["harshness"] = harsh;
+        if (Growth is long growth) json["growth"] = growth;
         if (Orogen) json["orogen"] = true;
         if (Own is not null) json["ownData"] = new JsonObject { ["digest"] = Own.Digest, ["peoples"] = Own.Peoples, ["terrain"] = Own.Terrain };
         if (PrehistoryYear is long year) json["prehistoryYear"] = year;
@@ -73,6 +77,7 @@ public sealed record RunParams(long Seed, long Years, long Civs, long Size, bool
             Flag("realWays", field("realWays"), false))
         {
             Features = features, Harshness = FeatureChoice.Harshness(field("harshness"), features),
+            Growth = FeatureChoice.Growth(field("growth"), features),
         };
     }
 

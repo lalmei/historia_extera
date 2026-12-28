@@ -68,6 +68,7 @@ export const ADDED_IN: readonly { since: number; feature: string }[] = [
   { since: 72, feature: 'what a manual teaches, and the sieges, works or roads it rests on' },
   { since: 72, feature: 'the works craftsmen and scribes began, and whether they finished them' },
   { since: 90, feature: 'the food and goods on the roads, in a world made with moved-goods' },
+  { since: 91, feature: 'the births, deaths and moves of a town, in a world made with births-and-deaths' },
   { since: 89, feature: 'the stores of each town and the bad seasons of each realm, in a world made with hard-seasons' },
   { since: 88, feature: 'the communities that follow their herds, in a world made with nomads' },
   { since: 87, feature: 'a likely day for births, deaths, journeys and other events of a year' },

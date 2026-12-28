@@ -5,7 +5,7 @@
  */
 
 import { BOUNDS, alignSize, type RunParams } from '../generate.ts';
-import { harshOf, readFeatures } from '../rerun.mjs';
+import { growthOf, harshOf, readFeatures } from '../rerun.mjs';
 import { NO_DATA, TRIES, type OwnChoice } from './ownData.ts';
 
 export interface Settings {
@@ -82,8 +82,8 @@ export const writeHabits = (habits: Habits, store?: Store): boolean => write(HAB
  */
 export function presetFile(preset: Preset): string {
   const { name, evolve, params } = preset;
-  const { seed, years, civs, size, eastWestPeriodic, realWays, features, harshness } = params;
-  return JSON.stringify({ format: FORMAT, name, evolve, params: { seed, years, civs, size, eastWestPeriodic, realWays, features, harshness } }, null, 2) + '\n';
+  const { seed, years, civs, size, eastWestPeriodic, realWays, features, harshness, growth } = params;
+  return JSON.stringify({ format: FORMAT, name, evolve, params: { seed, years, civs, size, eastWestPeriodic, realWays, features, harshness, growth } }, null, 2) + '\n';
 }
 
 /** Settings from such a file, or null when it is not one. Any folder it names is left out. */
@@ -123,6 +123,7 @@ function readPreset(given: unknown): Preset | null {
       ...(params.realWays === true ? { realWays: true } : {}),
       ...(features.length ? { features } : {}),
       ...harshOf(params.harshness, features),
+      ...growthOf(params.growth, features),
     },
   };
 }

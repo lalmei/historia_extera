@@ -44,7 +44,7 @@ export function companionName(source: string, base: string, root = import.meta.e
   const url = new URL(source, base);
   const home = root.replace(/\/?$/, '/');
   if (url.origin !== new URL(base).origin || !url.pathname.startsWith(home)) return;
-  return /^worlds\/(world-s\d+-y\d+-c\d+-z\d+(?:-ewp)?(?:-ways)?(?:-f[0-9a-f]+)?(?:-h\d+)?(?:-d[0-9a-f]{8})?(?:-p\d+)?-orogen\.json\.gz)$/.exec(url.pathname.slice(home.length))?.[1];
+  return /^worlds\/(world-s\d+-y\d+-c\d+-z\d+(?:-ewp)?(?:-ways)?(?:-f[0-9a-f]+)?(?:-h\d+)?(?:-g\d+)?(?:-d[0-9a-f]{8})?(?:-p\d+)?-orogen\.json\.gz)$/.exec(url.pathname.slice(home.length))?.[1];
 }
 
 /** What a planet's surface is painted from: two columns per row of latitude, from the north-west. */

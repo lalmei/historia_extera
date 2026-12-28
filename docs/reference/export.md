@@ -9,7 +9,7 @@ export, which is not part of this contract and is tied to one engine build. The 
 contain a complete generation recipe, so retain the original configuration and external terrain for
 reproduction.
 
-The current engine writes schema 90. The current viewer reads schemas 28 through 90. There is
+The current engine writes schema 91. The current viewer reads schemas 28 through 91. There is
 no checked-in JSON Schema file: the authoritative writer shape is
 `src/HistoryEngine/Serialization/WorldExport.cs`, and the matching consumer shape is
 `viewer/src/app/types.ts` plus `viewer/src/app/compat.ts`.
@@ -206,6 +206,7 @@ schema 55.
 | `nomads` | [`nomads`](#herding-communities-schema-88) (schema 88) | yes |
 | `hard-seasons` | [`hardSeasons`](#bad-seasons-schema-89) (schema 89) | yes |
 | `moved-goods` | [`supply`](#food-and-goods-on-the-roads-schema-90) (schema 90) | yes |
+| `births-and-deaths` | [`demography`](#births-deaths-and-moves-schema-91) (schema 91) | yes |
 
 A part whose lists are all empty is written as `{}`. `omens` is absent when no sign was seen, `ruins` when nothing was
 left behind,
@@ -653,6 +654,17 @@ A world made with `--with moved-goods` has `features.supply`. Every amount is a 
 | `moved[]` | The loads of the last year: `fromId`, `toId`, `good` (`Grain`, `Metal`, `Cloth`, `Salt` or `Timber`), `sent`, `arrived`, and `levied` when the realm took it |
 | `years[]` | The food of the whole world every ten years and in the last one: `made`, `sent`, `arrived` and `levied` |
 | `stores?` | Stores sent to starving towns over the history, with `hard-seasons`: `times`, `sent` and `arrived` |
+
+## Births, deaths and moves (schema 91)
+
+A world made with `--with births-and-deaths` has `features.demography`. `meta.generation.naturalGrowth` is there when it is not 10.
+
+| Field | Meaning |
+|---|---|
+| `towns[].townId` | The town, living or abandoned |
+| `towns[].ages?` | Shares of its people under 1, from 1 to 14, from 15 to 59, and of 60 or more. Omitted once it is abandoned |
+| `towns[].born`, `came` | How many were born there and how many came since it was founded |
+| `towns[].rows[]` | One list for every ten years: first year, births, deaths, arrivals, departures, and what war, plague, disaster, founding and refugees changed outside the yearly count, a gain or a loss. `births - deaths + arrivals - departures + other` over all rows is its number of people |
 
 ## The year of a town (schema 79)
 

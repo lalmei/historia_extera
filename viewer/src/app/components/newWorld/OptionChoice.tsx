@@ -2,11 +2,14 @@ import {
   CATEGORIES, MODES, aboutYours, changesHistory, choose, chosenBy, countIn, isChosen, modeOf, needs, needsEnding,
   type Chosen,
 } from '../../newWorld/options.ts';
-import { USUAL_HARSHNESS } from '../../rerun.mjs';
+import { USUAL_GROWTH, USUAL_HARSHNESS } from '../../rerun.mjs';
 import { useCreationText } from './text';
 
 /** How hard bad seasons can be made here. The command line takes any number from 0 to 300. */
 const HARSHNESS = [50, 100, 150, 200, 300];
+
+/** How fast villages can be made to grow here, in thousandths a year. The command line takes any number from 2 to 40. */
+const GROWTH = [5, 10, 20, 30];
 
 /** The ready-made choices, and the reader's own once a box has been ticked by hand. */
 export function ModePicker({ chosen, disabled, onChange }: {
@@ -56,7 +59,7 @@ export function OptionList({ category, chosen, own, disabled, onChange }: {
   disabled: boolean;
   onChange: (chosen: Chosen) => void;
 }) {
-  const { tr, feature } = useCreationText();
+  const { tr, feature, count } = useCreationText();
   const names: readonly string[] = CATEGORIES.find(([name]) => name === category)![1];
   // "All" leaves the reader's own peoples alone, as the ready-made choices do.
   const everything = names.filter((name) => !aboutYours(name));
@@ -105,19 +108,14 @@ export function OptionList({ category, chosen, own, disabled, onChange }: {
                 </span>
               </label>
               {name === 'hard-seasons' && on && (
-                <label className="mb-3 ml-7 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                  <span>{tr('harshness.label')}</span>
-                  <select
-                    className="rounded border border-[var(--rule)] bg-[var(--input)] px-2 py-1 text-sm"
-                    value={chosen.harshness ?? USUAL_HARSHNESS}
-                    disabled={disabled}
-                    onChange={(event) => onChange({ ...chosen, harshness: Number(event.target.value) })}
-                  >
-                    {[...new Set([...HARSHNESS, chosen.harshness ?? USUAL_HARSHNESS])].sort((a, b) => a - b).map((one) => (
-                      <option key={one} value={one}>{HARSHNESS.includes(one) ? tr(`harshness.${one}`) : `${one} %`}</option>
-                    ))}
-                  </select>
-                </label>
+                <Strength label={tr('harshness.label')} value={chosen.harshness ?? USUAL_HARSHNESS} steps={HARSHNESS} disabled={disabled}
+                  say={(one) => (HARSHNESS.includes(one) ? tr(`harshness.${one}`) : `${one} %`)}
+                  onChange={(harshness) => onChange({ ...chosen, harshness })} />
+              )}
+              {name === 'births-and-deaths' && on && (
+                <Strength label={tr('growth.label')} value={chosen.growth ?? USUAL_GROWTH} steps={GROWTH} disabled={disabled}
+                  say={(one) => (GROWTH.includes(one) ? tr(`growth.${one}`) : tr('growth.other', { n: count(one / 10, 1) }))}
+                  onChange={(growth) => onChange({ ...chosen, growth })} />
               )}
             </li>
           );
@@ -134,4 +132,23 @@ export function useCategoryCount() {
     const names = CATEGORIES.find(([name]) => name === category)![1];
     return tr('option.on', { n: countIn(chosen, names), total: names.length });
   };
+}
+
+/** How strong a chosen option is. A number that is not one of the steps, from the command line, is offered as well. */
+function Strength({ label, value, steps, disabled, say, onChange }: {
+  label: string; value: number; steps: number[]; disabled?: boolean; say: (one: number) => string; onChange: (one: number) => void;
+}) {
+  return (
+    <label className="mb-3 ml-7 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+      <span>{label}</span>
+      <select
+        className="rounded border border-[var(--rule)] bg-[var(--input)] px-2 py-1 text-sm"
+        value={value}
+        disabled={disabled}
+        onChange={(event) => onChange(Number(event.target.value))}
+      >
+        {[...new Set([...steps, value])].sort((a, b) => a - b).map((one) => <option key={one} value={one}>{say(one)}</option>)}
+      </select>
+    </label>
+  );
 }

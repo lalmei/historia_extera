@@ -56,6 +56,7 @@ and are absent from any other world. The linked page explains how each one is si
 | `nomads` | **Herders** on the map, **Life with the herds** on a town |
 | `hard-seasons` | **Stores and bad seasons** on a town, **Getting through bad seasons** on a realm |
 | `moved-goods` | **Food and goods on its roads** on a town |
+| `births-and-deaths` | **Births, deaths and moves** on a town |
 | `refugees` | **Where its people went** on an abandoned town, **People it took in** on others, **People who took to the wild here** on a region |
 | `rumours` | **What others say happened here** on a town, **What is told here of the others** on a realm |
 | `omens`, `old-omens` | **Signs before the end** on the overview, when the author of the peoples wrote an ending |
@@ -616,6 +617,9 @@ last, and whom hunger and cold killed. The page of a realm has **Getting through
 
 With `moved-goods`, the page of a town has **Food and goods on its roads**: the towns its food comes from and goes to, what its realm took, and
 how much metal, cloth, salt and timber it makes, needs, receives and sends.
+
+With `births-and-deaths`, the page of a town has **Births, deaths and moves**: how old its people are, and for every century how many were
+born, died, came and left.
 
 The page of a town can also have **Fire and water** (`fires`), **Techniques it knows** (`learning`) and **What others
 say happened here** (`rumours`); the page of a realm has **What is told here of the others** (`rumours`); the page of

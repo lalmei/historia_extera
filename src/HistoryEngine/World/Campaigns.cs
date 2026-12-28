@@ -165,7 +165,7 @@ public static class Campaigns
                 memory.Triumphant == true,
                 battle.SiegeOutcome == SiegeOutcome.Carried,
                 battle.Sacked,
-                lossRate);
+                lossRate) * Care.In(world, world.ResidenceOf(figure), Care.Wound);
 
             if (!sackAlreadyResolved && consequence.Fork("fatal").Chance(fatalRisk)
                 && world.History?.Spares(figure, year) != true)

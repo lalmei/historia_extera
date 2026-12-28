@@ -71,7 +71,7 @@ Other systems kill for their own reasons, and each death keeps its cause.
 | Cause | Where it comes from |
 |---|---|
 | Battle, plague, disaster, famine, sack | [War](realms-and-war.md) and [calamities](calamities.md) |
-| Childbirth | 2.2% of births (`ChildbedRisk`) |
+| Childbirth | 2.2% of births (`ChildbedRisk`), 1.5% with [`births-and-deaths`](optional-features.md#births-and-deaths) |
 | Accident | About 0.05 to 0.09% a year for adults, and fatal mishaps on land journeys |
 | Lost at sea | A fatal mishap on a sea passage |
 | Assassination, poisoning, duel | Plots and quarrels, below |

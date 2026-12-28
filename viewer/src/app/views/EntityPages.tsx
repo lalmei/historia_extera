@@ -17,6 +17,7 @@ import { TownThroughTheYears } from './TownTrades';
 import { TownHerds } from './Herds';
 import { TownNomads } from '../components/Nomads';
 import { TownSupplyPanel } from '../components/Supply';
+import { TownPeoplePanel } from '../components/Demography';
 import { RealmSeasons, TownStoresPanel } from '../components/HardSeasons';
 import { FaithHeresiesPanel, RealmRumoursPanel, TownFirePanel, TownRumoursPanel, TownTechniquesPanel } from './Living';
 import { ManualTeaching, RealmPractices, TownPractices } from './Practices';
@@ -564,6 +565,7 @@ export function SettlementPage({ world, settlement }: { world: World; settlement
 
         <TownPractices world={world} settlement={settlement} />
 
+        <TownPeoplePanel world={world} settlement={settlement} />
         <TownSupplyPanel world={world} settlement={settlement} />
         <TownStoresPanel world={world} settlement={settlement} />
         <TownNomads world={world} settlement={settlement} />

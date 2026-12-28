@@ -34,6 +34,7 @@ export interface SavedWorld {
     realWays?: boolean;
     features?: string[];
     harshness?: number;
+    growth?: number;
   } | null;
   engineVersion?: string | null;
   eventCount?: number | null;

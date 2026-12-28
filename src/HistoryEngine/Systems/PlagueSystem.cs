@@ -282,7 +282,7 @@ public sealed class PlagueSystem : ISystem, IEpisodic
         int before = settlement.Population, there = NomadState.Present(world, settlement);
         if (there <= 0) return 0;
 
-        double share = outbreak.Lethality * part * rng.NextDouble(0.6, 1.35);
+        double share = outbreak.Lethality * part * rng.NextDouble(0.6, 1.35) * Care.In(world, settlement.Id, Care.Plague);
         int lost = (int)(there * DetMath.Clamp01(share));
         if (lost <= 0) return 0;
 

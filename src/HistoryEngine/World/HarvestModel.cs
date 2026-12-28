@@ -115,7 +115,10 @@ public sealed class HarvestModel
     }
 
     /// <summary>Whether a year is poor enough to be worth recording as a famine.</summary>
-    public static bool IsFamine(double quality) => quality < 0.28;
+    public static bool IsFamine(double quality) => quality < Famine;
+
+    /// <summary>Below this a harvest has failed.</summary>
+    internal const double Famine = 0.28;
 
     /// <summary>A label for the severity of a poor year, for event prose.</summary>
     public static string SeverityLabel(double quality) => quality switch

@@ -7,6 +7,7 @@ export const FEATURES = [
   'land', 'mines', 'climate', 'herds', 'markets', 'vassals', 'learning', 'heresies', 'fires', 'omens', 'ruins', 'reclaim',
   'rumours', 'old-omens', 'legends', 'free-legends', 'secrets', 'plots', 'customs', 'nature', 'travel', 'papers', 'free-peoples',
   'refugees', 'first-peoples', 'contact', 'raids', 'working-lives', 'common-trades', 'local-seasons', 'nomads', 'hard-seasons', 'moved-goods',
+  'births-and-deaths',
 ];
 
 /** Features that only say more about another one, and nothing without it. @type {Record<string, string>} */
@@ -44,6 +45,19 @@ export function readHarshness(given, features) {
 /** The part of a file name that says so. @param {number} [harshness] */
 export const harshTag = (harshness) => (harshness === undefined ? '' : `-h${harshness}`);
 
+/** How fast villages grow by births alone when nobody says, in thousandths a year, and what the engine's `--growth` takes. */
+export const USUAL_GROWTH = 10, LEAST_GROWTH = 2, MOST_GROWTH = 40;
+
+/** The growth as a setting, or nothing: only of a world with births and deaths. @param {unknown} given @param {string[]} [features] @returns {{ growth?: number }} */
+export function growthOf(given, features) {
+  if (!features?.includes('births-and-deaths') || given === undefined || given === null || given === '') return {};
+  const growth = Number(given);
+  return Number.isSafeInteger(growth) && growth >= LEAST_GROWTH && growth <= MOST_GROWTH && growth !== USUAL_GROWTH ? { growth } : {};
+}
+
+/** The part of a file name that says so. @param {number} [growth] */
+export const growthTag = (growth) => (growth === undefined ? '' : `-g${growth}`);
+
 /** The harshness as a setting, or nothing. @param {unknown} given @param {string[]} [features] @returns {{ harshness?: number }} */
 export function harshOf(given, features) {
   const harshness = readHarshness(given, features);
@@ -67,6 +81,7 @@ export function rerunSettings(meta, world) {
     ...(recipe.realWays === true ? { realWays: true } : {}),
     ...(recipe.features?.length ? { features: readFeatures(recipe.features) } : {}),
     ...harshOf(recipe.seasonHarshness, recipe.features),
+    ...growthOf(recipe.naturalGrowth, recipe.features),
   };
   for (const [name, min, max] of [['years', 1, 5000], ['civs', 1, 64], ['size', 512, 8192]]) {
     if (!Number.isSafeInteger(params[name]) || params[name] < min || params[name] > max) {

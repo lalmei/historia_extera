@@ -9,7 +9,7 @@
  */
 
 import type { HistoryEvent, WorldExport } from './types.ts';
-import { featureTag, harshOf, harshTag, readFeatures, rerunSettings } from './rerun.mjs';
+import { featureTag, growthOf, growthTag, harshOf, harshTag, readFeatures, rerunSettings } from './rerun.mjs';
 import { isWorldFileName } from './worldBody.ts';
 
 export const CAN_GENERATE: boolean = (import.meta.env?.DEV || import.meta.env?.HISTORIA_APP) ?? false;
@@ -32,6 +32,8 @@ export interface RunParams {
   features?: string[];
   /** How hard bad seasons are, in a world with `hard-seasons`. Absent is the usual 100. */
   harshness?: number;
+  /** How fast villages grow by births alone, in a world with `births-and-deaths`. Absent is the usual 10. */
+  growth?: number;
   /** Set by the generator when the reader's own files were used: that they were, never where they are. */
   ownData?: { digest: string; peoples: boolean; terrain: boolean };
 }
@@ -261,7 +263,7 @@ export function randomSeed(): number {
  */
 export function worldFileName(params: RunParams): string {
   const boundary = params.eastWestPeriodic ? '-ewp' : '';
-  const ways = (params.realWays ? '-ways' : '') + featureTag(params.features) + harshTag(params.harshness);
+  const ways = (params.realWays ? '-ways' : '') + featureTag(params.features) + harshTag(params.harshness) + growthTag(params.growth);
   return `world-s${params.seed}-y${params.years}-c${params.civs}-z${params.size}${boundary}${ways}.json.gz`;
 }
 
@@ -286,6 +288,7 @@ export function generatorSearch(params: RunParams, from?: string): string {
   if (params.realWays) query.set('ways', '1');
   if (params.features?.length) query.set('with', params.features.join(','));
   if (params.harshness !== undefined) query.set('harshness', String(params.harshness));
+  if (params.growth !== undefined) query.set('growth', String(params.growth));
   if (from) query.set('from', from);
   return query.toString();
 }
@@ -313,6 +316,7 @@ export function paramsFromSearch(search: string | URLSearchParams): RunParams | 
     ...(query.get('ways') === '1' ? { realWays: true } : {}),
     ...(query.get('with') ? { features: readFeatures(query.get('with')) } : {}),
     ...harshOf(query.get('harshness'), readFeatures(query.get('with'))),
+    ...growthOf(query.get('growth'), readFeatures(query.get('with'))),
   };
 }
 

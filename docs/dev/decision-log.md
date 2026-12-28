@@ -9273,6 +9273,44 @@ tribe and does not change. As with `contact`, the last column goes both ways bec
 
 ---
 
+## Births, deaths and moves — issue #429 (28 December 2026)
+
+One rate, up to 3.8% a year, stood for births, deaths and everybody who came. With `births-and-deaths` they are counted apart.
+
+**1% a year at best, and a setting.** We found no rate for new villages with free land, so 1% is an estimate and `--growth` changes it.
+
+**Few come from outside.** Newcomers leave another town. The land outside the realms gives some in the first century only.
+
+**A failed harvest had to reach villages with room.** At first a hungry year only counted where the land was full. The slow world was almost never full, and recorded famines
+fell from 1,856 to 29. A village now sows for the people it has. The first version of that emptied whole worlds: seeds 7 and 42 ended with a single living realm each.
+The worst harvest now counts like 26% too many people.
+
+**The infant rate never ran.** The yearly step asks about a child for the first time at 1, so the 19% for the first year in `AnnualMortality` is not used, and 32% of the
+children followed die before 15. With the feature the first year is asked about at 1. Without it nothing changes, or every old world would.
+
+Seeds 2, 7, 11, 42 and 99, with no other option:
+
+| | 300 years, without | with | 600 years, without | with | with `--growth 20` |
+|---|---:|---:|---:|---:|---:|
+| People | 489,058 | 92,394 | 817,046 | 222,297 | 820,674 |
+| Living towns | 260 | 137 | 436 | 233 | 406 |
+| Towns of 1,000 people or more | 122 | 36 | 259 | 67 | 245 |
+| Growth over the first 50 years, median | 3.1% | 1.5% | 3.0% | 0.9% | 1.7% |
+| Years to reach 1,000 people, median | 89 | 171 | 100 | 242 | 157 |
+| Abandoned towns | 14 | 0 | 98 | 17 | 21 |
+| Places that lost half of their people | 25% | 3% | 50% | 20% | 33% |
+| Realms that fell | 1 | 0 | 6 | 4 | 7 |
+| Recorded famines | 324 | 351 | 1,856 | 1,300 | 2,313 |
+| Wars | 66 | 14 | 177 | 98 | 139 |
+| Children followed who died before 15 | 30% | 48% | 32% | 49% | 52% |
+
+Places are abandoned much less often than before: people who leave in time, and land that is seldom full, both spare them. In cities there were 1.03 births for each death over the last 50
+years, in villages 1.24.
+
+The Stone Age model grows by up to 12% in a century, which is 0.11% a year. That is not too fast, and it stays as it is.
+
+---
+
 ## Food and goods that really move — issue #430 (28 December 2026)
 
 A road raised the limit of the towns at both its ends, and nobody gave anything up. With `moved-goods` a town receives what another has sent.

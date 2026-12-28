@@ -78,12 +78,13 @@ export async function planetFile(name: string, signal: AbortSignal, server = CAN
 
 /** The settings a saved planet's history was run with, which its file name records. */
 export function archiveParams(name: string): RunParams | undefined {
-  const saved = /^world-s(\d+)-y(\d+)-c(\d+)-z(\d+)(-ewp)?(-ways)?(?:-f([0-9a-f]+))?(?:-h(\d+))?(?:-d[0-9a-f]{8})?(?:-p\d+)?-orogen\.json\.gz$/.exec(name);
+  const saved = /^world-s(\d+)-y(\d+)-c(\d+)-z(\d+)(-ewp)?(-ways)?(?:-f([0-9a-f]+))?(?:-h(\d+))?(?:-g(\d+))?(?:-d[0-9a-f]{8})?(?:-p\d+)?-orogen\.json\.gz$/.exec(name);
   if (!saved) return;
   const [seed, years, civs, size] = saved.slice(1, 5).map(Number);
   return { seed, years, civs, size, eastWestPeriodic: Boolean(saved[5]), ...(saved[6] ? { realWays: true } : {}),
     ...(saved[7] ? { features: featuresOfTag(saved[7]) } : {}),
-    ...(saved[8] ? { harshness: Number(saved[8]) } : {}) };
+    ...(saved[8] ? { harshness: Number(saved[8]) } : {}),
+    ...(saved[9] ? { growth: Number(saved[9]) } : {}) };
 }
 
 /** What every planet's plates start from, besides its seed. The formation story shows the same land. */
@@ -153,6 +154,7 @@ export async function startPlanetRun(
   if (params.realWays) query.set('realWays', 'true');
   if (params.features?.length) query.set('features', params.features.join(','));
   if (params.harshness !== undefined) query.set('harshness', String(params.harshness));
+  if (params.growth !== undefined) query.set('growth', String(params.growth));
   for (const [key, value] of Object.entries(layers)) query.set(key, value);
   if (snapshot) {
     const census = new Blob([JSON.stringify(snapshot)]);

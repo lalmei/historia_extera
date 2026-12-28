@@ -85,6 +85,7 @@ public sealed partial record WorldHeader(
         return (new RunParams(seed, years!.Value, civs!.Value, width.Value, periodic.Value, ways)
         {
             Features = features, Harshness = FeatureChoice.Harshness(recipe["seasonHarshness"], features),
+            Growth = FeatureChoice.Growth(recipe["naturalGrowth"], features),
         }, null);
     }
 
