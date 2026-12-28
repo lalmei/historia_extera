@@ -743,6 +743,17 @@ Set(EventKind.HerdersBegan, "The people of {subject} live with their {data:beast
         SetKeyed(EventKind.HerdersSettled, "nopasture", "After {data:years} of following their herds, the people of {subject} had no pasture left to go to, and settled down.");
         SetKeyed(EventKind.HerdersSettled, "lostherds", "After {data:years} of following their herds, the people of {subject} had too few beasts left, and settled down.");
         Set(EventKind.HerdersSettled, "The herders of {subject} settled down.");
+        SetKeyed(EventKind.SettlementFamine, "frost", "A late frost had spoiled the harvest, and {subject} went hungry before the next one[, losing {data:lost} people].");
+        SetKeyed(EventKind.SettlementFamine, "rain", "Rain had rotted the harvest in the fields, and {subject} went hungry before the next one[, losing {data:lost} people].");
+        SetKeyed(EventKind.SettlementFamine, "drought", "The harvest had dried up in the fields, and {subject} went hungry before the next one[, losing {data:lost} people].");
+        SetKeyed(EventKind.StoresHeld, "frost", "A late frost had spoiled the harvest, but {subject} lived on its stores until the next one.");
+        SetKeyed(EventKind.StoresHeld, "rain", "Rain had rotted the harvest in the fields, but {subject} lived on its stores until the next one.");
+        SetKeyed(EventKind.StoresHeld, "drought", "The harvest had dried up in the fields, but {subject} lived on its stores until the next one.");
+        Set(EventKind.StoresHeld, "{subject} lived on its stores until the next harvest.");
+        SetKeyed(EventKind.WintersLearned, "stores", "After {data:hard} years of hunger or cold, the towns of {subject} kept larger stores.");
+        SetKeyed(EventKind.WintersLearned, "ready", "The people of {subject} had learned to live through hard winters: stores were full, roofs were sound and roads stayed open longer.");
+        Set(EventKind.WintersLearned, "The people of {subject} had learned to get through bad seasons.");
+        Set(EventKind.HarvestLeftStanding, "The men of {subject} were at war when the crops were ripe, and part of the harvest was left standing.");
         Set(EventKind.MurrainBegan, "{the}{data:name} broke out among the {data:beasts} of {subject}.");
         Set(EventKind.MurrainEnded,
             "{the}{data:name} was over[ after {data:years}][, having reached the herds of {data:reached} towns].");

@@ -155,6 +155,7 @@ internal static class Program
         WorldSize = options.WorldSize,
         EastWestPeriodic = options.EastWestPeriodic,
         RealWays = options.RealWays,
+        SeasonHarshness = options.Harshness,
         EarlyCenturies = options.EarlyCenturies,
         Features = options.Features,
         InitialCivilizations = options.Civilizations,
@@ -615,6 +616,8 @@ internal static class Program
         Console.WriteLine("  --with <names>    give the world more to live through, by name and separated by commas:");
         Console.WriteLine($"                    {string.Join(", ", FeatureNames.All.Take(7))},");
         Console.WriteLine($"                    {string.Join(", ", FeatureNames.All.Skip(7))}, or all");
+        Console.WriteLine($"  --harshness <n>   how hard bad seasons are with hard-seasons, 0 to {WorldConfig.MostHarshness}; 100 costs");
+        Console.WriteLine("                    about as many people as a world without them (default 100)");
         Console.WriteLine("  --raster <n>      map raster resolution per axis (default 256)");
         Console.WriteLine("  --out <path>      output file (default viewer/public/worlds/world.json);");
         Console.WriteLine("                    a path ending .gz is written gzipped");
@@ -692,6 +695,8 @@ internal sealed record CliOptions
 
     public bool RealWays { get; init; }
 
+    public int Harshness { get; init; } = WorldConfig.UsualHarshness;
+
     public bool EarlyCenturies { get; init; }
 
     public WorldFeatures Features { get; init; }
@@ -766,6 +771,15 @@ internal sealed record CliOptions
 
                 case "--real-ways":
                     options = options with { RealWays = true };
+                    break;
+
+                case "--harshness":
+                    options = options with { Harshness = ParseInt(flag, Next(args, ref i)) };
+                    if (options.Harshness is < 0 or > WorldConfig.MostHarshness)
+                    {
+                        throw new CliException($"--harshness takes a number from 0 to {WorldConfig.MostHarshness}");
+                    }
+
                     break;
 
                 case "--early-centuries":

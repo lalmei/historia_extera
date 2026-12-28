@@ -295,7 +295,7 @@ public sealed class ConfigTests
             nameof(WorldConfig.Years), nameof(WorldConfig.StartYear), nameof(WorldConfig.WorldSize),
             nameof(WorldConfig.EastWestPeriodic), nameof(WorldConfig.Prehistory),
             nameof(WorldConfig.RealWays), nameof(WorldConfig.EarlyCenturies),
-            nameof(WorldConfig.Features),
+            nameof(WorldConfig.Features), nameof(WorldConfig.SeasonHarshness),
             nameof(WorldConfig.RegionSize), nameof(WorldConfig.TerrainStride),
             nameof(WorldConfig.HydrologyStride), nameof(WorldConfig.InitialCivilizations),
             nameof(WorldConfig.UnitsPerTravelDay),

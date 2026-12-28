@@ -107,6 +107,14 @@ public sealed record WorldConfig
     /// <summary>What this world has beyond the history every world gets.</summary>
     public WorldFeatures Features { get; init; }
 
+    /// <summary>
+    /// How hard bad seasons are in a world with <see cref="WorldFeatures.HardSeasons"/>, in hundredths: 100 costs about as many people as
+    /// a world without the feature, 0 costs nobody.
+    /// </summary>
+    public int SeasonHarshness { get; init; } = UsualHarshness;
+
+    public const int UsualHarshness = 100, MostHarshness = 300;
+
     public TerrainSettings Terrain { get; init; } = new();
 
     /// <summary>
@@ -223,6 +231,9 @@ public sealed record WorldConfig
             // Likewise, and by name, so that renumbering the flags cannot move a hash.
             if (Features != WorldFeatures.None) Append(nameof(Features), string.Join(",", FeatureNames.Of(Features)));
 
+            // Likewise, and it says nothing without its feature.
+            if (SeasonHarshness != UsualHarshness && Features.HasFlag(WorldFeatures.HardSeasons)) Append(nameof(SeasonHarshness), SeasonHarshness);
+
             // Likewise: every earlier world rolled its own sky.
             if (AstraSeed is { } astra) Append(nameof(AstraSeed), astra);
 
@@ -270,7 +281,7 @@ public sealed record WorldConfig
     /// <para>A ceiling rather than a count: <see cref="TerrainSource"/> contributes only when a
     /// foreign terrain backend is in play, <see cref="PeoplesSource"/> only when a pack of peoples
     /// is, <see cref="EastWestPeriodic"/>, <see cref="RealWays"/>, <see cref="EarlyCenturies"/> and
-    /// <see cref="Features"/> only when enabled, <see cref="Latitudes"/> only when the
+    /// <see cref="Features"/> only when enabled, <see cref="SeasonHarshness"/> only when it is not the usual one, <see cref="Latitudes"/> only when the
     /// map is part of a planet, and
     /// <see cref="Calendar"/> only when the world does not keep the standard year — preserving
     /// hashes from worlds generated before any of those options existed.</para>
@@ -278,7 +289,7 @@ public sealed record WorldConfig
     /// <para>Fields, not appended keys: <see cref="Calendar"/> is one field carrying two numbers,
     /// and both go in when it goes in.</para>
     /// </remarks>
-    public const int HashedFieldCount = 30;
+    public const int HashedFieldCount = 31;
 
     public void Validate()
     {
@@ -317,6 +328,11 @@ public sealed record WorldConfig
             throw new InvalidOperationException(
                 "A periodic world size must be divisible by RegionSize, TerrainStride, " +
                 "and HydrologyStride so the east/west seam aligns on every grid.");
+        }
+
+        if (SeasonHarshness is < 0 or > MostHarshness)
+        {
+            throw new InvalidOperationException($"SeasonHarshness must be between 0 and {MostHarshness}.");
         }
 
         if (InitialCivilizations < 0)

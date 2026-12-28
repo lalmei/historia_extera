@@ -1,7 +1,7 @@
 # Optional features
 
-A world is simulated with a fixed set of systems, and thirty-one further features can be added to it, one by one or
-all together. Seventeen of them take part in the simulation, so the same seed tells another history with them. The other
+A world is simulated with a fixed set of systems, and thirty-two further features can be added to it, one by one or
+all together. Eighteen of them take part in the simulation, so the same seed tells another history with them. The other
 fourteen read the finished history and say more about it.
 
 All of them are off by default. With a feature off, a world is exactly what it would be if the feature did not exist.
@@ -59,6 +59,7 @@ the feature.
 | `common-trades` | Miners, fishers, farmers and shepherds among the people it follows | changes | | no | |
 | `local-seasons` | Armies and settlers wait for the seasons of each place | changes | | no | |
 | `nomads` | Peoples of the steppe who move with their herds | changes | | no | 960-969 |
+| `hard-seasons` | Harvests that fail for a reason, hunger before the next one, winters that kill | changes | | no | 970-979 |
 | `omens` | Signs in the last 30 years before the end | only reads | | yes, with an ending | 840-849 |
 | `old-omens` | The same signs over the last 100 years | only reads | `omens` | yes, with an ending | |
 | `ruins` | What each ruin was and what is left | only reads | | no | 850-859 |
@@ -494,6 +495,30 @@ on the map, and **Life with the herds** on the page of a winter place.
 **Limits.** A realm keeps its borders and its capital, and its armies are like any other. In a world with no realm born on steppe the
 feature does nothing. The beasts are not those of `herds`: its sicknesses do not touch them.
 
+### hard-seasons
+
+Without it a bad harvest kills at once, and no one knows what spoiled it. With it, each town lives by the year of its own place.
+
+- **A cause.** A bad harvest is the work of a late frost, of rain that rots it or of drought, by the climate of the country around. The sea softens
+  frost, rough ground rain, and a river drought.
+- **Hunger before the harvest.** The dead of a failed harvest die in the quarter before the next one, once the stores are eaten.
+- **Stores.** A town puts food by after a good harvest. A tenth of it spoils every year. Full stores can save up to 85% of those a failed harvest would kill.
+- **Hard winters.** About three winters in a hundred are hard in a given country. They kill up to 4.5% of a town in the coldest places, more where there is no
+  wood to burn or little food left, and nobody where the coldest day stays above 2 °C. They take the place of the blizzards.
+- **Closed roads and seas.** A route carries less when snow, mud or rain closes it for part of the year: at the usual harshness, up to about a fifth less than one that never closes, for boats and high passes. A sickness
+  crosses more easily in the open season and less in the other. Over a year it crosses as much as before.
+- **War at harvest.** A realm with an army in the field in its harvest quarter leaves part of the crops standing, and eats less the next year.
+- **Realms learn.** Hunger and cold they have lived through, roads, and people who can read make a realm readier, slowly. Its towns then have room for up to
+  80% of a year's food instead of 15%, and its winters kill up to 60% fewer. A realm that breaks away keeps what its people knew.
+
+**How hard it is.** `--harshness` goes from 0, where neither hunger nor winter kills, to 300. At the usual 100, famines and winters kill about
+as many as in a world without the feature. The setting does nothing on its own.
+
+**In the export:** `features.hardSeasons`. **In the viewer:** **Stores and bad seasons** on a town, **Getting through bad seasons** on a realm.
+
+**Limits.** Food does not travel: a town cannot live on the stores of another. Food left standing is the only cost of a levy. The groups outside the realms do not
+feel it. News has no season of its own.
+
 ## Features that only read it
 
 With one of these on, the realms, towns, people and wars of a seed stay the same. The file gains a section under
@@ -733,6 +758,7 @@ is on.
 | `common-trades` | `src/HistoryEngine/World/Occupations.cs` |
 | `local-seasons` | `src/HistoryEngine/World/LocalYear.cs`, `Seasons.cs` |
 | `nomads` | `src/HistoryEngine/Systems/NomadSystem.cs`, `src/HistoryEngine/World/Nomads.cs` |
+| `hard-seasons` | `src/HistoryEngine/Systems/HardSeasonSystem.cs`, `src/HistoryEngine/World/HardSeasons.cs` |
 | `omens`, `old-omens` | `src/HistoryEngine/World/Omens.cs` |
 | `ruins`, `reclaim` | `src/HistoryEngine/Serialization/ExportRuins.cs`, `ExportReclaim.cs`, `Remains.cs` |
 | `rumours` | `src/HistoryEngine/World/Rumours.cs` |

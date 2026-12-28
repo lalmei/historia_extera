@@ -65,7 +65,7 @@ internal sealed class LikelyDays
     public static bool IsTimed(HistoryEvent entry) => entry.Day > 0 || entry.DataValue("season") is not null || entry.Kind is
         EventKind.WorldCreated or EventKind.CivilizationFounded or EventKind.SettlementFounded or EventKind.RegionClaimed or
         EventKind.BattleFought or EventKind.SiegeBegan or EventKind.SiegeLifted or EventKind.SettlementSacked or
-        EventKind.SettlementOccupied or EventKind.PlagueBegan or EventKind.PlagueSpread or EventKind.HerdersAway or EventKind.WorldEnded;
+        EventKind.SettlementOccupied or EventKind.PlagueBegan or EventKind.PlagueSpread or EventKind.HerdersAway or EventKind.HarvestLeftStanding or EventKind.WorldEnded;
 
     /// <summary>What an event is for one of those it is about, which decides what has to come before and after it.</summary>
     private enum Part

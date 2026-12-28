@@ -676,4 +676,15 @@ public enum EventKind
 
     /// <summary>A community gave up moving.</summary>
     HerdersSettled = 966,
+
+    // ---- Seasons that matter (970), with WorldFeatures.HardSeasons ----
+
+    /// <summary>A town came through a failed harvest on what it had put by.</summary>
+    StoresHeld = 970,
+
+    /// <summary>A realm had learned to keep stores, or to be ready for a hard winter.</summary>
+    WintersLearned = 971,
+
+    /// <summary>A realm was at war while its crops stood in the field.</summary>
+    HarvestLeftStanding = 972,
 }

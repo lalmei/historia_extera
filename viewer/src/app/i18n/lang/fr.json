@@ -428,6 +428,12 @@
         "example": "Une armée marche en été sur un camp d’hiver et le trouve vide : tout le monde est dans les collines avec les chevaux.",
         "where": "La carte, les pages de leurs lieux d’hiver et la chronique."
       },
+      "hard-seasons": {
+        "label": "Des saisons qui comptent",
+        "description": "Le gel, la pluie ou la sécheresse gâte la moisson, la faim vient avant la suivante, et l’hiver tue en hiver. Les royaumes apprennent à faire des réserves.",
+        "example": "La pluie pourrit la moisson. La ville vit de ses réserves jusqu’au printemps, puis souffre de la faim une saison.",
+        "where": "Les pages des villes et des royaumes, et la chronique."
+      },
       "real-ways": {
         "label": "Chemins réels",
         "description": "Les voyageurs et les armées suivent les vallées, les cols, les rivières et les côtes au lieu de la ligne droite.",
@@ -1324,6 +1330,17 @@
     "HerdersSettled.nopasture": "Après {frdata:years} à suivre ses troupeaux, la population {de}{subject} n’a plus de pâturage où aller et se fixe.",
     "HerdersSettled.lostherds": "Après {frdata:years} à suivre ses troupeaux, la population {de}{subject} n’a plus assez de bêtes et se fixe.",
     "HerdersSettled": "Les éleveurs {de}{subject} se fixent.",
+    "SettlementFamine.frost": "Un gel tardif a gâté la moisson : {subject} souffre de la faim avant la suivante[ et perd {frdata:lost} habitants].",
+    "SettlementFamine.rain": "La pluie a pourri la moisson dans les champs : {subject} souffre de la faim avant la suivante[ et perd {frdata:lost} habitants].",
+    "SettlementFamine.drought": "La moisson a séché sur pied : {subject} souffre de la faim avant la suivante[ et perd {frdata:lost} habitants].",
+    "StoresHeld.frost": "Un gel tardif a gâté la moisson, mais {subject} vit de ses réserves jusqu’à la suivante.",
+    "StoresHeld.rain": "La pluie a pourri la moisson dans les champs, mais {subject} vit de ses réserves jusqu’à la suivante.",
+    "StoresHeld.drought": "La moisson a séché sur pied, mais {subject} vit de ses réserves jusqu’à la suivante.",
+    "StoresHeld": "{subject} vit de ses réserves jusqu’à la moisson suivante.",
+    "WintersLearned.stores": "Après {data:hard} années de faim ou de froid, les villes {de}{subject} font de plus grandes réserves.",
+    "WintersLearned.ready": "La population {de}{subject} sait désormais passer les hivers durs : les réserves sont pleines, les toits solides et les routes ouvertes plus longtemps.",
+    "WintersLearned": "La population {de}{subject} sait mieux passer les mauvaises saisons.",
+    "HarvestLeftStanding": "Les hommes {de}{subject} sont à la guerre quand les blés sont mûrs, et une partie de la moisson reste sur pied.",
     "MurrainBegan": "{cap}{le}{frdata:name} se déclare parmi les {frdata:beasts} {de}{subject}.",
     "MurrainEnded": "{cap}{le}{frdata:name} prend fin[ après {frdata:years}][ et a touché les troupeaux de {frdata:reached} localités].",
     "FisheryFailed": "À {subject}, les filets remontent vides : trop de pêche a vidé les eaux.",
@@ -1563,6 +1580,9 @@
     "HerdsPerished": "Mort des troupeaux",
     "HerdersAway": "Lieu d’hiver trouvé vide",
     "HerdersSettled": "Éleveurs qui se fixent",
+    "StoresHeld": "Réserves qui suffisent",
+    "WintersLearned": "Savoir passer l’hiver",
+    "HarvestLeftStanding": "Moisson laissée sur pied",
     "MurrainBegan": "Début d’une maladie des bêtes",
     "MurrainEnded": "Fin d’une maladie des bêtes",
     "FisheryFailed": "Eaux vidées par la pêche",
@@ -1754,6 +1774,38 @@
       "NoPasture": "il ne leur restait aucun pâturage",
       "LostHerds": "il leur restait trop peu de bêtes"
     }
+  },
+  "hardSeasons": {
+    "town": "Réserves et mauvaises saisons",
+    "realm": "Passer les mauvaises saisons",
+    "harvest": "Moisson",
+    "hungry": "Réserves au plus bas",
+    "winter": "Plus grand froid",
+    "noWinter": "Aucun hiver ne tue ici",
+    "days": "jours {from} à {to}",
+    "stores": "Nourriture en réserve",
+    "months": "pour environ {n} mois",
+    "room": "place pour {n}",
+    "hungerDead": "Morts de faim",
+    "winterDead": "Morts de froid",
+    "saved": "Sauvés par les réserves",
+    "readiness": "Préparation",
+    "percent": "{n} %",
+    "hardYears": "Années de faim ou de froid",
+    "reached": {
+      "0": "Réserves plus grandes depuis",
+      "1": "Prêt aux hivers durs depuis"
+    },
+    "worst": "Les pires",
+    "cause": {
+      "Frost": "Un gel tardif gâte la moisson",
+      "Rain": "La pluie pourrit la moisson",
+      "Drought": "Sécheresse",
+      "Winter": "Un hiver terrible"
+    },
+    "dead": "{n} morts",
+    "deadOne": "1 mort",
+    "note": "La préparation grandit avec les épreuves traversées, les routes et le nombre de gens qui savent lire. Elle agrandit les réserves et rend les hivers moins mortels."
   },
   "yearBySeason": {
     "open": "Saison par saison",
@@ -9542,6 +9594,14 @@
       "needs": "Va avec « {name} ».",
       "ending": "Demande une fin écrite dans vos données.",
       "yours": "Demande vos propres peuples."
+    },
+    "harshness": {
+      "label": "Quelle dureté ?",
+      "50": "Douce",
+      "100": "Habituelle : à peu près autant de morts que sans l’option",
+      "150": "Dure",
+      "200": "Très dure",
+      "300": "Sans pitié"
     },
     "worldInfo": "Graine, durée, taille et nombre de peuples.",
     "data": {

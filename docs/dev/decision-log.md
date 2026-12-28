@@ -9273,6 +9273,38 @@ tribe and does not change. As with `contact`, the last column goes both ways bec
 
 ---
 
+## Seasons that matter — issue #440, step 3 (28 December 2026)
+
+A harvest failed without a cause, killed at once, and winter was a disaster like another. With `hard-seasons` each town lives by its own year.
+
+**One option, one setting.** Harvests, stores, winters, roads and levies lean on each other, so they come together. `--harshness` says how hard it is.
+
+**The same dead, at another time.** The yearly step still counts what a failed harvest costs. The dead then wait for the quarter before the next harvest, and the
+stores are eaten first. The cost is raised by 5% before the stores are counted, or the usual setting would have been milder than a world without it.
+
+**A sickness crosses as much as before over a year.** The first rule only slowed it in the closed season, and it reached half as many towns. The factor is now
+divided by its own mean over the year.
+
+**Realms learn from what they live through.** Memory of bad years counts for half, roads and reading for a quarter each. They come to it at 2% a year.
+
+Totals over 600 years in seeds 2, 7, 11, 42 and 99, at the usual harshness:
+
+| | Without | With |
+|---|---:|---:|
+| Living towns | 436 | 425 |
+| People | 817,046 | 742,801 |
+| Dead in recorded famines | 375,462 | 392,314 |
+| Dead in recorded hard winters | 2,092 | 7,469 |
+| Saved by the stores | | 87,455 |
+| Wars | 177 | 198 |
+
+Recorded deaths are 6% higher. Hunger and cold too small to be written down killed about 101,700 more, which a world without the feature does not count. Seeds differ:
+seed 42 ends with 11% more people, seed 2 with 32% fewer.
+
+An earlier build, with the slower sickness, was swept over seeds 2, 7 and 42. Hunger and cold killed nobody at 0, 59,000 at 50 and 515,000 at 200.
+
+---
+
 ## Peoples who follow their herds — issue #428, first slice (28 December 2026)
 
 Every realm lived in towns, on steppe as anywhere else. With `nomads` a realm born on steppe moves with its herds.

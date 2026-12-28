@@ -110,6 +110,9 @@ public sealed class DisasterSystem : ISystem
                 DisasterKind kind = Worst(region, out double hazard);
                 if (hazard <= 0.0) continue;
 
+                // With WorldFeatures.HardSeasons winters have a system of their own.
+                if (kind == DisasterKind.Blizzard && world.Features.HardSeasons is not null) continue;
+
                 if (!rng.Chance(BaseChance * hazard)) continue;
 
                 Strike(world, settlement, region, kind, year, rng);

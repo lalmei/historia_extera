@@ -98,8 +98,22 @@ public sealed class WorldState
     public double HarvestIn(Region region, int year)
     {
         double quality = Harvest.QualityAt(region, year);
-        return Features.Climate is { } climate ? climate.Bend(region, year, quality) : quality;
+        if (Features.Climate is { } climate) quality = climate.Bend(region, year, quality);
+        return Config.Features.HasFlag(WorldFeatures.HardSeasons) ? HistoryEngine.World.HardSeasons.Bend(this, region, year, quality) : quality;
     }
+
+    /// <summary>What a town has to live on in a year. The harvest of that year, but with <see cref="WorldFeatures.HardSeasons"/> the last one brought in.</summary>
+    public double FoodOf(Settlement town, Region region, int year) =>
+        Features.HardSeasons is { } seasons ? seasons.Eaten(this, town, region, year) : HarvestIn(region, year);
+
+    /// <summary>When a region sows, harvests and freezes. Never changes, so it is worked out once.</summary>
+    internal SeasonPlace SeasonPlaceOf(Region region)
+    {
+        if (!_seasonPlaces.TryGetValue(region.Id, out SeasonPlace? place)) _seasonPlaces[region.Id] = place = SeasonPlace.Of(region, Config);
+        return place!;
+    }
+
+    private readonly DetMap<EntityId, SeasonPlace> _seasonPlaces = new();
 
     /// <summary>
     /// Finds the ways travellers take, in a world with <see cref="WorldConfig.RealWays"/>. Built on

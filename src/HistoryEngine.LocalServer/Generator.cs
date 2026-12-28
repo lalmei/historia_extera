@@ -191,6 +191,7 @@ public sealed class Generator(string[] engine, Action<Process>? adopt = null) : 
             if (p.EastWestPeriodic) args.Add("--east-west-periodic");
             if (p.RealWays) args.Add("--real-ways");
             if (p.Features.Length > 0) args.AddRange(["--with", p.Features]);
+            if (p.Harshness is long harsh) args.AddRange(["--harshness", Text(harsh)]);
             if (upload is not null) args.AddRange(["--terrain", upload.Terrain]);
             if (own is not null) args.AddRange(own.Arguments());
         }

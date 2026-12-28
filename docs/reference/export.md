@@ -9,7 +9,7 @@ export, which is not part of this contract and is tied to one engine build. The 
 contain a complete generation recipe, so retain the original configuration and external terrain for
 reproduction.
 
-The current engine writes schema 88. The current viewer reads schemas 28 through 88. There is
+The current engine writes schema 89. The current viewer reads schemas 28 through 89. There is
 no checked-in JSON Schema file: the authoritative writer shape is
 `src/HistoryEngine/Serialization/WorldExport.cs`, and the matching consumer shape is
 `viewer/src/app/types.ts` plus `viewer/src/app/compat.ts`.
@@ -204,6 +204,7 @@ schema 55.
 | `common-trades` | none here, but `occupation` can be `Miner`, `Fisher`, `Farmer` or `Shepherd` (schema 85) | yes |
 | `local-seasons` | none of its own | none |
 | `nomads` | [`nomads`](#herding-communities-schema-88) (schema 88) | yes |
+| `hard-seasons` | [`hardSeasons`](#bad-seasons-schema-89) (schema 89) | yes |
 
 A part whose lists are all empty is written as `{}`. `omens` is absent when no sign was seen, `ruins` when nothing was
 left behind,
@@ -630,6 +631,16 @@ A world made with `--with nomads` has `features.nomads`. It is `{}` when no real
 | `settledYear?`, `reason?` | When it settled down, and why: `Conquest`, `GoodLand`, `NoPasture` or `LostHerds` |
 
 A settlement's `population` counts everybody, those who are away too.
+
+## Bad seasons (schema 89)
+
+A world made with `--with hard-seasons` has `features.hardSeasons`. `meta.generation.seasonHarshness` is there when it is not 100. Quarters are counted from 0.
+
+| Field | Meaning |
+|---|---|
+| `towns[]` | `townId`, the quarters `harvest`, `hungry` and `winter` (omitted where no winter kills), `stores` and `room` in shares of a year's food (omitted once abandoned), and `hungerDead`, `winterDead` and `saved`, omitted at zero |
+| `realms[]` | `realmId`, `readiness` from 0 to 1, `hardYears`, and `reached`, the years it came to keep larger stores and then to be ready for hard winters |
+| `bad[]` | `year`, `realmId`, `cause` (`Frost`, `Rain` or `Drought`, omitted for a hard winter), `towns` hit and `dead` |
 
 ## The year of a town (schema 79)
 

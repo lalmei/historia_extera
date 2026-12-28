@@ -2,7 +2,11 @@ import {
   CATEGORIES, MODES, aboutYours, changesHistory, choose, chosenBy, countIn, isChosen, modeOf, needs, needsEnding,
   type Chosen,
 } from '../../newWorld/options.ts';
+import { USUAL_HARSHNESS } from '../../rerun.mjs';
 import { useCreationText } from './text';
+
+/** How hard bad seasons can be made here. The command line takes any number from 0 to 300. */
+const HARSHNESS = [50, 100, 150, 200, 300];
 
 /** The ready-made choices, and the reader's own once a box has been ticked by hand. */
 export function ModePicker({ chosen, disabled, onChange }: {
@@ -100,6 +104,21 @@ export function OptionList({ category, chosen, own, disabled, onChange }: {
                   {missing && <span className={`mt-0.5 block text-xs ${on ? 'text-[var(--accent)]' : 'text-[var(--ink-faint)]'}`}>{missing}</span>}
                 </span>
               </label>
+              {name === 'hard-seasons' && on && (
+                <label className="mb-3 ml-7 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                  <span>{tr('harshness.label')}</span>
+                  <select
+                    className="rounded border border-[var(--rule)] bg-[var(--input)] px-2 py-1 text-sm"
+                    value={chosen.harshness ?? USUAL_HARSHNESS}
+                    disabled={disabled}
+                    onChange={(event) => onChange({ ...chosen, harshness: Number(event.target.value) })}
+                  >
+                    {[...new Set([...HARSHNESS, chosen.harshness ?? USUAL_HARSHNESS])].sort((a, b) => a - b).map((one) => (
+                      <option key={one} value={one}>{HARSHNESS.includes(one) ? tr(`harshness.${one}`) : `${one} %`}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
             </li>
           );
         })}

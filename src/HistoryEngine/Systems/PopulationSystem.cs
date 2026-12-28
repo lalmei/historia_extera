@@ -140,7 +140,7 @@ public sealed class PopulationSystem : ISystem
             foreach (Settlement settlement in world.ActiveSettlementsOf(civilization))
             {
                 Region region = world.Regions[settlement.RegionId];
-                double harvest = world.HarvestIn(region, year);
+                double harvest = world.FoodOf(settlement, region, year);
 
                 CraftAvailability crafts = Crafts.RequiredAvailability(world, settlement, routes);
                 SettlementSupport support = SupportFor(
@@ -166,6 +166,17 @@ public sealed class PopulationSystem : ISystem
 
                 int before = settlement.Population;
                 settlement.Population = Grow(before, rate, rng);
+
+                // WorldFeatures.HardSeasons: they die when the food runs out, and not on the first day of the year.
+                if (world.Features.HardSeasons is { } seasons)
+                {
+                    seasons.Of(settlement).Uncut = 0.0;
+                    if (settlement.Population < before && HarvestModel.IsFamine(harvest))
+                    {
+                        seasons.Owe(settlement, before - settlement.Population, harvest);
+                        settlement.Population = before;
+                    }
+                }
 
                 Record(world, settlement, region, before, harvest, year);
                 settlement.ObserveTrades(world, year, routes);

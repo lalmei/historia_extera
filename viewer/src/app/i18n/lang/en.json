@@ -517,6 +517,12 @@
         "example": "An army marches on a winter camp in summer and finds it empty: everyone is in the hills with the horses.",
         "where": "The map, the pages of their winter places, and the chronicle."
       },
+      "hard-seasons": {
+        "label": "Seasons that matter",
+        "description": "Frost, rain or drought spoils the harvest, hunger comes before the next one, and winters kill in winter. Realms learn to keep stores.",
+        "example": "Rain rots the harvest. The town lives on its stores until spring, and then starves for one season.",
+        "where": "The pages of towns and realms, and the chronicle."
+      },
       "real-ways": {
         "label": "Real ways",
         "description": "Travellers and armies follow valleys, passes, rivers and coasts instead of a straight line.",
@@ -1195,6 +1201,17 @@
     "HerdersSettled.nopasture": "After {data:years} of following their herds, the people of {subject} had no pasture left to go to, and settled down.",
     "HerdersSettled.lostherds": "After {data:years} of following their herds, the people of {subject} had too few beasts left, and settled down.",
     "HerdersSettled": "The herders of {subject} settled down.",
+    "SettlementFamine.frost": "A late frost had spoiled the harvest, and {subject} went hungry before the next one[, losing {data:lost} people].",
+    "SettlementFamine.rain": "Rain had rotted the harvest in the fields, and {subject} went hungry before the next one[, losing {data:lost} people].",
+    "SettlementFamine.drought": "The harvest had dried up in the fields, and {subject} went hungry before the next one[, losing {data:lost} people].",
+    "StoresHeld.frost": "A late frost had spoiled the harvest, but {subject} lived on its stores until the next one.",
+    "StoresHeld.rain": "Rain had rotted the harvest in the fields, but {subject} lived on its stores until the next one.",
+    "StoresHeld.drought": "The harvest had dried up in the fields, but {subject} lived on its stores until the next one.",
+    "StoresHeld": "{subject} lived on its stores until the next harvest.",
+    "WintersLearned.stores": "After {data:hard} years of hunger or cold, the towns of {subject} kept larger stores.",
+    "WintersLearned.ready": "The people of {subject} had learned to live through hard winters: stores were full, roofs were sound and roads stayed open longer.",
+    "WintersLearned": "The people of {subject} had learned to get through bad seasons.",
+    "HarvestLeftStanding": "The men of {subject} were at war when the crops were ripe, and part of the harvest was left standing.",
     "MurrainBegan": "{the}{data:name} broke out among the {data:beasts} of {subject}.",
     "MurrainEnded": "{the}{data:name} was over[ after {data:years}][, having reached the herds of {data:reached} towns].",
     "FisheryFailed": "The nets of {subject} came up empty: its waters had been fished out.",
@@ -1367,6 +1384,38 @@
       "NoPasture": "no pasture was left to them",
       "LostHerds": "too few beasts were left"
     }
+  },
+  "hardSeasons": {
+    "town": "Stores and bad seasons",
+    "realm": "Getting through bad seasons",
+    "harvest": "Harvest",
+    "hungry": "Stores at their lowest",
+    "winter": "Hardest cold",
+    "noWinter": "No winter kills here",
+    "days": "days {from} to {to}",
+    "stores": "Food put by",
+    "months": "for about {n} months",
+    "room": "room for {n}",
+    "hungerDead": "Died of hunger",
+    "winterDead": "Died of cold",
+    "saved": "Saved by the stores",
+    "readiness": "Readiness",
+    "percent": "{n}%",
+    "hardYears": "Years of hunger or cold",
+    "reached": {
+      "0": "Larger stores since",
+      "1": "Ready for hard winters since"
+    },
+    "worst": "The worst",
+    "cause": {
+      "Frost": "A late frost spoiled the harvest",
+      "Rain": "Rain rotted the harvest",
+      "Drought": "Drought",
+      "Winter": "A hard winter"
+    },
+    "dead": "{n} dead",
+    "deadOne": "1 dead",
+    "note": "Readiness grows with what a realm has lived through, its roads and how many can read. It makes stores larger and winters less deadly."
   },
   "yearBySeason": {
     "open": "Season by season",
@@ -4324,6 +4373,14 @@
       "needs": "Goes with “{name}”.",
       "ending": "Needs an ending written in your data.",
       "yours": "Needs peoples of your own."
+    },
+    "harshness": {
+      "label": "How hard?",
+      "50": "Gentle",
+      "100": "Usual: about as many deaths as without it",
+      "150": "Hard",
+      "200": "Very hard",
+      "300": "Merciless"
     },
     "worldInfo": "Seed, length, size and number of peoples.",
     "data": {

@@ -16,6 +16,7 @@ import { MinesPanel } from './Mines';
 import { TownThroughTheYears } from './TownTrades';
 import { TownHerds } from './Herds';
 import { TownNomads } from '../components/Nomads';
+import { RealmSeasons, TownStoresPanel } from '../components/HardSeasons';
 import { FaithHeresiesPanel, RealmRumoursPanel, TownFirePanel, TownRumoursPanel, TownTechniquesPanel } from './Living';
 import { ManualTeaching, RealmPractices, TownPractices } from './Practices';
 import { HouseOfLettersTable } from './HouseOfLetters';
@@ -297,6 +298,7 @@ export function CivilizationPage({ world, civ }: { world: World; civ: Civilizati
         <RealmPractices world={world} civ={civ} />
 
         <RealmDailyLife world={world} civ={civ} />
+        <RealmSeasons world={world} realm={civ.id} />
 
         <RealmRumoursPanel world={world} civ={civ} />
 
@@ -561,6 +563,7 @@ export function SettlementPage({ world, settlement }: { world: World; settlement
 
         <TownPractices world={world} settlement={settlement} />
 
+        <TownStoresPanel world={world} settlement={settlement} />
         <TownNomads world={world} settlement={settlement} />
         <TownHerds world={world} settlement={settlement} />
         <TownTechniquesPanel world={world} settlement={settlement} />

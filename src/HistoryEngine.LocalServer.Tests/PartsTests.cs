@@ -17,6 +17,23 @@ public sealed class PartsTests
         Assert.Equal("land,ruins", RunParams.Read(name => asked.ToJson()[name]).Features);
     }
 
+    [Fact]
+    public void TheHarshnessGoesWithHardSeasonsAndNamesTheFile()
+    {
+        static RunParams Of(string features, JsonNode harshness) => RunParams.Read(name => name switch
+        {
+            "features" => JsonValue.Create(features), "harshness" => harshness.DeepClone(), _ => null,
+        });
+        RunParams asked = Of("hard-seasons", 150);
+        Assert.Equal("world-s42-y300-c8-z4096-f80000000-h150.json.gz", WorldFiles.NameFor(asked, 300));
+        Assert.Equal(150, RunParams.Read(name => asked.ToJson()[name]).Harshness);
+        Assert.Equal(0, Of("hard-seasons", "0").Harshness);
+        Assert.Null(Of("hard-seasons", 100).Harshness);
+        Assert.Null(Of("hard-seasons", 301).Harshness);
+        Assert.Null(Of("land", 150).Harshness);
+        Assert.NotNull(WorldFiles.PlanetOf("world-s42-y12-c2-z4096-f80000000-h150-orogen.json.gz"));
+    }
+
     private const string Orogen = "world-s42-y12-c2-z4096-ewp-orogen.json.gz";
 
     [Fact]

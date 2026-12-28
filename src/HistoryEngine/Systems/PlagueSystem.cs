@@ -219,7 +219,7 @@ public sealed class PlagueSystem : ISystem, IEpisodic
                 .Fork("on", world.Config.Calendar.AbsoluteDay(entry.Due));
 
             Strike(world, outbreak, entry.Due, share, rng);
-            Spread(world, outbreak, entry.Due.Year, share, rng);
+            Spread(world, outbreak, entry.Due, share, rng);
             Recover(world, outbreak, share, rng);
             Cull(world, outbreak, entry.Due.Year, share, rng);
 
@@ -297,7 +297,7 @@ public sealed class PlagueSystem : ISystem, IEpisodic
 
     /// <summary>Carries the plague to the next town.</summary>
     private static void Spread(
-        WorldState world, Outbreak outbreak, int year, double share, IRng rng)
+        WorldState world, Outbreak outbreak, Stamp now, double share, IRng rng)
     {
         // The sources are fixed before any arrival is added, so a plague cannot chain across five
         // towns within a single year by using its own new infections as fresh sources.
@@ -340,6 +340,10 @@ public sealed class PlagueSystem : ISystem, IEpisodic
 
                 double chance =
                     outbreak.Virulence * share * connection * SpreadExposure(candidate) * wary;
+                if (world.Features.HardSeasons is not null)
+                {
+                    chance *= HardSeasons.Crossing(world, source, candidate, now.Day / world.Config.Calendar.DaysPerSeason);
+                }
 
                 if (!rng.Chance(DetMath.Clamp01(chance))) continue;
 

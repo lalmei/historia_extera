@@ -14,7 +14,8 @@ public sealed record ExportGenerationRecipe(
     string? UnsupportedReason,
     bool? RealWays = null,
     bool? EarlyCenturies = null,
-    IReadOnlyList<string>? Features = null)
+    IReadOnlyList<string>? Features = null,
+    int? SeasonHarshness = null)
 {
     public static ExportGenerationRecipe FromConfig(WorldConfig config)
     {
@@ -28,6 +29,7 @@ public sealed record ExportGenerationRecipe(
             RealWays = config.RealWays,
             EarlyCenturies = config.EarlyCenturies,
             Features = config.Features,
+            SeasonHarshness = config.SeasonHarshness,
         };
 
         string? reason = config.TerrainSource.Length > 0
@@ -41,7 +43,8 @@ public sealed record ExportGenerationRecipe(
         return new(
             1, config.InitialCivilizations, config.TerrainSource, reason, config.RealWays ? true : null,
             config.EarlyCenturies ? true : null,
-            config.Features == WorldFeatures.None ? null : FeatureNames.Of(config.Features));
+            config.Features == WorldFeatures.None ? null : FeatureNames.Of(config.Features),
+            config.SeasonHarshness == WorldConfig.UsualHarshness || !config.Features.HasFlag(WorldFeatures.HardSeasons) ? null : config.SeasonHarshness);
     }
 
     /// <summary>
@@ -88,6 +91,7 @@ public sealed record ExportGenerationRecipe(
             RealWays = recipe.RealWays ?? false,
             EarlyCenturies = recipe.EarlyCenturies ?? false,
             Features = FeatureNames.Parse(string.Join(",", recipe.Features ?? Array.Empty<string>())),
+            SeasonHarshness = recipe.SeasonHarshness ?? WorldConfig.UsualHarshness,
             MapRasterResolution = world.Raster.Resolution,
         };
 

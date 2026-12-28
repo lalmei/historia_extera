@@ -77,6 +77,8 @@ more of its people that year. The words follow the harvest: "a failed harvest", 
 "a catastrophic failure of the harvest". A bad harvest that costs few people is not recorded. What a famine does to
 named residents is in [Plague, disaster and hardship](calamities.md).
 
+With [`hard-seasons`](optional-features.md#hard-seasons) the stores are eaten first, and the dead die in the quarter before the next harvest.
+
 The event is `SettlementFamine`. The yearly population of every settlement is kept as a series.
 
 ## Rank, walls and the capital

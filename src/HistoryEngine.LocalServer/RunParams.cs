@@ -26,6 +26,9 @@ public sealed record RunParams(long Seed, long Years, long Civs, long Size, bool
     /// <summary>The optional features, as the engine's <c>--with</c> takes them. Empty for none.</summary>
     public string Features { get; init; } = "";
 
+    /// <summary>How hard bad seasons are, in a world with <c>hard-seasons</c>. Null for the usual 100.</summary>
+    public long? Harshness { get; init; }
+
     public bool Orogen { get; init; }
 
     public long? PrehistoryYear { get; init; }
@@ -41,6 +44,7 @@ public sealed record RunParams(long Seed, long Years, long Civs, long Size, bool
         };
         if (RealWays) json["realWays"] = true;
         if (Features.Length > 0) json["features"] = new JsonArray([.. Features.Split(',').Select(name => (JsonNode)name)]);
+        if (Harshness is long harsh) json["harshness"] = harsh;
         if (Orogen) json["orogen"] = true;
         if (Own is not null) json["ownData"] = new JsonObject { ["digest"] = Own.Digest, ["peoples"] = Own.Peoples, ["terrain"] = Own.Terrain };
         if (PrehistoryYear is long year) json["prehistoryYear"] = year;
@@ -59,13 +63,17 @@ public sealed record RunParams(long Seed, long Years, long Civs, long Size, bool
 
         if (!inherited) CheckRoom(size, civs);
 
+        string features = FeatureChoice.Read(field("features"));
         return new RunParams(
             Number("seed", field("seed")),
             Number("years", field("years")),
             civs,
             size,
             Flag("eastWestPeriodic", field("eastWestPeriodic"), false),
-            Flag("realWays", field("realWays"), false)) { Features = FeatureChoice.Read(field("features")) };
+            Flag("realWays", field("realWays"), false))
+        {
+            Features = features, Harshness = FeatureChoice.Harshness(field("harshness"), features),
+        };
     }
 
     /// <summary>The engine refuses this too. Checking here as well means the form says so straight away.</summary>

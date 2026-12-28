@@ -64,6 +64,7 @@ public static class WorldStateFile
         "_routeGraphYear",
         "_reach",
         "_reachYear",
+        "_seasonPlaces",
     };
 
     private static readonly string EngineBuild =

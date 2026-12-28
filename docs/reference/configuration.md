@@ -40,11 +40,13 @@ history or only adds to it:
 
 | Group | Changes the history | Only adds |
 |---|---|---|
-| Nature | `land`, `mines`, `climate`, `herds`, `local-seasons`, `nomads` | `nature` |
+| Nature | `land`, `mines`, `climate`, `herds`, `local-seasons`, `nomads`, `hard-seasons` | `nature` |
 | Society | `markets`, `vassals`, `learning`, `heresies`, `fires`, `refugees`, `contact`, `raids`, `working-lives`, `common-trades` | `customs` |
 | Mysteries and tales | `plots` | `legends`, `free-legends`, `rumours`, `secrets`, `papers`, `omens`, `old-omens`, `free-peoples`, `first-peoples` |
 | After the fall | | `ruins`, `reclaim` |
 | Roads and travel | `real-ways` | `travel` |
+
+With `hard-seasons` chosen, **How hard?** sets `--harshness`: 50, 100, 150, 200 or 300.
 
 The names are those of the `--with` flag, except `real-ways`, which is `--real-ways`.
 [Optional features](../simulation/optional-features.md) says what each one does.
@@ -90,6 +92,7 @@ These defaults apply when the C# library is called directly:
 | `WorldSize` | `4096` | Positive side length in world units. |
 | `EastWestPeriodic` | `false` | Makes east and west identical boundaries. Part of `ConfigHash` only when true. |
 | `RealWays` | `false` | Journeys and marches are charged the way over the ground or by sea. Part of `ConfigHash` only when true. |
+| `SeasonHarshness` | `100` | How hard bad seasons are with `hard-seasons`, from 0 to 300. Part of `ConfigHash` only with that feature, and when it is not 100. |
 | `EarlyCenturies` | `false` | Follows the groups outside the realms year by year. Needs a pack of peoples with origins. Changes nothing else in the history. Part of `ConfigHash` only when true. |
 | `Features` | `None` | The [optional features](../simulation/optional-features.md) of this world. `WorldFeatures.Parse` reads the names `--with` takes. Part of `ConfigHash`, by name, only when any is on. |
 | `RegionSize` | `128` | Positive region side length, no larger than the world. |

@@ -8,7 +8,7 @@ import { promisify } from 'node:util';
 import { createGunzip } from 'node:zlib';
 import { MAX_UPLOAD_BYTES, planetName, publishTerrain, stageTerrain } from './orogen-terrain.mjs';
 import { fromThisPage, listFolders, ownArguments, readOwnData, readPath, settle } from './own-data.mjs';
-import { featureTag, readFeatures, rerunSettings, MISSING_RECIPE } from '../src/app/rerun.mjs';
+import { featureTag, harshOf, harshTag, readFeatures, rerunSettings, MISSING_RECIPE } from '../src/app/rerun.mjs';
 
 /**
  * Runs the generator CLI on request, for the dev server only.
@@ -138,6 +138,7 @@ const RUN_HISTORY = 20;
  *   eastWestPeriodic: boolean,
  *   realWays?: boolean,
  *   features?: string[],
+ *   harshness?: number,
  *   orogen?: boolean,
  *   prehistoryYear?: number,
  *   ownData?: { digest: string, peoples: boolean, terrain: boolean },
@@ -513,6 +514,7 @@ function generatorEndpoint() {
                 ...(params.eastWestPeriodic ? ['--east-west-periodic'] : []),
                 ...(params.realWays ? ['--real-ways'] : []),
                 ...(params.features ? ['--with', params.features.join(',')] : []),
+                ...(params.harshness === undefined ? [] : ['--harshness', String(params.harshness)]),
                 ...(staged.terrain ? ['--terrain', staged.terrain] : []),
                 ...(own ? ownArguments(own) : []),
               ]),
@@ -963,7 +965,7 @@ function stateName(name) {
  */
 function worldNameFor(params, years) {
   const boundary = params.eastWestPeriodic ? '-ewp' : '';
-  const ways = (params.realWays ? '-ways' : '') + featureTag(params.features);
+  const ways = (params.realWays ? '-ways' : '') + featureTag(params.features) + harshTag(params.harshness);
   const own = params.ownData ? `-d${params.ownData.digest}` : '';
   const inherited = params.prehistoryYear === undefined ? '' : `-p${params.prehistoryYear}`;
   const planet = params.orogen ? '-orogen' : '';
@@ -1414,6 +1416,7 @@ function readParams(body, inherited = false) {
     eastWestPeriodic: readBoolean('eastWestPeriodic', given.eastWestPeriodic, false),
     ...(readBoolean('realWays', given.realWays, false) ? { realWays: true } : {}),
     ...(readFeatures(given.features).length ? { features: readFeatures(given.features) } : {}),
+    ...harshOf(given.harshness, readFeatures(given.features)),
   };
 }
 

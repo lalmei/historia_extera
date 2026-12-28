@@ -10,7 +10,7 @@ namespace HistoryEngine.World;
 /// the history. The others change it.</para>
 /// </remarks>
 [Flags]
-public enum WorldFeatures
+public enum WorldFeatures : long
 {
     None = 0,
 
@@ -107,6 +107,9 @@ public enum WorldFeatures
 
     /// <summary>Realms born on the steppe follow their herds from winter ground to summer pasture.</summary>
     Nomads = 1 << 30,
+
+    /// <summary>Harvests fail for a reason, hunger comes before the next one, and winters kill.</summary>
+    HardSeasons = 1L << 31,
 }
 
 /// <summary>The names the command line and the export use, and the event kinds that belong to each feature.</summary>
@@ -148,6 +151,7 @@ public static class FeatureNames
         new(WorldFeatures.CommonTrades, "common-trades", 0, -1),
         new(WorldFeatures.LocalSeasons, "local-seasons", 0, -1),
         new(WorldFeatures.Nomads, "nomads", 960, 969),
+        new(WorldFeatures.HardSeasons, "hard-seasons", 970, 979),
     };
 
     /// <summary>Those that read the history and never change it.</summary>

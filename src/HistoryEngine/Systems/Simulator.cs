@@ -243,6 +243,7 @@ public sealed class Simulator
                     break;
                 case DisasterSystem:
                     if (on.HasFlag(WorldFeatures.TownFires)) systems.Add(new TownFireSystem());
+                    if (on.HasFlag(WorldFeatures.HardSeasons)) systems.Add(new HardSeasonSystem());
                     break;
                 case ReligionSystem:
                     if (on.HasFlag(WorldFeatures.Heresies)) systems.Add(new HeresySystem());

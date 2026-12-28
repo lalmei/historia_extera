@@ -304,6 +304,7 @@ public static class Warfare
         world.Battles.Add(battle);
         war.BattleIds.Add(battle.Id);
         Campaigns.NoteBattle(world, war, battle, year);
+        if (world.Features.HardSeasons is { } seasons) LeaveHarvest(world, seasons, war, now);
 
         if (battle.IsSiege)
         {
@@ -914,6 +915,18 @@ public static class Warfare
     // -----------------------------------------------------------------------
     // Sacking
     // -----------------------------------------------------------------------
+
+    /// <summary>With <see cref="WorldFeatures.HardSeasons"/>, a levy in the harvest quarter costs the realm part of its food.</summary>
+    private static void LeaveHarvest(WorldState world, HardSeasons seasons, War war, Stamp now)
+    {
+        int quarter = now.Day / world.Config.Calendar.DaysPerSeason;
+        foreach (EntityId id in war.Attackers.Concat(war.Defenders))
+        {
+            Civilization realm = world.Civilizations[id];
+            if (!seasons.LeaveInField(world, war, realm, quarter)) continue;
+            world.Chronicle.Record(now.Year, EventKind.HarvestLeftStanding, id, location: realm.CapitalId, extra: new[] { war.Id });
+        }
+    }
 
     /// <summary>An army comes to a winter place whose people are away with their herds. Told once in a war.</summary>
     private static void FoundEmpty(WorldState world, War war, Battle battle, Settlement target, int year)

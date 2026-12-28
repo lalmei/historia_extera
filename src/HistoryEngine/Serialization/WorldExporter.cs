@@ -806,7 +806,7 @@ public static class WorldExporter
             world.CultureOf(civilization),
             settlement,
             region,
-            world.HarvestIn(region, world.EndYear),
+            world.FoodOf(settlement, region, world.EndYear),
             traffic.At(settlement.Id),
             hinterland.ShareFor(world, settlement),
             Crafts.Shortfall(world, settlement, routes));

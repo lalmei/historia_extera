@@ -32,6 +32,8 @@ public sealed class FeatureStates
 
     public NomadState? Nomads { get; set; }
 
+    public HardSeasons? HardSeasons { get; set; }
+
     internal const string EndOfMines = "the end of its mines", WornOutFields = "worn-out fields";
 
     /// <summary>What a failing town failed of, when a feature knows better than "hardship".</summary>

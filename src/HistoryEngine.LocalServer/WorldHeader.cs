@@ -81,7 +81,11 @@ public sealed partial record WorldHeader(
         }
 
         bool ways = recipe["realWays"] is JsonValue flag && flag.TryGetValue(out bool on) && on;
-        return (new RunParams(seed, years!.Value, civs!.Value, width.Value, periodic.Value, ways) { Features = FeatureChoice.Read(recipe["features"]) }, null);
+        string features = FeatureChoice.Read(recipe["features"]);
+        return (new RunParams(seed, years!.Value, civs!.Value, width.Value, periodic.Value, ways)
+        {
+            Features = features, Harshness = FeatureChoice.Harshness(recipe["seasonHarshness"], features),
+        }, null);
     }
 
     /// <summary>A JSON number, never text that looks like one.</summary>

@@ -6,7 +6,7 @@ export const UNSAFE_SEED = 'This seed exceeds the viewer’s safe integer range 
 export const FEATURES = [
   'land', 'mines', 'climate', 'herds', 'markets', 'vassals', 'learning', 'heresies', 'fires', 'omens', 'ruins', 'reclaim',
   'rumours', 'old-omens', 'legends', 'free-legends', 'secrets', 'plots', 'customs', 'nature', 'travel', 'papers', 'free-peoples',
-  'refugees', 'first-peoples', 'contact', 'raids', 'working-lives', 'common-trades', 'local-seasons', 'nomads',
+  'refugees', 'first-peoples', 'contact', 'raids', 'working-lives', 'common-trades', 'local-seasons', 'nomads', 'hard-seasons',
 ];
 
 /** Features that only say more about another one, and nothing without it. @type {Record<string, string>} */
@@ -23,10 +23,32 @@ export function readFeatures(given) {
 
 /** The part of a file name that says which features a world has: their bits, in hexadecimal. @param {string[]} [features] */
 export const featureTag = (features) =>
-  features?.length ? '-f' + FEATURES.reduce((bits, name, i) => bits | (features.includes(name) ? 1 << i : 0), 0).toString(16) : '';
+  features?.length ? '-f' + FEATURES.reduce((bits, name, i) => bits + (features.includes(name) ? 2 ** i : 0), 0).toString(16) : '';
 
 /** @param {string} bits What follows `-f` in a file name. */
-export const featuresOfTag = (bits) => FEATURES.filter((_, i) => Number.parseInt(bits, 16) & (1 << i));
+export const featuresOfTag = (bits) => FEATURES.filter((_, i) => Math.floor(Number.parseInt(bits, 16) / 2 ** i) % 2 === 1);
+
+/** How hard bad seasons are when nobody says, and the most the engine's `--harshness` takes. */
+export const USUAL_HARSHNESS = 100, MOST_HARSHNESS = 300;
+
+/**
+ * A harshness worth keeping: one the engine takes, that is not the usual one, of a world with hard seasons.
+ * @param {unknown} given @param {string[]} [features] @returns {number | undefined}
+ */
+export function readHarshness(given, features) {
+  if (!features?.includes('hard-seasons') || given === undefined || given === null || given === '') return undefined;
+  const value = Number(given);
+  return Number.isSafeInteger(value) && value >= 0 && value <= MOST_HARSHNESS && value !== USUAL_HARSHNESS ? value : undefined;
+}
+
+/** The part of a file name that says so. @param {number} [harshness] */
+export const harshTag = (harshness) => (harshness === undefined ? '' : `-h${harshness}`);
+
+/** The harshness as a setting, or nothing. @param {unknown} given @param {string[]} [features] @returns {{ harshness?: number }} */
+export function harshOf(given, features) {
+  const harshness = readHarshness(given, features);
+  return harshness === undefined ? {} : { harshness };
+}
 
 /** @param {any} meta @param {any} world */
 export function rerunSettings(meta, world) {
@@ -44,6 +66,7 @@ export function rerunSettings(meta, world) {
     eastWestPeriodic: world?.eastWestPeriodic,
     ...(recipe.realWays === true ? { realWays: true } : {}),
     ...(recipe.features?.length ? { features: readFeatures(recipe.features) } : {}),
+    ...harshOf(recipe.seasonHarshness, recipe.features),
   };
   for (const [name, min, max] of [['years', 1, 5000], ['civs', 1, 64], ['size', 512, 8192]]) {
     if (!Number.isSafeInteger(params[name]) || params[name] < min || params[name] > max) {

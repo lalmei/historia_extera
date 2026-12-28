@@ -47,6 +47,8 @@ public sealed record ExportFeatures
 
     public ExportNomads? Nomads { get; init; }
 
+    public ExportHardSeasons? HardSeasons { get; init; }
+
     internal static ExportFeatures? Of(WorldState world)
     {
         WorldFeatures on = world.Config.Features;
@@ -74,6 +76,7 @@ public sealed record ExportFeatures
             Papers = on.HasFlag(WorldFeatures.Papers) ? ExportPapers.Of(world) : null,
             Refugees = on.HasFlag(WorldFeatures.Refugees) ? ExportRefugees.Of(world) : null,
             Nomads = on.HasFlag(WorldFeatures.Nomads) ? ExportNomads.Of(world) : null,
+            HardSeasons = on.HasFlag(WorldFeatures.HardSeasons) ? ExportHardSeasons.Of(world) : null,
         };
     }
 }

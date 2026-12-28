@@ -409,6 +409,7 @@ public sealed class TradeRouteSystem : ISystem
         worth = DetMath.Clamp01(worth * Markets.Worth(world, a, b));
 
         double security = Math.Min(Security(a), Security(b));
+        if (world.Features.HardSeasons is not null) worth = DetMath.Clamp01(worth * HardSeasons.Passage(world, a, b, access >= PartialWaterAccess));
         return worth * security;
     }
 

@@ -332,7 +332,7 @@ has **Who fought whom**, and every war and battle has its own page. Opinions are
 - Opinions, disputes and what an electorate wants start from the culture's founding values, not the drifted ones.
 - An allied realm lends its levy and shares the dead, but each battle is recorded between two realms only. In the five
   worlds above these were always the two that began the war.
-- Armies need no food or pay, and a realm at war loses no harvest by calling up its people.
+- Armies need no food or pay. A realm at war loses no harvest by calling up its people, except with [`hard-seasons`](optional-features.md#hard-seasons).
 - There is no fighting at sea, and water does not stop an army: it goes to the nearest enemy land, across the sea or not.
 - The danger on the roads is not in the export as a number. Only its outbreaks are.
 

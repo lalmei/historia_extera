@@ -424,6 +424,7 @@ public sealed class ViewerServer : IAsyncDisposable
             "eastWestPeriodic" => periodic,
             "realWays" => Asked("realWays") == "true",
             "features" => Asked("features") ?? "",
+            "harshness" => Asked("harshness") ?? "",
             _ => Asked(name),
         }, inherited) with { Orogen = true };
 

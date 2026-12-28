@@ -12,7 +12,7 @@ import type { ExportFeatures } from './features/index.ts';
  */
 
 /** The schema the current engine writes. `compat.ts` has the oldest one the viewer reads. */
-export const SCHEMA_VERSION = 88;
+export const SCHEMA_VERSION = 89;
 
 /**
  * Whether an event carries the history or merely records a life.
@@ -354,6 +354,8 @@ export interface ExportMeta {
     earlyCenturies?: boolean;
     /** The optional features this world has, by the names `--with` takes (schema 78). */
     features?: string[];
+    /** How hard bad seasons are, when it is not the usual 100 (schema 89). */
+    seasonHarshness?: number;
     terrainSource: string;
     unsupportedReason?: string;
   };

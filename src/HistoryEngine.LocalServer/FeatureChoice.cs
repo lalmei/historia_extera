@@ -15,7 +15,7 @@ public static class FeatureChoice
         "land", "mines", "climate", "herds", "markets", "vassals", "learning", "heresies", "fires", "omens", "ruins",
         "reclaim", "rumours", "old-omens", "legends", "free-legends", "secrets", "plots", "customs", "nature",
         "travel", "papers", "free-peoples", "refugees", "first-peoples",
-        "contact", "raids", "working-lives", "common-trades", "local-seasons", "nomads",
+        "contact", "raids", "working-lives", "common-trades", "local-seasons", "nomads", "hard-seasons",
     ];
 
     /// <summary>The names that are features, each once and in order, from a list or from text. The rest is ignored.</summary>
@@ -34,12 +34,16 @@ public static class FeatureChoice
         return string.Join(',', Names.Where(wanted.Contains));
     }
 
+    /// <summary>A harshness worth keeping: one the engine takes, not the usual one, of a world with hard seasons. Mirrors <c>readHarshness</c>.</summary>
+    public static long? Harshness(JsonNode? given, string features) =>
+        features.Split(',').Contains("hard-seasons") && RunParams.Whole(given) is long value and >= 0 and <= 300 && value != 100 ? value : null;
+
     /// <summary>The part of a file name that says which features a world has: their bits, in hexadecimal.</summary>
     public static string Tag(string features)
     {
         if (features.Length == 0) return "";
         string[] on = features.Split(',');
-        int bits = Names.Select((name, i) => on.Contains(name) ? 1 << i : 0).Sum();
+        long bits = Names.Select((name, i) => on.Contains(name) ? 1L << i : 0L).Sum();
         return "-f" + bits.ToString("x", CultureInfo.InvariantCulture);
     }
 }
