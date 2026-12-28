@@ -157,7 +157,7 @@ public sealed partial class EarlyCenturies
             if (towns.Count == 0) continue;
 
             // They know where the walls are, and go where there are none.
-            Settlement prey = rng.PickWeighted(towns, one => Math.Pow(Math.Min(4.0, fighters / Defenders(one)), 2.0)
+            Settlement prey = rng.PickWeighted(towns, one => DetMath.IntPow(Math.Min(4.0, fighters / Defenders(one)), 2)
                 * (_feuds.TryGetValue((tribe.Id, one.CivilizationId), out Feud? held) && held.AngryUntil > year ? 3.0 : 1.0));
             Strike(tribe, prey, fighters, angry, year, rng);
         }
