@@ -118,6 +118,7 @@ run a daily loop.
 - Closing systems run once, in the last season, when the year's seasonal work is known.
 - The docket stores individual due days for work that needs finer timing.
 - Due entries are resolved before the systems on the next reached season boundary.
+- `LikelyDays` reads the finished log and estimates a day for what is dated by its year alone. The export has it in a field of its own.
 - Series are sampled once after the final season of each year.
 
 Three things in a step are not systems, because a world without an author must not list them in its order. In

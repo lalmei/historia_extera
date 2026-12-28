@@ -1706,7 +1706,46 @@
     "mapYear": "Année {year}",
     "mapNote": "Les lignes relient les étapes consignées, dans l’ordre. Leur tracé est déduit du terrain."
   },
+  "yearBySeason": {
+    "open": "Saison par saison",
+    "close": "En une seule liste",
+    "weather": "Le temps de l’année : {words}.",
+    "days": "jours {from} à {to}",
+    "nothing": "Rien de consigné.",
+    "estimate": "jour probable",
+    "undated": "Connu par l’année seulement",
+    "note": "« Jour probable » signale une estimation : la chronique donne l’année, et le jour est tiré selon les saisons du lieu et l’ordre des événements. Rien dans l’histoire n’en dépend.",
+    "quarter": {
+      "Winter": "Hiver",
+      "Spring": "Printemps",
+      "Summer": "Été",
+      "Autumn": "Automne",
+      "both": {
+        "1": "Hiver au nord, été au sud",
+        "2": "Printemps au nord, automne au sud",
+        "3": "Été au nord, hiver au sud",
+        "4": "Automne au nord, printemps au sud"
+      }
+    },
+    "here": {
+      "Winter": "hiver",
+      "Spring": "printemps",
+      "Summer": "été",
+      "Autumn": "automne",
+      "Thaw": "dégel",
+      "Rains": "saison des pluies",
+      "Dry": "saison sèche"
+    },
+    "number": {
+      "1": "Premier trimestre",
+      "2": "Deuxième trimestre",
+      "3": "Troisième trimestre",
+      "4": "Quatrième trimestre"
+    }
+  },
   "eventList": {
+    "bySeason": "Montrer l’année {year} saison par saison",
+    "asList": "Montrer l’année {year} en une seule liste",
     "hideRecord": "Masquer les détails",
     "showRecord": "Données de l’événement",
     "viewYearOnMap": "Voir l’année {year} sur la carte",

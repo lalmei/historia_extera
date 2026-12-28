@@ -58,8 +58,11 @@ public static class WorldExporter
             ? 0
             : Math.Max(0, counter.SampleCount - simulationSamples);
 
-        IReadOnlyList<ExportEvent> events =
-            Rows(world.Chronicle.Events, BuildEvent, streamed);
+        IReadOnlyDictionary<int, int> likely = LikelyDays.Of(world);
+        IReadOnlyList<ExportEvent> events = Rows(
+            world.Chronicle.Events,
+            entry => likely.TryGetValue(entry.Id, out int day) ? BuildEvent(entry) with { LikelyDay = day } : BuildEvent(entry),
+            streamed);
 
         var narration = ToDictionary(Narration.Templates);
         if (world.Config.Prehistory is null) narration.Remove("SettlementFounded.inherited");

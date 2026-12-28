@@ -12,6 +12,8 @@ import { IconMap } from './icons';
 import { EntityLink } from './common';
 import { OriginBadge } from './OriginBadge';
 import { AdoptBox } from './Adoption';
+import { YearBySeason } from './YearBySeason';
+import { LIKELY_DAY_SINCE } from '../yearBySeason';
 
 /**
  * How the viewpoint figure stood at this event, when that is not a fact the event itself
@@ -133,6 +135,8 @@ export function EventList({
   const change = chronicle?.change ?? ((patch: Partial<EventFilters>) =>
     setLocal(current => ({ ...current, ...patch })));
   const [adopting, setAdopting] = useState(false);
+  const [bySeason, setBySeason] = useState<ReadonlySet<number>>(new Set());
+  const hasDays = !!chronicle && (world.schema.version ?? 0) >= LIKELY_DAY_SINCE;
   const authored = world.export.authored !== undefined;
   const tr = (key: string, values?: Record<string, string>) => translateIn(language, 'eventList', key, values);
   const { spine, counts, routine, origins, unhidden } = useMemo(
@@ -163,6 +167,22 @@ export function EventList({
   // A figure's own subjectless `.self` lines ("Moved to Viitanes.") need a hard break
   // from a same-year neighbour, or the two read as one sentence — see separateStitchedEvents.
   const separateEvents = !!chronicle || separateStitchedEvents(viewpoint);
+
+  const toggleSeasons = (year: number) => setBySeason((open) => {
+    const next = new Set(open);
+    if (!next.delete(year)) next.add(year);
+    return next;
+  });
+  const line = (event: HistoryEvent, note?: ReactNode, className = 'block py-0.5 hover:bg-[var(--hover)] sm:py-1') => (
+    <span key={event.id} className={className}>
+      {adopting && <AdoptBox world={world} event={event} />}
+      <NarratedEvent world={world} event={event} viewpoint={viewpoint} />
+      {note}
+      <EventOrigin world={world} event={event} />
+      <LostWorks world={world} event={event} />
+      {showRecord && <EventRecord world={world} event={event} viewpoint={viewpoint} />}
+    </span>
+  );
 
   if (!chronicle && events.length === 0) {
     return <p className="text-sm text-[var(--ink-faint)]">{fr && emptyMessage === 'No events recorded.' ? 'Aucun événement consigné.' : emptyMessage}</p>;
@@ -318,15 +338,22 @@ export function EventList({
               ) : group[0].year}
             </span>
             <span className="min-w-0 wrap-anywhere text-sm leading-relaxed">
-              {group.map((event, index) =>
+              {hasDays && (
+                <button
+                  type="button"
+                  aria-expanded={bySeason.has(group[0].year)}
+                  aria-label={tr(bySeason.has(group[0].year) ? 'asList' : 'bySeason', { year: String(group[0].year) })}
+                  className="mb-1 block text-xs text-[var(--primary)] underline underline-offset-4"
+                  onClick={() => toggleSeasons(group[0].year)}
+                >
+                  {translateIn(language, 'yearBySeason', bySeason.has(group[0].year) ? 'close' : 'open')}
+                </button>
+              )}
+              {hasDays && bySeason.has(group[0].year) ? (
+                <YearBySeason world={world} events={filtered.filter((event) => event.year === group[0].year)} line={line} />
+              ) : group.map((event, index) =>
                 separateEvents ? (
-                  <span key={event.id} className={chronicle ? 'block py-0.5 hover:bg-[var(--hover)] sm:py-1' : index ? 'mt-1 block' : 'block'}>
-                    {adopting && <AdoptBox world={world} event={event} />}
-                    <NarratedEvent world={world} event={event} viewpoint={viewpoint} />
-                    <EventOrigin world={world} event={event} />
-                    <LostWorks world={world} event={event} />
-                    {showRecord && <EventRecord world={world} event={event} viewpoint={viewpoint} />}
-                  </span>
+                  line(event, undefined, chronicle ? undefined : index ? 'mt-1 block' : 'block')
                 ) : (
                   <Fragment key={event.id}>
                     {index > 0 ? ' ' : null}

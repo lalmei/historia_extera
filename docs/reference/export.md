@@ -9,7 +9,7 @@ export, which is not part of this contract and is tied to one engine build. The 
 contain a complete generation recipe, so retain the original configuration and external terrain for
 reproduction.
 
-The current engine writes schema 86. The current viewer reads schemas 28 through 86. There is
+The current engine writes schema 87. The current viewer reads schemas 28 through 87. There is
 no checked-in JSON Schema file: the authoritative writer shape is
 `src/HistoryEngine/Serialization/WorldExport.cs`, and the matching consumer shape is
 `viewer/src/app/types.ts` plus `viewer/src/app/compat.ts`.
@@ -870,6 +870,12 @@ the full record.
 The event list is chronological. Event ids are assigned in append order and equal their array
 indices, so an event's id is also its position, and a consumer can build an index of integers into
 `events`.
+
+`day` is 0 for everything that is worked out once a year, which is most of the record. `likelyDay` (schema 87) is an estimate for
+some of those events, from 0 to 359: births, deaths, weddings, journeys, moves, coronations, building work, famines and
+disasters. It is drawn from the seasons of the place, and keeps the order of cause and effect: nobody does anything before their birth or
+after their death, and a ruler follows the one before. It is absent where `day` is a real date, and where nothing says
+when in the year something happened. No event depends on it.
 
 Most top-level entity records describe final state. The viewer replays ownership,
 settlement-tier, capital, reign, and faith-change events to answer earlier-year questions.

@@ -253,7 +253,8 @@ public sealed record WorldExport(
     // Version 84 adds Raids and Answers to the origins, and the EventKinds from 930 to 934 (#427).
     // Version 85 adds four Occupations, the person who led a work to the extras of its event, and the EventKinds from 940 to 951 (#144).
     // Version 86 adds Parts to the year of a settlement, and names in the season of an event for places near the poles and in the tropics (#441).
-    public const int CurrentSchemaVersion = 86;
+    // Version 87 adds LikelyDay to an event (#440).
+    public const int CurrentSchemaVersion = 87;
 }
 
 public sealed record ExportMeta(
@@ -1767,6 +1768,10 @@ public sealed record ExportDisposition(
 /// <see cref="Events.Significance.Routine"/> from the chronicle by default and keeps it on entity
 /// pages, so a person's own history stays complete while the world's stays readable.
 /// </param>
+/// <param name="LikelyDay">
+/// An estimate of the day for an event dated only by its year (#440). Nothing in the history depends on it. Absent where the
+/// day is known, and where nothing says when in the year it was.
+/// </param>
 public sealed record ExportEvent(
     int Id,
     int Year,
@@ -1777,7 +1782,8 @@ public sealed record ExportEvent(
     EntityId? Object,
     EntityId? Location,
     IReadOnlyList<EntityId>? Extra,
-    IReadOnlyDictionary<string, string>? Data);
+    IReadOnlyDictionary<string, string>? Data,
+    int? LikelyDay = null);
 
 /// <summary>
 /// One measure of one entity, sampled once a year.

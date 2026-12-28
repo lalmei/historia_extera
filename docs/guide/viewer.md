@@ -444,6 +444,11 @@ the world file keep the recorded place.
 **Timeline** is the exported event ledger. Filter it by event kind and year, then follow a linked subject, object, or
 location to its record. Choose a year beside an event to see that year on the map.
 
+**Season by season**, under a year, opens it into the four quarters of the calendar. Each has its events in order of days, with the
+season of the place where they happened: the first quarter is winter in the north and summer in the south. *Likely* marks
+a day that is only an estimate, because the chronicle dates most things by their year. What has no reason to fall on one day,
+such as an office or an alliance, is listed at the end. With `climate`, the weather of the year is at the top.
+
 ## Written history
 
 A world made from your own [pack of peoples](peoples.md) has a **Written history** page. It lists your peoples with

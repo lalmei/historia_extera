@@ -12,7 +12,7 @@ import type { ExportFeatures } from './features/index.ts';
  */
 
 /** The schema the current engine writes. `compat.ts` has the oldest one the viewer reads. */
-export const SCHEMA_VERSION = 86;
+export const SCHEMA_VERSION = 87;
 
 /**
  * Whether an event carries the history or merely records a life.
@@ -3097,11 +3097,13 @@ export interface HistoryEvent {
   id: number;
   year: number;
   /**
-   * Day within the year. Zero for everything an annual system records, which is
-   * currently everything — read it only where a finer date would actually be shown,
-   * and keep filtering and indexing on `year`, which is what they have always used.
+   * Day within the year. Zero for everything an annual system records, which is most of
+   * it: read it only where a finer date would actually be shown, and keep filtering and
+   * indexing on `year`, which is what they have always used.
    */
   day: number;
+  /** An estimate of the day, for an event dated by its year alone. Never a fact. Since schema 87. */
+  likelyDay?: number;
   kind: string;
   /**
    * Whether this belongs to the narrative spine or to the vital register.

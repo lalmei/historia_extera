@@ -1326,7 +1326,46 @@
     "mapYear": "Year {year}",
     "mapNote": "Lines join the recorded stops in order. Their course is worked out from the ground."
   },
+  "yearBySeason": {
+    "open": "Season by season",
+    "close": "As one list",
+    "weather": "The weather of the year: {words}.",
+    "days": "days {from} to {to}",
+    "nothing": "Nothing recorded.",
+    "estimate": "likely",
+    "undated": "Known by the year alone",
+    "note": "“Likely” marks an estimate: the chronicle gives the year, and the day is drawn from the seasons of the place and the order of events. Nothing in the history depends on it.",
+    "quarter": {
+      "Winter": "Winter",
+      "Spring": "Spring",
+      "Summer": "Summer",
+      "Autumn": "Autumn",
+      "both": {
+        "1": "Winter in the north, summer in the south",
+        "2": "Spring in the north, autumn in the south",
+        "3": "Summer in the north, winter in the south",
+        "4": "Autumn in the north, spring in the south"
+      }
+    },
+    "here": {
+      "Winter": "winter",
+      "Spring": "spring",
+      "Summer": "summer",
+      "Autumn": "autumn",
+      "Thaw": "the thaw",
+      "Rains": "the rains",
+      "Dry": "the dry season"
+    },
+    "number": {
+      "1": "First quarter",
+      "2": "Second quarter",
+      "3": "Third quarter",
+      "4": "Fourth quarter"
+    }
+  },
   "eventList": {
+    "bySeason": "Show year {year} season by season",
+    "asList": "Show year {year} as one list",
     "hideRecord": "Hide the record",
     "showRecord": "The record",
     "viewYearOnMap": "View year {year} on the map",
