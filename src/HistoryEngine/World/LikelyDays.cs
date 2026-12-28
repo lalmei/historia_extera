@@ -34,6 +34,9 @@ internal sealed class LikelyDays
     private readonly DetMap<EntityId, EntityId> _thrones = new();
     private readonly Dictionary<int, int> _days = new();
 
+    /// <summary>How often the same thing was drawn already in the year being read.</summary>
+    private readonly Dictionary<(EventKind, long, long, long), int> _drawn = new();
+
     private LikelyDays(WorldState world)
     {
         _world = world;
@@ -92,6 +95,8 @@ internal sealed class LikelyDays
 
     private void Year(IReadOnlyList<HistoryEvent> events, int from, int to)
     {
+        _drawn.Clear();
+
         // Backwards: the last day each event may have, from what is dated after it.
         var latest = new int[to - from];
         var before = new DetMap<EntityId, int[]>();
@@ -259,13 +264,24 @@ internal sealed class LikelyDays
     }
 
     /// <summary>A day between two, as likely as its weight, from a stream that belongs to the event. Null when none has any.</summary>
+    /// <remarks>
+    /// The stream comes from what happened and not from the number of the event: an option that only adds lines to the record
+    /// moves the numbers of the others, and must not move their days.
+    /// </remarks>
     private int? Pick(HistoryEvent entry, int first, int last, Func<int, int> weight)
     {
         int total = 0;
         for (int day = first; day <= last; day++) total += weight(day);
         if (total == 0) return null;
 
-        int left = _world.Root.Fork("likely-day", entry.Id).NextInt(total);
+        (EventKind, long, long, long) same = (entry.Kind, Number(entry.Subject), Number(entry.Object), Number(entry.Location));
+        int before = _drawn.GetValueOrDefault(same);
+        _drawn[same] = before + 1;
+        int left = _world.Root.Fork("likely-day", Number(entry.Subject))
+            .Fork("with", Number(entry.Object))
+            .Fork("at", Number(entry.Location))
+            .Fork("on", ((long)entry.Year << 32) | ((long)(int)entry.Kind << 8) | (uint)before)
+            .NextInt(total);
         for (int day = first; day <= last; day++)
         {
             left -= weight(day);
@@ -274,6 +290,9 @@ internal sealed class LikelyDays
 
         return null;
     }
+
+    /// <summary>The same number for nobody and nowhere in a world just made and in one read back from its file.</summary>
+    private static long Number(EntityId id) => (id.IsNone ? EntityId.None : id).ToDiscriminator();
 
     /// <summary>The seasons of the place an event is about: its own, a town's, or where the person lived that year.</summary>
     private LocalYear? YearOf(HistoryEvent entry)

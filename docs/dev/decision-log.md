@@ -9278,31 +9278,31 @@ tribe and does not change. As with `contact`, the last column goes both ways bec
 Nearly every event is dated day 0, so a view by season would have put the year in one quarter.
 
 **An estimate, in a field of its own.** The real dates do not change. `likelyDay` is worked out from the finished log, with a random
-stream for each event, and the viewer always calls it likely. No history moves.
+stream that comes from what happened and not from the number of the event, and the viewer always calls it likely. No history moves.
 
 **No reason, no day.** Offices, ranks, occupations, friendships, alliances and declarations of war keep the year alone. So does the death of
 somebody in a plague dated only by its year, since the sickness may have been over by the day drawn.
 
 **Only real causes bind.** The first version kept all the events of a person in the order of the log. A father's journey then put off
 the birth of his child, and 39% of births fell in the last quarter. Now only some orders are kept: birth first, death last, wedding
-before child and journey, and one ruler after another. The last quarter has 28% of births.
+before child and journey, and one ruler after another. The last quarter has 27% of births.
 
 Seeds 2, 7, 11, 42 and 99 over 600 years, 236,288 events:
 
 | | Events |
 |---|---:|
-| Likely day | 123,956 (52%) |
+| Likely day | 123,954 (52%) |
 | Day or quarter recorded | 12,851 (5%) |
-| Year alone | 99,481 (42%) |
+| Year alone | 99,483 (42%) |
 
 Events by quarter, among those with a likely day:
 
 | | 1 | 2 | 3 | 4 |
 |---|---:|---:|---:|---:|
-| Births | 3,104 | 3,017 | 3,198 | 3,643 |
-| Deaths | 3,865 | 4,336 | 4,518 | 5,936 |
-| Weddings | 2,423 | 1,942 | 2,438 | 1,540 |
-| Journeys | 19,892 | 11,266 | 14,246 | 14,543 |
+| Births | 3,045 | 3,127 | 3,264 | 3,523 |
+| Deaths | 3,914 | 4,390 | 4,452 | 5,893 |
+| Weddings | 2,382 | 1,978 | 2,432 | 1,551 |
+| Journeys | 19,727 | 11,289 | 14,386 | 14,545 |
 
 Deaths lean to the end of the year, since they come after all else the person did in it. In these worlds no day puts an effect before
 its cause. The files grow by 0.7%.
