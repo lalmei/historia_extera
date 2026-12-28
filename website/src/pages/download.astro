@@ -1,0 +1,109 @@
+---
+import Page from '../layouts/Page.astro';
+import { latestRelease, megabytes } from '../lib/release';
+import { at, EXAMPLE, REPO } from '../lib/site';
+
+const release = await latestRelease();
+const { version, dmg, macZip, windows } = release;
+const day = new Date(release.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const files = [dmg, macZip, windows].filter((file) => file !== undefined);
+---
+<Page download title="Download Historia Extera" description={`Get Historia Extera ${version} for macOS and Windows, or build it from source.`}>
+  <section class="head">
+    <img src={at('world/planet.webp')} alt="" width="1200" height="1200" />
+    <div>
+      <h1>Download Historia Extera</h1>
+      <p>Version {version.replace(/^v/, '')}, released {day}. <a href={release.page}>What changed</a></p>
+      <p>Not sure yet? <a href={EXAMPLE}>Read an example world</a> in your browser, with nothing to install.</p>
+    </div>
+  </section>
+
+  <div class="systems">
+    <section class="mac" data-system="mac" aria-labelledby="mac">
+      <div>
+        <h2 id="mac">macOS</h2>
+        <p>macOS 14 or newer, on a Mac with Apple silicon.</p>
+        {dmg && <a class="button" href={dmg.url}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16" /></svg><span><b>Download for macOS</b><small>Disk image, {megabytes(dmg.bytes)}</small></span></a>}
+        {macZip && <p class="other"><a href={macZip.url}>Or take the zip</a>, {megabytes(macZip.bytes)}</p>}
+      </div>
+      <ol>
+        <li>Open the disk image and drag <b>Historia Extera</b> to Applications.</li>
+        <li>Open it. The app is not notarized by Apple, so macOS stops it the first time.</li>
+        <li>Go to <b>System Settings</b>, then <b>Privacy &amp; Security</b>, and choose <b>Open Anyway</b>.</li>
+      </ol>
+    </section>
+
+    <section class="windows" data-system="windows" aria-labelledby="windows">
+      <div>
+        <h2 id="windows">Windows</h2>
+        <p>64-bit Windows 10 or 11. A few copies of Windows 10 also need Microsoft’s free <a href="https://developer.microsoft.com/microsoft-edge/webview2/">WebView2 runtime</a>.</p>
+        {windows && <a class="button" href={windows.url}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16" /></svg><span><b>Download for Windows</b><small>Zip, {megabytes(windows.bytes)}</small></span></a>}
+      </div>
+      <ol>
+        <li>Unzip the folder anywhere. There is nothing to install.</li>
+        <li>Open <b>Historia Extera.exe</b>. The program is not signed, so Windows may ask for <b>More info</b>, then <b>Run anyway</b>.</li>
+        <li>Choose where your worlds are kept.</li>
+      </ol>
+    </section>
+
+    <section class="source" data-system="linux" aria-labelledby="source">
+      <div>
+        <h2 id="source">Linux, Intel Macs and source</h2>
+        <p>There is no packaged app for these yet. The game runs in your browser from the source code, with the .NET 10 SDK and Node.js 22.12 or newer.</p>
+        <p class="other"><a href={`${REPO}/blob/main/docs/guide/getting-started.md`}>Read the full instructions</a></p>
+      </div>
+      <pre tabindex="0"><code>{`git clone ${REPO}.git
+cd historia_extera
+make install
+make viewer`}</code></pre>
+    </section>
+  </div>
+
+  <section class="checks band" aria-labelledby="checks">
+    <div>
+      <h2 id="checks">Check your file</h2>
+      <p>Each file has a SHA-256 checksum. Compare it with <code>shasum -a 256</code> on macOS, or <code>Get-FileHash</code> in PowerShell.</p>
+      <dl>
+        {files.map((file) => <div><dt>{file.name}</dt><dd><code>{file.sha256}</code></dd></div>)}
+      </dl>
+      <p><a href={`${REPO}/releases`}>Older versions</a> are on GitHub. A saved world can still be read after an update, but only the version that made it can carry it on.</p>
+    </div>
+  </section>
+</Page>
+
+<script>
+  import { system } from '../lib/system';
+
+  // The reader's own system comes first. The others stay below it.
+  const mine = document.querySelector(`[data-system=${system()}]`);
+  mine?.parentElement?.prepend(mine);
+</script>
+
+<style>
+  .head { position: relative; display: flex; align-items: end; min-height: 27rem; padding: 7rem var(--side) 3rem; background: linear-gradient(var(--deep), var(--sea)); color: var(--ice); overflow: hidden; }
+  .head img { position: absolute; width: 60rem; max-width: none; right: -10rem; top: 4rem; }
+  .head div { position: relative; max-width: 34rem; }
+  .head p { margin-top: 1rem; font-size: 1.2rem; text-shadow: 0 0 12px var(--deep); }
+  .systems section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem clamp(2rem, 7vw, 7rem); align-items: center; padding: clamp(2.8rem, 6vw, 5rem) var(--side); }
+  .mac { background: var(--field); color: #14281a; }
+  .windows { background: #bfe0ee; }
+  .source { background: #fff; }
+  .systems h2 + p { margin-top: .6rem; }
+  .button { margin-top: 1.5rem; }
+  .other { margin-top: 1rem; }
+  ol { margin: 0; padding-left: 1.4rem; }
+  li { padding-left: .4rem; }
+  li + li { margin-top: .8rem; }
+  li::marker { font: 700 1.3rem var(--display); }
+  pre { margin: 0; padding: 1.4rem; overflow-x: auto; background: var(--deep); color: var(--ice); border-radius: 4px; }
+  .checks p { margin-top: 1rem; max-width: 46rem; }
+  dl { margin: 2rem 0; }
+  dl div + div { margin-top: 1rem; }
+  dt { font-weight: 700; overflow-wrap: anywhere; }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  @media (max-width: 760px) {
+    .systems section { grid-template-columns: minmax(0, 1fr); }
+    .head { min-height: 38rem; align-items: start; padding-top: 6rem; }
+    .head img { width: 34rem; right: 50%; translate: 50% 0; top: 20rem; }
+  }
+</style>

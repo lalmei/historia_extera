@@ -1,0 +1,186 @@
+---
+import { Image } from 'astro:assets';
+import DownloadButton from '../components/DownloadButton.astro';
+import Globe from '../components/Globe.astro';
+import world from '../data/world.json';
+import Page from '../layouts/Page.astro';
+import { at, DOCS, EXAMPLE } from '../lib/site';
+import relief from '../assets/relief.webp';
+import prehistory from '../assets/prehistory.webp';
+
+const { town, letter, counts } = world;
+const n = (value: number) => value.toLocaleString('en');
+const steps = [
+  ['Sky', 'Billions of years', 'A galaxy, a star and a habitable planet or moon, with its moons, giants and comets.'],
+  ['Land', '1.2 billion years', 'Plates drift, collide and leave mountains, trenches, climates, rivers and ores. You can watch them move.'],
+  ['Prehistory', '100,000 years', 'Bands of gatherers follow game and coasts, cross open sea and sit out ice ages. Crops and herds follow.'],
+  ['History', 'As long as you ask', 'Year 1 inherits those peoples. From there the chronicle runs year by year, and you can stop it or carry it on.'],
+];
+const uses = [
+  ['Read it', 'Follow a ruling house, a stolen relic or a single stonemason from page to page. Every name has a page of its own, and a life reads as causes and consequences.'],
+  ['Build a setting', 'Write your own peoples, faiths, dates and wars. The engine fills in the rest and does not contradict you.'],
+  ['Run a game', 'Print one-page sheets, story hooks, trails of clues, letters to hand out, and journeys with their inns and dangers.'],
+  ['Make maps', 'Take away globes, heights, climates, biomes and town plans, up to heightmaps for a playable world.'],
+];
+---
+<Page title="Historia Extera: grow a world and read its history" description="A free world-history generator for macOS and Windows. It grows a planet from a seed, simulates centuries of towns, wars, faiths and plagues, and lets you read what happened.">
+  <section class="hero">
+    <div class="pitch">
+      <h1>Grow a world. Read what happened to it.</h1>
+      <p>Historia Extera raises a planet from a seed, settles it, and lives through centuries of towns, wars, faiths and plagues. Nobody writes the story. You go in and find it.</p>
+      <div class="act">
+        <DownloadButton />
+        <a href={EXAMPLE}>Read an example in your browser</a>
+      </div>
+      <p class="free">Free and open source. Runs on your computer, in English and French.</p>
+    </div>
+    <Globe />
+  </section>
+
+  <section class="town" aria-labelledby="town">
+    <div class="plans">
+      {town.plans.map(({ file, year, people }, i) => (
+        <img src={at(`world/${file}`)} alt={`Plan of ${town.name} in the year ${year}: ${people}`} width="1400" height="1400" loading="lazy" class:list={[{ on: i === 1 }]} />
+      ))}
+    </div>
+    <div class="words">
+      <h2 id="town">Towns grow, build walls and empty again</h2>
+      <p>This is {town.name}, a harbour on the same planet. It has a plan for every year of its life. Where a quarter was left, the outline of its houses stays in the grass.</p>
+      <fieldset>
+        <legend>{town.name} in the year</legend>
+        {town.plans.map(({ year }, i) => (
+          <label><input type="radio" name="plan" value={i} checked={i === 1} /><span>{year}</span></label>
+        ))}
+      </fieldset>
+      <p class="people" aria-live="polite" data-people={JSON.stringify(town.plans.map((plan) => plan.people))}>{town.plans[1].people}</p>
+    </div>
+  </section>
+
+  {letter && (
+    <section class="papers band" aria-labelledby="papers">
+      <div>
+        <h2 id="papers">People leave letters. The chronicle knows what they left out.</h2>
+        <div class="pair">
+          <article class="letter">
+            <h3>{letter.title}</h3>
+            <p class="dated">{letter.dated}</p>
+            {letter.lines.map((line) => <p>{line}</p>)}
+            {letter.signed.map((line) => <p class="signed">{line}</p>)}
+          </article>
+          <div class="truth">
+            <h3>What the chronicle says</h3>
+            {letter.says.map((event) => event && <p><b>{event.year}</b> {event.text}</p>)}
+            <h3>What the letter leaves out</h3>
+            <p>{letter.leaves}</p>
+            <h3>Where it is now</h3>
+            <p>{letter.kept}</p>
+            <p class="sum">One of {n(counts.events)} recorded events in this world, among {n(counts.figures)} named people, {counts.wars} wars, {counts.faiths} faiths and {counts.plagues} plagues.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="making band" aria-labelledby="making">
+    <div>
+      <h2 id="making">It starts long before the first town</h2>
+      <Image src={prehistory} alt="A globe covered in coloured dots, each a camp of about forty people, a hundred thousand years into prehistory" widths={[640, 1040, 1440]} sizes="(min-width: 1560px) 1400px, 90vw" />
+      <ol>
+        {steps.map(([name, span, text]) => <li><h3>{name}</h3><b>{span}</b><p>{text}</p></li>)}
+      </ol>
+      <p class="same">The same terrain, seed, settings and version always give the same history, byte for byte. Send a friend your seed and settings, and they can read the same wars.</p>
+    </div>
+  </section>
+
+  <section class="uses band" aria-labelledby="uses">
+    <div>
+      <h2 id="uses">What to do with a world</h2>
+      <dl>
+        {uses.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}
+      </dl>
+      <Image src={relief} alt="The map in 3D: realms, towns and sea routes on the curve of the planet, with the chronicle of the year beside it" widths={[640, 1040, 1440]} sizes="(min-width: 1560px) 1400px, 90vw" />
+    </div>
+  </section>
+
+  <section class="last band" aria-labelledby="last">
+    <div>
+      <h2 id="last">Start with any number</h2>
+      <p>Type a seed, choose how many years to run, and see who is left at the end. The <a href={DOCS}>guide</a> covers the rest.</p>
+      <DownloadButton />
+    </div>
+  </section>
+</Page>
+
+<script>
+  const plans = document.querySelectorAll('.plans img'), people = document.querySelector<HTMLElement>('.people')!;
+  const counts = JSON.parse(people.dataset.people!) as string[];
+  for (const choice of document.querySelectorAll<HTMLInputElement>('[name=plan]')) {
+    choice.addEventListener('change', () => {
+      plans.forEach((plan, i) => plan.classList.toggle('on', i === Number(choice.value)));
+      people.textContent = counts[Number(choice.value)];
+    });
+  }
+</script>
+
+<style>
+  .hero { position: relative; min-height: max(100svh, 700px); background: linear-gradient(var(--deep), var(--sea)); color: var(--ice); overflow: hidden; }
+  .pitch { position: relative; z-index: 2; width: min(29rem, 34vw); margin-left: var(--side); padding: clamp(7rem, 21vh, 13rem) 0 9rem; pointer-events: none; }
+  .pitch a { pointer-events: auto; }
+  .pitch > p { margin-top: 1.4rem; font-size: 1.3rem; line-height: 1.5; text-shadow: 0 0 12px var(--deep); }
+  .act { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.6rem; margin-top: 2rem; }
+  .act > a:last-of-type { font-size: 1.125rem; padding: .6rem 0; }
+  .pitch > .free { font-size: 1.05rem; }
+
+  .town { position: relative; background: var(--field); overflow: hidden; }
+  .plans { position: relative; height: max(100svh, 760px); max-height: 1100px; }
+  .plans img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; opacity: 0; transition: opacity .6s; }
+  .plans .on { opacity: 1; }
+  .words { position: absolute; left: var(--side); top: clamp(2.5rem, 8vh, 5rem); width: min(27rem, 34vw); color: #fff; }
+  .words > p { margin-top: 1.1rem; }
+  fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 1.5rem 0 0; padding: 0; border: 0; }
+  legend { float: left; padding: 0; margin-right: .5rem; width: 100%; }
+  fieldset input { position: absolute; opacity: 0; }
+  fieldset span { display: grid; place-items: center; min-width: 4.4rem; height: 46px; border: 2px solid #fff; border-radius: 4px; font: 700 1.3rem/1 var(--display); font-variant-numeric: lining-nums; cursor: pointer; }
+  fieldset :checked + span { background: #fff; color: #1d4c63; }
+  fieldset :focus-visible + span { outline: 3px solid #ffd23f; outline-offset: 3px; }
+
+  .papers h2 { max-width: 32ch; }
+  .pair { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: start; margin-top: 3rem; }
+  .letter { background: #fff; padding: clamp(1.5rem, 4vw, 3.5rem); box-shadow: 0 1px 2px #13233a33, 0 24px 50px -24px #13233a66; font: 1.3rem/1.5 var(--display); rotate: -.7deg; }
+  .letter p { margin-top: 1rem; }
+  .letter .dated { font: 1rem/1.4 'Alegreya Sans', sans-serif; margin-top: .5rem; }
+  .letter .signed { text-align: right; font-style: italic; }
+  .truth { font-size: 1.25rem; }
+  .truth h3 { color: var(--red); margin: 2rem 0 .4rem; }
+  .truth h3:first-child { margin-top: 1rem; }
+  .truth .sum { margin-top: 2.4rem; padding-top: 1.4rem; border-top: 1px solid #13233a40; }
+
+  .making { background: var(--deep); color: var(--ice); }
+  .making img { width: 100%; margin-top: 2.5rem; }
+  ol { list-style: none; margin: 2.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; }
+  li b { display: block; margin: .4rem 0 .7rem; color: #8fd3ff; font-weight: 700; }
+  .same { max-width: 46rem; margin-top: 3rem; font: 1.45rem/1.4 var(--display); }
+
+  .uses { background: var(--field); color: #14281a; }
+  dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem clamp(2rem, 6vw, 6rem); margin: 2.5rem 0 3rem; }
+  dt { font: 700 1.6rem/1.2 var(--display); }
+  dd { margin: .4rem 0 0; }
+  .uses img { width: 100%; }
+
+  .last p { margin: 1rem 0 1.8rem; max-width: 36rem; font-size: 1.25rem; }
+
+  @media (max-width: 860px) {
+    .hero { min-height: 0; }
+    .pitch { width: auto; margin-right: var(--side); padding: 6rem 0 0; }
+    .pitch > p { font-size: 1.2rem; }
+    .town { background: #3b7690; }
+    .words { position: static; width: auto; padding: 3rem var(--side) 2rem; }
+    .town { display: flex; flex-direction: column-reverse; }
+    .plans { height: auto; aspect-ratio: 1; }
+    .pair { grid-template-columns: minmax(0, 1fr); }
+    .letter { font-size: 1.15rem; }
+    ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) { ol, dl { grid-template-columns: minmax(0, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { .plans img { transition: none; } }
+</style>

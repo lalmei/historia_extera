@@ -18,6 +18,7 @@ engine writes one JSON export, and a web viewer reads it.
 | `viewer/dev/` | Development server endpoints and planet tools |
 | `viewer/public/orogen/` | Bundled World Orogen planet generator, GPL-3.0, with local changes |
 | `macos/` | SwiftUI shell that runs the viewer |
+| `website/` | Landing and download pages, in Astro. Not part of the apps |
 | `docs/` | User guide, reference and developer notes |
 
 ## Set up and run
@@ -42,6 +43,7 @@ Run what matches the files you touched, and say in the pull request what you ran
 | One engine area, while working | `make test FILTER=AffinityTests` |
 | Viewer | `npm test --prefix viewer` and `npm run astro --prefix viewer -- check` |
 | Docs | `make docs-build` |
+| Website | `npm run check --prefix website` and `npm run build --prefix website` |
 
 CI only runs `make engine-build` and `make golden`. A green pull request does not mean the test suites passed.
 

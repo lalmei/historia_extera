@@ -1,0 +1,105 @@
+---
+import world from '../data/world.json';
+import { at } from '../lib/site';
+
+const { end, changes, towns, chronicle } = world;
+const start = 300;
+const first = chronicle.filter(([year]) => Number(year) <= start).at(-1)!;
+---
+<div class="planet" data-land={at('world/land.webp')} data-provinces={at('world/provinces.png')} data-start={start}>
+  <div class="ball">
+    <img src={at('world/planet.webp')} alt={`${world.name}, a generated planet, with its realms and towns`} width="1200" height="1200" fetchpriority="high" />
+    <canvas class="ground" aria-hidden="true"></canvas>
+    <canvas class="names" aria-hidden="true"></canvas>
+  </div>
+</div>
+<div class="time" hidden>
+  <button type="button" class="play" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg></button>
+  <label for="year">Year <output id="year-now" for="year">{start}</output></label>
+  <input id="year" type="range" min="1" max={end} value={start} />
+  <p class="line">{first[1]}</p>
+</div>
+<script type="application/json" id="world-data" set:html={JSON.stringify({ end, changes, towns, chronicle }).replace(/</g, '\\u003c')} />
+
+<script>
+  import { globe, type GlobeData } from '../lib/globe';
+
+  const planet = document.querySelector<HTMLElement>('.planet')!, bar = document.querySelector<HTMLElement>('.time')!;
+  const data = JSON.parse(document.getElementById('world-data')!.textContent!) as GlobeData;
+  const slider = bar.querySelector('input')!, shown = bar.querySelector('output')!, line = bar.querySelector('.line')!, play = bar.querySelector<HTMLButtonElement>('.play')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [ground, names] = planet.querySelectorAll('canvas');
+
+  globe(ground, names, data, { land: planet.dataset.land!, provinces: planet.dataset.provinces! }, still).then(({ show }) => {
+    let year = Number(planet.dataset.start), playing = !still, before = 0, readAt = 0, said = '';
+    const tell = (hurry: boolean) => {
+      const latest = data.chronicle.findLast(([when]) => Number(when) <= year);
+      const text = latest ? `${latest[0]}. ${latest[1]}` : '1. Nine peoples found their first towns.';
+      // While time runs, a sentence stays long enough to be read.
+      if (text === said || (!hurry && performance.now() - readAt < 4200)) return;
+      said = line.textContent = text;
+      readAt = performance.now();
+    };
+    let drawn = 0;
+    const set = (next: number, hurry = false) => {
+      year = Math.max(1, Math.min(data.end, next));
+      const whole = Math.floor(year);
+      tell(hurry);
+      if (whole === drawn) return;
+      drawn = whole;
+      slider.value = shown.value = String(whole);
+      show(whole);
+    };
+    const step = (now: number) => {
+      if (!playing) return;
+      set(year + Math.min(100, now - before) / 1000 * 7);
+      before = now;
+      if (year >= data.end) run(false);
+      else requestAnimationFrame(step);
+    };
+    const run = (on: boolean) => {
+      playing = on;
+      play.setAttribute('aria-label', on ? 'Pause' : 'Play');
+      play.classList.toggle('on', on);
+      if (on) {
+        if (year >= data.end) set(1, true);
+        before = performance.now();
+        requestAnimationFrame(step);
+      }
+    };
+    slider.addEventListener('input', () => { run(false); set(Number(slider.value), true); });
+    play.addEventListener('click', () => run(!playing));
+    bar.hidden = false;
+    planet.classList.add('live');
+    set(year, true);
+    run(playing);
+  }).catch((cause) => console.warn('The planet stays a picture.', cause));
+</script>
+
+<style>
+  .planet { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .ball { position: absolute; width: min(74vw, 118vh, 1180px); aspect-ratio: 1; right: max(-9vw, -140px); top: 50%; translate: 0 -53%; }
+  .ball > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .names { pointer-events: auto; cursor: grab; touch-action: pan-y; border-radius: 50%; }
+  .names:active { cursor: grabbing; }
+  .live img { visibility: hidden; }
+  .time {
+    position: absolute; inset: auto 0 0; z-index: 2; display: grid; grid-template-columns: auto auto minmax(0, 1fr) minmax(0, 27rem);
+    gap: 1.1rem; align-items: center; padding: 1rem var(--side); background: var(--deep); color: var(--ice);
+  }
+  .time[hidden] { display: none; }
+  .play { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--ice); color: var(--deep); cursor: pointer; display: grid; place-items: center; }
+  .play svg { width: 24px; fill: currentColor; }
+  .play .i-pause, .play.on .i-play { display: none; }
+  .play.on .i-pause { display: block; }
+  label { font-size: 1.05rem; white-space: nowrap; }
+  output { display: inline-block; min-width: 2.2em; font: 700 1.7rem/1 var(--display); font-variant-numeric: tabular-nums lining-nums; }
+  input { width: 100%; height: 44px; margin: 0; accent-color: var(--red); cursor: pointer; }
+  .line { margin: 0; min-height: 2.8em; display: flex; align-items: center; font-size: 1.05rem; line-height: 1.35; }
+  @media (max-width: 860px) {
+    .planet { position: relative; inset: auto; height: min(96vw, 620px); margin-top: 1rem; }
+    .ball { width: min(112vw, 720px); right: 50%; top: 0; translate: 50% 0; }
+    .time { position: static; grid-template-columns: auto auto minmax(0, 1fr); gap: .4rem .9rem; }
+    .line { grid-column: 1 / -1; min-height: 4.1em; align-items: start; }
+  }
+</style>

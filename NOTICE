@@ -37,3 +37,6 @@ one, are by the same author and dedicated to the public domain (CC0 1.0).
 The Windows app also contains the .NET runtime (MIT License, copyright .NET Foundation and
 Contributors) and Microsoft Edge WebView2's control and loader (BSD 3-Clause License,
 copyright Microsoft Corporation). Their licences are in the app's licences folder.
+
+The website is set in Alegreya and Alegreya Sans, copyright The Alegreya Project Authors and The
+Alegreya Sans Project Authors, under the SIL Open Font License 1.1, from the Fontsource packages.

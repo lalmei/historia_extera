@@ -1,0 +1,56 @@
+---
+import '@fontsource-variable/alegreya';
+import '@fontsource/alegreya-sans/latin-400.css';
+import '@fontsource/alegreya-sans/latin-700.css';
+import '../styles.css';
+import { at, DOCS, EXAMPLE, REPO } from '../lib/site';
+
+interface Props { title: string; description: string; download?: boolean }
+const { title, description, download = false } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site);
+const card = new URL(at('world/card.jpg'), Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" type="image/png" href={at('icon.png')} />
+    <meta name="theme-color" content="#0a2344" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={card} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the page</a>
+    <header class="top">
+      <a class="mark" href={at('')}>Historia Extera</a>
+      <nav aria-label="Site">
+        <a href={at('download/')} aria-current={download ? 'page' : undefined}>Download</a>
+        <a href={DOCS}>Guide</a>
+        <a href={REPO}>Source</a>
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer>
+      <div>
+        <p class="mark">Historia Extera</p>
+        <p>Free software under the <a href={`${REPO}/blob/main/LICENSE`}>GNU AGPL, version 3</a>. Planets are shaped by <a href={`${REPO}/blob/main/viewer/public/orogen/README.md`}>World Orogen</a>, and town plans grow from watabou’s <a href="https://github.com/watabou/TownGeneratorOS">TownGeneratorOS</a>.</p>
+      </div>
+      <ul>
+        <li><a href={at('download/')}>Download</a></li>
+        <li><a href={EXAMPLE}>Example world</a></li>
+        <li><a href={DOCS}>Guide</a></li>
+        <li><a href={`${REPO}/releases`}>Releases</a></li>
+        <li><a href={`${REPO}/issues`}>Report a problem</a></li>
+        <li><a href={REPO}>Source code</a></li>
+      </ul>
+    </footer>
+  </body>
+</html>
