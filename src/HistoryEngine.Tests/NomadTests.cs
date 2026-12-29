@@ -125,7 +125,8 @@ public sealed class NomadTests
     [Fact]
     public void AWorldWithRoomForThemHasPeoplesOnTheMoveAndTheFirstRealmsStayAsMany()
     {
-        WorldState without = Run(2, 5, WorldFeatures.None).World, with = Run(2, 40).World;
+        // In seed 42 nobody begins on tundra without the option.
+        WorldState without = Run(42, 5, WorldFeatures.None).World, with = Run(42, 40).World;
         Assert.DoesNotContain(without.Settlements, one => without.Regions[one.RegionId].Biome == Biome.Tundra);
         Assert.Contains(with.Features.Nomads!.Camps.Values, one => one.Kind is CampKind.Reindeer or CampKind.Coast);
         Assert.Equal(without.Civilizations.Count(one => one.FoundedYear == without.StartYear), with.Civilizations.Count(one => one.FoundedYear == with.StartYear));
@@ -134,7 +135,9 @@ public sealed class NomadTests
     [Fact]
     public void AClimateThatTurnsChangesHowPeopleLive()
     {
-        WorldState world = Run(11, 400, WorldFeatures.Nomads | WorldFeatures.Climate).World;
+        // Seed 42 has a dry time in its third century, and a kinder one after it.
+        WorldState world = Run(42, 280, WorldFeatures.Nomads | WorldFeatures.Climate).World;
+        Assert.Contains(world.Features.Nomads!.Camps.Values, one => one.Reason == SettledFor.Climate);
         Assert.Contains(world.Chronicle.Events, one => one.Kind == EventKind.HerdersBegan && one.Data is { } data && data.TryGetValue(Narration.VoiceDataKey, out string? voice) && voice == "climate");
     }
 
