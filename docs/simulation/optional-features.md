@@ -1,7 +1,7 @@
 # Optional features
 
-A world is simulated with a fixed set of systems, and thirty-four further features can be added to it, one by one or
-all together. Twenty of them take part in the simulation, so the same seed tells another history with them. The other
+A world is simulated with a fixed set of systems, and thirty-five further features can be added to it, one by one or
+all together. Twenty-one of them take part in the simulation, so the same seed tells another history with them. The other
 fourteen read the finished history and say more about it.
 
 All of them are off by default. With a feature off, a world is exactly what it would be if the feature did not exist.
@@ -58,7 +58,8 @@ the feature.
 | `working-lives` | Names on roads, walls and seams, and turning points of ordinary work | changes | | no | 940-959 |
 | `common-trades` | Miners, fishers, farmers and shepherds among the people it follows | changes | | no | |
 | `local-seasons` | Armies and settlers wait for the seasons of each place | changes | | no | |
-| `nomads` | Peoples of the steppe who move with their herds | changes | | no | 960-969 |
+| `nomads` | Peoples of the steppe, the desert and the ice who move with the seasons | changes | | no | 960-969 |
+| `hordes` | A chief unites herders, who plunder towns or are paid to stay away | changes | `nomads` | no | 1000-1009 |
 | `hard-seasons` | Harvests that fail for a reason, hunger before the next one, winters that kill | changes | | no | 970-979 |
 | `moved-goods` | Food and goods that leave one town to reach another | changes | | no | 980-989 |
 | `births-and-deaths` | Births, deaths and people who move, with slower growth | changes | | no | 990-999 |
@@ -474,28 +475,61 @@ only name the time of year. With it, armies and settlers wait for them.
 
 ### nomads
 
-A realm whose first seat stands on steppe lives with its herds. Its towns are winter places. A new place it founds on open, dry
-land is the winter place of another community; a mine or a frontier post it founds is an ordinary town.
+A realm whose first seat stands on steppe, in the desert or on tundra lives as that land asks. Its settlements are the places its people come home to.
 
-- At the start of each quarter a community moves. It is at home in the hardest quarter, and in any other that is more than half winter
+| Born on | They live from |
+|---|---|
+| Steppe | Herds, from a winter place to summer pastures |
+| Desert | Camels and goats, from well to well, and caravans between far towns |
+| Tundra | Reindeer inland; hunting and fishing on the coast, with no herd |
+
+- **Where they come from.** When the map has at least 12 regions of one of these lands and no realm was going to begin there, one does. At most a third of the first realms are moved this way, the poorest ones first.
+- **Other realms** now settle such land too, though it is poor. Of the places they found there, half on steppe and 85% in the desert and on tundra live as the land asks. The others are ordinary towns.
+- A mine or a frontier post is always an ordinary town.
+- **The seasons.** At the start of each quarter a community moves. It is at home in the hardest quarter, and in any other that is more than half winter
   or dry season. It is on its far pasture, up to five regions away, when at least a third of the quarter is summer, thaw or rain. Otherwise
-  it is on nearer ground.
-- While it is away, 15% of the people stay at the winter place. A sack, a plague or a disaster there strikes only those who are present.
-- People live from the grass of the pastures, not from fields. Pastures lie on land of nobody, on their own, or on the land of a realm at peace with them.
-- The herd grows back by up to 12% a year. A hard winter or a drought kills 25 to 60% of it.
-- They trade each year at the nearest town on their way, and both sides gain from it. They build no walls.
+  it is on nearer ground. Peoples of the cold always leave in the quarter with the least winter.
+- While it is away, 15% of the people stay at home. A sack, a plague or a disaster there strikes only those who are present.
+- People live from their pastures or hunting grounds, not from fields. These lie on land of nobody, on their own, or on the land of a realm at peace with them.
+- The herd grows back by up to 12% a year. A hard winter or a drought kills 25 to 60% of it, and half as much in the cold lands. Hard winters and blizzards
+  kill 60% fewer people there than elsewhere.
+- They trade each year at the nearest town on their way, and both sides gain from it. Peoples of the cold go nearly twice as far, with furs and ivory. They build no walls.
 
-After 75 years a community may settle down for good: when it has been under another people for 50 years, when its winter place has good
-soil, or when too few beasts are left. One that has had no pasture for ten years settles at any time.
+**The desert and its rivers.** Whoever settles in the desert looks for fresh water first, and peoples of the desert prefer regions with a river. A place on the bank has
+watered fields, so it is a town that stays. Away from the water, people move.
 
-**Your own peoples** keep the life of towns unless you give them `way: Herding`, wherever they live. Such a people never gives it up for
+**Caravans.** A desert community may link two towns 900 units apart or more, when its wells lie near the way. All three gain from the goods, and more from a longer road.
+A war stops the caravan. It ends when one of the towns is gone or the way has been shut for eight years.
+
+After 75 years a community may settle down for good: when it has been under another people for 50 years, when its home ground has good
+soil, or when too few beasts are left. One that has had no pasture for ten years settles at any time. With `climate`, 40 mild years can settle a community, and 40 bad ones
+can send a village on open land after its beasts.
+
+**Your own peoples** keep the life of towns unless you give them `way`: `Herding`, `Caravans` or `Ice`, wherever they live. Such a people never gives it up for
 good soil. See [Your own peoples](../guide/peoples.md).
 
-**In the export:** `features.nomads`, with the place of each community in every quarter. **In the viewer:** the layer **Herders**
-on the map, and **Life with the herds** on the page of a winter place.
+**In the export:** `features.nomads`, with the place of each community in every quarter and its caravans. **In the viewer:** the layer **Peoples on the move**
+on the map, and **Life on the move** on the page of a home ground.
 
-**Limits.** A realm keeps its borders and its capital, and its armies are like any other. In a world with no realm born on steppe the
-feature does nothing. The beasts are not those of `herds`: its sicknesses do not touch them.
+**Limits.** A realm keeps its borders and its capital, and its armies are like any other. In a world with no steppe, desert or tundra the
+feature does nothing. Some of the best land may be left empty at the start, so a world can end with fewer people. The beasts are not those of `herds`: its sicknesses do not touch them.
+
+### hordes
+
+Now and then a chief unites the herders of a country. It needs `nomads` and brings it along.
+
+- **Gathering.** At least three communities of steppe or desert, near each other and at peace, follow one chief. One horde rides at a time in the whole world, 40 years
+  pass before the next, and those who rode leave it alone for 70.
+- **Plunder.** In nearly half of its years it strikes a town within reach. More riders make a victory likelier, and more people or walls a defeat. A plundered town loses 2 to 8% of its
+  people and lives poorly for three years. The horde leaves it alone for 15.
+- **Tribute.** After a defeat, a realm may pay to be left alone for 6 to 20 years. Its towns live a little worse and the herders better.
+- **The end.** When the chief dies, two hordes in three break up. So does one beaten three times in a row, or left with a single community.
+
+A horde takes no land and founds no realm. **Your own peoples** never join one or meet one, unless the world has `free-peoples`.
+
+**In the export:** `features.hordes`. **In the viewer:** the horde of the year on the map, with **Peoples on the move**, and **Hordes** on the pages of the towns and realms it touched.
+
+**Limits.** Realms answer alone, and never march against a horde. How often one gathers and how much it takes are estimates.
 
 ### hard-seasons
 
@@ -809,6 +843,7 @@ is on.
 | `common-trades` | `src/HistoryEngine/World/Occupations.cs` |
 | `local-seasons` | `src/HistoryEngine/World/LocalYear.cs`, `Seasons.cs` |
 | `nomads` | `src/HistoryEngine/Systems/NomadSystem.cs`, `src/HistoryEngine/World/Nomads.cs` |
+| `hordes` | `src/HistoryEngine/Systems/HordeSystem.cs`, `src/HistoryEngine/World/Hordes.cs` |
 | `hard-seasons` | `src/HistoryEngine/Systems/HardSeasonSystem.cs`, `src/HistoryEngine/World/HardSeasons.cs` |
 | `moved-goods` | `src/HistoryEngine/World/Supply.cs` |
 | `births-and-deaths` | `src/HistoryEngine/World/Demography.cs` |

@@ -53,6 +53,8 @@ public sealed record ExportFeatures
 
     public ExportDemography? Demography { get; init; }
 
+    public ExportHordes? Hordes { get; init; }
+
     internal static ExportFeatures? Of(WorldState world)
     {
         WorldFeatures on = world.Config.Features;
@@ -83,6 +85,7 @@ public sealed record ExportFeatures
             HardSeasons = on.HasFlag(WorldFeatures.HardSeasons) ? ExportHardSeasons.Of(world) : null,
             Supply = on.HasFlag(WorldFeatures.MovedGoods) ? ExportSupply.Of(world) : null,
             Demography = on.HasFlag(WorldFeatures.BirthsAndDeaths) ? ExportDemography.Of(world) : null,
+            Hordes = on.HasFlag(WorldFeatures.Hordes) ? ExportHordes.Of(world) : null,
         };
     }
 }

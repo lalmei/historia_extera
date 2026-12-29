@@ -53,7 +53,8 @@ and are absent from any other world. The linked page explains how each one is si
 | `raids` | **Raids from outside the realms** on a town, and the raids of each tribe on the page of your peoples |
 | `working-lives`, `common-trades` | The page of each person, and **Occupation** in the list of people |
 | `local-seasons` | The seasons of wars and sieges in the chronicle |
-| `nomads` | **Herders** on the map, **Life with the herds** on a town |
+| `nomads` | **Peoples on the move** on the map, **Life on the move** on a town |
+| `hordes` | The horde of the year on the map, **Hordes** on a town and a realm |
 | `hard-seasons` | **Stores and bad seasons** on a town, **Getting through bad seasons** on a realm |
 | `moved-goods` | **Food and goods on its roads** on a town |
 | `births-and-deaths` | **Births, deaths and moves** on a town |
@@ -608,9 +609,13 @@ and when it gave out. The page of a region shows them too, with those found but 
 `--with herds`, a town's page also says which beasts it keeps, how its herd and the fish in its water fared, and which
 sicknesses reached them. The page of the plagues lists the sicknesses of beasts too.
 
-With `nomads`, the overlay **Herders** of the map draws the round of each community as a dashed line, from its winter place to its
-pastures. A triangle shows where it is in the part of the year you choose under the overlays. The page of a winter place
-has **Life with the herds**: where its people are in each quarter, their beasts, the town they trade at, and when and why they settled down.
+With `nomads`, the overlay **Peoples on the move** of the map draws the round of each community as a dashed line, from its home ground to its
+pastures. A triangle shows where it is in the part of the year you choose under the overlays. The roads of the caravans are brown dashes. The page of a home ground
+has **Life on the move**: where its people are in each quarter, what they live from, the town they trade at, their caravans, and when and why they settled down.
+A town where caravans end says what town the goods come from and who leads them.
+
+With `hordes`, the same overlay shows the horde of the year: a ring and the name of the chief, dark lines to those who follow, and red lines to the towns it
+struck in the last five years. **Hordes**, on the page of a town or a realm, lists its attacks, its dead and what was paid.
 
 With `hard-seasons`, the page of a town has **Stores and bad seasons**: when it harvests, when its stores are lowest, how long its food would
 last, and whom hunger and cold killed. The page of a realm has **Getting through bad seasons**: how ready it is, and its worst years.

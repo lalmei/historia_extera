@@ -1,4 +1,4 @@
-import { LEAVING, quartersIn, roundOf, type HerdingCamp } from '../features/nomads.ts';
+import { LEAVING, quartersIn, roadIn, roundOf, type HerdingCamp } from '../features/nomads.ts';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { numberLocale, translateIn } from '../i18n/translations.ts';
 import type { World } from '../store';
@@ -9,13 +9,14 @@ import { EntityLink, Field, Panel, yearRange } from './common';
 
 const campsOf = (world: World): HerdingCamp[] => world.export.features?.nomads?.camps ?? [];
 
-/** On the page of a winter place: where its people go with their herds, or why they stopped. */
+/** On the page of a home ground: where its people go and what they live from, or why they stopped. At a town they trade with: who comes. */
 export function TownNomads({ world, settlement }: { world: World; settlement: Settlement }) {
   const { language } = useLanguage();
   const tr = (key: string, data?: Record<string, string | number>) => translateIn(language, 'nomads', key, data);
   const camp = campsOf(world).find((one) => one.townId === settlement.id);
   const comers = campsOf(world).filter((one) => one.marketId === settlement.id);
-  if (!camp && comers.length === 0) return null;
+  const led = campsOf(world).flatMap((one) => (one.caravans ?? []).filter((road) => road.fromId === settlement.id || road.toId === settlement.id).map((road) => ({ ...road, by: one.townId })));
+  if (!camp && comers.length === 0 && led.length === 0) return null;
 
   const number = new Intl.NumberFormat(numberLocale(language)).format;
   const last = settlement.abandonedYear ?? world.export.meta.endYear;
@@ -28,9 +29,10 @@ export function TownNomads({ world, settlement }: { world: World; settlement: Se
         {camp && (
           <>
             <Field label={tr('years')}>{yearRange(camp.fromYear, camp.settledYear ?? last)}</Field>
-            <Field label={tr('beasts')}>
-              {translateIn(language, 'herds', `beast.${camp.beast}`)}
-              {camp.herd !== undefined && <span className="text-[var(--ink-faint)]"> · {tr('herd', { share: Math.round(camp.herd * 100) })}</span>}
+            <Field label={tr('way')}>{tr(`kind.${camp.kind ?? 'Steppe'}`)}</Field>
+            <Field label={tr(camp.beast ? 'beasts' : 'game')}>
+              {camp.beast && translateIn(language, 'herds', `beast.${camp.beast}`)}
+              {camp.herd !== undefined && <span className="text-[var(--ink-faint)]">{camp.beast && ' · '}{tr(camp.beast ? 'herd' : 'catch', { share: Math.round(camp.herd * 100) })}</span>}
             </Field>
             {quarters?.map((region, i) => {
               const days = Array.from({ length: 90 }, (_, day) => seasonOn(settlement.year, i * 90 + day));
@@ -52,18 +54,31 @@ export function TownNomads({ world, settlement }: { world: World; settlement: Se
                 {camp.marketSince !== undefined && <span className="text-[var(--ink-faint)]"> · {tr('since', { year: camp.marketSince })}</span>}
               </Field>
             )}
+            {camp.caravans?.map((road) => (
+              <Field key={road.fromYear} label={tr('caravan')}>
+                <EntityLink world={world} id={road.fromId} /> – <EntityLink world={world} id={road.toId} />
+                <span className="text-[var(--ink-faint)]"> · {yearRange(road.fromYear, road.toYear)}</span>
+              </Field>
+            ))}
             {camp.settledYear !== undefined && (
               <Field label={tr('settled', { year: camp.settledYear })}>{tr(`reason.${camp.reason}`)}</Field>
             )}
           </>
         )}
+        {led.map((road) => (
+          <Field key={`${road.by}-${road.fromYear}`} label={tr('goodsFrom')}>
+            <EntityLink world={world} id={road.fromId === settlement.id ? road.toId : road.fromId} />
+            <span className="text-[var(--ink-faint)]"> · {tr('ledBy')} </span><EntityLink world={world} id={road.by} />
+            <span className="text-[var(--ink-faint)]"> · {yearRange(road.fromYear, road.toYear)}</span>
+          </Field>
+        ))}
         {comers.length > 0 && (
           <Field label={tr('comeHere')}>
             {comers.map((one, i) => <span key={one.townId}>{i > 0 && ', '}<EntityLink world={world} id={one.townId} /></span>)}
           </Field>
         )}
       </dl>
-      {moving && settlement.abandonedYear === undefined && (
+      {moving && settlement.abandonedYear === undefined && quarters?.some((one) => one !== camp.winterId) && (
         <p className="mt-3 text-xs leading-relaxed text-[var(--ink-faint)]">
           {tr('note', { leaving: number(Math.trunc(settlement.population * LEAVING)), all: number(settlement.population) })}
         </p>
@@ -72,7 +87,7 @@ export function TownNomads({ world, settlement }: { world: World; settlement: Se
   );
 }
 
-/** The rounds of the herding communities in a year, and where they are in one quarter of it. */
+/** The rounds of the moving communities in a year, the roads of their caravans, and where they are in one quarter of it. */
 export function NomadsOnMap({ world, year, quarter, lines, colourOf }: {
   world: World;
   year: number;
@@ -95,8 +110,22 @@ export function NomadsOnMap({ world, year, quarter, lines, colourOf }: {
         const home = { x: ((town.x - minX) / width) * 100, y: ((town.z - minZ) / height) * 100 };
         const place = (id: EntityId) => (id === camp.winterId ? home : at(id));
         const here = place(quarters[quarter]), size = 0.75 * lines;
+        const road = roadIn(camp, year);
+        const end = (id: EntityId) => {
+          const other = world.byId.get(id) as Settlement;
+          return { x: ((other.x - minX) / width) * 100, y: ((other.z - minZ) / height) * 100 };
+        };
         return (
           <g key={camp.townId}>
+            {road && (
+              <g data-caravan fill="none" strokeLinejoin="round">
+                <path d={pathOf([end(road.fromId), home, end(road.toId)], eastWestPeriodic)} stroke="rgb(250 240 220)" strokeWidth={0.6 * lines} strokeOpacity={0.7} />
+                <path
+                  d={pathOf([end(road.fromId), home, end(road.toId)], eastWestPeriodic)}
+                  stroke="rgb(140 70 10)" strokeWidth={0.32 * lines} strokeDasharray={`${1.4 * lines} ${0.5 * lines}`}
+                />
+              </g>
+            )}
             <path
               d={pathOf(roundOf(quarters).map(place), eastWestPeriodic)}
               fill="none" stroke={colourOf(camp)} strokeWidth={0.22 * lines} strokeDasharray={`${0.5 * lines} ${0.45 * lines}`} strokeLinejoin="round"

@@ -70,6 +70,7 @@ public static class SiteSelection
     // everything else does. See the class remarks.
     private const double SoilWeight = 1.00;
     private const double FreshWaterWeight = 0.30;
+    private const double DesertWaterWeight = 0.90;
     private const double ConfluenceBonus = 0.14;
     private const double HarbourWeight = 0.28;
     private const double PassBonus = 0.12;
@@ -134,6 +135,9 @@ public static class SiteSelection
             if (candidates.TryAdd(candidate.Key, candidate.Value)) ordered.Add(candidate.Key);
         }
 
+        // With WorldFeatures.Nomads, whoever builds in the desert builds by the water: that is where its fields are.
+        bool thirsty = need == FoundingNeed.Land && region.Biome == Biome.Desert && world.Config.Features.HasFlag(WorldFeatures.Nomads);
+
         SiteChoice? best = null;
         double bestScore = double.NegativeInfinity;
 
@@ -144,6 +148,7 @@ public static class SiteSelection
 
             double grade = SteepestGrade(candidates, at, sample, stride);
             double score = Score(sample, at, grade, hydrology, landform, need);
+            if (thirsty) score += hydrology.RiverAccess(at.X, at.Z) * DesertWaterWeight;
 
             // Strictly greater, so grid order breaks exact ties.
             if (score > bestScore)

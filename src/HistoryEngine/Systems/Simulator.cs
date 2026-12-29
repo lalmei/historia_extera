@@ -240,6 +240,7 @@ public sealed class Simulator
                     if (on.HasFlag(WorldFeatures.Mines)) systems.Add(new MineSystem());
                     if (on.HasFlag(WorldFeatures.Herds)) systems.Add(new HerdSystem());
                     if (on.HasFlag(WorldFeatures.Nomads)) systems.Add(new NomadSystem());
+                    if (on.HasFlag(WorldFeatures.Hordes) && on.HasFlag(WorldFeatures.Nomads)) systems.Add(new HordeSystem());
                     break;
                 case DisasterSystem:
                     if (on.HasFlag(WorldFeatures.TownFires)) systems.Add(new TownFireSystem());

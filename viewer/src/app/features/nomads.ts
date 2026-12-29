@@ -7,13 +7,26 @@ export interface HerdingYear {
   quarters: EntityId[];
 }
 
-export type SettledFor = 'Conquest' | 'GoodLand' | 'NoPasture' | 'LostHerds';
+export type SettledFor = 'Conquest' | 'GoodLand' | 'NoPasture' | 'LostHerds' | 'Climate';
 
-/** A community that lives with its herds. Its town is where it spends the winter. */
+/** What a community lives from. Schema 92: before, all of them lived on the steppe. */
+export type CampKind = 'Steppe' | 'Desert' | 'Reindeer' | 'Coast';
+
+/** Goods carried between two towns every year. Without `toYear` it still goes. */
+export interface Caravan {
+  fromId: EntityId;
+  toId: EntityId;
+  fromYear: number;
+  toYear?: number;
+}
+
+/** A community that moves with the seasons. Its town is where it spends the winter. */
 export interface HerdingCamp {
   townId: EntityId;
   winterId: EntityId;
-  beast: Beast;
+  kind?: CampKind;
+  /** Absent on the coast, where it keeps no herd. */
+  beast?: Beast;
   fromYear: number;
   years?: HerdingYear[];
   /** The herd in the last year against what its pastures carry. Absent once they settled down. */
@@ -22,6 +35,7 @@ export interface HerdingCamp {
   marketSince?: number;
   settledYear?: number;
   reason?: SettledFor;
+  caravans?: Caravan[];
 }
 
 /** Schema 88. */
@@ -38,6 +52,10 @@ export function quartersIn(camp: HerdingCamp, year: number): EntityId[] | undefi
   const entry = camp.years?.findLast((one) => one.fromYear <= year) ?? camp.years?.[0];
   return entry?.quarters;
 }
+
+/** The road a community carries goods on in a year. */
+export const roadIn = (camp: HerdingCamp, year: number): Caravan | undefined =>
+  camp.caravans?.find((one) => one.fromYear <= year && (one.toYear === undefined || year < one.toYear));
 
 /** The places of one year in the order they are reached, each once in a row. */
 export function roundOf(quarters: readonly EntityId[]): EntityId[] {

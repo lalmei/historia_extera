@@ -333,6 +333,7 @@ public sealed class PopulationSystem : ISystem
         // WorldFeatures.Nomads: herders live from their pastures, wherever those are, and not from fields around the winter place.
         NomadState? nomads = world.Features.Nomads;
         if (nomads?.Moving(settlement.Id) is { } camp) fromLand = nomads.FromHerds(world, camp);
+        else fromLand += NomadState.FromRiver(world, settlement, region, landShare);
 
         // What the roads bring in. A settlement no route reaches gets nothing here and lives on its
         // fields alone, which is what keeps the great majority of settlements villages.
@@ -385,6 +386,7 @@ public sealed class PopulationSystem : ISystem
         if (settlement.IsFortified) modifier *= FortificationBonus;
         if (world.History is { } history) modifier *= history.Prosperity(settlement, world.Year);
         modifier *= Vassalage.Purse(world, civilization.Id);
+        if (world.Features.Hordes is { } hordes) modifier *= hordes.Purse(settlement);
 
         return new SettlementSupport(
             FromSite: fromSite * modifier,

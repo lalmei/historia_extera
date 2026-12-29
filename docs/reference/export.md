@@ -9,7 +9,7 @@ export, which is not part of this contract and is tied to one engine build. The 
 contain a complete generation recipe, so retain the original configuration and external terrain for
 reproduction.
 
-The current engine writes schema 91. The current viewer reads schemas 28 through 91. There is
+The current engine writes schema 92. The current viewer reads schemas 28 through 92. There is
 no checked-in JSON Schema file: the authoritative writer shape is
 `src/HistoryEngine/Serialization/WorldExport.cs`, and the matching consumer shape is
 `viewer/src/app/types.ts` plus `viewer/src/app/compat.ts`.
@@ -203,10 +203,11 @@ schema 55.
 | `working-lives` | none here, but the person who led a work is in the `extra` of its event (schema 85) | yes |
 | `common-trades` | none here, but `occupation` can be `Miner`, `Fisher`, `Farmer` or `Shepherd` (schema 85) | yes |
 | `local-seasons` | none of its own | none |
-| `nomads` | [`nomads`](#herding-communities-schema-88) (schema 88) | yes |
+| `nomads` | [`nomads`](#moving-communities-schema-88) (schema 88) | yes |
 | `hard-seasons` | [`hardSeasons`](#bad-seasons-schema-89) (schema 89) | yes |
 | `moved-goods` | [`supply`](#food-and-goods-on-the-roads-schema-90) (schema 90) | yes |
 | `births-and-deaths` | [`demography`](#births-deaths-and-moves-schema-91) (schema 91) | yes |
+| `hordes` | [`hordes`](#hordes-schema-92) (schema 92) | yes |
 
 A part whose lists are all empty is written as `{}`. `omens` is absent when no sign was seen, `ruins` when nothing was
 left behind,
@@ -619,18 +620,20 @@ A world made with `--with herds` has `features.herds`.
 `MurrainBegan` has `name` and `beasts`; `MurrainEnded` has `name`, `years`, and `reached` when it went beyond one town.
 `FisheryFailed` and `FisheryReturned` (with `years`) are written only for a town known for fishing.
 
-## Herding communities (schema 88)
+## Moving communities (schema 88)
 
-A world made with `--with nomads` has `features.nomads`. It is `{}` when no realm began on steppe.
+A world made with `--with nomads` has `features.nomads`. It is `{}` when nobody moves.
 
 | Field of `camps[]` | Meaning |
 |---|---|
-| `townId`, `winterId` | The winter place, and its region |
-| `beast`, `fromYear` | What it herds, and since when |
+| `townId`, `winterId` | The place they come home to, and its region |
+| `kind` | `Steppe`, `Desert`, `Reindeer` or `Coast` (schema 92; before, all were `Steppe`) |
+| `beast?`, `fromYear` | What it herds, omitted on the `Coast`, and since when |
 | `years[]` | `fromYear` and `quarters`, the region it was in at each of the four quarters. An entry holds until the next one |
-| `herd` | The herd in the last year against what its pastures carry, 1 being full. Omitted once it settled down |
+| `herd` | The herd in the last year against what its pastures carry, 1 being full; on the `Coast`, the game and the fish. Omitted once it settled down |
 | `marketId?`, `marketSince?` | The town it trades at, and since when |
-| `settledYear?`, `reason?` | When it settled down, and why: `Conquest`, `GoodLand`, `NoPasture` or `LostHerds` |
+| `settledYear?`, `reason?` | When it settled down, and why: `Conquest`, `GoodLand`, `NoPasture`, `LostHerds` or `Climate` (schema 92) |
+| `caravans[]?` | `fromId` and `toId`, the two towns, `fromYear` and `toYear?` (schema 92) |
 
 A settlement's `population` counts everybody, those who are away too.
 
@@ -665,6 +668,18 @@ A world made with `--with births-and-deaths` has `features.demography`. `meta.ge
 | `towns[].ages?` | Shares of its people under 1, from 1 to 14, from 15 to 59, and of 60 or more. Omitted once it is abandoned |
 | `towns[].born`, `came` | How many were born there and how many came since it was founded |
 | `towns[].rows[]` | One list for every ten years: first year, births, deaths, arrivals, departures, and what war, plague, disaster, founding and refugees changed outside the yearly count, a gain or a loss. `births - deaths + arrivals - departures + other` over all rows is its number of people |
+
+## Hordes (schema 92)
+
+A world made with `--with hordes` has `features.hordes`. It is `{}` when no horde gathered. Empty lists are omitted.
+
+| Field of `all[]` | Meaning |
+|---|---|
+| `homeId`, `memberIds` | The home ground of its first chief, and every community that rode, its own too |
+| `fromYear`, `toYear?`, `end?` | Its years, and why it broke up: `Death`, `Beaten` or `Scattered`. Both omitted while it rides |
+| `chiefs[]` | `name`, `fromYear` and `toYear?` |
+| `strikes[]?` | `year`, `townId`, `won` and `dead`, the townspeople killed |
+| `tributes[]?` | `realmId`, `fromYear` and `toYear` |
 
 ## The year of a town (schema 79)
 

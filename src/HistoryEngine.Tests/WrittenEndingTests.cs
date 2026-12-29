@@ -185,6 +185,8 @@ public sealed class WrittenEndingTests : IDisposable
     [InlineData("", false)]
     [InlineData(",'way':'Settled'", false)]
     [InlineData(",'way':'Herding'", true)]
+    [InlineData(",'way':'Caravans'", true)]
+    [InlineData(",'way':'Ice'", true)]
     public void AWrittenPeopleFollowsItsHerdsOnlyWhenItsAuthorSaysSo(string way, bool herds)
     {
         WorldState world = HistoryRun.Execute(

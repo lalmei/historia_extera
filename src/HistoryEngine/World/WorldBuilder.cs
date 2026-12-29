@@ -35,6 +35,9 @@ public static class WorldBuilder
     /// <summary>Minimum habitability for a region to be considered as a homeland.</summary>
     private const double MinFoundingHabitability = 0.25;
 
+    /// <summary>Regions of one harsh country before a people is said to come from it.</summary>
+    private const int CountryEnough = 12;
+
     /// <summary>Candidate capital sites evaluated per axis within the chosen region.</summary>
     private const int SitesPerAxis = 8;
 
@@ -212,7 +215,36 @@ public static class WorldBuilder
             return byScore != 0 ? byScore : a.Id.CompareTo(b.Id);
         });
 
-        return Spread(world, candidates, wanted, r => new Point2(r.CenterX, r.CenterZ), spokenFor);
+        List<Region> chosen = Spread(world, candidates, wanted, r => new Point2(r.CenterX, r.CenterZ), spokenFor);
+        if (world.Config.Features.HasFlag(WorldFeatures.Nomads)) Harden(world, chosen, spokenFor);
+        return chosen;
+    }
+
+    /// <summary>
+    /// With <see cref="WorldFeatures.Nomads"/>, gives up to a third of the homelands to the desert, the tundra and the steppe, where the
+    /// map has enough of them and nobody was going to start there.
+    /// </summary>
+    private static void Harden(WorldState world, List<Region> chosen, List<Region> spokenFor)
+    {
+        // The best homelands are first, so those given up are the poorest.
+        int most = (chosen.Count + 1) / 3, at = chosen.Count - 1;
+        foreach (Biome biome in new[] { Biome.Desert, Biome.Tundra, Biome.Steppe })
+        {
+            if (most == 0) return;
+            if (chosen.Exists(region => region.Biome == biome)) continue;
+            List<Region> land = world.Regions
+                .Where(region => region.IsLand && region.Biome == biome && region.Habitability > 0.0 && world.IsOpen(region))
+                .OrderByDescending(region => region.Habitability + (biome == Biome.Desert ? region.RiverAccess : 0.0))
+                .ThenBy(region => region.Id)
+                .ToList();
+            if (land.Count < CountryEnough) continue;
+
+            List<Region> kept = chosen.Where((_, i) => i != at).Concat(spokenFor).ToList();
+            List<Region> found = Spread(world, land, 1, region => new Point2(region.CenterX, region.CenterZ), kept);
+            if (found.Count == 0) continue;
+            chosen[at--] = found[0];
+            most--;
+        }
     }
 
     /// <summary>

@@ -108,7 +108,7 @@ public sealed class HardSeasonSystem : ISystem
         double share = state.Winter(world, town, region, place, stores, year);
         if (share <= 0.0) return 0;
 
-        int before = town.Population, lost = (int)(NomadState.Present(world, town) * DetMath.Clamp01(share));
+        int before = town.Population, lost = (int)(NomadState.Present(world, town) * DetMath.Clamp01(share) * NomadState.WinterToll(world, town));
         if (lost == 0) return 0;
         Lose(realm, town, lost);
         stores.WinterDead += lost;

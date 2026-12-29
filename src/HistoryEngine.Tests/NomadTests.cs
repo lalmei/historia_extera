@@ -7,11 +7,11 @@ using Xunit;
 
 namespace HistoryEngine.Tests;
 
-/// <summary>Peoples who follow their herds, with <c>--with nomads</c> (#428).</summary>
+/// <summary>Peoples of the steppe, the desert and the ice, with <c>--with nomads</c> (#428).</summary>
 public sealed class NomadTests
 {
-    // Seed 11 founds two of its realms on steppe.
-    private static readonly Lazy<HistoryRun> Shared = new(() => Run(11, 220));
+    // Seed 11 has steppe, desert and tundra.
+    private static readonly Lazy<HistoryRun> Shared = new(() => Run(11, 260));
 
     private static HistoryRun Run(ulong seed, int years, WorldFeatures features = WorldFeatures.Nomads) =>
         HistoryRun.Execute(new WorldConfig { Seed = seed, Years = years, MapRasterResolution = 32, Features = features });
@@ -21,7 +21,7 @@ public sealed class NomadTests
     private static NomadState State => World.Features.Nomads!;
 
     [Fact]
-    public void ARealmBornOnSteppeLivesWithItsHerdsAndTheOthersDoNot()
+    public void TheLandARealmIsBornOnDecidesHowItLives()
     {
         Assert.NotEmpty(State.Camps);
         foreach (Civilization realm in World.Civilizations)
@@ -29,13 +29,21 @@ public sealed class NomadTests
             // A realm that broke away later has the way of the people it came from.
             Settlement? first = World.Settlements.FirstOrDefault(one => one.FoundedBy == realm.Id && one.FoundedYear == realm.FoundedYear);
             if (first is null || realm.FoundedYear != World.StartYear) continue;
-            bool steppe = World.Regions[first.RegionId].Biome == Biome.Steppe;
-            Assert.Equal(steppe, State.Cultures.ContainsKey(realm.CultureId));
+            PeopleWay? way = World.Regions[first.RegionId].Biome switch
+            {
+                Biome.Steppe => PeopleWay.Herding, Biome.Desert => PeopleWay.Caravans, Biome.Tundra => PeopleWay.Ice, _ => null,
+            };
+            Assert.Equal(way, State.Cultures.TryGetValue(realm.CultureId, out PeopleWay lives) ? lives : null);
         }
+
+        Assert.Equal(3, State.Cultures.Values.Distinct().Count());
 
         foreach (HerdingCamp camp in State.Camps.Values)
         {
-            Assert.True(State.Cultures.ContainsKey(World.Cultures[World.Civilizations[World.Settlements[camp.TownId].FoundedBy].CultureId].Id));
+            Region home = World.Regions[camp.WinterId];
+            Assert.Equal(home.Biome == Biome.Desert, camp.Kind == CampKind.Desert);
+            Assert.Equal(home.Biome == Biome.Tundra, camp.Kind is CampKind.Reindeer or CampKind.Coast);
+            Assert.True(camp.Kind != CampKind.Coast || home.IsCoastal);
         }
     }
 
@@ -48,7 +56,7 @@ public sealed class NomadTests
             Assert.All(camp.Years, one => Assert.Equal(4, one.Quarters.Count));
             Assert.All(camp.Years, one => Assert.Contains(camp.WinterId, one.Quarters));
             away += camp.Years.Count(one => one.Quarters.Any(place => place != camp.WinterId));
-            foreach (EntityId place in camp.Years.SelectMany(one => one.Quarters)) Assert.True(NomadState.Grass(World.Regions[place]) > 0.0);
+            foreach (EntityId place in camp.Years.SelectMany(one => one.Quarters)) Assert.True(NomadState.Worth(camp.Kind, World.Regions[place]) > 0.0);
         }
 
         Assert.True(away > 0);
@@ -88,10 +96,46 @@ public sealed class NomadTests
     }
 
     [Fact]
-    public void AWorldWithoutSteppePeoplesIsTheSameWithTheOption()
+    public void PeopleOfTheDesertBuildByTheRiversAndMoveElsewhere()
     {
-        static IEnumerable<string> Log(HistoryRun run) => run.World.Chronicle.Events.Select(one => one.Signature());
-        Assert.Equal(Log(Run(42, 60, WorldFeatures.None)), Log(Run(42, 60)));
+        List<Settlement> desert = World.Settlements.Where(one => World.Regions[one.RegionId].Biome == Biome.Desert).ToList();
+        List<Settlement> river = desert.Where(NomadState.ByRiver).ToList();
+        Assert.NotEmpty(river);
+        Assert.All(river.Where(one => one.FoundedYear != World.StartYear), one => Assert.False(State.Camps.ContainsKey(one.Id)));
+        Assert.True(river.Count * 3 >= desert.Count);
+    }
+
+    [Fact]
+    public void CaravansOfTheDesertLinkTwoTownsFarApart()
+    {
+        List<HerdingCamp> leaders = State.Camps.Values.Where(one => one.Caravans.Count > 0).ToList();
+        Assert.NotEmpty(leaders);
+        foreach (HerdingCamp camp in leaders)
+        {
+            Assert.Equal(CampKind.Desert, camp.Kind);
+            foreach (Caravan road in camp.Caravans)
+            {
+                Settlement from = World.Settlements[road.FromId], to = World.Settlements[road.ToId];
+                Assert.True(World.Distance(from.X, from.Z, to.X, to.Z) >= 900.0);
+                Assert.DoesNotContain(camp.TownId, new[] { road.FromId, road.ToId });
+            }
+        }
+    }
+
+    [Fact]
+    public void AWorldWithRoomForThemHasPeoplesOnTheMoveAndTheFirstRealmsStayAsMany()
+    {
+        WorldState without = Run(2, 5, WorldFeatures.None).World, with = Run(2, 40).World;
+        Assert.DoesNotContain(without.Settlements, one => without.Regions[one.RegionId].Biome == Biome.Tundra);
+        Assert.Contains(with.Features.Nomads!.Camps.Values, one => one.Kind is CampKind.Reindeer or CampKind.Coast);
+        Assert.Equal(without.Civilizations.Count(one => one.FoundedYear == without.StartYear), with.Civilizations.Count(one => one.FoundedYear == with.StartYear));
+    }
+
+    [Fact]
+    public void AClimateThatTurnsChangesHowPeopleLive()
+    {
+        WorldState world = Run(11, 400, WorldFeatures.Nomads | WorldFeatures.Climate).World;
+        Assert.Contains(world.Chronicle.Events, one => one.Kind == EventKind.HerdersBegan && one.Data is { } data && data.TryGetValue(Narration.VoiceDataKey, out string? voice) && voice == "climate");
     }
 
     [Fact]

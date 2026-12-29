@@ -15,7 +15,7 @@ public static class FeatureChoice
         "land", "mines", "climate", "herds", "markets", "vassals", "learning", "heresies", "fires", "omens", "ruins",
         "reclaim", "rumours", "old-omens", "legends", "free-legends", "secrets", "plots", "customs", "nature",
         "travel", "papers", "free-peoples", "refugees", "first-peoples",
-        "contact", "raids", "working-lives", "common-trades", "local-seasons", "nomads", "hard-seasons", "moved-goods", "births-and-deaths",
+        "contact", "raids", "working-lives", "common-trades", "local-seasons", "nomads", "hard-seasons", "moved-goods", "births-and-deaths", "hordes",
     ];
 
     /// <summary>The names that are features, each once and in order, from a list or from text. The rest is ignored.</summary>
@@ -31,6 +31,7 @@ public static class FeatureChoice
         if (wanted.Contains("old-omens")) wanted.Add("omens");
         if (wanted.Contains("free-legends")) wanted.Add("legends");
         if (wanted.Contains("plots")) wanted.Add("secrets");
+        if (wanted.Contains("hordes")) wanted.Add("nomads");
         return string.Join(',', Names.Where(wanted.Contains));
     }
 

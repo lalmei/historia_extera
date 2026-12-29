@@ -164,7 +164,7 @@ each year. When it becomes a town the best answer is taken whatever it is. This 
 can be one, so a village that had settled early on something else never will.
 
 The choice, recorded as `SettlementSpecialized`, is then permanent. Only three features can undo it: `mines` when a seam is
-worked out, `herds` when a fishing ground has long failed, and `nomads` when herders settle down.
+worked out, `herds` when a fishing ground has long failed, and `nomads` when a moving community settles down.
 
 ## Claims and new settlements
 

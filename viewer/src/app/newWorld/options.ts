@@ -10,7 +10,7 @@ import { ABOUT_YOURS, FEATURES, PART_OF, readFeatures } from '../rerun.mjs';
 export const REAL_WAYS = 'real-ways';
 
 export const CATEGORIES = [
-  ['land', ['land', 'mines', 'climate', 'herds', 'local-seasons', 'nomads', 'hard-seasons', 'nature']],
+  ['land', ['land', 'mines', 'climate', 'herds', 'local-seasons', 'nomads', 'hordes', 'hard-seasons', 'nature']],
   ['society', ['markets', 'moved-goods', 'births-and-deaths', 'vassals', 'learning', 'heresies', 'fires', 'refugees', 'contact', 'raids', 'working-lives', 'common-trades', 'customs']],
   ['tales', ['legends', 'free-legends', 'rumours', 'secrets', 'plots', 'papers', 'omens', 'old-omens', 'free-peoples', 'first-peoples']],
   ['after', ['ruins', 'reclaim']],
@@ -19,7 +19,7 @@ export const CATEGORIES = [
 
 /** These take part in the simulation: the same seed tells another history with them. */
 const CHANGES: readonly string[] = [
-  'land', 'mines', 'climate', 'herds', 'markets', 'vassals', 'learning', 'heresies', 'fires', 'plots', 'refugees', 'contact', 'raids', 'working-lives', 'common-trades', 'local-seasons', 'nomads', 'hard-seasons', 'moved-goods', 'births-and-deaths', REAL_WAYS,
+  'land', 'mines', 'climate', 'herds', 'markets', 'vassals', 'learning', 'heresies', 'fires', 'plots', 'refugees', 'contact', 'raids', 'working-lives', 'common-trades', 'local-seasons', 'nomads', 'hard-seasons', 'moved-goods', 'births-and-deaths', 'hordes', REAL_WAYS,
 ];
 
 export const changesHistory = (name: string): boolean => CHANGES.includes(name);

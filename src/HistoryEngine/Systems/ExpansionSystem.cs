@@ -35,6 +35,10 @@ public sealed class ExpansionSystem : ISystem
     /// <summary>Population per existing settlement at which pressure is considered full.</summary>
     private const double PressureReference = 2200.0;
 
+    /// <summary>The same two numbers for peoples of the desert and the ice (<see cref="WorldFeatures.Nomads"/>).</summary>
+    private const double MovingReference = 500.0;
+    private const int MovingLeftBehind = 60;
+
     /// <summary>Starting population of a new settlement.</summary>
     private const int SettlerCount = 70;
 
@@ -137,7 +141,7 @@ public sealed class ExpansionSystem : ISystem
             }
 
             double pressure = DetMath.Clamp01(
-                civilization.Population / (settlementCount * PressureReference));
+                civilization.Population / (settlementCount * (Moving(world, civilization) ? MovingReference : PressureReference)));
 
             // Founding a colony is a decision of state, so it is the realm's effective
             // expansionism rather than its culture's: a plague year suppresses it, a run of
@@ -151,6 +155,10 @@ public sealed class ExpansionSystem : ISystem
             Claim(world, civilization, culture, frontier.Value, year, rng);
         }
     }
+
+    /// <summary>Whether a realm lives in the desert or on the ice, where a full country is an empty one elsewhere.</summary>
+    private static bool Moving(WorldState world, Civilization realm) =>
+        world.Features.Nomads?.Cultures.TryGetValue(realm.CultureId, out PeopleWay way) == true && way is PeopleWay.Caravans or PeopleWay.Ice;
 
     private static int CountActive(WorldState world, Civilization civilization)
     {
@@ -185,7 +193,7 @@ public sealed class ExpansionSystem : ISystem
         Settlement? parent = Departure(world, civilization, target);
         int settlers = parent is null
             ? SettlerCount
-            : Math.Min(SettlerCount, parent.Population - MinimumLeftBehind);
+            : Math.Min(SettlerCount, parent.Population - (Moving(world, civilization) ? MovingLeftBehind : MinimumLeftBehind));
         bool going = parent is null || settlers >= MinimumParty;
 
         // Before anything is claimed: the party may arrive and find open water. Read only when somebody

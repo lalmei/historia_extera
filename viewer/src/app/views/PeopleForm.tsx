@@ -23,6 +23,13 @@ import {
   DRESS_LABELS, FESTIVAL_LABELS, PRAYER_LABELS, SOUL_LABELS, SUCCESSION_LABELS, WEALTH_LABELS,
 } from '../types';
 
+const WAY_LABELS = {
+  Settled: 'In towns and villages',
+  Herding: 'With its herds, moving with the seasons',
+  Caravans: 'In the desert, from well to well and with caravans',
+  Ice: 'In the cold, after the reindeer or the beasts of the sea',
+} as const;
+
 const FAITH_LABELS: Readonly<Record<FaithChoice, { label: string; words: Readonly<Record<string, string>> }>> = {
   deity: { label: 'Deity', words: DEITY_LABELS },
   afterlife: { label: 'Afterlife', words: AFTERLIFE_LABELS },
@@ -292,7 +299,7 @@ function SheetEditor({ pack, people, endYear, onChange }: {
         <Choice
           label={t('How it lives')}
           value={sheet.way}
-          options={WAYS.map((one) => [one, t(one === 'Herding' ? 'With its herds, moving with the seasons' : 'In towns and villages')])}
+          options={WAYS.map((one) => [one, t(WAY_LABELS[one])])}
           onChange={(one) => set('way', one)}
         />
         <Choice label={t('Government')} value={sheet.government} options={GOVERNMENTS.map((one) => [one, t(one)])} onChange={(one) => set('government', one)} />

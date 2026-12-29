@@ -66,6 +66,9 @@ public static class Colonisation
     /// <summary>A new region must be at least this habitable to be worth claiming.</summary>
     private const double MinHabitability = 0.15;
 
+    /// <summary>The same for dry or frozen country, with <see cref="WorldFeatures.Nomads"/>: there are ways to live there.</summary>
+    private const double MinHarshHabitability = 0.06;
+
     /// <summary>What a people puts up with in the climate it looks for. Same line as a harsh homeland.</summary>
     private const double MinHomelikeHabitability = 0.05;
 
@@ -498,6 +501,7 @@ public static class Colonisation
         Region? best = null;
         double bestScore = double.NegativeInfinity;
         Culture culture = world.CultureOf(civilization);
+        bool harsh = world.Config.Features.HasFlag(WorldFeatures.Nomads);
 
         foreach (EntityId ownedId in civilization.TerritoryRegionIds)
         {
@@ -510,7 +514,8 @@ public static class Colonisation
                 if (!world.IsOpenTo(civilization, neighbour)) continue;
                 if (!neighbour.IsLand) continue;
 
-                double score = neighbour.Habitability - (world.Features.Land?.Reluctance(neighbour.Id) ?? 0.0);
+                double score = neighbour.Habitability - (world.Features.Land?.Reluctance(neighbour.Id) ?? 0.0)
+                    + NomadState.Draw(world, civilization, neighbour);
                 if (culture.Suits(neighbour))
                 {
                     if (score < MinHomelikeHabitability) continue;
@@ -518,7 +523,7 @@ public static class Colonisation
                 }
                 else
                 {
-                    if (score < MinHabitability) continue;
+                    if (score < (harsh && neighbour.Biome is (Biome.Steppe or Biome.Desert or Biome.Tundra) ? MinHarshHabitability : MinHabitability)) continue;
                     if (culture.Climates.Count > 0) score += WayHome(world, culture, neighbour);
                 }
 

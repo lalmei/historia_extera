@@ -7,11 +7,11 @@ export const FEATURES = [
   'land', 'mines', 'climate', 'herds', 'markets', 'vassals', 'learning', 'heresies', 'fires', 'omens', 'ruins', 'reclaim',
   'rumours', 'old-omens', 'legends', 'free-legends', 'secrets', 'plots', 'customs', 'nature', 'travel', 'papers', 'free-peoples',
   'refugees', 'first-peoples', 'contact', 'raids', 'working-lives', 'common-trades', 'local-seasons', 'nomads', 'hard-seasons', 'moved-goods',
-  'births-and-deaths',
+  'births-and-deaths', 'hordes',
 ];
 
 /** Features that only say more about another one, and nothing without it. @type {Record<string, string>} */
-export const PART_OF = { 'old-omens': 'omens', 'free-legends': 'legends', plots: 'secrets', contact: 'first-peoples', raids: 'first-peoples' };
+export const PART_OF = { 'old-omens': 'omens', 'free-legends': 'legends', plots: 'secrets', contact: 'first-peoples', raids: 'first-peoples', hordes: 'nomads' };
 
 /** Leave to make things up about an author's own peoples. Never part of "all". */
 export const ABOUT_YOURS = ['free-legends', 'free-peoples'];

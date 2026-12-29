@@ -512,10 +512,16 @@
         "where": "The wars and sieges of the chronicle, and the years when towns are founded."
       },
       "nomads": {
-        "label": "Peoples of the herds",
-        "description": "Realms born on the steppe move with the seasons, from a winter place to summer pastures.",
+        "label": "Peoples who move with the seasons",
+        "description": "Realms born on the steppe, in the desert or on the ice live as the land asks: with their herds, from well to well with caravans, or after the reindeer and the beasts of the sea. Some always begin there when the map has room. In the desert, towns stand by the rivers.",
         "example": "An army marches on a winter camp in summer and finds it empty: everyone is in the hills with the horses.",
-        "where": "The map, the pages of their winter places, and the chronicle."
+        "where": "The map, the pages of the places they come home to, and the chronicle."
+      },
+      "hordes": {
+        "label": "Hordes",
+        "description": "Rarely, a chief unites the herders of a country. The horde plunders towns or is paid to stay away, and most often breaks up when its chief dies. It takes no land.",
+        "example": "Eight communities follow one chief. Five realms pay to be left alone, until the year he dies.",
+        "where": "The map, the pages of towns and realms, and the chronicle."
       },
       "hard-seasons": {
         "label": "Seasons that matter",
@@ -1207,12 +1213,34 @@
     "HerdsPerished.winter": "A hard winter killed about {data:share}% of the {data:beasts} of {subject}.",
     "HerdsPerished.drought": "A drought killed about {data:share}% of the {data:beasts} of {subject}.",
     "HerdsPerished": "The {data:beasts} of {subject} died in great numbers.",
-    "HerdersAway": "The army of {object} found {subject} almost empty: its people were in {location} with their herds.",
+    "HerdersAway": "The army of {object} found {subject} almost empty: its people were away in {location} for the season.",
     "HerdersSettled.conquest": "After {data:years} of following their herds, the people of {subject} settled down under the rule of {object}.",
     "HerdersSettled.goodland": "After {data:years} of following their herds, the people of {subject} settled down and ploughed their winter ground.",
     "HerdersSettled.nopasture": "After {data:years} of following their herds, the people of {subject} had no pasture left to go to, and settled down.",
     "HerdersSettled.lostherds": "After {data:years} of following their herds, the people of {subject} had too few beasts left, and settled down.",
     "HerdersSettled": "The herders of {subject} settled down.",
+    "HerdersBegan.desert": "The people of {subject} live between their wells and their pastures. In the good season they take their {data:beasts} to {location}.",
+    "HerdersBegan.reindeer": "The people of {subject} live with the reindeer. They winter there, and follow the herds to {location} for the summer.",
+    "HerdersBegan.coast": "The people of {subject} live by hunting and fishing. They winter there, and go to {location} for the summer.",
+    "HerdersBegan.climate": "Too many harvests had failed in {subject}. Its people left their fields, and now take their {data:beasts} to {location} for the summer.",
+    "PastureClosed.coast": "The hunters of {subject} could no longer go to {location}, held by {object}.",
+    "PastureFound.coast": "The hunters of {subject} found new summer grounds in {location}.",
+    "HerdersAtMarket.coast": "The hunters of {subject} began to come to {object} every year, to trade furs and ivory for grain and iron.",
+    "HerdersAtMarket.reindeer": "The herders of {subject} began to come to {object} every year, to trade furs and hides for grain and iron.",
+    "HerdsPerished.coast": "Game and fish were so scarce around {subject} that its people went hungry.",
+    "HerdersSettled.coast": "After {data:years} of moving with the seasons, the people of {subject} settled down.",
+    "HerdersSettled.climate": "After {data:years} of following their herds, the people of {subject} settled down and ploughed: the climate had turned kinder.",
+    "CaravanBegan": "The caravans of {subject} began to carry goods between {object} and {location}.",
+    "CaravanEnded": "After {data:years}, the caravans of {subject} stopped going between {object} and {location}.",
+    "HordeGathered": "{data:chief} of {subject} united {data:count} communities of herders into one horde.",
+    "HordeChiefFollowed": "{data:old} died, and the horde of {subject} followed {data:chief}.",
+    "HordeStruck.won": "The horde of {data:chief} plundered {subject}[ and killed {data:dead} people].",
+    "HordeStruck.beaten": "The horde of {data:chief} came to {subject} and was beaten off.",
+    "HordeStruck": "The horde of {data:chief} came to {subject}.",
+    "HordePaid": "{subject} paid the horde of {data:chief} to be left alone.",
+    "HordeEnded.death": "{data:chief} died, and the horde of {subject} broke up.",
+    "HordeEnded.beaten": "Beaten too often, the horde of {data:chief} broke up, and the herders of {subject} went back to their pastures.",
+    "HordeEnded": "The horde of {data:chief} broke up, and the herders of {subject} went back to their pastures.",
     "SettlementFamine.frost": "A late frost had spoiled the harvest, and {subject} went hungry before the next one[, losing {data:lost} people].",
     "SettlementFamine.rain": "Rain had rotted the harvest in the fields, and {subject} went hungry before the next one[, losing {data:lost} people].",
     "SettlementFamine.drought": "The harvest had dried up in the fields, and {subject} went hungry before the next one[, losing {data:lost} people].",
@@ -1379,11 +1407,11 @@
     "mapNote": "Lines join the recorded stops in order. Their course is worked out from the ground."
   },
   "nomads": {
-    "title": "Life with the herds",
-    "comers": "Herders at its market",
-    "layer": "Herders",
+    "title": "Life on the move",
+    "comers": "Those who come to its market",
+    "layer": "Peoples on the move",
     "quarter": "Part of the year",
-    "inQuarter": "Herders on days {from} to {to}",
+    "inQuarter": "Where they are on days {from} to {to}",
     "years": "Moved with the seasons",
     "beasts": "Beasts",
     "herd": "{share}% of a full herd",
@@ -1393,12 +1421,41 @@
     "since": "since {year}",
     "settled": "Settled down in {year}",
     "comeHere": "They come each year from",
-    "note": "In summer about {leaving} of these {all} people are away with the herds. An army or a plague that comes here then finds only the others.",
+    "note": "In the good season about {leaving} of these {all} people are away. An army or a plague that comes here then finds only the others.",
     "reason": {
       "Conquest": "after two generations under another people",
       "GoodLand": "their winter ground was good to plough",
       "NoPasture": "no pasture was left to them",
-      "LostHerds": "too few beasts were left"
+      "LostHerds": "too few beasts were left",
+      "Climate": "the climate had turned kinder"
+    },
+    "way": "Way of life",
+    "kind": {
+      "Steppe": "herders of the steppe",
+      "Desert": "herders and caravan leaders of the desert",
+      "Reindeer": "herders of reindeer",
+      "Coast": "hunters and fishers of the cold coast"
+    },
+    "game": "Game and fish",
+    "catch": "{share}% of a good year",
+    "caravan": "Leads caravans between",
+    "goodsFrom": "Caravans bring goods from",
+    "ledBy": "led by"
+  },
+  "hordes": {
+    "title": "Hordes",
+    "of": "Horde of {chief}",
+    "from": "{count} communities of herders, gathered at",
+    "rode": "Its people rode with it.",
+    "joined": "Those of this realm who rode with it:",
+    "plundered": "plundered",
+    "beatenOff": "beat it off",
+    "dead": "{count} dead",
+    "paid": "Paid to be left alone, {from} to {to}",
+    "end": {
+      "Death": "broke up at the death of its chief",
+      "Beaten": "broke up after too many defeats",
+      "Scattered": "broke up as its communities settled or died out"
     }
   },
   "demography": {

@@ -216,7 +216,7 @@ public sealed class DisasterSystem : ISystem
         IRng rng)
     {
         int before = settlement.Population;
-        double severity = Severity(kind, rng);
+        double severity = Severity(kind, rng) * (kind == DisasterKind.Blizzard ? NomadState.WinterToll(world, settlement) : 1.0);
         int lost = (int)(NomadState.Present(world, settlement) * severity);
 
         if (lost > 0)

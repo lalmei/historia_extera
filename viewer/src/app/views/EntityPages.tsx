@@ -16,6 +16,7 @@ import { MinesPanel } from './Mines';
 import { TownThroughTheYears } from './TownTrades';
 import { TownHerds } from './Herds';
 import { TownNomads } from '../components/Nomads';
+import { HordesPanel } from '../components/Hordes';
 import { TownSupplyPanel } from '../components/Supply';
 import { TownPeoplePanel } from '../components/Demography';
 import { RealmSeasons, TownStoresPanel } from '../components/HardSeasons';
@@ -301,6 +302,7 @@ export function CivilizationPage({ world, civ }: { world: World; civ: Civilizati
 
         <RealmDailyLife world={world} civ={civ} />
         <RealmSeasons world={world} realm={civ.id} />
+        <HordesPanel world={world} id={civ.id} />
 
         <RealmRumoursPanel world={world} civ={civ} />
 
@@ -569,6 +571,7 @@ export function SettlementPage({ world, settlement }: { world: World; settlement
         <TownSupplyPanel world={world} settlement={settlement} />
         <TownStoresPanel world={world} settlement={settlement} />
         <TownNomads world={world} settlement={settlement} />
+        <HordesPanel world={world} id={settlement.id} />
         <TownHerds world={world} settlement={settlement} />
         <TownTechniquesPanel world={world} settlement={settlement} />
 

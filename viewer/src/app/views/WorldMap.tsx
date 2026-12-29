@@ -21,6 +21,7 @@ import TownsOnMap, { type MapTown, type Shown } from '../components/TownsOnMap';
 import TownsInRelief from '../components/TownsInRelief';
 import CampsInRelief, { type CampOnMap } from '../components/CampsInRelief';
 import { NomadsOnMap } from '../components/Nomads';
+import { HordesOnMap } from '../components/Hordes';
 import { EarlyMarks, EarlyPatches } from '../components/EarlyOnMap';
 import { culturePalette, drySpots, earlyOf, groupsAt, meetingsAt, spot, type GroupAt, type MeetingAt } from '../early.ts';
 import { century, originsOf } from '../ancestry.ts';
@@ -720,6 +721,8 @@ export function WorldMap({
                       colourOf={(camp) => colourOf((world.byId.get(camp.townId) as Settlement).civilizationId)}
                     />
                   )}
+
+                  {showNomads && claim > 0 && <HordesOnMap world={world} year={year} lines={lines} />}
 
                   {showRivers &&
                     rivers.map((reach, index) => (

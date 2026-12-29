@@ -9422,6 +9422,48 @@ another people. The histories part early, so the differences between the columns
 
 ---
 
+## The desert, the ice and hordes — issue #428, the rest (29 December 2026)
+
+Of five seeds, three had nobody on steppe, and settlements on desert and tundra lived like any other.
+
+**Born there, when there is room.** Homelands were chosen among good land only, so harsh land had to wait for a settler. Now up to a third of the first homelands go to the
+desert, the tundra and the steppe, where the map has at least 12 regions of them. The poorest homelands are given up first and the number of realms stays the same.
+
+**A tendency, not a law.** A place that a realm of towns founds on such land may live either way. The dice of each place decide, not its people.
+
+**In the desert, the river decides.** Building by the water was a request: that is where the fertile ground is. The first rule gave river fields in proportion to a town's part of its
+region, and no town but one passed 500 people. The strip along the water is now shared by the square root of that part. 21 of 43 desert places stand on a river in seed 11, against 14 of 39 before.
+
+**Two bugs seen on the pages.** Where winter fills every quarter, hunters stayed home all year: they now leave in the quarter with the least winter, or in the third one when all are alike. And a horde
+plundered one town eleven times in a row: it now leaves it alone for 15 years.
+
+**A war does not end a caravan.** At first any closed border did, and seed 11 had 74 caravans with 13 still going. Eight years of waiting gave 39 and 7.
+
+**Hordes are rare, take no land, and are a feature of their own.** Many lines of herders could each have raised one; seed 11 had 13, some at the same time. One in the world at a time, with 40 years of quiet, leaves 6.
+
+Settlements founded over 600 years in seeds 2, 7, 11, 42 and 99 with `hordes`, and those that ever lived on the move:
+
+| Biome | Settlements | Moving | Share | Share in the first slice |
+|---|---:|---:|---:|---:|
+| Tundra | 79 | 74 | 94% | 6% |
+| Steppe | 49 | 33 | 67% | 29% |
+| Desert | 43 | 18 | 42% | 30% |
+| Grassland | 226 | 24 | 11% | 6% |
+| Savanna | 36 | 2 | 6% | 5% |
+| Forests and taiga | 133 | 0 | 0% | 0% |
+
+| Seed | People without | with | Living towns without | with | Hordes | Strikes | Won | Realms that paid |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 20,218 | 19,097 | 18 | 21 | 0 | | | |
+| 7 | 320,711 | 283,735 | 144 | 157 | 3 | 49 | 33 | 14 times |
+| 11 | 58,607 | 86,737 | 53 | 96 | 6 | 51 | 42 | 17 times |
+| 42 | 140,783 | 124,674 | 75 | 49 | 0 | | | |
+| 99 | 276,727 | 236,470 | 146 | 140 | 2 | 17 | 8 | 4 times |
+
+Seeds 7, 42 and 99 end with 11 to 15% fewer people: a homeland on tundra feeds fewer than the one it replaced. Seed 11, dry and cold, ends with half as many again.
+
+---
+
 ## A year seen by season — issue #440, step 2 (28 December 2026)
 
 Nearly every event is dated day 0, so a view by season would have put the year in one quarter.

@@ -677,6 +677,11 @@ public enum EventKind
     /// <summary>A community gave up moving.</summary>
     HerdersSettled = 966,
 
+    /// <summary>Desert herders began to carry goods between two far towns.</summary>
+    CaravanBegan = 967,
+
+    CaravanEnded = 968,
+
     // ---- Seasons that matter (970), with WorldFeatures.HardSeasons ----
 
     /// <summary>A town came through a failed harvest on what it had put by.</summary>
@@ -703,4 +708,21 @@ public enum EventKind
 
     /// <summary>A town reached a thousand people, and arrivals had done more for it than births.</summary>
     GrewByArrivals = 990,
+
+    // ---- Hordes (1000), with WorldFeatures.Hordes ----
+
+    /// <summary>A chief united several communities of herders.</summary>
+    HordeGathered = 1000,
+
+    /// <summary>A horde followed a new chief after the death of the last.</summary>
+    HordeChiefFollowed = 1001,
+
+    /// <summary>A horde came to a town, and plundered it or was beaten off.</summary>
+    HordeStruck = 1002,
+
+    /// <summary>A realm paid a horde to be left alone.</summary>
+    HordePaid = 1003,
+
+    /// <summary>A horde broke up.</summary>
+    HordeEnded = 1004,
 }
