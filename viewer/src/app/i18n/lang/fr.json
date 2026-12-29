@@ -436,7 +436,7 @@
       },
       "births-and-deaths": {
         "label": "Naissances, morts et départs",
-        "description": "Chaque ville compte ses naissances, ses morts, et ceux qui viennent ou partent. Les villages grandissent lentement, les villes enterrent plus de monde et se remplissent de villageois, et les apothicaires sauvent quelques vies. La moitié des enfants meurent jeunes, aussi dans les familles que vous suivez. Le monde se remplit bien plus lentement.",
+        "description": "Chaque ville compte ses naissances, ses morts, et ceux qui viennent ou partent. Les villages grandissent lentement, les villes enterrent plus de monde et se remplissent de villageois, et les apothicaires sauvent quelques vies. La moitié des enfants meurent jeunes, aussi dans les familles que vous suivez. Le monde met plus de temps à se remplir.",
         "example": "Un port enterre autant de gens qu’il en voit naître. Il grandit quand même, car les jeunes des villages voisins continuent d’y venir.",
         "where": "Les pages des villes, et la chronique."
       },
@@ -9667,10 +9667,10 @@
     },
     "growth": {
       "label": "À quelle vitesse les villages grandissent-ils ?",
-      "5": "Lentement : 0,5 % par an au mieux",
-      "10": "Habituelle : 1 % par an au mieux",
-      "20": "Vite : 2 % par an au mieux",
-      "30": "Très vite : 3 % par an au mieux",
+      "5": "Très lentement : 0,5 % par an au mieux",
+      "10": "Lentement : 1 % par an au mieux",
+      "20": "Habituelle : 2 % par an au mieux",
+      "30": "Vite : 3 % par an au mieux",
       "other": "{n} % par an au mieux"
     },
     "harshness": {

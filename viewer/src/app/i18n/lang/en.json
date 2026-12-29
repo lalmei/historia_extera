@@ -525,7 +525,7 @@
       },
       "births-and-deaths": {
         "label": "Births, deaths and moves",
-        "description": "Every town counts its births, its deaths, and those who come and go. Villages grow slowly, towns bury more people and fill up with villagers, and apothecaries save a few lives. Half of all children die young, in the families you follow too. The world fills much more slowly.",
+        "description": "Every town counts its births, its deaths, and those who come and go. Villages grow slowly, towns bury more people and fill up with villagers, and apothecaries save a few lives. Half of all children die young, in the families you follow too. The world takes longer to fill.",
         "example": "A port buries as many people as are born there. It grows all the same, because the young of the villages around it keep coming.",
         "where": "The pages of towns, and the chronicle."
       },
@@ -4442,10 +4442,10 @@
     },
     "growth": {
       "label": "How fast do villages grow?",
-      "5": "Slowly: 0.5% a year at best",
-      "10": "Usual: 1% a year at best",
-      "20": "Fast: 2% a year at best",
-      "30": "Very fast: 3% a year at best",
+      "5": "Very slowly: 0.5% a year at best",
+      "10": "Slowly: 1% a year at best",
+      "20": "Usual: 2% a year at best",
+      "30": "Fast: 3% a year at best",
       "other": "{n}% a year at best"
     },
     "harshness": {

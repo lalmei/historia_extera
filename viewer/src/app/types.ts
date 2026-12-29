@@ -356,7 +356,7 @@ export interface ExportMeta {
     features?: string[];
     /** How hard bad seasons are, when it is not the usual 100 (schema 89). */
     seasonHarshness?: number;
-    /** How fast villages grow by births alone, in thousandths a year, when it is not the usual 10 (schema 91). */
+    /** How fast villages grow by births alone, in thousandths a year, when it is not the usual 20 (schema 91). */
     naturalGrowth?: number;
     terrainSource: string;
     unsupportedReason?: string;

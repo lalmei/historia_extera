@@ -120,7 +120,7 @@ public sealed record WorldConfig
     /// </summary>
     public int NaturalGrowth { get; init; } = UsualGrowth;
 
-    public const int UsualGrowth = 10, LeastGrowth = 2, MostGrowth = 40;
+    public const int UsualGrowth = 20, LeastGrowth = 2, MostGrowth = 40;
 
     public TerrainSettings Terrain { get; init; } = new();
 

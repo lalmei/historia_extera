@@ -24,13 +24,13 @@ public sealed class PartsTests
         {
             "features" => JsonValue.Create(features), "growth" => growth.DeepClone(), _ => null,
         });
-        RunParams asked = Of("births-and-deaths", 20);
-        Assert.Equal("world-s42-y300-c8-z4096-f200000000-g20.json.gz", WorldFiles.NameFor(asked, 300));
-        Assert.Equal(20, RunParams.Read(name => asked.ToJson()[name]).Growth);
-        Assert.Null(Of("births-and-deaths", 10).Growth);
+        RunParams asked = Of("births-and-deaths", 10);
+        Assert.Equal("world-s42-y300-c8-z4096-f200000000-g10.json.gz", WorldFiles.NameFor(asked, 300));
+        Assert.Equal(10, RunParams.Read(name => asked.ToJson()[name]).Growth);
+        Assert.Null(Of("births-and-deaths", 20).Growth);
         Assert.Null(Of("births-and-deaths", 1).Growth);
         Assert.Null(Of("births-and-deaths", 41).Growth);
-        Assert.Null(Of("land", 20).Growth);
+        Assert.Null(Of("land", 10).Growth);
         Assert.NotNull(WorldFiles.PlanetOf("world-s42-y12-c2-z4096-f280000000-h150-g20-orogen.json.gz"));
     }
 

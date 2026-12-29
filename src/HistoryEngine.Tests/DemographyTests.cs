@@ -99,7 +99,7 @@ public sealed class DemographyTests
     [Fact]
     public void GrowthIsSlowerThanWithoutItAndFollowsTheSetting()
     {
-        int plain = People(Run(7, 150, WorldFeatures.None)), usual = People(Run(7, 150, On)), fast = People(Run(7, 150, On, 30));
+        int plain = People(Run(7, 150, WorldFeatures.None)), usual = People(Run(7, 150, On)), fast = People(Run(7, 150, On, 35));
         Assert.True(usual < plain, $"{usual} against {plain}");
         Assert.True(usual < fast, $"{usual} against {fast}");
         Assert.True(usual > 0);
@@ -108,11 +108,11 @@ public sealed class DemographyTests
     [Fact]
     public void TheSettingIsHashedOnlyWithTheFeatureAndIsCheckedAndCarried()
     {
-        var plain = new WorldConfig { NaturalGrowth = 20 };
+        var plain = new WorldConfig { NaturalGrowth = 10 };
         Assert.Equal(new WorldConfig().ConfigHash, plain.ConfigHash);
-        var fast = new WorldConfig { NaturalGrowth = 20, Features = On };
-        Assert.NotEqual(new WorldConfig { Features = On }.ConfigHash, fast.ConfigHash);
-        Assert.Equal(20, ExportGenerationRecipe.FromConfig(fast).NaturalGrowth);
+        var slow = new WorldConfig { NaturalGrowth = 10, Features = On };
+        Assert.NotEqual(new WorldConfig { Features = On }.ConfigHash, slow.ConfigHash);
+        Assert.Equal(10, ExportGenerationRecipe.FromConfig(slow).NaturalGrowth);
         Assert.Null(ExportGenerationRecipe.FromConfig(plain).NaturalGrowth);
         Assert.Throws<InvalidOperationException>(() => new WorldConfig { NaturalGrowth = 1 }.Validate());
         Assert.Throws<InvalidOperationException>(() => new WorldConfig { NaturalGrowth = 41 }.Validate());

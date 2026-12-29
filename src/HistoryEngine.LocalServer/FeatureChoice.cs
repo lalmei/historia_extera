@@ -36,7 +36,7 @@ public static class FeatureChoice
 
     /// <summary>A growth worth keeping: one the engine takes, not the usual one, of a world with births and deaths. Mirrors <c>growthOf</c>.</summary>
     public static long? Growth(JsonNode? given, string features) =>
-        features.Split(',').Contains("births-and-deaths") && RunParams.Whole(given) is long value and >= 2 and <= 40 && value != 10 ? value : null;
+        features.Split(',').Contains("births-and-deaths") && RunParams.Whole(given) is long value and >= 2 and <= 40 && value != 20 ? value : null;
 
     /// <summary>A harshness worth keeping: one the engine takes, not the usual one, of a world with hard seasons. Mirrors <c>readHarshness</c>.</summary>
     public static long? Harshness(JsonNode? given, string features) =>

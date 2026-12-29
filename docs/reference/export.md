@@ -657,7 +657,7 @@ A world made with `--with moved-goods` has `features.supply`. Every amount is a 
 
 ## Births, deaths and moves (schema 91)
 
-A world made with `--with births-and-deaths` has `features.demography`. `meta.generation.naturalGrowth` is there when it is not 10.
+A world made with `--with births-and-deaths` has `features.demography`. `meta.generation.naturalGrowth` is there when it is not 20.
 
 | Field | Meaning |
 |---|---|

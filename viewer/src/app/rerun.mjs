@@ -46,7 +46,7 @@ export function readHarshness(given, features) {
 export const harshTag = (harshness) => (harshness === undefined ? '' : `-h${harshness}`);
 
 /** How fast villages grow by births alone when nobody says, in thousandths a year, and what the engine's `--growth` takes. */
-export const USUAL_GROWTH = 10, LEAST_GROWTH = 2, MOST_GROWTH = 40;
+export const USUAL_GROWTH = 20, LEAST_GROWTH = 2, MOST_GROWTH = 40;
 
 /** The growth as a setting, or nothing: only of a world with births and deaths. @param {unknown} given @param {string[]} [features] @returns {{ growth?: number }} */
 export function growthOf(given, features) {

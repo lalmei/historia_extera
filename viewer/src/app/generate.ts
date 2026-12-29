@@ -32,7 +32,7 @@ export interface RunParams {
   features?: string[];
   /** How hard bad seasons are, in a world with `hard-seasons`. Absent is the usual 100. */
   harshness?: number;
-  /** How fast villages grow by births alone, in a world with `births-and-deaths`. Absent is the usual 10. */
+  /** How fast villages grow by births alone, in a world with `births-and-deaths`. Absent is the usual 20. */
   growth?: number;
   /** Set by the generator when the reader's own files were used: that they were, never where they are. */
   ownData?: { digest: string; peoples: boolean; terrain: boolean };

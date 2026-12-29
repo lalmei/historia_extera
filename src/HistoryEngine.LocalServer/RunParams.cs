@@ -29,7 +29,7 @@ public sealed record RunParams(long Seed, long Years, long Civs, long Size, bool
     /// <summary>How hard bad seasons are, in a world with <c>hard-seasons</c>. Null for the usual 100.</summary>
     public long? Harshness { get; init; }
 
-    /// <summary>How fast villages grow by births alone, in a world with <c>births-and-deaths</c>. Null for the usual 10.</summary>
+    /// <summary>How fast villages grow by births alone, in a world with <c>births-and-deaths</c>. Null for the usual 20.</summary>
     public long? Growth { get; init; }
 
     public bool Orogen { get; init; }

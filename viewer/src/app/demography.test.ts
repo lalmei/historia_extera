@@ -13,9 +13,9 @@ test('the rows of a century are one, and add up to its change', () => {
 });
 
 test('the growth is kept only with its option, and when it is not the usual one', () => {
-  assert.deepEqual(growthOf('20', ['births-and-deaths']), { growth: 20 });
-  for (const given of [10, 1, 41, 2.5, '', null, undefined]) assert.deepEqual(growthOf(given, ['births-and-deaths']), {});
-  assert.deepEqual(growthOf(20, ['land']), {});
+  assert.deepEqual(growthOf('10', ['births-and-deaths']), { growth: 10 });
+  for (const given of [20, 1, 41, 2.5, '', null, undefined]) assert.deepEqual(growthOf(given, ['births-and-deaths']), {});
+  assert.deepEqual(growthOf(10, ['land']), {});
   assert.equal(growthTag(20) + growthTag(), '-g20');
   const params = { seed: 1, years: 50, civs: 3, size: 4096, eastWestPeriodic: false, features: ['births-and-deaths'], growth: 5 };
   assert.equal(paramsFromSearch(generatorSearch(params))?.growth, 5);

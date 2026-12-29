@@ -548,7 +548,7 @@ bring to a town only counts in what it can pay.
 
 Without it, a town far below its limit grows by up to 3.8% a year and one number says how many people it has. With it, everybody is born, dies, comes or leaves.
 
-- **Births and deaths.** A town knows how many of its people are infants, children, grown or old. A village with room grows by about 1% a year at best, and less in most years.
+- **Births and deaths.** A town knows how many of its people are infants, children, grown or old. A village with room grows by about 2% a year at best, and less in most years.
   `--growth` changes that, from 2 to 40 thousandths. A place that has lost a quarter of its people fills again faster.
 - **Half of all children die young.** 27% die before they are 1 and 46% before 15. Those are the averages of the past populations collected by
   [Volk and Atkinson (2013)](https://www.gwern.net/doc/history/2013-volk.pdf). The people the chronicle follows have the same risks.
@@ -562,12 +562,12 @@ Without it, a town far below its limit grows by up to 3.8% a year and one number
   plague they save 2 in 100 of those who would have died. A birth kills the mother in 1.5% of cases, near the
   [12 in 1,000 of English parishes](https://www.campop.geog.cam.ac.uk/blog/2024/09/19/childbirth-in-the-past/), against 2.2% without the feature.
 
-**The world fills much more slowly.** After 300 years it has about a fifth of the people it has without the feature, and after 600 about a quarter. There are fewer towns and
-fewer wars. At `--growth 20` it has as many people after 600 years as without the feature.
+**The world takes longer to fill.** After 300 years it has about half of the people it has without the feature, and after 600 years as many. There are fewer wars, and far fewer
+towns are abandoned. At `--growth 10` it stays much emptier: about a quarter of the people after 600 years.
 
 **In the export:** `features.demography`, with a row for every ten years. **In the viewer:** **Births, deaths and moves** on a town.
 
-**Limits.** 1% is an estimate: no source we found gives a rate for new villages with free land. The toll of the towns and the help of the apothecaries are estimates too. Men and
+**Limits.** 2% is an estimate, chosen so that a long history ends about as full as before: no source we found gives a rate for new villages with free land. The toll of the towns and the help of the apothecaries are estimates too. Men and
 women are not counted apart, and nobody is followed on the road.
 
 ## Features that only read it
