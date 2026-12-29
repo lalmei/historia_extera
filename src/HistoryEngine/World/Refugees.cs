@@ -65,7 +65,7 @@ internal static class Refugees
         exodus.Died = (int)(people * DetMath.Clamp01(DeathOnTheRoad(reason, walk, nowhere) * luck));
 
         double wild = nowhere ? 1.0 : DetMath.Clamp01((DrawnToTheWild(reason) + (turnedAway * 0.4)) * luck);
-        int gone = nowhere ? people - exodus.Died : (int)(people * wild);
+        int gone = nowhere ? people - exodus.Died : Math.Min((int)(people * wild), people - exodus.Died);
         if (gone < WorthTelling)
         {
             // Too few to live on their own. With no town to go to, that is the end of them.

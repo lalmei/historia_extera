@@ -188,6 +188,9 @@ public sealed partial class EarlyCenturiesTests
         }
 
         Assert.All(early.Groups, one => Assert.Equal(one.End == EarlyEnd.Settled, one.Home is not null));
+
+        // Whoever knows remedies can say which town they came from, even after their group split.
+        Assert.All(early.Groups.Where(one => one.KnowsRemedies), one => Assert.NotNull(early.RemediesFrom(one)));
         Assert.Contains(world.Chronicle.Events, one => one.Kind == EventKind.EarlyTradeBegan);
 
         EarlyCenturies free = Run(Pack(), true, 42, Dealing | WorldFeatures.FreePeoples).World.Peoples!.Early!;

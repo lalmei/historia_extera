@@ -204,10 +204,9 @@ public sealed partial class EarlyCenturies
         if (rng.NextInt(30) == 0) Marry(tie, group, town, rng);
 
         // What one town knows of herbs reaches another by way of those who live between them.
-        if (group.KnowsRemedies && rng.NextInt(60) == 0)
+        if (group.KnowsRemedies && rng.NextInt(60) == 0 && RemediesFrom(group) is { } from && from != town.Id)
         {
-            EarlyLesson? learned = group.Learned.Find(one => one.Skill == EarlySkill.Remedies && one.Town != town.Id);
-            if (learned?.Town is { } from) Practices.Bring(_world, town, Craft.Apothecary, year, from);
+            Practices.Bring(_world, town, Craft.Apothecary, year, from);
         }
 
         if (group.Temper != EarlyTemper.Open || group.Tribe is not null || year - tie.FromYear < LongTrade) return;
@@ -221,6 +220,17 @@ public sealed partial class EarlyCenturies
         Finish(group, year, EarlyEnd.Settled);
         tie.ToYear = year;
         group.Tied = null;
+    }
+
+    /// <summary>The town where a group learned its remedies, or where the group it parted from did.</summary>
+    internal EntityId? RemediesFrom(Group group)
+    {
+        for (Group? one = group; one is not null; one = one.Parent is { } parent ? _groups[parent] : null)
+        {
+            if (one.Learned.Find(lesson => lesson.Skill == EarlySkill.Remedies) is { } learned) return learned.Town;
+        }
+
+        return null;
     }
 
     private void Marry(Tie tie, Group group, Settlement town, IRng rng)

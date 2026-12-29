@@ -412,7 +412,8 @@ public sealed partial class EarlyCenturies
             Welcome(year);
         }
 
-        if (_living.Count == 0 && _tribes.TrueForAll(one => one.ToYear is not null) && _meetings.TrueForAll(one => one.ToYear is not null)) return;
+        if (_living.Count == 0 && _tribes.TrueForAll(one => one.ToYear is not null) && _meetings.TrueForAll(one => one.ToYear is not null)
+            && _ties.TrueForAll(one => one.ToYear is not null)) return;
 
         if (year > _world.Config.StartYear)
         {
