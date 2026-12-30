@@ -3,6 +3,7 @@ import '@fontsource-variable/alegreya';
 import '@fontsource/alegreya-sans/latin-400.css';
 import '@fontsource/alegreya-sans/latin-700.css';
 import '../styles.css';
+import Header from '../components/Header.astro';
 import { at, DOCS, EXAMPLE, REPO } from '../lib/site';
 
 interface Props { title: string; description: string; download?: boolean }
@@ -29,14 +30,7 @@ const card = new URL(at('world/card.jpg'), Astro.site);
   </head>
   <body>
     <a class="skip" href="#main">Skip to the page</a>
-    <header class="top">
-      <a class="mark" href={at('')}>Historia Extera</a>
-      <nav aria-label="Site">
-        <a href={at('download/')} aria-current={download ? 'page' : undefined}>Download</a>
-        <a href={DOCS}>Guide</a>
-        <a href={REPO}>Source</a>
-      </nav>
-    </header>
+    <Header download={download} />
     <main id="main"><slot /></main>
     <footer>
       <div>
@@ -46,7 +40,7 @@ const card = new URL(at('world/card.jpg'), Astro.site);
       <ul>
         <li><a href={at('download/')}>Download</a></li>
         <li><a href={EXAMPLE}>Example world</a></li>
-        <li><a href={DOCS}>Guide</a></li>
+        <li><a href={DOCS}>Docs</a></li>
         <li><a href={`${REPO}/releases`}>Releases</a></li>
         <li><a href={`${REPO}/issues`}>Report a problem</a></li>
         <li><a href={REPO}>Source code</a></li>

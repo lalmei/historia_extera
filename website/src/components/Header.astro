@@ -1,0 +1,83 @@
+---
+import { latestRelease } from '../lib/release';
+import { at, DOCS, EXAMPLE, REPO } from '../lib/site';
+
+/** The bar that stays at the top of every page. On a narrow screen its links fold into a menu. */
+interface Props { download?: boolean }
+const { download = false } = Astro.props;
+const { version, page } = await latestRelease();
+---
+<header class="top">
+  <div class="bar">
+    <a class="mark" href={at('')}><img src={at('icon.png')} alt="" width="32" height="32" />Historia Extera</a>
+    <a class="version" href={page} aria-label={`Version ${version}, what changed`}>v{version}</a>
+    <nav id="site-links" aria-label="Site">
+      <a href={DOCS}>Docs</a>
+      <a href={EXAMPLE}>Example world</a>
+      <a href={`${REPO}/releases`}>Releases</a>
+      <a class="fetch" href={at('download/')} aria-current={download ? 'page' : undefined}>Download</a>
+    </nav>
+    <a class="icon" href={REPO} aria-label="Source code on GitHub" title="Source code on GitHub">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z" /></svg>
+    </a>
+    <button class="icon menu" type="button" aria-label="Menu" aria-controls="site-links" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="lines" d="M4 7h16M4 12h16M4 17h16" /><path class="cross" d="m6 6 12 12M18 6 6 18" /></svg>
+    </button>
+  </div>
+</header>
+
+<script>
+  const top = document.querySelector<HTMLElement>('.top')!, menu = top.querySelector<HTMLButtonElement>('.menu')!;
+  const set = (open: boolean) => menu.setAttribute('aria-expanded', String(open));
+  const isOpen = () => menu.getAttribute('aria-expanded') === 'true';
+  menu.addEventListener('click', () => set(!isOpen()));
+  top.addEventListener('keydown', ({ key }) => {
+    if (key !== 'Escape' || !isOpen()) return;
+    set(false);
+    menu.focus();
+  });
+  document.addEventListener('click', ({ target }) => { if (!top.contains(target as Node)) set(false); });
+  top.addEventListener('focusout', ({ relatedTarget }) => {
+    if (relatedTarget && !top.contains(relatedTarget as Node)) set(false);
+  });
+</script>
+
+<style>
+  /* The bar reaches past the text column by its own padding, so the name lines up with the page below. */
+  .top { --pad: 1.1rem; position: fixed; inset: .75rem max(10px, calc(var(--side) - var(--pad))) auto; z-index: 5; color: var(--ice); }
+  .bar { display: flex; align-items: center; gap: .7rem; padding: .5rem var(--pad); border: 1px solid #ffffff24; border-radius: 16px; background: #0a2344eb; backdrop-filter: blur(12px); box-shadow: 0 10px 28px -14px #04122a; }
+  .mark { display: flex; align-items: center; gap: .6rem; }
+  .mark img { border-radius: 7px; }
+  .version { padding: .12rem .55rem; border: 1px solid #ffffff40; border-radius: 99px; font-size: .95rem; line-height: 1.35; font-variant-numeric: lining-nums tabular-nums; text-decoration: none; white-space: nowrap; }
+  .version:hover { background: #ffffff1f; }
+  nav { display: flex; flex: 1; align-items: center; gap: .2rem; margin-left: .6rem; }
+  nav a { padding: .5rem .8rem; border-radius: 8px; text-decoration: none; white-space: nowrap; }
+  nav a:hover { background: #ffffff1a; }
+  nav .fetch { margin-left: auto; background: var(--red); color: #fff; font-weight: 700; }
+  nav .fetch:hover { background: #b92d17; }
+  .icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; background: none; color: inherit; cursor: pointer; }
+  .icon:hover { background: #ffffff1a; }
+  .icon svg { width: 24px; fill: currentColor; }
+  .menu { display: none; }
+  .menu svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .menu[aria-expanded='false'] .cross, .menu[aria-expanded='true'] .lines { display: none; }
+  @media (max-width: 860px) {
+    .top { --pad: .6rem; }
+    .bar { flex-wrap: wrap; gap: 0; }
+    .mark { gap: .5rem; font-size: 1.2rem; }
+    .mark img { width: 30px; height: 30px; }
+    .version { margin: 0 auto 0 .5rem; }
+    .menu { display: grid; }
+    nav { display: none; order: 1; flex: 0 0 100%; flex-direction: column; align-items: stretch; margin: 0; padding: .4rem 0 .3rem; }
+    nav:has(~ .menu[aria-expanded='true']) { display: flex; }
+    nav a { padding: .7rem .8rem; }
+    nav .fetch { margin: .4rem 0 0; text-align: center; }
+    /* Without scripts nothing opens the menu, so its links stay in sight and the bar scrolls away with the page. */
+    @media (scripting: none) {
+      .top { position: relative; inset: auto; padding: 10px; background: var(--deep); }
+      .menu { display: none; }
+      nav { display: flex; flex-flow: row wrap; }
+    }
+  }
+  @media (max-width: 340px) { .version { display: none; } .mark { margin-right: auto; } }
+</style>

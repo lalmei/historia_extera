@@ -14,7 +14,7 @@ function read({ tag_name, published_at, html_url, assets }: Answer): Release {
     };
   };
   return {
-    version: tag_name, date: published_at, page: html_url,
+    version: tag_name.replace(/^v/, ''), date: published_at, page: html_url,
     dmg: ending('-macos-arm64.dmg'), macZip: ending('-macos-arm64.zip'), windows: ending('-windows-x64.zip'),
   };
 }

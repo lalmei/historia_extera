@@ -13,7 +13,7 @@ const files = [dmg, macZip, windows].filter((file) => file !== undefined);
     <img src={at('world/planet.webp')} alt="" width="1200" height="1200" />
     <div>
       <h1>Download Historia Extera</h1>
-      <p>Version {version.replace(/^v/, '')}, released {day}. <a href={release.page}>What changed</a></p>
+      <p>Version {version}, released {day}. <a href={release.page}>What changed</a></p>
       <p>Not sure yet? <a href={EXAMPLE}>Read an example world</a> in your browser, with nothing to install.</p>
     </div>
   </section>
@@ -23,7 +23,7 @@ const files = [dmg, macZip, windows].filter((file) => file !== undefined);
       <div>
         <h2 id="mac">macOS</h2>
         <p>macOS 14 or newer, on a Mac with Apple silicon.</p>
-        {dmg && <a class="button" href={dmg.url}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16" /></svg><span><b>Download for macOS</b><small>Disk image, {megabytes(dmg.bytes)}</small></span></a>}
+        {dmg && <a class="button" href={dmg.url}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16" /></svg><span><b>Download for macOS</b><small>Version {version}, disk image, {megabytes(dmg.bytes)}</small></span></a>}
         {macZip && <p class="other"><a href={macZip.url}>Or take the zip</a>, {megabytes(macZip.bytes)}</p>}
       </div>
       <ol>
@@ -37,7 +37,7 @@ const files = [dmg, macZip, windows].filter((file) => file !== undefined);
       <div>
         <h2 id="windows">Windows</h2>
         <p>64-bit Windows 10 or 11. A few copies of Windows 10 also need Microsoft’s free <a href="https://developer.microsoft.com/microsoft-edge/webview2/">WebView2 runtime</a>.</p>
-        {windows && <a class="button" href={windows.url}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16" /></svg><span><b>Download for Windows</b><small>Zip, {megabytes(windows.bytes)}</small></span></a>}
+        {windows && <a class="button" href={windows.url}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16" /></svg><span><b>Download for Windows</b><small>Version {version}, zip, {megabytes(windows.bytes)}</small></span></a>}
       </div>
       <ol>
         <li>Unzip the folder anywhere. There is nothing to install.</li>
