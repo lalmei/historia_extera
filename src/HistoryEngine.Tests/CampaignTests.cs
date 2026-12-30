@@ -18,6 +18,37 @@ public sealed class CampaignTests
 
     public CampaignTests(ITestOutputHelper output) => _output = output;
 
+    /// <summary>Somebody who died while a siege went on is not hurt, killed or honoured when it ends.</summary>
+    [Fact]
+    public void TheEndOfASiegeDoesNothingToTheDead()
+    {
+        WorldState world = HistoryRun.Execute(TestWorlds.Standard(42)).World;
+        int seen = 0;
+        foreach (Battle battle in world.Battles.Where(one => one.IsSiege && one.IsResolved))
+        {
+            foreach (EntityId id in battle.WitnessIds)
+            {
+                Figure figure = world.Figures[id];
+                CampaignMemory? memory = figure.Campaigns.Find(one => one.BattleId == battle.Id);
+                if (memory is null || figure.IsAlive || figure.DeathCause == DeathCause.Battle) continue;
+
+                CampaignFate before = memory.Fate;
+                (int? year, int injuries, int renown) = (figure.DeathYear, figure.Injuries.Count, memory.RenownGained);
+                memory.Fate = CampaignFate.Unresolved;
+                Campaigns.ResolveConsequences(world, battle, battle.Year);
+                Assert.Equal(CampaignFate.Unresolved, memory.Fate);
+                Assert.Equal((year, injuries, renown), (figure.DeathYear, figure.Injuries.Count, memory.RenownGained));
+                memory.Fate = before;
+                seen++;
+            }
+        }
+
+        Assert.True(seen > 5, $"Only {seen} were checked.");
+        Assert.All(
+            world.Chronicle.Events.Where(entry => entry.Kind == EventKind.FigureDied).GroupBy(entry => entry.Subject),
+            deaths => Assert.Single(deaths));
+    }
+
     /// <summary>
     /// A commander named on a battle is remembered for commanding it, on the side that took
     /// the field, and the memory agrees with who won.
@@ -252,6 +283,7 @@ public sealed class CampaignTests
         int nonCommanderDeaths = 0;
         int promotions = 0;
         int permanentInjuries = 0;
+        int lost = 0;
 
         foreach (ulong seed in Seeds)
         {
@@ -267,6 +299,14 @@ public sealed class CampaignTests
                     if (!battle.IsResolved)
                     {
                         Assert.Equal(CampaignFate.Unresolved, memory.Fate);
+                        continue;
+                    }
+
+                    if (memory.Fate == CampaignFate.Unresolved && battle.IsSiege && figure.DeathYear is { } died
+                        && figure.DeathCause != DeathCause.Battle && died <= (battle.EndYear ?? memory.Year))
+                    {
+                        // They did not live to see how it ended.
+                        lost++;
                         continue;
                     }
 
@@ -365,6 +405,8 @@ public sealed class CampaignTests
                 + $"unharmed {returned.GetValueOrDefault(role) * scale:F1} per 100.");
         }
 
+        _output.WriteLine($"{lost} died before the end of the siege they were in.");
+        Assert.True(lost > 0, "Nobody died during a siege.");
         Assert.True(nonCommanderWounds > 0, "No non-commander was wounded.");
         Assert.True(nonCommanderDeaths > 0, "No non-commander was killed.");
         Assert.True(promotions > 0, "No battle-earned renown led to promotion.");

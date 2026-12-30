@@ -9698,3 +9698,19 @@ Measured on seeds 2, 7, 11, 42 and 99, annals and chronicles included:
 | One person given for another, by seed | 1, 3, 0, 4, 1 | 4, 5, 0, 9, 9 |
 
 At 600 years the number of events differs from before the two slices by -5 in seed 7 and +31 in seed 42, for the reason given above.
+
+---
+
+## Nobody is hurt after their death — issue #440 (30 December 2026)
+
+Checking #440 again found five people, in five worlds of 600 years, whose likely day of death came before a wound of the same year. The estimate was
+right and the wound was wrong.
+
+**The end of a siege rolled for the dead.** Everybody in a besieged town is written down when the siege begins. When it ended, each of them could be
+wounded, killed or honoured, even those who had died in the meantime. In seed 11 somebody died of a plague in 371, and again of wounds later that year.
+
+**Now nothing more happens to them.** What became of them in that siege stays `Unresolved`, and their page says nothing about it. They are still named among those
+who were in it.
+
+Seeds 2, 7, 11, 42 and 99 over 600 years, before and after: 236,314 and 236,307 events. People, living towns, wars, famines and fallen realms are the same in all
+five. Nobody is wounded after their death or dies twice.

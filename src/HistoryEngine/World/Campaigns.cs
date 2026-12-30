@@ -153,6 +153,9 @@ public static class Campaigns
                 continue;
             }
 
+            // A siege can outlast somebody who was in it. Nothing more happens to them, and what became of them there stays unknown.
+            if (!figure.IsAlive) continue;
+
             double lossRate = LossRate(battle, memory.SideId);
             IRng consequence = world.Root
                 .Fork("battle-consequence", battle.Id.ToDiscriminator())
