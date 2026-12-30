@@ -14,7 +14,7 @@ const DAYS = 360, QUARTERS = 4;
 /** Kinds that go by the quarters of the year, for which day 0 is a date. The engine has the same list in `LikelyDays`. */
 const TIMED = new Set([
   'WorldCreated', 'CivilizationFounded', 'SettlementFounded', 'RegionClaimed', 'BattleFought', 'SiegeBegan', 'SiegeLifted',
-  'SettlementSacked', 'SettlementOccupied', 'PlagueBegan', 'PlagueSpread', 'HerdersAway', 'WorldEnded',
+  'SettlementSacked', 'SettlementOccupied', 'PlagueBegan', 'PlagueSpread', 'HerdersAway', 'HarvestLeftStanding', 'WorldEnded',
 ]);
 
 export interface PlacedEvent {

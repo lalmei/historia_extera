@@ -22,6 +22,7 @@ test('a day is known, estimated or not given', () => {
   assert.equal(dayOf(event(0, 'OfficeGranted')), null);
   assert.deepEqual(dayOf(event(0, 'BattleFought')), { day: 0, likely: false }, 'wars go by quarters, and the first begins on day 0');
   assert.deepEqual(dayOf(event(0, 'HerdersAway')), { day: 0, likely: false });
+  assert.deepEqual(dayOf(event(0, 'HarvestLeftStanding')), { day: 0, likely: false });
   assert.deepEqual(dayOf(event(0, 'PlagueAttended', { data: { season: 'winter' } })), { day: 0, likely: false });
 });
 
