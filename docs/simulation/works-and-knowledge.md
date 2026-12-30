@@ -98,6 +98,16 @@ ones from hearsay. In a town whose realm was in the war the writer may take its 
 more of them. A learned writer does this less often. When a town hears of the enemy's book about a war, its own next
 account of a war is about that one, so the two sides can be compared.
 
+The annals of a town and the chronicle of a realm tell at most ten things over their whole period, such as wars, long
+reigns, famines, plagues and fires. Births and journeys are left out of the book, and stay in the chronicle of the world.
+The writer remembers their own time. The years before come from a house of letters, from books, or from what people say,
+and the book ends by saying which.
+
+A chronicle may take the side of its realm: it enlarges a victory, blames the enemy and says little of a defeat. Annals
+are plainer, but complain when the realm takes the grain. Somebody who was not there may also give a deed to the ruler
+before or after the right one. The book does not know it, and the viewer does not point it out: compare it with the
+chronicle. A later hand can continue both kinds of book, in the same way.
+
 ### Who orders one
 
 A town can start a book if it is a capital, has a monastery, lives from trade, crafts or a shrine, or has a scribe. Each

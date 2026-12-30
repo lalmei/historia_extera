@@ -9,7 +9,7 @@ export, which is not part of this contract and is tied to one engine build. The 
 contain a complete generation recipe, so retain the original configuration and external terrain for
 reproduction.
 
-The current engine writes schema 92. The current viewer reads schemas 28 through 92. There is
+The current engine writes schema 93. The current viewer reads schemas 28 through 93. There is
 no checked-in JSON Schema file: the authoritative writer shape is
 `src/HistoryEngine/Serialization/WorldExport.cs`, and the matching consumer shape is
 `viewer/src/app/types.ts` plus `viewer/src/app/compat.ts`.
@@ -848,26 +848,30 @@ robbery on the road. Every step but `Start` is one journey of kind `Quest`, with
 `viaId`. How far a trail has been followed is not stored: it is the furthest `leadId` among all the
 quests for that artifact since it was last lost.
 
-## What a written life or campaign rests on (schemas 72 and 80)
+## What a written account rests on (schemas 72, 80 and 93)
 
-`artifacts[].tomeContents.basis` says how the writer of a `Biography`, or since schema 80 of a `Campaign`, came by it:
+`artifacts[].tomeContents.basis` says how the writer of a `Biography`, since schema 80 of a `Campaign`, and since schema 93 of `Annals` or a
+`RealmChronicle`, came by it:
 
 - `Witness`: the writer knew the person, wrote about themselves, or took the account down from the
-  person's own mouth. For a campaign, also somebody who fought in that war.
-- `Record`: the writer did not know them, and the town kept a book that names them.
+  person's own mouth. For a campaign, also somebody who fought in that war. For annals
+  and chronicles, somebody old enough to remember every fact the book tells.
+- `Record`: the writer did not know them, and the town kept a book that names them. For annals and
+  chronicles, a book on the subject or a house of letters, for the years the writer does not remember.
 - `Hearsay`: neither.
 
 It is absent on every other kind of book. It says what the writer had to go on, and nothing about
 whether a line is true: a witness can still give a wrong year.
 
-`artifacts[].tomeContents.slips` lists what a `Biography` or a `Campaign` has wrong, and why. It is absent when
+`artifacts[].tomeContents.slips` lists what a book with a `basis` has wrong, and why. A later hand can add to it in annals and chronicles. It is absent when
 nothing is. The book does not know it, and the viewer does not show it.
 
 | Field | Values |
 |---|---|
-| `kind` | `Year` (a year that moved), `Number` (a number of people that grew), `Culprit` (the wrong side is said to have begun the war), `Motive`, `Omission` (somebody close is left out) |
+| `kind` | `Year` (a year that moved), `Number` (a number of people that grew), `Culprit` (the wrong side is said to have begun the war), `Motive`, `Omission` (somebody close, or how a war or a revolt ended, is left out), `Person` (what one person did is given to another, schema 93) |
 | `cause` | `Memory` (a witness), `Copying` (a writer with books), `Retelling` (hearsay), `Loyalty` (the writer took a side) |
-| `aboutId` | the battle, the war or the person |
+| `aboutId` | the battle, the war, the person, the town or the realm. For `Person`, whoever it really was |
+| `givenToId?` | for `Person`, who the book names in their place |
 
 Round numbers, such as "about 1,600", are not slips.
 

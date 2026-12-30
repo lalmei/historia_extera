@@ -104,6 +104,7 @@ import {
   type Culture,
   type Dynasty,
   type EntityId,
+  type TomeContentKind,
   type TomeContents,
   type Figure,
   type Fortunes,
@@ -417,6 +418,13 @@ function SupportBreakdown({
     </div>
   );
 }
+
+/** A witness of a war or of a town's years need not have known one person: which words say so. */
+const WITNESS_OF: Partial<Record<TomeContentKind, string>> = {
+  Campaign: 'Campaign',
+  Annals: 'Years',
+  RealmChronicle: 'Years',
+};
 
 const SUPPORT_SUMMARY: Record<NonNullable<Settlement['support']>['principal'], string> = {
   Land: 'Fed chiefly by the country around it.',
@@ -1766,9 +1774,7 @@ export function ArtifactPage({ world, artifact }: { world: World; artifact: Arti
                     {translateIn(
                       language,
                       'entityPages',
-                      artifact.tomeContents.kind === 'Campaign' && artifact.tomeContents.basis === 'Witness'
-                        ? 'lifeBasis.CampaignWitness'
-                        : `lifeBasis.${artifact.tomeContents.basis}`,
+                      `lifeBasis.${artifact.tomeContents.basis === 'Witness' ? WITNESS_OF[artifact.tomeContents.kind] ?? '' : ''}${artifact.tomeContents.basis}`,
                     )}
                   </Field>
                 )}

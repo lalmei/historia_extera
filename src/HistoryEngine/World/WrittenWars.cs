@@ -257,7 +257,7 @@ internal static class WrittenWars
         battle.AttackerCommanderId == commander ? battle.AttackerId : battle.DefenderId;
 
     /// <summary>A number as somebody would give it: two figures from memory or a book, one from talk.</summary>
-    private static string About(int value, LifeBasis basis)
+    internal static string About(int value, LifeBasis basis)
     {
         int step = 1;
         int kept = basis == LifeBasis.Hearsay ? 10 : 100;

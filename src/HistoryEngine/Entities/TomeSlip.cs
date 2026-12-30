@@ -17,8 +17,11 @@ public enum TomeSlipKind
     /// <summary>The person is said to have wanted something else.</summary>
     Motive = 3,
 
-    /// <summary>Somebody close to the person is left out.</summary>
+    /// <summary>Somebody close to the person, or how a war or a revolt ended, is left out.</summary>
     Omission = 4,
+
+    /// <summary>What one person did is given to another.</summary>
+    Person = 5,
 }
 
 /// <summary>Why a book has something wrong. Explicit values: part of the export format.</summary>
@@ -42,5 +45,6 @@ public enum TomeSlipCause
 /// For whoever studies the engine or an export. The book itself does not know it, and nothing that shows the
 /// book says so: the chronicle stands beside it, and the reader compares.
 /// </remarks>
-/// <param name="AboutId">The battle, the war or the person it is wrong about.</param>
-public sealed record TomeSlip(TomeSlipKind Kind, TomeSlipCause Cause, EntityId AboutId);
+/// <param name="AboutId">What it is wrong about: a battle, a war, a person, a town, a realm. For <see cref="TomeSlipKind.Person"/>, whoever it really was.</param>
+/// <param name="GivenToId">The person the book names in their place. Only for <see cref="TomeSlipKind.Person"/>.</param>
+public sealed record TomeSlip(TomeSlipKind Kind, TomeSlipCause Cause, EntityId AboutId, EntityId? GivenToId = null);

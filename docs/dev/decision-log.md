@@ -9635,3 +9635,38 @@ the same stars throughout would wind up within a few turns. The pattern keeps pa
 
 **Two scenes and one star.** The opening has a worker of its own. The dust scene loads behind its last stage, where it
 shows only the star, at the same place and size, so the change from one to the other is not seen.
+
+---
+
+## Annals and chronicles tell a whole period — issue #425 (30 December 2026)
+
+Second slice of #425: the annals of a town and the chronicle of a realm. Itineraries and namesakes are left for the third.
+
+**Ten facts, and not the last five events.** These books gave the last four or five events of their subject, whatever they
+were. In a large town that was a birth and two journeys. `WrittenAnnals` weighs what happened over the whole period, and
+takes up to ten facts, spread over the years and not all of one sort. A plague that reached six towns is one fact, and so
+are bad harvests that follow each other. The event's own significance could not choose: one old town had 1,060 notable events.
+
+**Each fact has its own basis.** The writer remembers the years since they were eight. For the years before, they have the
+papers of a house of letters, the town's books, or talk. `tomeContents.basis` is `Witness` only if every fact told is remembered.
+
+**A court has a side.** A chronicle written for its realm, 80% of them with no learning and 45% with the most, counts
+more enemy dead, puts the blame on the enemy, and does not say how a lost war ended. Annals never do. They complain of the
+grain that was taken, but the fact is right.
+
+**One ruler for another.** A writer who was not there may give one deed to the ruler before or after: the deed nearest a change
+of ruler, within eight years. It is one at most each time somebody writes. Namesakes alone would have been too rare: 1 of
+43 second-hand lives had a grown one in the same realm. `TomeSlipKind.Person` says who it was, and `givenToId` who the book names.
+
+Measured on seeds 2, 7, 11, 42 and 99, before and after:
+
+| | 300 years | 600 years |
+|---|---|---|
+| Books, by seed | 17, 41, 27, 46, 31 (unchanged) | 37, 132, 69, 112, 134 (unchanged) |
+| Annals and chronicles, by seed | 19 in all | 3, 11, 2, 11, 11 |
+| Deeds given to the wrong ruler, by seed | 1, 3, 0, 4, 1 | 1, 5, 0, 6, 7 |
+| Events, by seed | unchanged in number | +0, +1, +0, +35, +0 |
+
+**A few events move, because these books are read.** A scribe picks the subject of a legend among the people the town's books
+name, and somebody who looks for a lost book reads them too. The books name other people now, so other legends are begun
+and other searches succeed. At 600 years this is 22 events in seed 7 and 56 in seed 42.

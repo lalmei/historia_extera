@@ -510,7 +510,10 @@ export function trade(ctx: Context, realm: Civilization): Page {
 
 // ---- Books and works ----
 
-/** Entries copied from the chronicle, year after year: the chronology has them already. */
+/**
+ * Entries copied from the chronicle, year after year: the chronology has them already. Since schema 93 annals and
+ * realm chronicles tell them in their own words, and have a `basis`.
+ */
 const COPIED = /^(?:Selected entries|Continuation(?:, .*)?|Recorded journey|Last record|Itinerary)$/;
 
 export function books(ctx: Context, realm: Civilization): Page {
@@ -537,7 +540,7 @@ function workFacts(ctx: Context, work: Artifact): string {
 function bookOf(ctx: Context, book: Artifact, truth = ctx.truthOf(book.id)): Block[] {
   const { world, w } = ctx;
   const contents = book.tomeContents!;
-  const told = contents.sections.filter(({ heading }) => !COPIED.test(heading));
+  const told = contents.sections.filter(({ heading }) => contents.basis !== undefined || !COPIED.test(heading));
   return [
     entry(book.id, plain(book.name)),
     words(`${capital(workFacts(ctx, book))}. ${ctx.mark(truth)}`),

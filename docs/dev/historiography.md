@@ -32,7 +32,8 @@ work's creation year. Other tome kinds are not compared by this first slice.
   separate copy editions or say which continuations reached them, so no such propagation
   is inferred.
 
-The current engine only continues annals and realm chronicles. Separate continuation
+Annals and realm chronicles have a basis and slips too, but no comparison (`WrittenAnnals`). The current engine only
+continues these two kinds. Separate continuation
 comparisons for campaign data are covered by synthetic tests; the measured campaign panel
 below does not contain a continuation.
 

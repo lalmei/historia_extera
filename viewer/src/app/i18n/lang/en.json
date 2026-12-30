@@ -1678,7 +1678,8 @@
       "Witness": "Memory, by someone who knew them",
       "Record": "Records kept in the town",
       "Hearsay": "Hearsay",
-      "CampaignWitness": "Memory, by someone who knew them or fought in the war"
+      "CampaignWitness": "Memory, by someone who knew them or fought in the war",
+      "YearsWitness": "Memory, by someone who lived through these years"
     },
     "retrospectivelyRecorded": "Retrospectively recorded",
     "revealed": "Revealed",

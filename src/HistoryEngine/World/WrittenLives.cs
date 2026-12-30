@@ -152,7 +152,7 @@ internal static class WrittenLives
     /// Whether a work tells a later writer anything. A tale does not, nor a life that was itself hearsay:
     /// whoever reads one knows what people said, and no more.
     /// </summary>
-    private static bool IsRecord(Artifact work) =>
+    internal static bool IsRecord(Artifact work) =>
         work.TomeContents is { Kind: not TomeContentKind.Legend, Basis: not LifeBasis.Hearsay };
 
     /// <summary>Whether the writer was old enough to remember them. Blood alone is no memory.</summary>
