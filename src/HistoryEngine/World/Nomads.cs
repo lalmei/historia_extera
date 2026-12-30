@@ -291,7 +291,7 @@ public sealed class NomadState
             }
             : 0.0;
 
-    /// <summary>How many camps graze a region.
+    /// <summary>How many camps graze a region.</summary>
     internal int Grazing(EntityId region)
     {
         int count = 0;

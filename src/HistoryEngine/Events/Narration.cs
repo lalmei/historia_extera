@@ -730,7 +730,7 @@ public static class Narration
         Set(EventKind.AshDimmedSun,
             "The ash of the eruption at {subject} dimmed the sun, and the next summers were cold everywhere.");
 
-Set(EventKind.HerdersBegan, "The people of {subject} live with their {data:beasts}: they winter there, and take the herds to {location} for the summer.");
+        Set(EventKind.HerdersBegan, "The people of {subject} live with their {data:beasts}: they winter there, and take the herds to {location} for the summer.");
         SetKeyed(EventKind.HerdersBegan, "desert", "The people of {subject} live between their wells and their pastures. In the good season they take their {data:beasts} to {location}.");
         SetKeyed(EventKind.HerdersBegan, "reindeer", "The people of {subject} live with the reindeer. They winter there, and follow the herds to {location} for the summer.");
         SetKeyed(EventKind.HerdersBegan, "coast", "The people of {subject} live by hunting and fishing. They winter there, and go to {location} for the summer.");

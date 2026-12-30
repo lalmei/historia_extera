@@ -251,7 +251,7 @@ public sealed record WorldExport(
     // Version 82 adds Tribes to the origins, what the groups learned and why they ended, and the EventKinds from 910 to 914 (#427).
     // Version 83 adds Ties to the origins, the guests and the home of a group, a PracticeOrigin, and the EventKinds from 915 to 923 (#427).
     // Version 84 adds Raids and Answers to the origins, and the EventKinds from 930 to 934 (#427).
-    // Version 85 adds four Occupations, the person who led a work to the extras of its event, and the EventKinds from 940 to 951 (#144).
+    // Version 85 adds four Occupations, the person who led a work to the extras of its event, and the EventKinds from 940 to 953 (#144).
     // Version 86 adds Parts to the year of a settlement, and names in the season of an event for places near the poles and in the tropics (#441).
     // Version 87 adds LikelyDay to an event (#440).
     // Version 88 adds Features.Nomads and the EventKinds from 960 to 966 (#428).
