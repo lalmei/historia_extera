@@ -1059,7 +1059,8 @@ public static class WorldExporter
                 Text: section.Text,
                 References: section.References.ToArray(),
                 Year: section.Year,
-                Entries: section.Entries is { Count: > 0 } ? section.Entries : null));
+                Entries: section.Entries is { Count: > 0 } ? section.Entries : null,
+                Claim: section.Claim is { } claim ? new ExportCarriedClaim(claim.ClaimantId, claim.ClaimId) : null));
         }
 
         var carries = new List<ExportCarriedClaim>(contents.Carries.Count);

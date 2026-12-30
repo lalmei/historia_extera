@@ -12,7 +12,7 @@ import type { ExportFeatures } from './features/index.ts';
  */
 
 /** The schema the current engine writes. `compat.ts` has the oldest one the viewer reads. */
-export const SCHEMA_VERSION = 94;
+export const SCHEMA_VERSION = 95;
 
 /**
  * Whether an event carries the history or merely records a life.
@@ -1508,6 +1508,8 @@ export interface TomeSection {
   year?: number;
   /** What happened in the years it covers, told or not, oldest first (schema 94). Only in annals and realm chronicles. */
   entries?: TomeEntry[];
+  /** The reading of the sky it gives (schema 95). Only in an account of the heavens. */
+  claim?: ClaimRef;
 }
 
 export type TomeEntryKind =

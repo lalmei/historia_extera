@@ -1658,6 +1658,23 @@
     "invalidYears": "Enter years from {first} to {last}, earliest first."
   },
   "historiography": {
+    "sky": {
+      "title": "The book and the sky",
+      "intro": "Beside what this book gives of the comets, what became of each reading and when the comet was next written down.",
+      "said": "What the book says",
+      "record": "What came of it",
+      "verdict": {
+        "Confirmed": "Borne out in {year}.",
+        "Refuted": "Proved wrong in {year}.",
+        "Standing": "The year they named had not come yet.",
+        "Untested": "The year they named lies beyond the record.",
+        "NotTestable": "Not a thing the sky could answer."
+      },
+      "again": "Written down again in {years}.",
+      "more": "Written down again in {years} and later.",
+      "never": "Nobody wrote it down again.",
+      "open": "See the reading"
+    },
     "account": {
       "beforeSubject": "This account follows ",
       "betweenEntities": " in ",

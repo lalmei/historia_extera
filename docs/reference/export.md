@@ -9,7 +9,7 @@ export, which is not part of this contract and is tied to one engine build. The 
 contain a complete generation recipe, so retain the original configuration and external terrain for
 reproduction.
 
-The current engine writes schema 94. The current viewer reads schemas 28 through 94. There is
+The current engine writes schema 95. The current viewer reads schemas 28 through 95. There is
 no checked-in JSON Schema file: the authoritative writer shape is
 `src/HistoryEngine/Serialization/WorldExport.cs`, and the matching consumer shape is
 `viewer/src/app/types.ts` plus `viewer/src/app/compat.ts`.
@@ -888,6 +888,12 @@ passage, up to the end of the world. Neither is a mark: a book of ten lines alwa
 | `year` | when it happened, whatever year the book gives |
 | `until?`, `towns?`, `dead?` | for a hunger or a sickness, its last year and how many towns it came to. `dead` is what the record says |
 | `told?` | where the passage tells it: the `year` the book gives, and `from` and `length` in its `text`. Absent where it is left out |
+
+### Readings of the sky in a book (schema 95)
+
+A `Cosmology` is an account of the heavens. Its `subjectId` is a faith, or a realm when the book was written from the realm's own register of
+comets. A passage that gives one reading has `sections[].claim` (`claimantId`, `claimId`), which is also in `carries`. The text says how the reading
+ended only if the sky had answered by the year of the book. `figures[].claims` has the answer in every case.
 
 ## Legends, and what an account says (schema 75)
 

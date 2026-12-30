@@ -123,7 +123,7 @@ public static class Tomes
                 world, settlement, civilization, rng, year, learning, figures, campaigns,
                 artifacts, religion, dedications, hands);
 
-        contents.CopyLimit = CopyLimit(world, settlement, civilization, artifactId, contents.Kind, patron);
+        contents.CopyLimit = CopyLimit(world, settlement, civilization, artifactId, contents, patron);
 
         // The kinds of work a reading of the sky is actually entered in, and the only way one
         // outlives the person who made it. A biography of a general is not how a realm comes by a
@@ -346,14 +346,21 @@ public static class Tomes
 
         possible.Add(TomeContentKind.Annals);
 
+        // A register of comets is material for a book on the sky, as rulers and campaigns are for theirs (#214). It moves the odds of the kind,
+        // never the number of books. Somebody learned may write from the register alone, and so may a town with no faith.
+        double register = SkyBooks.Of(world, civilization.Id, year).Weight;
+        double sky = (religion is null ? 0.0 : 0.08 + (learning * 0.08)) + (register * 0.14);
+        EntityId subject = EntityId.None;
+
         TomeContentKind kind;
         if (dedications.Count > 0 && rng.Fork("dedication").Chance(0.10))
         {
             kind = TomeContentKind.Dedication;
         }
-        else if (religion is not null && rng.Fork("cosmology").Chance(0.08 + (learning * 0.08)))
+        else if (rng.Fork("cosmology").Chance(sky))
         {
             kind = TomeContentKind.Cosmology;
+            if (religion is null || rng.Fork("register").Chance(register * learning * 0.5)) subject = civilization.Id;
         }
         else if (rng.Fork("realm").Chance(0.12))
         {
@@ -370,7 +377,7 @@ public static class Tomes
 
         return Write(
             world, settlement, civilization, rng, year, learning, kind,
-            EntityId.None, EntityId.None, figures, campaigns, artifacts, religion, dedications, hands);
+            subject, EntityId.None, figures, campaigns, artifacts, religion, dedications, hands);
     }
 
     private static TomeContents Requested(
@@ -423,8 +430,10 @@ public static class Tomes
                 => ReligiousRite(world, religion, year),
             TomeContentKind.ReligiousTeaching when religion is not null
                 => ReligiousTeaching(world, religion, year),
-            TomeContentKind.Cosmology when religion is not null
-                => Cosmology(world, religion, year, rng, learning),
+            TomeContentKind.Cosmology when religion is null || subject == civilization.Id
+                => Register(world, civilization, year, rng, learning),
+            TomeContentKind.Cosmology
+                => Cosmology(world, civilization, religion, year, rng, learning),
             TomeContentKind.Dedication when PickDedication(world, rng, subject, dedications) is HolySite site
                 => Dedication(world, site, year),
             TomeContentKind.Itinerary when PickTraveller(world, rng, subject, figures, year) is Figure traveller
@@ -576,7 +585,7 @@ public static class Tomes
     {
         if (!Crafts.Supports(world, binder, Craft.Goldsmith)) return false;
 
-        double chance = IlluminationChance + (IsReligious(contents.Kind) ? ReligiousIllumination : 0.0);
+        double chance = IlluminationChance + (IsReligious(contents) ? ReligiousIllumination : 0.0);
         return world.Root
             .Fork("tome.illumination", artifact.Id.ToDiscriminator())
             .Fork("year", year)
@@ -660,7 +669,7 @@ public static class Tomes
         Settlement settlement,
         Civilization civilization,
         EntityId artifactId,
-        TomeContentKind kind,
+        TomeContents contents,
         Figure? patron)
     {
         CultureValues values = world.CultureOf(civilization).Values;
@@ -672,7 +681,7 @@ public static class Tomes
             + (values.Mercantile * 0.08)
             + (learning * 0.08);
 
-        if (IsReligious(kind)) eligibility += 0.08;
+        if (IsReligious(contents)) eligibility += 0.08;
         if (Copies(world, settlement)) eligibility += 0.06;
         eligibility += 0.14 * DetMath.Clamp01(Literacy.Readers(settlement) / BusyReaders);
         if (KnowsByWriting(world, settlement)) eligibility += 0.06;
@@ -682,7 +691,7 @@ public static class Tomes
         int limit = 1;
         if (rng.Chance(0.48 + (values.Mercantile * 0.12))) limit++;
         if (rng.Chance(0.18 + (values.Tradition * 0.12))) limit++;
-        if (rng.Chance(0.05 + (IsReligious(kind) ? 0.05 : 0.0))) limit++;
+        if (rng.Chance(0.05 + (IsReligious(contents) ? 0.05 : 0.0))) limit++;
         if (Copies(world, settlement) && rng.Chance(0.45 + (learning * 0.25))) limit++;
         if (patron is not null && patron.Disposition.Values.Learning >= 0.72 && rng.Chance(0.40))
         {
@@ -690,7 +699,7 @@ public static class Tomes
         }
 
         // Whoever wants a handbook of glazing blows glass: being read more widely finds it no more of them.
-        if (Manuals.IsManual(kind)) return Math.Min(limit, 1);
+        if (Manuals.IsManual(contents.Kind)) return Math.Min(limit, 1);
 
         // Each further copy has to find readers the last one did not reach.
         int wanted = Literacy.Readers(world, civilization) / ReadersPerCopy;
@@ -734,7 +743,7 @@ public static class Tomes
         WorldState world, TomeContents contents, IReadOnlyList<Settlement> sources)
     {
         double chance = 0.13
-            + (IsReligious(contents.Kind) ? 0.03 : 0.0)
+            + (IsReligious(contents) ? 0.03 : 0.0)
             + Letters.Circulation(contents.Author);
 
         foreach (Settlement source in sources)
@@ -782,7 +791,7 @@ public static class Tomes
             {
                 double distance = world.Distance(source.X, source.Z, destination.X, destination.Z);
                 bool sameRealm = source.CivilizationId == destination.CivilizationId;
-                bool faithRoute = IsReligious(contents.Kind)
+                bool faithRoute = IsReligious(contents)
                     && source.ReligionId == contents.SubjectId
                     && destination.ReligionId == contents.SubjectId
                     && distance <= Diplomacy.ContactRange * 1.5;
@@ -866,11 +875,12 @@ public static class Tomes
             or TomeContentKind.Annals
             or TomeContentKind.RealmChronicle;
 
-    private static bool IsReligious(TomeContentKind kind) =>
-        kind is TomeContentKind.ReligiousRite
-            or TomeContentKind.ReligiousTeaching
-            or TomeContentKind.Cosmology
-            or TomeContentKind.Dedication;
+    private static bool IsReligious(TomeContents contents) => contents.Kind switch
+    {
+        TomeContentKind.ReligiousRite or TomeContentKind.ReligiousTeaching or TomeContentKind.Dedication => true,
+        TomeContentKind.Cosmology => contents.SubjectId.Kind == EntityKind.Religion,
+        _ => false,
+    };
 
     private static bool IsBookHub(WorldState world, Settlement settlement) =>
         settlement.Specialization is SettlementSpecialization.Trade
@@ -1050,6 +1060,12 @@ public static class Tomes
                 subject = patron.Id;
             }
         }
+        else if (who is PatronKind.Scribe or PatronKind.Ruler
+            && rng.Fork("sky").Chance(SkyBooks.Of(world, civilization.Id, year).Weight * (0.08 + (learning * 0.17))))
+        {
+            kind = TomeContentKind.Cosmology;
+            subject = civilization.Id;
+        }
         else if (who == PatronKind.Scribe)
         {
             Figure? traveller = FirstTraveller(world, civilization, year);
@@ -1122,7 +1138,7 @@ public static class Tomes
             seat,
             ArtifactKind.Tome,
             author.Id,
-            IsReligious(kind) ? seat.ReligionId : EntityId.None,
+            IsReligious(contents) ? seat.ReligionId : EntityId.None,
             year,
             patron.Id,
             contents,
@@ -2053,7 +2069,7 @@ public static class Tomes
     /// wrongly — which is the same bargain the rest of a tome makes with what it knows.
     /// </remarks>
     private static string Wanderers(
-        WorldCosmology sky, IRng rng, double learning, int year, Religion religion)
+        WorldCosmology sky, IRng rng, double learning, int since, string counting = "the rite counts")
     {
         CompanionPlanet? ringed = null;
         foreach (CompanionPlanet body in sky.Companions)
@@ -2073,7 +2089,7 @@ public static class Tomes
         string moons = companions switch
         {
             0 => "The scribes record no lesser light at all: the nights here are stars and nothing nearer.",
-            1 => "One lesser light crosses the nights, and the rite counts its months.",
+            1 => "One lesser light crosses the nights, and " + counting + " its months.",
             _ => "The scribes count " + companions.ToString(CultureInfo.InvariantCulture)
                  + " lesser lights crossing the nights, each on its own month.",
         };
@@ -2087,7 +2103,7 @@ public static class Tomes
         // world turns once for every time round it. A faith writes down what it sees.
         bool overhead = ringed.Role == CompanionRole.HostGiant;
 
-        if (Misremembers(rng, learning, Math.Max(8, year - religion.FoundedYear)))
+        if (Misremembers(rng, learning, Math.Max(8, since)))
         {
             return overhead
                 ? moons + " Of the great body overhead the copies disagree: some draw a girdle "
@@ -2107,16 +2123,12 @@ public static class Tomes
     }
 
     private static TomeContents Cosmology(
-        WorldState world, Religion religion, int year, IRng rng, double learning)
+        WorldState world, Civilization civilization, Religion religion, int year, IRng rng, double learning)
     {
         WorldFlavour flavour = world.Flavour;
         WorldCosmology sky = flavour.Cosmology;
         FaithCharacter faith = religion.Character;
         var references = new List<EntityId> { religion.Id };
-
-        string seat = flavour.Kind == WorldKind.Moon
-            ? flavour.Name + " is taught as a lesser body circling " + (flavour.ParentName ?? "a greater world")
-            : flavour.Name + " is taught as a world set in its own course";
 
         string lights = "The greater light returns in "
                         + sky.OrbitalPeriodDays.ToString("0", CultureInfo.InvariantCulture)
@@ -2142,7 +2154,7 @@ public static class Tomes
                 "The " + religion.Name + " holds that several powers share the keeping of the sky.",
         };
 
-        string wanderers = Wanderers(sky, rng, learning, year, religion);
+        string wanderers = Wanderers(sky, rng, learning, year - religion.FoundedYear);
 
         HostGalaxy galaxy = sky.Galaxy;
         string host = galaxy.Blueprint.IsElliptical
@@ -2158,14 +2170,53 @@ public static class Tomes
             new[]
             {
                 religion.Canon is { Gods.Count: > 0 } told ? Pantheon(religion, told) : ReligionOrigins(world, religion, year),
-                Section("The world", seat + ". " + world.Flavour.Designation + " is the name the scribes use.", references),
+                Section("The world", Seat(flavour), references),
                 Section("The host", host, religion.Id),
                 Section("The lights", lights, religion.Id),
                 Section("The wanderers", wanderers, religion.Id),
+            }
+            .Concat(SkyBooks.Readings(world, civilization.Id, year))
+            .Append(
                 religion.Canon is { Beliefs.Count: > 0 } own
                     ? Section(own.Beliefs[0].Title, own.Beliefs[0].Text, religion.Id)
-                    : Section("Teaching", order, religion.Id),
-            },
+                    : Section("Teaching", order, religion.Id))
+            .ToArray(),
+            year);
+    }
+
+    private static string Seat(WorldFlavour flavour) =>
+        (flavour.Kind == WorldKind.Moon
+            ? flavour.Name + " is taught as a lesser body circling " + (flavour.ParentName ?? "a greater world")
+            : flavour.Name + " is taught as a world set in its own course")
+        + ". " + flavour.Designation + " is the name the scribes use.";
+
+    /// <summary>A book on the sky written from the realm's own register, with no faith in it (#214).</summary>
+    private static TomeContents Register(
+        WorldState world, Civilization civilization, int year, IRng rng, double learning)
+    {
+        SkyBooks.Register register = SkyBooks.Of(world, civilization.Id, year);
+        WorldCosmology sky = world.Flavour.Cosmology;
+        string kept = register.Sightings == 0
+            ? "Nobody in " + civilization.Name + " had written of a comet before."
+            : "The register of " + civilization.Name + " begins in " + register.FirstYear.ToString(CultureInfo.InvariantCulture)
+              + ", and a comet is entered in it " + (register.Sightings == 1
+                  ? "once."
+                  : register.Sightings.ToString(CultureInfo.InvariantCulture) + " times.");
+        string lights = "The greater light returns in " + sky.OrbitalPeriodDays.ToString("0", CultureInfo.InvariantCulture) + " days.";
+
+        return new TomeContents(
+            TomeContentKind.Cosmology,
+            civilization.Id,
+            EntityId.None,
+            new[]
+            {
+                Section("The register", kept, civilization.Id),
+                Section("The world", Seat(world.Flavour), civilization.Id),
+                Section("The lights", lights, civilization.Id),
+                Section("The wanderers", Wanderers(sky, rng, learning, year - register.FirstYear, "the scribes count"), civilization.Id),
+            }
+            .Concat(SkyBooks.Readings(world, civilization.Id, year))
+            .ToArray(),
             year);
     }
 

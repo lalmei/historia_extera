@@ -9733,3 +9733,37 @@ lived there. A chronicle tells the end of its own towns and of realms it fought.
 realm that once held it. Over 600 years, on five seeds, the books tell all 9 realms that fell in their view and 29 abandonments out of 53.
 
 The number of events in each of the five worlds is the same as before. The text of the books changes, so the golden moves, and the schema goes to 94.
+
+---
+
+## A realm that watched the sky writes about it — issue #214 (30 December 2026)
+
+A realm could note comets for centuries and be no likelier to write an account of the heavens. When it wrote one, the book carried the readings
+in the data and said nothing of them.
+
+**A register is material.** Sightings and readings held count together, and eight of them give all they can give. The odds that a book is about the sky go
+from 8 to 16% up to 22 to 30%, by the learning of the town. A scribe or a ruler who orders a book may also ask for one. Only the kind of book moves.
+
+**A book tells what was held.** At most three readings: another comet before another opinion on the same one, a counted return before a guess,
+the newest first. A wrong reading is given as it was held. If the comet had already come back too soon, the book knows.
+
+**A faith is no longer needed.** A learned hand may write from the register alone, and the book is then about the realm. Books of a faith keep their
+own teaching, with the readings among it.
+
+Ten worlds of 600 years (seeds 2, 6, 7, 11, 17, 29, 42, 46, 47 and 99):
+
+| | Before | After |
+|---|---:|---:|
+| Books | 993 | 993 |
+| Accounts of the heavens | 52 | 105 |
+| Of these, carrying a reading | 34 (65%) | 81 (77%) |
+| Of these, telling it in the text | 0 | 81 |
+| About a realm, without a faith | 0 | 47 |
+| Share of books on the sky, realms with no sighting | 3.9% | 3.9% |
+| with 1 to 7 sightings | 4.7% | 9.7% |
+| with 8 or more | 6.0% | 13.0% |
+
+Events go from 473,212 to 473,121. Seed 42 has no comet anybody could see, and its books on the sky are as before.
+
+The three kinds that the issue found missing (rites, teachings, histories of things) are written now, so nothing was changed for them.
+The schema goes to 95 for the reading a passage gives. The golden does not move, since seed 42 has no comet to read.

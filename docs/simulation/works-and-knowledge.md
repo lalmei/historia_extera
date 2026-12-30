@@ -212,6 +212,11 @@ A watcher may also say what the comet is. Such a **claim** has one of two forms:
 Piety and zealotry make the mythic form more likely. A living author who is proved right gains by it, and one proved
 wrong is humiliated and may gain a rival.
 
+**Books on the sky.** The more a realm has written of comets, the more often a book made there is an account of the heavens: about one in 25 with
+no register, one in eight with a long one. The number of books does not change. Such a book gives up to three readings the realm
+holds, with the years the comet was seen, right or wrong. It says how a reading ended only if that was already known. Most of these books belong to a
+faith, but somebody learned may write one from the register alone. The page of the book puts each reading beside what became of it.
+
 ## How a reading travels
 
 What a claim says about the sky is a reading of it, and readings can spread. A realm **holds** one while its author

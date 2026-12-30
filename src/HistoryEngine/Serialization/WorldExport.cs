@@ -262,7 +262,10 @@ public sealed record WorldExport(
     // Version 93 gives annals, realm chronicles and itineraries a Basis and Slips, and adds TomeSlipKind.Person and TomeSlip.GivenToId (#425).
     // Version 94 adds Entries to a section of annals and realm chronicles, what happened in its years and where it tells it, and After to
     // TomeContents (#209).
-    public const int CurrentSchemaVersion = 94;
+    //
+    // Version 95 adds Claim to a section of an account of the heavens, the reading that passage gives. Such a work may now be about a realm
+    // instead of a faith (#214).
+    public const int CurrentSchemaVersion = 95;
 }
 
 public sealed record ExportMeta(
@@ -1144,7 +1147,8 @@ public sealed record ExportTomeSection(
     string Text,
     IReadOnlyList<EntityId> References,
     int Year,
-    IReadOnlyList<TomeEntry>? Entries = null);
+    IReadOnlyList<TomeEntry>? Entries = null,
+    ExportCarriedClaim? Claim = null);
 
 /// <summary>Where an artifact was, from a given year, and how it got there.</summary>
 /// <param name="Fate">What became of it (#229), on the entry that records a loss and on no other.</param>
