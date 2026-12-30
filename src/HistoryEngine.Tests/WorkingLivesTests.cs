@@ -111,6 +111,16 @@ public sealed class WorkingLivesTests
         On.Value.World.Chronicle.Events.Select(entry => entry.ToString()), Run(Both).World.Chronicle.Events.Select(entry => entry.ToString()));
 
     [Fact]
+    public void APartnershipEndsWithADeath()
+    {
+        WorldState world = On.Value.World;
+        Assert.Contains(Turns(world), entry => entry.Kind == EventKind.PartnersMade
+            && (world.Figures[entry.Subject].DeathYear < world.EndYear - 1 || world.Figures[entry.Object].DeathYear < world.EndYear - 1));
+        Assert.All(world.Features.WorkingLives!.Lives.Values.Where(life => !life.Partner.IsNone), life =>
+            Assert.True(world.Figures[life.Partner].DeathYear is null || world.Figures[life.Partner].DeathYear >= world.EndYear - 1));
+    }
+
+    [Fact]
     public void AHistoryPutDownAndTakenUpAgainIsTheSame()
     {
         string directory = Directory.CreateTempSubdirectory("historia-working-lives-").FullName;

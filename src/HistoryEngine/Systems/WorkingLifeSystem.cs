@@ -25,6 +25,13 @@ public sealed class WorkingLifeSystem : ISystem
     {
         int year = now.Year;
         WorkingLifeState state = world.Features.WorkingLives ??= new WorkingLifeState();
+
+        // Before anybody's turn, so that whoever is left can find another partner this year.
+        foreach (WorkingLife life in state.Lives.Values)
+        {
+            if (!life.Partner.IsNone && !world.Figures[life.Partner].IsAlive) life.Partner = EntityId.None;
+        }
+
         var harm = new DetMap<EntityId, (string To, double Share, EventKind Source)>();
         var taken = new DetMap<EntityId, bool>();
         Read(world, year, harm, taken);
