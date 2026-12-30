@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using HistoryEngine.Core;
 using HistoryEngine.Entities;
 using HistoryEngine.Events;
@@ -7,7 +8,8 @@ namespace HistoryEngine.World;
 
 /// <summary>Writes the annals of a town and the chronicle of a realm as somebody there could have written them (#425).</summary>
 /// <remarks>
-/// <para><b>The whole period, and only what mattered in it.</b> Up to ten facts: wars, reigns, famines, plagues, fires.
+/// <para><b>The whole period, and only what mattered in it.</b> Up to ten facts: wars, reigns, famines, plagues, fires, and
+/// the end of a town or a realm. A book kept elsewhere can tell the end of its own.
 /// A birth or a journey stays in the world's own chronicle, and out of the book.</para>
 ///
 /// <para><b>What the writer lived through is one thing, and what came before is another.</b> Each fact has its own
@@ -43,7 +45,8 @@ internal static class WrittenAnnals
     /// <param name="Order">Where it stands among the events.</param>
     /// <param name="Realm">Whose ruler it happened under, or none where the book does not say.</param>
     private sealed record Fact(
-        int Year, int Last, int Order, double Weight, string Sort, EntityId About, EntityId Realm, Action<Voice> Tell);
+        int Year, int Last, int Order, double Weight, TomeEntryKind Sort, EntityId About, EntityId Realm, Action<Voice> Tell,
+        Toll? Toll = null, int Dead = 0);
 
     private sealed record Reign(Figure Ruler, int Year, int Order);
 
@@ -138,7 +141,7 @@ internal static class WrittenAnnals
         IRng account = rng.Fork("continuation");
         bool court = contents.Kind == TomeContentKind.RealmChronicle;
         LifeBasis older = Sources(world, town, contents.SubjectId, year, out _, out _);
-        (string text, List<EntityId> refs, List<TomeSlip> slips, _) = Entries(
+        (string text, List<EntityId> refs, List<TomeSlip> slips, _, List<TomeEntry> entries) = Entries(
             world, town, contents.Kind, contents.SubjectId, since, year, account, learning, patron, older,
             court && TakesASide(account, learning), FactsContinued);
         contents.Slips = contents.Slips.Concat(slips).ToList();
@@ -146,7 +149,7 @@ internal static class WrittenAnnals
         return Tomes.Section(
             "Continuation, " + Number(year),
             text.Length > 0 ? text : "Nothing of note is entered for these years.",
-            refs) with { Year = year };
+            refs) with { Year = year, Entries = entries };
     }
 
     private static TomeContents Bind(
@@ -164,10 +167,10 @@ internal static class WrittenAnnals
         string empty)
     {
         LifeBasis older = Sources(world, town, subject, year, out List<Artifact> works, out HouseOfLetters? house);
-        (string text, List<EntityId> refs, List<TomeSlip> slips, bool witnessed) = Entries(
+        (string text, List<EntityId> refs, List<TomeSlip> slips, bool witnessed, List<TomeEntry> entries) = Entries(
             world, town, kind, subject, founded - 1, year, account, learning, hands.Writer, older, loyal, FactsTold);
         refs.Insert(0, subject);
-        sections.Add(Tomes.Section("Selected entries", text.Length > 0 ? text : empty, refs));
+        sections.Add(Tomes.Section("Selected entries", text.Length > 0 ? text : empty, refs) with { Entries = entries });
 
         LifeBasis basis = witnessed ? LifeBasis.Witness : older;
         sections.Add(Closing(world, town, hands.Writer, founded, year, basis, works, house));
@@ -237,7 +240,7 @@ internal static class WrittenAnnals
     // The entries
     // -----------------------------------------------------------------------
 
-    private static (string Text, List<EntityId> Refs, List<TomeSlip> Slips, bool Witnessed) Entries(
+    private static (string Text, List<EntityId> Refs, List<TomeSlip> Slips, bool Witnessed, List<TomeEntry> Entries) Entries(
         WorldState world,
         Settlement town,
         TomeContentKind kind,
@@ -282,7 +285,8 @@ internal static class WrittenAnnals
             told.Add((when, fact, voice));
         }
 
-        var lines = new List<string>();
+        var text = new StringBuilder();
+        var where = new Dictionary<Fact, TomeEntryText>(ReferenceEqualityComparer.Instance);
         var refs = new List<EntityId>();
         int last = int.MinValue;
         EntityId named = EntityId.None;
@@ -291,7 +295,7 @@ internal static class WrittenAnnals
             // A ruler is named once, and again only after somebody else. A wrong one is always named, or nobody could see it.
             Figure? real = RulerAt(fact, reigns);
             Figure? ruler = fact == wrong?.Fact ? wrong.Value.Ruler : real;
-            if (fact.Sort is "reign" or "house")
+            if (fact.Sort is TomeEntryKind.Reign or TomeEntryKind.House)
             {
                 named = voice.Named[0];
             }
@@ -302,16 +306,55 @@ internal static class WrittenAnnals
                 if (ruler != real) slips.Add(new TomeSlip(TomeSlipKind.Person, WrittenLives.CauseOf(voice.Basis), real!.Id, ruler.Id));
             }
 
-            if (at != last) lines.Add(Number(at) + ":");
+            if (text.Length > 0) text.Append(' ');
+            if (at != last) text.Append(Number(at)).Append(": ");
             last = at;
-            lines.AddRange(voice.Sentences);
+            string said = string.Join(" ", voice.Sentences);
+            where[fact] = new TomeEntryText(at, text.Length, said.Length);
+            text.Append(said);
             refs.AddRange(voice.Named);
         }
 
-        return (string.Join(" ", lines), refs, slips, witnessed && (told.Count > 0 || writer is not null));
+        List<TomeEntry> entries = Once(facts, where.ContainsKey)
+            .Select(fact => Entry(fact) with { Told = where.TryGetValue(fact, out TomeEntryText? words) ? words : null })
+            .ToList();
+        return (text.ToString(), refs, slips, witnessed && (told.Count > 0 || writer is not null), entries);
 
         LifeBasis BasisOf(Fact fact) =>
             writer is not null && fact.Year >= writer.BirthYear + MemoryAge ? LifeBasis.Witness : older;
+    }
+
+    /// <summary>
+    /// The facts in order. A new house and its first ruler are one coronation, so the one that is not told goes when both are there.
+    /// </summary>
+    private static IEnumerable<Fact> Once(List<Fact> facts, Func<Fact, bool> told) =>
+        facts.Where(fact => told(fact) || !facts.Exists(other => other.Year == fact.Year && (fact.Sort, other.Sort) switch
+            {
+                (TomeEntryKind.House, TomeEntryKind.Reign) => true,
+                (TomeEntryKind.Reign, TomeEntryKind.House) => told(other),
+                _ => false,
+            }))
+            .OrderBy(fact => fact.Year).ThenBy(fact => fact.Order);
+
+    private static TomeEntry Entry(Fact fact) => new(
+        fact.Sort,
+        fact.About,
+        fact.Year,
+        fact.Toll is { Years: > 1 } toll ? fact.Year + toll.Years - 1 : null,
+        fact.Toll?.Towns.Count,
+        (fact.Toll?.Dead ?? fact.Dead) is > 0 and int dead ? dead : null);
+
+    /// <summary>What happened after the last passage of one of these books, up to the last year of the world (#209).</summary>
+    public static IReadOnlyList<TomeEntry> After(WorldState world, TomeContents contents, int end)
+    {
+        int since = contents.Sections.Max(section => section.Year);
+        if (since >= end) return Array.Empty<TomeEntry>();
+
+        var reigns = new Dictionary<EntityId, List<Reign>>();
+        List<Fact> facts = contents.Kind == TomeContentKind.RealmChronicle
+            ? OfRealm(world, null, world.Civilizations[contents.SubjectId], since, end, reigns)
+            : OfTown(world, world.Settlements[contents.SubjectId], since, end, reigns);
+        return Once(facts, _ => false).Select(Entry).ToList();
     }
 
     /// <summary>Who ruled when something happened, or null where the throne was empty.</summary>
@@ -383,7 +426,7 @@ internal static class WrittenAnnals
     // -----------------------------------------------------------------------
 
     private static List<Fact> OfRealm(
-        WorldState world, Settlement town, Civilization realm, int since, int year, Dictionary<EntityId, List<Reign>> reigns)
+        WorldState world, Settlement? town, Civilization realm, int since, int year, Dictionary<EntityId, List<Reign>> reigns)
     {
         var facts = new List<Fact>();
         var line = new List<Reign>();
@@ -394,30 +437,30 @@ internal static class WrittenAnnals
         for (int i = 0; i < events.Count; i++)
         {
             HistoryEvent entry = events[i];
-            if (entry.Year > year || !entry.References().Contains(realm.Id)) continue;
+            if (entry.Year > year || (!entry.References().Contains(realm.Id) && !FellBeside(world, realm, entry))) continue;
             if (entry.Kind == EventKind.RulerCrowned && entry.Object == realm.Id) Crown(world, line, entry, i);
             if (entry.Year <= since) continue;
 
             // News of this year has reached the court, and not yet every town that writes about it.
-            if (entry.Year == year && !town.IsCapital && !entry.References().Contains(town.Id)) continue;
+            if (entry.Year == year && town is { IsCapital: false } && !entry.References().Contains(town.Id)) continue;
 
             int order = i;
             EntityId subject = entry.Subject;
             bool ours = entry.Object == realm.Id;
             string name = world.NameOf(subject);
             string other = world.NameOf(entry.Object);
-            int lost = Lost(entry);
+            int lost = entry.Kind == EventKind.HordeStruck ? Value(entry, "dead") : Lost(entry);
             switch (entry.Kind)
             {
                 case EventKind.WarDeclared when world.Wars.Contains(entry.Location):
                     War war = world.Wars[entry.Location];
-                    Add(10, "war", war.Id, voice => Began(world, realm, war, year, voice), last: war.EndYear);
+                    Add(10, TomeEntryKind.War, war.Id, voice => Began(world, realm, war, year, voice), last: war.EndYear);
                     break;
                 case EventKind.WarJoined when subject == realm.Id && world.Wars.Contains(entry.Object):
                     War joined = world.Wars[entry.Object];
                     EntityId friend = joined.IsAttacker(realm.Id) ? joined.AggressorId : joined.DefenderId;
                     EntityId foe = friend == joined.AggressorId ? joined.DefenderId : joined.AggressorId;
-                    Add(6, "war", joined.Id, voice =>
+                    Add(6, TomeEntryKind.War, joined.Id, voice =>
                     {
                         voice.Say(
                             realm.Name + " joined " + world.NameOf(friend) + " in its war with " + world.NameOf(foe) + ".",
@@ -428,7 +471,7 @@ internal static class WrittenAnnals
                 case EventKind.WarEnded when world.Wars.Contains(subject) && world.Wars[subject].StartYear <= since:
                     War over = world.Wars[subject];
                     EntityId enemy = over.IsAttacker(realm.Id) ? over.DefenderId : over.AggressorId;
-                    Add(10, "war", over.Id, voice =>
+                    Add(10, TomeEntryKind.War, over.Id, voice =>
                     {
                         voice.Say("The war with " + world.NameOf(enemy) + " was over.", over.Id, enemy);
                         Ended(world, realm, over, year, voice);
@@ -437,22 +480,22 @@ internal static class WrittenAnnals
                 case EventKind.DynastyAscended:
                     EntityId first = entry.Extra is { Count: > 0 } ? entry.Extra[0] : EntityId.None;
                     if (!world.Figures.Contains(first)) break;
-                    Add(6, "house", subject, voice => voice.Say(
+                    Add(6, TomeEntryKind.House, subject, voice => voice.Say(
                         world.NameOf(first) + " of the " + name + " took the throne.", first, subject), ruled: false);
                     break;
                 case EventKind.RulerDeposed:
-                    Add(7, "fall", subject, voice => voice.Say(name + " was driven from power.", subject), ruled: false);
+                    Add(7, TomeEntryKind.Deposed, subject, voice => voice.Say(name + " was driven from power.", subject), ruled: false);
                     break;
                 case EventKind.CapitalMoved:
                     string seat = world.NameOf(entry.Location);
-                    Add(8, "seat", entry.Location, voice => voice.Say("The seat of government moved to " + seat + ".", entry.Location));
+                    Add(8, TomeEntryKind.Seat, entry.Location, voice => voice.Say("The seat of government moved to " + seat + ".", entry.Location));
                     break;
                 case EventKind.StateFaithChanged:
-                    Add(8, "faith", entry.Object, voice => voice.Say(name + " took the faith of the " + other + ".", subject, entry.Object));
+                    Add(8, TomeEntryKind.Faith, entry.Object, voice => voice.Say(name + " took the faith of the " + other + ".", subject, entry.Object));
                     break;
                 case EventKind.RevoltBroke when ours:
                     HistoryEvent? end = Outcome(events, i, year);
-                    Add(6, "revolt", subject, voice => Rising(world, realm, entry, end, voice));
+                    Add(6, TomeEntryKind.Revolt, subject, voice => Rising(world, realm, entry, end, voice));
                     break;
                 case EventKind.PlagueBegan or EventKind.PlagueSpread when ours:
                     Toll.Count(plagues, entry, i, entry.DataValue("name") ?? string.Empty, 8);
@@ -462,21 +505,21 @@ internal static class WrittenAnnals
                     break;
                 case EventKind.DisasterStruck when ours && lost >= 20:
                     string kind = entry.DataValue("kind") ?? "calamity";
-                    Add(2 + Heavy(lost), "disaster", subject, voice =>
+                    Add(2 + Heavy(lost), TomeEntryKind.Disaster, subject, voice =>
                     {
                         voice.Say(name + " was struck by " + kind + ".", subject);
                         voice.Dead(lost, subject);
                     });
                     break;
                 case EventKind.TownBurned:
-                    Add(3 + Heavy(lost), "fire", subject, voice =>
+                    Add(3 + Heavy(lost), TomeEntryKind.Fire, subject, voice =>
                     {
                         voice.Say("A great fire burned " + name + ".", subject);
                         voice.Dead(lost, subject);
                     });
                     break;
                 case EventKind.SettlementSacked when entry.Object != realm.Id:
-                    Add(6 + Heavy(lost), "sack", subject, voice =>
+                    Add(6 + Heavy(lost), TomeEntryKind.Sack, subject, voice =>
                     {
                         voice.Say(other + " sacked " + name + ".", entry.Object, subject);
                         voice.Dead(lost, subject, ours: true);
@@ -484,48 +527,59 @@ internal static class WrittenAnnals
                     break;
                 case EventKind.GrainLevied:
                     int villages = Value(entry, "villages");
-                    Add(3, "levy", entry.Object, voice => voice.Say(
+                    Add(3, TomeEntryKind.Levy, entry.Object, voice => voice.Say(
                         "Grain was taken from " + Number(villages) + " towns and villages to feed " + other + ".", entry.Object));
                     break;
                 case EventKind.HomageSworn:
-                    Add(8, "homage", subject == realm.Id ? entry.Object : subject, voice => voice.Say(
+                    Add(8, TomeEntryKind.Homage, subject == realm.Id ? entry.Object : subject, voice => voice.Say(
                         name + " swore homage to " + other + ".", subject, entry.Object));
                     break;
                 case EventKind.VassalFreed:
-                    Add(7, "homage", subject == realm.Id ? entry.Object : subject, voice => voice.Say(
+                    Add(7, TomeEntryKind.Homage, subject == realm.Id ? entry.Object : subject, voice => voice.Say(
                         name + " no longer owed homage to " + other + ".", subject, entry.Object));
                     break;
                 case EventKind.AllianceFormed:
-                    Add(4, "alliance", ours ? subject : entry.Object, voice => voice.Say(
+                    Add(4, TomeEntryKind.Alliance, ours ? subject : entry.Object, voice => voice.Say(
                         name + " and " + other + " swore an alliance.", subject, entry.Object));
                     break;
                 case EventKind.HordeStruck when ours:
                     bool beaten = entry.DataValue("voice") == "beaten";
-                    Add(6, "horde", subject, voice =>
+                    Add(6, TomeEntryKind.Horde, subject, voice =>
                     {
                         voice.Say(beaten ? "A horde came to " + name + " and was beaten off." : "A horde plundered " + name + ".", subject);
                         if (!beaten) voice.Dead(Value(entry, "dead"), subject, ours: true);
                     });
                     break;
                 case EventKind.HordePaid when subject == realm.Id:
-                    Add(5, "horde", realm.Id, voice => voice.Say(name + " paid a horde to be left alone.", subject));
+                    Add(5, TomeEntryKind.Horde, realm.Id, voice => voice.Say(name + " paid a horde to be left alone.", subject));
                     break;
                 case EventKind.SettlementFounded when ours && entry.Year > realm.FoundedYear:
-                    Add(2, "town", subject, voice => voice.Say(name + " was founded.", subject));
+                    Add(2, TomeEntryKind.Town, subject, voice => voice.Say(name + " was founded.", subject));
+                    break;
+                case EventKind.SettlementAbandoned when ours:
+                    Add(3 + Heavy(Value(entry, "peakPopulation") / 5), TomeEntryKind.Abandoned, subject, voice =>
+                        Left(entry, name + " was abandoned.", subject, voice));
+                    break;
+                case EventKind.CivilizationFell:
+                    Add(subject == realm.Id ? 30 : 7, TomeEntryKind.Fallen, subject, voice =>
+                    {
+                        if (entry.Object.Kind == EntityKind.Civilization) voice.Say(name + " fell to " + other + ".", subject, entry.Object);
+                        else voice.Say(name + " came to its end.", subject);
+                    }, ruled: false);
                     break;
                 case EventKind.SettlementPromoted when ours && entry.DataValue("tier") == "city":
-                    Add(4, "town", subject, voice => voice.Say(name + " grew into a city.", subject));
+                    Add(4, TomeEntryKind.Town, subject, voice => voice.Say(name + " grew into a city.", subject));
                     break;
             }
 
-            void Add(double weight, string sort, EntityId about, Action<Voice> tell, int? last = null, bool ruled = true) =>
-                facts.Add(new Fact(entry.Year, last ?? year, order, weight, sort, about, ruled ? realm.Id : EntityId.None, tell));
+            void Add(double weight, TomeEntryKind sort, EntityId about, Action<Voice> tell, int? last = null, bool ruled = true) =>
+                facts.Add(new Fact(entry.Year, last ?? year, order, weight, sort, about, ruled ? realm.Id : EntityId.None, tell, Dead: lost));
         }
 
         foreach (Toll plague in plagues)
         {
             if (plague.Dead < 20) continue;
-            facts.Add(new Fact(plague.Year, year, plague.Order, 4 + Heavy(plague.Dead), "plague", realm.Id, realm.Id, voice =>
+            facts.Add(new Fact(plague.Year, year, plague.Order, 4 + Heavy(plague.Dead), TomeEntryKind.Plague, realm.Id, realm.Id, voice =>
             {
                 voice.Say(
                     plague.Towns.Count == 1
@@ -533,13 +587,13 @@ internal static class WrittenAnnals
                         : "The " + plague.Name + " came to " + Number(plague.Towns.Count) + " towns and villages.",
                     plague.Towns.Count == 1 ? plague.Towns[0] : EntityId.None);
                 voice.Dead(plague.Dead, realm.Id);
-            }));
+            }, plague));
         }
 
         foreach (Toll famine in famines)
         {
             if (famine.Towns.Count < 2 && famine.Dead < 50) continue;
-            facts.Add(new Fact(famine.Year, year, famine.Order, 3 + Heavy(famine.Dead), "famine", realm.Id, realm.Id, voice =>
+            facts.Add(new Fact(famine.Year, year, famine.Order, 3 + Heavy(famine.Dead), TomeEntryKind.Famine, realm.Id, realm.Id, voice =>
             {
                 voice.Say(
                     famine.Towns.Count == 1
@@ -548,7 +602,7 @@ internal static class WrittenAnnals
                     famine.Towns.Count == 1 ? famine.Towns[0] : EntityId.None);
                 if (famine.Years > 1) voice.Say("The hunger lasted " + Number(famine.Years) + " years.");
                 voice.Dead(famine.Dead, realm.Id);
-            }));
+            }, famine));
         }
 
         for (int i = 0; i < line.Count; i++)
@@ -560,17 +614,36 @@ internal static class WrittenAnnals
             int years = i + 1 < line.Count ? Math.Min(line[i + 1].Year, ruler.DeathYear ?? int.MaxValue) - from : 0;
             if (years < LongReign)
             {
-                if (facts.Exists(fact => fact.Sort == "house" && fact.Year == from)) continue;
-                facts.Add(new Fact(from, year, line[i].Order, 1.5, "reign", ruler.Id, EntityId.None, voice => voice.Say(
+                if (facts.Exists(fact => fact.Sort == TomeEntryKind.House && fact.Year == from)) continue;
+                facts.Add(new Fact(from, year, line[i].Order, 1.5, TomeEntryKind.Reign, ruler.Id, EntityId.None, voice => voice.Say(
                     ruler.FullName + " came to power.", ruler.Id)));
                 continue;
             }
 
-            facts.Add(new Fact(from, year, line[i].Order, 3 + (years / 12.0), "reign", ruler.Id, EntityId.None, voice => voice.Say(
+            facts.Add(new Fact(from, year, line[i].Order, 3 + (years / 12.0), TomeEntryKind.Reign, ruler.Id, EntityId.None, voice => voice.Say(
                 ruler.FullName + " came to power, and ruled for " + Number(years) + " years.", ruler.Id)));
         }
 
         return facts;
+    }
+
+    /// <summary>Whether this is the end of a realm that was once in a war with this one, on either side.</summary>
+    private static bool FellBeside(WorldState world, Civilization realm, HistoryEvent entry)
+    {
+        if (entry.Kind != EventKind.CivilizationFell) return false;
+        foreach (War war in world.Wars)
+        {
+            if (war.StartYear <= entry.Year && war.Involves(realm.Id) && war.Involves(entry.Subject)) return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>A town was given up, and where those who were left went.</summary>
+    private static void Left(HistoryEvent entry, string end, EntityId town, Voice voice)
+    {
+        voice.Say(end, town);
+        if (entry.DataValue("refuge") is { Length: > 0 } refuge) voice.Say("Those who were left went to " + refuge + ".");
     }
 
     private static void Began(WorldState world, Civilization realm, War war, int year, Voice voice)
@@ -658,6 +731,7 @@ internal static class WrittenAnnals
         var facts = new List<Fact>();
         var famines = new List<Toll>();
         EntityId owner = town.FoundedBy;
+        var lords = new HashSet<EntityId> { owner };
         EntityId id = town.Id;
         IReadOnlyList<HistoryEvent> events = world.Chronicle.Events;
         for (int i = 0; i < events.Count; i++)
@@ -675,17 +749,20 @@ internal static class WrittenAnnals
             // A region outlives its towns: what became of it before this one stood there is the past of another town.
             bool ceded = entry.Kind == EventKind.RegionCeded && entry.Year >= town.FoundedYear
                 && (entry.Location == id || entry.Subject == town.RegionId);
-            if (!levied && !ceded && !entry.References().Contains(id)) continue;
+            bool took = entry.Kind == EventKind.SettlementAbandoned && entry.Subject != id && entry.DataValue("refuge") == town.Name;
+            bool fell = entry.Kind == EventKind.CivilizationFell && lords.Contains(entry.Subject);
+            if (!levied && !ceded && !took && !fell && !entry.References().Contains(id)) continue;
 
             int order = i;
             bool here = entry.Subject == id;
             EntityId held = owner;
             EntityId actor = entry.Object;
             string other = world.NameOf(actor);
-            int lost = Lost(entry);
+            int lost = entry.Kind == EventKind.HordeStruck ? Value(entry, "dead") : Lost(entry);
             if (ceded || (here && entry.Kind == EventKind.RevoltPrevailed && entry.Location.Kind == EntityKind.Civilization))
             {
                 owner = ceded ? actor : entry.Location;
+                lords.Add(owner);
             }
 
             if (entry.Year <= since) continue;
@@ -693,32 +770,32 @@ internal static class WrittenAnnals
             {
                 case EventKind.GrainLevied when levied:
                     int villages = Value(entry, "villages");
-                    Add(5, "levy", actor, voice => voice.Say(
+                    Add(5, TomeEntryKind.Levy, actor, voice => voice.Say(
                         world.NameOf(held) + " took grain from " + Number(villages) + " towns and villages, as if only "
                             + other + " had to eat.", held, actor));
                     break;
                 case EventKind.RegionCeded when actor != held:
-                    Add(8, "lord", actor, voice => voice.Say("The town passed to " + other + ", and nobody here was asked.", actor));
+                    Add(8, TomeEntryKind.Lord, actor, voice => voice.Say("The town passed to " + other + ", and nobody here was asked.", actor));
                     break;
                 case EventKind.CapitalMoved when entry.Location == id:
-                    Add(9, "seat", id, voice => voice.Say("The seat of government came to the town."));
+                    Add(9, TomeEntryKind.Seat, id, voice => voice.Say("The seat of government came to the town."));
                     break;
                 case EventKind.SettlementSacked when here:
-                    Add(9 + Heavy(lost), "sack", actor, voice =>
+                    Add(9 + Heavy(lost), TomeEntryKind.Sack, actor, voice =>
                     {
                         voice.Say(other + " sacked the town.", actor);
                         voice.Dead(lost, id);
                     });
                     break;
                 case EventKind.SettlementOccupied when here:
-                    Add(7, "sack", actor, voice => voice.Say(other + " took the town and held it under arms.", actor));
+                    Add(7, TomeEntryKind.Sack, actor, voice => voice.Say(other + " took the town and held it under arms.", actor));
                     break;
                 case EventKind.SettlementRestored when here:
                     string back = world.NameOf(entry.Location);
-                    Add(6, "sack", entry.Location, voice => voice.Say("The town was given back to " + back + ".", entry.Location));
+                    Add(6, TomeEntryKind.Sack, entry.Location, voice => voice.Say("The town was given back to " + back + ".", entry.Location));
                     break;
                 case EventKind.SiegeLifted when entry.Location == id:
-                    Add(6, "siege", entry.Subject, voice => voice.Say(
+                    Add(6, TomeEntryKind.Siege, entry.Subject, voice => voice.Say(
                         other + " laid siege to the town and did not take it.", entry.Subject, actor));
                     break;
                 case EventKind.SettlementFamine when here:
@@ -728,7 +805,7 @@ internal static class WrittenAnnals
                     if (famines.Count == hungers) break;
 
                     Toll famine = famines[^1];
-                    Add(5, "famine", id, voice =>
+                    Add(5, TomeEntryKind.Famine, id, voice =>
                     {
                         voice.Say("The harvest failed.");
                         if (famine.Years > 1) voice.Say("The hunger lasted " + Number(famine.Years) + " years.");
@@ -737,7 +814,7 @@ internal static class WrittenAnnals
                     break;
                 case EventKind.PlagueBegan or EventKind.PlagueSpread when here && lost >= DeadCounted:
                     string plague = entry.DataValue("name") ?? "plague";
-                    Add(5 + Heavy(lost), "plague", id, voice =>
+                    Add(5 + Heavy(lost), TomeEntryKind.Plague, id, voice =>
                     {
                         voice.Say("The " + plague + " came to the town.");
                         voice.Dead(lost, id);
@@ -745,14 +822,14 @@ internal static class WrittenAnnals
                     break;
                 case EventKind.DisasterStruck when here:
                     string kind = entry.DataValue("kind") ?? "calamity";
-                    Add(4 + Heavy(lost), "disaster", id, voice =>
+                    Add(4 + Heavy(lost), TomeEntryKind.Disaster, id, voice =>
                     {
                         voice.Say("The town was struck by " + kind + ".");
                         voice.Dead(lost, id);
                     });
                     break;
                 case EventKind.TownBurned when here:
-                    Add(7 + Heavy(lost), "fire", id, voice =>
+                    Add(7 + Heavy(lost), TomeEntryKind.Fire, id, voice =>
                     {
                         voice.Say("A great fire burned the town.");
                         voice.Dead(lost, id);
@@ -760,7 +837,7 @@ internal static class WrittenAnnals
                     break;
                 case EventKind.RevoltBroke when here:
                     HistoryEvent? end = Outcome(events, i, year);
-                    Add(8, "revolt", actor, voice =>
+                    Add(8, TomeEntryKind.Revolt, actor, voice =>
                     {
                         voice.Say("The town rose in revolt against " + other + ".", actor);
                         if (end is null) return;
@@ -773,33 +850,46 @@ internal static class WrittenAnnals
                         voice.Dead(Lost(end), id);
                     });
                     break;
+                case EventKind.SettlementAbandoned when here:
+                    Add(30, TomeEntryKind.Abandoned, id, voice => Left(entry, "The town was abandoned.", id, voice));
+                    break;
+                case EventKind.SettlementAbandoned when took:
+                    string gone = world.NameOf(entry.Subject);
+                    Add(4, TomeEntryKind.Abandoned, entry.Subject, voice => voice.Say(
+                        gone + " was abandoned, and those who were left came here.", entry.Subject));
+                    break;
+                case EventKind.CivilizationFell when fell:
+                    string lord = world.NameOf(entry.Subject);
+                    Add(9, TomeEntryKind.Fallen, entry.Subject, voice => voice.Say(
+                        lord + ", which had held the town, was no more.", entry.Subject));
+                    break;
                 case EventKind.SettlementFortified when here:
-                    Add(6, "walls", id, voice => voice.Say("Walls were raised around the town."));
+                    Add(6, TomeEntryKind.Walls, id, voice => voice.Say("Walls were raised around the town."));
                     break;
                 case EventKind.SettlementPromoted when here && entry.DataValue("tier") is "town" or "city":
                     string tier = entry.DataValue("tier")!;
-                    Add(4, "growth", id, voice => voice.Say("The place had grown into a " + tier + "."));
+                    Add(4, TomeEntryKind.Growth, id, voice => voice.Say("The place had grown into a " + tier + "."));
                     break;
                 case EventKind.ReligionAdopted when here:
-                    Add(4, "faith", actor, voice => voice.Say("The people here took the faith of the " + other + ".", actor));
+                    Add(4, TomeEntryKind.Faith, actor, voice => voice.Say("The people here took the faith of the " + other + ".", actor));
                     break;
                 case EventKind.HouseOfLettersFounded or EventKind.HouseOfLettersLost when entry.Location == id:
                     string house = world.NameOf(entry.Subject);
                     bool founded = entry.Kind == EventKind.HouseOfLettersFounded;
-                    Add(5, "letters", entry.Subject, voice => voice.Say(
+                    Add(5, TomeEntryKind.Letters, entry.Subject, voice => voice.Say(
                         "The " + house + (founded ? " was founded in the town." : " was lost, and its books with it."), entry.Subject));
                     break;
                 case EventKind.RoadBuilt:
                     EntityId far = actor == id ? entry.Location : actor;
-                    Add(2, "road", far, voice => voice.Say("A road was cut to " + world.NameOf(far) + ".", far));
+                    Add(2, TomeEntryKind.Road, far, voice => voice.Say("A road was cut to " + world.NameOf(far) + ".", far));
                     break;
                 case EventKind.HolySiteFounded:
                     string site = world.NameOf(entry.Subject);
-                    Add(3, "faith", entry.Subject, voice => voice.Say(site + " was raised for the " + other + ".", entry.Subject, actor));
+                    Add(3, TomeEntryKind.Faith, entry.Subject, voice => voice.Say(site + " was raised for the " + other + ".", entry.Subject, actor));
                     break;
                 case EventKind.HordeStruck when here:
                     bool beaten = entry.DataValue("voice") == "beaten";
-                    Add(8, "horde", id, voice =>
+                    Add(8, TomeEntryKind.Horde, id, voice =>
                     {
                         voice.Say(beaten ? "A horde came to the town and was beaten off." : "A horde plundered the town.");
                         if (!beaten) voice.Dead(Value(entry, "dead"), id);
@@ -807,8 +897,8 @@ internal static class WrittenAnnals
                     break;
             }
 
-            void Add(double weight, string sort, EntityId about, Action<Voice> tell) =>
-                facts.Add(new Fact(entry.Year, year, order, weight, sort, about, held, tell));
+            void Add(double weight, TomeEntryKind sort, EntityId about, Action<Voice> tell) =>
+                facts.Add(new Fact(entry.Year, year, order, weight, sort, about, held, tell, Dead: lost));
         }
 
         return facts;

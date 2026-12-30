@@ -60,6 +60,53 @@ public sealed class WrittenAnnalsTests
         static int Year(Match match) => int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
     }
 
+    /// <summary>What a passage could have told is written down with it (#209).</summary>
+    [Fact]
+    public void APassageKnowsWhatItTellsAndWhatItLeavesOut()
+    {
+        int told = 0, left = 0, later = 0;
+        var ends = new HashSet<TomeEntryKind>();
+        foreach ((WorldState world, Artifact book, TomeContents contents) in Books())
+        {
+            int since = 0;
+            foreach (TomeSection section in contents.Sections)
+            {
+                Assert.Equal(Tells(section), section.Entries is not null);
+                if (section.Entries is not { } entries) continue;
+
+                Assert.Equal(entries.OrderBy(entry => entry.Year).Select(entry => entry.Year), entries.Select(entry => entry.Year));
+                foreach (TomeEntry entry in entries)
+                {
+                    Assert.InRange(entry.Year, since + 1, section.Year);
+                    if (entry.Told is not { } words)
+                    {
+                        left++;
+                        continue;
+                    }
+
+                    told++;
+                    string said = section.Text.Substring(words.From, words.Length);
+                    Assert.True(char.IsUpper(said[0]) && said[^1] == '.', $"{book.Name}: {said}");
+                    if (entry.Kind is TomeEntryKind.Abandoned or TomeEntryKind.Fallen) ends.Add(entry.Kind);
+                }
+
+                // Every dated line of the passage belongs to one of them.
+                Assert.Equal(
+                    Entry.Matches(section.Text).Select(match => match.Groups[1].Value),
+                    entries.Where(entry => entry.Told is not null).Select(entry => entry.Told!.Year).Distinct().Order()
+                        .Select(year => year.ToString(CultureInfo.InvariantCulture)));
+                since = section.Year;
+            }
+
+            IReadOnlyList<TomeEntry> after = WrittenAnnals.After(world, contents, world.Now.Year);
+            Assert.All(after, entry => Assert.True(entry.Year > since && entry.Told is null));
+            later += after.Count;
+        }
+
+        Assert.True(told > 100 && left > 50 && later > 10, $"{told} told, {left} left out, {later} later.");
+        Assert.Equal(new[] { TomeEntryKind.Abandoned, TomeEntryKind.Fallen }, ends.Order());
+    }
+
     [Fact]
     public void EverySlipHasTheCauseOfItsWriterAndAWrongRulerIsNamed()
     {

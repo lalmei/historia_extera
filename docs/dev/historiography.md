@@ -1,4 +1,8 @@
-# Campaign accounts and the historical record
+# Books and the historical record
+
+Two comparisons stand on the page of a book: campaign accounts, and annals and realm chronicles.
+
+## Campaign accounts
 
 Issue #209 begins with `Campaign` tomes. Each account has a checkable commander and war.
 The viewer derives its comparison from those identifiers, section dates and references,
@@ -14,9 +18,9 @@ An account also lists the surviving books that follow a commander of the other s
 
 The original account and each later section date have separate comparisons. A later passage
 can add coverage without altering the original comparison. Undated legacy sections use the
-work's creation year. Other tome kinds are not compared by this first slice.
+work's creation year. This part compares no other kind of tome.
 
-## What the comparison means
+### What the comparison means
 
 - The account covers the named commander's engagements in this war up to its writing date.
 - Individual passages reference particular engagements. The `Service` passage instead
@@ -32,12 +36,11 @@ work's creation year. Other tome kinds are not compared by this first slice.
   separate copy editions or say which continuations reached them, so no such propagation
   is inferred.
 
-Annals and realm chronicles have a basis and slips too, but no comparison (`WrittenAnnals`). The current engine only
-continues these two kinds. Separate continuation
+The current engine only continues annals and realm chronicles. Separate continuation
 comparisons for campaign data are covered by synthetic tests; the measured campaign panel
 below does not contain a continuation.
 
-## Five-seed measurement
+### Five-seed measurement
 
 Measured with version 0.13.1 and #425 over 1,000 years, with eight initial civilizations, size 4096, raster 64 and no
 optional feature. For this bounded report, “incomplete” means at least one engagement lacking an individual
@@ -68,3 +71,32 @@ node tools/measure_historiography.mjs path/to/seed-2.json path/to/seed-7.json \
 The command emits one JSON summary per supplied world. Synthetic tests separately cover a
 war ending after writing, later rival coverage, dated continuations, old undated sections,
 and a lost original surviving in copies. The original export is checked for mutation.
+
+## Annals and realm chronicles
+
+These books choose about ten things out of many years, so what they leave out matters as much as what they say. The engine writes
+the choice down with each passage (`sections[].entries`), because only the writer's list knows what the book could have told: things a town's
+annals or a realm's chronicle would hold, never a birth, a journey or a private quarrel. The page of the book puts each passage beside the record:
+
+- **What the book says and what the record says**, line by line. A wrong year or a larger number stands beside the real one, without a comment. For a war the record names
+  who declared it, since each side's book may blame the other.
+- **What it leaves out**, for the years of each passage. A later passage does not change an earlier one.
+- **What came after the last passage**, up to the end of the world.
+- **Other surviving books** on the same town or realm that tell something this one does not, and the enemy's chronicles of the same wars.
+
+There is no score and no mark, as for campaigns. A new house and its first ruler are one coronation and count once. A world written before
+schema 94 has no such list, and its books show no comparison.
+
+### Five-seed measurement
+
+Eight initial civilizations, size 4096, raster 32, 600 years, no optional feature. Only surviving books are counted after the second column.
+
+| Seed | Books | Surviving | Leave something out | Stop before something | With a fuller book | With the enemy's side | Told | Left out |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 3 | 1 | 1 | 1 | 0 | 0 | 26 | 66 |
+| 7 | 11 | 9 | 9 | 6 | 3 | 2 | 281 | 347 |
+| 11 | 2 | 2 | 1 | 0 | 1 | 0 | 58 | 22 |
+| 42 | 11 | 10 | 7 | 6 | 7 | 0 | 367 | 244 |
+| 99 | 11 | 10 | 7 | 6 | 2 | 4 | 515 | 470 |
+
+Reigns and new towns are left out most. The same script counts them, under `annalsAndChronicles`.

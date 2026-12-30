@@ -1669,6 +1669,88 @@
     "sections": "Passages: ",
     "oneSummarizedEngagement": "This engagement appears in the service summary.",
     "manySummarizedEngagements": "{count} of these appear in the service summary.",
+    "annals": {
+      "title": "The account and the record",
+      "intro": "Beside the record of this world: what the book tells, what it leaves out of the years it covers, and what came after. Only what such a book can tell is counted.",
+      "told": {
+        "one": "It tells of {n} thing.",
+        "other": "It tells of {n} things."
+      },
+      "left": {
+        "one": "It leaves out {n}.",
+        "other": "It leaves out {n}."
+      },
+      "later": {
+        "one": "{n} thing came after.",
+        "other": "{n} things came after."
+      },
+      "last": "Its last passage is of {year}.",
+      "original": "Original account, {year}",
+      "continuation": "Continuation, {year}",
+      "years": "years {from} to {to}",
+      "book": "What the book says",
+      "record": "What the record says",
+      "leftHere": "Left out of these years",
+      "afterTitle": "What came after {year}",
+      "fuller": "Other surviving books on the same subject that tell some of what is missing here:",
+      "adds": {
+        "one": "tells {n} of them",
+        "other": "tells {n} of them"
+      },
+      "otherSide": "The other side tells the same wars in:",
+      "kind": "{kind}: {n}",
+      "warYears": "ran from {from} to {to}.",
+      "warOpen": "began in {from} and was never settled.",
+      "warBy": "Declared by ",
+      "warWon": "Won by ",
+      "warDrawn": "Neither side prevailed.",
+      "warDead": "Dead in battle: ",
+      "moreSacks": {
+        "one": "And {n} more town sacked.",
+        "other": "And {n} more towns sacked."
+      },
+      "toll": {
+        "Famine": "The harvest failed.",
+        "FamineLong": "The harvest failed, and hunger lasted until {until}.",
+        "Plague": "A sickness came.",
+        "PlagueLong": "A sickness came, and lasted until {until}."
+      },
+      "towns": {
+        "one": "{n} town or village.",
+        "other": "{n} towns and villages."
+      },
+      "dead": {
+        "one": "{n} dead.",
+        "other": "{n} dead."
+      },
+      "kinds": {
+        "War": "Wars",
+        "Reign": "Reigns",
+        "House": "New ruling houses",
+        "Deposed": "Rulers driven out",
+        "Seat": "Seat of government",
+        "Faith": "Faith",
+        "Revolt": "Revolts",
+        "Plague": "Sicknesses",
+        "Famine": "Hunger",
+        "Disaster": "Disasters",
+        "Fire": "Great fires",
+        "Sack": "Towns taken or sacked",
+        "Siege": "Sieges given up",
+        "Levy": "Grain taken",
+        "Homage": "Homage",
+        "Alliance": "Alliances",
+        "Horde": "Hordes",
+        "Town": "Towns founded or grown",
+        "Growth": "Growth",
+        "Walls": "Walls",
+        "Lord": "Change of realm",
+        "Letters": "Libraries and universities",
+        "Road": "Roads",
+        "Abandoned": "Abandoned towns",
+        "Fallen": "Fallen realms"
+      }
+    },
     "otherSide": "Accounts of the same war from the other side:",
     "copyingNote": "Copying dates below are not new dates of authorship. A later copy does not make the original account later. The record does not say which continuations reached each copy."
   },

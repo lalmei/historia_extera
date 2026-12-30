@@ -7,6 +7,7 @@ import { dataText } from '../narrate';
 import { valueDials } from './valueDials';
 import { useMemo, useState, type ReactNode } from 'react';
 import { EventList, NarratedEvent } from '../components/EventList';
+import { AnnalsCompared } from '../components/AnnalsCompared';
 import { Historiography } from '../components/Historiography';
 import { HistoryPanels } from '../components/History';
 import { QuestTrail } from '../components/QuestTrail';
@@ -1854,6 +1855,7 @@ export function ArtifactPage({ world, artifact }: { world: World; artifact: Arti
         )}
 
         {artifact.tomeContents?.kind === 'Campaign' && <Historiography world={world} artifact={artifact} />}
+        <AnnalsCompared world={world} artifact={artifact} />
 
         {copies.length > 0 && (
           <Panel title="Circulation">

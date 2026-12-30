@@ -9,7 +9,7 @@ export, which is not part of this contract and is tied to one engine build. The 
 contain a complete generation recipe, so retain the original configuration and external terrain for
 reproduction.
 
-The current engine writes schema 93. The current viewer reads schemas 28 through 93. There is
+The current engine writes schema 94. The current viewer reads schemas 28 through 94. There is
 no checked-in JSON Schema file: the authoritative writer shape is
 `src/HistoryEngine/Serialization/WorldExport.cs`, and the matching consumer shape is
 `viewer/src/app/types.ts` plus `viewer/src/app/compat.ts`.
@@ -874,6 +874,20 @@ nothing is. The book does not know it, and the viewer does not show it.
 | `givenToId?` | for `Person`, who the book names in their place |
 
 Round numbers, such as "about 1,600", are not slips.
+
+### What annals and chronicles leave out (schema 94)
+
+In `Annals` and a `RealmChronicle`, `sections[].entries` lists what happened in the years a passage covers, oldest first, among the things such a
+book can tell. It is written down with the passage and never changes. `tomeContents.after` lists the same for the years after the last
+passage, up to the end of the world. Neither is a mark: a book of ten lines always leaves something out.
+
+| Field | Meaning |
+|---|---|
+| `kind` | `War` (its beginning, or its end for a war that began before these years), `Reign`, `House`, `Deposed`, `Seat`, `Faith`, `Revolt`, `Plague`, `Famine`, `Disaster`, `Fire`, `Sack` (taken or given back too), `Siege` (given up), `Levy`, `Homage`, `Alliance`, `Horde`, `Town` (founded, or grown into a city), `Growth`, `Walls`, `Lord` (another realm), `Letters`, `Road`, `Abandoned`, `Fallen` (a realm) |
+| `aboutId` | the war, person, town, realm, faith or house |
+| `year` | when it happened, whatever year the book gives |
+| `until?`, `towns?`, `dead?` | for a hunger or a sickness, its last year and how many towns it came to. `dead` is what the record says |
+| `told?` | where the passage tells it: the `year` the book gives, and `from` and `length` in its `text`. Absent where it is left out |
 
 ## Legends, and what an account says (schema 75)
 

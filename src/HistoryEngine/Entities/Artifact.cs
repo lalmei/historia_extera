@@ -82,7 +82,11 @@ public sealed record TomeSection(
     string Heading,
     string Text,
     IReadOnlyList<EntityId> References,
-    int Year = 0);
+    int Year = 0)
+{
+    /// <summary>What happened in the years this passage covers, told or not (#209). Only in annals and realm chronicles.</summary>
+    public IReadOnlyList<TomeEntry>? Entries { get; init; }
+}
 
 /// <summary>A copy made in another settlement from an exemplar already available there.</summary>
 /// <remarks>

@@ -260,7 +260,9 @@ public sealed record WorldExport(
     // Version 91 adds Features.Demography, NaturalGrowth to Meta.Generation, and EventKind 990 (#429).
     // Version 92 adds Kind and Caravans to Features.Nomads, whose Beast may be absent, Features.Hordes, and the EventKinds 967, 968 and 1000 to 1004 (#428).
     // Version 93 gives annals, realm chronicles and itineraries a Basis and Slips, and adds TomeSlipKind.Person and TomeSlip.GivenToId (#425).
-    public const int CurrentSchemaVersion = 93;
+    // Version 94 adds Entries to a section of annals and realm chronicles, what happened in its years and where it tells it, and After to
+    // TomeContents (#209).
+    public const int CurrentSchemaVersion = 94;
 }
 
 public sealed record ExportMeta(
@@ -1078,6 +1080,7 @@ public sealed record ExportArtifact(
 /// <param name="Told">What a biography or a legend says of its subject (#239). Absent on the rest.</param>
 /// <param name="Sources">The works a legend was made from (#239). Absent on the rest.</param>
 /// <param name="Slips">What a biography or a campaign account has wrong, and why (#425). Absent when nothing is.</param>
+/// <param name="After">What happened to the town or the realm after the last passage (#209). Only in annals and realm chronicles.</param>
 public sealed record ExportTomeContents(
     TomeContentKind Kind,
     EntityId SubjectId,
@@ -1092,7 +1095,8 @@ public sealed record ExportTomeContents(
     EntityId? AuthorHouseId = null,
     ExportLifeTold? Told = null,
     IReadOnlyList<EntityId>? Sources = null,
-    IReadOnlyList<TomeSlip>? Slips = null);
+    IReadOnlyList<TomeSlip>? Slips = null,
+    IReadOnlyList<TomeEntry>? After = null);
 
 /// <summary>The few facts one account of a life gives, to set beside those of another (#239).</summary>
 /// <param name="TurnYear">The year this account gives for the turn. Absent when it gives none.</param>
@@ -1134,11 +1138,13 @@ public sealed record ExportTomeCopy(
     EntityId? HouseId = null);
 
 /// <summary>One passage and the entity links it makes available to a reader.</summary>
+/// <param name="Entries">What happened in the years it covers, told there or not (#209). Only in annals and realm chronicles.</param>
 public sealed record ExportTomeSection(
     string Heading,
     string Text,
     IReadOnlyList<EntityId> References,
-    int Year);
+    int Year,
+    IReadOnlyList<TomeEntry>? Entries = null);
 
 /// <summary>Where an artifact was, from a given year, and how it got there.</summary>
 /// <param name="Fate">What became of it (#229), on the entry that records a loss and on no other.</param>

@@ -2070,6 +2070,88 @@
     "sections": "Passages : ",
     "oneSummarizedEngagement": "Cet engagement figure dans le bilan de service.",
     "manySummarizedEngagements": "{count} de ces engagements figurent dans le bilan de service.",
+    "annals": {
+      "title": "Le récit et la chronique",
+      "intro": "Le livre à côté de la chronique du monde : ce qu’il raconte, ce qu’il passe sous silence dans les années qu’il couvre, et ce qui est venu après. Seul compte ce qu’un tel livre peut raconter.",
+      "told": {
+        "one": "Il raconte {n} fait.",
+        "other": "Il raconte {n} faits."
+      },
+      "left": {
+        "one": "Il en omet {n}.",
+        "other": "Il en omet {n}."
+      },
+      "later": {
+        "one": "{n} fait est venu après.",
+        "other": "{n} faits sont venus après."
+      },
+      "last": "Son dernier passage date de {year}.",
+      "original": "Récit original, {year}",
+      "continuation": "Suite, {year}",
+      "years": "années {from} à {to}",
+      "book": "Ce que dit le livre",
+      "record": "Ce que dit la chronique",
+      "leftHere": "Passé sous silence pour ces années",
+      "afterTitle": "Ce qui est venu après {year}",
+      "fuller": "D’autres livres conservés sur le même sujet racontent une partie de ce qui manque ici :",
+      "adds": {
+        "one": "en raconte {n}",
+        "other": "en raconte {n}"
+      },
+      "otherSide": "L’autre camp raconte les mêmes guerres dans :",
+      "kind": "{kind} : {n}",
+      "warYears": "dure de {from} à {to}.",
+      "warOpen": "commence en {from} et n’est jamais réglée.",
+      "warBy": "Déclarée par ",
+      "warWon": "Victoire : ",
+      "warDrawn": "Aucun camp ne l’emporte.",
+      "warDead": "Morts au combat : ",
+      "moreSacks": {
+        "one": "Et {n} autre ville mise à sac.",
+        "other": "Et {n} autres villes mises à sac."
+      },
+      "toll": {
+        "Famine": "Les récoltes sont perdues.",
+        "FamineLong": "Les récoltes sont perdues, et la faim dure jusqu’en {until}.",
+        "Plague": "Une maladie se répand.",
+        "PlagueLong": "Une maladie se répand, et dure jusqu’en {until}."
+      },
+      "towns": {
+        "one": "{n} localité.",
+        "other": "{n} localités."
+      },
+      "dead": {
+        "one": "{n} mort.",
+        "other": "{n} morts."
+      },
+      "kinds": {
+        "War": "Guerres",
+        "Reign": "Règnes",
+        "House": "Nouvelles maisons régnantes",
+        "Deposed": "Souverains chassés",
+        "Seat": "Siège du pouvoir",
+        "Faith": "Foi",
+        "Revolt": "Révoltes",
+        "Plague": "Maladies",
+        "Famine": "Famines",
+        "Disaster": "Catastrophes",
+        "Fire": "Grands incendies",
+        "Sack": "Villes prises ou mises à sac",
+        "Siege": "Sièges levés",
+        "Levy": "Grain réquisitionné",
+        "Homage": "Hommages",
+        "Alliance": "Alliances",
+        "Horde": "Hordes",
+        "Town": "Villes fondées ou agrandies",
+        "Growth": "Croissance",
+        "Walls": "Remparts",
+        "Lord": "Changement de royaume",
+        "Letters": "Bibliothèques et universités",
+        "Road": "Routes",
+        "Abandoned": "Villes abandonnées",
+        "Fallen": "Royaumes tombés"
+      }
+    },
     "otherSide": "Récits de la même guerre par l’autre camp :",
     "copyingNote": "Les dates de copie ci-dessous ne sont pas de nouvelles dates de rédaction. Une copie ultérieure ne change pas la date du récit original. Les archives ne précisent pas quelles suites ont été intégrées à chaque copie."
   },
@@ -7997,6 +8079,13 @@
       "A horde came to {name} and was beaten off.": "Une horde vient à {name} et se fait repousser.",
       "A horde plundered {name}.": "Une horde pille {name}.",
       "{name} paid a horde to be left alone.": "{name} paie une horde pour avoir la paix.",
+      "Those who were left went to {name}.": "Celles et ceux qui restent partent vers {name}.",
+      "The town was abandoned.": "La ville est abandonnée.",
+      "{name} was abandoned, and those who were left came here.": "{name} est à l’abandon, et celles et ceux qui restent viennent ici.",
+      "{name} was abandoned.": "On abandonne {name}.",
+      "{name}, which had held the town, was no more.": "{name}, qui a tenu la ville, n’existe plus.",
+      "{name} fell to {name2}.": "{name} tombe aux mains {de:name2}.",
+      "{name} came to its end.": "C’est la fin {de:name}.",
       "{name} was founded.": "Fondation {de:name}.",
       "{name} grew into a city.": "{name} devient une ville.",
       "The {name} came to {n} towns and villages.": "Une maladie frappe {n} localités : {name}.",

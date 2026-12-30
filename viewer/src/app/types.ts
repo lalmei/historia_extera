@@ -12,7 +12,7 @@ import type { ExportFeatures } from './features/index.ts';
  */
 
 /** The schema the current engine writes. `compat.ts` has the oldest one the viewer reads. */
-export const SCHEMA_VERSION = 93;
+export const SCHEMA_VERSION = 94;
 
 /**
  * Whether an event carries the history or merely records a life.
@@ -1506,6 +1506,29 @@ export interface TomeSection {
   references: EntityId[];
   /** Year this passage was entered; later continuations keep earlier ones. */
   year?: number;
+  /** What happened in the years it covers, told or not, oldest first (schema 94). Only in annals and realm chronicles. */
+  entries?: TomeEntry[];
+}
+
+export type TomeEntryKind =
+  | 'War' | 'Reign' | 'House' | 'Deposed' | 'Seat' | 'Faith' | 'Revolt' | 'Plague'
+  | 'Famine' | 'Disaster' | 'Fire' | 'Sack' | 'Siege' | 'Levy' | 'Homage' | 'Alliance'
+  | 'Horde' | 'Town' | 'Growth' | 'Walls' | 'Lord' | 'Letters' | 'Road' | 'Abandoned'
+  | 'Fallen';
+
+/** One thing annals or a realm chronicle tell, or could have told (schema 94). */
+export interface TomeEntry {
+  kind: TomeEntryKind;
+  /** The war, person, town, realm, faith or house it is about. */
+  aboutId: EntityId;
+  /** When it happened, whatever year the book gives. */
+  year: number;
+  /** The last year of a hunger or a sickness that lasted longer. */
+  until?: number;
+  towns?: number;
+  dead?: number;
+  /** Where the text of the passage tells it, and under which year. Absent where it is left out. */
+  told?: { year: number; from: number; length: number };
 }
 
 /** What became of a lost thing (#229): only one left behind can ever be found. */
@@ -1587,6 +1610,8 @@ export interface TomeContents {
   basis?: LifeBasis;
   /** What a book with a `basis` has wrong, and why (schema 80). No panel shows it as a verdict. */
   slips?: TomeSlip[];
+  /** What happened to the town or the realm after the last passage (schema 94). Only on annals and realm chronicles. */
+  after?: TomeEntry[];
   /** Only on a manual (schema 72). */
   teaches?: TomeTeaching;
   /** Where the scribe who wrote it stood that year, and the house they had a post in (schema 74). */

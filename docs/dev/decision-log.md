@@ -9714,3 +9714,22 @@ who were in it.
 
 Seeds 2, 7, 11, 42 and 99 over 600 years, before and after: 236,314 and 236,307 events. People, living towns, wars, famines and fallen realms are the same in all
 five. Nobody is wounded after their death or dies twice.
+
+---
+
+## Annals and chronicles beside the record — issue #209 (30 December 2026)
+
+The first slice compared campaign books only. Annals and realm chronicles now have the same, with their own rules.
+
+**The choice is written down, not guessed.** The viewer cannot know from the text what a writer could have told. Each passage therefore keeps the
+list it was chosen from, with the place in the text of everything it tells. The list holds only what such a book is about. Measuring a book against every
+event of a realm would say that all of them leave out almost everything.
+
+**Side by side, without a verdict.** A year or a number that differs is shown beside the real one and is not called wrong. How the book came to say it is known
+to the engine (`slips`), and stays out of the page.
+
+**Two endings join the books.** The abandonment of a town and the fall of a realm were never told, although little else matters as much to those who
+lived there. A chronicle tells the end of its own towns and of realms it fought. Annals tell the end of the town, of a town whose people came there, and of a
+realm that once held it. Over 600 years, on five seeds, the books tell all 9 realms that fell in their view and 29 abandonments out of 53.
+
+The number of events in each of the five worlds is the same as before. The text of the books changes, so the golden moves, and the schema goes to 94.

@@ -68,6 +68,7 @@ export const ADDED_IN: readonly { since: number; feature: string }[] = [
   { since: 72, feature: 'what a manual teaches, and the sieges, works or roads it rests on' },
   { since: 72, feature: 'the works craftsmen and scribes began, and whether they finished them' },
   { since: 90, feature: 'the food and goods on the roads, in a world made with moved-goods' },
+  { since: 94, feature: 'what annals and realm chronicles leave out' },
   { since: 93, feature: 'how the writer of annals, a realm chronicle or an itinerary knew what they tell' },
   { since: 92, feature: 'how each moving community lives, its caravans and the hordes, in a world made with nomads or hordes' },
   { since: 91, feature: 'the births, deaths and moves of a town, in a world made with births-and-deaths' },

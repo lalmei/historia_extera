@@ -1058,7 +1058,8 @@ public static class WorldExporter
                 Heading: section.Heading,
                 Text: section.Text,
                 References: section.References.ToArray(),
-                Year: section.Year));
+                Year: section.Year,
+                Entries: section.Entries is { Count: > 0 } ? section.Entries : null));
         }
 
         var carries = new List<ExportCarriedClaim>(contents.Carries.Count);
@@ -1083,7 +1084,9 @@ public static class WorldExporter
             AuthorHouseId: contents.Author is { } author ? OrNull(author.HouseId) : null,
             Told: contents.Told is { } told ? BuildTold(world.Figures[contents.SubjectId], told) : null,
             Sources: contents.Sources.Count > 0 ? contents.Sources.ToArray() : null,
-            Slips: contents.Slips.Count > 0 ? contents.Slips : null);
+            Slips: contents.Slips.Count > 0 ? contents.Slips : null,
+            After: contents.Kind is TomeContentKind.Annals or TomeContentKind.RealmChronicle
+                && WrittenAnnals.After(world, contents, world.Now.Year) is { Count: > 0 } after ? after : null);
     }
 
     /// <summary>Whole sentences the books themselves use, so a viewer has one way to read both.</summary>
