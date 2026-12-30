@@ -1,27 +1,11 @@
 ---
-import { latestRelease, megabytes } from '../lib/release';
+import { latestRelease } from '../lib/release';
 import { at } from '../lib/site';
 
-const { version, dmg, windows } = await latestRelease();
+/** Goes to the download page and not to a file: the apps are unsigned, and that page says how to open them. */
+const { version } = await latestRelease();
 ---
-<a class="button get" href={at('download/')}
-  data-mac={dmg?.url} data-mac-note={dmg && `Version ${version}, Apple silicon, ${megabytes(dmg.bytes)}`}
-  data-windows={windows?.url} data-windows-note={windows && `Version ${version}, 64-bit, ${megabytes(windows.bytes)}`}>
+<a class="button" href={at('download/')}>
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16" /></svg>
   <span><b>Download</b><small>Version {version}, for macOS and Windows</small></span>
 </a>
-<script>
-  import { system } from '../lib/system';
-
-  // A phone, a Linux machine or an unknown system keeps the link to the download page.
-  const here = system();
-  if (here === 'mac' || here === 'windows') {
-    for (const button of document.querySelectorAll<HTMLAnchorElement>('.get')) {
-      const url = button.dataset[here], note = button.dataset[`${here}Note`];
-      if (!url || !note) continue;
-      button.href = url;
-      button.querySelector('b')!.textContent = here === 'mac' ? 'Download for macOS' : 'Download for Windows';
-      button.querySelector('small')!.textContent = note;
-    }
-  }
-</script>
