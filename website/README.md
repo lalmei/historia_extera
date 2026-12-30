@@ -18,3 +18,6 @@ npm run build --prefix website   # writes website/dist
 - **The world on the page.** `npm run world --prefix website` grows the planet of seed 7, runs a thousand years on it and
   writes `src/data/world.json` and `public/world/`. It needs `npm install` in `viewer/` and the .NET 10 SDK, and takes
   some minutes the first time. `-- --list` prints the towns and letters to choose from, for `--town` and `--letter`.
+- **The film.** `npm run birth --prefix website` films the birth of seed 11 with the viewer's own scenes. It writes
+  `src/data/birth.json`, `public/world/birth.mp4` with its still, and `docs/screenshots/birth.webp` for the README at the
+  root. It needs the .NET 10 SDK, Google Chrome and ffmpeg. `-- --seed <n>` films another world.

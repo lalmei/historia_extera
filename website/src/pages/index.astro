@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import Birth from '../components/Birth.astro';
 import DownloadButton from '../components/DownloadButton.astro';
 import Globe from '../components/Globe.astro';
 import world from '../data/world.json';
@@ -11,7 +12,7 @@ import prehistory from '../assets/prehistory.webp';
 const { town, letter, counts } = world;
 const n = (value: number) => value.toLocaleString('en');
 const steps = [
-  ['Sky', 'Billions of years', 'A galaxy, a star and a habitable planet or moon, with its moons, giants and comets.'],
+  ['Sky', 'Billions of years', 'The Big Bang, a galaxy, a star and a habitable planet or moon, with its moons, giants and comets.'],
   ['Land', '1.2 billion years', 'Plates drift, collide and leave mountains, trenches, climates, rivers and ores. You can watch them move.'],
   ['Prehistory', '100,000 years', 'Bands of gatherers follow game and coasts, cross open sea and sit out ice ages. Crops and herds follow.'],
   ['History', 'As long as you ask', 'Year 1 inherits those peoples. From there the chronicle runs year by year, and you can stop it or carry it on.'],
@@ -80,6 +81,8 @@ const uses = [
       </div>
     </section>
   )}
+
+  <Birth />
 
   <section class="making band" aria-labelledby="making">
     <div>

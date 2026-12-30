@@ -11,7 +11,8 @@
     "build": "astro build",
     "preview": "astro preview --port 4330",
     "check": "astro check",
-    "world": "node scripts/make-world.mjs"
+    "world": "node scripts/make-world.mjs",
+    "birth": "node scripts/make-birth.mjs"
   },
   "dependencies": {
     "@fontsource-variable/alegreya": "^6.0.1",
