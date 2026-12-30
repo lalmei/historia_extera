@@ -1,8 +1,8 @@
 {
-  "seed": 11,
-  "name": "Talla",
+  "seed": 7,
+  "name": "Puolijokonia",
   "kind": "Moon",
-  "seconds": 43.7,
+  "seconds": 63.7,
   "chapters": [
     {
       "at": 0,
@@ -39,6 +39,24 @@
     {
       "at": 36.6,
       "name": "Land and life"
+    },
+    {
+      "at": 43.7,
+      "name": "Plates move",
+      "count": {
+        "of": "myr",
+        "from": 1200,
+        "to": 0
+      }
+    },
+    {
+      "at": 53.7,
+      "name": "Realms rise",
+      "count": {
+        "of": "year",
+        "from": 1,
+        "to": 1000
+      }
     }
   ]
 }

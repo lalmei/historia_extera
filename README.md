@@ -11,7 +11,7 @@ it says how.
 **[Open an example in your browser](https://tiisma.github.io/historia_extera/)**: one world and its 1,200 years of
 history, exactly as the engine wrote it, with nothing to install.
 
-![The birth of a world, from the Big Bang to its first supercontinent](docs/screenshots/birth.webp)
+![How a planet came to be, from the Big Bang through its moving plates to its realms](docs/screenshots/birth.webp)
 
 ![The world in relief](docs/screenshots/relief.webp)
 

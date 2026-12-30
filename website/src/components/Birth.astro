@@ -2,23 +2,25 @@
 import birth from '../data/birth.json';
 import { at } from '../lib/site';
 
-/** The birth of a world as a film, and a rail of its chapters that shows how far it is and goes to any of them. */
-const { name, seed, seconds, chapters } = birth;
+/** How the planet of the first screen came to be, as a film, and a rail of its chapters that shows how far it is and goes to any of them. */
+interface Chapter { at: number; name: string; count?: { of: string; from: number; to: number } }
+const { name, seconds } = birth, chapters: Chapter[] = birth.chapters;
 const until = (i: number) => chapters[i + 1]?.at ?? seconds;
 ---
 <section class="birth" aria-labelledby="birth">
   <div class="intro">
     <h2 id="birth">Every world begins with the Big Bang</h2>
-    <p>While the first plates of your planet are laid out, you watch where it came from: its own galaxy, its own star, and the collision that nearly undid it. This is {name}, a moon from seed {seed}.</p>
+    <p>This is how {name}, the planet at the top of this page, came to be: its own galaxy and star, the collision that nearly undid it, 1.2 billion years of moving plates, and the peoples who shared out what was left.</p>
   </div>
   <div class="film">
-    <video src={at('world/birth.mp4')} poster={at('world/birth.webp')} width="1280" height="720" muted loop playsinline controls preload="none" aria-label={`The birth of ${name}, from the Big Bang to its first supercontinent. No sound.`}></video>
+    <video src={at('world/birth.mp4')} poster={at('world/birth.webp')} width="1280" height="720" muted loop playsinline controls preload="none" aria-label={`The making of ${name}, from the Big Bang to the realms on it. No sound.`}></video>
+    <p class="when" aria-hidden="true"></p>
     <button class="play" type="button" hidden>Play</button>
   </div>
   <ol hidden>
     {chapters.map((chapter, i) => (
       <li style={`flex-grow: ${(until(i) - chapter.at).toFixed(2)}`}>
-        <button type="button" data-at={chapter.at} data-until={until(i)}>{chapter.name}</button>
+        <button type="button" data-at={chapter.at} data-until={until(i)} data-count={chapter.count && JSON.stringify(chapter.count)}>{chapter.name}</button>
       </li>
     ))}
   </ol>
@@ -27,7 +29,7 @@ const until = (i: number) => chapters[i + 1]?.at ?? seconds;
 <script>
   const section = document.querySelector<HTMLElement>('.birth')!;
   const video = section.querySelector('video')!, play = section.querySelector<HTMLButtonElement>('.play')!;
-  const rail = section.querySelector('ol')!, chapters = [...rail.querySelectorAll('button')];
+  const when = section.querySelector<HTMLElement>('.when')!, rail = section.querySelector('ol')!, chapters = [...rail.querySelectorAll('button')];
   // Until here the video has the browser's own controls.
   video.controls = false;
   play.hidden = rail.hidden = false;
@@ -35,11 +37,21 @@ const until = (i: number) => chapters[i + 1]?.at ?? seconds;
   /** Whether the reader stopped it, which scrolling must not undo. Someone who asked for less motion starts it. */
   let stopped = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const start = () => { video.play().catch(() => {}); };
+  /** The date in the chapters that have one: millions of years ago while plates move, then the year. */
+  const dateAt = (button: HTMLButtonElement, share: number) => {
+    if (!button.dataset.count) return '';
+    const { of, from, to } = JSON.parse(button.dataset.count) as { of: string; from: number; to: number }, value = from + (to - from) * share;
+    if (of === 'year') return `Year ${Math.floor(value)}`;
+    return value < 5 ? 'Today’s map' : `${(Math.ceil(value / 10) * 10).toLocaleString('en')} million years ago`;
+  };
   const show = () => {
     for (const button of chapters) {
       const from = Number(button.dataset.at), to = Number(button.dataset.until), now = video.currentTime;
       button.style.setProperty('--done', String(Math.min(1, Math.max(0, (now - from) / (to - from)))));
-      if (now >= from && now < to) button.setAttribute('aria-current', 'step');
+      if (now >= from && now < to) {
+        button.setAttribute('aria-current', 'step');
+        when.textContent = dateAt(button, (now - from) / (to - from));
+      }
       else button.removeAttribute('aria-current');
     }
   };
@@ -73,21 +85,26 @@ const until = (i: number) => chapters[i + 1]?.at ?? seconds;
   .intro p { max-width: 36rem; font-size: 1.25rem; }
   .film { position: relative; margin-top: 1.5rem; }
   video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; mask: linear-gradient(90deg, #0000, #000 5% 95%, #0000), linear-gradient(#0000, #000 7% 93%, #0000); mask-composite: intersect; }
+  .when { position: absolute; left: 0; bottom: 1rem; margin: 0; padding: .55rem 0; font: 700 1.5rem/1.2 var(--display); font-variant-numeric: tabular-nums lining-nums; text-shadow: 0 0 12px #000; }
   .play { position: absolute; right: 0; bottom: 1rem; min-width: 5.5rem; padding: .55rem 1rem; border: 2px solid var(--ice); border-radius: 4px; background: #0d0e11cc; color: inherit; font: 700 1.05rem/1.2 'Alegreya Sans', sans-serif; cursor: pointer; }
   .play:hover { background: var(--ice); color: var(--ink); }
   ol { display: flex; gap: 6px; list-style: none; margin: .5rem 0 0; padding: 0; }
   ol[hidden] { display: none; }
-  li { flex-basis: 5.6rem; }
+  li { flex: 0 1 5.4rem; }
   li button { position: relative; width: 100%; height: 100%; padding: .9rem .4rem .5rem 0; border: 0; background: none; color: #a9b8c6; font: 1.05rem/1.25 'Alegreya Sans', sans-serif; text-align: left; vertical-align: top; display: flex; align-items: flex-start; cursor: pointer; }
   li button::before, li button::after { content: ''; position: absolute; inset: 0 0 auto; height: 4px; background: #ffffff2e; }
   li button::after { background: #8fd3ff; transform: scaleX(var(--done, 0)); transform-origin: left; }
   li button:hover, li [aria-current] { color: #fff; }
-  @media (max-width: 1000px) {
-    ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem 6px; }
+  @media (max-width: 1180px) {
+    ol { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .4rem 6px; }
   }
   @media (max-width: 860px) {
     .intro { grid-template-columns: minmax(0, 1fr); }
     .film { margin-inline: calc(-1 * var(--side)); }
     .play { right: var(--side); }
+    .when { left: var(--side); font-size: 1.15rem; }
+  }
+  @media (max-width: 600px) {
+    ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 </style>
