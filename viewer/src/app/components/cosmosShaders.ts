@@ -1,3 +1,4 @@
+import { ARM_INNER_KPC, ARM_SPREAD, SOLAR_NEIGHBORHOOD_KPC } from '../galaxyShape.ts';
 import { beginsAt, COSMOS_END } from './cosmosScene.ts';
 import { NOISE } from './dustShaders.ts';
 import { glsl } from './impactScene.ts';
@@ -16,6 +17,7 @@ uniform vec4 shape;                 // arms, tangent of their pitch, bar, scene 
 uniform vec3 look;
 uniform vec2 size, focus;
 out vec4 tint;
+// Seen from above and from the south, so east is right and north is up, as on the galaxy's map.
 const mat2 TILT = mat2(0.970, -0.242, 0.242, 0.970);
 const float END = ${glsl(COSMOS_END)};
 void main() {
@@ -61,7 +63,7 @@ void main() {
   p = mix(p, inGalaxy, fallen);
 
   vec3 d = p - look;
-  vec2 px = focus + TILT * vec2(d.x, d.y * 0.42 + d.z * 0.907) * scale * zoom;
+  vec2 px = focus + TILT * vec2(d.x, -d.y * 0.42 - d.z * 0.907) * scale * zoom;
   vec2 clip = px / size * 2.0 - 1.0;
   gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
 
@@ -92,12 +94,12 @@ void main() {
   // Arms are where stars shine, not stars that travel together, so they do not wind up.
   float crest = 0.0;
   if (shape.x > 0.5) {
-    float arm = log(max(0.5, star.x / shape.w) / 8.0) / shape.y;
-    crest = exp(3.2 * (cos(shape.x * (a - pattern - arm)) - 1.0)) * star.w * smoothstep(shape.z * 0.7, shape.z + 0.08, star.x);
+    float arm = log(max(${glsl(ARM_INNER_KPC)}, star.x / shape.w) / ${glsl(SOLAR_NEIGHBORHOOD_KPC)}) / shape.y;
+    crest = exp((cos(shape.x * (a - pattern - arm)) - 1.0) / (shape.x * shape.x * ${glsl(ARM_SPREAD ** 2)})) * star.w * smoothstep(shape.z * 0.7, shape.z + 0.08, star.x);
   }
   float bar = 0.0;
   if (shape.z > 0.0) {
-    float turned = a - pattern - log(max(0.5, shape.z / shape.w) / 8.0) / shape.y;
+    float turned = a - pattern - log(shape.z / shape.w / ${glsl(SOLAR_NEIGHBORHOOD_KPC)}) / shape.y;
     bar = exp(5.0 * (abs(cos(turned)) - 1.0) * smoothstep(0.0, 0.1, star.x)) * (1.0 - smoothstep(shape.z * 0.85, shape.z * 1.1, star.x));
   }
   vec3 old = vec3(1.0, 0.78, 0.52), young = mix(vec3(0.62, 0.76, 1.0), vec3(1.0, 0.45, 0.6), step(0.95, web.w));
@@ -122,7 +124,7 @@ out vec4 tint;
 const mat2 TILT = mat2(0.970, -0.242, 0.242, 0.970);
 void main() {
   vec3 d = home + place.xyz - look;
-  vec2 px = focus + TILT * vec2(d.x, d.y * 0.42 + d.z * 0.907) * scale * zoom;
+  vec2 px = focus + TILT * vec2(d.x, -d.y * 0.42 - d.z * 0.907) * scale * zoom;
   vec2 clip = px / size * 2.0 - 1.0;
   gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
   // Lost in the haze of the others until there is room between them.

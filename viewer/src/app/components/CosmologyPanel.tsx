@@ -1,6 +1,7 @@
 import { useLanguage } from '../i18n/LanguageProvider';
 import { numberLocale, translateIn } from '../i18n/translations.ts';
 import { useState, type ReactNode } from 'react';
+import { barOf, spiralArmAngle } from '../galaxyShape.ts';
 import type {
   CompanionRole,
   ExportCompanionPlanet,
@@ -1464,7 +1465,6 @@ function morphologyLabel(morphology: GalaxyMorphology): string {
 }
 
 const GALAXY_DISK_KPC = 16;
-const SOLAR_NEIGHBORHOOD_KPC = 8;
 
 function GalaxyView({ galaxy, mode }: { galaxy: ExportGalaxy; mode: 'face' | 'edge' }) {
   return mode === 'face' ? <GalaxyFace galaxy={galaxy} /> : <GalaxyEdge galaxy={galaxy} />;
@@ -1481,6 +1481,7 @@ function GalaxyFace({ galaxy }: { galaxy: ExportGalaxy }) {
   const loc = galaxy.location;
   const ox = cx + loc.galactocentricRadiusKpc * Math.cos(loc.azimuthRad) * scale;
   const oy = cy - loc.galactocentricRadiusKpc * Math.sin(loc.azimuthRad) * scale;
+  const bar = barOf(galaxy);
 
   return (
     <svg
@@ -1525,13 +1526,14 @@ function GalaxyFace({ galaxy }: { galaxy: ExportGalaxy }) {
               opacity="0.35"
             />
           ))
-        : galaxy.morphology === 'BarredSpiral' && (
+        : bar && (
             <rect
-              x={cx - r(galaxy.innerHabitableRadiusKpc * 0.55)}
+              x={cx - r(bar.halfKpc)}
               y={cy - 10}
-              width={r(galaxy.innerHabitableRadiusKpc * 0.55) * 2}
+              width={r(bar.halfKpc) * 2}
               height="20"
               rx="8"
+              transform={`rotate(${((-bar.angle * 180) / Math.PI).toFixed(2)} ${cx} ${cy})`}
               fill="#6b5a3a"
               opacity="0.85"
             />
@@ -1639,7 +1641,7 @@ function armPath(
   scale: number,
 ): string {
   const samples = 80;
-  const inner = 1.2;
+  const inner = barOf(galaxy)?.halfKpc ?? 1.2;
   let d = '';
   for (let i = 0; i <= samples; i++) {
     const radius = inner + (GALAXY_DISK_KPC - inner) * (i / samples);
@@ -1649,14 +1651,6 @@ function armPath(
     d += `${i === 0 ? 'M' : 'L'}${x.toFixed(2)} ${y.toFixed(2)} `;
   }
   return d;
-}
-
-function spiralArmAngle(galaxy: ExportGalaxy, armIndex: number, radiusKpc: number): number {
-  if (galaxy.spiralArmCount <= 0) return 0;
-  const pitchRad = (galaxy.spiralPitchDeg * Math.PI) / 180;
-  const logTerm = Math.log(Math.max(0.5, radiusKpc) / SOLAR_NEIGHBORHOOD_KPC);
-  const armPhase = logTerm / Math.tan(Math.max(0.05, pitchRad));
-  return (2 * Math.PI * armIndex) / galaxy.spiralArmCount + armPhase;
 }
 
 function starLabel(starClass: StarSpectralClass): string {

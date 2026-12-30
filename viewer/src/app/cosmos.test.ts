@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  beginsAt, cosmosView, galaxyOf, glowAt, homeAt, pointsOf, spaceAt, COSMOS_END, POINT_STRIDE,
+  beginsAt, cosmosView, galaxyOf, glowAt, homeAt, onScreen, pointsOf, spaceAt, COSMOS_END, POINT_STRIDE,
 } from './components/cosmosScene.ts';
+import { ARM_HALF_WIDTH, barOf, spiralArmAngle } from './galaxyShape.ts';
 import { COSMIC_STAGES, SHARED_STAGES, tellCosmos } from './cosmos.ts';
 import type { ExportGalaxy, GalaxyMorphology } from './types.ts';
 
 const galaxy = (morphology: GalaxyMorphology = 'BarredSpiral') => ({
   morphology, stellarMassSolar: 6.2e10, diskScaleLengthKpc: 3, thinDiskScaleHeightPc: 300, bulgeToDiskMass: 0.3,
-  spiralArmCount: morphology === 'Elliptical' ? 0 : 4, spiralPitchDeg: 13, axisRatio: 0.7, sersicIndex: 4,
+  spiralArmCount: morphology === 'Elliptical' ? 0 : 4, spiralPitchDeg: 13, innerHabitableRadiusKpc: 6, axisRatio: 0.7, sersicIndex: 4,
   location: { galactocentricRadiusKpc: 8, azimuthRad: 1.2, heightPc: 40 },
 }) as ExportGalaxy;
 
@@ -62,4 +63,27 @@ test('the camera ends on our star, at the place the engine gave it', () => {
     const before = cosmosView(beginsAt('Homeward'), made.home);
     assert.ok(before.zoom === 1 && Math.hypot(...before.look) === 0);
   }
+});
+
+test('the galaxy is the one on the map: north up, the same arms, and a bar they start from', () => {
+  const [, down] = onScreen([0, 1, 0]), [right] = onScreen([1, 0, 0]);
+  assert.ok(down < 0 && right > 0);
+  for (const morphology of ['UnbarredSpiral', 'BarredSpiral', 'Elliptical'] as const) {
+    const made = galaxy(morphology), { shape: [arms, pitch, bar, unit] } = galaxyOf(made), half = barOf(made);
+    assert.equal(arms, made.spiralArmCount);
+    assert.ok(Math.abs(bar - (half?.halfKpc ?? 0) * unit) < 1e-9);
+    if (half) assert.equal(half.angle, spiralArmAngle(made, 0, half.halfKpc));
+    // What the shader works out for a star at 5 kpc is what the map draws.
+    if (arms) assert.ok(Math.abs(Math.log(5 / 8) / pitch - spiralArmAngle(made, 0, 5)) < 1e-9);
+  }
+});
+
+test('a star the engine puts in an arm is in one here too', () => {
+  // Seed 11, which has `inSpiralArm`.
+  const real = { spiralArmCount: 4, spiralPitchDeg: 11.725 } as ExportGalaxy, radius = 10.228, azimuth = 6.014;
+  const off = Math.min(...[0, 1, 2, 3].map((arm) => {
+    const turn = (azimuth - spiralArmAngle(real, arm, radius)) / (2 * Math.PI);
+    return Math.abs(turn - Math.round(turn)) * 2 * Math.PI;
+  }));
+  assert.ok(off < ARM_HALF_WIDTH);
 });

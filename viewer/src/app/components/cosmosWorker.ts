@@ -1,6 +1,6 @@
 import { COSMIC_STAGES, type Cosmic } from '../cosmos.ts';
 import {
-  beginsAt, cosmosView, galaxyOf, glowAt, homeAt, patternAt, pointsOf, spaceAt, COSMOS_END, POINT_STRIDE, type GalaxyScene,
+  beginsAt, cosmosView, galaxyOf, glowAt, homeAt, onScreen, patternAt, pointsOf, spaceAt, COSMOS_END, POINT_STRIDE, type GalaxyScene,
 } from './cosmosScene.ts';
 import { FOG, FOG_INK, NEIGHBOUR, POINT } from './cosmosShaders.ts';
 import { ease, randomStream } from './dustScene.ts';
@@ -91,9 +91,9 @@ function scene(canvas: OffscreenCanvas) {
       gl.drawArrays(gl.POINTS, 0, list.length);
     };
     const light = (at: readonly number[], radius: number, kind: number, colour: readonly number[], share: number) => {
-      const d = at.map((c, i) => c - view.look[i]), up = d[1] * 0.42 + d[2] * 0.907;
+      const [right, down] = onScreen(at.map((c, i) => c - view.look[i]));
       return [
-        x + (0.97 * d[0] + 0.242 * up) * scale * view.zoom, y + (-0.242 * d[0] + 0.97 * up) * scale * view.zoom,
+        x + right * scale * view.zoom, y + down * scale * view.zoom,
         radius, kind, ...colour.map((c) => c * share), 0, 0, 0, 0, 0, 0,
       ];
     };

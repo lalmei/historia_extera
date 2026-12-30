@@ -1,4 +1,5 @@
 import { COSMIC_STAGES, type CosmicStageKind } from '../cosmos.ts';
+import { armPitch, barOf } from '../galaxyShape.ts';
 import type { ExportGalaxy } from '../types.ts';
 import { ease, randomStream, STAGE_SECONDS } from './dustScene.ts';
 
@@ -109,8 +110,7 @@ export function galaxyOf(galaxy: ExportGalaxy): GalaxyScene {
   return {
     stars, smooth,
     shape: [
-      smooth ? 0 : galaxy.spiralArmCount, Math.tan(Math.max(0.05, (galaxy.spiralPitchDeg * Math.PI) / 180)),
-      galaxy.morphology === 'BarredSpiral' ? 1.15 * length * unit : 0, unit,
+      smooth ? 0 : galaxy.spiralArmCount, armPitch(galaxy), (barOf(galaxy)?.halfKpc ?? 0) * unit, unit,
     ],
     home: { radius, angle: location.azimuthRad, height: (location.heightPc / 1000) * unit, turn: galaxyTurn(radius) },
   };
@@ -132,6 +132,12 @@ export function cosmosView(s: number, home?: GalaxyScene['home']): { look: Vecto
   const near = home ? ease(beginsAt('Homeward') + 0.2, COSMOS_END - 0.6, s) : 0, zoom = ZOOM ** near;
   const share = near && 1 - (1 - near) / zoom;
   return { look: home ? homeAt(s, home).map((c) => c * share) as Vector : [0, 0, 0], zoom, near };
+}
+
+/** Where a place shows, right and down from the view's middle: from above and from the south, a little tilted. As `POINT` does it. */
+export function onScreen([east, north, up]: readonly number[]): [number, number] {
+  const down = -north * 0.42 - up * 0.907;
+  return [0.97 * east + 0.242 * down, -0.242 * east + 0.97 * down];
 }
 
 /** How large the universe on screen is, against its size once it fills it. */
