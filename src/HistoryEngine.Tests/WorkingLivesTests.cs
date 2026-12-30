@@ -109,4 +109,24 @@ public sealed class WorkingLivesTests
     [Fact]
     public void TheSameSeedTellsTheSameLives() => Assert.Equal(
         On.Value.World.Chronicle.Events.Select(entry => entry.ToString()), Run(Both).World.Chronicle.Events.Select(entry => entry.ToString()));
+
+    [Fact]
+    public void AHistoryPutDownAndTakenUpAgainIsTheSame()
+    {
+        string directory = Directory.CreateTempSubdirectory("historia-working-lives-").FullName;
+        try
+        {
+            string path = Path.Combine(directory, "world.json.gz");
+            HistoryRun first = HistoryRun.Execute(TestWorlds.Standard(42) with { Years = 125, Features = Both });
+            Assert.NotEmpty(first.World.Features.WorkingLives!.Lives);
+            WorldFile.Write(path, first.ToStreamedExport());
+            first.SaveState(path);
+
+            Assert.Equal(WorldExporter.ToJson(On.Value.ToExport()), WorldExporter.ToJson(HistoryRun.Continue(path, 300).ToExport()));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
 }

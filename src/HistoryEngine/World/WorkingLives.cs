@@ -7,10 +7,10 @@ namespace HistoryEngine.World;
 /// <summary>What <see cref="WorldFeatures.WorkingLives"/> remembers of the people it has told of.</summary>
 public sealed class WorkingLifeState
 {
-    internal SortedDictionary<EntityId, WorkingLife> Lives { get; } = new();
+    internal DetMap<EntityId, WorkingLife> Lives { get; } = new();
 
     internal WorkingLife Of(Figure figure) =>
-        Lives.TryGetValue(figure.Id, out WorkingLife? life) ? life : Lives[figure.Id] = new WorkingLife();
+        Lives.TryGetValue(figure.Id, out WorkingLife? life) ? life! : Lives[figure.Id] = new WorkingLife();
 }
 
 /// <summary>Where one person stands in their work.</summary>
@@ -90,10 +90,10 @@ public static class WorkingLives
             if (home != town.Id && home != other?.Id) continue;
             if (state.Lives.TryGetValue(figure.Id, out WorkingLife? told))
             {
-                if (!Ready(told, year)) continue;
+                if (!Ready(told!, year)) continue;
 
                 // The work goes round: whoever has led none comes before whoever has.
-                fit /= 1 + told.Turns.Count;
+                fit /= 1 + told!.Turns.Count;
             }
 
             if (fit > best) (chosen, best) = (figure, fit);
