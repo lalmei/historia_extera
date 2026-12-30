@@ -55,6 +55,9 @@ internal static class WrittenLives
 
     private const int ChildrenNamed = 6;
 
+    /// <summary>The weight from which a deed is talked about by people who never met whoever did it.</summary>
+    private const double TalkedAbout = 0.60;
+
     public static TomeContents Compose(
         WorldState world,
         Settlement town,
@@ -255,6 +258,17 @@ internal static class WrittenLives
             turns.Add(moment with { Year = told });
         }
 
+        // One deed of somebody they are taken for. It takes the place of the lightest turn where the book has no room.
+        IRng mistaken = life.Fork("person");
+        if (basis != LifeBasis.Witness
+            && TakenFor(world, figure, last, p) is { } mistake
+            && Errs(mistaken, basis, learning, year - mistake.Deed.Year))
+        {
+            if (turns.Count >= count) turns.Remove(turns.MinBy(moment => moment.Weight)!);
+            turns.Add(mistake.Deed);
+            slips.Add(new TomeSlip(TomeSlipKind.Person, cause, mistake.Other.Id, figure.Id));
+        }
+
         turns = turns.OrderBy(moment => moment.Year).ThenBy(moment => moment.Order).ToList();
 
         int age = year - last;
@@ -295,6 +309,59 @@ internal static class WrittenLives
             teachers.Take(named).ToList(),
             pupils.Take(named).ToList(),
             slips);
+    }
+
+    /// <summary>
+    /// The weightiest deed that a writer who never met this person could give them by mistake, and whose it was: the
+    /// ruler before or after them, or somebody of the same name in the same realm.
+    /// </summary>
+    /// <remarks>
+    /// Only a deed a town would talk about, from years when this person was grown. A death in the family, a crown
+    /// or a house that bears another name is not taken for somebody else's.
+    /// </remarks>
+    private static (Figure Other, LifeMoment Deed)? TakenFor(WorldState world, Figure figure, int last, Pronouns p)
+    {
+        (Figure Other, LifeMoment Deed)? found = null;
+        int grown = figure.BirthYear + Succession.MajorityAge;
+        foreach (Figure other in Neighbours(world, figure, last))
+        {
+            foreach (LifeMoment deed in LifeMoments.Of(world, other, PublicRecord.Of(world, other, last), p))
+            {
+                if (deed.Weight < TalkedAbout || deed.Year < grown || deed.Year > last || deed.Dated || deed.References.Contains(figure.Id)) continue;
+                if (deed.References.Any(id => id.Kind == EntityKind.Dynasty)) continue;
+                if (deed.Kind is not (MomentKind.War or MomentKind.Faith or MomentKind.House or MomentKind.Quarrel
+                    or MomentKind.Craft or MomentKind.Sky or MomentKind.Treasure)) continue;
+                if (found is null || deed.Weight > found.Value.Deed.Weight) found = (other, deed);
+            }
+        }
+
+        return found;
+    }
+
+    private static List<Figure> Neighbours(WorldState world, Figure figure, int last)
+    {
+        var others = new List<Figure>();
+        foreach (Civilization realm in world.Civilizations)
+        {
+            int at = realm.RulerIds.IndexOf(figure.Id);
+            if (at < 0) continue;
+            if (at > 0) Add(realm.RulerIds[at - 1]);
+            if (at + 1 < realm.RulerIds.Count) Add(realm.RulerIds[at + 1]);
+        }
+
+        foreach (Figure other in world.Figures)
+        {
+            if (other.Name == figure.Name && other.CivilizationId == figure.CivilizationId) Add(other.Id);
+        }
+
+        return others;
+
+        void Add(EntityId id)
+        {
+            if (!world.Figures.Contains(id) || id == figure.Id) return;
+            Figure other = world.Figures[id];
+            if (other.BirthYear + Succession.MajorityAge <= last && !others.Contains(other)) others.Add(other);
+        }
     }
 
     /// <summary>The vows this person took aloud: a pilgrimage for the dead, or revenge.</summary>

@@ -167,7 +167,7 @@ public sealed class TomeContents
 
     public List<TomeSection> Sections { get; }
 
-    /// <summary>What the writer of a life, a campaign, annals or a chronicle had to go on. Null for every other kind of work.</summary>
+    /// <summary>What the writer of a life, a campaign, journeys, annals or a chronicle had to go on. Null for every other kind of work.</summary>
     public LifeBasis? Basis { get; init; }
 
     /// <summary>What an account with a <see cref="Basis"/> has wrong, and why. A later hand can add to it. Empty for other works.</summary>

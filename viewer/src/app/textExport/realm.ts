@@ -511,8 +511,8 @@ export function trade(ctx: Context, realm: Civilization): Page {
 // ---- Books and works ----
 
 /**
- * Entries copied from the chronicle, year after year: the chronology has them already. Since schema 93 annals and
- * realm chronicles tell them in their own words, and have a `basis`.
+ * Entries copied from the chronicle, year after year: the chronology has them already. Since schema 93 annals,
+ * realm chronicles and itineraries tell them in their own words, and have a `basis`.
  */
 const COPIED = /^(?:Selected entries|Continuation(?:, .*)?|Recorded journey|Last record|Itinerary)$/;
 

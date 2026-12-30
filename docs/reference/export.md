@@ -850,8 +850,8 @@ quests for that artifact since it was last lost.
 
 ## What a written account rests on (schemas 72, 80 and 93)
 
-`artifacts[].tomeContents.basis` says how the writer of a `Biography`, since schema 80 of a `Campaign`, and since schema 93 of `Annals` or a
-`RealmChronicle`, came by it:
+`artifacts[].tomeContents.basis` says how the writer of a `Biography`, since schema 80 of a `Campaign`, and since schema 93 of an `Itinerary`,
+`Annals` or a `RealmChronicle`, came by it:
 
 - `Witness`: the writer knew the person, wrote about themselves, or took the account down from the
   person's own mouth. For a campaign, also somebody who fought in that war. For annals

@@ -9670,3 +9670,31 @@ Measured on seeds 2, 7, 11, 42 and 99, before and after:
 **A few events move, because these books are read.** A scribe picks the subject of a legend among the people the town's books
 name, and somebody who looks for a lost book reads them too. The books name other people now, so other legends are begun
 and other searches succeed. At 600 years this is 22 events in seed 7 and 56 in seed 42.
+
+---
+
+## Whoever took the roads says "I", and one person is taken for another — issue #425 (30 December 2026)
+
+Third and last slice of #425: itineraries and mistaken identity in a life.
+
+**"I" for the traveller's own words.** A traveller who wrote the book, or paid somebody to write it down, tells it in the first
+person. That is 8 of 30 itineraries at 300 years. The others are written by somebody else and stay in the third person, with
+a basis like a life.
+
+**A road is told once.** The books listed every trip, so a merchant had the same line ten times. Trips between the same towns
+for the same reason are one sentence now, with how often. Robberies, deaths and new homes on the way are told each time. They
+were never told before. A journeyman, a mason and a soldier used to travel "as a guest", and have their own reason now.
+
+**A deed from a neighbour on the throne or a namesake.** A life written by somebody who never met its subject may hold one deed
+of the ruler before or after them, or of somebody of the same name in the same realm. It is a deed people talk about: a
+war, a faith, a town, a quarrel. A first version also gave away trades and the founding of houses. That was four books in
+five, and always the same sentence.
+
+Measured on seeds 2, 7, 11, 42 and 99, annals and chronicles included:
+
+| | 300 years | 600 years |
+|---|---|---|
+| Books, by seed | 17, 41, 27, 46, 31 (unchanged) | 37, 132, 69, 112, 134 (unchanged) |
+| One person given for another, by seed | 1, 3, 0, 4, 1 | 4, 5, 0, 9, 9 |
+
+At 600 years the number of events differs from before the two slices by -5 in seed 7 and +31 in seed 42, for the reason given above.

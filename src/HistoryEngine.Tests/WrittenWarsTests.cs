@@ -85,7 +85,15 @@ public sealed class WrittenWarsTests
                 }
 
                 // Somebody left out is the one thing a book is wrong about and does not name.
+                // Of one person taken for another it names only the one it is about.
                 if (slip.Kind is TomeSlipKind.Omission or TomeSlipKind.Year) continue;
+                if (slip.Kind == TomeSlipKind.Person)
+                {
+                    Assert.Equal(contents.SubjectId, slip.GivenToId);
+                    Assert.NotEqual(LifeBasis.Witness, contents.Basis);
+                    continue;
+                }
+
                 Assert.True(
                     contents.Sections.Any(section => section.References.Contains(slip.AboutId)),
                     $"{book.Name}: {slip}");

@@ -182,6 +182,16 @@ test('annals and a realm chronicle read as French', () => {
     'Les années plus anciennes viennent de livres conservés à Dunmere : le Livre d’Ada.');
 });
 
+test('a book of journeys reads as French, whoever tells it', () => {
+  const book = (text: string) => proseText({ byId: new Map() } as unknown as World, 'fr', text);
+  assert.equal(
+    book('This is a book of the roads I, Ada, took. Between 68 and 71 I went from Dunmere to Harrow twice, on trade. In 71 I came to grief on the way to Harrow, set upon on the road.'),
+    'Moi, Ada, je raconte dans ce livre les routes que j’ai prises. Entre 68 et 71, je vais deux fois de Dunmere à Harrow, pour affaires. En 71, il m’arrive malheur en route vers Harrow, attaqué en chemin.');
+  assert.equal(
+    book('In 69 she went from Dunmere to Harrow 13 times, looking for work. In 70 she made a home at Harrow.'),
+    'En 69, elle va 13 fois de Dunmere à Harrow, à la recherche de travail. En 70, elle s’installe à Harrow.');
+});
+
 test('a written life reads as French whatever its writer had to go on', () => {
   const life = (text: string) => proseText({ byId: new Map() } as unknown as World, 'fr', text);
   assert.equal(

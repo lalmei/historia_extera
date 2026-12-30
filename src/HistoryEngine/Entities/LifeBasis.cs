@@ -1,6 +1,6 @@
 namespace HistoryEngine.Entities;
 
-/// <summary>What the writer of a life, a campaign account, annals or a chronicle had to go on. Explicit values: part of the export format.</summary>
+/// <summary>What the writer of a life, a campaign account, journeys, annals or a chronicle had to go on. Explicit values: part of the export format.</summary>
 /// <remarks>
 /// It says how the writer came by the account, and never how true it is. A witness can be wrong and
 /// a rumour right, and nothing in the world is placed to say which.

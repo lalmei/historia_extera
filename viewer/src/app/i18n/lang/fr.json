@@ -7824,6 +7824,21 @@
       "{he} was recorded on the road to {legs}.": "Le registre mentionne ses voyages : {legs}.",
       "Scribes writing long after {name}'s death disagree about the lesser offices {he} held, and some place events a handful of years from where the older record puts them.": "Les scribes qui écrivent longtemps après la mort {de:name} ne s’accordent pas sur ses charges mineures, et certains décalent des événements de quelques années par rapport au registre ancien.",
       "This is a book of the roads {name} took.": "Ce livre raconte les routes prises par {name}.",
+      "In {year} I went from {name} to {name2} {times}, {errand}.": "En {year}, je vais {times} de {name} à {name2}, {errand}.",
+      "In {year} {he} went from {name} to {name2} {times}, {errand}.": "En {year}, {il|elle} va {times} de {name} à {name2}, {errand}.",
+      "In {year} I went from {name} to {name2}, {errand}.": "En {year}, je vais de {name} à {name2}, {errand}.",
+      "Between {year} and {year2} I went from {name} to {name2} {times}, {errand}.": "Entre {year} et {year2}, je vais {times} de {name} à {name2}, {errand}.",
+      "Between {year} and {year2} {he} went from {name} to {name2} {times}, {errand}.": "Entre {year} et {year2}, {il|elle} va {times} de {name} à {name2}, {errand}.",
+      "In {year} I came to grief on the way to {name}, {cause}.": "En {year}, il m’arrive malheur en route vers {name}, {cause}.",
+      "In {year} {he} came to grief on the way to {name}, {cause}.": "En {year}, il lui arrive malheur en route vers {name}, {cause}.",
+      "In {year} I came to grief on the way to {name}.": "En {year}, il m’arrive malheur en route vers {name}.",
+      "In {year} {he} came to grief on the way to {name}.": "En {year}, il lui arrive malheur en route vers {name}.",
+      "In {year} I made a home at {name}.": "En {year}, je m’installe à {name}.",
+      "In {year} {he} made a home at {name}.": "En {year}, {il|elle} s’installe à {name}.",
+      "In {year} {he} did not come back from the road to {name}.": "En {year}, {il|elle} ne revient pas de la route vers {name}.",
+      "The longest of these roads was the one to {name}, {n} days there and back.": "La plus longue de ces routes mène à {name} : {n} jours aller et retour.",
+      "This is a book of the roads I, {name}, took.": "Moi, {name}, je raconte dans ce livre les routes que j’ai prises.",
+      "These are the words of {name}. {name2} wrote them down at {name3}.": "Ce sont les mots {de:name}. {name2} les met par écrit à {name3}.",
       "In {year} {he} went from {name} to {name2}, {errand}.": "En {year}, {il|elle} se rend de {name} à {name2}, {errand}.",
       "{he} kept a book of travels, though no journey had yet been entered.": "{Il|Elle} tient un livre de voyages, où aucun trajet n’est encore inscrit.",
       "The {name} began in {year}, {cause}.": "{le:name} commence en {year}, {cause}.",
@@ -8171,11 +8186,19 @@
       "0 regions": "0 région cédée",
       "0 changes of hands": "0 changement de mains"
     },
+    "times": {
+      "twice": "deux fois",
+      "{n} times": "{n} fois"
+    },
     "errand": {
       "on trade": "pour affaires",
       "on pilgrimage": "en pèlerinage",
       "on a clerical errand": "en mission pour sa foi",
       "at sea": "par la mer",
+      "looking for work": "à la recherche de travail",
+      "with the army": "avec l’armée",
+      "to work on a building": "pour un chantier",
+      "in search of something lost": "à la recherche d’une chose perdue",
       "as a guest": "sur invitation"
     },
     "warEnd": {

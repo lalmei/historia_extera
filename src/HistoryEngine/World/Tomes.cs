@@ -430,7 +430,8 @@ public static class Tomes
             TomeContentKind.Itinerary when PickTraveller(world, rng, subject, figures, year) is Figure traveller
                 => Manuals.KnowsRoads(world, traveller, year)
                     ? Manuals.Roads(world, traveller, year)
-                    : Itinerary(world, traveller, year),
+                    : WrittenJourneys.Compose(
+                        world, settlement, traveller, JourneysBy(traveller, year), year, rng, learning, hands),
             TomeContentKind.Legend
                 => Legends.Compose(world, settlement, world.Figures[subject], context, year, rng, hands.Writer!),
             TomeContentKind.SiegeManual => Manuals.Siegecraft(world, world.Figures[subject], year),
@@ -1553,54 +1554,6 @@ public static class Tomes
     // -----------------------------------------------------------------------
     // Lives and campaigns
     // -----------------------------------------------------------------------
-
-    private static TomeContents Itinerary(WorldState world, Figure figure, int year)
-    {
-        List<Journey> trips = JourneysBy(figure, year);
-        var refs = new List<EntityId> { figure.Id };
-        var lines = new List<string>();
-
-        foreach (Journey trip in trips)
-        {
-            string purpose = trip.Kind switch
-            {
-                JourneyKind.Trade => "on trade",
-                JourneyKind.Pilgrimage => "on pilgrimage",
-                JourneyKind.Mission => "on a clerical errand",
-                JourneyKind.Voyage => "at sea",
-                JourneyKind.Quest => "in search of something lost",
-                _ => "as a guest",
-            };
-
-            lines.Add(
-                "In " + trip.Year.ToString(CultureInfo.InvariantCulture) + " "
-                + Subject(figure).ToLowerInvariant() + " went from "
-                + world.NameOf(trip.FromSettlementId) + " to "
-                + world.NameOf(trip.ToSettlementId) + ", " + purpose + ".");
-            refs.Add(trip.FromSettlementId);
-            refs.Add(trip.ToSettlementId);
-            if (!trip.ViaId.IsNone) refs.Add(trip.ViaId);
-        }
-
-        if (lines.Count == 0)
-        {
-            lines.Add(Subject(figure) + " kept a book of travels, though no journey had yet been entered.");
-        }
-
-        return new TomeContents(
-            TomeContentKind.Itinerary,
-            figure.Id,
-            EntityId.None,
-            new[]
-            {
-                Section(
-                    "Itinerary",
-                    "This is a book of the roads " + figure.FullName + " took. "
-                    + string.Join(" ", lines),
-                    refs),
-            },
-            year);
-    }
 
     // -----------------------------------------------------------------------
     // Treasures

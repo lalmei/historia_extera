@@ -92,7 +92,11 @@ can slip once an event is 25 years old, and each retelling of a legend changes a
 book about somebody dead for at least fifty years, made from an older work. Every world can have them, and they are
 separate from the optional `legends` feature.
 
-Somebody who writes their own life says "I". An account of a war says how its writer knew of it: they led it, fought in
+Somebody who writes their own life says "I", and so does a traveller who writes of their roads or has them written down. A
+road taken often is told once, with how many times. Trouble on the way is told each time. A writer who never met the person
+may give them a deed of the ruler before or after them, or of somebody of the same name in the same realm.
+
+An account of a war says how its writer knew of it: they led it, fought in
 it, knew the commander, worked from the town's books, or had only what people said. It gives round numbers, and rounder
 ones from hearsay. In a town whose realm was in the war the writer may take its side: the enemy began it, and there were
 more of them. A learned writer does this less often. When a town hears of the enemy's book about a war, its own next
@@ -106,7 +110,7 @@ and the book ends by saying which.
 A chronicle may take the side of its realm: it enlarges a victory, blames the enemy and says little of a defeat. Annals
 are plainer, but complain when the realm takes the grain. Somebody who was not there may also give a deed to the ruler
 before or after the right one. The book does not know it, and the viewer does not point it out: compare it with the
-chronicle. A later hand can continue both kinds of book, in the same way.
+chronicle of the world. A later hand can continue both kinds of book, in the same way.
 
 ### Who orders one
 

@@ -1582,7 +1582,8 @@ export interface TomeContents {
   carries?: ClaimRef[];
   /** Historical copying records; absent in exports made before circulation was modelled. */
   copies?: TomeCopy[];
-  /** On a biography since schema 71, a campaign account since 80, and annals and realm chronicles since 93. */
+  /** On a biography since schema 71, a campaign account since 80, and annals, realm chronicles and
+   * itineraries since 93. */
   basis?: LifeBasis;
   /** What a book with a `basis` has wrong, and why (schema 80). No panel shows it as a verdict. */
   slips?: TomeSlip[];
