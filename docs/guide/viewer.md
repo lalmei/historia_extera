@@ -74,7 +74,13 @@ needs WebGL. Allow several minutes for 1,200 million years of plate motion at 40
 160,000 cells. The years field sets only the length of recorded history. Quick generation skips both this process and
 prehistory.
 
-While the first plates are being simulated, the page tells how the world formed. Dust gathers into this system's
+While the first plates are being simulated, the page tells how the world came to be, from the Big Bang on. A spinner
+marks each step of the first three minutes, from inflation to the first nuclei. Then light goes free, the first stars
+light up, and this world's own galaxy gathers and takes its shape: its bar, arms or smooth round cloud, as the
+Cosmology page describes it. The view closes in on the place in it where the star is about to be born. The stages
+up to the first stars are the same for every world, and wait there if the generator has not answered yet.
+
+The world's own formation follows. Dust gathers into this system's
 planets, the view closes in on the new world, and the last great collision leaves whatever moons it has. The world
 crusts over under steam, rains out its seas and is struck by falling rock. Then it grows continents, turns green and
 later rust-red in its shallows, and clears to blue around one supercontinent. Behind it are its own star, in its true
@@ -784,8 +790,8 @@ for inherited histories.
 **How it formed** lists the stages of the world's formation, from the dust around its star to its first
 supercontinent. Worlds exported before this was added leave it out.
 
-**Formation**, below Cosmology in the world index, plays the same stages as an animation, and **Previous** and
-**Next** move between them. For an older world the local viewer asks the generator, and plays the answer only if its
+**Formation**, below Cosmology in the world index, plays the same stages as an animation, after an opening that goes
+from the Big Bang to the world's galaxy and star. **Previous** and **Next** move between them. For an older world the local viewer asks the generator, and plays the answer only if its
 seed still makes the same world.
 
 The night-sky panel is an all-sky galactic view. Longitude runs from −180° to +180° and latitude from +90° to −90°. It

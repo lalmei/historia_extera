@@ -63,10 +63,74 @@
   "name": "French",
   "nativeName": "Français",
   "formationPage": {
+    "about": "Ce qui précède l’étoile est compté depuis le Big Bang, et reste le même pour tous les mondes jusqu’à la formation de leur galaxie.",
     "asking": "Le générateur retrouve la formation de ce monde…",
     "absent": "Cet export ne dit pas comment son monde s’est formé, et le générateur ne peut pas le dire. Relancez la simulation de ce monde pour la voir."
   },
+  "cosmos": {
+    "BigBang": {
+      "when": "Le commencement",
+      "title": "Le Big Bang",
+      "text": "Tout commence, plus chaud et plus dense que jamais depuis. Il n’y a pas de centre : l’espace lui-même s’étend, partout à la fois."
+    },
+    "Inflation": {
+      "when": "Les premiers 10⁻³² de seconde",
+      "title": "L’espace s’emballe",
+      "text": "L’espace double de taille encore et encore. De minuscules rides s’y étirent et deviennent les germes de toutes les galaxies."
+    },
+    "Quarks": {
+      "when": "Le premier millionième de seconde",
+      "title": "Une soupe de quarks",
+      "text": "Il fait encore trop chaud pour que quoi que ce soit tienne ensemble. Les quarks filent en liberté."
+    },
+    "Nucleons": {
+      "when": "Avant la fin de la première seconde",
+      "title": "Protons et neutrons",
+      "text": "La soupe refroidit et les quarks se lient par trois. Presque tous rencontrent de l’antimatière et disparaissent en lumière."
+    },
+    "Neutrinos": {
+      "when": "Une seconde",
+      "title": "Les neutrinos s’échappent",
+      "text": "La matière est désormais assez ténue pour que les neutrinos la traversent. Ils parcourent l’espace depuis lors."
+    },
+    "Nuclei": {
+      "when": "Trois minutes",
+      "title": "Les premiers noyaux",
+      "text": "Protons et neutrons fusionnent. Un quart de la matière qu’ils forment devient de l’hélium, et presque tout le reste demeure de l’hydrogène."
+    },
+    "FirstLight": {
+      "when": "380 000 ans après le Big Bang",
+      "title": "La lumière se libère",
+      "text": "Les noyaux captent des électrons et deviennent des atomes. Le brouillard ardent se dissipe et la lumière peut traverser l’espace."
+    },
+    "FirstStars": {
+      "when": "Environ 200 millions d’années après le Big Bang",
+      "title": "Les premières étoiles",
+      "text": "Le gaz tombe le long de filaments de matière noire. Là où ils se croisent, les premières étoiles s’allument."
+    },
+    "GalaxyForms": {
+      "when": "Au cours du milliard d’années suivant",
+      "title": "Une galaxie se rassemble",
+      "text": "De petits nuages d’étoiles et de gaz s’unissent pour former la galaxie de {name}. Ses étoiles pèseront autant que {mass} milliards de Soleils."
+    },
+    "GalaxyEvolves": {
+      "when": "Pendant des milliards d’années",
+      "title": "La galaxie prend forme",
+      "text": {
+        "UnbarredSpiral": "Son gaz se dépose en un disque mince, et {arms} bras de jeunes étoiles s’enroulent autour du centre. De plus petites galaxies y tombent encore.",
+        "BarredSpiral": "Son gaz se dépose en un disque mince. Des étoiles s’alignent en une barre au centre, et {arms} bras de jeunes étoiles s’enroulent autour.",
+        "Elliptical": "De grandes fusions brassent ses étoiles en un nuage lisse et arrondi. Il reste peu de gaz pour en former de nouvelles."
+      }
+    },
+    "Homeward": {
+      "when": "Juste avant l’étoile",
+      "title": "Vers notre étoile",
+      "text": "À environ {distance} années-lumière du centre, un nuage de gaz et de poussière s’effondre. L’étoile de {name} va naître."
+    }
+  },
   "formation": {
+    "opening": "Le commencement de l’univers",
+    "minutes": "Les trois premières minutes",
     "title": "La formation de {name}",
     "about": "Les durées sont comptées depuis la naissance de l’étoile. Les premiers océans et le refroidissement sont calculés d’après la taille et l’ensoleillement de ce monde. Le reste est typique des mondes rocheux.",
     "start": "Naissance de l’étoile",

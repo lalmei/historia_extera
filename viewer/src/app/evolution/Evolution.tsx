@@ -57,7 +57,7 @@ function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [loaded, setLoaded] = useState(Boolean(archive));
-  /** How the planet formed, told until its first plates are on screen. */
+  /** The universe and then the planet forming, told until its first plates are on screen. It opens before `birth` is known. */
   const [forming, setForming] = useState(!archive);
   const [birth, setBirth] = useState<WorldBirth>();
   const sky = useMemo(() => birth && systemSky(birth.galaxy, params.seed, birth.star, birth.home.semiMajorAxisAu), [birth, params.seed]);
@@ -256,7 +256,7 @@ function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
           onOpen={session => void connect(session)}
           onFailure={cause => setError(reason(cause))}
         />}
-        {(story || retold) && birth && (
+        {(story || (retold && birth)) && (
           <FormationStory seed={params.seed} world={birth} ready={drawn} onDone={story ? () => setForming(false) : undefined} />
         )}
         {terrain && !archive && (
@@ -282,7 +282,7 @@ function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
             </button>
           </div>
         ) : (
-          ((story ? !birth : !loaded) || (!showFrame && (active || file))) && (
+          ((!story && !loaded) || (!showFrame && (active || file))) && (
             <div className="he-evolution-status">
               {run && !saving && loaded ? (
                 <div className="w-full max-w-6xl space-y-5">
@@ -292,7 +292,7 @@ function Making({ params, archive, terrain: saved, snapshot, onClose }: Props) {
               ) : (
                 <>
                   <p role="status">
-                    {tr(!loaded || story ? 'start' : saving ? 'compress' : 'ready')}
+                    {tr(!loaded ? 'start' : saving ? 'compress' : 'ready')}
                   </p>
                   <progress aria-label={tr('planet')} />
                 </>

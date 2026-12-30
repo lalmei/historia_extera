@@ -152,10 +152,74 @@
   "name": "English",
   "nativeName": "English",
   "formationPage": {
+    "about": "What comes before the star is counted from the Big Bang, and is the same for every world until its galaxy forms.",
     "asking": "Asking the generator how this world formed…",
     "absent": "This export does not say how its world formed, and the generator cannot tell. Simulate the world again to watch it."
   },
+  "cosmos": {
+    "BigBang": {
+      "when": "The beginning",
+      "title": "The Big Bang",
+      "text": "Everything begins hotter and denser than anything since. It has no centre: space itself expands, everywhere at once."
+    },
+    "Inflation": {
+      "when": "The first 10⁻³² of a second",
+      "title": "Space runs away",
+      "text": "Space doubles in size again and again. Tiny ripples in it are stretched into the seeds of every galaxy."
+    },
+    "Quarks": {
+      "when": "The first millionth of a second",
+      "title": "A soup of quarks",
+      "text": "It is still too hot for anything to hold together. Quarks rush about freely."
+    },
+    "Nucleons": {
+      "when": "Within the first second",
+      "title": "Protons and neutrons",
+      "text": "The soup cools, and quarks lock together in threes. Nearly all of them meet antimatter and vanish into light."
+    },
+    "Neutrinos": {
+      "when": "One second",
+      "title": "Neutrinos break free",
+      "text": "Matter is now thin enough for neutrinos to pass through. They have crossed space ever since."
+    },
+    "Nuclei": {
+      "when": "Three minutes",
+      "title": "The first nuclei",
+      "text": "Protons and neutrons fuse. A quarter of all matter made of them becomes helium, and nearly all the rest stays hydrogen."
+    },
+    "FirstLight": {
+      "when": "380,000 years after the Big Bang",
+      "title": "Light goes free",
+      "text": "Nuclei catch electrons and become atoms. The glowing fog clears, and light can cross space."
+    },
+    "FirstStars": {
+      "when": "About 200 million years after the Big Bang",
+      "title": "The first stars",
+      "text": "Gas falls along threads of dark matter. Where they cross, the first stars light up."
+    },
+    "GalaxyForms": {
+      "when": "Over the next billion years",
+      "title": "A galaxy gathers",
+      "text": "Small clouds of stars and gas fall together into the galaxy of {name}. Its stars will weigh as much as {mass} billion Suns."
+    },
+    "GalaxyEvolves": {
+      "when": "Over billions of years",
+      "title": "The galaxy takes shape",
+      "text": {
+        "UnbarredSpiral": "Its gas settles into a thin disk, and {arms} arms of young stars wind out from the middle. Smaller galaxies still fall in.",
+        "BarredSpiral": "Its gas settles into a thin disk. Stars line up in a bar across the middle, and {arms} arms of young stars wind out around it.",
+        "Elliptical": "Great mergers stir its stars into a smooth, rounded cloud. Little gas is left to make new ones."
+      }
+    },
+    "Homeward": {
+      "when": "Just before the star",
+      "title": "Towards our own star",
+      "text": "About {distance} light-years from the middle, a cloud of gas and dust collapses. The star of {name} is about to be born."
+    }
+  },
   "formation": {
+    "opening": "The beginning of the universe",
+    "minutes": "The first three minutes",
     "title": "How {name} formed",
     "about": "Times are counted from the birth of the star. The first oceans and the cooling are worked out from this world's size and sunlight. The rest is typical of rocky worlds.",
     "start": "The star is born",

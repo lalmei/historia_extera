@@ -16,6 +16,13 @@
 .he-dust { position: absolute; inset: 0; opacity: 0; transition: opacity 0.8s; }
 .he-dust[data-drawn] { opacity: 1; }
 .he-dust canvas { display: block; width: 100%; height: 100%; }
+.he-scene { position: absolute; inset: 0; }
+.he-scene[data-leaving] { opacity: 0; transition: opacity 1.2s ease-in; }
+.he-minutes { display: flex; align-items: center; justify-content: center; gap: 0.4rem; margin-bottom: 0.4rem; font-size: 0.8rem; color: var(--ink-soft); }
+.he-minutes span { margin-right: 0.35rem; }
+.he-minutes svg { width: 1.35rem; fill: none; stroke: var(--outline-variant); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.he-minutes [data-step='done'], .he-minutes path { stroke: var(--primary); }
+.he-minutes [data-step='now'] { animation: he-formation-turn 0.9s linear infinite; }
 .he-formation-story .he-formation-picture { width: 100%; animation: he-formation-in 0.8s ease-out; }
 .he-formation-story .he-formation-orbit { transform-origin: 32px 32px; animation: he-formation-turn 40s linear infinite; }
 .he-formation-story .he-formation-ring { animation: he-formation-flow 3s linear infinite; }
@@ -30,7 +37,7 @@
 @keyframes he-formation-turn { to { transform: rotate(360deg); } }
 @keyframes he-formation-flow { to { stroke-dashoffset: -9.5; } }
 @media (prefers-reduced-motion: reduce) {
-  .he-formation-story :is(.he-formation-picture, .he-formation-orbit, .he-formation-ring) { animation: none; }
+  .he-formation-story :is(.he-formation-picture, .he-formation-orbit, .he-formation-ring, .he-minutes svg) { animation: none; }
 }
 .he-formation-story progress { appearance: none; height: 4px; border: 0; background: var(--outline-variant); }
 .he-formation-story progress::-webkit-progress-bar { background: var(--outline-variant); }

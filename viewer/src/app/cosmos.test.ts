@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  beginsAt, cosmosView, galaxyOf, glowAt, homeAt, pointsOf, spaceAt, COSMOS_END, POINT_STRIDE,
+} from './components/cosmosScene.ts';
+import { COSMIC_STAGES, SHARED_STAGES, tellCosmos } from './cosmos.ts';
+import type { ExportGalaxy, GalaxyMorphology } from './types.ts';
+
+const galaxy = (morphology: GalaxyMorphology = 'BarredSpiral') => ({
+  morphology, stellarMassSolar: 6.2e10, diskScaleLengthKpc: 3, thinDiskScaleHeightPc: 300, bulgeToDiskMass: 0.3,
+  spiralArmCount: morphology === 'Elliptical' ? 0 : 4, spiralPitchDeg: 13, axisRatio: 0.7, sersicIndex: 4,
+  location: { galactocentricRadiusKpc: 8, azimuthRad: 1.2, heightPc: 40 },
+}) as ExportGalaxy;
+
+test('the opening is told in both languages for every kind of galaxy, with nothing left to fill in', () => {
+  for (const morphology of ['UnbarredSpiral', 'BarredSpiral', 'Elliptical'] as const) {
+    const [en, fr] = ['en', 'fr'].map((language) => tellCosmos({ name: 'Ithil', galaxy: galaxy(morphology) }, language));
+    assert.deepEqual(en.map(({ kind }) => kind), COSMIC_STAGES);
+    en.forEach((stage, i) => {
+      for (const told of [stage, fr[i]]) assert.doesNotMatch(told.title + told.text + told.when, /[{}]|\.(title|text|when)/);
+      assert.notEqual(stage.text, fr[i].text);
+    });
+    assert.match(en[10].text, /26,000 light-years/);
+  }
+});
+
+test('without a world the opening stops before its galaxy', () => {
+  const told = tellCosmos(undefined, 'en');
+  assert.deepEqual(told.map(({ kind }) => kind), SHARED_STAGES);
+  for (const { title, text } of told) assert.doesNotMatch(title + text, /[{}]/);
+});
+
+test('the young universe only grows, and has lost its glow by the first stars', () => {
+  for (let s = 0; s < COSMOS_END; s += 0.1) assert.ok(spaceAt(s + 0.1) >= spaceAt(s));
+  assert.ok(glowAt(beginsAt('Quarks')).strength > 0.3);
+  assert.equal(glowAt(beginsAt('FirstStars')).strength, 0);
+});
+
+test('a quarter of the nucleons end in helium, with as many neutrons as protons', () => {
+  const points = pointsOf();
+  assert.deepEqual(points, pointsOf());
+  assert.ok(points.every(Number.isFinite));
+  let protons = 0, neutrons = 0, fused = 0;
+  for (let i = 0; i < points.length; i += POINT_STRIDE) {
+    const [x, y, z, , px, py, pz, kind] = points.subarray(i, i + 8);
+    if (!kind) continue;
+    if (kind === 2) neutrons++; else protons++;
+    if (Math.hypot(x - px, y - py, z - pz) > 0) fused++;
+  }
+  assert.equal(fused / (protons + neutrons), 0.25);
+  assert.equal(protons / neutrons, 7);
+});
+
+test('the camera ends on our star, at the place the engine gave it', () => {
+  for (const morphology of ['BarredSpiral', 'Elliptical'] as const) {
+    const made = galaxyOf(galaxy(morphology)), end = homeAt(COSMOS_END, made.home), view = cosmosView(COSMOS_END, made.home);
+    assert.deepEqual(made.stars, galaxyOf(galaxy(morphology)).stars);
+    assert.ok(made.stars.every(Number.isFinite));
+    assert.ok(Math.abs(Math.atan2(end[1], end[0]) - 1.2) < 1e-9);
+    assert.ok(made.home.radius < 0.95);
+    view.look.forEach((c, i) => assert.ok(Math.abs(c - end[i]) < 1e-9));
+    const before = cosmosView(beginsAt('Homeward'), made.home);
+    assert.ok(before.zoom === 1 && Math.hypot(...before.look) === 0);
+  }
+});

@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { COSMIC_STAGES, FIRST_MINUTES, tellCosmos, type CosmicStageKind } from '../cosmos';
 import { beforePlates, tellFormation } from '../formation';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { translateIn } from '../i18n/translations.ts';
 import type { FormationStageKind, WorldBirth } from '../types';
 import { Panel } from './common';
+import { CosmosCanvas } from './CosmosCanvas';
 import { DustCanvas } from './DustCanvas';
 import { dustSystem, STAGE_SECONDS } from './dustScene';
 import './formation.css';
@@ -39,10 +41,16 @@ export function FormationSection(world: Told) {
   );
 }
 
-/** The same account a stage at a time, over a planet whose plates are still being laid out, or told again. */
+/** How many stages a formation usually has, for the bar until its own are known. */
+const USUAL_STAGES = 12;
+/** The world's own stages come after these. */
+const BEFORE = COSMIC_STAGES.length;
+
+/** From the Big Bang to the world, a stage at a time, over a planet whose plates are still being laid out, or told again. */
 export function FormationStory({ seed, world: whole, ready = false, onDone }: {
   seed: number;
-  world: WorldBirth;
+  /** Unknown while the engine is being asked. The story starts without it and waits at the first stars. */
+  world?: WorldBirth;
   /** Whether there are plates to show yet. */
   ready?: boolean;
   /** Goes on to the plates. When absent the story stays at its end. */
@@ -50,26 +58,31 @@ export function FormationStory({ seed, world: whole, ready = false, onDone }: {
 }) {
   const { language } = useLanguage();
   const tr = (key: string) => translateIn(language, 'formation', key);
-  const world = useMemo(() => beforePlates(whole), [whole]);
-  const stages = useMemo(() => tellFormation(world, language), [world, language]);
+  const world = useMemo(() => whole && beforePlates(whole), [whole]);
+  const stages = useMemo(
+    () => [...tellCosmos(world, language), ...(world ? tellFormation(world, language) : [])],
+    [world, language],
+  );
   const [at, setAt] = useState(0);
   const [told, setTold] = useState(false);
-  const stage = stages[at];
+  const stage = stages[at], last = at === stages.length - 1;
   const slot = useRef<HTMLDivElement>(null);
-  /** Whether the scene can be drawn. If not, each stage has a picture. */
+  /** Whether the scenes can be drawn. If not, each stage has a picture. */
   const [drawn, setDrawn] = useState(true);
-  const system = useMemo(
-    () => dustSystem(world),
-    [world],
-  );
+  const system = useMemo(() => world && dustSystem(world), [world]);
+  const minute = FIRST_MINUTES.indexOf(stage.kind as CosmicStageKind);
 
+  /** A stage keeps its time when the world becomes known in the middle of it. */
+  const turned = useRef(0);
+  useEffect(() => { turned.current = performance.now(); }, [at]);
   useEffect(() => {
+    if (last && !world) return;
     const timer = window.setTimeout(() => {
-      if (at < stages.length - 1) setAt(at + 1);
-      else setTold(true);
-    }, STAGE_MS);
+      if (last) setTold(true);
+      else setAt(at + 1);
+    }, Math.max(0, STAGE_MS - (performance.now() - turned.current)));
     return () => clearTimeout(timer);
-  }, [at, stages.length]);
+  }, [at, last, world]);
   useEffect(() => { if (told && ready) onDone?.(); }, [told, ready]);
 
   function turn(to: number) {
@@ -82,22 +95,37 @@ export function FormationStory({ seed, world: whole, ready = false, onDone }: {
     <div className="he-evolution-status he-formation-story">
       {drawn && (
         <div className="he-formation-dust">
-          <DustCanvas seed={seed} system={system} stage={at} slot={slot} onFail={() => setDrawn(false)} />
+          {/* It loads behind the last of the universe and shows the same star, so the change is not seen. */}
+          {system && at >= BEFORE - 1 && (
+            <div hidden={at < BEFORE} className="he-scene">
+              <DustCanvas seed={seed} system={system} stage={at - BEFORE} slot={slot} onFail={() => setDrawn(false)} />
+            </div>
+          )}
+          {at <= BEFORE && (
+            <div className="he-scene" data-leaving={at === BEFORE || undefined}>
+              <CosmosCanvas cosmic={world} stage={Math.min(at, BEFORE - 1)} slot={slot} onFail={() => setDrawn(false)} />
+            </div>
+          )}
         </div>
       )}
       <div ref={slot} className="he-formation-slot">
         {!drawn && <FormationPicture key={stage.kind} kind={stage.kind} />}
       </div>
       <div className="he-formation-words" aria-live="polite">
+        {minute >= 0 && <Minutes at={minute} label={tr('minutes')} />}
         <div className="he-label">{stage.when}</div>
         <h2>{stage.title}</h2>
         <p>{stage.text}</p>
       </div>
-      <progress max={stages.length} value={at + 1} aria-label={translateIn(language, 'formation', 'title', { name: world.name })} />
+      <progress
+        max={world ? stages.length : BEFORE + USUAL_STAGES}
+        value={at + 1}
+        aria-label={world ? translateIn(language, 'formation', 'title', { name: world.name }) : tr('opening')}
+      />
       <div className="he-formation-steps">
         <button type="button" disabled={at === 0} onClick={() => turn(at - 1)}>{tr('previous')}</button>
-        {at < stages.length - 1
-          ? <button type="button" onClick={() => turn(at + 1)}>{tr('next')}</button>
+        {!last || !world
+          ? <button type="button" disabled={last} onClick={() => turn(at + 1)}>{tr('next')}</button>
           : <button type="button" onClick={() => turn(0)}>{tr('again')}</button>}
         {onDone && <button type="button" disabled={!ready} onClick={onDone}>{tr('skip')}</button>}
       </div>
@@ -106,8 +134,35 @@ export function FormationStory({ seed, world: whole, ready = false, onDone }: {
   );
 }
 
+/** A spinner for each step of the first three minutes: done, under way, or to come. */
+function Minutes({ at, label }: { at: number; label: string }) {
+  return (
+    <div className="he-minutes">
+      <span>{label}</span>
+      {FIRST_MINUTES.map((kind, i) => (
+        <svg key={kind} viewBox="0 0 24 24" aria-hidden="true" data-step={i < at ? 'done' : i === at ? 'now' : 'next'}>
+          <circle cx="12" cy="12" r="9" />
+          {i < at && <path d="M8 12.4l2.8 2.8 5.2-6" />}
+          {i === at && <path d="M12 3a9 9 0 0 1 9 9" />}
+        </svg>
+      ))}
+    </div>
+  );
+}
+
 /** Light side, dark side, and what is on or around the body. */
-const LOOKS: Record<FormationStageKind, { body: [string, string]; r?: number; ring?: boolean; land?: number; rocks?: boolean; moon?: boolean; veil?: boolean }> = {
+const LOOKS: Record<CosmicStageKind | FormationStageKind, { body: [string, string]; r?: number; ring?: boolean; land?: number; rocks?: boolean; moon?: boolean; veil?: boolean }> = {
+  BigBang: { body: ['#ffffff', '#9db8ff'], r: 9 },
+  Inflation: { body: ['#ffffff', '#ffe9b8'], r: 28 },
+  Quarks: { body: ['#fff3cf', '#f0a04a'], r: 28, rocks: true },
+  Nucleons: { body: ['#ffe2a0', '#d9803a'], r: 28, rocks: true },
+  Neutrinos: { body: ['#ffd08a', '#c4662c'], r: 28, veil: true },
+  Nuclei: { body: ['#ffb870', '#a84a20'], r: 28, rocks: true },
+  FirstLight: { body: ['#e8703a', '#5a1d12'], r: 28, veil: true },
+  FirstStars: { body: ['#e6f0ff', '#5a78b8'], r: 5, rocks: true },
+  GalaxyForms: { body: ['#ffe2b0', '#8a6a80'], r: 10, rocks: true },
+  GalaxyEvolves: { body: ['#ffe2b0', '#b08050'], r: 8, ring: true },
+  Homeward: { body: ['#fff3cf', '#f0b45a'], r: 6, veil: true },
   Disk: { body: ['#fff3cf', '#f0b45a'], r: 7, ring: true },
   Planetesimals: { body: ['#fff3cf', '#f0b45a'], r: 7, ring: true, rocks: true },
   Embryos: { body: ['#b59a86', '#4d3f39'], r: 13, rocks: true },
@@ -127,7 +182,7 @@ const LOOKS: Record<FormationStageKind, { body: [string, string]; r?: number; ri
 const LAND = ['', 'M24 30q5-4 8 0t-3 6q-6 1-5-6z', 'M22 27q6-5 11 0t-3 8q-9 2-8-8zM38 40q5-2 6 2t-5 4z', 'M20 24q9-8 19-3 8 6 4 15-5 10-14 9-11-3-12-12 0-6 3-9z'];
 const ROCKS = [[10, 17, 1.7], [51, 13, 2.3], [56, 41, 1.5], [14, 49, 2.5], [38, 57, 1.4], [30, 6, 1.2]];
 
-function FormationPicture({ kind }: { kind: FormationStageKind }) {
+function FormationPicture({ kind }: { kind: CosmicStageKind | FormationStageKind }) {
   const { body, r = 24, ring, land, rocks, moon, veil } = LOOKS[kind];
   const id = `he-formation-${kind}`;
   const half = (sweep: 0 | 1) => <path d={`M4 32A28 9 0 0 ${sweep} 60 32`} />;

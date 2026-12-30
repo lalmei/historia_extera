@@ -1,28 +1,16 @@
-import { ease, follow, grainsOf, layOut, moonAngleAt, viewAt, MOON_RADIUS, STAGE_SECONDS, STRIDE, type DustSystem } from './dustScene.ts';
+import { ease, grainsOf, layOut, moonAngleAt, viewAt, MOON_RADIUS, STAGE_SECONDS, STRIDE, type DustSystem } from './dustScene.ts';
 import { BODY, BODY_INK, DEBRIS, GRAIN, GRAIN_INK } from './dustShaders.ts';
 import {
   backAt, debrisOf, driftAt, grownAt, impactorAt, meltAt, orbitedAt, placeMoons, widthOf, CONTACT, DEBRIS_STRIDE, HIT,
 } from './impactScene.ts';
 import { colourOf, heatOf, starSize, wanderersAt } from './skyScene.ts';
 import { fallAt, groundFromSeen, hitsOf, joinedAt, landAt, landsOf, LANDS, POLE, spinAt, surfaceAt, surfaceTimes, type StartLand } from './surfaceScene.ts';
+import { openCanvas, play, type SceneFrame, type SceneMessage } from './sceneWorker.ts';
 import { GROUND, GROUND_INK } from './surfaceShaders.ts';
 
 /** Drawn here and not on the page, which stands still for whole seconds while a planet is laid out. */
 
-export interface DustFrame {
-  width: number;
-  height: number;
-  /** Where the world ends up, and the radius it ends with, in canvas pixels. */
-  x: number;
-  y: number;
-  radius: number;
-  scale: number;
-}
-export type DustMessage =
-  | { type: 'start'; canvas: OffscreenCanvas; system: DustSystem; frame: DustFrame; still: boolean }
-  | { type: 'frame'; frame: DustFrame }
-  | { type: 'land'; land: StartLand }
-  | { type: 'stage'; stage: number };
+export type DustMessage = SceneMessage<{ system: DustSystem }> | { type: 'land'; land: StartLand };
 
 const scope = self as unknown as {
   onmessage: (event: MessageEvent<DustMessage>) => void;
@@ -30,88 +18,36 @@ const scope = self as unknown as {
   close(): void;
 };
 
-let frame: DustFrame;
-let stage = 0, heard = 0, last = 0;
-let draw: ((s: number) => void) | undefined;
+let frame: SceneFrame;
+let playing: ReturnType<typeof play> | undefined;
 /** The land arrives a few seconds in, usually long before it is told of. */
 let start: StartLand | undefined, landed = 0;
 let still = false;
 
 scope.onmessage = ({ data }) => {
-  if (data.type === 'frame') frame = data.frame;
-  if (data.type === 'land') {
-    start = data.land;
-    landed = performance.now();
-  }
-  if (data.type === 'stage') {
-    stage = data.stage;
-    heard = performance.now();
-  }
   if (data.type === 'start') {
     ({ frame, still } = data);
-    last = data.system.stages.length - 1;
-    heard = performance.now();
     try {
-      draw = scene(data.canvas, data.system);
-      run();
+      playing = play(scene(data.canvas, data.system), data.system.stages.length - 1, still);
       scope.postMessage('drawn');
     } catch (cause) {
       console.warn('The dust scene could not start:', cause);
       scope.postMessage('failed');
       scope.close();
     }
-  } else if (still) draw?.((stage + 0.85) * STAGE_SECONDS);
+    return;
+  }
+  if (data.type === 'stage') return playing?.turn(data.stage);
+  if (data.type === 'frame') frame = data.frame;
+  if (data.type === 'land') {
+    start = data.land;
+    landed = performance.now();
+  }
+  playing?.changed();
 };
 
-function run() {
-  if (still) return draw!(0.85 * STAGE_SECONDS);
-  let s = 0, before = performance.now();
-  const step = () => {
-    requestAnimationFrame(step);
-    // A fast screen gets every other frame. The plates want the graphics chip too.
-    if (s && performance.now() - before < 15) return;
-    const now = performance.now(), dt = Math.min(0.1, (now - before) / 1000);
-    before = now;
-    // The page may turn the words late.
-    // The last stage goes on turning until the plates are ready.
-    const told = stage * STAGE_SECONDS + Math.min(stage < last ? STAGE_SECONDS : Infinity, (now - heard) / 1000);
-    s = follow(s, told, dt);
-    draw!(s);
-  };
-  step();
-}
-
 function scene(canvas: OffscreenCanvas, system: DustSystem) {
-  const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'low-power' });
-  if (!gl) throw new Error('no WebGL');
-  const program = (...sources: string[]) => {
-    const made = gl.createProgram()!;
-    sources.forEach((source, i) => {
-      const shader = gl.createShader(i ? gl.FRAGMENT_SHADER : gl.VERTEX_SHADER)!;
-      gl.shaderSource(shader, source);
-      gl.compileShader(shader);
-      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader) ?? 'shader');
-      gl.attachShader(made, shader);
-    });
-    gl.linkProgram(made);
-    if (!gl.getProgramParameter(made, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(made) ?? 'program');
-    return { made, at: (name: string) => gl.getUniformLocation(made, name) };
-  };
-  /** Vertex layout from the sizes of its groups of floats. */
-  const layout = (groups: number[]) => {
-    const array = gl.createVertexArray(), buffer = gl.createBuffer();
-    gl.bindVertexArray(array);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    const stride = 4 * groups.reduce((a, b) => a + b, 0);
-    let offset = 0;
-    groups.forEach((size, i) => {
-      gl.enableVertexAttribArray(i);
-      gl.vertexAttribPointer(i, size, gl.FLOAT, false, stride, offset);
-      offset += 4 * size;
-    });
-    return { array, buffer };
-  };
-
+  const { gl, program, layout } = openCanvas(canvas);
   const planets = layOut(system), grains = grainsOf(system, planets), count = grains.length / STRIDE;
   const dust = program(GRAIN, GRAIN_INK), body = program(BODY, BODY_INK);
   const at = Object.fromEntries(

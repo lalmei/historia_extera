@@ -9337,3 +9337,27 @@ so that saved planets have the story too. Tests on both sides pin the same value
 
 **Nothing in the history moved.** `world.formation` has one more entry, `ComplexLife`, and the golden moves for that alone.
 No field is new, so the schema number does not change.
+
+---
+
+## From the Big Bang to the star (30 December 2026)
+
+The birth of a world opened on the dust around its star, after a spinner that lasts until the engine has said what the
+seed makes, about nine seconds on a busy machine. Nothing told of the universe or the galaxy before that.
+
+**It starts where the spinner was.** Everything up to the first stars is the same for every world, so it plays before
+the engine answers. If the answer is late the story waits at the first stars, which go on twinkling.
+
+**The viewer tells it, not the engine.** `world.formation` is dated from the birth of the star, and nothing before that
+depends on the seed except the galaxy, which the export already has. No field is new and no history moves. The list on
+the Cosmology page still starts at the star.
+
+**The galaxy is the exported one.** Its size, bulge, bar, number of arms, their pitch and our place in it come from
+`cosmology.galaxy` (`cosmosScene.ts`). The turning ends with the star at its exported azimuth. The gathering of small
+clouds before that is an illustration.
+
+**Arms are a pattern of light.** Stars go round at their own speeds and brighten where they cross an arm. Arms made of
+the same stars throughout would wind up within a few turns. The pattern keeps pace with our star.
+
+**Two scenes and one star.** The opening has a worker of its own. The dust scene loads behind its last stage, where it
+shows only the star, at the same place and size, so the change from one to the other is not seen.
