@@ -672,7 +672,9 @@ internal static class WrittenAnnals
             }
 
             bool levied = entry.Kind == EventKind.GrainLevied && entry.Subject == owner && entry.Object != id;
-            bool ceded = entry.Kind == EventKind.RegionCeded && (entry.Location == id || entry.Subject == town.RegionId);
+            // A region outlives its towns: what became of it before this one stood there is the past of another town.
+            bool ceded = entry.Kind == EventKind.RegionCeded && entry.Year >= town.FoundedYear
+                && (entry.Location == id || entry.Subject == town.RegionId);
             if (!levied && !ceded && !entry.References().Contains(id)) continue;
 
             int order = i;

@@ -108,6 +108,37 @@ public sealed class WrittenAnnalsTests
         Assert.Contains(texts, text => text.Contains(realm.Name + " that began it", StringComparison.Ordinal));
     }
 
+    /// <summary>A town built where another was given up does not take over who that one had belonged to.</summary>
+    [Fact]
+    public void ATownOnTheGroundOfAnOlderOneNamesOnlyTheRulersOfItsOwnRealm()
+    {
+        int named = 0;
+        foreach (WorldState world in Worlds.Value)
+        {
+            foreach (Settlement town in world.Settlements)
+            {
+                List<HistoryEvent> ceded = world.Chronicle.Events
+                    .Where(entry => entry.Kind == EventKind.RegionCeded && entry.Subject == town.RegionId).ToList();
+                bool passedOnLater = ceded.Exists(entry => entry.Year >= town.FoundedYear) || world.Chronicle.Events
+                    .Any(entry => entry.Kind == EventKind.RevoltPrevailed && entry.Subject == town.Id);
+                if (ceded.Count == 0 || passedOnLater) continue;
+
+                List<EntityId> own = Rulers(world, town.FoundedBy);
+                var others = world.Civilizations.Where(realm => realm.Id != town.FoundedBy)
+                    .SelectMany(realm => Rulers(world, realm.Id)).Except(own).ToHashSet();
+                TomeContents annals = WrittenAnnals.Town(
+                    world, town, world.Civilizations[town.CivilizationId], town.AbandonedYear ?? world.Now.Year, new Pcg32(1), 1.0, default);
+                foreach (EntityId id in annals.Sections.Where(Tells).SelectMany(section => section.References))
+                {
+                    Assert.False(others.Contains(id), $"{town.Name}, of {world.NameOf(town.FoundedBy)}, names {world.NameOf(id)}.");
+                    if (own.Contains(id)) named++;
+                }
+            }
+        }
+
+        Assert.True(named > 0, "No such town names a ruler.");
+    }
+
     private static List<EntityId> Rulers(WorldState world, EntityId realm)
     {
         var line = new List<EntityId>();
