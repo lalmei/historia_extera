@@ -16,6 +16,7 @@ packaging, and version updates. Run `make` or `make help` for the current target
 | `terrain-generate` | Run a history over the raster set named by `TERRAIN`. |
 | `test` | Run .NET tests with per-test progress; accepts [`FILTER`](#test-and-version-examples). The whole suite takes about a quarter of an hour. |
 | `test-quiet` | Run the same .NET suite with summary output. |
+| `scorecard` | Measure the histories of a panel of worlds against the [ranges they should stay in](../dev/testing.md#the-scorecard), in about half a minute. |
 | `build` | Build the .NET solution and static Astro viewer. |
 | `viewer` | Start the Astro development server. |
 | `install` | Install viewer npm dependencies. Needed once before `viewer`, `build` and the release targets. |

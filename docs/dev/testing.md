@@ -50,6 +50,27 @@ The suite covers:
 Calibration assertions describe the tested seed panel and model, not real-world accuracy. When one
 fails, the threshold may need a fresh measurement; do not widen it until the test passes.
 
+## The scorecard
+
+```bash
+make scorecard
+```
+
+The golden says that histories moved, and this says where to. It makes nineteen worlds in about half a minute (eight seeds at
+300 years without options and with all of them, three seeds at 1,000), and prints a table: settlements given up, famines, wars,
+realms that form and fall, each with the range it should stay in. It fails when one leaves its range. It is also part of `make test`.
+
+| Verdict | Meaning |
+|---|---|
+| `ok` | In the range we want |
+| `known, #493` | Outside it for a reason that has an issue, and no worse than when it was measured |
+| `ok, and no longer known` | In the range at last. Remove the mark in `Scorecard.Read` |
+| `OUT` | Outside, and nobody expected it |
+
+When you change what happens in a world, run it before and after and put the lines that moved in the pull request. The ranges are
+wide, since one changed constant reshuffles every world. Change one only when what we want of a history has changed, and give the
+reason in the pull request.
+
 ## Viewer checks
 
 ```bash
