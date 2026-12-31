@@ -67,6 +67,14 @@ public sealed class SeriesLog
         _series.Add(series);
     }
 
+    /// <summary>What was read at the end of a year, or null where nothing was.</summary>
+    public double? At(EntityId entity, Measure measure, int year) =>
+        _byKey.TryGetValue((entity, measure.Name), out Series? series)
+        && year >= series.FromYear
+        && year - series.FromYear < series.Values.Count
+            ? series.Values[year - series.FromYear]
+            : null;
+
     /// <summary>
     /// Records one reading. Called at most once per subject, per measure, per year.
     /// </summary>

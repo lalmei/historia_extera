@@ -79,6 +79,12 @@ public sealed class SettlementLifecycleSystem : ISystem
     /// </remarks>
     private const int FatalDeclineYears = 15;
 
+    /// <summary>
+    /// How far back a shrunken place is compared with itself, to tell one that comes back from one that is finished.
+    /// </summary>
+    /// <remarks>Long enough that a good harvest or two in a dying town does not pass for a recovery.</remarks>
+    private const int RecoveryYears = 10;
+
     /// <summary>Yearly chance a town or city builds walls, scaled by its culture's aggression.</summary>
     private const double FortificationChance = 0.04;
 
@@ -122,7 +128,7 @@ public sealed class SettlementLifecycleSystem : ISystem
 
             foreach (Settlement settlement in world.ActiveSettlementsOf(civilization))
             {
-                string? fate = FateOf(settlement, culture);
+                string? fate = FateOf(world, settlement, culture, year);
                 if (world.History?.Hold(settlement, failing: fate is not null) != true && fate is not null)
                 {
                     Abandon(world, settlement, year, world.Features.WhyFailing(settlement, year) ?? world.Peoples?.Early?.WhyFailing(settlement, year) ?? fate);
@@ -154,7 +160,7 @@ public sealed class SettlementLifecycleSystem : ISystem
     /// <para>This is the load-bearing use of <see cref="CultureValues.Tradition"/> — before
     /// Milestone 4 the trait was exported and read by nothing.</para>
     /// </remarks>
-    private static string? FateOf(Settlement settlement, Culture culture)
+    internal static string? FateOf(WorldState world, Settlement settlement, Culture culture, int year)
     {
         if (settlement.Population <= AbandonmentThreshold) return "hardship";
 
@@ -171,12 +177,32 @@ public sealed class SettlementLifecycleSystem : ISystem
 
         bool shrunken = settlement.Population < settlement.PeakPopulation * FatalDeclineFraction;
 
-        if (shrunken && settlement.YearsDepressed >= tolerance)
+        if (shrunken && settlement.YearsDepressed >= tolerance && !IsRecovering(world, settlement, year, tolerance))
         {
             return "years of decline";
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// Whether a place has more people than ten years before, or than when the wait to give it up began.
+    /// </summary>
+    /// <remarks>
+    /// <para>It holds the end back and does not reset <see cref="Settlement.YearsDepressed"/>, which has to run on through
+    /// a slow recovery or nothing would ever be given up. A town that comes back is left alone, and one that has nothing
+    /// to show for all those years has no patience left.</para>
+    ///
+    /// <para>Both are asked. Before, 19 of the 24 towns given up over eight seeds were growing. With the ten years alone, a
+    /// city that had climbed from four thousand people to ten was still given up after one setback.</para>
+    ///
+    /// <para>Read from the last reading of each year, which the state of a saved world already keeps.</para>
+    /// </remarks>
+    private static bool IsRecovering(WorldState world, Settlement settlement, int year, int wait)
+    {
+        double? last = world.Series.At(settlement.Id, Measures.Population, year - 1);
+        return last > world.Series.At(settlement.Id, Measures.Population, year - 1 - RecoveryYears)
+            || last > world.Series.At(settlement.Id, Measures.Population, year - 1 - wait);
     }
 
     private static void ApplyTierChange(WorldState world, Settlement settlement, int year)

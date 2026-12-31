@@ -108,7 +108,7 @@ internal sealed record ScorecardPanel(
 
 /// <summary>What one world says of itself. The world is let go once this is read.</summary>
 internal sealed record WorldFacts(
-    int Living, int Villages, int Towns, int Settled, int Abandoned, int AbandonedInDecline, int GrewWhenAbandoned,
+    int Living, int Villages, int Towns, int Settled, int Abandoned, int AbandonedInDecline, int GrewWhenAbandoned, int ComingBack,
     int Famines, int RealmsAtFirst, int RealmsFormed, int RealmsFallen,
     int Wars, int Stalemates, int Hopeless, int HopelessWon, int People, double PeopleInYear50)
 {
@@ -128,7 +128,7 @@ internal sealed record WorldFacts(
                 ? series.Values[year - series.FromYear]
                 : 0.0;
 
-        int inDecline = 0, grew = 0;
+        int inDecline = 0, grew = 0, comingBack = 0;
         foreach (HistoryEvent entry in world.Chronicle.Events)
         {
             if (entry.Kind != EventKind.SettlementAbandoned || entry.Data?["cause"] != "years of decline") continue;
@@ -136,7 +136,11 @@ internal sealed record WorldFacts(
             // The year before the end: the last reading is taken after its people have left.
             inDecline++;
             double before = At(entry.Subject, entry.Year - 1 - Decade);
-            if (before > 0.0 && At(entry.Subject, entry.Year - 1) > before) grew++;
+            double last = At(entry.Subject, entry.Year - 1);
+            if (before > 0.0 && last > before) grew++;
+
+            double low = Enumerable.Range(1, 60).Select(back => At(entry.Subject, entry.Year - back)).Where(one => one > 0.0).DefaultIfEmpty().Min();
+            if (last > low * 1.3) comingBack++;
         }
 
         int wars = 0, stalemates = 0, hopeless = 0, won = 0;
@@ -162,6 +166,7 @@ internal sealed record WorldFacts(
             Abandoned: world.Settlements.Count(town => !town.IsActive),
             AbandonedInDecline: inDecline,
             GrewWhenAbandoned: grew,
+            ComingBack: comingBack,
             Famines: world.Chronicle.Events.Count(entry => entry.Kind == EventKind.SettlementFamine),
             RealmsAtFirst: world.Civilizations.Count(realm => realm.FoundedYear <= start),
             RealmsFormed: world.Civilizations.Count(realm => realm.FoundedYear > start),
@@ -192,8 +197,7 @@ internal static class Scorecard
             new("300y  people, in thousands", Sum(plain, w => w.People) / 1000.0, 600, 1300),
             new("300y  living settlements", Sum(plain, w => w.Living), 320, 620),
             new("300y  settlements given up", Sum(plain, w => w.Abandoned), 4, 60),
-            new("300y  given up in decline while growing", Share(plain, w => w.GrewWhenAbandoned, w => w.AbandonedInDecline), 0.0, 0.0,
-                new KnownFault("#486", 0.0, 0.95)),
+            new("300y  given up in decline while growing", Share(plain, w => w.GrewWhenAbandoned, w => w.AbandonedInDecline), 0.0, 0.0),
             new("300y  towns for each village", Share(plain, w => w.Towns, w => w.Villages), 0.3, 1.0, new KnownFault("#485", 0.3, 1.8)),
             new("300y  second largest world of year 50 against second smallest", year50[^2] / year50[1], 1.3, 4.0,
                 new KnownFault("#494", 1.0, 4.0)),
@@ -206,8 +210,8 @@ internal static class Scorecard
             new("300y  people with all options, against none", (double)Sum(all, w => w.People) / Sum(plain, w => w.People), 0.25, 1.2),
             new("1000y people, in thousands", Sum(ages, w => w.People) / 1000.0, 450, 1100),
             new("1000y share of settlements given up", Share(ages, w => w.Abandoned, w => w.Settled), 0.12, 0.50),
-            new("1000y given up in decline while growing", Share(ages, w => w.GrewWhenAbandoned, w => w.AbandonedInDecline), 0.0, 0.0,
-                new KnownFault("#486", 0.0, 0.95)),
+            new("1000y given up in decline while growing", Share(ages, w => w.GrewWhenAbandoned, w => w.AbandonedInDecline), 0.0, 0.0),
+            new("1000y given up well above their low of sixty years", Share(ages, w => w.ComingBack, w => w.AbandonedInDecline), 0.0, 0.30),
             new("1000y wars that end in stalemate", Share(ages, w => w.Stalemates, w => w.Wars), 0.10, 0.40, new KnownFault("#492", 0.10, 0.60)),
             new("1000y wars declared at under half the target's people", Share(ages, w => w.Hopeless, w => w.Wars), 0.01, 0.15,
                 new KnownFault("#492", 0.01, 0.55)),

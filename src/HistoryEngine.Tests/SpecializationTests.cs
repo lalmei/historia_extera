@@ -208,6 +208,9 @@ public sealed class SpecializationTests
     private const double DryFertility = 0.55;
     private const double DryRainfall = 0.45;
 
+    /// <summary>How many settlements on dry ground make a country that ought to have a herder.</summary>
+    private const int DryCountry = 3;
+
     /// <summary>
     /// Coastal ground must not go entirely to Farming and Trade, and dry ground must not go
     /// entirely to Farming and Mining.
@@ -295,16 +298,21 @@ public sealed class SpecializationTests
     /// keeps the assertion to the same five short worlds the panel already runs elsewhere in this
     /// class, rather than adding a second thousand-year sweep (see issue #185 on structural test
     /// runtime).</para>
+    ///
+    /// <para>A country is <see cref="DryCountry"/> settlements or more. Seed 7 had none on dry ground until #486, and
+    /// then one, a shrine: a single town with a reason of its own to be there says nothing about herding. Three of the
+    /// five seeds have between 12 and 22, and at least that many have to be asked, so the check cannot go quiet.</para>
     /// </remarks>
     [Fact]
     public void EveryCoastGetsAFisherAndEveryDryCountryGetsAHerder()
     {
+        int dryCountries = 0;
         foreach (ulong seed in PanelSeeds)
         {
             WorldState world = HistoryRun.Execute(TestWorlds.Long(seed)).World;
 
             bool settledCoast = false;
-            bool settledDry = false;
+            int dry = 0;
             bool fishingFound = false;
             bool pastoralFound = false;
 
@@ -334,7 +342,7 @@ public sealed class SpecializationTests
 
                 if (onDry)
                 {
-                    settledDry = true;
+                    dry++;
                     if (settlement.Specialization == SettlementSpecialization.Pastoral)
                     {
                         pastoralFound = true;
@@ -351,13 +359,16 @@ public sealed class SpecializationTests
                 $"Seed {seed} has settled coastline but not one fishing settlement in a " +
                 "thousand years.");
 
-            if (settledDry)
+            if (dry >= DryCountry)
             {
+                dryCountries++;
                 Assert.True(
                     pastoralFound,
                     $"Seed {seed} has settled dry country but not one pastoral settlement in a " +
                     "thousand years.");
             }
         }
+
+        Assert.True(dryCountries >= 3, $"Only {dryCountries} seeds settled a dry country, so herding was hardly asked about.");
     }
 }

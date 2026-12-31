@@ -16,8 +16,9 @@ public sealed class WrittenAnnalsTests
 {
     private static readonly ulong[] Panel = { 2, 7, 11, 42, 99 };
 
+    /// <summary>Five centuries: in three, too few towns and realms end for a book to tell of one of each.</summary>
     private static readonly Lazy<WorldState[]> Worlds = new(
-        () => Panel.AsParallel().AsOrdered().Select(seed => HistoryRun.Execute(TestWorlds.Standard(seed)).World).ToArray());
+        () => Panel.AsParallel().AsOrdered().Select(seed => HistoryRun.Execute(TestWorlds.Standard(seed) with { Years = 500 }).World).ToArray());
 
     private static readonly Regex Entry = new(@"(?:^| )(\d+): ", RegexOptions.CultureInvariant);
 
