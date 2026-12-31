@@ -111,11 +111,13 @@ treaty, a defection or a secession, it comes right after the `RegionCeded` that 
 A settlement is given up in one of two cases (`SettlementLifecycleSystem.FateOf`):
 
 - it has 12 people or fewer, recorded as "hardship";
-- it has fewer than 45% of the most people it ever had, and has been under half of that peak for many years in a row,
-  recorded as "years of decline".
+- it has fewer than 45% of the most people it ever had, has been under half of that peak for many years in a row, and
+  has gained nobody, either in the last ten years or since that long wait began, recorded as "years of decline".
 
 The shortest wait is 15 years. A traditional people holds on up to 1.8 times as long, and a place that once had 6,000
 people or more three times as long, so a small village can be given up after 15 years and a great old city after 81.
+The years go on counting while a town recovers. One that comes back is left alone, and one that loses again what it had
+regained, before it has passed half its peak, can be given up at once.
 What starts the fall is usually famine, plague or war, but the event names only the decline. With `mines` or `land` on,
 the cause can instead be the end of its mines or worn-out fields.
 

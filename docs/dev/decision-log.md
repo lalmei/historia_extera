@@ -9910,3 +9910,34 @@ world took them along to its new length, and the other form could no longer be c
 
 **A world without a length in its name is continued in place**, so its other form is deleted: it would be shorter than the state beside it. The
 reader is asked first. The servers answer 409 `forms`, apart from `exists`, since agreeing to lose one world is not agreeing to lose another.
+
+---
+
+## A town that comes back is not given up — issue #486 (31 December 2026)
+
+A town was given up once it had been under half its peak for long enough. Nothing asked whether it was growing. Over eight seeds, 19 of the 24 towns given up
+in 300 years had more people than ten years before. One city of seed 42 went from 4,743 to 6,225 people in its last eleven years.
+
+**Now it must also have gained nobody**, neither in the last ten years nor since the wait to give it up began. Both are read from the series kept for the export.
+No state is added, so a saved world continues as before.
+
+**Ten years alone were not enough.** They stopped every case above, and still gave up a city that had climbed from 4,084 to 10,241 people in 75 years, after one
+setback. Over 1,000 years, 39% of the towns given up were well above their lowest point of the last sixty years. With the whole wait asked too, 18% are.
+
+**The count of bad years still runs through a recovery.** A counter of declining years was tried early on and never gave up anything, since a town falls in five years
+and climbs for forty. Recovery therefore holds the end back and does not start the count again.
+
+**Tried and left:** asking that a town be back near its lowest point. It needs one more number to choose, and did no better over 1,000 years (19%). **Not tried:** a peak
+that fades over the generations, which needs a second peak beside the one that is shown.
+
+| `make scorecard` | Before | After |
+|---|---:|---:|
+| Given up while growing, 300 years, 8 seeds | 79% | 0 |
+| Given up while growing, 1,000 years, 3 seeds | 73% | 0 |
+| Settlements given up, 300 years | 24 | 10 |
+| Share of settlements given up, 1,000 years | 40% | 28% |
+| People, 300 years | 926,000 | 953,000 |
+| People, 1,000 years | 806,000 | 838,000 |
+| Share of realms that fell, 1,000 years | 27% | 15% |
+
+The last line rests on a handful of realms in three worlds, and says little.

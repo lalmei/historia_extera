@@ -2,6 +2,7 @@ using System.Globalization;
 using HistoryEngine.Core;
 using HistoryEngine.Entities;
 using HistoryEngine.Events;
+using HistoryEngine.Systems;
 using HistoryEngine.Terrain;
 using HistoryEngine.World;
 using Xunit;
@@ -312,6 +313,38 @@ public sealed class SettlementLifecycleTests
             large > 0,
             $"{abandoned} settlements were abandoned and not one had ever held a thousand people, "
                 + "which is the signature of an absolute floor vetoing the relative decline test.");
+    }
+
+    /// <summary>
+    /// A shrunken town is given up only when it has nothing to show for the wait (#486).
+    /// </summary>
+    /// <remarks>
+    /// The same town each time: it once had a thousand people, fell to under half of them, and has been so for longer
+    /// than anybody waits. Only its last decades differ.
+    /// </remarks>
+    [Theory]
+    [InlineData(300, 300, 360, false)] // Grew over the last ten years.
+    [InlineData(300, 420, 400, false)] // Came back for decades, and then had one bad harvest.
+    [InlineData(300, 300, 300, true)] // Stood still.
+    [InlineData(420, 360, 300, true)] // Kept shrinking.
+    [InlineData(420, 420, 300, true)] // Was struck again before it had come back.
+    public void AShrunkenTownIsGivenUpOnlyWhenItDoesNotComeBack(int decadesBefore, int tenYearsBefore, int now, bool givenUp)
+    {
+        WorldState world = HistoryRun.Execute(TestWorlds.Small()).World;
+        Settlement town = world.Settlements.First(one => one.IsActive && one.FoundedYear == world.Config.StartYear);
+        int year = world.Config.StartYear + world.Config.Years;
+
+        town.PeakPopulation = 1000;
+        town.Population = now;
+        town.YearsDepressed = 200;
+        for (int past = 50; past >= 1; past--)
+        {
+            world.Series.Record(town.Id, Measures.Population, year - past, past > 11 ? decadesBefore : past > 1 ? tenYearsBefore : now);
+        }
+
+        string? fate = SettlementLifecycleSystem.FateOf(world, town, world.CultureOf(world.Civilizations[town.CivilizationId]), year);
+
+        Assert.Equal(givenUp ? "years of decline" : null, fate);
     }
 
     /// <summary>
