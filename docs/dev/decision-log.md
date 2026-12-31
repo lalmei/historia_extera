@@ -9900,3 +9900,13 @@ that was itself a translation. `numberLocale` gives the format now. What is work
 **The night sky is worked out in a worker.** The Cosmology page stood still for 2.6 to 2.8 s and now shows in 0.12 to 0.17 s. The picture is the same to the pixel.
 
 The text of 45 pages was compared before and after, in English and then in French after a change of language: 730,746 characters, no difference.
+
+---
+
+## The other form of a world is asked about, and keeps its files (30 December 2026)
+
+`a.json.gz` and `a.hxw` share one state and one planet. Deleting a world already left both to the other form, but continuing did not: a dated
+world took them along to its new length, and the other form could no longer be continued or show its planet. Both servers now leave them.
+
+**A world without a length in its name is continued in place**, so its other form is deleted: it would be shorter than the state beside it. The
+reader is asked first. The servers answer 409 `forms`, apart from `exists`, since agreeing to lose one world is not agreeing to lose another.

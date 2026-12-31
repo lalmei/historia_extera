@@ -29,6 +29,10 @@ public static partial class WorldFiles
     /// </summary>
     public static bool Taken(string worlds, string name) => Forms(name).Any(form => Exists(Path.Combine(worlds, form)));
 
+    /// <summary>Whether a world is saved in another form than this one. They share its state and its planet.</summary>
+    public static bool HasOtherForm(string worlds, string name) =>
+        Forms(name).Any(form => form != name && Exists(Path.Combine(worlds, form)));
+
     /// <summary>Deletes what the world just saved under this name replaces: itself in another form.</summary>
     public static void DropOtherForms(string worlds, string name)
     {
@@ -87,6 +91,13 @@ public static partial class WorldFiles
         new[] { source.Keep, true }
             .Select(apart => Continued(source.Name, years, apart))
             .Any(name => name != source.Name && Taken(worlds, name));
+
+    /// <summary>
+    /// Whether continuing a world would delete it in another form: the longer one takes the very
+    /// name they share.
+    /// </summary>
+    public static bool LosesForms(string worlds, Continuation source, long years) =>
+        Continued(source.Name, years, source.Keep) == source.Name && HasOtherForm(worlds, source.Name);
 
     public static bool Exists(string path) => File.Exists(path) || Directory.Exists(path);
 
@@ -207,8 +218,12 @@ public static partial class WorldFiles
         if (!apart && name != source.Name)
         {
             File.Delete(At(source.Name));
-            File.Delete(At(StateOf(source.Name)));
-            if (carries) File.Delete(At(oldPlanet!));
+            // As when a world is deleted: another form of the shorter one still needs both.
+            if (!HasOtherForm(worlds, source.Name))
+            {
+                File.Delete(At(StateOf(source.Name)));
+                if (carries) File.Delete(At(oldPlanet!));
+            }
         }
 
         return name;
@@ -221,7 +236,7 @@ public static partial class WorldFiles
     {
         string source = Path.Combine(worlds, name);
         if (!File.Exists(source)) throw new FileNotFoundException($"{name} is no longer here");
-        bool shared = Forms(name).Any(form => form != name && Exists(Path.Combine(worlds, form)));
+        bool shared = HasOtherForm(worlds, name);
         string? sidecar = !shared && PlanetOf(name) is string planet ? Path.Combine(worlds, planet) : null;
         if (sidecar is not null && Directory.Exists(sidecar)) throw new IOException("invalid companion planet file");
         if (!File.Exists(sidecar)) sidecar = null;

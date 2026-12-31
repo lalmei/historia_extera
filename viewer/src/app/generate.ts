@@ -162,24 +162,34 @@ export async function startRun(params: RunParams, data?: OwnDataRequest): Promis
   return request(RUNS, { method: 'POST', body: JSON.stringify(data ? { ...params, data } : params) });
 }
 
+/** What continuing a world may delete, which the reader is asked about first. */
+export type ContinuationCost = 'exists' | 'forms';
+
 /**
  * Carries a saved world on to a longer history.
  *
- * The longer world takes the shorter one's place unless `keep` is set. Answers null if that would
- * have overwritten some other world and `confirmReplace` declined.
+ * The longer world takes the shorter one's place unless `keep` is set. Answers null if `confirm`
+ * declined what that would cost: some other world that `exists` under the new name, or the same
+ * world in its other `forms`.
  */
 export async function continueRun(
   name: string,
   { years, keep }: { years: number; keep: boolean },
-  confirmReplace: () => boolean,
+  confirm: (cost: ContinuationCost) => boolean,
 ): Promise<Run | null> {
-  const send = (replace: boolean) =>
-    request(RUNS, { method: 'POST', body: JSON.stringify({ continue: name, years, keep, replace }) });
-  try {
-    return await send(false);
-  } catch (cause) {
-    if (!(cause instanceof GeneratorError) || cause.code !== 'exists') throw cause;
-    return confirmReplace() ? send(true) : null;
+  const agreed = { replace: false, dropForms: false };
+  while (true) {
+    try {
+      return await request<Run>(RUNS, { method: 'POST', body: JSON.stringify({ continue: name, years, keep, ...agreed }) });
+    } catch (cause) {
+      const cost = cause instanceof GeneratorError ? cause.code : undefined;
+      if (cost !== 'exists' && cost !== 'forms') throw cause;
+      const flag = cost === 'exists' ? 'replace' : 'dropForms';
+      // Agreed to and refused all the same: asking again would never end.
+      if (agreed[flag]) throw cause;
+      if (!confirm(cost)) return null;
+      agreed[flag] = true;
+    }
   }
 }
 

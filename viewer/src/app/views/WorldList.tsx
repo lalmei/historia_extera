@@ -183,8 +183,8 @@ export function WorldList({ query = '' }: { query?: string }) {
     setActionError(null);
     setNotice(null);
     try {
-      const started = await continueRun(world.name, choice, () =>
-        window.confirm(translateIn(language, 'generator', 'continue.replace', { years: choice.years })),
+      const started = await continueRun(world.name, choice, (cost) =>
+        window.confirm(translateIn(language, 'generator', cost === 'forms' ? 'continue.forms' : 'continue.replace', { name: world.name, years: choice.years })),
       );
       if (started) setRun(started);
     } catch (cause) {

@@ -625,6 +625,7 @@
       "description": "Picks up where year {years} left off if the world’s saved state is still beside it. Otherwise its seed runs again from the first year and the {years}-year world stays on disk.",
       "keep": "Also keep the {years}-year world",
       "replace": "Another world of {years} years is already saved under this name. Replace it?",
+      "forms": "{name} is also saved in another format under the same name. Continuing it deletes that shorter copy. Continue?",
       "title": "Continue {name}"
     }
   },

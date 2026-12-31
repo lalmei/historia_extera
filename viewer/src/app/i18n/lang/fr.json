@@ -536,6 +536,7 @@
       "description": "Reprend là où l’année {years} s’est arrêtée si l’état enregistré du monde est toujours présent. Sinon, sa graine est relancée depuis la première année et le monde de {years} ans reste sur le disque.",
       "keep": "Garder aussi le monde de {years} ans",
       "replace": "Un autre monde de {years} ans est déjà enregistré sous ce nom. Le remplacer ?",
+      "forms": "{name} est aussi enregistré dans un autre format sous le même nom. Le continuer supprime cette copie plus courte. Continuer ?",
       "title": "Continuer {name}"
     }
   },

@@ -363,6 +363,11 @@ public sealed class ViewerServer : IAsyncDisposable
                     {
                         throw new ConflictException("a world of that length already exists", "exists");
                     }
+
+                    if (!RunParams.Flag("dropForms", body["dropForms"], false) && WorldFiles.LosesForms(worlds, continues, p.Years))
+                    {
+                        throw new ConflictException("this world is also saved in another form, which would be deleted", "forms");
+                    }
                 }
                 else
                 {

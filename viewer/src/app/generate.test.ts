@@ -4,7 +4,7 @@ import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { generatorSearch, paramsFromExport, paramsFromSearch, worldFileName } from './generate.ts';
+import { continueRun, generatorSearch, paramsFromExport, paramsFromSearch, worldFileName } from './generate.ts';
 import { normalizeExport } from './compat.ts';
 import type { WorldExport } from './types.ts';
 import { rerunSettings } from './rerun.mjs';
@@ -106,4 +106,19 @@ test('catalog reads the header of a gzipped world without inflating the rest', a
     assert.equal(header.schemaVersion, 62);
     assert.deepEqual(header.rerun.params, paramsFromExport(data));
   } finally { await rm(folder, { recursive: true, force: true }); }
+});
+
+test('continuing a world asks once about each thing it would delete', async (t) => {
+  const sent: any[] = [], asked: string[] = [];
+  t.mock.method(globalThis, 'fetch', async (_: unknown, init: RequestInit) => {
+    const body = JSON.parse(String(init.body));
+    sent.push(body);
+    const code = !body.replace ? 'exists' : !body.dropForms ? 'forms' : undefined;
+    return Response.json(code ? { error: code, code } : { id: '1' }, { status: code ? 409 : 201 });
+  });
+  const choice = { years: 400, keep: false };
+  assert.deepEqual(await continueRun('mine.json.gz', choice, (cost) => { asked.push(cost); return true; }), { id: '1' });
+  assert.deepEqual(asked, ['exists', 'forms']);
+  assert.equal(sent.length, 3);
+  assert.equal(await continueRun('mine.json.gz', choice, (cost) => cost === 'exists'), null);
 });

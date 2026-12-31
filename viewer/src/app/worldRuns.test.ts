@@ -171,6 +171,31 @@ test('a planet follows its history', windows, async () => {
   assert.equal(await readFile(path.join(worldDir, planet(400)), 'utf8'), 'planet');
 });
 
+test('a continued world leaves its other form whole', windows, async () => {
+  const orogen = (years: number) => `world-s7-y${years}-c2-z4096-orogen`;
+  const planet = (years: number) => `world-s7-y${years}-c2-z4096.orogen`;
+  await save(`${orogen(300)}.json.gz`, 300);
+  await save(`${orogen(300)}.hxw`, 300);
+  await writeFile(path.join(worldDir, planet(300)), 'planet');
+  await until(await post({ continue: `${orogen(300)}.json.gz`, years: 400 }));
+  assert.deepEqual(await settled(6), [
+    `${orogen(300)}.hxw`, `${orogen(300)}.state.gz`, planet(300),
+    `${orogen(400)}.json.gz`, `${orogen(400)}.state.gz`, planet(400),
+  ].sort());
+});
+
+test('a world asks before it is continued over its other form', windows, async () => {
+  await save('mine.json.gz', 300);
+  await save('mine.hxw', 300);
+  const refused = await post({ continue: 'mine.json.gz', years: 400, replace: true });
+  assert.equal(refused.status, 409);
+  assert.equal((await refused.json()).code, 'forms');
+  assert.deepEqual(await files(), ['mine.hxw', 'mine.json.gz', 'mine.state.gz']);
+  await until(await post({ continue: 'mine.json.gz', years: 400, dropForms: true }));
+  assert.deepEqual(await settled(2), ['mine.json.gz', 'mine.state.gz']);
+  assert.equal((await contents('mine.json.gz')).from, 300);
+});
+
 test('no other world is overwritten without being asked about', windows, async () => {
   await save(world(300), 300);
   await save(world(400), 400);

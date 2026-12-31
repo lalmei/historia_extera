@@ -217,8 +217,8 @@ export function NewWorld() {
     setError(null);
     setNotice(null);
     try {
-      const started = await continueRun(source, choice, () =>
-        window.confirm(tr('continue.replace', { years: choice.years })),
+      const started = await continueRun(source, choice, (cost) =>
+        window.confirm(tr(cost === 'forms' ? 'continue.forms' : 'continue.replace', { name: source, years: choice.years })),
       );
       if (started) setRun(started);
     } catch (cause) {

@@ -451,6 +451,9 @@ function generatorEndpoint() {
               if (!readBoolean('replace', body.replace, false) && occupied(worldDir, continues, params.years)) {
                 return send(res, 409, { code: 'exists', error: 'a world of that length already exists' });
               }
+              if (!readBoolean('dropForms', body.dropForms, false) && losesForms(worldDir, continues, params.years)) {
+                return send(res, 409, { code: 'forms', error: 'this world is also saved in another form, which would be deleted' });
+              }
             } else {
               own = readOwnData(body?.data);
               if (own && !fromThisPage(req)) throw new Error('folders are read on this computer only');
@@ -1002,6 +1005,16 @@ function taken(worldDir, name) {
 }
 
 /**
+ * Whether a world is saved in another form than this one. They share its state and its planet.
+ *
+ * @param {string} worldDir
+ * @param {string} name
+ */
+function hasOtherForm(worldDir, name) {
+  return formsOf(name).some((form) => form !== name && existsSync(path.join(worldDir, form)));
+}
+
+/**
  * Deletes what the world just saved under this name replaces: itself in another form.
  *
  * @param {string} worldDir
@@ -1137,8 +1150,11 @@ export async function publishContinuation(worldDir, output, source, years, resum
 
   if (!apart && name !== source.name) {
     await rm(file(source.name), { force: true });
-    await rm(file(stateName(source.name)), { force: true });
-    if (carries) await rm(file(oldPlanet), { force: true });
+    // As when a world is deleted: another form of the shorter one still needs both.
+    if (!hasOtherForm(worldDir, source.name)) {
+      await rm(file(stateName(source.name)), { force: true });
+      if (carries) await rm(file(oldPlanet), { force: true });
+    }
   }
   return name;
 }
@@ -1157,6 +1173,18 @@ function occupied(worldDir, source, years) {
   return [source.keep, true]
     .map((apart) => continuedName(source.name, years, apart))
     .some((name) => name !== source.name && taken(worldDir, name));
+}
+
+/**
+ * Whether continuing a world would delete it in another form: the longer one takes the very name
+ * they share.
+ *
+ * @param {string} worldDir
+ * @param {Continuation} source
+ * @param {number} years
+ */
+function losesForms(worldDir, source, years) {
+  return continuedName(source.name, years, source.keep) === source.name && hasOtherForm(worldDir, source.name);
 }
 
 /**
@@ -1326,7 +1354,7 @@ async function servePlanet(worldDir, name, req, res) {
 async function removeWorld(worldDir, trashDir, name, permanent) {
   const source = await worldFile(worldDir, name);
   // The planet and the state belong to every form of the world, and go with the last of them.
-  const shared = formsOf(name).some((form) => form !== name && existsSync(path.join(worldDir, form)));
+  const shared = hasOtherForm(worldDir, name);
   const sidecar = shared ? null : planetName(name);
   const planet = sidecar ? path.join(worldDir, sidecar) : null;
   const paired = planet && existsSync(planet) ? planet : null;

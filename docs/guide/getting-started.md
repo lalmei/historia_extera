@@ -100,7 +100,8 @@ Each row of the library has icon buttons for these actions. Point at one to read
 - **Regenerate**, the gear, opens the form with the recorded settings so you can change them.
 - **Continue** carries the history on to a later year. The engine restores the world as it was left and simulates only
   the new years. The longer world then takes the shorter one's place, because it contains all of it. Tick **Also keep
-  the N-year world** if you want both. A history of 5,000 years cannot be continued.
+  the N-year world** if you want both. A history of 5,000 years cannot be continued. If the same world is also saved in
+  another format under the same name, such as `mine.json.gz` beside `mine.hxw`, you are asked before that copy is deleted.
 
 Continuing needs the state file saved beside the world, such as `world-s42-y300-c8-z4096.state.gz`, which belongs to
 the exact engine that wrote it. If it is missing, or the engine has changed since, the seed is run again from year 1

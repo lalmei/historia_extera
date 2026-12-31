@@ -103,6 +103,54 @@ public sealed class PartsTests
     }
 
     [Fact]
+    public void ContinuingAWorldLeavesItsOtherFormWhole()
+    {
+        string root = Directory.CreateTempSubdirectory("historia-forms-").FullName;
+        string worlds = Directory.CreateDirectory(Path.Combine(root, "worlds")).FullName;
+        string output = Path.Combine(Directory.CreateDirectory(Path.Combine(root, "run")).FullName, "world.json.gz");
+        string[] Left() => [.. Directory.EnumerateFiles(worlds).Select(file => Path.GetFileName(file)).Order(StringComparer.Ordinal)];
+        const string Short = "world-s7-y300-c2-z4096", Long = "world-s7-y400-c2-z4096";
+        try
+        {
+            foreach (string name in new[] { "-orogen.json.gz", "-orogen.hxw", "-orogen.state.gz", ".orogen" })
+            {
+                File.WriteAllText(Path.Combine(worlds, Short + name), name);
+            }
+
+            var source = new Continuation(Short + "-orogen.json.gz", 300, 400, Keep: false);
+            Assert.False(WorldFiles.LosesForms(worlds, source, 400));
+            File.WriteAllText(output, "longer");
+            WorldFiles.PublishContinuation(worlds, output, source, 400, resumed: true);
+            Assert.Equal(
+                [Short + "-orogen.hxw", Short + "-orogen.state.gz", Short + ".orogen", Long + "-orogen.json.gz", Long + ".orogen"],
+                Left());
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void AWorldSaysWhenContinuingItDeletesItsOtherForm()
+    {
+        string worlds = Directory.CreateTempSubdirectory("historia-forms-").FullName;
+        try
+        {
+            File.WriteAllText(Path.Combine(worlds, "mine.json.gz"), "");
+            var source = new Continuation("mine.json.gz", 300, 400, Keep: false);
+            Assert.False(WorldFiles.LosesForms(worlds, source, 400));
+            File.WriteAllText(Path.Combine(worlds, "mine.hxw"), "");
+            Assert.True(WorldFiles.LosesForms(worlds, source, 400));
+            Assert.False(WorldFiles.LosesForms(worlds, source with { Keep = true }, 400));
+        }
+        finally
+        {
+            Directory.Delete(worlds, recursive: true);
+        }
+    }
+
+    [Fact]
     public void OnlyGeneratedNamesHaveAPlanet()
     {
         Assert.Equal("world-s42-y12-c2-z4096-ewp.orogen", WorldFiles.PlanetOf("world-s42-y12-c2-z4096-ewp-orogen.hxw"));
