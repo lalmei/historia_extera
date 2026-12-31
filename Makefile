@@ -60,7 +60,7 @@ ifneq ($(SAMPLE),)
 endif
 CLI_FLAGS += $(ARGS)
 
-.PHONY: help golden bump bump-patch bump-minor bump-major bump-dry generate fingerprint engine-build terrain-bake terrain-worldengine terrain-generate check-filter test test-quiet build viewer install preview macos-app macos-run macos-install macos-release macos-release-upload windows-release docs-build docs-serve clean
+.PHONY: help golden bump bump-patch bump-minor bump-major bump-dry generate fingerprint engine-build terrain-bake terrain-worldengine terrain-generate check-filter test test-quiet scorecard build viewer install preview macos-app macos-run macos-install macos-release macos-release-upload windows-release docs-build docs-serve clean
 
 help:
 	@echo "Historia Extera"
@@ -72,6 +72,7 @@ help:
 	@echo "  make terrain-generate  # then run a history over them"
 	@echo "  make test [FILTER=AffinityTests]   # streams each test as it finishes"
 	@echo "  make test-quiet    # summary only"
+	@echo "  make scorecard     # are the histories of a panel of worlds still good ones"
 	@echo "  make build"
 	@echo "  make engine-build  # the engine alone"
 	@echo "  make viewer        # npm run dev in viewer/"
@@ -180,6 +181,11 @@ test: check-filter
 # The same suite with only the summary, for a CI log that nobody watches live.
 test-quiet: check-filter
 	dotnet test $(if $(FILTER),--filter "FullyQualifiedName~$(FILTER)",)
+
+# Whether histories are still good ones, over a panel of worlds. The golden says that
+# they moved, and this says where to. Release, since it runs nineteen of them.
+scorecard:
+	dotnet test src/HistoryEngine.Tests -c Release --filter "FullyQualifiedName~ScorecardTests" -l "console;verbosity=detailed"
 
 # The library without the CLI and the tests, which is what CI compiles first.
 engine-build:

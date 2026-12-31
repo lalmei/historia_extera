@@ -111,10 +111,14 @@ public sealed class ExportTests
     /// year 200 has no reading for 201 by design, and asserting against its final field would be
     /// asserting the wrong year rather than testing anything.</para>
     /// </remarks>
-    [Fact]
-    public void SeriesEndWhereTheSnapshotsDo()
+    [Theory]
+    [InlineData(false, "")]
+    [InlineData(true, "")]
+    [InlineData(true, "all")]
+    public void SeriesEndWhereTheSnapshotsDo(bool centuries, string features)
     {
-        WorldExport export = HistoryRun.Execute(TestWorlds.Small()).ToExport();
+        WorldConfig config = centuries ? TestWorlds.Standard() : TestWorlds.Small();
+        WorldExport export = HistoryRun.Execute(config with { Features = FeatureNames.Parse(features) }).ToExport();
 
         var last = new Dictionary<(EntityId, string), double>();
         foreach (ExportSeries series in export.Series)
@@ -344,10 +348,14 @@ public sealed class ExportTests
         Assert.DoesNotContain("eventsByEntity", json);
     }
 
-    [Fact]
-    public void EveryEntityReferenceInAnEventExists()
+    [Theory]
+    [InlineData(false, "")]
+    [InlineData(true, "")]
+    [InlineData(true, "all")]
+    public void EveryEntityReferenceInAnEventExists(bool centuries, string features)
     {
-        WorldExport export = HistoryRun.Execute(TestWorlds.Small()).ToExport();
+        WorldConfig config = centuries ? TestWorlds.Standard() : TestWorlds.Small();
+        WorldExport export = HistoryRun.Execute(config with { Features = FeatureNames.Parse(features) }).ToExport();
 
         int Count(EntityKind kind) => kind switch
         {
@@ -376,7 +384,11 @@ public sealed class ExportTests
             // be checked by nothing at all.
             if (entry.Extra is not null)
             {
-                foreach (EntityId id in entry.Extra) slots.Add(id);
+                // A town taken by an army that nobody named led says so with a "none" of its own.
+                foreach (EntityId id in entry.Extra)
+                {
+                    if (!id.IsNone) slots.Add(id);
+                }
             }
 
             foreach (EntityId? slot in slots)

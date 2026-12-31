@@ -40,6 +40,7 @@ Run what matches the files you touched, and say in the pull request what you ran
 | Changed | Run |
 |---|---|
 | Engine | `make engine-build` and `make golden` (seconds), then `make test` (10 to 15 minutes) |
+| What happens in a world | `make scorecard` before and after (half a minute), with the lines that moved in the pull request |
 | One engine area, while working | `make test FILTER=AffinityTests` |
 | Viewer | `npm test --prefix viewer` and `npm run astro --prefix viewer -- check` |
 | Docs | `make docs-build` |
