@@ -84,7 +84,7 @@ $readme = (Get-Content -Raw -Encoding UTF8 src/HistoryEngine.Windows/README.txt)
 
 # The checks that matter most, on the files that would really be handed out.
 $files = @(Get-ChildItem $app -Recurse -File)
-$worlds = @($files | Where-Object { $_.Name -match '\.(json\.gz|state\.gz|orogen|log)$' -or $_.FullName -match '[\\/]worlds[\\/]' })
+$worlds = @($files | Where-Object { $_.Name -match '\.(hxw|json\.gz|state\.gz|orogen|log)$' -or $_.FullName -match '[\\/]worlds[\\/]' })
 if ($worlds.Count) { throw "a world would be handed out: $($worlds.FullName -join ', ')" }
 $latin = [Text.Encoding]::GetEncoding(28591)
 foreach ($file in $files) {

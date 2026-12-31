@@ -38,7 +38,7 @@ internal sealed class WorldReader
     public static void Read(string path, IEnumerable<string> sections, RowHandler onRow)
     {
         var wanted = new HashSet<string>(sections, StringComparer.Ordinal);
-        using Stream stream = WorldFile.OpenRead(path);
+        using Stream stream = WorldFile.OpenRead(path, wanted);
         new WorldReader(stream, wanted, onRow).Run();
     }
 

@@ -84,6 +84,33 @@ public sealed class CompactWorldTests : IDisposable
     }
 
     [Fact]
+    public void AHistoryIsReadBackWithoutDecodingTheRestOfTheWorld()
+    {
+        WorldFile.Write(At("whole.hxw"), """{"events":[{"id":1},{"id":2}],"figures":["one","two","three"]}""");
+        byte[] columns = Inflated(At("whole.hxw"));
+        columns.AsSpan(columns.Length - 8).Fill(0xFF);
+        using (var packed = new GZipStream(File.Create(At("damaged.hxw")), CompressionLevel.Fastest)) packed.Write(columns);
+        Assert.ThrowsAny<Exception>(() => WorldFile.Read(At("damaged.hxw")));
+
+        int rows = 0;
+        WorldReader.Read(At("damaged.hxw"), new[] { "events" }, (string _, ref System.Text.Json.Utf8JsonReader json) =>
+        {
+            json.TrySkip();
+            rows++;
+            return true;
+        });
+        Assert.Equal(2, rows);
+    }
+
+    [Fact]
+    public void ConvertingMakesTheFolderItWritesInto()
+    {
+        string there = Path.Combine(_directory, "new", "folder", "world.json");
+        WorldFile.Convert(Shared + ".hxw", there);
+        Assert.Equal(File.ReadAllBytes(Shared + ".json"), File.ReadAllBytes(there));
+    }
+
+    [Fact]
     public void ConvertingChangesTheFormAndNothingElse()
     {
         WorldFile.Convert(Shared + ".hxw", At("plain.json"));

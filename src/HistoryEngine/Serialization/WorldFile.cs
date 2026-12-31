@@ -106,9 +106,15 @@ public static class WorldFile
         return new UnnamedFile(partial, path, new WrittenFile(bytes, new FileInfo(partial).Length));
     }
 
-    /// <summary>Writes the world in one file to another, in the form the new name asks for.</summary>
-    public static WrittenFile Convert(string from, string to, Action<long>? onBytes = null) =>
-        Write(
+    /// <summary>
+    /// Writes the world in one file to another, in the form the new name asks for. The folder of
+    /// the new one is made if it is not there.
+    /// </summary>
+    public static WrittenFile Convert(string from, string to, Action<long>? onBytes = null)
+    {
+        string? directory = Path.GetDirectoryName(Path.GetFullPath(to));
+        if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
+        return Write(
             to,
             CompressionLevel.SmallestSize,
             stream =>
@@ -117,6 +123,7 @@ public static class WorldFile
                 json.CopyTo(stream);
             },
             onBytes);
+    }
 
     /// <summary>Reads a world file as JSON text, whichever form it is in.</summary>
     public static string Read(string path)
