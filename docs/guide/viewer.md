@@ -81,7 +81,8 @@ needs WebGL. Allow several minutes for 1,200 million years of plate motion at 40
 prehistory.
 
 While the first plates are being simulated, the page tells how the world came to be, from the Big Bang on. A spinner
-marks each step of the first three minutes, from inflation to the first nuclei. Then light goes free, the first stars
+marks each step of the first three minutes, from inflation to the first nuclei. Under each stage, a line in italics says
+what can still be seen of it today, or how sure anyone is. Then light goes free, the first stars
 light up, and this world's own galaxy gathers and takes its shape: its bar, arms or smooth round cloud, as the
 Cosmology page describes it. The view closes in on the place in it where the star is about to be born. The stages
 up to the first stars are the same for every world, and wait there if the generator has not answered yet.

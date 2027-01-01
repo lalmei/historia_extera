@@ -9640,6 +9640,28 @@ shows only the star, at the same place and size, so the change from one to the o
 
 ---
 
+## An opening that shows what it says (31 December 2026)
+
+The opening said that the Big Bang has no centre, and drew a ball that grew out of one point. Neutrinos burst from the
+middle of the view, and the whole universe shrank to make its first threads.
+
+**The expansion has no edge.** The glow fills the view from the start. Points drift apart and fade out as others take
+their place, and the ripples in the glow are stretched as new ones come in too small to see (`stretchAt` in
+`cosmosScene.ts`). Inflation cools and thins what is there, and its end heats space again.
+
+**Gas falls to the thread nearest it.** The threads then grow where they are, and the space between them empties. What
+falls into the galaxy swings round as it comes.
+
+**The galaxy has light between its stars.** A haze over the plane of the disk uses the same arms and bar as the points.
+Dust lies along the inner side of each arm, where gas runs into it. This is still staged and not simulated.
+
+**Each stage of the opening lasts nine seconds.** It has more to read: what happens and why, then what is left of it
+today. `COSMOS_PACE` slows the scene with the words. The stages after the star keep their 4.5 seconds.
+
+**Nothing in the export or the history moves.**
+
+---
+
 ## Annals and chronicles tell a whole period — issue #425 (30 December 2026)
 
 Second slice of #425: the annals of a town and the chronicle of a realm. Itineraries and namesakes are left for the third.

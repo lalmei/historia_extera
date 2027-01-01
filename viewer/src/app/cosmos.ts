@@ -14,10 +14,15 @@ export const FIRST_MINUTES: readonly CosmicStageKind[] = ['Inflation', 'Quarks',
 export const SHARED_STAGES: readonly CosmicStageKind[] = ['BigBang', ...FIRST_MINUTES, 'FirstLight', 'FirstStars'];
 export const COSMIC_STAGES: readonly CosmicStageKind[] = [...SHARED_STAGES, 'GalaxyForms', 'GalaxyEvolves', 'Homeward'];
 
+/** How much of a second of the scene passes in one of the reader's. There is more to read here than in what follows. */
+export const COSMOS_PACE = 0.5;
+
 export interface ToldCosmos {
   kind: CosmicStageKind;
   title: string;
   text: string;
+  /** What is still there to show it, or how sure anyone is. */
+  clue: string;
   when: string;
 }
 
@@ -35,10 +40,12 @@ export function tellCosmos(world: { name: string; galaxy: ExportGalaxy } | undef
   } : {};
   return (galaxy ? COSMIC_STAGES : SHARED_STAGES).map((kind) => {
     const tr = (key: string) => translateIn(language, 'cosmos', `${kind}.${key}`, values);
+    const own = (key: string) => tr(kind === 'GalaxyEvolves' ? `${key}.${galaxy!.morphology}` : key);
     return {
       kind,
       title: tr('title'),
-      text: tr(kind === 'GalaxyEvolves' ? `text.${galaxy!.morphology}` : 'text'),
+      text: own('text'),
+      clue: own('clue'),
       when: tr('when'),
     };
   });

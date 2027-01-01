@@ -1,8 +1,8 @@
 import { COSMIC_STAGES, type Cosmic } from '../cosmos.ts';
 import {
-  beginsAt, cosmosView, galaxyOf, glowAt, homeAt, onScreen, patternAt, pointsOf, spaceAt, COSMOS_END, POINT_STRIDE, type GalaxyScene,
+  beginsAt, cosmosView, galaxyOf, glowAt, homeAt, onScreen, patternAt, pointsOf, stretchAt, COSMOS_END, POINT_STRIDE, type GalaxyScene,
 } from './cosmosScene.ts';
-import { FOG, FOG_INK, NEIGHBOUR, POINT } from './cosmosShaders.ts';
+import { FOG, FOG_INK, HAZE_INK, NEIGHBOUR, POINT } from './cosmosShaders.ts';
 import { ease, randomStream } from './dustScene.ts';
 import { BODY, BODY_INK, GRAIN_INK } from './dustShaders.ts';
 import { openCanvas, play, type SceneFrame, type SceneMessage } from './sceneWorker.ts';
@@ -27,7 +27,7 @@ scope.onmessage = ({ data }) => {
     try {
       const made = scene(data.canvas);
       place = made.place;
-      playing = play(made.draw, COSMIC_STAGES.length - 1, data.still);
+      playing = play(made.draw, COSMIC_STAGES.length - 1, data.still, data.pace);
       scope.postMessage('drawn');
     } catch (cause) {
       console.warn('The opening scene could not start:', cause);
@@ -48,9 +48,10 @@ function scene(canvas: OffscreenCanvas) {
   const { gl, program, layout } = openCanvas(canvas);
   const uniforms = (from: ReturnType<typeof program>, names: string[]) =>
     Object.fromEntries(names.map((name) => [name, from.at(name)]));
-  const fog = program(FOG, FOG_INK), point = program(POINT, GRAIN_INK), near = program(NEIGHBOUR, GRAIN_INK), body = program(BODY, BODY_INK);
-  const inFog = uniforms(fog, ['size', 'focus', 'scale', 'clock', 'strength', 'radius', 'mottled', 'colour']);
-  const inPoint = uniforms(point, ['s', 'clock', 'scale', 'zoom', 'space', 'pattern', 'smoothed', 'shape', 'look', 'size', 'focus']);
+  const fog = program(FOG, FOG_INK), haze = program(FOG, HAZE_INK), point = program(POINT, GRAIN_INK), near = program(NEIGHBOUR, GRAIN_INK), body = program(BODY, BODY_INK);
+  const inFog = uniforms(fog, ['size', 'focus', 'scale', 'clock', 'strength', 'radius', 'stretch', 'mottled', 'colour']);
+  const inHaze = uniforms(haze, ['size', 'focus', 'scale', 'zoom', 'pattern', 'strength', 'settled', 'shape', 'body', 'look']);
+  const inPoint = uniforms(point, ['s', 'clock', 'scale', 'zoom', 'stretch', 'pattern', 'smoothed', 'shape', 'look', 'size', 'focus']);
   const inNear = uniforms(near, ['scale', 'zoom', 'look', 'home', 'size', 'focus']);
   const bodySize = body.at('size'), noVertices = gl.createVertexArray();
 
@@ -98,23 +99,40 @@ function scene(canvas: OffscreenCanvas) {
       ];
     };
 
-    if (glow.strength > 0.002) {
+    const spread = (at: readonly [number, number], strength: number, radius: number, mottled: number, colour: readonly [number, number, number]) => {
       gl.useProgram(fog.made);
       gl.bindVertexArray(noVertices);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.uniform2f(inFog.size, width, height);
-      gl.uniform2f(inFog.focus, x, y);
+      gl.uniform2f(inFog.focus, ...at);
       gl.uniform1f(inFog.scale, scale);
       gl.uniform1f(inFog.clock, clock);
-      gl.uniform1f(inFog.strength, glow.strength);
-      gl.uniform1f(inFog.radius, glow.radius);
-      gl.uniform1f(inFog.mottled, ease(beginsAt('FirstLight'), beginsAt('FirstLight') + 2, s));
-      gl.uniform3f(inFog.colour, ...glow.colour);
+      gl.uniform1f(inFog.strength, strength);
+      gl.uniform1f(inFog.radius, radius);
+      gl.uniform1f(inFog.stretch, stretchAt(s));
+      gl.uniform1f(inFog.mottled, mottled);
+      gl.uniform3f(inFog.colour, ...colour);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+    if (glow.strength > 0.002) {
+      spread([x, y], glow.strength, 2.3, ease(beginsAt('FirstLight') - 0.3, beginsAt('FirstLight') + 1.4, s), glow.colour);
     }
-    const bright = ease(beginsAt('GalaxyForms') + 0.5, beginsAt('GalaxyEvolves') + 2, s) * (1 - ease(0.1, 0.5, view.near));
+    const bright = ease(beginsAt('GalaxyForms') + 0.8, beginsAt('GalaxyEvolves') + 1.5, s) * (1 - ease(0.15, 0.55, view.near));
     if (galaxy && bright > 0) {
-      lights([light([0, 0, 0], (galaxy.smooth ? 0.42 : 0.26) * scale * view.zoom ** 0.5, 2, [1, 0.8, 0.55], 0.42 * bright)]);
+      gl.useProgram(haze.made);
+      gl.bindVertexArray(noVertices);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.uniform2f(inHaze.size, width, height);
+      gl.uniform2f(inHaze.focus, x, y);
+      gl.uniform1f(inHaze.scale, scale);
+      gl.uniform1f(inHaze.zoom, view.zoom);
+      gl.uniform1f(inHaze.pattern, patternAt(s, galaxy.home));
+      gl.uniform1f(inHaze.strength, bright);
+      gl.uniform1f(inHaze.settled, ease(beginsAt('GalaxyForms') + 2.5, beginsAt('GalaxyEvolves') + 3.2, s));
+      gl.uniform4f(inHaze.shape, ...galaxy.shape);
+      gl.uniform4f(inHaze.body, ...galaxy.body);
+      gl.uniform3f(inHaze.look, ...view.look);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
 
     gl.useProgram(point.made);
@@ -124,7 +142,7 @@ function scene(canvas: OffscreenCanvas) {
     gl.uniform1f(inPoint.clock, clock);
     gl.uniform1f(inPoint.scale, scale);
     gl.uniform1f(inPoint.zoom, view.zoom);
-    gl.uniform1f(inPoint.space, spaceAt(s));
+    gl.uniform1f(inPoint.stretch, stretchAt(s));
     gl.uniform1f(inPoint.pattern, galaxy ? patternAt(s, galaxy.home) : 0);
     gl.uniform1f(inPoint.smoothed, galaxy?.smooth ? 1 : 0);
     gl.uniform4f(inPoint.shape, ...(galaxy?.shape ?? [0, 1, 0, 1] as const));
@@ -145,12 +163,14 @@ function scene(canvas: OffscreenCanvas) {
     gl.uniform2f(inNear.focus, x, y);
     gl.drawArrays(gl.POINTS, 0, NEIGHBOURS);
 
-    // The cloud it is born in, then the star itself as the dust scene draws it.
-    const born = ease(COSMOS_END - 1.6, COSMOS_END - 0.1, s);
-    lights([
-      light(home, scale * (0.02 + 0.3 * view.near ** 3), 2, [0.85, 0.42, 0.44], 0.32 * ease(0.05, 0.6, view.near) * (1 - 0.8 * born)),
-      light(home, star.radius * scale * (0.25 + 0.75 * born), 1, star.colour, ease(0, 0.15, view.near) * (0.4 + 0.6 * born)),
-    ]);
+    // The cloud it is born in, which falls together, then the star itself as the dust scene draws it.
+    const born = ease(COSMOS_END - 1.6, COSMOS_END - 0.1, s), [right, down] = onScreen(home.map((c, i) => c - view.look[i]));
+    const falls = ease(COSMOS_END - 2.2, COSMOS_END - 0.3, s);
+    spread(
+      [x + right * scale * view.zoom, y + down * scale * view.zoom],
+      0.6 * ease(0.05, 0.6, view.near) * (1 - 0.95 * born), (0.02 + 0.75 * view.near ** 3) * (1 - 0.72 * falls), 0, [0.85, 0.42, 0.44],
+    );
+    lights([light(home, star.radius * scale * (0.25 + 0.75 * born), 1, star.colour, ease(0, 0.15, view.near) * (0.4 + 0.6 * born))]);
   };
 
   return {

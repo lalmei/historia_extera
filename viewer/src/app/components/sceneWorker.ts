@@ -12,7 +12,7 @@ export interface SceneFrame {
   scale: number;
 }
 export type SceneMessage<Start> =
-  | ({ type: 'start'; canvas: OffscreenCanvas; frame: SceneFrame; still: boolean } & Start)
+  | ({ type: 'start'; canvas: OffscreenCanvas; frame: SceneFrame; still: boolean; pace?: number } & Start)
   | { type: 'frame'; frame: SceneFrame }
   | { type: 'stage'; stage: number };
 
@@ -49,18 +49,18 @@ export function openCanvas(canvas: OffscreenCanvas) {
   return { gl, program, layout };
 }
 
-/** Plays a scene alongside the words. The last stage goes on until something else takes over. */
-export function play(draw: (s: number) => void, last: number, still: boolean) {
+/** Plays a scene alongside the words. The last stage goes on until something else takes over. `pace` is how fast its time runs against the reader's. */
+export function play(draw: (s: number) => void, last: number, still: boolean, pace = 1) {
   let stage = 0, heard = performance.now(), s = 0, before = heard;
   const rest = () => draw((stage + 0.85) * STAGE_SECONDS);
   const step = () => {
     requestAnimationFrame(step);
     // A fast screen gets every other frame. The plates want the graphics chip too.
     if (s && performance.now() - before < 15) return;
-    const now = performance.now(), dt = Math.min(0.1, (now - before) / 1000);
+    const now = performance.now(), dt = pace * Math.min(0.1, (now - before) / 1000);
     before = now;
     // The page may turn the words late.
-    const told = stage * STAGE_SECONDS + Math.min(stage < last ? STAGE_SECONDS : Infinity, (now - heard) / 1000);
+    const told = stage * STAGE_SECONDS + Math.min(stage < last ? STAGE_SECONDS : Infinity, pace * (now - heard) / 1000);
     s = follow(s, told, dt);
     draw(s);
   };

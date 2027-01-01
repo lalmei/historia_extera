@@ -71,61 +71,76 @@
     "BigBang": {
       "when": "Le commencement",
       "title": "Le Big Bang",
-      "text": "Tout commence, plus chaud et plus dense que jamais depuis. Il n’y a pas de centre : l’espace lui-même s’étend, partout à la fois."
+      "text": "Tout l’espace est chaud et très dense, et il commence à s’étendre. Ce n’est pas une explosion dans le vide. Chaque partie de l’espace s’éloigne de toutes les autres, et aucun lieu n’est le centre.",
+      "clue": "Les galaxies lointaines s’écartent encore. En remontant le temps, elles se rejoignent il y a environ 13,8 milliards d’années."
     },
     "Inflation": {
       "when": "Les premiers 10⁻³² de seconde",
       "title": "L’espace s’emballe",
-      "text": "L’espace double de taille encore et encore. De minuscules rides s’y étirent et deviennent les germes de toutes les galaxies."
+      "text": "En bien moins d’un clin d’œil, l’espace double de taille quelque 90 fois. De minuscules rides dues au hasard s’étirent avec lui. Elles décideront où naîtront les galaxies.",
+      "clue": "C’est l’idée la plus admise, mais elle n’est pas prouvée. Elle expliquerait pourquoi le ciel se ressemble tant dans toutes les directions."
     },
     "Quarks": {
       "when": "Le premier millionième de seconde",
       "title": "Une soupe de quarks",
-      "text": "Il fait encore trop chaud pour que quoi que ce soit tienne ensemble. Les quarks filent en liberté."
+      "text": "Quand cette croissance folle s’achève, son énergie devient une foule brûlante de particules. Parmi elles, les quarks, les briques de la matière. Il fait trop chaud pour qu’ils s’assemblent.",
+      "clue": "Sur Terre, des collisionneurs brisent des atomes et recréent cette soupe, une goutte minuscule à la fois."
     },
     "Nucleons": {
       "when": "Avant la fin de la première seconde",
       "title": "Protons et neutrons",
-      "text": "La soupe refroidit et les quarks se lient par trois. Presque tous rencontrent de l’antimatière et disparaissent en lumière."
+      "text": "L’espace refroidit en s’étendant. Sous deux mille milliards de degrés, les quarks se lient par trois en protons et en neutrons. Presque tous rencontrent de l’antimatière, et les deux disparaissent dans un éclair.",
+      "clue": "Il en est resté environ un sur un milliard. Tout ce que l’on peut toucher en est fait."
     },
     "Neutrinos": {
       "when": "Une seconde",
       "title": "Les neutrinos s’échappent",
-      "text": "La matière est désormais assez ténue pour que les neutrinos la traversent. Ils parcourent l’espace depuis lors."
+      "text": "Les neutrinos sont de minuscules particules qui ne touchent presque rien. Jusqu’ici, la matière était assez dense pour les retenir. Elle se raréfie, et ils s’échappent dans toutes les directions.",
+      "clue": "Ils sont encore là, environ 300 par centimètre cube d’espace, mais trop faibles pour être captés."
     },
     "Nuclei": {
       "when": "Trois minutes",
       "title": "Les premiers noyaux",
-      "text": "Protons et neutrons fusionnent. Un quart de la matière qu’ils forment devient de l’hélium, et presque tout le reste demeure de l’hydrogène."
+      "text": "Il fait maintenant assez frais pour que protons et neutrons se collent en se heurtant. Deux de chaque forment un noyau d’hélium. En masse, un quart de cette matière devient de l’hélium. Presque tout le reste demeure de l’hydrogène.",
+      "clue": "Les plus vieux nuages de gaz ont encore cette composition. Les étoiles ont fait presque tout ce qui est plus lourd."
     },
     "FirstLight": {
       "when": "380 000 ans après le Big Bang",
       "title": "La lumière se libère",
-      "text": "Les noyaux captent des électrons et deviennent des atomes. Le brouillard ardent se dissipe et la lumière peut traverser l’espace."
+      "text": "Jusqu’ici, des électrons libres dispersaient la lumière comme le fait le brouillard. Vers 3 000 degrés, les noyaux les captent et deviennent des atomes. Le brouillard se dissipe et la lumière peut traverser l’espace.",
+      "clue": "Cette lumière nous parvient encore de tout le ciel, étirée en micro-ondes. Ses taches pâles sont les rides du commencement."
     },
     "FirstStars": {
       "when": "Environ 200 millions d’années après le Big Bang",
       "title": "Les premières étoiles",
-      "text": "Le gaz tombe le long de filaments de matière noire. Là où ils se croisent, les premières étoiles s’allument."
+      "text": "Pendant longtemps, rien ne brille. La matière noire, que l’on ne voit pas, attire le gaz en filaments par sa gravité. Là où ils se croisent, le gaz se tasse assez pour allumer les premières étoiles.",
+      "clue": "Personne n’a encore vu l’une de ces étoiles avec certitude. Les galaxies suivent toujours de tels filaments."
     },
     "GalaxyForms": {
       "when": "Au cours du milliard d’années suivant",
       "title": "Une galaxie se rassemble",
-      "text": "De petits nuages d’étoiles et de gaz s’unissent pour former la galaxie de {name}. Ses étoiles pèseront autant que {mass} milliards de Soleils."
+      "text": "La gravité réunit de petits nuages d’étoiles et de gaz pour former la galaxie de {name}. Ils tournent autour du centre en y tombant. Ses étoiles pèseront autant que {mass} milliards de Soleils.",
+      "clue": "Regarder loin, c’est regarder dans le passé. Les galaxies les plus lointaines que l’on voie sont petites et irrégulières."
     },
     "GalaxyEvolves": {
       "when": "Pendant des milliards d’années",
       "title": "La galaxie prend forme",
       "text": {
-        "UnbarredSpiral": "Son gaz se dépose en un disque mince, et {arms} bras de jeunes étoiles s’enroulent autour du centre. De plus petites galaxies y tombent encore.",
-        "BarredSpiral": "Son gaz se dépose en un disque mince. Des étoiles s’alignent en une barre au centre, et {arms} bras de jeunes étoiles s’enroulent autour.",
-        "Elliptical": "De grandes fusions brassent ses étoiles en un nuage lisse et arrondi. Il reste peu de gaz pour en former de nouvelles."
+        "UnbarredSpiral": "Le gaz qui tombe se heurte et perd de la hauteur, mais il tourne toujours : il s’aplatit en disque. Les {arms} bras ne sont pas des groupes d’étoiles fixes. Elles les traversent, comme des voitures un embouteillage.",
+        "BarredSpiral": "Le gaz qui tombe se heurte et s’aplatit en un disque qui tourne. Des étoiles s’alignent en une barre au centre. Les {arms} bras sont des lieux encombrés que les étoiles traversent, comme des voitures un embouteillage.",
+        "Elliptical": "De grandes fusions jettent ses étoiles sur des orbites inclinées en tous sens. Ensemble, elles forment un nuage lisse et arrondi, et non un disque. Il reste peu de gaz pour en former de nouvelles."
+      },
+      "clue": {
+        "UnbarredSpiral": "Les bras paraissent bleus, car des étoiles bleues et brillantes y naissent et s’éteignent avant d’en sortir.",
+        "BarredSpiral": "Les bras paraissent bleus, car des étoiles bleues et brillantes y naissent et s’éteignent avant d’en sortir.",
+        "Elliptical": "Les étoiles bleues s’éteignent les premières. Une galaxie qui n’en forme plus devient dorée."
       }
     },
     "Homeward": {
       "when": "Juste avant l’étoile",
       "title": "Vers notre étoile",
-      "text": "À environ {distance} années-lumière du centre, un nuage de gaz et de poussière s’effondre. L’étoile de {name} va naître."
+      "text": "À environ {distance} années-lumière du centre, un nuage froid de gaz et de poussière devient trop lourd pour se soutenir. Il s’effondre et son cœur s’échauffe. L’étoile de {name} va naître.",
+      "clue": "Des étoiles plus anciennes ont fabriqué cette poussière et l’ont dispersée en mourant. Les mondes rocheux en sont faits."
     }
   },
   "formation": {

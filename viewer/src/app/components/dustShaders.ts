@@ -2,8 +2,8 @@ import { glsl, CONTACT, HIT, RISE, SPREAD } from './impactScene.ts';
 import { MOON_RADIUS } from './dustScene.ts';
 
 /** Smooth noise between 0 and 1. */
-export const NOISE = `
-float hash(vec3 p) { p = fract(p * 0.3183 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+const noiseFrom = (hash: string) => `
+${hash}
 float noise(vec3 p) {
   vec3 i = floor(p), f = fract(p);
   f = f * f * (3.0 - 2.0 * f);
@@ -12,6 +12,15 @@ float noise(vec3 p) {
     mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y),
     f.z);
 }`;
+export const NOISE = noiseFrom(
+  'float hash(vec3 p) { p = fract(p * 0.3183 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }',
+);
+/** The same, hashed in whole numbers. Rounding can make two cells disagree about the corner they share, and that shows as an edge in a thin haze. */
+export const EXACT_NOISE = noiseFrom(`float hash(vec3 p) {
+  uvec3 h = uvec3(ivec3(p)) * uvec3(1597334673u, 3812015801u, 2798796415u);
+  uint n = (h.x ^ h.y ^ h.z) * 1597334673u;
+  return float((n ^ (n >> 16)) & 0xffffu) / 65535.0;
+}`);
 
 export const GRAIN = `#version 300 es
 layout(location=0) in vec4 knot;    // radius, angle, turn, when caught
