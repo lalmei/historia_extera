@@ -15,7 +15,7 @@ export const beginsAt = (kind: CosmicStageKind) => COSMIC_STAGES.indexOf(kind) *
 /** The star is born, and the dust takes over. */
 export const COSMOS_END = COSMIC_STAGES.length * STAGE_SECONDS;
 
-const POINTS = 14400;
+const POINTS = 24000;
 /** Drawn large enough to be told apart: quarks, in threes, in twelves that could each make a helium nucleus. */
 const LARGE = 1200;
 const HELIUM = 12;
@@ -23,6 +23,11 @@ const HELIUM = 12;
 const HELIUM_EVERY = 4;
 /** Numbers per point: four groups of four, in the order the shader takes them. */
 export const POINT_STRIDE = 16;
+
+/** How far the threads of matter reach. */
+const WEB = 1.35;
+/** From a point's place in the hot universe to its place in the dark one, which is seen at another scale. */
+export const GAS = 0.64;
 
 type Vector = [number, number, number];
 
@@ -36,11 +41,19 @@ function inBall(random: () => number, radius: number): Vector {
 export function pointsOf(): Float32Array {
   const random = randomStream(1);
   // Threads of matter, and the knots where they cross. The first knot becomes the galaxy's middle.
-  const knots: Vector[] = [[0, 0, 0], ...Array.from({ length: 25 }, () => inBall(random, 1.25))];
+  const knots: Vector[] = [[0, 0, 0], ...Array.from({ length: 33 }, () => inBall(random, WEB))];
   const gap = (a: Vector, b: Vector) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
   const threads = knots.flatMap((from, i) => knots
     .map((to, j) => ({ from, to, j, long: gap(from, to) }))
-    .filter(({ j }) => j !== i).sort((a, b) => a.long - b.long).slice(0, 3));
+    .filter(({ j }) => j !== i).sort((a, b) => a.long - b.long).slice(0, 3)
+    // None is quite straight.
+    .map((thread) => ({ ...thread, bend: inBall(random, 0.45 * thread.long) })));
+
+  // Most of the gas has slid down to one end.
+  const onThread = () => {
+    const thread = threads[Math.floor(random() * threads.length)], along = random() < 0.45 ? 0.3 * random() ** 1.6 : random();
+    return { along, place: thread.from.map((c, k) => c + (thread.to[k] - c) * along + thread.bend[k] * Math.sin(Math.PI * along)) as Vector };
+  };
 
   const out = new Float32Array(POINTS * POINT_STRIDE);
   let nucleon: Vector = [0, 0, 0], nucleus: Vector = [0, 0, 0];
@@ -53,16 +66,22 @@ export function pointsOf(): Float32Array {
     const packed: Vector = helium
       ? add(nucleus, ([[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]][third] as Vector).map((c) => c * 0.014) as Vector)
       : nucleon;
-    const thread = threads[Math.floor(random() * threads.length)];
-    // Most of it has slid down to one end.
-    const along = random() < 0.6 ? 0.25 * random() ** 2 : random(), loose = inBall(random, 0.02 + 0.05 * random() ** 3);
-    const web = thread.from.map((c, k) => c + (thread.to[k] - c) * along + loose[k]) as Vector;
+    // Gas falls to a thread near it, so the threads grow where they are and the space between them empties.
+    const before = nucleon.map((c) => c * GAS) as Vector;
+    let { along, place } = onThread();
+    for (let tries = 0; tries < 7; tries++) {
+      const other = onThread();
+      if (gap(other.place, before) < gap(place, before)) ({ along, place } = other);
+    }
+    const web = add(place, inBall(random, 0.015 + 0.13 * random() ** 3));
+    // The first stars are where the gas is thickest: at the knots, and few along the threads.
+    const star = random() < (along < 0.08 ? 0.22 : 0.05);
     out.set([
       ...nucleon, random(),
       ...packed, large ? (helium && third < 2 ? 2 : 1) : 0,
-      ...web, random(),
+      ...web, star ? 0.9 + 0.1 * random() : 0.9 * random(),
       // Quarks come in three colours, a third of a turn apart. The rest are light and lighter things.
-      large ? (i % 3) : random() * 3, random() * 2 * Math.PI, random(), Math.min(1, Math.hypot(...web) / 1.25),
+      large ? (i % 3) : random() * 3, random() * 2 * Math.PI, random(), Math.min(1, Math.hypot(...web) / WEB),
     ], i * POINT_STRIDE);
   }
   return out;
@@ -75,6 +94,8 @@ export interface GalaxyScene {
   stars: Float32Array;
   /** Arms, the tangent of their pitch, how long the bar is (0 for none), and scene lengths in a kiloparsec. */
   shape: [arms: number, pitch: number, bar: number, unit: number];
+  /** For the haze: the disk's scale length, the size of the old middle, how flat that is, and its share of the light. */
+  body: [length: number, middle: number, flat: number, share: number];
   smooth: boolean;
   home: { radius: number; angle: number; height: number; turn: number };
 }
@@ -112,6 +133,7 @@ export function galaxyOf(galaxy: ExportGalaxy): GalaxyScene {
     shape: [
       smooth ? 0 : galaxy.spiralArmCount, armPitch(galaxy), (barOf(galaxy)?.halfKpc ?? 0) * unit, unit,
     ],
+    body: [length * unit, smooth ? 2.4 * length * unit : 0.3, smooth ? galaxy.axisRatio : 0.75, smooth ? 1 : Math.min(1, 0.45 + bulge)],
     home: { radius, angle: location.azimuthRad, height: (location.heightPc / 1000) * unit, turn: galaxyTurn(radius) },
   };
 }
@@ -140,29 +162,35 @@ export function onScreen([east, north, up]: readonly number[]): [number, number]
   return [0.97 * east + 0.242 * down, -0.242 * east + 0.97 * down];
 }
 
-/** How large the universe on screen is, against its size once it fills it. */
-export function spaceAt(s: number): number {
-  const born = 0.9, small = 0.2;
-  if (s < born) return 0.004;
-  const burst = 0.004 + (small - 0.004) * (1 - Math.exp((born - s) / 0.7));
-  // Each second of inflation multiplies it.
-  return burst * (1 / small) ** ease(beginsAt('Inflation'), beginsAt('Quarks'), s) * (1 + 0.012 * Math.max(0, s - beginsAt('Quarks')));
+/**
+ * How large space is against its size when inflation ends, as a power of e. There is no edge to be seen and no middle:
+ * the shaders stretch what is in view, and let new detail in as the old leaves.
+ */
+export function stretchAt(s: number): number {
+  const inflation = beginsAt('Inflation'), quarks = beginsAt('Quarks');
+  // It starts fast and slows, runs away, and slows for good.
+  const slow = 1.1 * (1 - Math.exp(-Math.max(0, s - 0.4) / 1.6));
+  return slow - 1.1 - 6 * (1 - ease(inflation, quarks - 0.4, s)) + 1.1 * Math.exp(-(quarks - 0.4) / 1.6)
+    + (s > quarks ? Math.log(1 + 0.018 * (s - quarks)) : 0);
 }
 
-/** The glow of everything while it is hot: how strong, how far across, and its colour. */
-export function glowAt(s: number): { strength: number; radius: number; colour: Vector } {
-  const flash = s < 0.9 ? 0.7 * ease(0, 0.9, s) : 0.7 + 0.3 * Math.exp((0.9 - s) / 0.6);
-  const clears = 1 - ease(beginsAt('FirstLight') + 0.6, beginsAt('FirstStars') - 0.3, s);
+/** The glow of everything while it is hot: how strong, and its colour. It is everywhere at once. */
+export function glowAt(s: number): { strength: number; colour: Vector } {
+  const inflation = beginsAt('Inflation'), quarks = beginsAt('Quarks');
+  const begins = ease(0.3, 1.3, s) * (0.72 + 0.28 * Math.exp(-Math.max(0, s - 1.3) / 0.8));
+  // Inflation leaves space cold and empty. As it ends, its energy becomes hot matter.
+  const thinned = 1 - 0.6 * ease(inflation + 0.6, inflation + 2.6, s) * (1 - ease(quarks - 0.9, quarks - 0.1, s));
+  const heated = 1 + 0.35 * ease(quarks - 0.9, quarks - 0.1, s) * Math.exp(-Math.max(0, s - quarks) / 0.9);
+  const clears = 1 - ease(beginsAt('FirstLight') + 1, beginsAt('FirstLight') + 3, s);
+  // The order in which anything hot cools: blue-white, white, yellow, orange, red.
   const heats: [number, Vector][] = [
-    [0, [0.86, 0.91, 1]], [beginsAt('Quarks'), [1, 0.94, 0.8]], [beginsAt('Neutrinos'), [1, 0.76, 0.42]],
-    [beginsAt('FirstLight'), [1, 0.55, 0.24]], [beginsAt('FirstStars'), [0.75, 0.2, 0.08]],
+    [0, [0.8, 0.88, 1]], [inflation, [0.86, 0.92, 1]], [quarks, [1, 0.96, 0.88]], [beginsAt('Neutrinos'), [1, 0.8, 0.5]],
+    [beginsAt('FirstLight'), [1, 0.6, 0.29]], [beginsAt('FirstLight') + 3, [0.8, 0.2, 0.08]],
   ];
   const next = heats.findIndex(([at]) => at > s), [to, hot] = heats[next < 0 ? heats.length - 1 : next];
-  const [from, was] = heats[next < 0 ? heats.length - 1 : next - 1], share = to > from ? (s - from) / (to - from) : 1;
+  const [from, was] = heats[next < 0 ? heats.length - 1 : next - 1], share = Math.min(1, (s - from) / (to - from));
   return {
-    strength: flash * clears * (1 - 0.3 * ease(beginsAt('Inflation'), beginsAt('Nucleons'), s)),
-    // The flash runs ahead of what it lights.
-    radius: 0.03 + 1.7 * spaceAt(s) + 0.35 * Math.max(0, s - 0.9) * Math.exp((0.9 - s) / 0.45),
+    strength: begins * thinned * heated * clears * (1 - 0.3 * ease(quarks, beginsAt('Nuclei'), s)),
     colour: was.map((c, i) => c + (hot[i] - c) * share) as Vector,
   };
 }

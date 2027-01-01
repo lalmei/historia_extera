@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  beginsAt, cosmosView, galaxyOf, glowAt, homeAt, onScreen, pointsOf, spaceAt, COSMOS_END, POINT_STRIDE,
+  beginsAt, cosmosView, galaxyOf, glowAt, homeAt, onScreen, pointsOf, stretchAt, COSMOS_END, POINT_STRIDE,
 } from './components/cosmosScene.ts';
 import { ARM_HALF_WIDTH, barOf, spiralArmAngle } from './galaxyShape.ts';
 import { COSMIC_STAGES, SHARED_STAGES, tellCosmos } from './cosmos.ts';
@@ -18,7 +18,7 @@ test('the opening is told in both languages for every kind of galaxy, with nothi
     const [en, fr] = ['en', 'fr'].map((language) => tellCosmos({ name: 'Ithil', galaxy: galaxy(morphology) }, language));
     assert.deepEqual(en.map(({ kind }) => kind), COSMIC_STAGES);
     en.forEach((stage, i) => {
-      for (const told of [stage, fr[i]]) assert.doesNotMatch(told.title + told.text + told.when, /[{}]|\.(title|text|when)/);
+      for (const told of [stage, fr[i]]) assert.doesNotMatch(told.title + told.text + told.clue + told.when, /[{}]|\.(title|text|clue|when)/);
       assert.notEqual(stage.text, fr[i].text);
     });
     assert.match(en[10].text, /26,000 light-years/);
@@ -28,11 +28,14 @@ test('the opening is told in both languages for every kind of galaxy, with nothi
 test('without a world the opening stops before its galaxy', () => {
   const told = tellCosmos(undefined, 'en');
   assert.deepEqual(told.map(({ kind }) => kind), SHARED_STAGES);
-  for (const { title, text } of told) assert.doesNotMatch(title + text, /[{}]/);
+  for (const { title, text, clue } of told) assert.doesNotMatch(title + text + clue, /[{}]/);
 });
 
 test('the young universe only grows, and has lost its glow by the first stars', () => {
-  for (let s = 0; s < COSMOS_END; s += 0.1) assert.ok(spaceAt(s + 0.1) >= spaceAt(s));
+  for (let s = 0; s < COSMOS_END; s += 0.1) assert.ok(stretchAt(s + 0.1) >= stretchAt(s));
+  assert.ok(Math.abs(stretchAt(beginsAt('Quarks'))) < 1e-9);
+  // Inflation outdoes everything after it.
+  assert.ok(stretchAt(beginsAt('Quarks')) - stretchAt(beginsAt('Inflation')) > 5 * stretchAt(COSMOS_END));
   assert.ok(glowAt(beginsAt('Quarks')).strength > 0.3);
   assert.equal(glowAt(beginsAt('FirstStars')).strength, 0);
 });
@@ -86,4 +89,17 @@ test('a star the engine puts in an arm is in one here too', () => {
     return Math.abs(turn - Math.round(turn)) * 2 * Math.PI;
   }));
   assert.ok(off < ARM_HALF_WIDTH);
+});
+
+test('the first stars light up where the gas is thickest', () => {
+  const points = pointsOf(), places: number[][] = [], lit: boolean[] = [];
+  for (let i = 0; i < points.length; i += POINT_STRIDE) {
+    places.push([...points.subarray(i + 8, i + 11)]);
+    lit.push(points[i + 11] >= 0.9);
+  }
+  const crowd = (bright: boolean) => {
+    const some = places.filter((_, i) => lit[i] === bright).slice(0, 300);
+    return some.reduce((sum, a) => sum + places.filter((b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 0.05).length, 0) / some.length;
+  };
+  assert.ok(crowd(true) > 1.2 * crowd(false));
 });

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { COSMIC_STAGES, FIRST_MINUTES, tellCosmos, type CosmicStageKind } from '../cosmos';
+import { COSMIC_STAGES, COSMOS_PACE, FIRST_MINUTES, tellCosmos, type CosmicStageKind } from '../cosmos';
 import { beforePlates, tellFormation } from '../formation';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { translateIn } from '../i18n/translations.ts';
@@ -12,8 +12,8 @@ import './formation.css';
 
 type Told = Pick<WorldBirth, 'name' | 'parentName' | 'formation'>;
 
-/** Long enough to read a stage twice. */
-const STAGE_MS = STAGE_SECONDS * 1000;
+/** Long enough to read a stage. The opening explains more, so its stages last longer. */
+const stageMs = (at: number) => STAGE_SECONDS * 1000 / (at < COSMIC_STAGES.length ? COSMOS_PACE : 1);
 
 /** The world's formation as a list, for reading. */
 export function FormationSection(world: Told) {
@@ -80,7 +80,7 @@ export function FormationStory({ seed, world: whole, ready = false, onDone }: {
     const timer = window.setTimeout(() => {
       if (last) setTold(true);
       else setAt(at + 1);
-    }, Math.max(0, STAGE_MS - (performance.now() - turned.current)));
+    }, Math.max(0, stageMs(at) - (performance.now() - turned.current)));
     return () => clearTimeout(timer);
   }, [at, last, world]);
   useEffect(() => { if (told && ready) onDone?.(); }, [told, ready]);
@@ -116,6 +116,7 @@ export function FormationStory({ seed, world: whole, ready = false, onDone }: {
         <div className="he-label">{stage.when}</div>
         <h2>{stage.title}</h2>
         <p>{stage.text}</p>
+        {'clue' in stage && <p className="he-formation-clue">{stage.clue}</p>}
       </div>
       <progress
         max={world ? stages.length : BEFORE + USUAL_STAGES}

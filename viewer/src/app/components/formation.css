@@ -18,18 +18,27 @@
 .he-dust canvas { display: block; width: 100%; height: 100%; }
 .he-scene { position: absolute; inset: 0; }
 .he-scene[data-leaving] { opacity: 0; transition: opacity 1.2s ease-in; }
-.he-minutes { display: flex; align-items: center; justify-content: center; gap: 0.4rem; margin-bottom: 0.4rem; font-size: 0.8rem; color: var(--ink-soft); }
+.he-minutes { display: flex; align-items: center; justify-content: center; gap: 0.4rem; margin-bottom: 0.4rem; font-size: 0.8rem; color: var(--ink); }
 .he-minutes span { margin-right: 0.35rem; }
-.he-minutes svg { width: 1.35rem; fill: none; stroke: var(--outline-variant); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.he-minutes svg { width: 1.35rem; fill: none; stroke: color-mix(in srgb, var(--ink) 40%, var(--canvas)); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .he-minutes [data-step='done'], .he-minutes path { stroke: var(--primary); }
 .he-minutes [data-step='now'] { animation: he-formation-turn 0.9s linear infinite; }
 .he-formation-story .he-formation-picture { width: 100%; animation: he-formation-in 0.8s ease-out; }
 .he-formation-story .he-formation-orbit { transform-origin: 32px 32px; animation: he-formation-turn 40s linear infinite; }
 .he-formation-story .he-formation-ring { animation: he-formation-flow 3s linear infinite; }
 /* Room for the longest stage, so nothing below it moves. */
-.he-formation-words { width: min(34rem, 100%); min-height: 9rem; }
+/* The young universe is bright all over, so the words carry their own dark. */
+.he-formation-words { flex: none; width: min(36rem, 100%); min-height: 13.5rem; text-shadow: 0 0 0.3em var(--canvas), 0 0 0.7em var(--canvas); }
+.he-formation-words .he-label { color: var(--ink-soft); }
 .he-formation-words h2 { margin: 0.4rem 0 0.5rem; font-size: 1.5rem; line-height: 1.25; }
 .he-formation-words p { color: var(--ink-soft); line-height: 1.55; }
+.he-formation-words .he-formation-clue { margin-top: 0.6rem; font-size: 0.87rem; font-style: italic; }
+@media (max-width: 30rem) {
+  .he-formation-slot { width: min(10rem, 24vh); }
+  .he-formation-words { min-height: 17rem; }
+  .he-formation-words p { font-size: 0.92rem; line-height: 1.45; }
+  .he-formation-words .he-formation-clue { font-size: 0.83rem; }
+}
 .he-formation-steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
 .he-formation-steps :disabled { opacity: 0.5; cursor: default; }
 .he-formation-note { font-size: 0.8rem; color: var(--ink-faint); }

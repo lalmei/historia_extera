@@ -160,61 +160,76 @@
     "BigBang": {
       "when": "The beginning",
       "title": "The Big Bang",
-      "text": "Everything begins hotter and denser than anything since. It has no centre: space itself expands, everywhere at once."
+      "text": "All of space is hot and tightly packed, and it begins to expand. This is not an explosion into emptiness. Every part of space moves away from every other, so no place is the middle.",
+      "clue": "Distant galaxies are still drifting apart. Traced backwards, they meet about 13.8 billion years ago."
     },
     "Inflation": {
       "when": "The first 10⁻³² of a second",
       "title": "Space runs away",
-      "text": "Space doubles in size again and again. Tiny ripples in it are stretched into the seeds of every galaxy."
+      "text": "In far less than the blink of an eye, space doubles in size some 90 times over. Tiny random ripples are stretched along with it. They will decide where galaxies form.",
+      "clue": "This is the leading idea, not a proven one. It would explain why the sky is so alike in every direction."
     },
     "Quarks": {
       "when": "The first millionth of a second",
       "title": "A soup of quarks",
-      "text": "It is still too hot for anything to hold together. Quarks rush about freely."
+      "text": "As the runaway growth ends, its energy becomes a hot crowd of particles. Among them are quarks, the building blocks of matter. It is too hot for them to hold together.",
+      "clue": "Colliders on Earth smash atoms together and remake this soup, a tiny drop at a time."
     },
     "Nucleons": {
       "when": "Within the first second",
       "title": "Protons and neutrons",
-      "text": "The soup cools, and quarks lock together in threes. Nearly all of them meet antimatter and vanish into light."
+      "text": "Space cools as it expands. Below two trillion degrees, quarks lock together in threes, as protons and neutrons. Nearly all of them meet antimatter, and both vanish in a flash of light.",
+      "clue": "About one in a billion was left over. Everything you can touch is made of those."
     },
     "Neutrinos": {
       "when": "One second",
       "title": "Neutrinos break free",
-      "text": "Matter is now thin enough for neutrinos to pass through. They have crossed space ever since."
+      "text": "Neutrinos are tiny particles that hardly touch anything. Until now, matter was dense enough to hold them. As it thins, they slip free and fly off in every direction.",
+      "clue": "They are still here, about 300 in every cubic centimetre of space, but too faint to catch."
     },
     "Nuclei": {
       "when": "Three minutes",
       "title": "The first nuclei",
-      "text": "Protons and neutrons fuse. A quarter of all matter made of them becomes helium, and nearly all the rest stays hydrogen."
+      "text": "It is now cool enough for protons and neutrons to stick when they collide. Two of each make a helium nucleus. By weight, a quarter of this matter becomes helium. Nearly all the rest stays hydrogen.",
+      "clue": "The oldest gas clouds still hold this mix. Stars made almost everything heavier."
     },
     "FirstLight": {
       "when": "380,000 years after the Big Bang",
       "title": "Light goes free",
-      "text": "Nuclei catch electrons and become atoms. The glowing fog clears, and light can cross space."
+      "text": "So far, loose electrons have scattered light the way fog does. At about 3,000 degrees, nuclei catch them and become atoms. The fog clears, and light can cross space.",
+      "clue": "That light still reaches us from the whole sky, stretched into microwaves. Its faint patches are the ripples from the beginning."
     },
     "FirstStars": {
       "when": "About 200 million years after the Big Bang",
       "title": "The first stars",
-      "text": "Gas falls along threads of dark matter. Where they cross, the first stars light up."
+      "text": "For a long time nothing shines. Dark matter, which we cannot see, draws gas into threads by its gravity. Where the threads cross, gas packs tightly enough to light the first stars.",
+      "clue": "No one has yet seen one of these stars for certain. Galaxies are still strung along such threads."
     },
     "GalaxyForms": {
       "when": "Over the next billion years",
       "title": "A galaxy gathers",
-      "text": "Small clouds of stars and gas fall together into the galaxy of {name}. Its stars will weigh as much as {mass} billion Suns."
+      "text": "Gravity pulls small clouds of stars and gas together into the galaxy of {name}. They swing around the middle as they fall in. Its stars will weigh as much as {mass} billion Suns.",
+      "clue": "To look far away is to look back in time. The most distant galaxies we can see are small and ragged."
     },
     "GalaxyEvolves": {
       "when": "Over billions of years",
       "title": "The galaxy takes shape",
       "text": {
-        "UnbarredSpiral": "Its gas settles into a thin disk, and {arms} arms of young stars wind out from the middle. Smaller galaxies still fall in.",
-        "BarredSpiral": "Its gas settles into a thin disk. Stars line up in a bar across the middle, and {arms} arms of young stars wind out around it.",
-        "Elliptical": "Great mergers stir its stars into a smooth, rounded cloud. Little gas is left to make new ones."
+        "UnbarredSpiral": "Falling gas collides and loses height but keeps turning, so it flattens into a disk. The {arms} arms are not fixed groups of stars. Stars pass through them, like cars through a traffic jam.",
+        "BarredSpiral": "Falling gas collides and flattens into a turning disk. Stars line up in a bar across the middle. The {arms} arms are crowded places that stars pass through, like cars through a traffic jam.",
+        "Elliptical": "Great mergers throw its stars onto orbits that tilt every way. Together they make a smooth, rounded cloud and not a disk. Little gas is left to make new stars."
+      },
+      "clue": {
+        "UnbarredSpiral": "Arms look blue because bright blue stars are born there and burn out before they can leave.",
+        "BarredSpiral": "Arms look blue because bright blue stars are born there and burn out before they can leave.",
+        "Elliptical": "Blue stars burn out first. A galaxy that has stopped making new ones turns golden."
       }
     },
     "Homeward": {
       "when": "Just before the star",
       "title": "Towards our own star",
-      "text": "About {distance} light-years from the middle, a cloud of gas and dust collapses. The star of {name} is about to be born."
+      "text": "About {distance} light-years from the middle, a cold cloud of gas and dust becomes too heavy to hold itself up. It collapses, and its centre grows hot. The star of {name} is about to be born.",
+      "clue": "Earlier stars made the dust in this cloud and scattered it as they died. Rocky worlds are built from it."
     }
   },
   "formation": {
