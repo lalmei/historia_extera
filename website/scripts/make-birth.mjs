@@ -28,7 +28,7 @@ const media = path.join(here, '../public/world');
 const planet = JSON.parse(readFileSync(path.join(here, '../src/data/world.json'), 'utf8')), seed = Number(planet.seed);
 
 /** Seconds of film for each stage of the opening, then for each kind of stage of the world's own formation. */
-const OPENING = [2.6, 1.7, 1.5, 1.6, 1.5, 1.7, 1.8, 2.2, 2.6, 3.4, 2.8];
+const OPENING = [2.6, 2.2, 1.5, 1.6, 1.5, 2, 2.5, 2.2, 2.6, 2.2, 2.8];
 /** @type {Record<string, number>} */
 const WORLD = { GiantImpact: 2.6, MagmaOcean: 1.6, Supercontinent: 2.6 };
 const USUAL = 1.5;
@@ -257,8 +257,8 @@ if (values.frame !== undefined) {
   const h264 = path.join(media, 'birth.mp4');
   if (values.only !== 'readme') {
     await encode({ width: 1280, height: 720, fps: 30 }, [...HD, '-c:v', 'libx264', '-preset', 'slow', '-crf', '33', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-g', '60', h264]);
-    // The first light stands in until the film has loaded.
-    const still = execFileSync('ffmpeg', ['-loglevel', 'error', '-ss', '2.1', '-i', h264, '-frames:v', '1', '-f', 'image2pipe', '-c:v', 'png', '-'], { maxBuffer: 2 ** 26 });
+    // The galaxy as it gathers stands in until the film plays.
+    const still = execFileSync('ffmpeg', ['-loglevel', 'error', '-ss', String(beginsAt[8] + 2.2), '-i', h264, '-frames:v', '1', '-f', 'image2pipe', '-c:v', 'png', '-'], { maxBuffer: 2 ** 26 });
     await sharp(still).webp({ quality: 80 }).toFile(path.join(media, 'birth.webp'));
     writeFileSync(path.join(here, '../src/data/birth.json'), JSON.stringify({ seed: seed, name: birth.name, kind: birth.kind, seconds: Number(seconds.toFixed(2)), chapters }, null, 2) + '\n');
   }
