@@ -1,6 +1,6 @@
 ---
 import birth from '../data/birth.json';
-import { at } from '../lib/site';
+import { at, REPO } from '../lib/site';
 
 /** How the planet of the first screen came to be, as a film, and a rail of its chapters that shows how far it is and goes to any of them. */
 interface Chapter { at: number; name: string; count?: { of: string; from: number; to: number } }
@@ -10,7 +10,10 @@ const until = (i: number) => chapters[i + 1]?.at ?? seconds;
 <section class="birth" aria-labelledby="birth">
   <div class="intro">
     <h2 id="birth">Every world begins with the Big Bang</h2>
-    <p>This is how {name}, the planet at the top of this page, came to be: its own galaxy and star, the collision that nearly undid it, 1.2 billion years of moving plates, and the peoples who shared out what was left.</p>
+    <div>
+      <p>We procedurally generate a galaxy and a star system around a world much like Earth, with similar gravity and metal for its ores. <a href={`${REPO}/blob/main/viewer/public/orogen/README.md`}>World Orogen</a> then generates its moving plates, its land and its weather. On that land we procedurally generate the histories of medieval-like kingdoms.</p>
+      <p>This is {name}, the world above. Its birth, from the Big Bang to the first life, is an illustration of the process, not the simulation itself. The moving plates and the realms after it are the ones we generated. Improvements are ongoing.</p>
+    </div>
   </div>
   <div class="film">
     <video src={at('world/birth.mp4')} poster={at('world/birth.webp')} width="1280" height="720" muted loop playsinline controls preload="none" aria-label={`The making of ${name}, from the Big Bang to the realms on it. No sound.`}></video>
@@ -83,6 +86,8 @@ const until = (i: number) => chapters[i + 1]?.at ?? seconds;
   .birth { background: #0d0e11; color: var(--ice); padding: clamp(3.5rem, 8vw, 7rem) var(--side) clamp(3rem, 6vw, 5rem); }
   .intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.2rem clamp(2rem, 5vw, 5rem); align-items: end; }
   .intro p { max-width: 36rem; font-size: 1.25rem; }
+  .intro p + p { margin-top: .9rem; }
+  .intro a { color: inherit; }
   .film { position: relative; margin-top: 1.5rem; }
   video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; mask: linear-gradient(90deg, #0000, #000 5% 95%, #0000), linear-gradient(#0000, #000 7% 93%, #0000); mask-composite: intersect; }
   .when { position: absolute; left: 0; bottom: 1rem; margin: 0; padding: .55rem 0; font: 700 1.5rem/1.2 var(--display); font-variant-numeric: tabular-nums lining-nums; text-shadow: 0 0 12px #000; }
