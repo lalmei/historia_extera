@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { COSMOS_PACE, type Cosmic } from '../cosmos';
+import { COSMOS_PACE } from '../cosmicStages';
+import type { Cosmic } from '../cosmos';
 import { SceneCanvas, type Placed } from './SceneCanvas';
 
 const START = { pace: COSMOS_PACE };

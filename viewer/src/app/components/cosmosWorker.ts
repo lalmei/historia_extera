@@ -1,4 +1,5 @@
-import { COSMIC_STAGES, type Cosmic } from '../cosmos.ts';
+import { COSMIC_STAGES } from '../cosmicStages.ts';
+import type { Cosmic } from '../cosmos.ts';
 import {
   beginsAt, cosmosView, galaxyOf, glowAt, homeAt, onScreen, patternAt, pointsOf, stretchAt, COSMOS_END, POINT_STRIDE, type GalaxyScene,
 } from './cosmosScene.ts';

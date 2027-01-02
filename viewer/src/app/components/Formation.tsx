@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { COSMIC_STAGES, COSMOS_PACE, FIRST_MINUTES, tellCosmos, type CosmicStageKind } from '../cosmos';
+import { COSMIC_STAGES, COSMOS_PACE, FIRST_MINUTES, type CosmicStageKind } from '../cosmicStages';
+import { tellCosmos } from '../cosmos';
 import { beforePlates, tellFormation } from '../formation';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { translateIn } from '../i18n/translations.ts';

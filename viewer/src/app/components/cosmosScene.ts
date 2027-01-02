@@ -1,4 +1,4 @@
-import { COSMIC_STAGES, type CosmicStageKind } from '../cosmos.ts';
+import { COSMIC_STAGES, type CosmicStageKind } from '../cosmicStages.ts';
 import { armPitch, barOf } from '../galaxyShape.ts';
 import type { ExportGalaxy } from '../types.ts';
 import { ease, randomStream, STAGE_SECONDS } from './dustScene.ts';
