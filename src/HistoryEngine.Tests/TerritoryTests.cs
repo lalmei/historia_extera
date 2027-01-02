@@ -25,13 +25,20 @@ namespace HistoryEngine.Tests;
 /// </remarks>
 public sealed class TerritoryTests
 {
+    /// <summary>Three centuries, with the named options: one that moves a border has to record it too (#485).</summary>
+    private static WorldConfig Centuries(ulong seed, string options) =>
+        TestWorlds.Standard(seed) with { Features = FeatureNames.Parse(options) };
+
     [Theory]
-    [InlineData(42UL)]
-    [InlineData(7UL)]
-    [InlineData(99UL)]
-    public void EventLogReplaysToTheFinalMap(ulong seed)
+    [InlineData(42UL, "")]
+    [InlineData(7UL, "")]
+    [InlineData(99UL, "")]
+    [InlineData(42UL, "all")]
+    [InlineData(7UL, "all")]
+    [InlineData(99UL, "all")]
+    public void EventLogReplaysToTheFinalMap(ulong seed, string options)
     {
-        WorldExport export = HistoryRun.Execute(TestWorlds.Standard(seed)).ToExport();
+        WorldExport export = HistoryRun.Execute(Centuries(seed, options)).ToExport();
 
         IReadOnlyDictionary<EntityId, EntityId> replayed = ReplayTo(export, export.Meta.EndYear);
 
@@ -49,13 +56,17 @@ public sealed class TerritoryTests
     /// time: the viewer went on drawing the old capital, in a town that belonged to somebody else.
     /// </remarks>
     [Theory]
-    [InlineData(42UL)]
-    [InlineData(7UL)]
-    [InlineData(99UL)]
-    [InlineData(11UL)]
-    public void EventLogReplaysToTheFinalCapitals(ulong seed)
+    [InlineData(42UL, "")]
+    [InlineData(7UL, "")]
+    [InlineData(99UL, "")]
+    [InlineData(11UL, "")]
+    [InlineData(42UL, "all")]
+    [InlineData(7UL, "all")]
+    [InlineData(99UL, "all")]
+    [InlineData(11UL, "all")]
+    public void EventLogReplaysToTheFinalCapitals(ulong seed, string options)
     {
-        WorldState world = HistoryRun.Execute(TestWorlds.Standard(seed)).World;
+        WorldState world = HistoryRun.Execute(Centuries(seed, options)).World;
 
         var seats = new Dictionary<EntityId, EntityId>();
         foreach (HistoryEvent entry in world.Chronicle.Events)
@@ -95,10 +106,12 @@ public sealed class TerritoryTests
     /// expands, which on a slow-growing realm is decades of a blank capital sitting in nobody's
     /// territory.
     /// </remarks>
-    [Fact]
-    public void EveryRealmClaimsItsHomelandAtItsFounding()
+    [Theory]
+    [InlineData("")]
+    [InlineData("all")]
+    public void EveryRealmClaimsItsHomelandAtItsFounding(string options)
     {
-        WorldExport export = HistoryRun.Execute(TestWorlds.Standard()).ToExport();
+        WorldExport export = HistoryRun.Execute(Centuries(42, options)).ToExport();
 
         foreach (ExportCivilization civilization in export.Civilizations)
         {
@@ -125,8 +138,10 @@ public sealed class TerritoryTests
     /// not because a dead realm held land, but because that seed no longer had a dead realm, and
     /// the precondition guarding the real assertion was the only thing that fired.
     /// </remarks>
-    [Fact]
-    public void NoLandIsHeldByARealmThatHasEnded()
+    [Theory]
+    [InlineData("")]
+    [InlineData("all")]
+    public void NoLandIsHeldByARealmThatHasEnded(string options)
     {
         int realmsChecked = 0;
 
@@ -134,8 +149,7 @@ public sealed class TerritoryTests
         // WarTests.ARealmCanBeConqueredOutOfExistence for the rate.
         foreach (ulong seed in new ulong[] { 2, 7, 11, 42, 99, 18 })
         {
-            WorldExport export = HistoryRun.Execute(
-                TestWorlds.Standard(seed)).ToExport();
+            WorldExport export = HistoryRun.Execute(Centuries(seed, options)).ToExport();
 
             var endedIn = new Dictionary<EntityId, int>();
             foreach (ExportCivilization civilization in export.Civilizations)
@@ -167,6 +181,28 @@ public sealed class TerritoryTests
         }
 
         Assert.True(realmsChecked > 0, "No realm fell in any tested world, so nothing was checked.");
+    }
+
+    /// <summary>A realm that falls with land still in its hands gives it up in the log too.</summary>
+    /// <remarks>
+    /// Made to happen, because it hardly ever does: a realm has nearly always lost its last region before it falls, so
+    /// the worlds above pass just as well when this release is never written (#485).
+    /// </remarks>
+    [Theory]
+    [InlineData("")]
+    [InlineData("all")]
+    public void ARealmThatFallsWithItsLandGivesItUpInTheLog(string options)
+    {
+        HistoryRun run = HistoryRun.Execute(Centuries(42, options));
+        WorldState world = run.World;
+        Civilization realm = world.Civilizations.First(one => one.IsActive && one.TerritoryRegionIds.Count > 1);
+        List<EntityId> held = realm.TerritoryRegionIds.Where(id => world.Regions[id].Owner == realm.Id).ToList();
+        Assert.NotEmpty(held);
+
+        Realms.Fall(world, realm, world.Config.StartYear + world.Config.Years - 1);
+
+        IReadOnlyDictionary<EntityId, EntityId> replayed = ReplayTo(run.ToExport(), int.MaxValue);
+        Assert.All(held, id => Assert.False(replayed.ContainsKey(id), $"{id} is still held by {realm.Name} in the log."));
     }
 
     private static void AssertNoDeadLandlords(
