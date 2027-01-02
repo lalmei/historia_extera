@@ -4,7 +4,8 @@ import {
   beginsAt, cosmosView, galaxyOf, glowAt, homeAt, onScreen, pointsOf, stretchAt, COSMOS_END, POINT_STRIDE,
 } from './components/cosmosScene.ts';
 import { ARM_HALF_WIDTH, barOf, spiralArmAngle } from './galaxyShape.ts';
-import { COSMIC_STAGES, SHARED_STAGES, tellCosmos } from './cosmos.ts';
+import { COSMIC_STAGES, SHARED_STAGES } from './cosmicStages.ts';
+import { tellCosmos } from './cosmos.ts';
 import type { ExportGalaxy, GalaxyMorphology } from './types.ts';
 
 const galaxy = (morphology: GalaxyMorphology = 'BarredSpiral') => ({
